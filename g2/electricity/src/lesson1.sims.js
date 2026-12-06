@@ -87,7 +87,7 @@ try{
         chg(c,IX-14,IY+34+q*22,12,1,'#FF6A3D');
       }
       chg(c,IX-2,IY-20,15,-1,'#3FA9FF');
-      forceArrow(c,IX-40,IY+10,IX-108,IY+10,'인력');
+      forceArrow(c,IX+84,IY+62,IX+48,IY+24,'인력');
       c.restore();
       c.strokeStyle='#d2d2d7';c.lineWidth=6;c.beginPath();c.arc(IX,IY,IR,0,6.2832);c.stroke();
       c.restore();
@@ -178,13 +178,13 @@ try{
     /* 털가죽 · 파란 빨대 */
     var furA=(mode==='fur'||(rubWho==='red'&&rubbing>0))?1:0.92;
     c.save();c.globalAlpha=furA;furPatch(c,fur.x,fur.y,170,130,t);
-    if(furChg>0){c.globalAlpha=furA*Math.min(1,furChg);for(var k4=0;k4<5;k4++)chg(c,fur.x-44+k4*22,fur.y+62,12,1,'#FF6A3D')}
+    if(furChg>0){c.globalAlpha=furA*Math.min(1,furChg);for(var k4=0;k4<5;k4++)chg(c,fur.x-48+k4*24,fur.y+28,12,1,'#FF6A3D')}
     c.globalAlpha=furA;label(c,'털가죽',fur.x,fur.y+96,'#EDD3B4',26);c.restore();
     var blueA=(mode==='blue'||(rubWho==='blue'&&rubbing>0))?1:0.88;
     c.save();c.globalAlpha=blueA;
     strawBar(c,blue.x,blue.y,300,22,Math.PI/2,'#2E6BE6',blueChg>0.4?22:0);
     if(blueChg>0){c.globalAlpha=blueA*Math.min(1,blueChg);for(var k5=-1;k5<=1;k5++)chg(c,blue.x+34,blue.y+k5*66,12,-1,'#3FA9FF')}
-    c.globalAlpha=blueA;label(c,'파란색 빨대',blue.x,blue.y+188,'#9FC4FF',26);c.restore();
+    c.globalAlpha=blueA;label(c,'파란색 빨대',Math.min(blue.x,W-96),blue.y+188,'#9FC4FF',26);c.restore();
     /* 전기력 화살표 */
     if(mode==='fur'&&redOn&&furChg>0){
       var dx=fur.x-L[0],dy=fur.y-L[1],dl=Math.hypot(dx,dy)||1;

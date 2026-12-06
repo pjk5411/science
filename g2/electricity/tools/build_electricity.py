@@ -52,7 +52,7 @@ end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.messag
 end = tail.index(end_mark) + len(end_mark)
 common = (SRC / 'ee-common.js').read_text(encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
-block = 'try{\n' + common + '\n' + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
+block = 'try{\n' + common + '\n' + sims + '\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일은 이 차시에 없음
 tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
