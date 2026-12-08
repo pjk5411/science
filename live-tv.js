@@ -6,6 +6,7 @@
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
 import './bigtext.js?v=20261203a';
 import './feedback.js?v=20261203a';
+import './ui-fix.js?v=20261203a';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
