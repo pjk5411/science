@@ -153,15 +153,35 @@ def tail_scenes(m):
 </section>
 '''
     out += ox_scene(m, 'post')
-    cards = ''.join(f'<div class="card st" data-s="0" style="padding:16px 22px"><div class="mute" style="font-size:26px">{a}</div><div class="big" style="margin-top:6px;font-size:30px;line-height:1.32">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    num = ['①', '②', '③', '④', '⑤']
+    cards = ''
+    for i, (a, b) in enumerate(e['cards']):
+        cards += (f'<div class="ec card" data-i="{i}" style="padding:0;overflow:hidden;cursor:pointer">'
+                  f'<div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px">'
+                  f'<span class="big" style="font-size:30px;line-height:1.26;flex:1">{a}</span>'
+                  f'<span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div>'
+                  f'<div class="ecb" style="padding:0 24px">'
+                  f'<canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas>'
+                  f'<div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">{b}</div>'
+                  f'<div style="height:22px"></div></div></div>')
     k = 1
     out += f'''
-<!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
+<!-- ============ 정리 · 카드를 하나씩 펼치는 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
-  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:520px"></canvas>
-  <div class="abs" style="left:120px;top:738px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
-  <div class="abs st" data-s="{k}" style="left:120px;top:878px;width:1680px">
+  <style>
+  #sc-end .ec{{transition:background .3s,box-shadow .4s}}
+  #sc-end .ec:hover{{background:rgba(255,255,255,.09)}}
+  #sc-end .ec .echv{{transition:transform .45s cubic-bezier(.2,.8,.2,1),color .3s;display:inline-block}}
+  #sc-end .ec .ecb{{max-height:0;opacity:0;overflow:hidden;transition:max-height .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}}
+  #sc-end .ec.on{{box-shadow:inset 0 0 0 2px rgba(41,151,255,.45)}}
+  #sc-end .ec.on .echv{{transform:rotate(45deg);color:var(--acc)}}
+  #sc-end .ec.on .ecb{{max-height:440px;opacity:1}}
+  #sc-end .echint{{color:#8e8e93;font-size:23px}}
+  #sc-end .ec.on .ecn{{display:none}}
+  </style>
+  <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
+  <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
+  <div class="abs" style="left:120px;top:800px;width:1680px">
     <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:34px">{e['next']}</span>
   </div>
   {COPY}

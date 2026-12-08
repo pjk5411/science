@@ -238,69 +238,162 @@ function simMotion(it, el, prev) {
   return () => ({ dir: st.dir });
 }
 
-/* 1차시 · 마찰 전기 · 빨대를 문질러 가까이 대 보기 (전기 단원) */
+/* 1차시 · 마찰 전기 · 빨대를 문질러 가까이 대 보기 (전기 단원 · 직접 드래그) */
 function simStraw(it, el, prev) {
-  const st = { rubbed: !!(prev && prev.rubbed), saw: ((prev && prev.saw) || []).slice(), angle: 0, obj: '' };
+  const st = { red: prev && prev.rubbed ? 1 : 0, blue: 0, saw: ((prev && prev.saw) || []).slice(), theta: 0, om: 0 };
+  const CX = 290, CY = 200, HL = 120, TH = 18;
+  const fur = { x: 496, y: 300, drag: false }, blue = { x: 62, y: 236, drag: false };
+  const last = { fx: 496, fy: 300 };
   el.innerHTML = mission(it) +
-    '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' +
-    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
-    '<button class="chip" data-a="rub">빨대 문지르기</button>' +
-    '<button class="chip" data-a="fur">털가죽 가까이</button>' +
-    '<button class="chip" data-a="blue">파란 빨대 가까이</button></div>' +
-    '<p class="small mute" id="hint" style="margin-top:8px">빨대를 먼저 문질러 대전시켜요.</p>';
-  const sv = el.querySelector('#sv'), hint = el.querySelector('#hint');
-  const CX = 300, CY = 200, L = 330;
-  function draw() {
-    let g = '<rect x="110" y="296" width="380" height="16" rx="8" fill="#eceff1"/>';
-    g += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="96" ry="72" fill="#e3f2fd" stroke="#90caf9" stroke-width="4"/>';
-    g += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="82" ry="60" fill="none" stroke="#bbdefb" stroke-width="2"/>';
-    /* 들고 있는 도구 */
-    if (st.obj === 'fur') {
-      g += '<rect x="40" y="210" width="120" height="90" rx="26" fill="#8b6239"/>';
-      for (let i = 0; i < 10; i++) g += '<circle cx="' + (52 + (i % 5) * 24) + '" cy="' + (222 + Math.floor(i / 5) * 66) + '" r="15" fill="#9c7042"/>';
-      g += text(100, 196, '털가죽', '#8b6239', 18);
-      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="' + (80 + k * 28) + '" y="' + 288 + '" fill="#c4391b" font-size="26" font-weight="700">+</text>';
-    } else if (st.obj === 'blue') {
-      g += '<rect x="44" y="130" width="24" height="180" rx="12" fill="#2e6be6"/>';
-      g += text(56, 122, '파란 빨대', '#2e6be6', 17);
-      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="78" y="' + (186 + k * 44) + '" fill="#1a73e8" font-size="26" font-weight="700">−</text>';
-    }
-    /* 빨간색 빨대 (가운데를 축으로 회전) */
-    g += '<g transform="rotate(' + st.angle + ',' + CX + ',' + CY + ')">' +
-      '<rect x="' + (CX - L / 2) + '" y="' + (CY - 11) + '" width="' + L + '" height="22" rx="11" fill="#e5484a"/>' +
-      '<rect x="' + (CX - L / 2 + 12) + '" y="' + (CY - 7) + '" width="' + (L - 30) + '" height="5" rx="2.5" fill="rgba(255,255,255,.45)"/>';
-    if (st.rubbed) for (let k = 1; k <= 5; k++) {
-      g += '<text x="' + (CX - L / 2 + k * (L / 6)) + '" y="' + (CY + 10) + '" fill="#1a73e8" font-size="26" font-weight="700" text-anchor="middle">−</text>';
-    }
-    g += '</g>';
-    g += '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#8e8e93"/>';
-    /* 전기력 화살표 */
-    const LE = [CX + (L / 2) * Math.cos(Math.PI + st.angle * Math.PI / 180), CY + (L / 2) * Math.sin(Math.PI + st.angle * Math.PI / 180)];
-    if (st.obj === 'fur' && st.saw.includes('털가죽')) g += arrow(LE[0] - 8, LE[1], LE[0] - 78, LE[1], '#c4391b', 6) + text(LE[0] - 44, LE[1] - 12, '인력', '#c4391b', 18);
-    if (st.obj === 'blue' && st.saw.includes('파란 빨대')) g += arrow(LE[0] - 10, LE[1], LE[0] + 66, LE[1], '#1a73e8', 6) + text(LE[0] + 34, LE[1] + 26, '척력', '#1a73e8', 18);
-    sv.innerHTML = g;
+    '<div class="sim" style="margin-top:12px">' +
+      '<svg id="sv" viewBox="0 0 600 400" style="display:block;width:100%;height:auto;border-radius:14px;background:#0e1620;touch-action:none">' +
+        '<ellipse cx="' + CX + '" cy="' + CY + '" rx="84" ry="62" fill="rgba(150,205,255,.10)" stroke="rgba(190,225,255,.55)" stroke-width="3"/>' +
+        '<ellipse cx="' + CX + '" cy="' + CY + '" rx="68" ry="48" fill="none" stroke="rgba(190,225,255,.22)" stroke-width="2"/>' +
+        '<g id="gS"><rect x="-120" y="-11" width="240" height="22" rx="11" fill="#E5483C"/>' +
+        '<rect x="-112" y="-6" width="224" height="5" rx="2.5" fill="rgba(255,255,255,.45)"/><g id="chgS"></g></g>' +
+        '<circle cx="' + CX + '" cy="' + CY + '" r="5" fill="rgba(255,255,255,.6)"/>' +
+        '<g id="gF"><circle cx="0" cy="0" r="34" fill="#9a6d3f"/><circle cx="-12" cy="-11" r="10" fill="#b08a58"/>' +
+        '<circle cx="12" cy="-9" r="9" fill="#a87b4a"/><circle cx="-6" cy="13" r="11" fill="#87603a"/>' +
+        '<circle cx="15" cy="12" r="8" fill="#b08a58"/><g id="chgF"></g></g>' +
+        '<text id="tF" fill="#EDD3B4" font-size="15" font-weight="700" text-anchor="middle">털가죽</text>' +
+        '<g id="gB"><rect x="-65" y="-9" width="130" height="18" rx="9" fill="#2E6BE6"/><g id="chgB"></g></g>' +
+        '<text id="tB" fill="#9FC4FF" font-size="15" font-weight="700" text-anchor="middle">파란 빨대</text>' +
+        '<g id="gA" opacity="0"><line id="arL" stroke="#FFD60A" stroke-width="5" stroke-linecap="round"/>' +
+        '<polygon id="arH" fill="#FFD60A"/><text id="arT" fill="#FFD60A" font-size="15" font-weight="700" text-anchor="middle"></text></g>' +
+      '</svg>' +
+    '</div>' +
+    '<div class="ro" style="margin-top:10px"><span>빨간 빨대 대전</span><span id="pct">0%</span></div>' +
+    '<div style="height:8px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:4px"><b id="bar" style="display:block;height:100%;width:0%;background:#3FA9FF;transition:width .12s"></b></div>' +
+    '<p class="small mute" id="hint" style="margin-top:8px">털가죽을 끌어 빨간 빨대를 여러 번 문질러요.</p>' +
+    '<div class="row" style="margin-top:8px"><button class="chip" id="rs">처음으로</button></div>';
+  const q = (s) => el.querySelector(s);
+  const sv = q('#sv'), gS = q('#gS'), gF = q('#gF'), gB = q('#gB'), gA = q('#gA');
+  const tF = q('#tF'), tB = q('#tB'), pct = q('#pct'), bar = q('#bar'), hint = q('#hint');
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (par, txt, x, y, fill, size) => {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('fill', fill);
+    t.setAttribute('font-size', size); t.setAttribute('font-weight', '700'); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('opacity', '0'); t.textContent = txt; par.appendChild(t); return t;
+  };
+  const sMarks = [], fMarks = [], bMarks = [];
+  for (let i = 0; i < 5; i++) sMarks.push(mk(q('#chgS'), '−', -92 + i * 46, 7, '#9FD3FF', 21));
+  for (let i = 0; i < 3; i++) fMarks.push(mk(q('#chgF'), '+', -18 + i * 18, 5, '#FFD0B8', 19));
+  for (let i = 0; i < 3; i++) bMarks.push(mk(q('#chgB'), '−', -40 + i * 40, 6, '#9FD3FF', 19));
+  if (st.red > 0) hint.textContent = '빨대가 (−)전기로 대전됐어요. 털가죽이나 파란 빨대를 빨대의 양 끝에 가까이 대 보세요.';
+  function ends() { return [[CX + Math.cos(st.theta) * HL, CY + Math.sin(st.theta) * HL], [CX - Math.cos(st.theta) * HL, CY - Math.sin(st.theta) * HL]]; }
+  function redDist(x, y) {
+    const ux = Math.cos(st.theta), uy = Math.sin(st.theta), rx = x - CX, ry = y - CY;
+    const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+    if (Math.abs(proj) > HL) { const sg = proj > 0 ? 1 : -1; return Math.hypot(x - (CX + ux * HL * sg), y - (CY + uy * HL * sg)); }
+    return perp;
   }
-  el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-a]'); if (!b) return;
-    const a = b.dataset.a;
-    if (a === 'rub') {
-      st.rubbed = true; st.angle = 0; st.obj = '';
-      hint.textContent = '빨대가 (−)전기로 대전됐어요. 이제 털가죽과 파란 빨대를 가까이 대 보세요.';
-    } else if (!st.rubbed) {
-      hint.textContent = '먼저 빨대를 털가죽으로 문질러 대전시켜요.'; return;
-    } else if (a === 'fur') {
-      st.obj = 'fur'; st.angle = -14;
-      if (!st.saw.includes('털가죽')) st.saw.push('털가죽');
-      hint.textContent = '빨대가 털가죽 쪽으로 끌려와요. 다른 종류의 전기 → 인력';
-    } else if (a === 'blue') {
-      st.obj = 'blue'; st.angle = 14;
-      if (!st.saw.includes('파란 빨대')) st.saw.push('파란 빨대');
-      hint.textContent = '빨대가 파란색 빨대에서 밀려나요. 같은 종류의 전기 → 척력';
+  function hitFur(x, y) { return Math.hypot(x - fur.x, y - fur.y) < 46; }
+  function hitBlue(x, y) { return Math.abs(x - blue.x) < 26 && Math.abs(y - blue.y) < 74; }
+  function toSvg(e) { const r = sv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 600 / r.width, y: (e.clientY - r.top) * 400 / r.height }; }
+  let info = null;
+  function physics(dt) {
+    const ux0 = Math.cos(st.theta), uy0 = Math.sin(st.theta); let torque = 0, best = null, Tmax = 0;
+    [{ x: fur.x, y: fur.y, q: Math.max(st.red, st.blue), attr: true },
+     { x: blue.x, y: blue.y, q: st.blue, attr: false }].forEach((o) => {
+      if (o.q <= 0.15 || st.red <= 0.06) return;
+      const rx = o.x - CX, ry = o.y - CY;
+      const proj = Math.max(-HL, Math.min(HL, rx * ux0 + ry * uy0));
+      const px = CX + ux0 * proj, py = CY + uy0 * proj;
+      const d = Math.hypot(o.x - px, o.y - py);
+      if (d > 300) return;
+      const dd = Math.max(34, d), F = 1.0e6 * st.red * o.q / (dd * dd);
+      const gx = (o.x - px) / dd, gy = (o.y - py) / dd;
+      const fx = o.attr ? gx : -gx, fy = o.attr ? gy : -gy;
+      const tq = (px - CX) * fy - (py - CY) * fx;
+      torque += tq * F;
+      if (Math.abs(tq * F) > Tmax) { Tmax = Math.abs(tq * F); best = { px, py, fx, fy, F, attr: o.attr }; }
+    });
+    const I = HL * HL / 3;
+    st.om += (torque / I) * 1.1 * dt;
+    st.om -= st.om * 2.6 * dt;
+    st.theta += st.om * dt;
+    if (st.theta > 0.95) { st.theta = 0.95; if (st.om > 0) st.om = -st.om * 0.18; }
+    if (st.theta < -0.95) { st.theta = -0.95; if (st.om < 0) st.om = -st.om * 0.18; }
+    return best;
+  }
+  function draw() {
+    const deg = (st.theta * 180 / Math.PI).toFixed(2);
+    gS.setAttribute('transform', 'translate(' + CX + ' ' + CY + ') rotate(' + deg + ')');
+    gF.setAttribute('transform', 'translate(' + fur.x.toFixed(1) + ' ' + fur.y.toFixed(1) + ')');
+    gB.setAttribute('transform', 'translate(' + blue.x.toFixed(1) + ' ' + blue.y.toFixed(1) + ') rotate(90)');
+    tF.setAttribute('x', fur.x.toFixed(1)); tF.setAttribute('y', (fur.y + 56).toFixed(1));
+    tB.setAttribute('x', blue.x.toFixed(1)); tB.setAttribute('y', (blue.y + 92).toFixed(1));
+    sMarks.forEach((m) => m.setAttribute('opacity', (st.red * 0.95).toFixed(2)));
+    fMarks.forEach((m) => m.setAttribute('opacity', (Math.max(st.red, st.blue) * 0.95).toFixed(2)));
+    bMarks.forEach((m) => m.setAttribute('opacity', (st.blue * 0.95).toFixed(2)));
+    if (info) {
+      const L = Math.max(26, Math.min(84, info.F / 470 * 70));
+      const x1 = info.px + info.fx * 18, y1 = info.py + info.fy * 18;
+      const x2 = info.px + info.fx * (18 + L), y2 = info.py + info.fy * (18 + L);
+      const ln = q('#arL'), hd = q('#arH'), tx = q('#arT');
+      ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
+      const hx = x2 - info.fx * Math.min(14, L), hy = y2 - info.fy * Math.min(14, L);
+      hd.setAttribute('points', x2 + ',' + y2 + ' ' + (hx - info.fy * 8) + ',' + (hy + info.fx * 8) + ' ' + (hx + info.fy * 8) + ',' + (hy - info.fx * 8));
+      tx.setAttribute('x', (x1 + x2) / 2 + info.fx * 20);
+      tx.setAttribute('y', (y1 + y2) / 2 + info.fy * 20 + 5);
+      tx.textContent = info.attr ? '인력' : '척력';
+      gA.setAttribute('opacity', '1');
+    } else gA.setAttribute('opacity', '0');
+    pct.textContent = Math.round(st.red * 100) + '%';
+    bar.style.width = Math.round(st.red * 100) + '%';
+  }
+  let rf = 0, lt = 0;
+  function loop(ts) {
+    if (!sv.isConnected) { cancelAnimationFrame(rf); return; }
+    const dt = Math.min(.05, (ts - (lt || ts)) / 1000); lt = ts;
+    if (fur.drag) {
+      const mv = Math.hypot(fur.x - last.fx, fur.y - last.fy);
+      if (mv > 0.4) {
+        if (redDist(fur.x, fur.y) < TH / 2 + 30 && st.red < 1) {
+          st.red = Math.min(1, st.red + mv * 0.0075);
+          hint.textContent = '문지르는 중… 문지를수록 전자가 털가죽에서 빨대로 옮겨 가요.';
+        } else if (Math.abs(fur.x - blue.x) < 44 && Math.abs(fur.y - blue.y) < 90 && st.blue < 1) {
+          st.blue = Math.min(1, st.blue + mv * 0.0075);
+          hint.textContent = '파란 빨대도 문질러 대전시켜요.';
+        }
+      }
     }
+    last.fx = fur.x; last.fy = fur.y;
+    info = physics(dt);
+    if (info && info.F > 120) {
+      const key = info.attr ? '털가죽' : '파란 빨대';
+      if (!st.saw.includes(key)) st.saw.push(key);
+      hint.textContent = info.attr ? '빨대가 털가죽 쪽으로 끌려와요. 다른 전기 → 인력' : '빨대가 파란 빨대에서 밀려나요. 같은 전기 → 척력';
+    } else if (st.red > 0.6 && st.blue < 0.2) hint.textContent = '파란 빨대도 털가죽으로 문질러 대전시킨 뒤 빨간 빨대 끝에 가까이 대 보세요.';
+    else if (st.red > 0.6 && st.blue >= 0.6 && st.saw.length === 0) hint.textContent = '이제 털가죽과 파란 빨대를 빨대의 양 끝에 가까이 대 보세요.';
     draw();
+    rf = requestAnimationFrame(loop);
+  }
+  sv.addEventListener('pointerdown', (e) => {
+    const p = toSvg(e);
+    if (hitFur(p.x, p.y)) fur.drag = true;
+    else if (hitBlue(p.x, p.y)) blue.drag = true;
+    else return;
+    e.preventDefault(); sv.setPointerCapture(e.pointerId);
+  });
+  sv.addEventListener('pointermove', (e) => {
+    if (!fur.drag && !blue.drag) return;
+    const p = toSvg(e);
+    if (fur.drag) { fur.x = Math.max(40, Math.min(560, p.x)); fur.y = Math.max(60, Math.min(360, p.y)); }
+    if (blue.drag) { blue.x = Math.max(30, Math.min(560, p.x)); blue.y = Math.max(90, Math.min(300, p.y)); }
+    e.preventDefault();
+  });
+  const up = () => { fur.drag = false; blue.drag = false; };
+  sv.addEventListener('pointerup', up); sv.addEventListener('pointercancel', up);
+  q('#rs').addEventListener('click', () => {
+    st.red = 0; st.blue = 0; st.saw = []; st.theta = 0; st.om = 0; info = null;
+    fur.x = last.fx = 496; fur.y = last.fy = 300; blue.x = 62; blue.y = 236;
+    hint.textContent = '털가죽을 끌어 빨간 빨대를 여러 번 문질러요.'; draw();
   });
   draw();
-  return () => ({ rubbed: st.rubbed, saw: st.saw });
+  rf = requestAnimationFrame(loop);
+  return () => ({ rubbed: st.red > 0.55, saw: st.saw.slice(), red: Math.round(st.red * 100), blue: Math.round(st.blue * 100) });
 }
 
 export const SIMS = {
