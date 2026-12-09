@@ -27,16 +27,18 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
 })();
 
 /* 1. 산 위의 과자 봉지 : 바깥 압력 ≈ exp(−h/8400) 기압, 봉지 속 기체 부피 ∝ 1/바깥 압력 */
-(function(){var H=$('#snH'),k=1;
-  H.addEventListener('input',function(){$('#snHO').textContent=H.value+' m'});
-  animScene('sc-snack',function(){var h=+H.value,P=Math.exp(-h/8400);k+=(1/P-k)*.08;var s='';
+(function(){var h=0,k=1,sv=$('#snSvg');
+  function setH(p){h=cl(Math.round((560-p.y)/500*3000/100)*100,0,3000)}
+  dragSvg(sv,{down:function(p){if(p.x<250&&Math.abs(p.y-(560-500*h/3000))<60){setH(p);return true}return false},move:setH});
+  $('#snReset').addEventListener('click',function(){h=0});
+  animScene('sc-snack',function(){$('#snHO').textContent=h+' m';var P=Math.exp(-h/8400);k+=(1/P-k)*.08;var s='';
     s+='<path d="M0 600 L300 120 L420 220 L560 60 L1000 600z" fill="#9BC59D"/><path d="M520 120 L560 60 L600 120 L580 110 L560 125 L540 110z" fill="#fff"/>';
     var y=560-500*h/3000;s+='<line x1="80" y1="560" x2="80" y2="60" stroke="#5f6368" stroke-width="3"/>';[0,1000,2000,3000].forEach(function(m){var yy=560-500*m/3000;s+='<line x1="70" y1="'+yy+'" x2="90" y2="'+yy+'" stroke="#5f6368" stroke-width="3"/>'+TX(100,yy+8,m+' m','#5f6368',20,'start')});
-    s+='<circle cx="80" cy="'+y+'" r="12" fill="#d93025"/>';
+    s+='<circle cx="80" cy="'+y+'" r="22" fill="#d93025" stroke="#fff" stroke-width="5"/>'+TX(130,y-30,'끌어 보세요','#d93025',20,'start');
     s+=bag(760,330,k,'과자');
     s+='<rect x="190" y="440" width="300" height="120" rx="16" fill="#fff" opacity=".92"/>'+TX(340,485,'바깥 공기의 압력','#5f6368',24)+TX(340,535,P.toFixed(2)+' 기압','#1a73e8',36,'middle',700);
-    for(var a=0;a<8;a++){var an=a*Math.PI/4,L=50*P;s+=AR(760+Math.cos(an)*(250),330+Math.sin(an)*(250),760+Math.cos(an)*(250-L),330+Math.sin(an)*(250-L),'#1a73e8',6)}
-    $('#snSvg').innerHTML=s},function(){H.value=0;$('#snHO').textContent='0 m';k=1});
+    for(var a=0;a<8;a++){var an=a*Math.PI/4,L=50*P;s+=AR(760+Math.cos(an)*(225),330+Math.sin(an)*(225),760+Math.cos(an)*(225-L),330+Math.sin(an)*(225-L),'#1a73e8',6)}
+    sv.innerHTML=s},function(){h=0;k=1});
 })();
 
 /* 1. 바닷속 공기 방울 (학생 앱과 같은 시뮬레이션) */

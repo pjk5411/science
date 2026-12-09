@@ -292,14 +292,14 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
   <svg id="snSvg" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="1000" height="600" viewBox="0 0 1000 600"></svg>
   <div class="abs card nonav" style="left:1160px;top:250px;width:640px;padding:26px 36px">
     <div class="mid" style="font-weight:600">높이 <span id="snHO" style="float:right;color:var(--acc)">0 m</span></div>
-    <input id="snH" type="range" min="0" max="3000" step="100" value="0" style="margin:16px 0" aria-label="높이">
+    <button class="btn ghost" id="snReset" style="margin:16px 0">처음으로</button>
     <div class="mid mute" style="font-size:26px">한라산 꼭대기는 약 1950 m, 백두산은 약 2750 m예요.</div>
   </div>
   <div class="abs card" style="left:1160px;top:520px;width:640px;padding:26px 36px">
     <div class="line" style="font-size:32px">높이 올라갈수록 바깥 공기의 압력이<span class="blank" data-s="1" style="min-width:130px"><i class="no">1</i><b class="ans">작아져</b></span>봉지 속 기체의 부피가<span class="blank" data-s="2" style="min-width:130px"><i class="no">2</i><b class="ans">늘어난다</b></span>.</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">높이를 올려 보세요. 높이 올라갈수록 위에 있는 공기가 적어서 바깥 공기의 압력이 작아져요. 봉지 속 기체를 누르는 압력이 작아지니 (1단계) 바깥 압력이 작아지고 (2단계) 봉지 속 기체의 부피가 늘어나 봉지가 빵빵해져요. 비행기 안에서도 같은 일이 일어나요.</div>
+  <div class="script">왼쪽 빨간 손잡이를 위로 끌어 높이를 올려 보세요. 높이 올라갈수록 위에 있는 공기가 적어서 바깥 공기의 압력이 작아져요. 봉지 속 기체를 누르는 압력이 작아지니 (1단계) 바깥 압력이 작아지고 (2단계) 봉지 속 기체의 부피가 늘어나 봉지가 빵빵해져요. 비행기 안에서도 같은 일이 일어나요.</div>
 </section>
 
 <!-- ============ 1. 실험 · 바닷속 공기 방울 ============ -->
@@ -703,9 +703,9 @@ function CGas(cx,cy,R,n,v,r){var g={cx:cx,cy:cy,R:R,v:v,r:r,p:[],sec:[0,0,0,0,0,
   g.set(n);return g}
 
 /* 그래프 축 */
-function axes(x0,y0,w,h,xl,yl,col,fs){col=col||'#a1a1a6';fs=fs||24;return '<path d="M'+x0+' '+(y0-h)+' V'+y0+' H'+(x0+w)+'" fill="none" stroke="'+col+'" stroke-width="4"/>'+
+function axes(x0,y0,w,h,xl,yl,col,fs,xb){col=col||'#a1a1a6';fs=fs||24;return '<path d="M'+x0+' '+(y0-h)+' V'+y0+' H'+(x0+w)+'" fill="none" stroke="'+col+'" stroke-width="4"/>'+
   '<polygon points="'+x0+','+(y0-h-14)+' '+(x0-8)+','+(y0-h)+' '+(x0+8)+','+(y0-h)+'" fill="'+col+'"/><polygon points="'+(x0+w+14)+','+y0+' '+(x0+w)+','+(y0-8)+' '+(x0+w)+','+(y0+8)+'" fill="'+col+'"/>'+
-  TX(x0+w+10,y0+54,xl,col,fs,'end',600)+TX(x0+10,y0-h-24,yl,col,fs,'start',600)}
+  TX(x0+w+(xb?10:6),y0+(xb||-16),xl,col,fs,'end',600)+TX(x0+10,y0-h-24,yl,col,fs,'start',600)}
 
 /* 압력계 */
 function gauge(v,max,lab){var a=Math.PI*(1-cl(v/max,0,1)),cx=270,cy=180,s='<path d="M60 180 A210 210 0 0 1 480 180" fill="none" stroke="#3a3a3c" stroke-width="26"/>';
@@ -819,16 +819,18 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
 })();
 
 /* 1. 산 위의 과자 봉지 : 바깥 압력 ≈ exp(−h/8400) 기압, 봉지 속 기체 부피 ∝ 1/바깥 압력 */
-(function(){var H=$('#snH'),k=1;
-  H.addEventListener('input',function(){$('#snHO').textContent=H.value+' m'});
-  animScene('sc-snack',function(){var h=+H.value,P=Math.exp(-h/8400);k+=(1/P-k)*.08;var s='';
+(function(){var h=0,k=1,sv=$('#snSvg');
+  function setH(p){h=cl(Math.round((560-p.y)/500*3000/100)*100,0,3000)}
+  dragSvg(sv,{down:function(p){if(p.x<250&&Math.abs(p.y-(560-500*h/3000))<60){setH(p);return true}return false},move:setH});
+  $('#snReset').addEventListener('click',function(){h=0});
+  animScene('sc-snack',function(){$('#snHO').textContent=h+' m';var P=Math.exp(-h/8400);k+=(1/P-k)*.08;var s='';
     s+='<path d="M0 600 L300 120 L420 220 L560 60 L1000 600z" fill="#9BC59D"/><path d="M520 120 L560 60 L600 120 L580 110 L560 125 L540 110z" fill="#fff"/>';
     var y=560-500*h/3000;s+='<line x1="80" y1="560" x2="80" y2="60" stroke="#5f6368" stroke-width="3"/>';[0,1000,2000,3000].forEach(function(m){var yy=560-500*m/3000;s+='<line x1="70" y1="'+yy+'" x2="90" y2="'+yy+'" stroke="#5f6368" stroke-width="3"/>'+TX(100,yy+8,m+' m','#5f6368',20,'start')});
-    s+='<circle cx="80" cy="'+y+'" r="12" fill="#d93025"/>';
+    s+='<circle cx="80" cy="'+y+'" r="22" fill="#d93025" stroke="#fff" stroke-width="5"/>'+TX(130,y-30,'끌어 보세요','#d93025',20,'start');
     s+=bag(760,330,k,'과자');
     s+='<rect x="190" y="440" width="300" height="120" rx="16" fill="#fff" opacity=".92"/>'+TX(340,485,'바깥 공기의 압력','#5f6368',24)+TX(340,535,P.toFixed(2)+' 기압','#1a73e8',36,'middle',700);
-    for(var a=0;a<8;a++){var an=a*Math.PI/4,L=50*P;s+=AR(760+Math.cos(an)*(250),330+Math.sin(an)*(250),760+Math.cos(an)*(250-L),330+Math.sin(an)*(250-L),'#1a73e8',6)}
-    $('#snSvg').innerHTML=s},function(){H.value=0;$('#snHO').textContent='0 m';k=1});
+    for(var a=0;a<8;a++){var an=a*Math.PI/4,L=50*P;s+=AR(760+Math.cos(an)*(225),330+Math.sin(an)*(225),760+Math.cos(an)*(225-L),330+Math.sin(an)*(225-L),'#1a73e8',6)}
+    sv.innerHTML=s},function(){h=0;k=1});
 })();
 
 /* 1. 바닷속 공기 방울 (학생 앱과 같은 시뮬레이션) */

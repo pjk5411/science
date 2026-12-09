@@ -279,11 +279,11 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
 <section class="scene s-dark" id="sc-foil" data-title="1 · 예상하기 · 겨울날 은박 풍선" data-sec="1" data-push="predict-foil">
   <div class="head"><div class="tag">1 예상하기 (활동지 1번)</div><h1>추운 밖과 따뜻한 실내, 풍선 속 기체는?</h1></div>
   <svg id="flSvg" class="abs nonav" style="left:120px;top:250px" width="860" height="560" viewBox="0 0 860 560"></svg>
-  <div class="abs nonav seg" style="left:120px;top:850px" id="flSeg"><button class="btn ghost sel" data-t="20">따뜻한 실내 (20 °C)</button><button class="btn ghost" data-t="-10">추운 밖 (−10 °C)</button></div>
+  <div class="abs nonav seg" style="left:120px;top:850px"><button class="btn ghost" id="flReset">처음으로</button></div>
   <div class="abs" style="left:1040px;top:250px;width:760px"><div class="card" style="padding:18px 30px;margin-bottom:14px"><div class="mid" style="display:flex;gap:16px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">추운 밖에서 풍선 속 기체의 부피는</span><span class="qa acc">줄어든다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 30px;margin-bottom:14px"><div class="mid" style="display:flex;gap:16px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">따뜻한 실내에서 풍선 속 기체의 부피는</span><span class="qa acc">늘어난다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 30px;margin-bottom:14px"><div class="mid" style="display:flex;gap:16px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">풍선 속 기체 입자의 개수는</span><span class="qa acc">같다</span></div><div class="lv" data-k="C"></div></div></div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">은박 풍선을 들고 밖에 나가 보세요. 단추를 눌러 바꿀 수 있어요. 태블릿으로 예상해요. (정답 보기) 추운 밖에서는 풍선 속 기체의 부피가 줄어들고, 따뜻한 곳에서는 늘어나요. 풍선 속 입자의 개수는 그대로예요. 오늘 실험으로 확인해요.</div>
+  <div class="script">은박 풍선을 들고 밖에 나가 보세요. 풍선을 끌어서 실내와 추운 밖으로 옮길 수 있어요. 태블릿으로 예상해요. (정답 보기) 추운 밖에서는 풍선 속 기체의 부피가 줄어들고, 따뜻한 곳에서는 늘어나요. 풍선 속 입자의 개수는 그대로예요. 오늘 실험으로 확인해요.</div>
 </section>
 
 <!-- ============ 1. 탐구 1 · 뜨거운 물과 얼음물 ============ -->
@@ -687,9 +687,9 @@ function CGas(cx,cy,R,n,v,r){var g={cx:cx,cy:cy,R:R,v:v,r:r,p:[],sec:[0,0,0,0,0,
   g.set(n);return g}
 
 /* 그래프 축 */
-function axes(x0,y0,w,h,xl,yl,col,fs){col=col||'#a1a1a6';fs=fs||24;return '<path d="M'+x0+' '+(y0-h)+' V'+y0+' H'+(x0+w)+'" fill="none" stroke="'+col+'" stroke-width="4"/>'+
+function axes(x0,y0,w,h,xl,yl,col,fs,xb){col=col||'#a1a1a6';fs=fs||24;return '<path d="M'+x0+' '+(y0-h)+' V'+y0+' H'+(x0+w)+'" fill="none" stroke="'+col+'" stroke-width="4"/>'+
   '<polygon points="'+x0+','+(y0-h-14)+' '+(x0-8)+','+(y0-h)+' '+(x0+8)+','+(y0-h)+'" fill="'+col+'"/><polygon points="'+(x0+w+14)+','+y0+' '+(x0+w)+','+(y0-8)+' '+(x0+w)+','+(y0+8)+'" fill="'+col+'"/>'+
-  TX(x0+w+10,y0+54,xl,col,fs,'end',600)+TX(x0+10,y0-h-24,yl,col,fs,'start',600)}
+  TX(x0+w+(xb?10:6),y0+(xb||-16),xl,col,fs,'end',600)+TX(x0+10,y0-h-24,yl,col,fs,'start',600)}
 
 /* 압력계 */
 function gauge(v,max,lab){var a=Math.PI*(1-cl(v/max,0,1)),cx=270,cy=180,s='<path d="M60 180 A210 210 0 0 1 480 180" fill="none" stroke="#3a3a3c" stroke-width="26"/>';
@@ -795,13 +795,15 @@ animScene('sc-cover',function(ms){var t=ms/1000,T=5+15*(1+Math.sin(t*.8)),k=(T+2
   $('#cvSvg').innerHTML=s});
 
 /* 1. 은박 풍선 예상하기 */
-(function(){var T=20,k=1;
-  $$('#flSeg [data-t]').forEach(function(b){b.addEventListener('click',function(){T=+b.dataset.t;$$('#flSeg [data-t]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-foil',function(ms){var t=ms/1000,tg=T<0?.78:1;k+=(tg-k)*.03;var s=T<0?'<rect width="860" height="560" rx="20" fill="#16324a"/>':'<rect width="860" height="560" rx="20" fill="#3a2a1a"/>';
-    if(T<0)for(var i=0;i<30;i++)s+='<circle cx="'+((i*97+t*20)%860)+'" cy="'+((i*53+t*40)%560)+'" r="4" fill="#fff" opacity=".7"/>';
-    s+=foil(430,230,k,t)+blob(430,230,90*Math.cbrt(k),90*Math.cbrt(k),12,T<0?'#64D2FF':'#FF9F0A',t*(T<0?.6:1.2),9);
-    s+=TX(430,530,(T<0?'추운 밖 −10 °C':'따뜻한 실내 20 °C')+' · 입자 12개',T<0?'#9fd3ef':'#FFB340',30);
-    $('#flSvg').innerHTML=s},function(){T=20;k=1;$$('#flSeg [data-t]').forEach(function(x){x.classList.toggle('sel',x.dataset.t==='20')})});
+(function(){var X=215,T=20,k=1,dr=null,sv=$('#flSvg');
+  dragSvg(sv,{down:function(p){if(Math.hypot(p.x-X,p.y-230)<130){dr=p.x-X;return true}return false},move:function(p){X=cl(p.x-dr,110,750)},up:function(){dr=null}});
+  $('#flReset').addEventListener('click',function(){X=215;T=20;k=1});
+  animScene('sc-foil',function(ms){var t=ms/1000,Te=20-30*sstep(400,460,X);T+=(Te-T)*.02;k=(T+273)/293;
+    var s='<rect width="860" height="560" rx="20" fill="#3a2a1a"/><rect x="430" y="0" width="430" height="560" rx="0" fill="#16324a"/><rect x="418" y="0" width="24" height="560" fill="#222"/>';
+    for(var i=0;i<24;i++)s+='<circle cx="'+(440+(i*97+t*20)%410)+'" cy="'+((i*53+t*40)%560)+'" r="4" fill="#fff" opacity=".7"/>';
+    var R=90*Math.cbrt(k);s+=foil(X,230,k,t)+blob(X,230,R,R,12,heatCol((T+10)/40),t*(.6+.6*(T+273)/293),9);
+    s+=TX(215,60,'따뜻한 실내 20 °C','#FFB340',28)+TX(645,60,'추운 밖 −10 °C','#9fd3ef',28)+TX(430,530,'풍선 속 기체 '+Math.round(T)+' °C · 입자 12개','#f5f5f7',28)+TX(430,100,'풍선을 끌어서 옮겨 보세요 · ※ 변화가 잘 보이게 과장했어요','#a1a1a6',20);
+    sv.innerHTML=s},function(){X=215;T=20;k=1});
 })();
 
 /* 1. 탐구 1 (학생 앱과 같은 시뮬레이션) */

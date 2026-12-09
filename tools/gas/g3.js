@@ -26,13 +26,14 @@ animScene('sc-boyle',function(ms){var t=ms/1000,ox=100,oy=540,sx=150,sy=22,s=axe
   $('#byGr').innerHTML=s});
 
 /* 2. 예상하기 : 피스톤 누르기 (입자 개수·크기·빠르기 그대로) */
-(function(){var V=20,tv=20,g=Gas({b:[140,120,640,420],n:12,v:3.4,r:13});
-  $$('#mdSeg [data-v]').forEach(function(b){b.addEventListener('click',function(){tv=+b.dataset.v;$$('#mdSeg [data-v]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-model',function(){V+=(tv-V)*.06;var xr=140+25*V;g.b=[140,120,xr,420];g.step();var s='';
+(function(){var V=20,tv=20,g=Gas({b:[140,120,640,420],n:12,v:3.4,r:13}),sv=$('#mdSvg');
+  dragSvg(sv,{down:function(p){var xr=140+25*V;return p.x>xr-14&&p.x<xr+160&&p.y>100&&p.y<440},move:function(p){tv=cl((p.x-140-9)/25,10,20)},up:function(){}});
+  $('#mdReset').addEventListener('click',function(){tv=20});
+  animScene('sc-model',function(){V+=(tv-V)*.25;var xr=140+25*V;g.b=[140,120,xr,420];g.step();var s='';
     s+='<rect x="130" y="110" width="530" height="320" rx="10" fill="rgba(255,255,255,.06)" stroke="#d1d1d6" stroke-width="5"/><rect x="100" y="250" width="30" height="40" fill="#d1d1d6"/>';
-    s+=g.svg(GC,true)+'<rect x="'+xr+'" y="114" width="18" height="312" rx="4" fill="#FF9F0A"/><rect x="'+(xr+18)+'" y="260" width="'+(780-xr)+'" height="20" fill="#FF9F0A"/>';
-    s+=TX(400,500,'입자 12개 · 벽에 부딪힐 때 노랗게 빛나요','#a1a1a6',26);
-    $('#mdSvg').innerHTML=s},function(){tv=20;V=20;$$('#mdSeg [data-v]').forEach(function(x){x.classList.toggle('sel',x.dataset.v==='20')})});
+    s+=g.svg(GC,true)+'<rect x="'+xr+'" y="114" width="18" height="312" rx="4" fill="#FF9F0A"/><rect x="'+(xr+18)+'" y="260" width="'+(780-xr)+'" height="20" fill="#FF9F0A"/><rect x="760" y="226" width="30" height="88" rx="8" fill="#FFB340" stroke="#fff" stroke-width="3"/>';
+    s+=TX(400,500,'입자 12개 · 벽에 부딪힐 때 노랗게 빛나요','#a1a1a6',26)+TX(400,80,'피스톤을 끌어 보세요','#FFB340',24);
+    sv.innerHTML=s},function(){tv=20;V=20});
 })();
 
 /* 2. 입자 모형 고르기 */
