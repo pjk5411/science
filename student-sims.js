@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261209g';
+      sc.src = './g2/electricity/induction-core.js?v=20261209h';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261209g';
+      sc.src = './g2/electricity/circuit-core.js?v=20261209h';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261209g';
+      sc.src = './g2/electricity/ohm-core.js?v=20261209h';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });

@@ -176,31 +176,33 @@ try{
 try{
 (function(){
   var cv=$('#cirCv');if(!cv)return;
-  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=null,logged={open:false,closed:false,flipped:false},everClosed=false;
+  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=$('#cirLog'),logged={open:false,closed:false,flipped:false},everClosed=false;
   var sw=$('#cirSw');
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
-  function addLog(key,html){logged[key]=true;return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML=html;log.appendChild(d)}
+  var nLog=0;
+  function addLog(html){nLog++;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:21px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML='<b>'+nLog+'.</b> '+html;log.appendChild(d);while(log.children.length>4)log.removeChild(log.firstChild)}
+  function afterAct(before){
+    var i=core.info();
+    if(i.closed!==before.closed)addLog(i.closed?'<b>스위치를 닫음</b> → 전자가 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동, 전류가 <b style="color:#FFD60A">흘러요</b> · 전구 켜짐':'<b>스위치를 엶</b> → 전자가 불규칙하게 움직여요, 전류가 <b style="color:#FFD60A">흐르지 않아요</b> · 전구 꺼짐');
+    if(i.flips!==before.flips)addLog(i.closed?'<b>전지 방향을 바꿈</b> → 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요':'<b>전지 방향을 바꿈</b> → 스위치가 열려 있어서 전자는 아직 불규칙하게 움직여요');
+  }
   var tOpen=0,tClosed=0,tFlip=0;
-  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
+  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;log.innerHTML='';nLog=0;sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
   figLoop('sc-circuit',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info();
     sw.textContent=i.closed?'스위치 열기':'스위치 닫기';
     if(i.closed){everClosed=true;tOpen=0;if(i.v>.9)tClosed+=dt;if(i.flips>0&&i.v>.9)tFlip+=dt}
     else{tClosed=0;tFlip=0;if(everClosed)tOpen+=dt}
-    /* 내가 직접 조작한 뒤에만, 한 줄씩 쌓인다 */
-    if(tClosed>1.2)addLog('closed','<b>스위치를 닫았어요</b> 전자가 전지의 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동 → 전류가 <b style="color:#FFD60A">흘러요</b>, 전구에 불이 켜져요');
-    if(logged.closed&&tFlip>1.2)addLog('flipped','<b>전지 방향을 바꿨어요</b> 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요');
-    if(logged.closed&&tOpen>1.2)addLog('open','<b>스위치를 열었어요</b> 전자가 불규칙하게 움직여요 → 전류가 <b style="color:#FFD60A">흐르지 않아요</b>, 전구가 꺼져요');
     if(!i.closed)say(everClosed?'스위치를 열면 전자가 다시 불규칙하게 움직이고 전구는 꺼져요.':'스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.');
     else if(i.v<.9)say('스위치를 닫았어요. 전자가 움직이기 시작해요.');
     else if(i.flips>0)say('전지 방향을 바꿨어요. 전자는 이제 바뀐 (+)극 쪽으로 이동해요.');
     else say('전자가 일정한 방향으로 이동해요. 전지의 (+)극 쪽으로 가요.');
   });
-  cv.addEventListener('pointerdown',function(e){var p=toCv(cv,e,W,H);if(core.down(p.x,p.y))e.preventDefault()});
-  sw.addEventListener('click',function(){core.toggle()});
-  $('#cirFlip').addEventListener('click',function(){core.flip()});
+  cv.addEventListener('pointerdown',function(e){var p=toCv(cv,e,W,H),bf=core.info();if(core.down(p.x,p.y)){e.preventDefault();afterAct(bf)}});
+  sw.addEventListener('click',function(){var bf=core.info();core.toggle();afterAct(bf)});
+  $('#cirFlip').addEventListener('click',function(){var bf=core.info();core.flip();afterAct(bf)});
   $('#cirRe').addEventListener('click',reset);
   window.__ee3={circuit:core};
 })();

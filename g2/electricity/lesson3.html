@@ -339,19 +339,15 @@ body.stu .stu-only{display:block}
       <div class="mid mute" id="cirMsg" style="margin-top:12px;font-size:22px;line-height:1.45;min-height:64px">스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.</div>
     </div>
     <div class="card" style="padding:18px 28px">
-      <div class="mid" style="font-size:26px">관찰한 결과 <span class="mute" style="font-size:20px;font-weight:400">(단계마다 하나씩)</span></div>
-      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
-        <div class="mid st" data-s="1" style="font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)"><b>스위치를 닫으면</b> 전자가 전지의 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동 → 전류가 <b style="color:#FFD60A">흘러요</b>, 전구에 불이 켜져요</div>
-        <div class="mid st" data-s="2" style="font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)"><b>전지 방향을 바꾸면</b> 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요</div>
-        <div class="mid st" data-s="3" style="font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)"><b>스위치를 열면</b> 전자가 불규칙하게 움직여요 → 전류가 <b style="color:#FFD60A">흐르지 않아요</b>, 전구가 꺼져요</div>
-      </div>
+      <div class="mid" style="font-size:26px">관찰 기록 <span class="mute" style="font-size:20px;font-weight:400">(조작하면 쌓여요)</span></div>
+      <div id="cirLog" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;min-height:190px"></div>
     </div>
-    <div class="card st" data-s="4" style="padding:16px 26px">
+    <div class="card st" data-s="1" style="padding:16px 26px">
       <div class="mid" style="line-height:1.5;font-size:25px">전자의 <b>개수</b>는 그대로예요. 전자가 회로를 따라 <b>돌고 있을</b> 뿐이에요.</div>
     </div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">회로 그림에서 스위치를 눌러 열고 닫아 보세요. 스위치가 열려 있을 때 전선 속 전자는 어느 한쪽으로 가지 않고 불규칙하게 움직여요. 스위치를 닫으면 전자가 일정한 방향으로 이동하고 전구에 불이 켜져요. 이때 전자는 전지의 (−)극에서 나와 (+)극 쪽으로 이동해요. 그림에서는 전자의 이동을 실제보다 크게 보여 주고 있어요. 이번에는 전지를 눌러 방향을 바꿔 보세요. 전자의 이동 방향도 반대가 돼요. (1단계) 스위치를 닫으면 전자가 (+)극 쪽으로 일정하게 이동하고 전구에 불이 켜져요. (2단계) 전지 방향을 바꾸면 전자의 이동 방향도 반대가 돼요. (3단계) 스위치를 열면 전자가 불규칙하게 움직이고 전구가 꺼져요. (4단계) 전자의 개수는 변하지 않아요. 전자가 회로를 따라 계속 돌 뿐이에요.</div>
+  <div class="script">회로 그림에서 스위치를 눌러 열고 닫아 보세요. 스위치가 열려 있을 때 전선 속 전자는 어느 한쪽으로 가지 않고 불규칙하게 움직여요. 스위치를 닫으면 전자가 일정한 방향으로 이동하고 전구에 불이 켜져요. 이때 전자는 전지의 (−)극에서 나와 (+)극 쪽으로 이동해요. 그림에서는 전자의 이동을 실제보다 크게 보여 주고 있어요. 이번에는 전지를 눌러 방향을 바꿔 보세요. 전자의 이동 방향도 반대가 돼요. 조작한 결과는 오른쪽 관찰 기록에 자동으로 쌓여요. (1단계) 전자의 개수는 변하지 않아요. 전자가 회로를 따라 계속 돌 뿐이에요.</div>
 </section>
 
 <!-- ============ 3. 원리 · 전류의 방향 ============ -->
@@ -1325,31 +1321,33 @@ try{
 try{
 (function(){
   var cv=$('#cirCv');if(!cv)return;
-  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=null,logged={open:false,closed:false,flipped:false},everClosed=false;
+  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=$('#cirLog'),logged={open:false,closed:false,flipped:false},everClosed=false;
   var sw=$('#cirSw');
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
-  function addLog(key,html){logged[key]=true;return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML=html;log.appendChild(d)}
+  var nLog=0;
+  function addLog(html){nLog++;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:21px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML='<b>'+nLog+'.</b> '+html;log.appendChild(d);while(log.children.length>4)log.removeChild(log.firstChild)}
+  function afterAct(before){
+    var i=core.info();
+    if(i.closed!==before.closed)addLog(i.closed?'<b>스위치를 닫음</b> → 전자가 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동, 전류가 <b style="color:#FFD60A">흘러요</b> · 전구 켜짐':'<b>스위치를 엶</b> → 전자가 불규칙하게 움직여요, 전류가 <b style="color:#FFD60A">흐르지 않아요</b> · 전구 꺼짐');
+    if(i.flips!==before.flips)addLog(i.closed?'<b>전지 방향을 바꿈</b> → 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요':'<b>전지 방향을 바꿈</b> → 스위치가 열려 있어서 전자는 아직 불규칙하게 움직여요');
+  }
   var tOpen=0,tClosed=0,tFlip=0;
-  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
+  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;log.innerHTML='';nLog=0;sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
   figLoop('sc-circuit',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info();
     sw.textContent=i.closed?'스위치 열기':'스위치 닫기';
     if(i.closed){everClosed=true;tOpen=0;if(i.v>.9)tClosed+=dt;if(i.flips>0&&i.v>.9)tFlip+=dt}
     else{tClosed=0;tFlip=0;if(everClosed)tOpen+=dt}
-    /* 내가 직접 조작한 뒤에만, 한 줄씩 쌓인다 */
-    if(tClosed>1.2)addLog('closed','<b>스위치를 닫았어요</b> 전자가 전지의 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동 → 전류가 <b style="color:#FFD60A">흘러요</b>, 전구에 불이 켜져요');
-    if(logged.closed&&tFlip>1.2)addLog('flipped','<b>전지 방향을 바꿨어요</b> 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요');
-    if(logged.closed&&tOpen>1.2)addLog('open','<b>스위치를 열었어요</b> 전자가 불규칙하게 움직여요 → 전류가 <b style="color:#FFD60A">흐르지 않아요</b>, 전구가 꺼져요');
     if(!i.closed)say(everClosed?'스위치를 열면 전자가 다시 불규칙하게 움직이고 전구는 꺼져요.':'스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.');
     else if(i.v<.9)say('스위치를 닫았어요. 전자가 움직이기 시작해요.');
     else if(i.flips>0)say('전지 방향을 바꿨어요. 전자는 이제 바뀐 (+)극 쪽으로 이동해요.');
     else say('전자가 일정한 방향으로 이동해요. 전지의 (+)극 쪽으로 가요.');
   });
-  cv.addEventListener('pointerdown',function(e){var p=toCv(cv,e,W,H);if(core.down(p.x,p.y))e.preventDefault()});
-  sw.addEventListener('click',function(){core.toggle()});
-  $('#cirFlip').addEventListener('click',function(){core.flip()});
+  cv.addEventListener('pointerdown',function(e){var p=toCv(cv,e,W,H),bf=core.info();if(core.down(p.x,p.y)){e.preventDefault();afterAct(bf)}});
+  sw.addEventListener('click',function(){var bf=core.info();core.toggle();afterAct(bf)});
+  $('#cirFlip').addEventListener('click',function(){var bf=core.info();core.flip();afterAct(bf)});
   $('#cirRe').addEventListener('click',reset);
   window.__ee3={circuit:core};
 })();
@@ -1528,6 +1526,6 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../../live-tv.js?v=20261209g"></script>
+<script type="module" src="../../live-tv.js?v=20261209h"></script>
 </body>
 </html>
