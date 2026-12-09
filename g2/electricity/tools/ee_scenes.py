@@ -133,9 +133,26 @@ def q_scene(m, qid, last):
 '''
 
 
+def game_scene(m, g):
+    n = m['n']
+    return f'''
+<!-- ============ 게임 · {g['title']} ============ -->
+<section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}">
+  <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']}</h1></div>
+  <div class="abs nonav gm" data-game="{g['id']}" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
+  {COPY}
+  <div class="script">{g['script']} (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+'''
+
+
 def tail_scenes(m):
-    n, w, e = m['n'], m['write'], m['end']
-    out = f'''
+    n, w, e, g = m['n'], m['write'], m['end'], m.get('game')
+    out = ''
+    if g:
+        out += game_scene(m, g)
+    out += f'''
 <!-- ============ 서술 · 도전 ============ -->
 <section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
   <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>활동지에 써 보세요</h1></div>

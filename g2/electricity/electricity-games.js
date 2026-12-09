@@ -1,0 +1,307 @@
+/* 전기와 자기 단원 기록 게임 (수업 화면 안 게임 장면) · 열·힘 단원 games.js 와 같은 틀
+   - 장면 안 <div class="gm" data-game="fric|induc|circuit|rank|ohm"> 에 게임을 그림
+   - 학생 혼자 해 보기(solo)에서는 한 판이 끝날 때마다 기록을 학생 앱으로 보냄 → TV 순위표 · 수업 기록
+   - 주소의 tries=N 이면 N판까지만 (선생님이 보낼 때 고른 기회 수)
+   만든 사람: 주례중학교 박재국 · 무단 복제·배포 금지 */
+(function () {
+var root = document.querySelector('.gm[data-game]'); if (!root) return;
+var css = document.createElement('style');
+css.textContent = ".gm{display:flex;gap:24px;color:#fff;align-items:flex-start}.gm *{box-sizing:border-box}" +
+  ".gm .gst{position:relative;width:1100px;height:619px;background:#000;border-radius:18px;overflow:hidden;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 0 2px #2c2c2e}" +
+  ".gm canvas{position:absolute;inset:0;width:100%;height:100%}.gm .ghud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;font-size:22px;pointer-events:none}.gm .ghud b{font-size:26px}" +
+  ".gm .gside{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;font-size:22px;max-height:760px;overflow:auto;padding-right:4px}" +
+  ".gm .ghow{line-height:1.5;color:#d6d6db}.gm .gnote{font-size:20px;font-weight:700;color:#FFD60A;line-height:1.45}" +
+  ".gm .gctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.gm .gb{min-height:60px;padding:10px 22px;border-radius:16px;border:0;background:#0A84FF;color:#fff;font-size:24px;font-weight:700;line-height:1.2;font-family:inherit;cursor:pointer}" +
+  ".gm .gb.gh{background:transparent;border:2px solid #0A84FF;color:#64aaff;min-width:60px}.gm .gb:disabled{opacity:.4;cursor:default}" +
+  ".gm input[type=range]{flex:1;min-width:150px;height:50px;accent-color:#0A84FF}.gm .val{font-weight:800;font-size:28px;font-variant-numeric:tabular-nums}" +
+  ".gm .gmsg{min-height:30px;font-weight:700;line-height:1.45}.gm .gmsg.ok{color:#30d158}.gm .gmsg.no{color:#ff6b6b}" +
+  ".gm .gres{background:#1c1c1f;border-radius:16px;padding:16px 18px;line-height:1.45}.gm .gres:empty{display:none}.gm .gres textarea{width:100%;min-height:90px;font-size:22px;line-height:1.4;font-family:inherit;border-radius:12px;background:#000;color:#fff;border:1px solid #3a3a3c;padding:10px;margin-top:8px}" +
+  ".gm .chipb{background:#FFD60A;color:#000;border-radius:12px;padding:8px 14px;font-weight:800;font-size:24px}.gm .qtx{font-size:26px;font-weight:600;line-height:1.45;margin:0 0 12px}" +
+  ".gm .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gm .opts .gb{background:#2c2c2e;border:2px solid #48484a}.gm .new{background:#FFD60A;color:#000;border-radius:8px;padding:0 8px;margin-left:8px;font-weight:800}" +
+  ".gm .grow{display:flex;gap:10px;align-items:center;width:100%}.gm .mute{color:#a1a1a8}.gm .small{font-size:19px}";
+document.head.appendChild(css);
+root.innerHTML = '<div class="gst"><canvas></canvas><div class="ghud"><span class="hl"></span><span class="hr"></span></div></div>' +
+  '<div class="gside"><div class="ghow"></div><div class="gctl"></div><div class="gmsg"></div><div class="gres"></div><div class="gnote"></div></div>';
+var $ = function (s) { return root.querySelector(s); };
+var stage = $('.gst'), cv = $('canvas'), cx = cv.getContext('2d'), CTL = $('.gctl');
+var W = stage.clientWidth || 1100, H = stage.clientHeight || 619, RW = 0;
+var UQ = new URLSearchParams(location.search), SOLO = UQ.get('s') === '1' && UQ.get('solo') === '1', LIM = SOLO && UQ.has('tries'), T = +UQ.get('tries') || 0, used = 0;
+// 무대는 1920×1080 장면 안에서 축소되어 보이므로, 그리기는 장면 좌표(1100×619)로 하고 화면 크기에 맞춰 선명하게
+function fit() { var r = cv.getBoundingClientRect(); if (!r.width) return; RW = r.width; W = stage.clientWidth; H = stage.clientHeight; var k = r.width / W * (devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cx.setTransform(k, 0, 0, k, 0, 0); }
+function ensureFit() { var r = cv.getBoundingClientRect(); if (r.width && Math.abs(r.width - RW) > .5) fit(); }
+addEventListener('resize', function () { RW = 0; if (G && G.ready) G.draw(); });
+const g = 9.8, esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hud = (l, r) => { $('.hl').innerHTML = l; $('.hr').innerHTML = r || ''; };
+const msg = (t, k) => { const m = $('.gmsg'); m.textContent = t; m.className = 'gmsg ' + (k || ''); };
+function arrow(x1, y1, x2, y2, col, w, label) {
+  const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return;
+  cx.strokeStyle = cx.fillStyle = col; cx.lineWidth = w || 4; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2 - Math.cos(a) * 10, y2 - Math.sin(a) * 10); cx.stroke();
+  cx.beginPath(); cx.moveTo(x2, y2); cx.lineTo(x2 - Math.cos(a - .45) * 16, y2 - Math.sin(a - .45) * 16); cx.lineTo(x2 - Math.cos(a + .45) * 16, y2 - Math.sin(a + .45) * 16); cx.fill();
+  if (label) { cx.font = '600 15px system-ui'; cx.textAlign = 'center'; const nx = -Math.sin(a), ny = Math.cos(a); cx.fillText(label, (x1 + x2) / 2 + nx * 18, (y1 + y2) / 2 + ny * 18 + 5); }
+}
+const text = (t, x, y, col, size, al) => { cx.fillStyle = col || '#fff'; cx.font = (size ? '600 ' + size : '600 15') + 'px system-ui'; cx.textAlign = al || 'left'; cx.fillText(t, x, y); };
+let raf = 0; const loop = (f) => { cancelAnimationFrame(raf); let t0 = performance.now(); const step = (t) => { const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (f(dt) !== false) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
+const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+const post = (o) => { try { parent.postMessage(o, '*'); } catch (e) {} };
+
+/* 한 판이 끝났을 때: 기록 보내기 · 돌아보기 · 다시 하기 */
+function finish(v, line) {
+  const R = $('.gres'), low = G.better === 'low';
+  if (SOLO) { used++; post({ type: 'game', game: G.id, v: v, low: low, txt: G.fmt(v) }); }
+  const left = LIM ? T - used : null, more = !LIM || left > 0;
+  R.innerHTML = '<b style="font-size:26px">내 기록 ' + esc(G.fmt(v)) + '</b><div class="mute small">' + esc(line) + '</div>' +
+    (SOLO ? '<div style="margin-top:12px">다음에 한다면 무엇을 바꿔 볼까? 왜?</div><textarea maxlength="200" placeholder="예) 얼음에서는 너무 멀리 가서 미는 속력을 줄여 볼래요. 마찰력이 작으니까요."></textarea><div class="gctl" style="margin-top:8px"><button class="gb" data-r="send">돌아보기 보내기</button></div>' : '') +
+    '<div class="gctl" style="margin-top:10px"><button class="gb gh" data-r="again"' + (more ? '' : ' disabled') + '>' + (more ? '다시 하기' + (LIM ? ' (남은 기회 ' + left + '번)' : '') : '기회를 다 썼어요') + '</button></div>';
+  const sb = R.querySelector('[data-r=send]');
+  if (sb) sb.onclick = () => { const t = R.querySelector('textarea').value.trim(); if (!t) { R.querySelector('textarea').focus(); return; } post({ type: 'gamerefl', game: G.id, refl: t.slice(0, 200) }); sb.disabled = true; sb.textContent = '보냈어요'; };
+  R.querySelector('[data-r=again]').onclick = () => start();
+}
+/* ---------- 전기 1차시 마찰 전기 · 끌까? 밀까? ----------
+   두 물체의 대전 상태가 주어진다 (전자를 얻음·잃음 또는 (+)·(−)). 다른 종류면 인력, 같은 종류면 척력.
+   40초 동안 판정 · 점수 = 맞힌 수 − 틀린 수 (높을수록 위) · 어느 종류인지는 답을 누른 뒤에만 보여 줌 */
+const FRIC_O = [['털가죽으로 문지른 에보나이트 막대', -1], ['에보나이트 막대로 문지른 털가죽', 1], ['명주로 문지른 유리막대', 1], ['유리막대로 문지른 명주', -1],
+  ['전자를 얻은 풍선', -1], ['전자를 잃은 빨대', 1], ['(+)로 대전된 금속구', 1], ['(−)로 대전된 금속구', -1], ['전자를 잃은 털실', 1], ['전자를 얻은 플라스틱 자', -1]];
+const E1 = { gate: true, id: 'fric', n: 1, title: '끌까? 밀까?', link: '1차시 마찰 전기',
+  how: '두 물체가 가까이 있어요. 두 물체 사이에 작용하는 전기력이 끌어당기는 힘인지 밀어내는 힘인지 빠르게 눌러요. 40초 동안 계속돼요.',
+  note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요.',
+  better: 'high', fmt: (v) => v + '점',
+  ui() { return ['끌어당겨요', '밀어내요'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:170px">' + n + '</button>').join(''); },
+  bind() { [0, 1].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },
+  init() { this.ok = 0; this.no = 0; this.left = 40; this.fb = null; this.next(); let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(); this.left -= Math.min(.05, (now - last) / 1000); last = now;
+      if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); finish(this.ok - this.no, '맞힘 ' + this.ok + '개 · 틀림 ' + this.no + '개'); return false; } this.draw(); }); },
+  next() { let a, b; do { a = FRIC_O[Math.floor(Math.random() * FRIC_O.length)]; b = FRIC_O[Math.floor(Math.random() * FRIC_O.length)]; } while (a === b || (this.q && this.q[0] === a && this.q[1] === b));
+    this.q = [a, b]; this.ans = a[1] === b[1] ? 1 : 0; },
+  choose(i) { if (this.done || !this.q) return; const ok = i === this.ans, s = (o) => (o[1] > 0 ? '(+)' : '(−)'); ok ? this.ok++ : this.no++;
+    this.fb = { ok: ok, t: performance.now(), txt: '방금 문제 → A ' + s(this.q[0]) + ' · B ' + s(this.q[1]) + ' → ' + (this.ans ? '같은 종류라 밀어내요' : '다른 종류라 끌어당겨요') }; this.next(); },
+  wrap(t, x, y) { const sp = t.indexOf(' ', Math.floor(t.length / 2) - 3); if (t.length > 12 && sp > 0) { text(t.slice(0, sp), x, y, '#f5f5f7', 28, 'center'); text(t.slice(sp + 1), x, y + 36, '#f5f5f7', 28, 'center'); } else text(t, x, y + 18, '#f5f5f7', 28, 'center'); },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (!this.q) return;
+    [[60, 'A'], [W - 460, 'B']].forEach((p, i) => { cx.fillStyle = '#2c2c2e'; cx.beginPath(); cx.roundRect(p[0], 130, 400, 220, 26); cx.fill(); text(p[1], p[0] + 24, 172, '#FFD60A', 30);
+      this.wrap(this.q[i][0], p[0] + 200, 236); });
+    text('↔', W / 2, 262, '#a1a1a8', 54, 'center');
+    if (this.fb && performance.now() - this.fb.t < 1300) { text(this.fb.ok ? '정답!' : '아쉬워요', W / 2, 420, this.fb.ok ? '#30D158' : '#FF6A3D', 30, 'center'); text(this.fb.txt, W / 2, 462, '#d6d6db', 24, 'center'); }
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 530, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 530, (W - 120) * this.left / 40, 16);
+    hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
+  } };
+
+/* ---------- 전기 2차시 정전기 유도 · 금속박 각도 맞추기 ----------
+   대전체를 끌어 금속판에 가까이 가져가면 금속박이 벌어진다. 점선(목표 각도)에 맞춘 뒤 「고정하기」.
+   5단계 · 기록 = 목표와의 각도 차이 합 (작을수록 위) · 각도는 거리에 따라 연속으로 변하는 설명용 모형
+   막대의 부호는 처음부터 보이지만, 금속판·금속박이 어떤 전하를 띠는지는 고정한 뒤에만 보여 줌 */
+const IND_T = [18, 34, 10, 44, 26], PLX = 400, PLY = 230, PVY = 330, FLEN = 120;
+const E2 = { gate: true, id: 'induc', n: 2, title: '금속박 각도 맞추기', link: '2차시 정전기 유도',
+  how: '대전된 막대를 손가락으로 끌어 금속판 가까이 가져가 보세요. 가까울수록 금속박이 더 벌어져요. 점선처럼 벌어지면 「고정하기」를 눌러요. 막대는 금속판에 닿지 않아요.',
+  note: '기록 기준: 5단계에서 목표 각도와 얼마나 달랐는지를 모두 더한 값이에요. 작을수록 위예요. 각도는 거리에 따른 변화를 보여 주는 모형이에요.',
+  better: 'low', fmt: (v) => v + '° 차이',
+  ui() { return '<button class="gb" data-r="fix">고정하기</button><button class="gb" data-r="next" style="display:none">다음 단계 →</button>'; },
+  bind() { CTL.querySelector('[data-r=fix]').onclick = () => this.fix(); CTL.querySelector('[data-r=next]').onclick = () => this.advance(); },
+  init() { this.r = 0; this.err = 0; this.newRound(); },
+  newRound() { this.sign = Math.random() < .5 ? 1 : -1; this.tip = { x: 790, y: 110 }; this.ph = 0; this.drag = false; this.res = null; this.th = this.angle();
+    CTL.querySelector('[data-r=fix]').style.display = ''; CTL.querySelector('[data-r=next]').style.display = 'none'; msg(''); this.draw(); },
+  angle() { const d = Math.hypot(this.tip.x - PLX, this.tip.y - PLY); return 60 * Math.pow(Math.max(0, 1 - (d - 44) / 380), 1.5); },
+  place(e) { const q = pt(e); let x = Math.max(40, Math.min(W - 270, q.x)), y = Math.max(70, Math.min(PLY - 30, q.y)), dx = x - PLX, dy = y - PLY, d = Math.hypot(dx, dy);
+    if (d < 44) { x = PLX + dx / d * 44; y = PLY + dy / d * 44; } this.tip = { x: x, y: y }; this.th = this.angle(); },
+  down(e) { if (this.ph) return; this.drag = true; this.place(e); this.draw(); },
+  move(e) { if (this.drag && !this.ph) { this.place(e); this.draw(); } },
+  up() { this.drag = false; },
+  fix() { if (this.ph || this.done) return; this.ph = 1; const e = Math.round(Math.abs(this.th - IND_T[this.r])); this.err += e; this.res = e;
+    msg('금속박은 막대와 같은 종류의 전하를 띠어요. 금속 안의 자유전자가 이동했기 때문이에요. (목표와 ' + e + '° 차이)', e <= 4 ? 'ok' : '');
+    CTL.querySelector('[data-r=fix]').style.display = 'none'; const nb = CTL.querySelector('[data-r=next]'); nb.style.display = ''; nb.textContent = this.r + 1 >= IND_T.length ? '결과 보기' : '다음 단계 →'; this.draw(); },
+  advance() { this.r++; if (this.r >= IND_T.length) { this.done = true; this.draw(); finish(this.err, '다섯 번의 각도 차이를 모두 더했어요'); return; } this.newRound(); },
+  foils(th, col, dash) { cx.strokeStyle = col; cx.lineWidth = dash ? 3 : 8; cx.lineCap = 'round'; cx.setLineDash(dash ? [8, 8] : []);
+    [-1, 1].forEach((s) => { const a = th * Math.PI / 180; cx.beginPath(); cx.moveTo(PLX, PVY); cx.lineTo(PLX + s * FLEN * Math.sin(a), PVY + FLEN * Math.cos(a)); cx.stroke(); }); cx.setLineDash([]); },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (this.r === undefined) return;
+    const tx = this.tip.x, ty = this.tip.y; cx.strokeStyle = this.sign > 0 ? '#FF6A3D' : '#64D2FF'; cx.lineWidth = 26; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(tx + 230, ty); cx.stroke();
+    text(this.sign > 0 ? '(+) 대전체' : '(−) 대전체', tx + 130, ty - 26, '#fff', 24, 'center');
+    cx.strokeStyle = '#6e7681'; cx.lineWidth = 5; cx.strokeRect(PLX - 110, 300, 220, 250); cx.fillStyle = 'rgba(120,170,255,.07)'; cx.fillRect(PLX - 110, 300, 220, 250);
+    cx.strokeStyle = '#c9ced6'; cx.lineWidth = 10; cx.beginPath(); cx.moveTo(PLX, PLY + 4); cx.lineTo(PLX, PVY); cx.stroke();
+    cx.fillStyle = '#d8dde6'; cx.beginPath(); cx.roundRect(PLX - 70, PLY - 14, 140, 18, 8); cx.fill();
+    this.foils(IND_T[this.r], '#8a8f98', true); this.foils(this.th, '#FFD60A', false);
+    cx.fillStyle = '#c9ced6'; cx.beginPath(); cx.arc(PLX, PVY, 9, 0, 6.2832); cx.fill();
+    if (!this.drag && !this.ph && Math.hypot(this.tip.x - 790, this.tip.y - 110) < 1) text('☝ 막대를 끌어 보세요', 910, 190, '#FFD60A', 24, 'center');
+    if (this.ph) { const sg = (v) => (v > 0 ? '+' : '−'), c = '#FFD60A';
+      text(sg(-this.sign), PLX - 96, PLY - 24, c, 34); text(sg(-this.sign), PLX + 82, PLY - 24, c, 34);
+      const a = this.th * Math.PI / 180; [-1, 1].forEach((s) => { for (let k = 1; k <= 2; k++) text(sg(this.sign), PLX + s * (FLEN * k / 2.6) * Math.sin(a) + s * 14, PVY + (FLEN * k / 2.6) * Math.cos(a) + 8, c, 30, 'center'); }); }
+    text('점선 = 목표 각도 · 노란 선 = 지금 각도', 60, H - 22, '#a1a1a8', 20);
+    hud('<b>' + Math.min(this.r + 1, IND_T.length) + ' / ' + IND_T.length + '단계</b>', '<b>' + Math.round(this.th) + '°</b> → 목표 <b>' + IND_T[this.r] + '°</b>');
+  } };
+
+/* ---------- 전기 3차시 전류와 전압 · 불이 켜질까? ----------
+   전지·전구·스위치가 들어 있는 회로가 나온다. 전류가 흐를 수 있는 닫힌 회로인지 판단해 「켜져요 / 안 켜져요」.
+   40초 · 점수 = 맞힌 수 − 틀린 수 (높을수록 위) · 전구의 불빛은 답을 누른 뒤에만 보여 줌 */
+const CIR = { x0: 250, y0: 150, x1: 850, y1: 400 };
+const E3 = { gate: true, id: 'circuit', n: 3, title: '불이 켜질까?', link: '3차시 전류와 전압',
+  how: '전지, 전구, 스위치를 도선으로 이은 회로가 나와요. 전구에 불이 켜질지 안 켜질지 빠르게 눌러요. 40초 동안 계속돼요.',
+  note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 전지·전구·도선은 모두 멀쩡하다고 생각해요.',
+  better: 'high', fmt: (v) => v + '점',
+  ui() { return ['켜져요', '안 켜져요'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:170px">' + n + '</button>').join(''); },
+  bind() { [0, 1].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },
+  init() { this.ok = 0; this.no = 0; this.left = 40; this.fb = null; this.next(); let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(); this.left -= Math.min(.05, (now - last) / 1000); last = now;
+      if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); finish(this.ok - this.no, '맞힘 ' + this.ok + '개 · 틀림 ' + this.no + '개'); return false; } this.draw(); }); },
+  next() { const r = Math.random(), prev = this.q && this.q.kind; let kind = r < .34 ? 'ok' : r < .58 ? 'sw' : r < .84 ? 'gap' : 'nob';
+    if (kind === prev && Math.random() < .5) kind = 'ok';
+    this.q = { kind: kind, gap: Math.floor(Math.random() * 6), flip: Math.random() < .5 }; this.lit = kind === 'ok'; this.t0 = performance.now(); this.rev = null; },
+  choose(i) { if (this.done || !this.q) return; const ok = (i === 0) === this.lit; ok ? this.ok++ : this.no++;
+    const why = { ok: '끊김 없는 닫힌 회로라 전류가 흘러요', sw: '스위치가 열려 있어 회로가 끊겼어요', gap: '도선이 끊겨 전류가 흐를 수 없어요', nob: '전지가 없어 전류를 흐르게 할 전압이 없어요' }[this.q.kind];
+    this.fb = { ok: ok, t: performance.now(), txt: why, q: this.q }; this.next(); },
+  circuit(q, ox, oy, k, reveal) {
+    const w = (CIR.x1 - CIR.x0), h = (CIR.y1 - CIR.y0), X = (x) => ox + (x - CIR.x0) * k, Y = (y) => oy + (y - CIR.y0) * k;
+    const segs = [[CIR.x0, CIR.y0, CIR.x0 + w * .5 - 30, CIR.y0], [CIR.x0 + w * .5 + 30, CIR.y0, CIR.x1, CIR.y0], [CIR.x1, CIR.y0, CIR.x1, CIR.y0 + h * .35], [CIR.x1, CIR.y0 + h * .65, CIR.x1, CIR.y1],
+      [CIR.x1, CIR.y1, CIR.x0, CIR.y1], [CIR.x0, CIR.y1, CIR.x0, CIR.y0 + h * .65], [CIR.x0, CIR.y0 + h * .35, CIR.x0, CIR.y0]];
+    const gapAt = q.kind === 'gap' ? [0, 1, 3, 4, 5, 6][q.gap] : -1;
+    cx.lineCap = 'round'; cx.lineWidth = 6 * k; cx.strokeStyle = '#d0d4da';
+    segs.forEach((s, i) => { if (i === gapAt) { const mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2, dx = (s[2] - s[0]) / 2, dy = (s[3] - s[1]) / 2, f = .12;
+      cx.beginPath(); cx.moveTo(X(s[0]), Y(s[1])); cx.lineTo(X(mx - dx * f), Y(my - dy * f)); cx.stroke(); cx.beginPath(); cx.moveTo(X(mx + dx * f), Y(my + dy * f)); cx.lineTo(X(s[2]), Y(s[3])); cx.stroke(); }
+      else { cx.beginPath(); cx.moveTo(X(s[0]), Y(s[1])); cx.lineTo(X(s[2]), Y(s[3])); cx.stroke(); } });
+    // 전구 (위쪽 가운데)
+    const bx = X(CIR.x0 + w * .5), by = Y(CIR.y0), on = reveal && q.kind === 'ok';
+    if (on) { const g = cx.createRadialGradient(bx, by, 4, bx, by, 80 * k); g.addColorStop(0, 'rgba(255,214,10,.75)'); g.addColorStop(1, 'rgba(255,214,10,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(bx, by, 80 * k, 0, 6.2832); cx.fill(); }
+    cx.fillStyle = on ? '#FFE680' : '#3b4048'; cx.strokeStyle = '#d0d4da'; cx.lineWidth = 4 * k; cx.beginPath(); cx.arc(bx, by, 30 * k, 0, 6.2832); cx.fill(); cx.stroke();
+    cx.strokeStyle = on ? '#fff' : '#8a8f98'; cx.lineWidth = 3 * k; cx.beginPath(); cx.moveTo(bx - 14 * k, by + 12 * k); cx.lineTo(bx - 6 * k, by - 6 * k); cx.lineTo(bx + 6 * k, by + 6 * k); cx.lineTo(bx + 14 * k, by - 12 * k); cx.stroke();
+    // 스위치 (오른쪽 가운데)
+    const sx = X(CIR.x1), sy = Y(CIR.y0 + h * .5), open = q.kind === 'sw';
+    cx.fillStyle = '#FFD60A'; [-1, 1].forEach((s) => { cx.beginPath(); cx.arc(sx, sy + s * 34 * k, 6 * k, 0, 6.2832); cx.fill(); });
+    cx.strokeStyle = '#FFD60A'; cx.lineWidth = 5 * k; cx.beginPath(); cx.moveTo(sx, sy + 34 * k); cx.lineTo(open ? sx + 30 * k : sx, open ? sy - 24 * k : sy - 34 * k); cx.stroke();
+    // 전지 (왼쪽 가운데, 볼록한 쪽이 +) — 전지가 없으면 도선만
+    const ax = X(CIR.x0), ay = Y(CIR.y0 + h * .5);
+    if (q.kind === 'nob') { cx.strokeStyle = '#d0d4da'; cx.lineWidth = 6 * k; cx.beginPath(); cx.moveTo(ax, Y(CIR.y0 + h * .35)); cx.lineTo(ax, Y(CIR.y0 + h * .65)); cx.stroke(); }
+    else { const up = q.flip ? 1 : -1; cx.fillStyle = '#17222f'; cx.strokeStyle = '#d0d4da'; cx.lineWidth = 3 * k; cx.beginPath(); cx.roundRect(ax - 22 * k, ay - 40 * k, 44 * k, 80 * k, 6 * k); cx.fill(); cx.stroke();
+      cx.fillStyle = '#d0d4da'; cx.fillRect(ax - 8 * k, up > 0 ? ay + 40 * k : ay - 48 * k, 16 * k, 8 * k); cx.fillStyle = '#FF6A3D'; cx.font = '700 ' + 18 * k + 'px system-ui'; cx.textAlign = 'center'; cx.fillText('+', ax, up > 0 ? ay + 30 * k : ay - 20 * k); cx.fillStyle = '#64D2FF'; cx.fillText('−', ax, up > 0 ? ay - 20 * k : ay + 30 * k); }
+  },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (!this.q) return;
+    this.circuit(this.q, 200, 200, 1, false);
+    if (this.fb && performance.now() - this.fb.t < 1400) { const f = this.fb; this.circuit(f.q, 790, 74, .4, true); text(f.ok ? '정답!' : '아쉬워요', 910, 198, f.ok ? '#30D158' : '#FF6A3D', 26, 'center'); text('방금 회로 → ' + f.txt, W / 2, 490, '#d6d6db', 24, 'center'); }
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 530, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 530, (W - 120) * this.left / 40, 16);
+    hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
+  } };
+
+/* ---------- 전기 4차시 전류·전압·저항 · 전류 순위 ----------
+   전지(같은 종류) n개를 직렬로, 같은 전구 m개를 직렬로 연결한 회로 세 개. 전류의 세기는 전압÷저항 ∝ n÷m.
+   5단계 · 전류가 센 회로부터 차례로 누른다 · 틀리면 +5초 · 기록 = 걸린 시간 (짧을수록 위)
+   전지 수·전구 수의 숫자는 처음부터 그림으로 보이지만, 전류의 상대 크기는 맞힌 뒤에만 보여 줌 */
+const RANK_C = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3]];
+const E4 = { gate: true, id: 'rank', n: 4, title: '전류 순위 맞히기', link: '4차시 전류·전압·저항 사이의 관계',
+  how: '같은 전지와 같은 전구로 만든 회로 세 개가 있어요. 전류가 센 회로부터 1 → 2 → 3 차례로 눌러요. 전지가 많으면 전압이, 전구가 많으면 저항이 커져요.',
+  note: '기록 기준: 5단계를 모두 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 전구의 저항은 모두 같고 일정하다고 생각해요.',
+  better: 'low', fmt: (v) => v.toFixed(1) + '초',
+  ui() { return '<button class="gb gh" data-r="undo">다시 고르기</button><button class="gb" data-r="next" style="display:none">다음 단계 →</button>'; },
+  bind() { CTL.querySelector('[data-r=undo]').onclick = () => { if (!this.lock) { this.pk = []; this.draw(); } }; CTL.querySelector('[data-r=next]').onclick = () => this.advance(); },
+  init() { this.r = 0; this.t = 0; this.pen = 0; this.newRound(); let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!this.lock) this.t += dt; this.draw(); }); },
+  newRound() { let c; do { const pool = RANK_C.slice().sort(() => Math.random() - .5); c = []; pool.forEach((p) => { if (c.length < 3 && !c.some((q) => q[0] * p[1] === q[1] * p[0])) c.push(p); }); } while (c.length < 3);
+    this.C = c; this.pk = []; this.reveal = false; this.lock = false; CTL.querySelector('[data-r=next]').style.display = 'none'; msg(''); },
+  geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 104, w: w, h: H - 214 }; },
+  down(e) { if (this.lock || this.done) return; const q = pt(e);
+    for (let i = 0; i < 3; i++) { const g = this.geo(i); if (q.x > g.x && q.x < g.x + g.w && q.y > g.y && q.y < g.y + g.h && this.pk.indexOf(i) < 0) { this.pk.push(i); break; } }
+    if (this.pk.length === 3) this.check(); this.draw(); },
+  cur(i) { return this.C[i][0] / this.C[i][1]; },
+  check() { const ok = this.pk.every((i, k) => k === 0 || this.cur(this.pk[k - 1]) > this.cur(i));
+    if (!ok) { this.pen += 5; msg('틀렸어요! 5초가 더해져요. 전압과 저항을 다시 생각해 보세요.', 'no'); this.lock = true; setTimeout(() => { this.pk = []; this.lock = false; }, 1100); return; }
+    this.reveal = true; this.lock = true; msg((this.r + 1) + '단계 정답! 전류 = 전압 ÷ 저항 이에요. 「다음 단계」를 눌러요.', 'ok');
+    const nb = CTL.querySelector('[data-r=next]'); nb.style.display = ''; nb.textContent = this.r + 1 >= 5 ? '결과 보기' : '다음 단계 →'; },
+  advance() { this.r++; if (this.r >= 5) { this.done = true; this.draw(); finish(Math.round((this.t + this.pen) * 10) / 10, '걸린 시간 ' + this.t.toFixed(1) + '초 + 틀려서 더한 시간 ' + this.pen + '초'); return; } this.newRound(); this.draw(); },
+  battery(x, y, s) { cx.fillStyle = '#17222f'; cx.strokeStyle = '#d0d4da'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(x - 13 * s, y - 24 * s, 26 * s, 48 * s, 5 * s); cx.fill(); cx.stroke(); cx.fillStyle = '#d0d4da'; cx.fillRect(x - 5 * s, y - 30 * s, 10 * s, 6 * s); },
+  bulb(x, y, s) { cx.fillStyle = '#3b4048'; cx.strokeStyle = '#d0d4da'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, 20 * s, 0, 6.2832); cx.fill(); cx.stroke(); cx.strokeStyle = '#8a8f98'; cx.beginPath(); cx.moveTo(x - 9 * s, y + 8 * s); cx.lineTo(x - 3 * s, y - 5 * s); cx.lineTo(x + 3 * s, y + 5 * s); cx.lineTo(x + 9 * s, y - 8 * s); cx.stroke(); },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (!this.C) return;
+    this.C.forEach((c, i) => { const g = this.geo(i), k = this.pk.indexOf(i); cx.fillStyle = '#0d2236'; cx.fillRect(g.x, g.y, g.w, g.h); cx.strokeStyle = k >= 0 ? '#FFD60A' : '#3a4a5a'; cx.lineWidth = k >= 0 ? 5 : 3; cx.strokeRect(g.x, g.y, g.w, g.h);
+      const cxm = g.x + g.w / 2, bw = g.w - 60, lx = cxm - bw / 2, rx = cxm + bw / 2, ty = g.y + 80, by2 = g.y + g.h - 50;
+      cx.strokeStyle = '#d0d4da'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(lx, ty); cx.lineTo(lx, by2); cx.lineTo(rx, by2); cx.lineTo(rx, ty); cx.lineTo(lx, ty); cx.stroke();
+      cx.fillStyle = '#0d2236'; cx.fillRect(lx - 20, ty + 22, 40, c[0] * 56 + 8); for (let j = 0; j < c[0]; j++) this.battery(lx, ty + 50 + j * 56, 1);
+      cx.fillStyle = '#0d2236'; cx.fillRect(rx - 24, ty + 22, 48, c[1] * 54 + 8); for (let j = 0; j < c[1]; j++) this.bulb(rx, ty + 50 + j * 54, 1);
+      text(String.fromCharCode(65 + i), g.x + 14, g.y - 14, '#a1a1a8', 22); text('전지 ' + c[0] + '개 · 전구 ' + c[1] + '개', cxm, g.y + 40, '#f5f5f7', 22, 'center');
+      if (k >= 0) { cx.fillStyle = '#FFD60A'; cx.beginPath(); cx.arc(g.x + g.w - 30, g.y - 26, 20, 0, 6.2832); cx.fill(); text(String(k + 1), g.x + g.w - 30, g.y - 18, '#000', 22, 'center'); }
+      if (this.reveal) text('전압 ' + c[0] + ' ÷ 저항 ' + c[1] + ' = 전류 ' + (Math.round(c[0] / c[1] * 100) / 100), cxm, g.y + g.h + 34, '#FFD60A', 21, 'center'); });
+    if (!this.reveal) text('전류가 센 회로부터 1 → 2 → 3 차례로 눌러요', W / 2, H - 22, '#a1a1a8', 18, 'center');
+    hud('<b>' + Math.min(5, this.r + 1) + ' / 5단계</b>', '<b>' + (this.t + this.pen).toFixed(1) + '초</b>' + (this.pen ? ' (+' + this.pen + ')' : ''));
+  } };
+
+/* ---------- 전기 5차시 옴의 법칙 · 옴의 법칙 스피드 ----------
+   V = I × R 로 전류·전압·저항 중 모르는 값을 구한다 (정수 답). 40초 · 점수 = 맞힌 수 − 틀린 수 (높을수록 위)
+   보기 네 개 중 하나를 누른다 · 정답은 누른 뒤에만 알려 줌 */
+const E5 = { gate: true, id: 'ohm', n: 5, title: '옴의 법칙 스피드', link: '5차시 옴의 법칙과 도체·부도체·반도체',
+  how: '전압(V), 전류(A), 저항(Ω) 중 두 값이 주어져요. 옴의 법칙으로 나머지 한 값을 구해 보기에서 눌러요. 40초 동안 계속돼요. 종이에 계산해도 좋아요.',
+  note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 도선의 저항은 무시하고 저항 하나만 생각해요.',
+  better: 'high', fmt: (v) => v + '점',
+  ui() { return [0, 1, 2, 3].map((i) => '<button class="gb" data-r="s' + i + '" style="min-width:110px">·</button>').join(''); },
+  bind() { [0, 1, 2, 3].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },
+  init() { this.ok = 0; this.no = 0; this.left = 40; this.fb = null; this.next(); let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(); this.left -= Math.min(.05, (now - last) / 1000); last = now;
+      if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); finish(this.ok - this.no, '맞힘 ' + this.ok + '개 · 틀림 ' + this.no + '개'); return false; } this.draw(); }); },
+  next() { const R = [2, 3, 4, 5, 6, 8, 10][Math.floor(Math.random() * 7)], I = 1 + Math.floor(Math.random() * 5), V = I * R, kind = ['I', 'V', 'R'][Math.floor(Math.random() * 3)];
+    const ans = kind === 'I' ? I : kind === 'V' ? V : R, pool = [I, V, R, I + 1, Math.max(1, ans - 1), ans + 2, ans * 2, V + R, Math.max(1, R - 1)].filter((x) => x !== ans && x > 0);
+    const opts = [ans]; pool.sort(() => Math.random() - .5).forEach((x) => { if (opts.length < 4 && opts.indexOf(x) < 0) opts.push(x); }); let z = 1; while (opts.length < 4) { if (opts.indexOf(ans + z) < 0) opts.push(ans + z); z++; }
+    opts.sort(() => Math.random() - .5); this.q = { I: I, V: V, R: R, kind: kind, ans: ans, opts: opts };
+    const u = { I: ' A', V: ' V', R: ' Ω' }; this.u = u; CTL.querySelectorAll('.gb').forEach((b, i) => { b.textContent = opts[i] + u[kind]; }); },
+  choose(i) { if (this.done || !this.q) return; const q = this.q, ok = q.opts[i] === q.ans; ok ? this.ok++ : this.no++;
+    this.fb = { ok: ok, t: performance.now(), txt: '방금 문제 → V = I × R 이므로 ' + (q.kind === 'I' ? 'I = ' + q.V + ' ÷ ' + q.R + ' = ' + q.I + ' A' : q.kind === 'V' ? 'V = ' + q.I + ' × ' + q.R + ' = ' + q.V + ' V' : 'R = ' + q.V + ' ÷ ' + q.I + ' = ' + q.R + ' Ω') }; this.next(); },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (!this.q) return; const q = this.q, S = (k, v) => (q.kind === k ? '?' : v);
+    cx.fillStyle = '#2c2c2e'; cx.beginPath(); cx.roundRect(60, 120, W - 120, 240, 26); cx.fill();
+    text('전압 ' + S('V', q.V + ' V'), 120, 200, '#f5f5f7', 40); text('전류 ' + S('I', q.I + ' A'), 120, 262, '#f5f5f7', 40); text('저항 ' + S('R', q.R + ' Ω'), 120, 324, '#f5f5f7', 40);
+    text({ I: '전류는 몇 A일까?', V: '전압은 몇 V일까?', R: '저항은 몇 Ω일까?' }[q.kind], W - 100, 262, '#FFD60A', 38, 'right');
+    if (this.fb && performance.now() - this.fb.t < 1500) { text(this.fb.ok ? '정답!' : '아쉬워요', W / 2, 430, this.fb.ok ? '#30D158' : '#FF6A3D', 30, 'center'); text(this.fb.txt, W / 2, 472, '#d6d6db', 24, 'center'); }
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 540, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 540, (W - 120) * this.left / 40, 16);
+    hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
+  } };
+
+/* ---------- 전기 6차시 저항의 연결 · 합성 저항 스피드 ----------
+   저항 두세 개가 직렬 또는 병렬로 연결되어 있다. 전체 저항(합성 저항)을 구해 보기에서 고른다 (답은 모두 정수).
+   40초 · 점수 = 맞힌 수 − 틀린 수 (높을수록 위) · 풀이는 답을 누른 뒤에만 보여 줌 */
+const CONN_S = [[2, 3], [4, 6], [10, 20], [5, 5, 10], [3, 3, 3], [6, 12], [8, 2], [1, 4, 5]];
+const CONN_P = [[6, 6], [4, 4], [10, 10], [3, 6], [6, 12], [12, 12], [20, 20], [30, 60], [6, 6, 6], [3, 3, 3], [4, 12], [12, 6, 4]];
+const E6 = { gate: true, id: 'conn', n: 6, title: '합성 저항 스피드', link: '6차시 저항의 직렬연결과 병렬연결',
+  how: '저항들이 직렬 또는 병렬로 연결되어 있어요. 연결 방법을 보고 전체 저항(합성 저항)이 몇 Ω인지 보기에서 눌러요. 40초 동안 계속돼요. 종이에 계산해도 좋아요.',
+  note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 도선의 저항은 무시해요.',
+  better: 'high', fmt: (v) => v + '점',
+  ui() { return [0, 1, 2, 3].map((i) => '<button class="gb" data-r="s' + i + '" style="min-width:110px">·</button>').join(''); },
+  bind() { [0, 1, 2, 3].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },
+  init() { this.ok = 0; this.no = 0; this.left = 40; this.fb = null; this.next(); let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(); this.left -= Math.min(.05, (now - last) / 1000); last = now;
+      if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); finish(this.ok - this.no, '맞힘 ' + this.ok + '개 · 틀림 ' + this.no + '개'); return false; } this.draw(); }); },
+  val(par, R) { return par ? 1 / R.reduce((a, r) => a + 1 / r, 0) : R.reduce((a, r) => a + r, 0); },
+  next() { const par = Math.random() < .5, set = (par ? CONN_P : CONN_S)[Math.floor(Math.random() * (par ? CONN_P : CONN_S).length)], R = set.slice().sort(() => Math.random() - .5), ans = Math.round(this.val(par, R));
+    const other = Math.round(this.val(!par, R)), pool = [other, Math.max.apply(null, R), Math.min.apply(null, R), ans + 1, Math.max(1, ans - 1), ans * 2, ans + 3].filter((x) => x !== ans && x > 0);
+    const opts = [ans]; pool.sort(() => Math.random() - .5).forEach((x) => { if (opts.length < 4 && opts.indexOf(x) < 0) opts.push(x); }); let z = 1; while (opts.length < 4) { if (opts.indexOf(ans + z) < 0) opts.push(ans + z); z++; }
+    opts.sort(() => Math.random() - .5); this.q = { par: par, R: R, ans: ans, opts: opts }; CTL.querySelectorAll('.gb').forEach((b, i) => { b.textContent = opts[i] + ' Ω'; }); },
+  choose(i) { if (this.done || !this.q) return; const q = this.q, ok = q.opts[i] === q.ans; ok ? this.ok++ : this.no++;
+    this.fb = { ok: ok, t: performance.now(), txt: '방금 문제 → ' + (q.par ? '병렬: 1/R = ' + q.R.map((r) => '1/' + r).join(' + ') + ' → R = ' + q.ans + ' Ω' : '직렬: R = ' + q.R.join(' + ') + ' = ' + q.ans + ' Ω') }; this.next(); },
+  box(x, y, r) { cx.fillStyle = '#17222f'; cx.strokeStyle = '#d0d4da'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(x - 50, y - 26, 100, 52, 8); cx.fill(); cx.stroke(); text(r + ' Ω', x, y + 8, '#f5f5f7', 26, 'center'); },
+  draw() {
+    cx.clearRect(0, 0, W, H); if (!this.q) return; const q = this.q, n = q.R.length;
+    cx.strokeStyle = '#d0d4da'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.fillStyle = '#FFD60A';
+    if (!q.par) { const x0 = 140, x1 = 960, y = 250; cx.beginPath(); cx.moveTo(x0, y); cx.lineTo(x1, y); cx.stroke(); cx.beginPath(); cx.arc(x0, y, 8, 0, 6.2832); cx.fill(); cx.beginPath(); cx.arc(x1, y, 8, 0, 6.2832); cx.fill();
+      q.R.forEach((r, i) => this.box(x0 + (i + 1) * (x1 - x0) / (n + 1), y, r)); }
+    else { const xl = 260, xr = 840, ym = 250, gap = 90; cx.beginPath(); cx.moveTo(140, ym); cx.lineTo(xl, ym); cx.moveTo(xr, ym); cx.lineTo(960, ym);
+      cx.moveTo(xl, ym - gap * (n - 1) / 2); cx.lineTo(xl, ym + gap * (n - 1) / 2); cx.moveTo(xr, ym - gap * (n - 1) / 2); cx.lineTo(xr, ym + gap * (n - 1) / 2); cx.stroke();
+      [140, 960].forEach((x) => { cx.beginPath(); cx.arc(x, ym, 8, 0, 6.2832); cx.fill(); });
+      q.R.forEach((r, i) => { const y = ym + (i - (n - 1) / 2) * gap; cx.beginPath(); cx.moveTo(xl, y); cx.lineTo(xr, y); cx.stroke(); this.box((xl + xr) / 2, y, r); }); }
+    text(q.par ? '병렬 연결' : '직렬 연결', W / 2, 100, '#FFD60A', 30, 'center'); text('합성 저항은 몇 Ω일까?', W / 2, 400, '#f5f5f7', 34, 'center');
+    if (this.fb && performance.now() - this.fb.t < 1700) { text(this.fb.ok ? '정답!' : '아쉬워요', W / 2, 462, this.fb.ok ? '#30D158' : '#FF6A3D', 28, 'center'); text(this.fb.txt, W / 2, 500, '#d6d6db', 22, 'center'); }
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 560, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 560, (W - 120) * this.left / 40, 16);
+    hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
+  } };
+
+const GAMES = { fric: E1, induc: E2, circuit: E3, rank: E4, ohm: E5, conn: E6 }; let G = GAMES[root.dataset.game]; if (!G) return;
+const draw0 = G.draw; G.draw = function () { ensureFit(); draw0.apply(G, arguments); };
+function start() {
+  cancelAnimationFrame(raf); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;
+  $('.ghow').textContent = G.how; $('.gnote').textContent = G.note; $('.gres').innerHTML = ''; msg('');
+  if (LIM && used >= T) { CTL.innerHTML = ''; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text('기회를 다 썼어요', W / 2, H / 2 - 10, '#fff', 34, 'center'); text('선생님이 다시 보내면 새로 할 수 있어요', W / 2, H / 2 + 34, '#a1a1a8', 20, 'center'); hud(''); return; }
+  if (G.gate && !G._go) { CTL.innerHTML = '<button class="gb" data-r="go" style="min-width:220px">시작하기' + (LIM ? ' (기회 ' + (T - used) + '번)' : '') + '</button>'; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text(G.title, W / 2, H / 2, '#fff', 40, 'center'); text('시작하기를 누르면 시간이 흘러요', W / 2, H / 2 + 44, '#a1a1a8', 20, 'center'); hud('');
+    CTL.querySelector('[data-r=go]').onclick = () => { G._go = true; start(); }; return; }
+  G._go = false; CTL.innerHTML = G.ui ? G.ui() : ''; G.ready = false; fit(); G.init(); G.ready = true; if (G.bind) G.bind(); G.draw();
+}
+cv.addEventListener('pointerdown', (e) => { if (!G.ready) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); G.down && G.down(e); });
+cv.addEventListener('pointermove', (e) => G.ready && G.move && G.move(e));
+cv.addEventListener('pointerup', (e) => G.ready && G.up && G.up(e));
+cv.addEventListener('pointercancel', (e) => G.ready && G.up && G.up(e));
+// 장면에 들어올 때 다시 그리기 (축소 배율이 바뀌었을 수 있음)
+const sc = root.closest('section');
+if (window.LESSON && LESSON.onChange) LESSON.onChange.push(function (i) { if (LESSON.scenes[i] === sc) { RW = 0; if (G.ready) G.draw(); else start(); } });
+start();
+})();

@@ -65,8 +65,12 @@ if 'EEConn6' in sims:
     core += (SRC / 'conn6-core.js').read_text(encoding='utf-8') + '\n'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
-# 게임 파일은 이 차시에 없음
-tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
+# 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (전기와 자기 단원 전체 게임 모음 electricity-games.js)
+if meta.get('game'):
+    tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>', f'<script src="heat-games.js?v={V}"></script>', tail)
+    assert f'heat-games.js?v={V}' in tail, '게임 스크립트 연결을 찾지 못했어요'
+else:
+    tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
 tail = re.sub(r'(\.\./\.\./live-tv\.js\?v=)\w+', r'\g<1>' + V, tail)
 
 out = head + scenes + tail
@@ -78,13 +82,20 @@ for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.
     if (SRC / _core).exists():
         (R / 'g2' / 'electricity' / _core).write_text((SRC / _core).read_text(encoding='utf-8'), encoding='utf-8')
 
+# ---------- 게임 모음 electricity-games.js = 공통 엔진(앞) + src/games/*.js + 장면 연결(뒤) ----------
+_G = sorted((SRC / 'games').glob('*.js'))
+_names = [re.search(r"const (\w+) = \{[^\n]*?id: '(\w+)'", f.read_text(encoding='utf-8')) for f in _G]
+_reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _names if m) + ' }; let G = GAMES[root.dataset.game]; if (!G) return;\n'
+(R / 'g2' / 'electricity' / 'electricity-games.js').write_text(
+    (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
+
 # ---------- 차시 목록 ----------
-DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽',
-        2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 정리 카드',
-        3: '멈춘 시계, 스위치를 열고 닫는 회로 시뮬레이션, 전류의 방향, 물의 흐름 비유 · 정리 카드',
-        4: '전지를 더 연결한 전구, 전압을 바꾸며 전류 측정, 전압-전류 그래프, 저항이 생기는 까닭 · 정리 카드',
-        5: '스피커 소리와 전류, 저항기를 끌어 끼우는 옴의 법칙 실험, 그래프 기울기, 물질별 저항, 도체·부도체·반도체 · 정리 카드 · 도전(단면적)',
-        6: '간판과 장식 전구, 계기 영점 맞추기·눈금 읽기, 전선을 끌어 잇는 직렬·병렬 회로 만들기, 멀티탭과 퓨즈 · 정리 카드'}
+DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 게임 끌까? 밀까? · 정리 모션그래픽',
+        2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 게임 금속박 각도 맞추기 · 정리 카드',
+        3: '멈춘 시계, 스위치를 열고 닫는 회로 시뮬레이션, 전류의 방향, 물의 흐름 비유 · 게임 불이 켜질까? · 정리 카드',
+        4: '전지를 더 연결한 전구, 전압을 바꾸며 전류 측정, 전압-전류 그래프, 저항이 생기는 까닭 · 게임 전류 순위 맞히기 · 정리 카드',
+        5: '스피커 소리와 전류, 저항기를 끌어 끼우는 옴의 법칙 실험, 그래프 기울기, 물질별 저항, 도체·부도체·반도체 · 게임 옴의 법칙 스피드 · 정리 카드 · 도전(단면적)',
+        6: '간판과 장식 전구, 계기 영점 맞추기·눈금 읽기, 전선을 끌어 잇는 직렬·병렬 회로 만들기, 멀티탭과 퓨즈 · 게임 합성 저항 스피드 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))
