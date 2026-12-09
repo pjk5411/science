@@ -49,18 +49,18 @@ var PUR='#BF5AF2',GRN='#30D158',YEL='#FFD60A',PNK='#FF6FA8',GRY='#C9D3DE',CYN='#
 
 /* ---------- 전지 n개 직렬 + 전구 (로컬 1120×760) ---------- */
 function bulbFig(c,n,ph){
-  var X0=200,X1=880,Y0=220,Y1=560,YC=390,CH=64,GP=14,tot=n*CH+(n-1)*GP,bt=YC-tot/2,bb=YC+tot/2;
+  var X0=200,X1=880,Y0=220,Y1=560,YC=390,CH=80,GP=14,tot=n*CH+(n-1)*GP,bt=YC-tot/2,bb=YC+tot/2;
   c.save();c.lineJoin='round';c.lineCap='round';
   function loop(){c.beginPath();c.moveTo(X0,bt);c.lineTo(X0,Y0);c.lineTo(X1,Y0);c.lineTo(X1,YC-60);c.moveTo(X1,YC+60);c.lineTo(X1,Y1);c.lineTo(X0,Y1);c.lineTo(X0,bb)}
   loop();c.strokeStyle='rgba(176,200,226,.6)';c.lineWidth=26;c.stroke();
   loop();c.strokeStyle='#17222f';c.lineWidth=20;c.stroke();
   /* 전지 */
   for(var i=0;i<n;i++){
-    var y=bt+i*(CH+GP);
-    var g=c.createLinearGradient(X0-62,0,X0+62,0);g.addColorStop(0,'#2f7bd3');g.addColorStop(.35,'#59d0ff');g.addColorStop(1,'#1c4f94');
-    c.beginPath();c.roundRect(X0-62,y,124,CH,12);c.fillStyle=g;c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2.5;c.stroke();
-    c.beginPath();c.roundRect(X0-18,y-9,36,11,3);c.fillStyle='#b9c6d4';c.fill();
-    txt2(c,'+',X0-44,y+CH/2+10,'#fff',30);txt2(c,'−',X0+44,y+CH/2+10,'#14283a',32);
+    var y=bt+i*(CH+GP),cw=72;
+    var g=c.createLinearGradient(X0-cw/2,0,X0+cw/2,0);g.addColorStop(0,'#2f7bd3');g.addColorStop(.35,'#59d0ff');g.addColorStop(1,'#1c4f94');
+    c.beginPath();c.roundRect(X0-cw/2,y,cw,CH,10);c.fillStyle=g;c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2.5;c.stroke();
+    c.beginPath();c.roundRect(X0-15,y-11,30,12,3);c.fillStyle='#b9c6d4';c.fill();c.strokeStyle='rgba(20,30,45,.5)';c.lineWidth=2;c.stroke();   // 튀어나온 쪽 = (+)극
+    txt2(c,'+',X0,y+30,'#fff',32);txt2(c,'−',X0,y+CH-16,'#14283a',34);                                                        // 납작한 쪽 = (−)극
   }
   pill(c,'전지 '+n+'개 (직렬)',X0+230,YC+8,CYN,26);
   /* 전구 : 전지 개수가 늘수록 밝아진다 */
@@ -240,7 +240,7 @@ try{
       txt2(c,'전자가 한쪽으로 가는',bx+bw/2,118,'#cfd8e2',22);txt2(c,'평균 빠르기',bx+bw/2,148,'#cfd8e2',22);
       [[db[0],PNK,215,'짧은 선'],[db[1],CYN,435,'긴 선']].forEach(function(q){
         c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.roundRect(bx,q[2],bw,34,10);c.fill();
-        c.fillStyle=q[1];c.beginPath();c.roundRect(bx,q[2],Math.max(8,bw*Math.max(0,q[0])/(1.1*Math.max(80,mx))),34,10);c.fill();
+        c.fillStyle=q[1];c.beginPath();c.roundRect(bx,q[2],Math.max(8,bw*Math.max(0,q[0])/(1.15*Math.max(25,mx))),34,10);c.fill();
         txt2(c,q[3],bx,q[2]-8,q[1],22,'left');
       });
       c.restore();

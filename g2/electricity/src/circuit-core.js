@@ -169,7 +169,7 @@ function createCircuit(){
     var topSign=S.plusTop?1:-1,botSign=-topSign;
     function cap(y,sign,up){
       var col=sign>0?'#FF6A3D':'#3FA9FF';
-      c.beginPath();c.roundRect(bx-24,up?by0:by1-14,48,14,5);c.fillStyle='#9fb2c6';c.fill();
+      if(sign>0){c.beginPath();c.roundRect(bx-20,up?by0:by1-14,40,14,5);c.fillStyle='#b9c6d4';c.fill();c.strokeStyle='rgba(20,30,45,.5)';c.lineWidth=2;c.stroke()}   // 튀어나온 쪽 = (+)극 · 납작한 쪽 = (−)극
       c.beginPath();c.arc(bx,y,22,0,6.2832);c.fillStyle='#0f1a26';c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke();
       c.lineCap='round';c.lineWidth=5;c.beginPath();c.moveTo(bx-10,y);c.lineTo(bx+10,y);if(sign>0){c.moveTo(bx,y-10);c.lineTo(bx,y+10)}c.stroke();
     }

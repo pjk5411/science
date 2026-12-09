@@ -1,5 +1,5 @@
 // 전기 2차시 「정전기 유도」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209d';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209e';
 
 export const LESSON_ID = 'electricity-2';
 export const LESSON_TITLE = '전기와 자기 2차시 · 정전기 유도';
