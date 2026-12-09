@@ -1,5 +1,5 @@
 // 전기 3차시 「전류와 전압」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209m';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210a';
 
 export const LESSON_ID = 'electricity-3';
 export const LESSON_TITLE = '전기와 자기 3차시 · 전류와 전압';

@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261209m';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261209m';
+import { esc } from './live-common.js?v=20261210a';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261210a';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261209m';
+      sc.src = './g2/electricity/induction-core.js?v=20261210a';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261209m';
+      sc.src = './g2/electricity/circuit-core.js?v=20261210a';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261209m';
+      sc.src = './g2/electricity/ohm-core.js?v=20261210a';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -621,7 +621,7 @@ function loadEO5() {
   if (!EO5_LOAD) {
     EO5_LOAD = loadEO().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm5-core.js?v=20261209m';
+      sc.src = './g2/electricity/ohm5-core.js?v=20261210a';
       sc.onload = res; sc.onerror = () => { EO5_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -728,8 +728,125 @@ function simMat(it, el, prev) {
   };
 }
 
+/* 6차시 · 저항의 연결 · 계기 다루기, 회로 만들기
+   교사용 수업 화면(g2/electricity/lesson6.html)과 같은 물리 파일(g2/electricity/conn6-core.js)을 불러와서 쓴다.
+   전선 끝을 끌어서 단자에 잇고, 전압은 0부터 조금씩 올려요 · 기록하기를 눌러야 관찰 기록이 쌓여요 */
+let EC6_LOAD = null;
+function loadEC6() {
+  if (window.EEConn6) return Promise.resolve();
+  if (!EC6_LOAD) {
+    EC6_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/conn6-core.js?v=20261210a';
+      sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EC6_LOAD;
+}
+function simConn(it, el, prev) {
+  const flags = { single: !!(prev && prev.single), series: !!(prev && prev.series), parallel: !!(prev && prev.parallel) };
+  const HINT0 = '전선의 끝(동그란 단자)을 끌어서 다른 단자에 이어요. 전선을 누르면 빠져요.';
+  const GOALS = { 1: '미션 ① 전구 1개 · 전류와 전압을 재요', 2: '미션 ② 전구 2개를 한 줄로 이어 재요', 3: '미션 ③ 전구 2개를 나란히 이어 재요' };
+  const EM = { 'bad-same': '같은 부품의 두 단자는 바로 잇지 않아요.', 'bad-dup': '이미 이어진 전선이에요.', 'bad-cap': '한 단자에 이을 수 있는 전선은 3개까지예요.', 'bad-cycle': '전선이 고리를 만들어 이을 수 없어요.',
+    'short-wire': '<b>단락!</b> 전원의 (+)와 (−)를 전선만으로 이었어요. 전선을 눌러 빼요.', trip: '<b>전류가 너무 세서 스위치가 열렸어요.</b> 회로를 확인해요.',
+    'sw+': '스위치를 닫았어요. 전압 손잡이를 <b>0부터 조금씩</b> 올려요.', 'sw-': '스위치를 열었어요.', 'bulb-': '전구를 뺐어요.', 'bulb+': '전구를 다시 끼웠어요.' };
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="ecCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="chip sel" data-m="1">① 전구 1개</button><button class="chip" data-m="2">② 직렬</button><button class="chip" data-m="3">③ 병렬</button></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+      '<button class="chip" id="ecMode">계기: 디지털</button><button class="chip" id="ecHint">힌트</button><button class="chip sel" id="ecRec">기록하기</button><button class="chip" id="ecRe">처음으로</button></div>' +
+    '<p class="small" id="ecGoal" style="margin-top:8px;font-weight:700">' + GOALS[1] + '</p>' +
+    '<p class="small mute" id="ecMsg" style="margin-top:4px">' + HINT0 + '</p>' +
+    '<div id="ecLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
+  const cv = el.querySelector('#ecCv'), msg = el.querySelector('#ecMsg'), log = el.querySelector('#ecLog'), goal = el.querySelector('#ecGoal');
+  let core = null, analog = false, hint = false;
+  const say = (t) => { if (msg.innerHTML !== t) msg.innerHTML = t; };
+  const setM = (m) => { core.setMission(m); hint = false; el.querySelector('#ecHint').textContent = '힌트'; el.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('sel', +b.dataset.m === m)); goal.textContent = GOALS[m]; };
+  const addRow = (r) => {
+    const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)';
+    d.innerHTML = '<b>' + r.name + '</b> · ' + r.V.toFixed(1) + ' V · 전체 전류 <b>' + r.I.toFixed(2) + ' A</b><br>' + r.bulbs.map((b, i) => '전구 ' + 'AB'[i] + ' ' + (b === null ? '(뺌)' : b)).join(' · ');
+    log.appendChild(d);
+  };
+  const loopObj = canvasLoop(cv, 1120, 760, () => core, (k) => {
+    k.take().forEach((e) => { if (EM[e]) say(EM[e]); else if (e === 'knob') { const i = k.info(); if (i.closed && i.V > 0) say('값을 읽고 <b>기록하기</b>를 눌러요. 전구를 눌러 빼 볼 수도 있어요.'); } });
+    const i = k.info();
+    if (i.closed && !i.analog && (i.A < -.005 || i.Vm < -.01)) say('값이 <b>(−)</b>로 나왔어요. 계기의 (+)와 (−)를 바꿔 이어요.');
+  });
+  canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
+  el.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { if (core) setM(+b.dataset.m); }));
+  el.querySelector('#ecMode').addEventListener('click', () => { if (!core) return; analog = !analog; core.setAnalog(analog); el.querySelector('#ecMode').textContent = '계기: ' + (analog ? '아날로그' : '디지털'); say(analog ? '재려는 값의 범위에 맞는 (−)단자에 이어요.' : '디지털 계기예요. 이어 놓은 계기 전선은 지웠어요.'); });
+  el.querySelector('#ecHint').addEventListener('click', () => { if (!core) return; hint = core.toggleHint(); el.querySelector('#ecHint').textContent = hint ? '힌트 끄기' : '힌트'; });
+  el.querySelector('#ecRe').addEventListener('click', () => { if (!core) return; core.reset(); core.setAnalog(false); analog = false; el.querySelector('#ecMode').textContent = '계기: 디지털'; log.innerHTML = ''; setM(1); say(HINT0); });
+  el.querySelector('#ecRec').addEventListener('click', () => {
+    if (!core) return;
+    const r = core.record();
+    if (r.ok) { addRow(r.row); if (flags[r.row.topo] !== undefined) flags[r.row.topo] = true; say('기록했어요. 전구를 빼거나 전압을 바꿔 또 기록해 보세요.'); }
+    else if (r.reason === 'short') say('단락된 회로는 기록할 수 없어요.');
+    else if (r.reason === 'off') say('스위치를 닫고 전압을 올려야 기록할 수 있어요.');
+    else if (r.reason === 'again') say('이미 기록한 상태예요. 전압을 바꾸거나 전구를 빼 보세요.');
+    else say('전구가 한 줄이나 나란히 이어진 회로를 먼저 만들어요.');
+  });
+  loadEC6().then(() => { core = window.EEConn6.createBuild({ analog: false }); loopObj.start(); })
+    .catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => ({ single: flags.single, series: flags.series, parallel: flags.parallel });
+}
+function simMeter(it, el, prev) {
+  const st = { zeroA: !!(prev && prev.zeroA), zeroV: !!(prev && prev.zeroV), read: (prev && prev.read) || 0 };
+  const done = {};
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="mtCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip sel" id="mtZ">① 영점 맞추기</button><button class="chip" id="mtR">② 눈금 읽기</button></div>' +
+    '<p class="small" id="mtQ" style="margin-top:8px;font-weight:700"></p>' +
+    '<div class="row" id="mtChips" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"></div>' +
+    '<p class="small mute" id="mtMsg" style="margin-top:8px">나사를 좌우로 끌어서 바늘을 0에 맞춰요.</p>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="chip" id="mtNext" style="display:none">다음 문제</button></div>';
+  const cv = el.querySelector('#mtCv'), msg = el.querySelector('#mtMsg'), qEl = el.querySelector('#mtQ'), chips = el.querySelector('#mtChips'), nx = el.querySelector('#mtNext');
+  let Z = null, R = null, mode = 'zero';
+  const say = (t) => { if (msg.innerHTML !== t) msg.innerHTML = t; };
+  const nOK = () => Object.keys(done).length;
+  function build() {
+    chips.innerHTML = ''; nx.style.display = 'none'; qEl.textContent = '';
+    if (mode !== 'read' || !R) return;
+    const ch = R.choices(), i = R.info();
+    if (ch.over) { qEl.innerHTML = i.nq ? (i.q + 1) + '번 · 이은 단자로는 잴 수 없어요.' : ''; say('바늘이 눈금 끝을 넘었어요. 더 큰 범위의 (−)단자를 눌러 바꿔 보세요.'); return; }
+    qEl.innerHTML = (i.q + 1) + '번 · 이은 단자는 (−) ' + ch.tag + '예요. 바늘이 가리키는 ' + (i.kind === 'A' ? '전류' : '전압') + '은?';
+    ch.labels.forEach((l, j) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = l;
+      b.addEventListener('click', () => {
+        if (j === ch.correct) { done[i.q] = true; st.read = Math.max(st.read, nOK()); b.classList.add('sel'); say('<b>정답!</b> 이은 단자 (−) ' + ch.tag + '의 눈금을 읽어야 해요.' + (nOK() >= 3 ? ' 세 문제를 모두 읽었어요.' : '')); if (i.q < i.nq - 1) nx.style.display = ''; }
+        else { b.style.opacity = '.45'; say('아니에요. 이은 단자와 <b>같은 눈금</b>을 읽어요.'); }
+      });
+      chips.appendChild(b);
+    });
+  }
+  const loopObj = canvasLoop(cv, 1120, 760, () => (mode === 'zero' ? Z : R), (k) => {
+    k.take().forEach((e) => {
+      if (mode === 'zero') {
+        const i = k.info(); st.zeroA = st.zeroA || i.A; st.zeroV = st.zeroV || i.V;
+        if (i.A && i.V) say('<b>두 계기의 영점을 모두 맞췄어요.</b> 이제 ② 눈금 읽기를 해 보세요.');
+        else if (e === 'zero-A') say('전류계의 영점을 맞췄어요. 전압계도 맞춰 보세요.');
+        else if (e === 'zero-V') say('전압계의 영점을 맞췄어요. 전류계도 맞춰 보세요.');
+      } else build();
+    });
+  });
+  canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
+  function setMode(m) {
+    mode = m; el.querySelector('#mtZ').classList.toggle('sel', m === 'zero'); el.querySelector('#mtR').classList.toggle('sel', m === 'read');
+    if (m === 'zero') { say('나사를 좌우로 끌어서 바늘을 0에 맞춰요.'); chips.innerHTML = ''; qEl.textContent = ''; nx.style.display = 'none'; }
+    else { say('이은 단자의 눈금을 읽고 값을 골라요. 다른 (−)단자를 눌러 바꿔 볼 수도 있어요.'); build(); }
+  }
+  el.querySelector('#mtZ').addEventListener('click', () => { if (Z) setMode('zero'); });
+  el.querySelector('#mtR').addEventListener('click', () => { if (R) setMode('read'); });
+  nx.addEventListener('click', () => { R.setQ(R.info().q + 1); build(); });
+  loadEC6().then(() => { Z = window.EEConn6.createZero(); R = window.EEConn6.createRead(); loopObj.start(); })
+    .catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => ({ zeroA: st.zeroA || !!(Z && Z.info().A), zeroV: st.zeroV || !!(Z && Z.info().V), read: Math.max(st.read, nOK()) });
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   ...GAS_SIMS,
 };

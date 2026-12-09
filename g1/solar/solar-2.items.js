@@ -1,5 +1,5 @@
 // 태양계 2차시 「행성 관측과 분류」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209m';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210a';
 
 export const LESSON_ID = 'solar-2';
 export const LESSON_TITLE = '태양계 2차시 · 행성 관측과 행성 분류';

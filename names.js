@@ -2,7 +2,7 @@
 // - 학생은 학번만 보내고, 이름은 선생님 명렬표(선생님만 읽는 곳)에서 찾아 화면에만 보여 줌
 // - 순위표 · 게임 등 TV에 학생을 띄울 때는 모두 who(학번)을 거침
 // - 표시 방식: name(이름) · num(번호) · hide(숨김). 명렬표에서 '번호로 표시'한 학생은 늘 번호
-import { db, collection, getDocs } from './live-common.js?v=20261209m';
+import { db, collection, getDocs } from './live-common.js?v=20261210a';
 
 const MODES = ['name', 'num', 'hide'];
 export const MODE_LABEL = { name: '이름', num: '번호', hide: '숨김' };
