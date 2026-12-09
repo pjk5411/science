@@ -77,3 +77,27 @@ function EP(x,y,w,h,n,sp,t,col,r){r=r||7;var s='';for(var i=0;i<n;i++){var a=i*2
 /* 세로 용기 + 피스톤 (위가 피스톤) */
 function ECyl(x,yb,w,H,top,c){return '<rect x="'+x+'" y="'+(yb-H)+'" width="'+w+'" height="'+H+'" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/><rect x="'+x+'" y="'+(top-9)+'" width="'+w+'" height="9" fill="#FF9F0A"/><rect x="'+(x+w/2-4)+'" y="'+(yb-H-14)+'" width="8" height="'+(top-9-(yb-H-14))+'" fill="#FF9F0A"/>'}
 function ewave(t,p){return (1-Math.cos(t*2*Math.PI/p))/2}
+
+/* ===== 직접 끌어서 조작하는 시뮬레이션 공통 도구 (8차시 개편) ===== */
+/* svg 안 물체를 손가락·마우스로 끈다 : down(p)이 true 를 돌려주면 끌기 시작 */
+function dragSvg(sv,o){sv.style.touchAction='none';var on=false;
+  sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);if(o.down(p,e)){on=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}});
+  sv.addEventListener('pointermove',function(e){if(on&&o.move)o.move(SP(sv,e),e)});
+  function up(e){if(!on)return;on=false;if(o.up)o.up(SP(sv,e),e)}
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)}
+function sstep(a,b,x){var t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function lerp(a,b,t){return a+(b-a)*t}
+/* 온도 색 : u 0(차가움) ~ 1(뜨거움) */
+function heatCol(u){u=cl(u,0,1);return 'rgb('+Math.round(100+155*u)+','+Math.round(190-50*u)+','+Math.round(255-215*u)+')'}
+/* 단위 원 안에서 튕기는 입자 */
+function UP(n){var a=[];for(var i=0;i<n;i++)a.push(UPn());return a}
+function UPn(y){var r=Math.sqrt(Math.random())*.8,t=rnd(0,6.283),b=rnd(0,6.283);return{x:Math.cos(t)*r,y:y==null?Math.sin(t)*r:y,vx:Math.cos(b),vy:Math.sin(b),k:rnd(.8,1.2)}}
+function upStep(P,sp){P.forEach(function(q){var s=sp*q.k;q.x+=q.vx*s;q.y+=q.vy*s;var d=Math.hypot(q.x,q.y);if(d>1){var nx=q.x/d,ny=q.y/d,dot=q.vx*nx+q.vy*ny;if(dot>0){q.vx-=2*dot*nx;q.vy-=2*dot*ny}q.x=nx;q.y=ny}})}
+/* 확대 렌즈 : 물체 속 기체 입자를 크게 보여 준다. vol = 부피 배율(그림용으로 과장), 점선 = 처음 크기 */
+function lens(lx,ly,R,vol,P,col,label){var rin=R*.78*Math.sqrt(Math.max(.2,vol)),s='';
+  s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+R+'" fill="#0e2233" stroke="#e5e5ea" stroke-width="5"/>';
+  s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+(R*.78)+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>';
+  s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+rin.toFixed(1)+'" fill="rgba(110,180,255,.16)" stroke="#8ecbff" stroke-width="3"/>';
+  P.forEach(function(q){s+='<circle cx="'+(lx+q.x*rin).toFixed(1)+'" cy="'+(ly+q.y*rin).toFixed(1)+'" r="7" fill="'+col+'"/>'});
+  if(label)s+='<text x="'+lx+'" y="'+(ly-R-12)+'" fill="#a1a1a6" font-size="22" font-weight="700" text-anchor="middle">'+label+'</text>';
+  return s}

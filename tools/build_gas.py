@@ -134,6 +134,9 @@ def build(L):
     h = head.replace('<title>힘의 작용 3차시 · 중력</title>', '<title>기체의 성질 %d차시 · %s</title>' % (n, L['title'])).replace('content="force-3"', 'content="%s"' % lid)
     sect = 'var SECT=' + json.dumps(L['secs'], ensure_ascii=False) + ';'
     eng = re.sub(r"var SECT=\{.*?\};", sect, engine, count=1)
+    # 판서 도구(레이저·펜)는 장면을 넘기면 꺼지고, 단추·입력칸·카드를 누를 때는 그려지지 않는다
+    eng = eng.replace("clearInk(); enter(scenes[cur]);", "clearInk(); if(tool)setTool(tool); enter(scenes[cur]);")
+    eng = eng.replace("if(e.target.closest&&e.target.closest('.ui'))return;", "if(e.target.closest&&e.target.closest('.ui,button,input,select,.pick,.ansbtn,.opt,.chip,.mdl,.rvc'))return;")
     js = SP + rd('common.js') + '\n' + answers + '\n' + rd('g%d.js' % n)
     tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V
     page = h + '\n' + ''.join(out) + '\n' + chrome + eng + js + start + tags
