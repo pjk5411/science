@@ -20,21 +20,21 @@ def rng(a, b):  # 1부터 세는 줄 번호, 양 끝 포함
     return '\n'.join(L[a - 1:b])
 
 # 틀에서 가져오는 부분이 그대로인지 확인 (lesson3.html 이 바뀌면 여기서 멈춤)
-assert L[178] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 179'
-assert L[195].startswith('<div id="stage">'), '196'
-assert L[462].startswith('<div id="kw">'), '463'
-assert L[727].startswith('function reg('), '728'
-assert L[1431] == 'try{' and L[1455].startswith('}catch'), '1432~1456'
-assert L[1591].startswith('/* ---------- 시작') and L[1596] == '</script>', '1592~1597'
+assert L[177] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 178'
+assert L[194].startswith('<div id="stage">'), '195'
+assert L[459].startswith('<div id="kw">'), '460'
+assert L[724].startswith('function reg('), '725'
+assert L[1428] == 'try{' and L[1452].startswith('}catch'), '1429~1453'
+assert L[1588].startswith('/* ---------- 시작') and L[1593] == '</script>', '1589~1594'
 
-head = rng(1, 179)
+head = rng(1, 178)
 head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
 head = head.replace('<meta name="lesson" content="force-3">', f'<meta name="lesson" content="{meta["id"]}">')
 head = re.sub(r'<!--\n=+.*?=+\n-->', '<!--\n 태양계 단원 ' + n + '차시 · g1/solar/tools/build_solar.py 가 만든 파일이에요. 고칠 때는 g1/solar/src 의 원본을 고치고 다시 만드세요.\n 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1\n-->', head, flags=re.S)
 extra_css = (SRC / 'solar.css').read_text(encoding='utf-8')
 head = head[:-len('</style>')] + extra_css + '\n</style>'
 
-frame = rng(461, 729).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+frame = rng(458, 726).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
 scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
 if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 만듦
     sys.path.insert(0, str(R / 'g1' / 'solar' / 'tools'))
@@ -47,10 +47,10 @@ if (SRC / f'lesson{n}.parts.js').exists():
 common = (SRC / 'solar-common.js').read_text(encoding='utf-8')
 
 out = '\n'.join([
-    head, rng(180, 197), scenes, frame,
-    rng(1432, 1456),
+    head, rng(179, 196), scenes, frame,
+    rng(1429, 1453),
     'try{\n' + common + '\n' + sims + '\nrunEnd();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
-    rng(1592, 1597),
+    rng(1589, 1594),
     f'<script src="solar-games.js?v={V}"></script>',
     f'<script type="module" src="../../live-tv.js?v={V}"></script>',
     '</body>', '</html>', ''])

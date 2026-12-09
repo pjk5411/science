@@ -1,5 +1,5 @@
 // 5차시 「마찰력」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209a';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209b';
 
 export const LESSON_ID = 'force-5';
 export const LESSON_TITLE = '힘의 작용 5차시 · 마찰력';
