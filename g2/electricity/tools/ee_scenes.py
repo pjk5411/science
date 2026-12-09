@@ -180,7 +180,7 @@ def tail_scenes(m):
   #sc-end .ec.on .ecn{{display:none}}
   </style>
   <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
-  {'<div id="endHint" class="abs mid mute nonav" style="left:120px;top:176px;font-size:26px"></div>' if e.get('seq') else ''}
+  {'<div id="endHint" class="abs mid mute nonav" style="left:120px;top:204px;font-size:24px"></div>' if e.get('seq') else ''}
   <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
   <div class="abs" style="left:120px;top:800px;width:1680px">
     <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:34px">{e['next']}</span>

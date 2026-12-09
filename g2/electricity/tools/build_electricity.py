@@ -54,7 +54,9 @@ common = (SRC / 'ee-common.js').read_text(encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 core = ''
 if 'EEInd' in sims:
-    core = (SRC / 'induction-core.js').read_text(encoding='utf-8') + '\n'
+    core += (SRC / 'induction-core.js').read_text(encoding='utf-8') + '\n'
+if 'EECirc' in sims:
+    core += (SRC / 'circuit-core.js').read_text(encoding='utf-8') + '\n'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일은 이 차시에 없음
@@ -66,12 +68,14 @@ out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-if (SRC / 'induction-core.js').exists():
-    (R / 'g2' / 'electricity' / 'induction-core.js').write_text((SRC / 'induction-core.js').read_text(encoding='utf-8'), encoding='utf-8')
+for _core in ('induction-core.js', 'circuit-core.js'):
+    if (SRC / _core).exists():
+        (R / 'g2' / 'electricity' / _core).write_text((SRC / _core).read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
 DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽',
-        2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 정리 카드'}
+        2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 정리 카드',
+        3: '멈춘 시계, 스위치를 열고 닫는 회로 시뮬레이션, 전류의 방향, 물의 흐름 비유 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))

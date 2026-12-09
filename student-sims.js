@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261209a';
+      sc.src = './g2/electricity/induction-core.js?v=20261209b';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -474,8 +474,68 @@ function eeSim(kind) {
   };
 }
 
+
+/* 3차시 · 전류와 전압(전기 회로)
+   교사용 수업 화면(g2/electricity/lesson3.html)과 같은 물리 파일(g2/electricity/circuit-core.js)을 불러와서 쓴다.
+   원자핵은 제자리 · 움직이는 것은 자유 전자뿐 · 전자 개수는 늘거나 줄지 않는다 */
+let EC_LOAD = null;
+function loadEC() {
+  if (window.EECirc) return Promise.resolve();
+  if (!EC_LOAD) {
+    EC_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/circuit-core.js?v=20261209b';
+      sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EC_LOAD;
+}
+function simCircuit(it, el, prev) {
+  const past = (prev && prev.saw) ? prev.saw : {};
+  const keys = ['open', 'closed', 'flipped'];
+  const seen = {}; keys.forEach((k) => { seen[k] = !!past[k]; });
+  const HINT0 = '스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.';
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="ecCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:manipulation"></canvas></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="chip sel" id="ecSw">스위치 닫기</button><button class="chip" id="ecFlip">전지 방향 바꾸기</button><button class="chip" id="ecRe">처음으로</button></div>' +
+    '<p class="small mute" id="ecHint" style="margin-top:8px">' + HINT0 + '</p>';
+  const cv = el.querySelector('#ecCv'), hint = el.querySelector('#ecHint'), sw = el.querySelector('#ecSw');
+  let core = null, rf = 0, lt = 0, everClosed = false;
+  const W = 1120, H = 760, d = Math.min(2, window.devicePixelRatio || 1) * 1.25;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const toCv = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  function say(t) { if (hint.textContent !== t) hint.textContent = t; }
+  function loop(ts) {
+    if (!cv.isConnected) { cancelAnimationFrame(rf); return; }
+    const dt = Math.min(0.05, (ts - (lt || ts)) / 1000); lt = ts;
+    core.step(dt); core.draw(c);
+    const i = core.info(); keys.forEach((k) => { if (i.saw[k]) seen[k] = true; });
+    sw.textContent = i.closed ? '스위치 열기' : '스위치 닫기';
+    if (i.closed) everClosed = true;
+    if (!i.closed) say(everClosed ? '스위치를 열면 전자가 다시 불규칙하게 움직이고 전구는 꺼져요.' : HINT0);
+    else if (i.v < 0.9) say('스위치를 닫았어요. 전자가 움직이기 시작해요.');
+    else if (i.flips > 0) say('전지 방향을 바꿨어요. 전자는 이제 바뀐 (+)극 쪽으로 이동해요.');
+    else say('전자가 일정한 방향으로 이동해요. 전지의 (+)극 쪽으로 가요.');
+    rf = requestAnimationFrame(loop);
+  }
+  cv.addEventListener('pointerdown', (e) => { if (core) { const p = toCv(e); if (core.down(p.x, p.y)) e.preventDefault(); } });
+  sw.addEventListener('click', () => { if (core) core.toggle(); });
+  el.querySelector('#ecFlip').addEventListener('click', () => { if (core) core.flip(); });
+  el.querySelector('#ecRe').addEventListener('click', () => { if (core) { core.reset(); keys.forEach((k) => { seen[k] = false; }); everClosed = false; say(HINT0); } });
+  loadEC().then(() => { core = window.EECirc.createCircuit(); rf = requestAnimationFrame(loop); })
+    .catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => {
+    const i = core ? core.info() : null;
+    const saw = {}; keys.forEach((k) => { saw[k] = seen[k] || !!(i && i.saw[k]); });
+    return { saw };
+  };
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'),
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit,
   ...GAS_SIMS,
 };
