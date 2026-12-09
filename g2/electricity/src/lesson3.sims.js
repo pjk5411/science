@@ -96,7 +96,7 @@ function waterFig(c,ox,oy,t,o){
     c.setLineDash([8,8]);c.strokeStyle='rgba(48,209,88,.7)';c.lineWidth=2.5;
     c.beginPath();c.moveTo(205,92);c.lineTo(335,92);c.moveTo(205,278);c.lineTo(335,278);c.stroke();c.setLineDash([]);
     arr2(c,270,185,270,92,GRN,6);arr2(c,270,185,270,278,GRN,6);
-    if(!o.nolabel)pill(c,'높이 차',270,193,GRN,24);
+    if(!o.nolabel)pill(c,'높이 차',270,193,GRN,24,o.hl?'#3b4a5e':null);
     c.restore();
   }
   c.restore();
@@ -244,9 +244,9 @@ try{
     core.step(dt);
     bgFig(c,W,H);
     var ox=-6+(1-S.sp)*330;
-    waterFig(c,ox,OY,t,{ph:S.ph,h:S.h});
+    waterFig(c,ox,OY,t,{ph:S.ph,h:S.h,hl:s===4});
     if(S.sp>.02){c.save();c.globalAlpha=S.sp;drawCirc(c,core,CTX,CTY,CS);c.restore()}
-    var act=s>=3&&s<=7?s-3:-1,HL='rgba(255,255,255,.2)';
+    var act=s>=3&&s<=7?s-3:-1,HL='#3b4a5e';
     /* 물 쪽 이름표는 한꺼번에 · 전기 회로 쪽 이름표는 하나씩 (지금 짚는 것은 짝꿍 물 이름표가 밝아진다) */
     if(S.pr>.02){
       c.save();c.globalAlpha=S.pr;
