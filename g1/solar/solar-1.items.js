@@ -1,5 +1,5 @@
 // 태양계 1차시 「태양계 구성 천체」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209k';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209l';
 
 export const LESSON_ID = 'solar-1';
 export const LESSON_TITLE = '태양계 1차시 · 태양계 구성 천체';

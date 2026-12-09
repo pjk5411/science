@@ -91,8 +91,27 @@ KEEP = '''<!-- ============ 8. 평형이면 운동 상태 ============ -->
 </section>
 '''
 
+# ---------- 정리 · 힘의 평형 (카드마다 움직이는 그림, 누를 때마다 하나씩) ----------
+def _eq_card(step, t, body):
+    return ('<div class="card st" data-s="%d" style="padding:22px 26px"><canvas class="endc" data-w="472" data-h="260" '
+            'style="display:block;margin:0 auto 12px;border-radius:12px;background:rgba(255,255,255,.05)"></canvas>'
+            '<div class="mute mid">%s</div><div class="big" style="margin-top:6px;font-size:36px">%s</div></div>') % (step, t, body)
+
+EQSUM = '''<!-- ============ 8. 정리 · 힘의 평형 ============ -->
+<section class="scene s-black" id="sc-eqsum" data-title="8 · 정리 · 힘의 평형" data-sec="8">
+  <div class="head"><div class="tag">정리</div><h1>힘의 평형 정리 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">''' + \
+    _eq_card(1, '힘의 평형 조건', '크기가 같고<br>방향이 반대 · 한 직선 위') + \
+    _eq_card(2, '평형일 때 운동 상태', '정지는 계속 정지<br>운동은 같은 빠르기로 계속') + \
+    _eq_card(3, '평형인 두 힘의 예', '중력 ↔ 떠받치는 힘 · 부력<br>당기는 힘 ↔ 마찰력') + '''</div>
+  @@COPY@@
+  <div class="script">힘의 평형을 정리해요. (1단계) 두 힘이 평형을 이루려면 크기가 같고, 방향이 반대이고, 한 직선 위에 있어야 해요. 알짜힘은 0이에요. (2단계) 평형이면 운동 상태가 변하지 않아요. 정지해 있던 물체는 계속 정지하고, 운동하던 물체는 같은 빠르기로 계속 운동해요. (3단계) 책에 작용하는 중력과 떠받치는 힘, 풍선의 중력과 부력, 일정한 속력으로 끌리는 상자의 당기는 힘과 마찰력이 평형인 두 힘의 예예요.</div>
+</section>
+'''
+
+
 def scenes(copy):
-    return dict(norm=_s(NORM, copy), bal=_s(BAL, copy), cases=_s(CASES, copy), keep=_s(KEEP, copy))
+    return dict(norm=_s(NORM, copy), bal=_s(BAL, copy), cases=_s(CASES, copy), keep=_s(KEEP, copy), eqsum=_s(EQSUM, copy))
 
 
 JS = r"""

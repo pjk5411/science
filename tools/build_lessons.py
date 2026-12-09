@@ -356,20 +356,27 @@ def write(L):
 </section>
 '''
 
+def end_card(step, t, body):
+    return ('<div class="card st" data-s="%d" style="padding:22px 26px"><canvas class="endc" data-w="472" data-h="260" '
+            'style="display:block;margin:0 auto 12px;border-radius:12px;background:rgba(255,255,255,.05)"></canvas>'
+            '<div class="mute mid">%s</div><div class="big" style="margin-top:6px;font-size:36px">%s</div></div>') % (step, t, body)
+
 def end(L):
-    cards = ''.join('<div class="card"><div class="mute mid">%s</div><div class="big" style="margin-top:10px">%s</div></div>' % c for c in L['summary'])
+    cards = ''.join(end_card(i + 1, c[0], c[1]) for i, c in enumerate(L['summary']))
+    plain = lambda x: re.sub(r'<br>', ' ', x)
+    sc = ' '.join('(%d단계) %s: %s.' % (i + 1, c[0], plain(c[1])) for i, c in enumerate(L['summary']))
     return f'''<!-- ============ 정리 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{cards}</div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{cards}</div>
+  <div class="abs card st" data-s="4" style="left:120px;top:760px;width:1680px;padding:28px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">{L['next']}</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">{L['next']}</div>
   </div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
-  <div class="abs lv" data-k="exit" style="left:120px;top:270px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
+  <div class="abs mid mute st" data-s="5" style="left:120px;top:960px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
+  <div class="abs lv" data-k="exit" style="left:120px;top:215px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
   {COPY}
-  <div class="script">오늘 배운 것을 정리해요. (1단계) 다음 시간에는 이것을 알아봐요. {L['next']} (2단계) 나가기 질문을 쓰고 잘라서 내 주세요.</div>
+  <div class="script">오늘 배운 것을 정리해요. {sc} (4단계) 다음 시간에는 이것을 알아봐요. {L['next']} (5단계) 나가기 질문을 쓰고 잘라서 내 주세요.</div>
 </section>
 '''
 
@@ -675,16 +682,17 @@ LESSONS = [
    choice_scene(L8, 'q-e1', I['q-e1']),
    choice_scene(L8, 'q-e2', I['q-e2']),
    numbers_scene(L8, 'q-e3', I['q-e3']),
-   orig('sc-sum'),
+   SC8['eqsum'],
    mark(orig('총정리 문제 1'), push='q-t1', lv_opts=True),
    mark(orig('총정리 문제 2'), push='q-t2', lv_opts=True),
+   orig('sc-sum'),
    game_scene(8, '단원 정리', 'surv'),
   ],
   write=[('공중에 가만히 떠 있는 풍선이 위로 올라가지도 내려오지도 않는 까닭을 풍선에 작용하는 힘으로 설명하시오.',
           '풍선에는 위로 <b>부력</b>, 아래로 <b>중력</b>이 작용한다. 두 힘의 <b>크기가 같고 방향이 반대</b>여서 <b>힘의 평형</b>을 이루고, 알짜힘이 0이라 운동 상태가 변하지 않는다.'),
          ('바닥에 놓인 무거운 상자를 힘껏 밀었는데 움직이지 않았다. 수평 방향으로 상자에 작용하는 두 힘을 쓰고, 두 힘의 관계를 설명하시오.',
           '수평 방향으로 <b>미는 힘</b>과 <b>정지 마찰력</b>이 작용한다. 두 힘은 크기가 같고 방향이 반대이므로 평형을 이루어 상자가 움직이지 않는다.')],
-  summary=[('힘의 평형 조건', '크기가 같고<br>방향이 반대 · 한 직선 위'), ('평형일 때 운동 상태', '정지는 계속 정지<br>운동은 같은 빠르기로 계속'), ('평형인 두 힘의 예', '중력 ↔ 떠받치는 힘 · 부력<br>당기는 힘 ↔ 마찰력')],
+  summary=[('힘', '모양이나 운동 상태를 바꾸는 원인<br>중력 · 탄성력 · 마찰력 · 부력'), ('힘의 평형', '크기 같고 · 방향 반대<br>알짜힘 0 → 상태 그대로'), ('힘과 운동', '나란하면 속력 · 수직이면 방향<br>비스듬하면 둘 다 변한다')],
   next='지금까지 배운 힘을 이용해, 생활을 편리하게 하는 장치를 설계해 볼까?',
   sect='힘의 평형 관계'),
 ]
@@ -728,7 +736,7 @@ if __name__ == '__main__':
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
         html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
-                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + ('<script src="endcards.js?v=%s"></script>\n' % V if L['n'] >= 2 else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
         import solo_patch
         html = html.replace('<div class="mid mute">바람(힘)의 방향</div>', '<div class="mid mute">힘의 방향</div>')
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')
