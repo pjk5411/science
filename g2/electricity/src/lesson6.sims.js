@@ -64,9 +64,10 @@ function bulb2(c,x,y,r,g){
   c.strokeStyle=g>.1?'#fff7c2':'#7b8794';c.lineWidth=3;c.beginPath();c.moveTo(x-r*.34,y+r*.5);c.lineTo(x-r*.18,y-r*.1);c.lineTo(x,y+r*.2);c.lineTo(x+r*.18,y-r*.1);c.lineTo(x+r*.34,y+r*.5);c.stroke();
 }
 function gap2(c,x,y,r){c.setLineDash([6,6]);c.beginPath();c.arc(x,y,r,0,6.2832);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.stroke();c.setLineDash([])}
-function psu(c,x,y,w,h){ /* 전원 장치(작은 그림) : 위가 (+), 아래가 (−) */
+function psu(c,x,y,w,h,v){ /* 전원 장치(작은 그림) : 위가 (+), 아래가 (−) */
   c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,12);c.fillStyle='#2b3a4c';c.fill();c.strokeStyle='rgba(190,215,240,.7)';c.lineWidth=3;c.stroke();
-  txt2(c,'+',x,y-h/2+30,ORG,28);txt2(c,'−',x,y+h/2-12,BLU,28);txt2(c,'전원',x,y+8,'#E6EDF5',20,'center',600);
+  txt2(c,'+',x,y-h/2+30,ORG,28);txt2(c,'−',x,y+h/2-12,BLU,28);
+  if(v){txt2(c,'전원',x,y-4,'#E6EDF5',17,'center',600);txt2(c,v,x,y+22,YEL,20,'center',700)}else txt2(c,'전원',x,y+8,'#E6EDF5',20,'center',600);
 }
 function bindDrag(cv,W,H,core,hooks){
   var drag=false;cv.style.touchAction='none';
@@ -119,6 +120,7 @@ try{
   bindDrag(cv,W,H,core);
   function start(){core.reset();say(msg,'전원을 연결하기 전인데 바늘이 0에서 벗어나 있어요. 나사를 끌어 보세요.')}
   figLoop('sc-parts',cv,W,H,function(c,dt){
+    core.setTerms(stepOf($('#sc-parts'))>=1);
     core.step(dt);core.draw(c);
     core.take().forEach(function(e){
       var i=core.info();
@@ -143,22 +145,22 @@ try{
   function build(){
     var ch=core.choices(),i=core.info();
     chips.innerHTML='';ok=!!done[i.q];nx.style.visibility='hidden';
-    qEl.innerHTML='<b>'+(i.q+1)+'번</b> · 이은 단자는 <b style="color:#3FA9FF">(−) '+(ch.over?'?':ch.tag)+'</b>예요.<br>바늘이 가리키는 '+(i.kind==='A'?'전류':'전압')+'은?';
-    if(ch.over){qEl.innerHTML='<b>'+(i.q+1)+'번</b> · 이은 단자로는 <b style="color:#FF6A3D">잴 수 없어요</b>.';say(msg,'바늘이 눈금 끝을 넘었어요. 더 큰 범위의 (−)단자를 눌러 바꿔 보세요.');return}
+    qEl.innerHTML='<b>'+(i.q+1)+'번</b> · 연결한 단자는 <b style="color:#3FA9FF">(−) '+(ch.over?'?':ch.tag)+'</b>예요.<br>바늘이 가리키는 '+(i.kind==='A'?'전류':'전압')+'은?';
+    if(ch.over){qEl.innerHTML='<b>'+(i.q+1)+'번</b> · 연결한 단자로는 <b style="color:#FF6A3D">측정할 수 없어요</b>.';say(msg,'바늘이 눈금 끝을 넘었어요. 더 큰 범위의 (−)단자를 눌러 바꿔 보세요.');return}
     ch.labels.forEach(function(l,j){
       var b=document.createElement('button');b.className='btn ghost';b.style.cssText='font-size:24px;padding:8px 18px;white-space:nowrap;text-align:center';b.textContent=l;
       b.addEventListener('click',function(){
         if(j===ch.correct){done[i.q]=true;ok=true;b.className='btn';b.style.background='#30D158';
-          say(msg,'<b style="color:#30D158">정답!</b> 이은 단자 <b>(−) '+ch.tag+'</b>의 눈금을 읽어야 해요.'+(nOK()>=3?'<br>세 문제를 모두 읽었어요.':''));
+          say(msg,'<b style="color:#30D158">정답!</b> 연결한 단자 <b>(−) '+ch.tag+'</b>의 눈금을 읽어야 해요.'+(nOK()>=3?'<br>세 문제를 모두 읽었어요.':''));
           nx.style.visibility=(i.q<i.nq-1)?'visible':'hidden';
-        }else{b.className='btn ghost';b.style.opacity='.45';say(msg,'아니에요. 이은 단자와 <b>같은 눈금</b>을 읽어요. (−) '+ch.tag+' 단자 눈금을 다시 봐요.')}
+        }else{b.className='btn ghost';b.style.opacity='.45';say(msg,'아니에요. 연결한 단자와 <b>같은 눈금</b>을 읽어요. (−) '+ch.tag+' 단자 눈금을 다시 봐요.')}
       });
       chips.appendChild(b);
     });
-    if(!ok)say(msg,'이은 단자의 눈금을 읽고 값을 골라요. 다른 (−)단자를 눌러 바꿔 볼 수도 있어요.');
+    if(!ok)say(msg,'연결한 단자의 눈금을 읽고 값을 골라요. 다른 (−)단자를 눌러 바꿔 볼 수도 있어요.');
   }
   nx.addEventListener('click',function(){var i=core.info();core.setQ(i.q+1)});
-  function start(){core.reset();done={};build();say(msg,'이은 단자의 눈금을 읽고 값을 골라요. 다른 (−)단자를 눌러 바꿔 볼 수도 있어요.')}
+  function start(){core.reset();done={};build();say(msg,'연결한 단자의 눈금을 읽고 값을 골라요. 다른 (−)단자를 눌러 바꿔 볼 수도 있어요.')}
   figLoop('sc-read',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var ev=core.take();if(ev.length)build();
@@ -174,7 +176,7 @@ try{
 (function(){
   var cv=$('#buildCv');if(!cv)return;
   var core=EEConn6.createBuild({analog:false}),W=core.W,H=core.H,msg=$('#bMsg'),log=$('#bLog'),goal=$('#bGoal'),sc=$('#sc-build');
-  var GOALS={1:'<b>미션 ①</b> 전구 1개 · 전류계로 전류, 전압계로 전압을 재요.',2:'<b>미션 ②</b> 전구 2개를 <b>한 줄</b>로 이어 전류와 전압을 재요.',3:'<b>미션 ③</b> 전구 2개를 <b>나란히</b> 이어 전류와 전압을 재요.'},mis=1,analog=false,hint=false;
+  var GOALS={1:'<b>미션 ①</b> 전구 1개 · 전류계로 전류, 전압계로 전압을 측정해요.',2:'<b>미션 ②</b> 전구 2개를 <b>한 줄</b>로 연결해 전류와 전압을 측정해요.',3:'<b>미션 ③</b> 전구 2개를 <b>나란히</b> 연결해 전류와 전압을 측정해요.'},mis=1,analog=false,hint=false;
   log.style.maxHeight='250px';log.style.overflowY='auto';
   bindDrag(cv,W,H,core);
   function setM(m){mis=m;core.setMission(m);hint=false;$('#bHint').textContent='힌트';[1,2,3].forEach(function(k){$('#bM'+k).className=k===m?'btn':'btn ghost'});say(goal,GOALS[m])}
@@ -185,31 +187,33 @@ try{
     d.innerHTML='<b style="color:'+cl+'">'+r.name+'</b> · '+r.V.toFixed(1)+' V · 전체 전류 <b style="color:#7CFFB2">'+r.I.toFixed(2)+' A</b><br><span style="color:#cfd8e2">'+bs+'</span>';
     log.appendChild(d);log.scrollTop=log.scrollHeight;
   }
-  function reset(){core.reset();core.setAnalog(false);analog=false;$('#bMode').textContent='계기: 디지털';log.innerHTML='';setM(1);say(msg,'전선의 끝(동그란 단자)을 끌어서 다른 단자에 이어요. 전선을 누르면 빠져요.')}
-  var EM={'bad-same':'같은 부품의 두 단자는 바로 잇지 않아요.','bad-dup':'이미 이어진 전선이에요.','bad-cap':'한 단자에 이을 수 있는 전선은 3개까지예요.','bad-cycle':'전선이 고리를 만들어 이을 수 없어요.','bad-self':'같은 단자예요.',
-    'short-wire':'<b style="color:#FF6A3D">단락!</b> 전원의 (+)와 (−)를 전선만으로 이었어요. 전선을 눌러 빼요.','trip':'<b style="color:#FF6A3D">전류가 너무 세서 스위치가 열렸어요.</b> 회로를 확인해요.',
+  function reset(){core.reset();core.setAnalog(false);analog=false;$('#bMode').textContent='계기: 디지털';setM(1);say(msg,'전선의 끝(동그란 단자)을 끌어서 다른 단자에 연결해요. 전선을 누르면 빠져요.')}
+  var EM={'bad-same':'같은 부품의 두 단자는 바로 연결하지 않아요.','bad-dup':'이미 연결된 전선이에요.','bad-cap':'한 단자에 연결할 수 있는 전선은 3개까지예요.','bad-cycle':'전선이 고리를 만들어 연결할 수 없어요.','bad-self':'같은 단자예요.',
+    'short-wire':'<b style="color:#FF6A3D">단락!</b> 전원의 (+)와 (−)를 전선만으로 연결했어요. 전선을 눌러 빼요.','trip':'<b style="color:#FF6A3D">전류가 너무 세서 스위치가 열렸어요.</b> 회로를 확인해요.',
     'sw+':'스위치를 닫았어요. 전압 손잡이를 <b>0부터 조금씩</b> 올려요.','sw-':'스위치를 열었어요. 전류가 흐르지 않아요.','bulb-':'전구를 뺐어요.','bulb+':'전구를 다시 끼웠어요.'};
   figLoop('sc-build',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     core.take().forEach(function(e){
       if(EM[e])say(msg,EM[e]);
       else if(e==='knob'){var i=core.info();if(i.closed&&i.V>0)say(msg,'값을 읽고 <b>기록하기</b>를 눌러요. 전구를 눌러 빼 보는 것도 좋아요.')}
-      else if(e==='wire+'){var i2=core.info();if(i2.vseries)say(msg,'전압계가 전구와 <b>한 줄</b>로 이어졌어요. 전압계는 재려는 부분과 <b>나란히</b> 이어야 해요.')}
+      else if(e==='wire+'){var i2=core.info();if(i2.vseries)say(msg,'전압계가 전구와 <b>한 줄</b>로 연결됐어요. 전압계는 측정하려는 부분과 <b>나란히</b> 이어야 해요.')}
     });
     var i3=core.info();
-    if(i3.closed&&!i3.analog&&(i3.A<-.005||i3.Vm<-.01))say(msg,'값이 <b style="color:#FF6A3D">(−)</b>로 나왔어요. 계기의 (+)와 (−)가 반대로 이어졌어요. 전선을 바꿔 이어요.');
+    if(i3.closed&&!i3.analog&&(i3.A<-.005||i3.Vm<-.01))say(msg,'값이 <b style="color:#FF6A3D">(−)</b>로 나왔어요. 계기의 (+)와 (−)가 반대로 연결됐어요. 전선을 바꿔 연결해요.');
   },{enter:reset});
   $('#bM1').addEventListener('click',function(){setM(1)});$('#bM2').addEventListener('click',function(){setM(2)});$('#bM3').addEventListener('click',function(){setM(3)});
-  $('#bMode').addEventListener('click',function(){analog=!analog;core.setAnalog(analog);$('#bMode').textContent='계기: '+(analog?'아날로그':'디지털');say(msg,analog?'아날로그 계기예요. 재려는 값의 범위에 맞는 (−)단자에 이어요.':'디지털 계기예요. 이어 놓은 계기 전선은 지웠어요.')});
+  $('#bMode').addEventListener('click',function(){analog=!analog;core.setAnalog(analog);$('#bMode').textContent='계기: '+(analog?'아날로그':'디지털');say(msg,analog?'아날로그 계기예요. 측정하려는 값의 범위에 맞는 (−)단자에 연결해요.':'디지털 계기예요. 연결해 놓은 계기 전선은 지웠어요.')});
   $('#bHint').addEventListener('click',function(){hint=core.toggleHint();$('#bHint').textContent=hint?'힌트 끄기':'힌트'});
   $('#bRe').addEventListener('click',reset);
+  $('#bCut').addEventListener('click',function(){core.clearWires();say(msg,'전선을 모두 뺐어요. 다시 연결해 보세요. 전선 하나만 빼려면 그 전선을 눌러요.')});
+  $('#bLogClr').addEventListener('click',function(){log.innerHTML='';core.clearLog();say(msg,'관찰 기록을 지웠어요.')});
   $('#bRec').addEventListener('click',function(){
     var r=core.record();
     if(r.ok){addRow(r.row);say(msg,'기록했어요. 전구를 빼거나 전압을 바꿔 또 기록해 보세요.')}
     else if(r.reason==='short')say(msg,'단락된 회로는 기록할 수 없어요.');
     else if(r.reason==='off')say(msg,'스위치를 닫고 전압을 올려야 기록할 수 있어요.');
     else if(r.reason==='again')say(msg,'이미 기록한 상태예요. 전압을 바꾸거나 전구를 빼 보세요.');
-    else say(msg,'전구가 한 줄이나 나란히 이어진 회로를 먼저 만들어요.');
+    else say(msg,'전구가 한 줄이나 나란히 연결된 회로를 먼저 만들어요.');
   });
   window.__ee6=window.__ee6||{};window.__ee6.build=core;
 })();
@@ -326,7 +330,7 @@ COVER=function(c,W,H,t){
   function A(c,W,H,t){ /* 직렬 */
     c.fillStyle='rgba(255,255,255,.04)';c.fillRect(0,0,W,H);
     wireP(c,PS,'rgba(176,200,226,.5)',12);wireP(c,PS,'#17222f',6);eDots(c,PS,t,22,30,4.2,1);
-    psu(c,60,150,60,96);bulb2(c,190,70,28,.5);bulb2(c,310,70,28,.5);
+    psu(c,60,150,64,112,'3 V');bulb2(c,190,70,28,.5);bulb2(c,310,70,28,.5);
     var k=(t%6);
     pill(c,'전류는 어디서나 0.30 A',W/2+10,168,AMP,18);
     pill(c,'1.5 V + 1.5 V = 3 V',W/2+10,210,YEL,18);
@@ -337,7 +341,7 @@ COVER=function(c,W,H,t){
     c.fillStyle='rgba(255,255,255,.04)';c.fillRect(0,0,W,H);
     [PA,PB].forEach(function(P){wireP(c,P,'rgba(176,200,226,.5)',12);wireP(c,P,'#17222f',6)});
     eDots(c,PA,t,36,30,4.2,2);eDots(c,PB,t,36,30,4.2,3);
-    psu(c,60,145,60,96);bulb2(c,260,145,26,1);bulb2(c,420,145,26,1);
+    psu(c,60,145,64,112,'3 V');bulb2(c,260,145,26,1);bulb2(c,420,145,26,1);
     pill(c,'각 전구 3 V (전원과 같아요)',W/2,30,YEL,17);
     pill(c,'0.6 A + 0.6 A = 1.2 A',W/2,276,AMP,19);
   }

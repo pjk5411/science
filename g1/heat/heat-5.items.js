@@ -1,5 +1,5 @@
 // 열 5차시 「단열」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210b';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210c';
 
 export const LESSON_ID = 'heat-5';
 export const LESSON_TITLE = '열 5차시 · 열의 이동 정리와 단열';
