@@ -107,6 +107,7 @@ export const UNITS = [
       { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], pages: 'p.244~245', page: 'lesson1.html' },
       { id: 'electricity-2', n: 2, title: '정전기 유도', std: ['9과14-01'], pages: 'p.246~247', page: 'lesson2.html' },
       { id: 'electricity-3', n: 3, title: '전류와 전압', std: ['9과14-02'], pages: 'p.248~249', page: 'lesson3.html' },
+      { id: 'electricity-4', n: 4, title: '전류, 전압, 저항 사이의 관계', std: ['9과14-02'], pages: 'p.250~251', page: 'lesson4.html' },
     ],
   },
 ];

@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261209b';
+      sc.src = './g2/electricity/induction-core.js?v=20261209c';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261209b';
+      sc.src = './g2/electricity/circuit-core.js?v=20261209c';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -534,8 +534,86 @@ function simCircuit(it, el, prev) {
   };
 }
 
+/* 4차시 · 전압을 바꾸며 전류 측정 (전압-전류 그래프)
+   교사용 수업 화면(g2/electricity/lesson4.html)과 같은 물리 파일(g2/electricity/ohm-core.js)을 불러와서 쓴다.
+   저항 R = 길이에 비례(긴 선 10 Ω, 짧은 선 5 Ω) · I = V/R · [기록하기]를 눌러야 그래프에 점이 찍힌다 */
+let EO_LOAD = null;
+function loadEO() {
+  if (window.EEOhm) return Promise.resolve();
+  if (!EO_LOAD) {
+    EO_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/ohm-core.js?v=20261209c';
+      sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EO_LOAD;
+}
+function simBench(it, el, prev) {
+  const past = (prev && prev.saw) ? prev.saw : {};
+  const seen = { long: !!past.long, short: !!past.short };
+  const HINT0 = '전압이 0이라서 전류가 흐르지 않아요. 손잡이를 끌어 올려 보세요.';
+  const NAME = { long: '긴 니크롬선', short: '짧은 니크롬선' };
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="ebCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:pan-y"></canvas></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="chip sel" data-w="long">긴 니크롬선</button><button class="chip" data-w="short">짧은 니크롬선</button></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+      '<button class="chip sel" id="ebRec">기록하기</button><button class="chip" id="ebZero">전압 0으로</button><button class="chip" id="ebRe">처음으로</button></div>' +
+    '<p class="small mute" id="ebHint" style="margin-top:8px">' + HINT0 + '</p>' +
+    '<div id="ebLog" style="margin-top:6px"></div>';
+  const cv = el.querySelector('#ebCv'), hint = el.querySelector('#ebHint'), log = el.querySelector('#ebLog');
+  let core = null, rf = 0, lt = 0, drag = false, rows = {};
+  const W = 1120, H = 760, d = Math.min(2, window.devicePixelRatio || 1) * 1.25;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const toCv = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  const say = (t) => { if (hint.innerHTML !== t) hint.innerHTML = t; };
+  const syncBtns = () => { const w = core.info().wire; el.querySelectorAll('[data-w]').forEach((b) => b.classList.toggle('sel', b.dataset.w === w)); };
+  function row(w) {
+    if (rows[w]) return rows[w];
+    const dv = document.createElement('div'); dv.style.marginTop = '6px';
+    dv.innerHTML = '<div class="small" style="font-weight:700;color:' + (w === 'long' ? '#64D2FF' : '#FF6FA8') + '">' + NAME[w] + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:3px"></div>';
+    log.appendChild(dv); rows[w] = dv.lastChild; return rows[w];
+  }
+  function chip(w, V, I) { const sp = document.createElement('span'); sp.className = 'small'; sp.style.cssText = 'padding:3px 9px;border-radius:9px;background:rgba(127,127,127,.18);white-space:nowrap'; sp.textContent = V.toFixed(1) + ' V → ' + I.toFixed(2) + ' A'; row(w).appendChild(sp); }
+  function onMsg() { const i = core.info(); say('전압 <b>' + i.V.toFixed(1) + ' V</b> · 전류 <b>' + i.I.toFixed(2) + ' A</b> · 기록하기를 눌러 그래프에 점을 찍어요.'); }
+  function loop(ts) {
+    if (!cv.isConnected) { cancelAnimationFrame(rf); return; }
+    const dt = Math.min(0.05, (ts - (lt || ts)) / 1000); lt = ts;
+    core.step(dt); core.draw(c);
+    const i = core.info(); if (i.saw.long) seen.long = true; if (i.saw.short) seen.short = true;
+    rf = requestAnimationFrame(loop);
+  }
+  cv.addEventListener('pointerdown', (e) => { if (!core) return; const p = toCv(e); if (core.down(p.x, p.y)) { drag = true; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} onMsg(); } });
+  cv.addEventListener('pointermove', (e) => { if (!core || !drag) return; const p = toCv(e); core.move(p.x, p.y); onMsg(); });
+  const end = () => { drag = false; if (core) core.up(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  el.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => {
+    if (!core) return;
+    if (core.setWire(b.dataset.w)) { syncBtns(); say(NAME[b.dataset.w] + '으로 바꿨어요. 전압을 올려 측정해 보세요.'); }
+    else say('먼저 <b>전압을 0</b>으로 낮춘 뒤에 니크롬선을 바꿔요.');
+  }));
+  el.querySelector('#ebRec').addEventListener('click', () => {
+    if (!core) return;
+    const i = core.info(), r = core.record();
+    if (r === 'ok') { chip(i.wire, i.V, i.I); say('<b>' + NAME[i.wire] + '</b> ' + i.V.toFixed(1) + ' V일 때 ' + i.I.toFixed(2) + ' A를 기록했어요.'); }
+    else if (r === 'again') say('이미 기록한 전압이에요. 전압을 바꿔 다시 측정해 보세요.');
+    else say('전압이 0이면 전류도 0이에요. 전압을 올려 보세요.');
+  });
+  el.querySelector('#ebZero').addEventListener('click', () => { if (core) { core.zero(); say('전압을 0으로 낮췄어요. 니크롬선을 바꿀 수 있어요.'); } });
+  el.querySelector('#ebRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; rows = {}; seen.long = false; seen.short = false; syncBtns(); say(HINT0); } });
+  loadEO().then(() => { core = window.EEOhm.createBench(); rf = requestAnimationFrame(loop); })
+    .catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => {
+    const i = core ? core.info() : null;
+    return { saw: { long: seen.long || !!(i && i.saw.long), short: seen.short || !!(i && i.saw.short) } };
+  };
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-bench': simBench,
   ...GAS_SIMS,
 };

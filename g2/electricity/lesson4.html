@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>전기와 자기 4차시 · 전류, 전압, 저항 사이의 관계</title>
+<meta name="lesson" content="electricity-4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 전기 단원 4차시 · g2/electricity/tools/build_electricity.py 가 만든 파일이에요. 고칠 때는 g2/electricity/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+
+</style>
+</head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 4차시 전류·전압·저항">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅶ. 전기와 자기 · 4차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">전압·전류<br>저항</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">전지를 더 연결하면 전구가 더 밝아지는 까닭은?</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전지 한 개를 연결했을 때보다 전지를 두 개, 세 개 직렬로 연결하면 전구가 더 밝아져요. 전류는 눈에 보이지 않지만 전구의 밝기로 짐작할 수 있죠. 오늘은 전류, 전압, 저항 사이에 어떤 관계가 있는지 실험으로 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">전구에 걸리는 전압이 커지면 전류의 세기도 커진다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">같은 전압을 걸었을 때 니크롬선이 길수록 전류의 세기는 커진다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">전류의 흐름을 방해하는 정도를 저항이라고 한다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">저항의 단위는 V(볼트)이다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">전류의 세기는 무엇에 따라 달라질까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">실험을 통해 전류, 전압, 저항 사이의 관계를 이끌어낼 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">전류, 전압, 저항 사이의 관계를 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 전류의 세기는 무엇에 따라 달라질까? (1단계) 첫째, 실험을 통해 전류, 전압, 저항 사이의 관계를 이끌어낼 수 있다. (2단계) 둘째, 전류, 전압, 저항 사이의 관계를 설명할 수 있다.</div>
+</section>
+<!-- ============ 4. 도입 · 전지를 더 연결하면 ============ -->
+<section class="scene s-dark" id="sc-bulb" data-title="4 · 도입 · 전지를 직렬로 연결하면 전구가?" data-sec="4">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 생각 열기</div><h1>전지를 더 연결하면 전구는 어떻게 될까?</h1></div>
+  <canvas id="bulbCv" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs col nonav" style="left:1280px;top:230px;width:520px;display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="padding:26px 34px">
+      <div class="mid">전지를 하나씩 더 연결해 보세요</div>
+      <div class="seg" style="margin-top:16px;gap:10px;flex-wrap:nowrap"><button class="btn" id="bulbAdd" style="font-size:24px;padding:11px 22px;white-space:nowrap">전지 하나 더 연결</button><button class="btn ghost" id="bulbRe" style="font-size:24px;padding:11px 22px;white-space:nowrap">처음으로</button></div>
+      <div class="mid mute" id="bulbMsg" style="margin-top:16px;font-size:24px;line-height:1.5;min-height:74px">전지 1개를 연결했어요. 전구의 밝기를 잘 봐 두세요.</div>
+    </div>
+    <div class="card st" data-s="1" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px">전지를 <b>직렬</b>로 더 연결할수록 전구가 <b>더 밝아져요</b>.</div>
+    </div>
+    <div class="card st" data-s="2" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px">전지를 더 연결하면 <b style="color:#FFD60A">전압</b>이 커져요. 그러면 <b>전류</b>의 세기는 어떻게 될까요?</div>
+    </div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전지를 하나씩 더 직렬로 연결해 보세요. 전지가 늘어날수록 전구가 점점 더 밝아져요. 전자의 이동도 빨라지는 것을 볼 수 있어요. (1단계) 전지를 직렬로 더 연결할수록 전구가 더 밝아져요. (2단계) 전지를 더 연결하면 전압이 커져요. 그러면 전류의 세기는 어떻게 될까요? 오늘 실험으로 알아봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="4 · 예상하기 · 전압이 커지면 전류는 어떻게 될까" data-sec="4" data-push="predict-ohm1">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 예상하기</div><h1>전압이 커지면 전류는 어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">니크롬선에 걸리는 전압을 점점 높이면 전류의 세기는</span><span class="qa acc" style="font-size:34px">커진다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">전압이 2배가 되면 전류의 세기는</span><span class="qa acc" style="font-size:34px">2배가 된다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">같은 전압을 걸었을 때 짧은 니크롬선의 전류는 긴 니크롬선보다</span><span class="qa acc" style="font-size:40px">크다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전원 장치에 니크롬선을 연결하고 전압을 조금씩 높이면 전류의 세기는 어떻게 될까요? 전압이 2배가 되면 전류는 몇 배가 될지, 그리고 같은 전압에서 짧은 니크롬선과 긴 니크롬선 중 어느 쪽에 전류가 더 많이 흐를지 예상해 보세요. 태블릿에서 하나씩 골라 봐요. 정답은 실험으로 확인할 거예요.</div>
+</section>
+
+
+<!-- ============ 4. 예상하기 · 그래프 그리기 ============ -->
+<section class="scene s-dark" id="sc-draw" data-title="4 · 예상하기 · 전압-전류 그래프" data-sec="4">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 예상하기 (활동지에 그려 보기)</div><h1>전압-전류 그래프는 어떤 모양일까?</h1></div>
+  <canvas id="gdrawCv" class="abs pbx" style="left:120px;top:230px"></canvas>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="abs col nonav" style="left:1280px;top:230px;width:520px;display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="padding:26px 34px">
+      <div class="mid" style="font-size:30px;line-height:1.5">길이가 <b>긴 니크롬선</b>과 <b>짧은 니크롬선</b>의 전압을 0부터 조금씩 높였어요.</div>
+      <div class="mid mute" style="margin-top:14px;font-size:25px;line-height:1.55">활동지의 그래프에<br>· 두 니크롬선의 그래프를 그려 보세요.<br>· 어느 쪽이 더 가파를까요?</div>
+    </div>
+    <div class="card qa" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:27px">전압이 커지면 전류도 커지는 <b>원점을 지나는 직선</b>이에요. <b style="color:#FF6FA8">짧은</b> 니크롬선이 더 가팔라요.</div>
+    </div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">활동지의 그래프에 직접 그려 보는 시간이에요. 길이가 긴 니크롬선과 짧은 니크롬선에 걸리는 전압을 0부터 조금씩 높일 때 전류는 어떻게 변할지 각각 그려 보세요. 어느 쪽 그래프가 더 가파를까요? 2분 동안 그려 보고 「정답 보기」를 눌러 비교해 봐요.</div>
+</section>
+
+<!-- ============ 4. 탐구 · 전압을 바꾸며 전류 측정 ============ -->
+<section class="scene s-dark" id="sc-bench" data-title="4 · 탐구 · 전압을 바꾸며 전류 측정하기" data-sec="4" data-push="sim-bench">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 탐구 (시뮬레이션)</div><h1>전압을 높이며 전류를 측정해요</h1></div>
+  <canvas id="benchCv" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs col nonav" style="left:1280px;top:230px;width:520px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:20px 26px">
+      <div class="mid" style="font-size:28px">직접 측정해 보기</div>
+      <div class="mid mute" style="margin-top:6px;font-size:21px;line-height:1.45">① 노란 손잡이를 <b>끌어서</b> 전압을 올려요.<br>② <b>기록하기</b>를 눌러 그래프에 점을 찍어요.<br>③ 니크롬선을 바꾸고 다시 해 봐요.</div>
+      <div class="seg" id="benchWire" style="margin-top:12px;gap:10px;flex-wrap:nowrap">
+        <button class="btn ghost sel" data-w="long" style="font-size:21px;padding:8px 14px;white-space:nowrap">긴 니크롬선</button>
+        <button class="btn ghost" data-w="short" style="font-size:21px;padding:8px 14px;white-space:nowrap">짧은 니크롬선</button>
+      </div>
+      <div class="seg" style="margin-top:10px;gap:10px;flex-wrap:nowrap">
+        <button class="btn" id="benchRec" style="font-size:21px;padding:8px 18px;white-space:nowrap">기록하기</button>
+        <button class="btn ghost" id="benchZero" style="font-size:21px;padding:8px 14px;white-space:nowrap">전압 0으로</button>
+        <button class="btn ghost" id="benchRe" style="font-size:21px;padding:8px 14px;white-space:nowrap">처음으로</button>
+      </div>
+      <div class="mid mute" id="benchMsg" style="margin-top:10px;font-size:21px;line-height:1.4;min-height:60px">전압이 0이라서 전류가 흐르지 않아요. 손잡이를 끌어 올려 보세요.</div>
+    </div>
+    <div class="card" style="padding:16px 26px">
+      <div class="mid" style="font-size:25px">관찰 기록 <span class="mute" style="font-size:19px;font-weight:400">(측정하면 쌓여요)</span></div>
+      <div id="benchLog" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;min-height:170px"></div>
+    </div>
+    <div class="card st" data-s="1" style="padding:14px 24px">
+      <div class="mid" style="line-height:1.5;font-size:23px">니크롬선은 <b>뜨거워질 수 있어요</b>. 측정한 뒤에는 전압을 <b>0</b>으로 낮춰요.</div>
+    </div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전원 장치의 노란 손잡이를 끌어서 전압을 0부터 조금씩 올려 보세요. 전류계에 흐르는 전류의 세기가 나타나요. 기록하기를 누르면 그래프에 점이 찍혀요. 먼저 긴 니크롬선으로 전압을 1볼트씩 올리며 여러 번 기록해 보세요. 다음에는 전압을 0으로 낮춘 뒤 짧은 니크롬선으로 바꾸고 같은 방법으로 측정해요. 니크롬선에 전류가 오래 흐르면 뜨거워질 수 있으니 측정한 뒤에는 전압을 0으로 낮추는 습관을 들여요. 측정 결과는 오른쪽에 쌓여요. (1단계) 안전: 전압을 0으로 낮춘 뒤에 니크롬선을 바꿔요.</div>
+</section>
+
+<!-- ============ 4. 결과 정리 · 그래프 해석 ============ -->
+<section class="scene s-dark" id="sc-result" data-title="4 · 결과 · 그래프로 알아낸 것" data-sec="4">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 결과 및 정리</div><h1>그래프에서 무엇을 알 수 있을까?</h1></div>
+  <canvas id="resCv" class="abs pbx" style="left:120px;top:230px"></canvas>
+  <div class="abs col nonav" style="left:1280px;top:230px;width:520px;display:flex;flex-direction:column;gap:16px">
+    <div class="card st" data-s="1" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>①</b> <b style="color:#64D2FF">긴 니크롬선</b>: 전압이 커지면 전류도 커져요. 그래프는 <b>원점을 지나는 직선</b>이에요.</div>
+    </div>
+    <div class="card st" data-s="2" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>②</b> <b style="color:#FF6FA8">짧은 니크롬선</b>도 직선이지만 더 <b>가팔라요</b>.</div>
+    </div>
+    <div class="card st" data-s="3" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>③</b> <b>같은 전압(3 V)</b>일 때 짧은 니크롬선에 전류가 <b>더 많이</b> 흘러요.</div>
+    </div>
+    <div class="card st" data-s="4" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>④</b> 전압이 <b>2배</b>가 되면 전류도 <b>2배</b>가 돼요. 전류의 세기는 전압에 <b style="color:#FFD60A">비례</b>해요.</div>
+    </div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">측정 결과를 그래프로 정리해 볼게요. (1단계) 긴 니크롬선은 전압이 커질수록 전류도 커지는 원점을 지나는 직선이에요. (2단계) 짧은 니크롬선도 원점을 지나는 직선인데 더 가팔라요. (3단계) 같은 전압 3볼트를 걸었을 때 짧은 니크롬선에 전류가 더 많이 흘러요. (4단계) 전압이 2배가 되면 전류도 2배가 돼요. 이렇게 전류의 세기는 전압에 비례해요.</div>
+</section>
+
+<!-- ============ 4. 저항 · 전자와 원자의 충돌 ============ -->
+<section class="scene s-dark" id="sc-resist" data-title="4 · 저항이 생기는 까닭" data-sec="4">
+  <div class="head"><div class="tag">4 전류·전압·저항 · 도선 속을 확대해서 보기</div><h1>저항은 왜 생길까?</h1></div>
+  <canvas id="resistCv" class="abs pbx" style="left:120px;top:230px"></canvas>
+  <div class="abs col nonav" style="left:1280px;top:230px;width:520px;display:flex;flex-direction:column;gap:16px">
+    <div class="card st" data-s="1" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>①</b> 도선 속에서 <b style="color:#64D2FF">전자(−)</b>가 이동하다가 <b style="color:#FF6A3D">원자</b>와 <b>충돌</b>해요. 이 충돌이 전류의 흐름을 <b>방해</b>해요.</div>
+    </div>
+    <div class="card st" data-s="2" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>②</b> 같은 전압을 걸어도 <b>긴</b> 니크롬선에서는 전자가 원자를 <b>더 많이</b> 만나 한쪽으로 <b>천천히</b> 이동해요.</div>
+    </div>
+    <div class="card st" data-s="3" style="padding:20px 30px">
+      <div class="mid" style="line-height:1.5;font-size:28px"><b>③</b> 전류의 흐름을 방해하는 정도를 <b style="color:#FFD60A">저항</b>(단위 Ω, 옴)이라고 해요. 긴 니크롬선은 저항이 <b>커요</b>.</div>
+    </div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도선 속을 확대해서 보여 주는 그림이에요. 주황색은 제자리에서 떨고 있는 원자이고, 파란색은 이동하는 전자예요. 전자는 전기의 힘을 받아 오른쪽으로 가려고 하지만 원자와 부딪히면서 방향이 흐트러져요. 노란 원이 충돌이에요. 화면에서는 전자의 움직임을 실제보다 크게 보여 주고 있어요. (1단계) 전자가 원자와 충돌하면서 전류의 흐름이 방해를 받아요. (2단계) 같은 전압을 걸었을 때 긴 니크롬선에서는 전자가 원자를 더 많이 만나 천천히 이동해요. (3단계) 전류의 흐름을 방해하는 정도를 저항이라고 하고 단위는 옴이에요. 긴 니크롬선은 저항이 커서 전류가 작아요.</div>
+</section>
+
+<!-- ============ 4. 정리 · 낱말 ============ -->
+<section class="scene s-light" id="sc-def" data-title="4 · 전류·전압·저항 · 낱말 정리" data-sec="4">
+  <div class="head"><div class="tag">4 전류·전압·저항</div><h1>오늘 배운 낱말로 정리해요</h1></div>
+  <div class="abs card" style="left:120px;top:246px;width:1680px;padding:26px 48px">
+    <div class="line" style="font-size:38px;line-height:1.65">저항이 일정할 때 전류의 세기는 전압에<span class="blank" data-s="1" style="min-width:150px"><i class="no">1</i><b class="ans">비례</b></span>한다.</div>
+    <div class="line" style="font-size:38px;line-height:1.65">전류의 흐름을 방해하는 정도를<span class="blank" data-s="2" style="min-width:150px"><i class="no">2</i><b class="ans">저항</b></span>(이)라 하고, 단위는<span class="blank" data-s="2" style="min-width:150px"><i class="no">3</i><b class="ans">Ω(옴)</b></span>을 쓴다.</div>
+    <div class="line" style="font-size:38px;line-height:1.65">저항이 생기는 까닭은 이동하는<span class="blank" data-s="3" style="min-width:150px"><i class="no">4</i><b class="ans">전자</b></span>가<span class="blank" data-s="3" style="min-width:150px"><i class="no">5</i><b class="ans">원자</b></span>와 충돌하기 때문이다.</div>
+    <div class="line" style="font-size:38px;line-height:1.65">전압이 같을 때 저항이 클수록 전류의 세기는<span class="blank" data-s="4" style="min-width:220px"><i class="no">6</i><b class="ans">작아진다</b></span>.</div>
+  </div>
+  <div class="abs card st" data-s="5" style="left:120px;top:640px;width:1680px;padding:22px 44px">
+    <div class="mid" style="font-weight:700;color:#C4391B;font-size:30px">같은 전압(3 V)을 걸었을 때</div>
+    <table style="width:100%;margin-top:12px;border-collapse:collapse;font-size:28px;line-height:1.35">
+      <tr style="color:#6e6e73"><td style="width:22%"></td><td style="width:39%;padding:6px 0"><b>긴 니크롬선</b></td><td><b>짧은 니크롬선</b></td></tr>
+      <tr style="border-top:1.5px solid rgba(0,0,0,.12)"><td style="padding:8px 0">전자와 원자의 충돌</td><td>많아요</td><td>적어요</td></tr>
+      <tr style="border-top:1.5px solid rgba(0,0,0,.12)"><td style="padding:8px 0">저항</td><td>커요</td><td>작아요</td></tr>
+      <tr style="border-top:1.5px solid rgba(0,0,0,.12)"><td style="padding:8px 0">전류의 세기</td><td>작아요</td><td>커요</td></tr>
+    </table>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 낱말로 정리해 볼게요. (1단계) 저항이 일정할 때 전류의 세기는 전압에 비례해요. (2단계) 전류의 흐름을 방해하는 정도를 저항이라고 하고 단위는 옴이에요. (3단계) 저항은 이동하는 전자가 원자와 충돌하기 때문에 생겨요. (4단계) 전압이 같을 때 저항이 클수록 전류의 세기는 작아져요. (5단계) 긴 니크롬선과 짧은 니크롬선을 표로 한 번 더 비교해 봐요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-prop ============ -->
+<section class="scene s-dark" id="sc-q-prop" data-title="4 · 문제로 확인하기 · 전압과 전류" data-sec="4" data-push="q-prop">
+  <div class="head"><div class="tag">확인 문제</div><h1>전압이 3배가 되면?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">저항이 일정한 니크롬선에 걸리는 전압이 3배가 되면 전류의 세기는?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="opt sm">① 그대로이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 3배가 된다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 1/3배가 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 9배가 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">저항이 일정할 때 전류의 세기는 전압에 비례해요. 전압이 3배가 되면 전류의 세기도 3배가 돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">저항이 일정한 니크롬선에 걸리는 전압이 3배가 되면 전류의 세기는 어떻게 될까요? 실험 그래프를 떠올려 보고 태블릿에서 골라 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-graph ============ -->
+<section class="scene s-dark" id="sc-q-graph" data-title="4 · 문제로 확인하기 · 그래프 읽기" data-sec="4" data-push="q-graph">
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 니크롬선이 더 길까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">그림은 길이가 다른 니크롬선 A, B에 전압을 걸어 전류를 측정한 그래프이다. 길이가 더 긴 것은?</div>
+  <svg id="qgraphSvg" class="abs" style="left:400px;top:416px" width="1120" height="300" viewBox="0 0 1120 300"></svg>
+  <div class="abs" style="left:120px;top:736px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="opt sm">① A<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② B<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 길이가 같다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 알 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">같은 전압일 때 B에 흐르는 전류가 더 작아요. 전류가 작다는 것은 저항이 크다는 뜻이고, 니크롬선은 길수록 저항이 커서 B가 더 길어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">길이가 다른 니크롬선 A, B의 전압-전류 그래프예요. 같은 전압에서 어느 쪽에 전류가 더 많이 흐르는지 그래프에서 읽어 보세요. 길이가 더 긴 니크롬선은 어느 쪽일까요? 태블릿에서 골라 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-cause ============ -->
+<section class="scene s-dark" id="sc-q-cause" data-title="4 · 문제로 확인하기 · 저항이 생기는 까닭" data-sec="4" data-push="q-cause" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>저항이 생기는 까닭은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">전류가 흐를 때 저항이 생기는 까닭으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:18px"><div class="opt">① 이동하는 전자가 원자와 충돌하기 때문이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt">② 전류가 흐르면 전자가 사라지기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt">③ 전자가 원자핵과 합쳐지기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt">④ 전지가 전자를 흡수하기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">도선 속에서 이동하는 전자는 원자와 충돌해요. 충돌이 많을수록 전류의 흐름을 방해하는 정도, 즉 저항이 커져요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전선에 전류가 흐를 때 저항이 생기는 까닭은 무엇일까요? 조금 전 확대해서 본 전자의 움직임을 떠올려 보세요. 태블릿에서 골라 보세요.</div>
+</section>
+
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="4 · 서술 · 도전" data-sec="4">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>활동지에 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">전압이 커질 때 전류의 세기는 어떻게 달라지는지 실험 그래프를 이용해 설명해 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">전압-전류 그래프가 원점을 지나는 직선이에요. 전압이 2배, 3배가 되면 전류의 세기도 2배, 3배가 되므로 전류의 세기는 전압에 비례해요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:660px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">같은 전압을 걸었을 때 니크롬선의 길이에 따라 전류의 세기가 달라지는 까닭을 설명해 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">길이가 긴 니크롬선은 전자가 원자와 충돌하는 횟수가 많아 전류의 흐름을 방해하는 정도, 즉 저항이 커요. 그래서 같은 전압에서 전류의 세기가 작아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">전구에 걸리는 전압이 커지면 전류의 세기도 커진다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">같은 전압을 걸었을 때 니크롬선이 길수록 전류의 세기는 커진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">전류의 흐름을 방해하는 정도를 저항이라고 한다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">저항의 단위는 V(볼트)이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 카드를 하나씩 펼치는 모션그래픽 ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <style>
+  #sc-end .ec{transition:background .3s,box-shadow .4s}
+  #sc-end .ec:hover{background:rgba(255,255,255,.09)}
+  #sc-end .ec .echv{transition:transform .45s cubic-bezier(.2,.8,.2,1),color .3s;display:inline-block}
+  #sc-end .ec .ecb{max-height:0;opacity:0;overflow:hidden;transition:max-height .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+  #sc-end .ec.on{box-shadow:inset 0 0 0 2px rgba(41,151,255,.45)}
+  #sc-end .ec.on .echv{transform:rotate(45deg);color:var(--acc)}
+  #sc-end .ec.on .ecb{max-height:440px;opacity:1}
+  #sc-end .echint{color:#8e8e93;font-size:23px}
+  #sc-end .ec.on .ecn{display:none}
+  </style>
+  <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
+  <div id="endHint" class="abs mid mute nonav" style="left:120px;top:204px;font-size:24px"></div>
+  <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="ec card" data-i="0" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">① 전압과 전류</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">저항이 일정하면 전류의 세기는 전압에 비례한다</div><div style="height:22px"></div></div></div><div class="ec card" data-i="1" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">② 저항</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">전류의 흐름을 방해하는 정도 (단위 Ω, 옴)</div><div style="height:22px"></div></div></div><div class="ec card" data-i="2" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">③ 저항과 전류</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">전압이 같을 때 저항이 클수록 전류의 세기는 작다</div><div style="height:22px"></div></div></div></div>
+  <div class="abs" style="left:120px;top:800px;width:1680px">
+    <span class="mtag">다음 시간 궁금증</span><span class="big" style="color:#FFD60A;font-size:34px">전류, 전압, 저항 사이의 관계를 식으로 나타낼 수 있을까? → 옴의 법칙</span>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리했어요. 카드를 눌러 하나씩 펼쳐 보세요. (1단계) 저항이 일정할 때 전압이 커지면 전류의 세기도 커져요. 전압이 2배, 3배가 되면 전류도 2배, 3배가 되는 비례 관계예요. (2단계) 전류의 흐름을 방해하는 정도를 저항이라고 하고 단위는 옴이에요. 도선 속에서 이동하는 전자가 원자와 충돌하기 때문에 생겨요. (3단계) 전압이 같을 때 저항이 클수록 전류의 세기는 작아져요. 같은 전압에서 긴 니크롬선이 짧은 니크롬선보다 전류가 작았던 까닭이에요. (4단계) 다음 시간에는 이 관계를 식으로 나타내는 옴의 법칙을 배워요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"4": "전류·전압·저항"};   /* 오른쪽 위 키워드 표시 */
+var maxS=scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m});
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); clearInk(); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서 (레이저·빨간 펜) ---------- */
+var cv=$('#ink'), cx=cv.getContext('2d'), tool='', pen=[], laser=[], drawing=null, swallow=false, raf=0;
+var fset=ls('fset')||'auto', penSeen=ls('penSeen')==='1';
+function fingerOK(){return fset==='on'||(fset==='auto'&&!penSeen)}
+function pt(e){var r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
+function path(s,color,w,a){ if(s.pts.length<1)return; cx.globalAlpha=a; cx.strokeStyle=color; cx.lineWidth=w; cx.beginPath();
+  cx.moveTo(s.pts[0].x,s.pts[0].y); for(var i=1;i<s.pts.length;i++)cx.lineTo(s.pts[i].x,s.pts[i].y);
+  if(s.pts.length===1)cx.lineTo(s.pts[0].x+.1,s.pts[0].y); cx.stroke() }
+function redraw(){
+  cx.clearRect(0,0,1920,1080); cx.lineCap='round'; cx.lineJoin='round';
+  pen.forEach(function(s){path(s,'#e0201c',7,1)});
+  var now=performance.now(); laser=laser.filter(function(s){return !s.end||now-s.end<1000});
+  laser.forEach(function(s){var a=s.end?1-(now-s.end)/1000:1; path(s,'#ff453a',10,a);
+    var p=s.pts[s.pts.length-1]; cx.globalAlpha=a; cx.fillStyle='#ff453a'; cx.beginPath(); cx.arc(p.x,p.y,16,0,6.283); cx.fill()});
+  cx.globalAlpha=1;
+  if(drawing||laser.length)raf=requestAnimationFrame(redraw); else raf=0;
+}
+function kick(){ if(!raf)raf=requestAnimationFrame(redraw) }
+function clearInk(){pen=[];laser=[];drawing=null;redraw()}
+function setTool(t){ tool=(tool===t)?'':t; document.body.classList.toggle('tool',!!tool);
+  $$('#tools [data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===tool)}) }
+function setF(v){fset=v;ls('fset',v);$$('#tools [data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===v)})}
+setF(fset);
+
+addEventListener('pointerdown',function(e){
+  if(e.pointerType==='pen'){penSeen=true;ls('penSeen','1')}
+  if(!document.hasFocus||!document.hasFocus())window.focus();
+  if(!tool)return;
+  if(e.target.closest&&e.target.closest('.ui'))return;
+  if(e.pointerType==='touch'&&!fingerOK())return;
+  e.preventDefault();
+  var s={id:e.pointerId,pts:[pt(e)],end:0};
+  drawing=s; if(tool==='pen')pen.push(s); else laser.push(s);
+  swallow=true; kick();
+},true);
+addEventListener('pointermove',function(e){
+  if(!drawing||e.pointerId!==drawing.id)return; e.preventDefault(); drawing.pts.push(pt(e)); kick();
+},true);
+function up(e){ if(!drawing||e.pointerId!==drawing.id)return; drawing.end=performance.now(); drawing=null; kick();
+  setTimeout(function(){swallow=false},80) }
+addEventListener('pointerup',up,true); addEventListener('pointercancel',up,true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||tool)&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(tool&&fingerOK())return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':if(pen.length){pen.pop();redraw()}break; case 'clear':clearInk();break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(swallow){swallow=false;e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  var tb=t.closest('[data-t]'); if(tb){setTool(tb.dataset.t);tb.blur();return}
+  var fb=t.closest('[data-f]'); if(fb){setF(fb.dataset.f);fb.blur();return}
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':setTool('laser');break; case 'p':setTool('pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');if(tool)setTool(tool);break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   전기 단원 공통 그림 도구 (열 단원 heat-common.js 와 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(SVG/canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 전하는 늘 같은 약속으로 그린다: (+)전기 = 주황·빨강, (−)전기 = 하늘·파랑.
+   - 도체 안에서 실제로 움직이는 것은 전자(−)뿐이다. 원자핵(+)은 제자리에 그린다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* 전하 표시: 원 안에 + 또는 − */
+function chg(c,x,y,r,sign,col){
+  var pos=sign>0;
+  col=col||(pos?'#FF6A3D':'#3FA9FF');
+  c.beginPath();c.arc(x,y,r,0,6.2832);c.fillStyle=pos?'rgba(255,106,61,.18)':'rgba(63,169,255,.18)';c.fill();
+  c.strokeStyle=col;c.lineWidth=Math.max(2,r*.16);c.stroke();
+  c.strokeStyle=col;c.lineWidth=Math.max(2.4,r*.22);c.lineCap='round';
+  c.beginPath();c.moveTo(x-r*.48,y);c.lineTo(x+r*.48,y);c.stroke();
+  if(pos){c.beginPath();c.moveTo(x,y-r*.48);c.lineTo(x,y+r*.48);c.stroke()}
+}
+/* 빨대 (가운데 cx,cy 에서 ang 만큼 기울어진 막대) · col 은 빨대 색 */
+function strawBar(c,cx,cy,L,th,ang,col,glow){
+  c.save();c.translate(cx,cy);c.rotate(ang);
+  if(glow){c.shadowColor=col;c.shadowBlur=glow}
+  var g=c.createLinearGradient(0,-th/2,0,th/2);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.35,col);g.addColorStop(1,col);
+  rr(c,-L/2,-th/2,L,th,th/2,g);
+  c.shadowBlur=0;
+  c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=2;c.beginPath();c.roundRect(-L/2,-th/2,L,th,th/2);c.stroke();
+  c.fillStyle='rgba(255,255,255,.35)';rr(c,-L/2+18,-th*.3,L-40,th*.16,th*.08,'rgba(255,255,255,.35)');
+  c.restore();
+}
+/* 플라스틱 통 (위에서 본 모습) · 가운데 cx,cy 반지름 r */
+function cupTop(c,cx,cy,r){
+  c.save();
+  var g=c.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r);
+  g.addColorStop(0,'rgba(150,205,255,.30)');g.addColorStop(.75,'rgba(120,180,240,.16)');g.addColorStop(1,'rgba(90,150,220,.10)');
+  c.beginPath();c.arc(cx,cy,r,0,6.2832);c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(190,225,255,.78)';c.lineWidth=5;c.stroke();
+  c.beginPath();c.arc(cx,cy,r*.9,0,6.2832);c.strokeStyle='rgba(190,225,255,.35)';c.lineWidth=2;c.stroke();
+  c.beginPath();c.arc(cx-r*.34,cy-r*.36,r*.34,-2.5,-1.2);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=6;c.lineCap='round';c.stroke();
+  c.restore();
+}
+/* 털가죽 · 가운데 cx,cy, 폭 w, 높이 h */
+function furPatch(c,cx,cy,w,h,t){
+  var n=14,r=Math.min(w,h)*.21;
+  c.save();c.translate(cx,cy);c.rotate(-.10);
+  for(var i=0;i<n;i++){var a=i/n*6.2832,px=Math.cos(a)*w*.40,py=Math.sin(a)*h*.40;
+    c.fillStyle=i%2?'#9a6d3f':'#87603a';
+    c.beginPath();c.arc(px,py,r,0,6.2832);c.fill()}
+  c.fillStyle='#b08a58';
+  c.beginPath();c.ellipse(0,0,w*.40,h*.40,0,0,6.2832);c.fill();
+  c.fillStyle='rgba(255,236,205,.16)';
+  c.beginPath();c.ellipse(-w*.12,-h*.14,w*.19,h*.17,0,0,6.2832);c.fill();
+  c.fillStyle='rgba(255,255,255,.10)';
+  c.beginPath();c.ellipse(w*.10,h*.10,w*.13,h*.11,0,0,6.2832);c.fill();
+  c.restore();
+}
+/* 빗 (머리 빗) · 가운데 cx,cy 에서 ang 만큼 기울어짐 · teeth 아래쪽 */
+function comb(c,cx,cy,len,ang){
+  c.save();c.translate(cx,cy);c.rotate(ang);
+  var hh=42;
+  var g=c.createLinearGradient(0,-hh/2,0,hh/2);g.addColorStop(0,'#e8eef5');g.addColorStop(.45,'#c9d6e4');g.addColorStop(1,'#9fb0c2');
+  rr(c,-len/2,-hh/2,len,hh,14,g);
+  c.strokeStyle='rgba(20,30,45,.35)';c.lineWidth=2.5;c.beginPath();c.roundRect(-len/2,-hh/2,len,hh,14);c.stroke();
+  var n=Math.round(len/22),tw=(len-30)/n;
+  for(var i=0;i<n;i++){var x=-len/2+15+i*tw+tw*.2;
+    c.fillStyle='#c3d1e0';rr(c,x,hh/2-3,tw*.62,52,5,'#c3d1e0');
+    c.strokeStyle='rgba(20,30,45,.25)';c.lineWidth=1.6;c.beginPath();c.roundRect(x,hh/2-3,tw*.62,52,5);c.stroke()}
+  c.restore();
+}
+/* 전기력 화살표 + 이름표 · x1,y1 에서 x2,y2 방향 */
+function forceArrow(c,x1,y1,x2,y2,txt){arrow(c,x1,y1,x2,y2,'#FFD60A',9);var mx=(x1+x2)/2,my=(y1+y2)/2;tag(c,txt,mx,my-34,'#FFD60A',26)}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* ============================================================
+   전기 4·5차시 · 전압·전류·저항 (교사용·학생용 공통 물리)
+   window.EEOhm.createBench()  : 전원 장치 + 니크롬선 + 전류계·전압계 + 전압-전류 그래프 (측정·기록)
+   window.EEOhm.createMicro(o) : 도선 속 전자와 원자의 충돌 모형 (전자 가속 → 원자와 충돌 → 방향이 흐트러짐)
+   약속
+   - 니크롬선의 저항은 길이에 비례한다 : 긴 선 10 Ω, 짧은 선 5 Ω (온도 변화는 무시)
+   - 전류 I = V / R (옴의 법칙). 측정값은 [기록하기]를 눌러야 그래프에 찍힌다
+   - 도선 속에서 움직이는 것은 전자(−)뿐, 원자(+)는 제자리에서 떨기만 한다
+   - 전자의 이동은 눈에 보이도록 실제보다 훨씬 크게 그린다
+   ============================================================ */
+(function(){
+var W=1120,H=760,FONT='Pretendard Variable, Pretendard, system-ui, sans-serif';
+function cl(v,a,b){return v<a?a:v>b?b:v}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function txt(c,s,x,y,col,px,al,wt){c.fillStyle=col;c.font=(wt||700)+' '+px+'px '+FONT;c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y)}
+function pill(c,s,x,y,col,px){
+  c.font='700 '+px+'px '+FONT;var w=c.measureText(s).width+28,hh=px*1.6;
+  c.beginPath();c.roundRect(x-w/2,y-hh*.72,w,hh,hh/2);c.fillStyle='rgba(12,16,24,.88)';c.fill();
+  c.strokeStyle=col;c.globalAlpha*=.75;c.lineWidth=2;c.stroke();c.globalAlpha/=.75;txt(c,s,x,y,col,px);
+}
+var COL={long:'#64D2FF',short:'#FF6FA8'};
+var RW={long:10,short:5},VMAX=6,IMAX=1.2;
+
+/* ---------- 그래프 (전압-전류) · 다른 장면에서도 쓴다 ---------- */
+function drawGraph(c,gx,gy,gw,gh,o){
+  /* gx,gy,gw,gh : 축 영역 · o.ymax o.xmax o.series=[{col,pts:[[V,I]..],line:0~1}] o.fs 글자 크기 */
+  var xm=o.xmax||VMAX,ym=o.ymax||IMAX,fs=o.fs||22;
+  c.save();
+  c.strokeStyle='rgba(255,255,255,.10)';c.lineWidth=1.5;
+  var xs=o.xstep||1,ys=o.ystep||.2,i;
+  for(i=0;i<=xm+1e-6;i+=xs){var x=gx+gw*i/xm;c.beginPath();c.moveTo(x,gy);c.lineTo(x,gy+gh);c.stroke();txt(c,String(i),x,gy+gh+fs+8,'#9aa7b6',fs-2,'center',600)}
+  for(i=0;i<=ym+1e-6;i+=ys){var y=gy+gh-gh*i/ym;c.beginPath();c.moveTo(gx,y);c.lineTo(gx+gw,y);c.stroke();txt(c,(Math.round(i*100)/100).toFixed(ys<.1?2:1),gx-12,y+fs*.35,'#9aa7b6',fs-2,'right',600)}
+  c.strokeStyle='#cfd8e2';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(gx,gy-8);c.lineTo(gx,gy+gh);c.lineTo(gx+gw+8,gy+gh);c.stroke();
+  txt(c,o.xlabel||'전압(V)',gx+gw,gy+gh+fs*2+14,'#cfd8e2',fs,'right');
+  txt(c,o.ylabel||'전류(A)',gx-6,gy-20,'#cfd8e2',fs,'left');
+  (o.series||[]).forEach(function(s){
+    var P=s.pts.slice().sort(function(a,b){return a[0]-b[0]});
+    function px(p){return [gx+gw*p[0]/xm,gy+gh-gh*p[1]/ym]}
+    if(P.length>=2&&(s.line==null||s.line>0)){
+      var f=s.line==null?1:s.line;
+      c.strokeStyle=s.col;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.globalAlpha=.9;
+      c.beginPath();var a=px(P[0]);c.moveTo(a[0],a[1]);
+      var tot=P.length-1,k=f*tot;
+      for(var j=1;j<=tot;j++){var b=px(P[j]);if(j<=Math.floor(k)){c.lineTo(b[0],b[1])}else if(j-1<k){var pa=px(P[j-1]),u=k-(j-1);c.lineTo(pa[0]+(b[0]-pa[0])*u,pa[1]+(b[1]-pa[1])*u);break}}
+      c.stroke();c.globalAlpha=1;
+    }
+    if(!s.nodots)P.forEach(function(p){var q=px(p);c.beginPath();c.arc(q[0],q[1],8,0,6.2832);c.fillStyle='#0c1824';c.fill();c.strokeStyle=s.col;c.lineWidth=4;c.stroke();c.beginPath();c.arc(q[0],q[1],3.4,0,6.2832);c.fillStyle=s.col;c.fill()});
+  });
+  c.restore();
+}
+
+/* ---------- 측정 장치 ---------- */
+function createBench(){
+  var S;
+  function reset(){S={t:0,V:0,wire:'long',pts:{long:[],short:[]},drag:false,warn:0,flash:0,ph:0,saw:{long:false,short:false},rec:0}}
+  var TX0=70,TX1=240,TY=402;          // 전압 조절 막대
+  function R(){return RW[S.wire]}
+  function I(){return S.V/R()}
+  function setV(v){S.V=cl(Math.round(v*10)/10,0,VMAX)}
+  function setWire(w){
+    if(w===S.wire)return true;
+    if(S.V>0.05){S.warn=2.2;return false}
+    S.wire=w;return true;
+  }
+  function zero(){S.V=0}
+  function record(){
+    if(S.V<0.05)return 'zero';
+    var arr=S.pts[S.wire],V=S.V,I0=I();
+    for(var i=0;i<arr.length;i++)if(Math.abs(arr[i][0]-V)<0.05){arr[i]=[V,I0];S.rec=1;return 'again'}
+    arr.push([V,I0]);S.rec=1;check();return 'ok';
+  }
+  function check(){
+    ['long','short'].forEach(function(w){var a=S.pts[w];if(a.length>=4){var vs=a.map(function(p){return p[0]});if(Math.max.apply(null,vs)-Math.min.apply(null,vs)>=3)S.saw[w]=true}});
+  }
+  function hx(){return TX0+(TX1-TX0)*S.V/VMAX}
+  function down(x,y){
+    if(y>TY-60&&y<TY+60&&x>TX0-30&&x<TX1+30){S.drag=true;setV((x-TX0)/(TX1-TX0)*VMAX);return true}
+    return false;
+  }
+  function move(x,y){if(S.drag)setV((x-TX0)/(TX1-TX0)*VMAX)}
+  function up(){S.drag=false}
+  function step(dt){
+    S.t+=dt;S.ph+=dt*I()*220;
+    if(S.warn>0)S.warn-=dt;
+    S.rec=Math.max(0,S.rec-dt*2);
+  }
+  /* 도선 경로 */
+  var PATH=[[270,450],[620,450],[620,300],[340,300],[340,300]];
+  function wpos(u,L){}
+  function draw(c){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1824');g.addColorStop(1,'#09111a');c.fillStyle=g;c.fillRect(0,0,W,H);
+    var cur=I(),LW=S.wire==='long'?300:150,X0=330,X1=X0+LW;
+    /* 도선 (속이 빈 금속관) */
+    c.lineJoin='round';c.lineCap='round';
+    function wirePath(){c.beginPath();c.moveTo(270,300);c.lineTo(X0,300);c.moveTo(X1,300);c.lineTo(620,300);c.lineTo(620,450);c.lineTo(270,450)}
+    wirePath();c.strokeStyle='rgba(176,200,226,.55)';c.lineWidth=22;c.stroke();
+    wirePath();c.strokeStyle='#17222f';c.lineWidth=16;c.stroke();
+    /* 전압계 연결선 */
+    c.strokeStyle='rgba(176,200,226,.55)';c.lineWidth=8;
+    c.beginPath();c.moveTo(X0,300);c.lineTo(X0,215);c.lineTo(455,215);c.moveTo(X1,300);c.lineTo(X1,215);c.lineTo(525,215);c.stroke();
+    /* 전자 (전류가 흐를 때만 한 방향으로 이동 · 속도는 전류에 비례) */
+    var segs=[[270,450,620,450],[620,450,620,300],[620,300,X1,300],[X0,300,270,300]],lens=segs.map(function(s){return Math.hypot(s[2]-s[0],s[3]-s[1])}),Lt=lens.reduce(function(a,b){return a+b},0);
+    if(cur>0.005){
+      var sp=34,n=Math.floor(Lt/sp);
+      for(var i=0;i<n;i++){
+        var u=(i*sp+S.ph)%Lt,k=0;while(u>lens[k]){u-=lens[k];k++}
+        var sg=segs[k],f=u/lens[k],x=sg[0]+(sg[2]-sg[0])*f,y=sg[1]+(sg[3]-sg[1])*f;
+        c.beginPath();c.arc(x,y,5.5,0,6.2832);c.fillStyle='rgba(63,169,255,.35)';c.fill();c.strokeStyle='#3FA9FF';c.lineWidth=2;c.stroke();
+      }
+    }
+    /* 니크롬선 (코일) */
+    var heat=cl(cur/1.0,0,1);
+    c.save();
+    c.shadowColor='rgba(255,120,40,'+(.8*heat)+')';c.shadowBlur=22*heat;
+    c.strokeStyle=heat>.02?'rgb('+Math.round(150+105*heat)+','+Math.round(160-70*heat)+','+Math.round(175-130*heat)+')':'#9fb2c6';c.lineWidth=7;c.lineJoin='round';
+    c.beginPath();c.moveTo(X0,300);var zz=Math.max(4,Math.round(LW/14));for(var z=0;z<=zz;z++){var xx=X0+LW*z/zz;c.lineTo(xx,300+(z%2?-13:13)*(z===0||z===zz?0:1))}c.stroke();
+    c.restore();
+    [X0,X1].forEach(function(x){c.beginPath();c.arc(x,300,10,0,6.2832);c.fillStyle='#8da2b8';c.fill();c.strokeStyle='rgba(20,30,45,.6)';c.lineWidth=3;c.stroke()});
+    txt(c,S.wire==='long'?'긴 니크롬선':'짧은 니크롬선',(X0+X1)/2,350,COL[S.wire],26);
+    if(heat>.6)txt(c,'뜨거워질 수 있어요!',(X0+X1)/2,382,'#FF9F0A',22);
+    /* 전류계 */
+    meter(c,445,450,'A',cur.toFixed(2),'A','#7CFFB2');
+    /* 전압계 */
+    meter(c,490,185,'V',S.V.toFixed(1),'V','#FFE27A');
+    /* 전원 장치 */
+    var bg=c.createLinearGradient(0,230,0,500);bg.addColorStop(0,'#2b3a4c');bg.addColorStop(1,'#1f2b3a');
+    c.beginPath();c.roundRect(40,230,230,290,22);c.fillStyle=bg;c.fill();c.strokeStyle='rgba(190,215,240,.7)';c.lineWidth=4;c.stroke();
+    txt(c,'전원 장치',155,266,'#E6EDF5',26);
+    c.beginPath();c.roundRect(62,284,186,64,10);c.fillStyle='#0b1b14';c.fill();c.strokeStyle='rgba(124,255,178,.35)';c.lineWidth=2;c.stroke();
+    txt(c,S.V.toFixed(1)+' V',155,334,'#7CFFB2',44,'center',700);
+    /* 전압 막대 */
+    c.strokeStyle='#0d1620';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(TX0,TY);c.lineTo(TX1,TY);c.stroke();
+    c.strokeStyle='#6c8097';c.lineWidth=6;c.beginPath();c.moveTo(TX0,TY);c.lineTo(TX1,TY);c.stroke();
+    c.strokeStyle='rgba(255,214,10,.9)';c.beginPath();c.moveTo(TX0,TY);c.lineTo(hx(),TY);c.stroke();
+    for(var t=0;t<=6;t++){var tx=TX0+(TX1-TX0)*t/6;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(tx,TY+16);c.lineTo(tx,TY+24);c.stroke()}
+    txt(c,'0',TX0,TY+46,'#9aa7b6',20,'center',600);txt(c,'6',TX1,TY+46,'#9aa7b6',20,'center',600);
+    c.beginPath();c.arc(hx(),TY,19,0,6.2832);var hg=c.createRadialGradient(hx()-5,TY-6,2,hx(),TY,20);hg.addColorStop(0,'#fff6c9');hg.addColorStop(1,'#E9B200');c.fillStyle=S.drag?'#FFD60A':hg;c.fill();c.strokeStyle='rgba(60,40,0,.55)';c.lineWidth=3;c.stroke();
+    txt(c,'전압 조절',155,TY-34,'#9aa7b6',21,'center',600);
+    c.beginPath();c.arc(270,300,11,0,6.2832);c.fillStyle='#0f1a26';c.fill();c.strokeStyle='#FF6A3D';c.lineWidth=3;c.stroke();txt(c,'+',270,306,'#FF6A3D',18);
+    c.beginPath();c.arc(270,450,11,0,6.2832);c.fillStyle='#0f1a26';c.fill();c.strokeStyle='#3FA9FF';c.lineWidth=3;c.stroke();txt(c,'−',270,456,'#3FA9FF',20);
+    if(S.warn>0){c.save();c.globalAlpha=Math.min(1,S.warn);pill(c,'먼저 전압을 0으로 낮춰요!',155,562,'#FFD60A',24);c.restore()}
+    /* 그래프 */
+    c.beginPath();c.roundRect(668,96,424,540,22);c.fillStyle='rgba(255,255,255,.04)';c.fill();
+    txt(c,'전압-전류 그래프',880,134,'#E6EDF5',26);
+    drawGraph(c,730,184,320,310,{xmax:VMAX,ymax:IMAX,xstep:1,ystep:.2,fs:21,series:[
+      {col:COL.long,pts:S.pts.long},{col:COL.short,pts:S.pts.short}]});
+    var lg=0;
+    ['long','short'].forEach(function(w){if(S.pts[w].length){pill(c,w==='long'?'긴 니크롬선':'짧은 니크롬선',w==='long'?790:970,606,COL[w],20);lg++}});
+    if(!S.pts.long.length&&!S.pts.short.length)txt(c,'[기록하기]를 누르면 점이 찍혀요',890,350,'rgba(220,228,238,.55)',22);
+    /* 아래 안내줄 */
+    c.beginPath();c.roundRect(40,H-86,W-80,56,16);c.fillStyle='rgba(8,14,22,.78)';c.fill();
+    txt(c,'전류 I = '+cur.toFixed(2)+' A   ·   전압 V = '+S.V.toFixed(1)+' V   ·   기록한 점  긴 '+S.pts.long.length+' · 짧은 '+S.pts.short.length,64,H-49,'#E6EDF5',23,'left');
+  }
+  function meter(c,x,y,sym,val,unit,col){
+    c.beginPath();c.arc(x,y,44,0,6.2832);var mg=c.createRadialGradient(x-10,y-12,4,x,y,46);mg.addColorStop(0,'#27384b');mg.addColorStop(1,'#141f2c');c.fillStyle=mg;c.fill();c.strokeStyle='rgba(190,215,240,.8)';c.lineWidth=4;c.stroke();
+    txt(c,sym,x,y-16,'#9aa7b6',19,'center',700);
+    txt(c,val,x,y+14,col,28,'center',700);
+    txt(c,unit,x,y+34,col,16,'center',600);
+  }
+  function info(){
+    return {V:S.V,I:I(),wire:S.wire,R:R(),n:{long:S.pts.long.length,short:S.pts.short.length},pts:{long:S.pts.long.slice(),short:S.pts.short.slice()},
+      saw:{long:S.saw.long,short:S.saw.short},drag:S.drag};
+  }
+  reset();
+  return {W:W,H:H,reset:reset,down:down,move:move,up:up,step:step,draw:draw,info:info,setV:setV,setWire:setWire,zero:zero,record:record,
+    _dbg:function(){return S}};
+}
+
+/* ---------- 도선 속 전자와 원자 (드루데 모형) ---------- */
+function createMicro(o){
+  o=o||{};
+  var P={w:o.w||440,h:o.h||90,volt:o.volt==null?3:o.volt,sp:o.sp||34,len:o.len||o.w||440};
+  var at=[],el=[],drift=0,coll=0,cr=0;
+  var A0=170000,TH=80;
+  function seed(){
+    at=[];el=[];
+    var nx=Math.max(2,Math.floor(P.w/P.sp)),ny=Math.max(1,Math.floor(P.h/P.sp));
+    var ox=(P.w-(nx-1)*P.sp)/2,oy=(P.h-(ny-1)*P.sp)/2;
+    for(var j=0;j<ny;j++)for(var i=0;i<nx;i++)at.push({x:ox+i*P.sp+(j%2?P.sp*.0:0),y:oy+j*P.sp,ph:Math.random()*6.28});
+    var ne=Math.round(at.length*.9);
+    for(var k=0;k<ne;k++)el.push({x:Math.random()*P.w,y:6+Math.random()*(P.h-12),vx:randn()*TH,vy:randn()*TH,cd:0,fl:0});
+  }
+  function setVolt(v){P.volt=v}
+  function setSize(w,h,len){P.w=w;P.h=h;P.len=len||w;seed()}
+  function step(dt){
+    var E=P.volt/P.len,a=A0*E,sv=0,nc=0;
+    el.forEach(function(e){
+      e.vx+=a*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.cd-=dt;e.fl=Math.max(0,e.fl-dt*3);
+      if(e.x>P.w)e.x-=P.w;if(e.x<0)e.x+=P.w;
+      if(e.y<6){e.y=6;e.vy=Math.abs(e.vy)}if(e.y>P.h-6){e.y=P.h-6;e.vy=-Math.abs(e.vy)}
+      if(e.cd<=0){
+        for(var i=0;i<at.length;i++){var A=at[i],dx=e.x-A.x,dy=e.y-A.y;
+          if(dx*dx+dy*dy<20*20){e.vx=randn()*TH;e.vy=randn()*TH;e.cd=.06;e.fl=1;nc++;break}}
+      }
+      sv+=e.vx;
+    });
+    drift+=((sv/el.length)-drift)*Math.min(1,dt*2);cr+=(nc/dt-cr)*Math.min(1,dt*1.5);
+  }
+  function draw(c,ox,oy,opt){
+    opt=opt||{};
+    c.save();c.translate(ox,oy);
+    c.beginPath();c.roundRect(0,0,P.w,P.h,14);c.fillStyle='#0f1a26';c.fill();c.strokeStyle='rgba(176,200,226,.7)';c.lineWidth=4;c.stroke();
+    c.save();c.beginPath();c.roundRect(0,0,P.w,P.h,14);c.clip();
+    var t=performance.now()/1000;
+    at.forEach(function(A){var x=A.x+Math.sin(t*5+A.ph)*1.6,y=A.y+Math.cos(t*4.3+A.ph)*1.6;
+      c.beginPath();c.arc(x,y,10.5,0,6.2832);c.fillStyle='rgba(255,106,61,.26)';c.fill();c.strokeStyle='#FF6A3D';c.lineWidth=2.2;c.stroke();
+      c.lineCap='round';c.lineWidth=2.6;c.beginPath();c.moveTo(x-4.5,y);c.lineTo(x+4.5,y);c.moveTo(x,y-4.5);c.lineTo(x,y+4.5);c.stroke()});
+    el.forEach(function(e){
+      if(e.fl>0.02){c.beginPath();c.arc(e.x,e.y,8+16*(1-e.fl),0,6.2832);c.strokeStyle='rgba(255,214,10,'+(.8*e.fl)+')';c.lineWidth=3;c.stroke()}
+      c.beginPath();c.arc(e.x,e.y,6.5,0,6.2832);c.fillStyle='rgba(63,169,255,.38)';c.fill();c.strokeStyle='#3FA9FF';c.lineWidth=2.2;c.stroke();
+      c.lineCap='round';c.lineWidth=2.4;c.beginPath();c.moveTo(e.x-3,e.y);c.lineTo(e.x+3,e.y);c.stroke()});
+    c.restore();
+    c.restore();
+  }
+  function stats(){return {drift:drift,rate:cr,n:el.length,atoms:at.length}}
+  seed();
+  return {step:step,draw:draw,setVolt:setVolt,setSize:setSize,stats:stats,w:function(){return P.w},h:function(){return P.h},reseed:seed};
+}
+
+window.EEOhm={createBench:createBench,createMicro:createMicro,drawGraph:drawGraph,RW:RW,COL:COL};
+})();
+
+/* ============================================================
+   전기 4차시 공통 도구 (2차시와 같은 규칙)
+   ============================================================ */
+function hi2(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
+function cl(v,a,b){return v<a?a:v>b?b:v}
+function sm(u){u=cl(u,0,1);return u*u*(3-2*u)}
+function ph(t,a,b){return sm((t-a)/(b-a))}
+function toCv(cv,e,W,H){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function txt2(c,s,x,y,col,px,al,wt){c.fillStyle=col;c.font=(wt||700)+' '+px+'px Pretendard Variable, Pretendard, system-ui, sans-serif';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y)}
+function bgFig(c,W,H){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1824');g.addColorStop(1,'#09111a');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(255,255,255,.028)';c.lineWidth=1;
+  for(var i=0;i<Math.ceil(H/96)+1;i++){c.beginPath();c.moveTo(0,70+i*96);c.lineTo(W,70+i*96);c.stroke()}
+  for(var j=0;j<Math.ceil(W/96)+1;j++){c.beginPath();c.moveTo(40+j*96,0);c.lineTo(40+j*96,H);c.stroke()}
+}
+/* 장면의 단계(data-s) 읽기 */
+function stepOf(sc){var m=0;$$('[data-s].on',sc).forEach(function(e){m=Math.max(m,+e.dataset.s||0)});return m}
+/* 장면에서 돌아가는 그림 하나 (장면이 보일 때만 그린다) */
+function figLoop(id,cv,W,H,draw,hooks){
+  var c=hi2(cv,W,H),rf=0,run=false,lt=0,t0=0;
+  function tick(ts){if(!run)return;if(!lt){lt=ts;t0=ts}var dt=Math.min(.05,(ts-lt)/1000);lt=ts;draw(c,dt,(ts-t0)/1000);rf=requestAnimationFrame(tick)}
+  function go(){if(run)return;run=true;lt=0;rf=requestAnimationFrame(tick)}
+  function stop(){run=false;cancelAnimationFrame(rf)}
+  var o={enter:function(){if(hooks&&hooks.enter)hooks.enter();go()},leave:stop};
+  if(hooks&&hooks.step)o.step=hooks.step;
+  if(id)reg(id,o);
+  return {c:c,go:go,stop:stop};
+}
+
+function arr2(c,x1,y1,x2,y2,col,w){
+  w=w||6;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return;
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.5,Math.max(11,w*2.4)),hw=h*.52,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();
+  c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill();
+}
+function pill(c,s,x,y,col,px,fillc){
+  c.font='700 '+px+'px Pretendard Variable, Pretendard, system-ui, sans-serif';var w=c.measureText(s).width+28,hh=px*1.6;
+  c.beginPath();c.roundRect(x-w/2,y-hh*.72,w,hh,hh/2);c.fillStyle=fillc||'rgba(12,16,24,.86)';c.fill();
+  c.strokeStyle=col;c.globalAlpha*=.7;c.lineWidth=2;c.stroke();c.globalAlpha/=.7;txt2(c,s,x,y,col,px);
+}
+
+/* ============================================================
+   전기 4차시 「전류, 전압, 저항 사이의 관계」 · 장면 그림과 시뮬레이션
+   - 전지 직렬 연결 전구 · 전압-전류 측정(ohm-core) · 그래프 · 도선 속 전자와 원자의 충돌
+   약속: 원자(+)는 제자리에서 떨기만 한다 · 움직이는 것은 전자(−)뿐 · 전류 I=V/R
+         긴 니크롬선 10 Ω, 짧은 니크롬선 5 Ω · 전자의 이동은 눈에 보이게 크게 그렸다
+   ============================================================ */
+var PUR='#BF5AF2',GRN='#30D158',YEL='#FFD60A',PNK='#FF6FA8',GRY='#C9D3DE',CYN='#64D2FF';
+
+/* ---------- 전지 n개 직렬 + 전구 (로컬 1120×760) ---------- */
+function bulbFig(c,n,ph){
+  var X0=200,X1=880,Y0=220,Y1=560,YC=390,CH=64,GP=14,tot=n*CH+(n-1)*GP,bt=YC-tot/2,bb=YC+tot/2;
+  c.save();c.lineJoin='round';c.lineCap='round';
+  function loop(){c.beginPath();c.moveTo(X0,bt);c.lineTo(X0,Y0);c.lineTo(X1,Y0);c.lineTo(X1,YC-60);c.moveTo(X1,YC+60);c.lineTo(X1,Y1);c.lineTo(X0,Y1);c.lineTo(X0,bb)}
+  loop();c.strokeStyle='rgba(176,200,226,.6)';c.lineWidth=26;c.stroke();
+  loop();c.strokeStyle='#17222f';c.lineWidth=20;c.stroke();
+  /* 전지 */
+  for(var i=0;i<n;i++){
+    var y=bt+i*(CH+GP);
+    var g=c.createLinearGradient(X0-62,0,X0+62,0);g.addColorStop(0,'#2f7bd3');g.addColorStop(.35,'#59d0ff');g.addColorStop(1,'#1c4f94');
+    c.beginPath();c.roundRect(X0-62,y,124,CH,12);c.fillStyle=g;c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2.5;c.stroke();
+    c.beginPath();c.roundRect(X0-18,y-9,36,11,3);c.fillStyle='#b9c6d4';c.fill();
+    txt2(c,'+',X0-44,y+CH/2+10,'#fff',30);txt2(c,'−',X0+44,y+CH/2+10,'#14283a',32);
+  }
+  pill(c,'전지 '+n+'개 (직렬)',X0+230,YC+8,CYN,26);
+  /* 전구 : 전지 개수가 늘수록 밝아진다 */
+  var b=n/3;
+  c.save();c.shadowColor='rgba(255,214,10,'+(.9*b)+')';c.shadowBlur=70*b;
+  var bg=c.createRadialGradient(X1-14,YC-18,6,X1,YC,66);bg.addColorStop(0,'rgba(255,248,200,'+(.35+.65*b)+')');bg.addColorStop(1,'rgba(255,196,40,'+(.12+.5*b)+')');
+  c.beginPath();c.arc(X1,YC,62,0,6.2832);c.fillStyle=bg;c.fill();c.restore();
+  c.beginPath();c.arc(X1,YC,62,0,6.2832);c.strokeStyle='rgba(220,232,245,.8)';c.lineWidth=4;c.stroke();
+  c.strokeStyle=b>.3?'#fff':'#c9a36a';c.lineWidth=5;c.beginPath();c.moveTo(X1,YC-60);c.lineTo(X1,YC-18);c.lineTo(X1-18,YC+6);c.lineTo(X1-6,YC-6);c.lineTo(X1+6,YC+6);c.lineTo(X1+18,YC-6);c.lineTo(X1,YC+18);c.lineTo(X1,YC+60);c.stroke();
+  txt2(c,'전구',X1+100,YC+10,GRY,26);
+  /* 전자 : (−)극에서 나와 (+)극으로 · 전지 개수가 늘수록 빨라진다 */
+  var pts=[[X1,Y0],[X0,Y0],[X0,Y1],[X1,Y1],[X1,Y0]],lens=[],L=0,k;
+  for(k=0;k<4;k++){var l=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);lens.push(l);L+=l}
+  var sp=38,cnt=Math.floor(L/sp);
+  for(var e=0;e<cnt;e++){
+    var u=(e*sp+ph)%L,s=0;while(u>lens[s]){u-=lens[s];s++}
+    var f=u/lens[s],x=pts[s][0]+(pts[s+1][0]-pts[s][0])*f,y=pts[s][1]+(pts[s+1][1]-pts[s][1])*f;
+    if(Math.abs(x-X0)<66&&y>bt-12&&y<bb+12)continue;
+    c.beginPath();c.arc(x,y,7,0,6.2832);c.fillStyle='rgba(63,169,255,.4)';c.fill();c.strokeStyle='#3FA9FF';c.lineWidth=2.4;c.stroke();
+    c.strokeStyle='#8fd0ff';c.lineWidth=2.4;c.beginPath();c.moveTo(x-3.4,y);c.lineTo(x+3.4,y);c.stroke();
+  }
+  c.restore();
+}
+try{
+(function(){
+  var cv=$('#bulbCv');if(!cv)return;
+  var W=1120,H=760,n=1,ph=0,msg=$('#bulbMsg'),add=$('#bulbAdd');
+  var T={1:'전지 1개를 연결했어요. 전구의 밝기를 잘 봐 두세요.',2:'전지 2개를 직렬로 연결했어요. 전구가 <b>더 밝아졌어요</b>. 전자도 더 빠르게 이동해요.',3:'전지 3개를 직렬로 연결했어요. 전구가 <b>훨씬 밝아졌어요</b>.'};
+  function say(){msg.innerHTML=T[n];add.disabled=n>=3;add.style.opacity=n>=3?.45:1}
+  add.addEventListener('click',function(){if(n<3){n++;say()}});
+  $('#bulbRe').addEventListener('click',function(){n=1;say()});
+  figLoop('sc-bulb',cv,W,H,function(c,dt){ph+=dt*58*n;bgFig(c,W,H);bulbFig(c,n,ph)},{enter:function(){n=1;say()}});
+  say();
+})();
+}catch(e){console.warn(e)}
+
+/* ============================================================
+   2. 예상하기 · 정답 보기 전에는 그래프를 그리지 않는다 (축만)
+   ============================================================ */
+try{
+(function(){
+  var cv=$('#gdrawCv');if(!cv)return;
+  var W=1120,H=760,sc=$('#sc-draw'),a=0,shown=false,t0=0;
+  figLoop('sc-draw',cv,W,H,function(c,dt,t){
+    var on=sc.classList.contains('show-ans');
+    if(on&&!shown){shown=true;t0=t}
+    if(!on&&shown){shown=false;a=0}
+    if(on)a=Math.min(1,a+dt*.45);
+    bgFig(c,W,H);
+    EEOhm.drawGraph(c,170,80,800,520,{xmax:6,ymax:1.2,xstep:1,ystep:.2,fs:28,series:[
+      {col:CYN,pts:[[0,0],[6,.6]],line:a,nodots:true},
+      {col:PNK,pts:[[0,0],[6,1.2]],line:a,nodots:true}]});
+    if(a>.95){pill(c,'긴 니크롬선',830,330,CYN,26);pill(c,'짧은 니크롬선',780,170,PNK,26)}
+  },{enter:function(){a=0;shown=false}});
+})();
+}catch(e){console.warn(e)}
+
+/* ============================================================
+   3. 탐구 · 전압을 바꾸며 전류 측정 (ohm-core)
+   ============================================================ */
+try{
+(function(){
+  var cv=$('#benchCv');if(!cv)return;
+  var core=EEOhm.createBench(),W=core.W,H=core.H,msg=$('#benchMsg'),log=$('#benchLog'),rows={},drag=false;
+  cv.style.touchAction='none';
+  var NAME={long:'긴 니크롬선',short:'짧은 니크롬선'},COLS={long:CYN,short:PNK},seenDrag=false;
+  function say(s){if(msg.innerHTML!==s)msg.innerHTML=s}
+  function row(w){
+    if(rows[w])return rows[w];
+    var d=document.createElement('div');d.innerHTML='<div class="mid" style="font-size:21px;color:'+COLS[w]+'">'+NAME[w]+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div>';
+    log.appendChild(d);rows[w]=d.lastChild;return rows[w];
+  }
+  function chip(w,V,I){var s=document.createElement('span');s.className='mid';s.style.cssText='font-size:19px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.08);white-space:nowrap';s.textContent=V.toFixed(1)+' V → '+I.toFixed(2)+' A';row(w).appendChild(s)}
+  function syncBtns(){var w=core.info().wire;$$('#benchWire button').forEach(function(b){b.classList.toggle('sel',b.dataset.w===w)})}
+  function reset(){core.reset();log.innerHTML='';rows={};seenDrag=false;syncBtns();say('전압이 0이라서 전류가 흐르지 않아요. 손잡이를 끌어 올려 보세요.')}
+  figLoop('sc-bench',cv,W,H,function(c,dt){
+    core.step(dt);core.draw(c);
+    var i=core.info();
+    if(i.drag)seenDrag=true;
+    if(seenDrag&&i.V>0.05&&!i.drag&&msg.dataset.k!=='m'){}
+  },{enter:reset});
+  function onMsg(){var i=core.info();say('전압 <b>'+i.V.toFixed(1)+' V</b> · 전류 <b>'+i.I.toFixed(2)+' A</b><br>기록하기를 눌러 그래프에 점을 찍어요.')}
+  cv.addEventListener('pointerdown',function(e){var p=toCv(cv,e,W,H);if(core.down(p.x,p.y)){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}onMsg()}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=toCv(cv,e,W,H);core.move(p.x,p.y);onMsg()});
+  function end(){drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $$('#benchWire button').forEach(function(b){b.addEventListener('click',function(){
+    if(core.setWire(b.dataset.w)){syncBtns();say(NAME[b.dataset.w]+'으로 바꿨어요. 전압을 올려 측정해 보세요.')}
+    else say('먼저 <b>전압을 0</b>으로 낮춘 뒤에 니크롬선을 바꿔요.');
+  })});
+  $('#benchRec').addEventListener('click',function(){
+    var i=core.info(),r=core.record();
+    if(r==='ok'){chip(i.wire,i.V,i.I);say('<b>'+NAME[i.wire]+'</b> '+i.V.toFixed(1)+' V일 때 '+i.I.toFixed(2)+' A를 기록했어요.')}
+    else if(r==='again')say('이미 기록한 전압이에요. 전압을 바꿔 다시 측정해 보세요.');
+    else say('전압이 0이면 전류도 0이에요. 전압을 올려 보세요.');
+  });
+  $('#benchZero').addEventListener('click',function(){core.zero();say('전압을 0으로 낮췄어요. 니크롬선을 바꿀 수 있어요.')});
+  $('#benchRe').addEventListener('click',reset);
+  window.__ee4={bench:core};
+})();
+}catch(e){console.warn(e)}
+
+/* ============================================================
+   4. 결과 · 그래프 해석 (data-s 1~4)
+   ============================================================ */
+try{
+(function(){
+  var cv=$('#resCv');if(!cv)return;
+  var W=1120,H=760,sc=$('#sc-result'),S={l:0,s:0,v3:0,dbl:0};
+  var GX=170,GY=80,GW=800,GH=520,XM=6,YM=1.2;
+  function X(v){return GX+GW*v/XM}function Y(i){return GY+GH-GH*i/YM}
+  figLoop('sc-result',cv,W,H,function(c,dt){
+    var s=stepOf(sc);function ease(v,tg,r){return v+(tg-v)*Math.min(1,dt*r)}
+    S.l=Math.min(1,S.l+(s>=1?dt*.7:-dt*2));S.l=Math.max(0,S.l);
+    S.s=Math.min(1,S.s+(s>=2?dt*.7:-dt*2));S.s=Math.max(0,S.s);
+    S.v3=ease(S.v3,s>=3?1:0,3);S.dbl=ease(S.dbl,s>=4?1:0,3);
+    bgFig(c,W,H);
+    var L=[],Sh=[];for(var v=1;v<=6;v++){L.push([v,v/10]);Sh.push([v,v/5])}
+    EEOhm.drawGraph(c,GX,GY,GW,GH,{xmax:XM,ymax:YM,xstep:1,ystep:.2,fs:28,series:[
+      {col:CYN,pts:S.l>0?L.concat([[0,0]]):[],line:S.l},{col:PNK,pts:S.s>0?Sh.concat([[0,0]]):[],line:S.s}]});
+    if(S.l>.98)pill(c,'긴 니크롬선',X(6)-20,Y(.6)+54,CYN,24);
+    if(S.s>.98)pill(c,'짧은 니크롬선',X(4.9)-40,Y(.98)-34,PNK,24);
+    if(S.v3>.02){
+      c.save();c.globalAlpha=S.v3;
+      c.setLineDash([9,9]);c.strokeStyle='rgba(255,214,10,.85)';c.lineWidth=3;
+      c.beginPath();c.moveTo(X(3),Y(0));c.lineTo(X(3),Y(.6));c.stroke();
+      c.beginPath();c.moveTo(GX,Y(.3));c.lineTo(X(3),Y(.3));c.moveTo(GX,Y(.6));c.lineTo(X(3),Y(.6));c.stroke();c.setLineDash([]);
+      pill(c,'3 V',X(3),Y(0)-14,YEL,22);
+      pill(c,'0.30 A',GX+100,Y(.3)+9,CYN,22);pill(c,'0.60 A',GX+100,Y(.6)+9,PNK,22);
+      c.restore();
+    }
+    if(S.dbl>.02){
+      c.save();c.globalAlpha=S.dbl;
+      c.setLineDash([9,9]);c.strokeStyle='rgba(48,209,88,.85)';c.lineWidth=3;
+      [2,4].forEach(function(v){c.beginPath();c.moveTo(X(v),Y(0));c.lineTo(X(v),Y(v/10));c.stroke();c.beginPath();c.moveTo(GX,Y(v/10));c.lineTo(X(v),Y(v/10));c.stroke()});c.setLineDash([]);
+      pill(c,'2 V → 4 V : 2배',(X(2)+X(4))/2,Y(0)-48,GRN,22);
+      pill(c,'0.2 A → 0.4 A : 2배',X(4)+150,Y(.4)+66,GRN,22);
+      c.restore();
+    }
+  },{enter:function(){S.l=S.s=S.v3=S.dbl=0}});
+})();
+}catch(e){console.warn(e)}
+
+/* ============================================================
+   5. 저항이 생기는 까닭 · 도선 속 전자와 원자 (data-s 1~3)
+   ============================================================ */
+try{
+(function(){
+  var cv=$('#resistCv');if(!cv)return;
+  var W=1120,H=760,sc=$('#sc-resist'),mA=EEOhm.createMicro({w:330,h:110,len:330,volt:3}),mB=EEOhm.createMicro({w:660,h:110,len:660,volt:3}),r=0,sm2=0,db=[0,0];
+  function ease(v,tg,dt,rt){return v+(tg-v)*Math.min(1,dt*rt)}
+  figLoop('sc-resist',cv,W,H,function(c,dt,t){
+    var s=stepOf(sc);r=ease(r,s>=2?1:0,dt,3);sm2=ease(sm2,s>=3?1:0,dt,3);
+    mA.step(dt);mB.step(dt);
+    var sa=mA.stats().drift,sb=mB.stats().drift;db[0]=ease(db[0],sa,dt,2);db[1]=ease(db[1],sb,dt,2);
+    bgFig(c,W,H);
+    /* 한 줄 (1단계까지) → 두 줄 (2단계 이후) */
+    var k=1-r;
+    if(k>.02){
+      c.save();c.globalAlpha=k;c.translate(296,250);c.scale(1.6,1.6);mA.draw(c,0,0);c.restore();
+      c.save();c.globalAlpha=k;
+      txt2(c,'(−)극 쪽',296,236,'#3FA9FF',24,'left');txt2(c,'(+)극 쪽',296+528,236,'#FF6A3D',24,'right');
+      arr2(c,296+170,236-8,296+360,236-8,CYN,6);
+      c.restore();
+      if(s>=1){c.save();pill(c,'전자(−) : 이동해요',296+130,250+176+52,CYN,23);pill(c,'원자 : 제자리에서 떨어요',296+410,250+176+52,'#FF6A3D',23);
+        pill(c,'노란 원 : 충돌',296+264,250+176+112,YEL,23);c.restore()}
+    }
+    if(r>.02){
+      c.save();c.globalAlpha=r;
+      txt2(c,'짧은 니크롬선',100,150,PNK,26,'left');mA.draw(c,100,170);
+      txt2(c,'긴 니크롬선',100,370,CYN,26,'left');mB.draw(c,100,390);
+      txt2(c,'(−)극 쪽',100,325,'#3FA9FF',22,'left');txt2(c,'(+)극 쪽',430,325,'#FF6A3D',22,'right');
+      txt2(c,'같은 전압 3 V',100,560,'#E6EDF5',26,'left');
+      /* 전자가 한쪽으로 가는 평균 빠르기 */
+      var bx=800,bw=240,mx=Math.max(60,db[0],db[1]);
+      txt2(c,'전자가 한쪽으로 가는',bx+bw/2,118,'#cfd8e2',22);txt2(c,'평균 빠르기',bx+bw/2,148,'#cfd8e2',22);
+      [[db[0],PNK,215,'짧은 선'],[db[1],CYN,435,'긴 선']].forEach(function(q){
+        c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.roundRect(bx,q[2],bw,34,10);c.fill();
+        c.fillStyle=q[1];c.beginPath();c.roundRect(bx,q[2],Math.max(8,bw*Math.max(0,q[0])/(1.1*Math.max(80,mx))),34,10);c.fill();
+        txt2(c,q[3],bx,q[2]-8,q[1],22,'left');
+      });
+      c.restore();
+    }
+    if(sm2>.02){c.save();c.globalAlpha=sm2;pill(c,'저항 : 작아요',100+330+150,150,PNK,24);pill(c,'저항 : 커요',100+660+10,370,CYN,24);c.restore()}
+    txt2(c,'※ 전자의 움직임은 눈에 보이게 실제보다 크게 그렸어요',560,H-26,'rgba(220,228,238,.6)',22);
+  },{enter:function(){r=0;sm2=0;mA.reseed();mB.reseed()}});
+})();
+}catch(e){console.warn(e)}
+
+/* ============================================================
+   6. 확인 문제 그림 · 전압-전류 그래프 (라벨은 A, B 뿐)
+   ============================================================ */
+try{
+(function(){
+  var sv=$('#qgraphSvg');if(!sv)return;
+  var W=1120,H=300,cv=document.createElement('canvas');
+  cv.className=sv.getAttribute('class')||'abs';cv.style.cssText=sv.getAttribute('style')||'';
+  sv.parentNode.replaceChild(cv,sv);cv.id='qgraphSvg';
+  figLoop('sc-q-graph',cv,W,H,function(c){
+    c.clearRect(0,0,W,H);
+    var gx=190,gy=46,gw=780,gh=170;
+    EEOhm.drawGraph(c,gx,gy,gw,gh,{xmax:6,ymax:1.2,xstep:1,ystep:.4,fs:21,series:[
+      {col:PNK,pts:[[0,0],[1,.2],[2,.4],[3,.6],[4,.8],[5,1],[6,1.2]]},{col:CYN,pts:[[0,0],[1,.1],[2,.2],[3,.3],[4,.4],[5,.5],[6,.6]]}]});
+    pill(c,'A',gx+gw+44,gy+6,PNK,26);pill(c,'B',gx+gw+44,gy+gh-gh*.6/1.2+6,CYN,26);
+  });
+})();
+}catch(e){console.warn(e)}
+
+/* ---------- 표지 모션: 전지를 하나씩 더 연결하면 전구가 밝아진다 ---------- */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05090f');g.addColorStop(1,'#0b1624');c.fillStyle=g;c.fillRect(0,0,W,H);
+  sparkles(c,W,H,t,40,'#8fd0ff',9);
+  var T=t%9,n=T<3?1:T<6?2:3;
+  c.save();c.translate(800,-30);c.scale(.95,.95);bulbFig(c,n,t*58*n);c.restore();
+};
+
+/* ---------- 정리 카드 안의 모션 (496×300) ---------- */
+(function(){
+  var mB=EEOhm.createMicro({w:420,h:96,len:420,volt:3}),mS=EEOhm.createMicro({w:210,h:64,len:210,volt:3}),mL=EEOhm.createMicro({w:420,h:64,len:420,volt:3}),lt=[0,0,0];
+  function tick(i,t){var d=Math.min(.05,Math.max(0,t-lt[i]));if(t<lt[i])d=.016;lt[i]=t;return d}
+  function A(c,W,H,t){
+    c.fillStyle='rgba(255,255,255,.04)';c.fillRect(0,0,W,H);
+    var T=t%8,f=ph(T,.4,3.6),a=1-ph(T,7,7.6);
+    c.save();c.globalAlpha=a;
+    var gx=84,gy=40,gw=360,gh=180;
+    EEOhm.drawGraph(c,gx,gy,gw,gh,{xmax:6,ymax:1.2,xstep:2,ystep:.4,fs:17,series:[{col:CYN,pts:[[0,0],[6,.6]],line:f,nodots:true}]});
+    var q=ph(T,3.6,4.4);c.globalAlpha=a*q;
+    pill(c,'전압 2배 → 전류 2배',W/2+20,gy-8,GRN,21);
+    c.restore();
+  }
+  function B(c,W,H,t){
+    mB.step(tick(1,t));c.fillStyle='rgba(255,255,255,.04)';c.fillRect(0,0,W,H);
+    mB.draw(c,38,70);
+    label(c,'전자(−)가 원자와 충돌 → 저항',W/2,50,YEL,22);
+    label(c,'(−)극 쪽',38,206,'#3FA9FF',19,'left');label(c,'(+)극 쪽',458,206,'#FF6A3D',19,'right');
+    label(c,'저항의 단위 : Ω (옴)',W/2,260,'#E6EDF5',23);
+  }
+  function Cf(c,W,H,t){
+    mS.step(tick(2,t));mL.step(tick(0,t));c.fillStyle='rgba(255,255,255,.04)';c.fillRect(0,0,W,H);
+    mS.draw(c,38,30);label(c,'짧은 선 : 저항 작음 · 전류 큼',W/2,128,PNK,20);
+    mL.draw(c,38,166);label(c,'긴 선 : 저항 큼 · 전류 작음',W/2,264,CYN,20);
+  }
+  END=[A,B,Cf];
+})();
+/* ---------- 정리 카드: 누를 때마다 하나씩 순서대로 열기 ---------- */
+(function(){
+  var box=$('#endCards');if(!box)return;
+  var cards=$$('.ec',box),shown=0;
+  var st=document.createElement('style');
+  st.textContent='#sc-end .ec.lock{opacity:.42}#sc-end .ec.nxt{opacity:1;animation:ecPulse 1.6s ease-in-out infinite}'+
+    '@keyframes ecPulse{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,214,10,.15)}50%{box-shadow:inset 0 0 0 3px rgba(255,214,10,.75)}}'+
+    '#sc-end .ec{transition:opacity .4s,background .3s,box-shadow .4s}';
+  document.head.appendChild(st);
+  function paint(){
+    cards.forEach(function(cd,i){
+      var on=i<shown;
+      if(on&&!cd.classList.contains('on')){cd.classList.add('on');var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0}
+      if(!on&&cd.classList.contains('on'))cd.classList.remove('on');
+      cd.classList.toggle('nxt',i===shown);cd.classList.toggle('lock',i>shown);
+    });
+    var h=$('#endHint');if(h)h.textContent=shown>=cards.length?'세 장 모두 열었어요':'카드를 누르면 순서대로 열려요 ('+shown+' / '+cards.length+')';
+  }
+  box.addEventListener('click',function(e){if(!e.target.closest('.ec'))return;if(shown<cards.length){shown++;paint()}});
+  window.END_ENTER=function(){shown=0;paint()};
+  paint();
+})();
+
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script type="module" src="../../live-tv.js?v=20261209c"></script>
+</body>
+</html>
