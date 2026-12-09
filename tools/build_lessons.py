@@ -104,7 +104,6 @@ def cover(L):
   <div class="abs" style="left:120px;top:150px;width:1680px">
     <div class="mid mute">과학 1학년 · V. 힘의 작용 · {L['n']}차시</div>
     <div style="font-size:150px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">{L['name']}</div>
-    <div class="mid mute" style="margin-top:24px">교과서 {L['pages']}</div>
   </div>
   <div class="abs card" style="left:120px;top:640px;width:1680px;padding:40px 48px">
     <div class="mid mute">생각 열기</div>
@@ -168,7 +167,6 @@ def goal(L):
   <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">{L['question']}</div></div>
   <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">{g1}</div></div>
   <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">{g2}</div></div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:880px">교과서 {L['pages']}</div>
   {COPY}
   <div class="script">오늘의 질문은 이거예요. {L['question']} (1단계) 첫째, {g1} (2단계) 둘째, {g2}</div>
 </section>
@@ -406,7 +404,7 @@ LVNUM = lambda style, n: '<div class="abs" style="%s">%s</div>' % (style, ''.joi
 
 # ---------- 차시 설정 ----------
 LESSONS = [
- dict(n=2, name='힘의 평형', pages='p.158~159',
+ dict(n=2, name='힘의 평형',
   hook='줄다리기에서 두 팀이 팽팽하게 당기면, 줄은 왜 움직이지 않을까?',
   hook_script='줄다리기를 떠올려 보세요. 두 팀 모두 온 힘을 다해 당기는데 줄이 꼼짝도 안 할 때가 있죠. 힘이 작용하는데 왜 움직이지 않을까요? 오늘 그 비밀을 풀어 봐요.',
   question='여러 힘이 한꺼번에 작용하면, 물체는 어떻게 될까?',
@@ -440,7 +438,7 @@ LESSONS = [
   next='사과는 왜 지구 어디에서나 아래로 떨어질까?',
   sect='힘의 평형'),
 
- dict(n=3, name='중력', pages='p.160~163',
+ dict(n=3, name='중력',
   hook='지구 반대편에 사는 사람이 사과를 놓으면, 사과는 우주로 떨어질까?',
   hook_script='우리나라 반대편, 남아메리카에 사는 사람이 사과를 손에서 놓으면 어떻게 될까요? 그 사람에게는 위가 우리에게는 아래인데요. 오늘은 물체를 끌어당기는 힘, 중력을 알아봐요.',
   question='지구는 물체를 어느 쪽으로 당기고, 달에 가면 무엇이 달라질까?',
@@ -480,7 +478,7 @@ LESSONS = [
   next='늘어난 고무줄과 용수철은 왜 원래대로 돌아갈까?',
   sect='중력', js=ONE_N_JS),
 
- dict(n=4, name='탄성력', pages='p.164~167',
+ dict(n=4, name='탄성력',
   hook='트램펄린 위에서 뛰면 왜 땅에서보다 훨씬 높이 튀어 오를까?',
   hook_script='트램펄린에서 뛰어 본 적 있나요? 같은 힘으로 뛰는데 땅에서보다 훨씬 높이 올라가죠. 늘어났던 그물이 원래대로 돌아가면서 우리를 밀어 올리기 때문이에요. 오늘은 그 힘, 탄성력을 알아봐요.',
   question='변형된 물체는 어느 쪽으로, 얼마나 큰 힘을 낼까?',
@@ -504,7 +502,7 @@ LESSONS = [
    mark(orig('sc-spring'), push='sim-spring', lv=LVSUM('left:120px;top:985px;width:900px')),
    orig('sc-p25'),
    orig('4 · 미션 스틱밤 만들기'),
-   orig('4 · p.167 스스로 확인하기'),
+   orig('4 · 스스로 확인하기'),
    numbers_scene(L4, 'q-spring', I['q-spring']),
    game_scene(4, '탄성력', 'sling'),
   ],
@@ -516,7 +514,7 @@ LESSONS = [
   next='얼음 위에서는 왜 잘 미끄러지고, 운동장에서는 잘 멈출까?',
   sect='탄성력'),
 
- dict(n=5, name='마찰력', pages='p.168~169',
+ dict(n=5, name='마찰력',
   hook='책장을 한 장씩 겹쳐 끼운 두 책, 두 사람이 양쪽에서 당기면 빠질까?',
   hook_script='두 책의 책장을 한 장씩 겹쳐 끼우고 양쪽에서 당겨 볼 거예요. 쉽게 빠질 것 같죠? 먼저 예상해 보세요. 그 답에 오늘 배울 힘이 숨어 있어요.',
   question='물체가 미끄러지는 것을 방해하는 힘은 무엇이 크게 만들까?',
@@ -546,7 +544,7 @@ LESSONS = [
    orig('sc-slope'),
    mark(orig('sc-fric'), push='sim-friction', qcheck=True, lv=LVSUM('left:120px;top:985px;width:900px')),
    orig('5 · 미션 100 g을 맞춰라'),
-   orig('5 · p.169 스스로 확인하기'),
+   orig('5 · 스스로 확인하기'),
    choice_scene(L5, 'q-fric', I['q-fric']),
    game_scene(5, '마찰력', 'curl'),
   ],
@@ -558,7 +556,7 @@ LESSONS = [
   next='쇠로 만든 무거운 배는 어떻게 물에 뜰까?',
   sect='마찰력'),
 
- dict(n=6, name='부력', pages='p.170~173',
+ dict(n=6, name='부력',
   hook='쇠로 만든 수만 톤짜리 배는 어떻게 물에 뜰까?',
   hook_script='쇠못은 물에 넣으면 바로 가라앉는데, 쇠로 만든 거대한 배는 물에 떠요. 물이 배를 위로 밀어 올리는 힘이 있기 때문이에요. 오늘은 그 힘, 부력을 알아봐요.',
   question='물은 물체를 어느 쪽으로, 얼마나 큰 힘으로 밀어 올릴까?',
@@ -599,7 +597,7 @@ LESSONS = [
   next='공을 찰 때, 힘의 방향에 따라 공의 운동은 어떻게 달라질까?',
   sect='부력'),
 
- dict(n=7, name='힘과 운동 · 단원 정리', pages='p.178~181',
+ dict(n=7, name='힘과 운동 · 단원 정리',
   hook='공을 같은 힘으로 차도, 차는 방향에 따라 공의 움직임이 달라질까?',
   hook_script='축구공을 뒤에서 밀면 빨라지고, 앞에서 막으면 느려지고, 옆에서 차면 방향이 바뀌죠. 힘의 방향에 따라 운동이 어떻게 바뀌는지 알아보고, 이번 단원을 정리해요.',
   question='힘의 방향에 따라 물체의 운동은 어떻게 변할까?',

@@ -177,7 +177,6 @@ NEW_GOAL = '''<!-- ============ 오늘의 질문 ============ -->
   </div>
   <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">과학에서 말하는 힘의 뜻을 설명할 수 있다.</div></div>
   <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">힘의 작용점, 방향, 크기를 화살표로 나타낼 수 있다.</div></div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:860px">교과서 p.154~157</div>
   ''' + COPY + '''
   <div class="script">풍선도, 번지점프 하는 사람도 힘을 받았죠. 그런데 힘은 눈에 보이지 않아요. 오늘은 보이지 않는 힘을 그림으로 나타내는 방법을 배워요. (1단계) 첫째, 과학에서 힘이 무엇인지 설명할 수 있어요. (2단계) 둘째, 힘을 화살표로 그릴 수 있어요.</div>
 </section>

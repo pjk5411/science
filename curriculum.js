@@ -1,6 +1,6 @@
 // 교육과정 틀: 학년 · 단원 · 차시 · 성취기준 (2022 개정 과학과 교육과정, 교육부 고시 제2022-33호 [별책 9])
 // 새 단원을 만들면 여기에 단원과 차시를 더하면 수업 기록 · 세특 초안이 자동으로 따라와요.
-// 교과서 쪽수는 출판사가 정해지면 lessons[].pages 에 넣어요.
+// 교과서 쪽수는 출판사마다 달라서 적지 않는다.
 
 export const STANDARDS = {
   '9과03-01': '온도와 열평형 과정을 물질을 구성하는 입자들의 배치나 움직임 등으로 설명할 수 있다.',
@@ -61,13 +61,13 @@ export const UNITS = [
     id: 'force', grade: 1, course: '과학1', no: 5, title: '힘의 작용', area: '운동과 에너지', dir: 'g1/force/',
     standards: ['9과05-01', '9과05-02', '9과05-03', '9과05-04'],
     lessons: [
-      { id: 'force-1', n: 1, title: '힘의 표현', std: ['9과05-01'], pages: 'p.154~157' },
-      { id: 'force-2', n: 2, title: '힘의 평형', std: ['9과05-01'], pages: 'p.158~159' },
-      { id: 'force-3', n: 3, title: '중력', std: ['9과05-02'], pages: 'p.160~163' },
-      { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'], pages: 'p.164~167' },
-      { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'], pages: 'p.168~169' },
-      { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'], pages: 'p.170~173' },
-      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'], pages: 'p.178~181' },
+      { id: 'force-1', n: 1, title: '힘의 표현', std: ['9과05-01'] },
+      { id: 'force-2', n: 2, title: '힘의 평형', std: ['9과05-01'] },
+      { id: 'force-3', n: 3, title: '중력', std: ['9과05-02'] },
+      { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'] },
+      { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'] },
+      { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'] },
+      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'] },
     ],
   },
   {
@@ -104,10 +104,10 @@ export const UNITS = [
     standards: ['9과14-01', '9과14-02', '9과14-03'],
     // 4차시부터 차례로 더해요
     lessons: [
-      { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], pages: 'p.244~245', page: 'lesson1.html' },
-      { id: 'electricity-2', n: 2, title: '정전기 유도', std: ['9과14-01'], pages: 'p.246~247', page: 'lesson2.html' },
-      { id: 'electricity-3', n: 3, title: '전류와 전압', std: ['9과14-02'], pages: 'p.248~249', page: 'lesson3.html' },
-      { id: 'electricity-4', n: 4, title: '전류, 전압, 저항 사이의 관계', std: ['9과14-02'], pages: 'p.250~251', page: 'lesson4.html' },
+      { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], page: 'lesson1.html' },
+      { id: 'electricity-2', n: 2, title: '정전기 유도', std: ['9과14-01'], page: 'lesson2.html' },
+      { id: 'electricity-3', n: 3, title: '전류와 전압', std: ['9과14-02'], page: 'lesson3.html' },
+      { id: 'electricity-4', n: 4, title: '전류, 전압, 저항 사이의 관계', std: ['9과14-02'], page: 'lesson4.html' },
     ],
   },
 ];

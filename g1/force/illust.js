@@ -238,7 +238,7 @@ DRAW.bungee = function (svg) {
   ANIM.push({ svg: svg, step: step, draw: draw, still: function () { d = 16.2; v = 0; draw(); } }); draw();
 };
 
-/* ===== 1차시 p.156 예상 카드 (상황만) ===== */
+/* ===== 1차시 예상 카드 (상황만) ===== */
 DRAW.can = function (svg) {
   bg(svg, 360, 220, '#F4F5F7'); el('ellipse', { cx: 160, cy: 201, rx: 54, ry: 7, fill: 'rgba(0,0,0,.14)' }, svg);
   var cx = 160, top = 36, bot = 198, w = 74, l = cx - w / 2, r = cx + w / 2;
