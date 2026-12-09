@@ -1,5 +1,5 @@
 #!/bin/bash
-# 수업 화면(1~7차시)과 2~7차시 활동지를 한 번에 다시 만든다.
+# 수업 화면(1~8차시)과 2~8차시 활동지를 한 번에 다시 만든다.
 # 사용: tools/build_all.sh 새버전 [활동지_출력_폴더]   (저장소 어디서 실행해도 됨)
 # 원본: g1/force/index.html(힘의 작용 원본 화면), 활동지 틀: tools/worksheet_template.docx
 set -e

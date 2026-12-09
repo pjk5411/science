@@ -67,7 +67,8 @@ export const UNITS = [
       { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'] },
       { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'] },
       { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'] },
-      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'] },
+      { id: 'force-7', n: 7, title: '힘과 운동', std: ['9과05-03'] },
+      { id: 'force-8', n: 8, title: '힘의 평형 관계 · 단원 정리', std: ['9과05-04'] },
     ],
   },
   {

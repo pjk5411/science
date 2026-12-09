@@ -209,9 +209,23 @@ WS = {
   sec4=dict(title='태블릿 실험 — 힘의 방향과 운동', scene='힘과 운동의 관계',
             lines=[[('n', '· 속력은 그대로이고 운동 방향만 바뀌는 힘의 방향 : '), ('_', '______________________')],
                    [('n', '· 점점 느려지는 힘의 방향 : '), ('_', '______________________')]]),
-  qs=[('총정리 1', 'choice', 'q-t1', None), ('총정리 2', 'choice', 'q-t2', None), ('총정리 3', 'choice', 'q-t3', None)],
+  qs=[('기본', 'choice', 'q-t3', None)],
+  exit='힘의 방향에 따라 운동이 어떻게 변하는지 생활 속 예와 함께 설명해 보세요.',
+  self='힘의 방향과 운동 ☆☆☆☆☆    속력과 방향 구분 ☆☆☆☆☆'),
+ 8: dict(
+  sec2=dict(kind='predict', item='predict-bal', title='가만히 있어도 힘이 작용할까? — 예상하고 확인하기', scene='예상하기 · 힘이 작용할까?', page=''),
+  concept=(['8 · 책은 왜 떨어지지 않을까?', '8 · 힘의 평형일 때 운동 상태'], [
+   [('n', '· 두 힘이 평형을 이루는 조건 : 크기가 '), ('_', '________'), ('n', ' ,  방향이 '), ('_', '________'), ('n', ' ,  한 '), ('_', '________'), ('n', ' 위에서 작용한다.')],
+   [('n', '· 책상 위의 책 : 중력과 '), ('_', '________________'), ('n', ' 이 평형을 이룬다.')],
+   [('n', '· 평형이면 정지한 물체는 계속 '), ('_', '________'), ('n', ' ,  운동하던 물체는 같은 '), ('_', '________'), ('n', ' 로 계속 운동한다.')]],
+   '힘의 평형 = 알짜힘 0 → 운동 상태가 변하지 않는다', '화면 %s · 화면에서 하나씩 눌러 보며 채워요'),
+  sec4=dict(title='해 보기 — 힘의 평형 만들기 (풍선 · 스포이트)', scene='해 보기 힘의 평형 만들기', sub='화면을 보며 기록하기',
+            lines=[[('n', '· 풍선이 제자리에 떠 있을 때 스포이트 속 물의 양 : '), ('_', '________ mL')],
+                   [('n', '· 이때 부력과 중력의 크기 : '), ('_', '______________________')]]),
+  qs=[('기본', 'choice', 'q-e1', None), ('적용', 'choice', 'q-e2', None), ('적용', 'numbers', 'q-e3', '마찰력 = ________ N'),
+      ('총정리 1', 'choice', 'q-t1', None), ('총정리 2', 'choice', 'q-t2', None)],
   exit='이번 단원에서 배운 힘 중 하나를 골라, 생활 속 예와 함께 설명해 보세요.',
-  self='힘의 방향과 운동 ☆☆☆☆☆    단원 전체 ☆☆☆☆☆'),
+  self='힘의 평형 ☆☆☆☆☆    단원 전체 ☆☆☆☆☆'),
 }
 
 def make_qr(url, path):
@@ -265,14 +279,15 @@ def build(n):
         out.append(instr(s2['guide']))
         out.append(table3(s2['header'], s2['rows'], [5106, 2400, 2400]))
     # 3 개념 정리
-    keys, lines, tip = C['concept']
+    keys, lines, tip = C['concept'][:3]
     a, b = scr(keys[0]), scr(keys[1])
-    out.append(sec_header(3, '개념 정리', '화면 %s · 동그라미 번호 = 화면의 파란 번호' % (a if a == b else '%d~%d' % (a, b))))
+    rng = a if a == b else '%d~%d' % (a, b)
+    out.append(sec_header(3, '개념 정리', (C['concept'][3] % rng) if len(C['concept']) > 3 else '화면 %s · 동그라미 번호 = 화면의 파란 번호' % rng))
     out += [blank_line(l) for l in lines]
     out.append(note('· ' + tip))
     # 4 태블릿 실험
     s4 = C['sec4']
-    out.append(sec_header(4, s4['title'], '화면 %d · 태블릿으로 해 보기' % scr(s4['scene'])))
+    out.append(sec_header(4, s4['title'], '화면 %d · %s' % (scr(s4['scene']), s4.get('sub', '태블릿으로 해 보기'))))
     out += [blank_line(l) for l in s4['lines']]
     # 5 확인 문제
     qi = [i + 1 for i, t in enumerate(TI) if any(k in t for k in ('문제', '확인하기', '서술'))]
@@ -326,5 +341,5 @@ def build(n):
     return path
 
 if __name__ == '__main__':
-    for n in [int(x) for x in sys.argv[5:]] or range(2, 8):
+    for n in [int(x) for x in sys.argv[5:]] or range(2, 9):
         build(n)

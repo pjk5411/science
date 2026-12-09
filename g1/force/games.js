@@ -271,7 +271,7 @@ const PIC = {
   push(w, h) { cx.fillStyle = '#4a3524'; cx.fillRect(0, h * .76, w, 6); cx.fillStyle = '#c9ced6'; cx.fillRect(w * .4, h * .5, w * .2, h * .2); cx.fillStyle = '#5b6b7b'; [[.44], [.56]].forEach(([x]) => { cx.beginPath(); cx.arc(w * x, h * .72, 10, 0, 7); cx.fill(); }); arrow(w * .4, h * .34, w * .64, h * .34, '#7fb3ff', 3, '움직이는 방향'); arrow(w * .2, h * .6, w * .39, h * .6, '#ff5a4f', 4, '미는 힘'); },
   boss(w, h) { hang(w * .3, h * .16, 1, h * .34, '공기 중 10 N'); cx.fillStyle = 'rgba(15,61,74,.9)'; cx.fillRect(w * .56, h * .44, w * .28, h * .5); hang(w * .7, h * .16, 1, h * .26, '물속 7 N'); }
 };
-const G7 = { gate: true, id: 'surv', n: 7, title: '단원 서바이벌', link: '7차시 단원 정리',
+const G7 = { gate: true, id: 'surv', n: 8, title: '단원 서바이벌', link: '8차시 단원 정리',
   how: '그림을 보고 문제마다 10초 안에 답해요. 틀리면 탈락! 끝까지 살아남으면 마지막에 보스 문제가 나와요.',
   note: '기록 기준: 맞힌 문제마다 10점과 남은 초를 더해요. 보스 문제는 30점과 남은 초예요.',
   better: 'high', fmt: (v) => v + '점',

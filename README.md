@@ -11,7 +11,7 @@ https://pjk5411.github.io/science/
 - `student.html` · `remote.html` · `records.html` · `grade.html` — 학생 입장 · 선생님 리모컨 · 수업 기록 · 수행평가 채점
 - `curriculum.js` — 학년 · 단원 · 차시 · 성취기준. 단원·차시를 더하면 차시 목록(`lessons.html`)도 자동으로 따라와요
 - `live-tv.js` · `live-common.js` · `firebase-config.js` · `items-core.js` · `names.js` · `bigtext.js` · `feedback.js` · `xlsx-lite.js` · `student-sims.js` — 공통 모듈
-- `g1/force/` — Ⅴ. 힘의 작용 (7차시): `index.html`(원본 전체 화면) · `lesson1~7.html` · `force-N.items.js` · `games.js` · `illust.js` · 1차시 학습지
+- `g1/force/` — Ⅴ. 힘의 작용 (8차시): `index.html`(원본 전체 화면) · `lesson1~8.html` · `force-N.items.js` · `games.js` · `illust.js` · 1차시 학습지
 - `g1/gas/` — Ⅵ. 기체의 성질 (7차시): `gas1` · `gas2` · `gas3` · `gas4` · `gas6` · `gas7` · `gas8.html` · `gas-N.items.js` · `gas-sims.js` · `gas-games.js`
 - `g1/heat/` — Ⅲ. 열 (8차시): `index.html` · `lesson1~8.html` · `heat-N.items.js` · `heat-games.js` · `src/`(장면 원본) · `tools/`
 - `g1/solar/` — Ⅶ. 태양계 (8차시): `index.html` · `lesson1~8.html` · `solar-N.items.js` · `solar-games.js` · `src/`(장면 원본) · `tools/`
@@ -30,7 +30,7 @@ https://pjk5411.github.io/science/
 
 저장소 어디서 실행해도 됩니다.
 
-    python3 tools/build_all.sh 20261202i          # 힘 단원 1~7차시 + 2~7차시 활동지
+    python3 tools/build_all.sh 20261202i          # 힘 단원 1~8차시 + 2~8차시 활동지
     python3 tools/build_gas.py 20261202i          # 기체 단원 1~8차시 화면
     python3 g1/heat/tools/build_heat.py all 20261202i    # 열 단원 1~8차시 화면
     python3 g1/solar/tools/build_solar.py all 20261202i  # 태양계 단원 1~8차시 화면
