@@ -88,7 +88,7 @@ export const UNITS = [
   {
     id: 'solar', grade: 1, course: '과학1', no: 7, title: '태양계', area: '지구와 우주', dir: 'g1/solar/',
     standards: ['9과07-01', '9과07-02', '9과07-03', '9과07-04'],
-    // 차시를 만들 때마다 여기에 더해요 (2~8차시 예정)
+    // 차시를 만들 때마다 여기에 더해요
     lessons: [
       { id: 'solar-1', n: 1, title: '태양계 구성 천체', std: ['9과07-01'] },
       { id: 'solar-2', n: 2, title: '행성 관측과 행성 분류', std: ['9과07-01'] },
@@ -98,6 +98,7 @@ export const UNITS = [
       { id: 'solar-6', n: 6, title: '공전과 별자리 변화', std: ['9과07-03'] },
       { id: 'solar-7', n: 7, title: '달의 위상', std: ['9과07-04'] },
       { id: 'solar-8', n: 8, title: '일식과 월식', std: ['9과07-04'] },
+      { id: 'solar-9', n: 9, title: '천체 망원경 관측', std: ['9과07-04'] },
     ],
   },
   {

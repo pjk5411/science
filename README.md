@@ -14,7 +14,7 @@ https://pjk5411.github.io/science/
 - `g1/force/` — Ⅴ. 힘의 작용 (8차시): `index.html`(원본 전체 화면) · `lesson1~8.html` · `force-N.items.js` · `games.js` · `illust.js` · 1차시 학습지
 - `g1/gas/` — Ⅵ. 기체의 성질 (7차시): `gas1` · `gas2` · `gas3` · `gas4` · `gas6` · `gas7` · `gas8.html` · `gas-N.items.js` · `gas-sims.js` · `gas-games.js`
 - `g1/heat/` — Ⅲ. 열 (8차시): `index.html` · `lesson1~8.html` · `heat-N.items.js` · `heat-games.js` · `src/`(장면 원본) · `tools/`
-- `g1/solar/` — Ⅶ. 태양계 (8차시): `index.html` · `lesson1~8.html` · `solar-N.items.js` · `solar-games.js` · `src/`(장면 원본) · `tools/`
+- `g1/solar/` — Ⅶ. 태양계 (9차시): `index.html` · `lesson1~9.html` · `solar-N.items.js` · `solar-games.js` · `src/`(장면 원본) · `tools/`
 - `tools/` — 수업 화면 · 활동지 빌드 스크립트
 
 단원 폴더 안의 파일이 루트 공통 파일을 부를 때는 `../../`로 나가요(예: `../../live-tv.js`).
@@ -33,6 +33,6 @@ https://pjk5411.github.io/science/
     python3 tools/build_all.sh 20261202i          # 힘 단원 1~8차시 + 2~8차시 활동지
     python3 tools/build_gas.py 20261202i          # 기체 단원 1~8차시 화면
     python3 g1/heat/tools/build_heat.py all 20261202i    # 열 단원 1~8차시 화면
-    python3 g1/solar/tools/build_solar.py all 20261202i  # 태양계 단원 1~8차시 화면
+    python3 g1/solar/tools/build_solar.py all 20261202i  # 태양계 단원 1~9차시 화면
 
 © 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.
