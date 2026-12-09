@@ -23,36 +23,57 @@ function anim(el, fn) { let rf = 0; const loop = (t) => { if (!el.isConnected) r
 function box(n, sp) { return Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), a: Math.random() * 6.283, k: .7 + Math.random() * .6 })); }
 function moveBox(ps, w, h, sp) { ps.forEach((p) => { p.x += Math.cos(p.a) * sp * p.k / w; p.y += Math.sin(p.a) * sp * p.k / h; if (p.x < 0 || p.x > 1) { p.x = Math.max(0, Math.min(1, p.x)); p.a = Math.PI - p.a; } if (p.y < 0 || p.y > 1) { p.y = Math.max(0, Math.min(1, p.y)); p.a = -p.a; } }); }
 
-/* 1차시 · 스펀지와 벽돌 */
+/* 끌어서 조작하는 그림 공통 도구 : (보이는 좌표 → 그림 좌표) */
+function dragSv(sv, vw, vh, o) {
+  const pt = (e) => { const r = sv.getBoundingClientRect(); return { x: (e.clientX - r.left) * vw / r.width, y: (e.clientY - r.top) * vh / r.height }; };
+  let on = false; sv.style.touchAction = 'none';
+  sv.addEventListener('pointerdown', (e) => { if (o.down(pt(e))) { on = true; try { sv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); } });
+  sv.addEventListener('pointermove', (e) => { if (on) o.move(pt(e)); });
+  const up = (e) => { if (on) { on = false; o.up(pt(e)); } };
+  sv.addEventListener('pointerup', up); sv.addEventListener('pointercancel', up);
+}
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+function resetBtn() { return '<div class="row" style="display:flex;gap:8px;margin-top:10px;align-items:center"><button class="chip" id="rs">처음으로</button><span class="mute small" id="hint"></span></div>'; }
+
+/* 1차시 · 스펀지와 벽돌 : 벽돌을 끌어 스펀지 위에 올린다 */
 function simPress(it, el, prev) {
-  const st = { n: prev ? prev.n : 1, or: prev ? prev.or : '눕히기' };
+  const st = { n: prev ? prev.n : 0, or: prev ? prev.or : '눕히기' }; let d = 0, held = null;
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 360"></svg></div>' +
-    '<div class="ro" style="margin-top:8px"><span>벽돌 개수</span></div>' + chips('n', ['1개', '2개', '3개'], st.n + '개') +
-    '<div class="ro" style="margin-top:8px"><span>놓는 방법</span></div>' + chips('or', ['눕히기', '세우기'], st.or) +
+    '<div class="ro" style="margin-top:8px"><span>놓는 방법</span></div>' + chips('or', ['눕히기', '세우기'], st.or) + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv'); let d = 0;
+  const sv = el.querySelector('#sv'), cx = 330;
+  const dims = () => (st.or === '세우기' ? { w: 80, h: 110 } : { w: 200, h: 50 });
   const tgt = () => Math.min(80, 10 * st.n * (st.or === '세우기' ? 2.6 : 1));
+  const tray = () => 3 - st.n - (held ? 1 : 0);
+  dragSv(sv, 600, 360, {
+    down: (p) => { const { w, h } = dims(), top = 250 + d;
+      if (st.n > 0 && Math.abs(p.x - cx) < w / 2 && p.y < top && p.y > top - h * st.n) { st.n--; held = { x: p.x, y: p.y }; return true; }
+      if (tray() > 0 && p.x < 130 && p.y > 90 && p.y < 250) { held = { x: p.x, y: p.y }; return true; } return false; },
+    move: (p) => { held.x = p.x; held.y = p.y; },
+    up: (p) => { const { w } = dims(); if (Math.abs(p.x - cx) < w / 2 + 70 && p.y > 60 && p.y < 280 && st.n < 3) st.n++; held = null; res(); } });
   anim(el, () => {
-    d += (tgt() - d) * .12; const up = st.or === '세우기', w = up ? 90 : 240, h = up ? 110 : 50, top = 250 + d, cx = 300;
-    let s = '<rect x="80" y="250" width="440" height="90" rx="10" fill="#FFE27A"/>';
+    d += (tgt() - d) * .12; const { w, h } = dims(), top = 250 + d; let s = '<rect x="150" y="250" width="440" height="90" rx="10" fill="#FFE27A"/>';
     s += '<path d="M' + (cx - w / 2 - 30) + ' 250 Q' + (cx - w / 2) + ' 250 ' + (cx - w / 2) + ' ' + top + ' H' + (cx + w / 2) + ' Q' + (cx + w / 2) + ' 250 ' + (cx + w / 2 + 30) + ' 250 V255 H' + (cx - w / 2 - 30) + 'z" fill="#f5f5f7"/>';
     for (let i = 0; i < st.n; i++) s += '<rect x="' + (cx - w / 2) + '" y="' + (top - h * (i + 1)) + '" width="' + w + '" height="' + h + '" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3"/>';
-    s += '<rect x="' + (cx - w / 2) + '" y="' + (top - 3) + '" width="' + w + '" height="6" fill="#1a73e8"/>';
-    s += text(470, 40, '깊이 ' + (d / 10).toFixed(1) + ' cm', R, 26) + text(130, 40, '누르는 힘 ×' + st.n, B, 22, 'start');
-    sv.innerHTML = s;
-  });
-  function res() { el.querySelector('#res').innerHTML = '누르는 힘 : 벽돌 <b>' + st.n + '개</b>의 무게 · 닿는 면적 : <b>' + (st.or === '세우기' ? '좁다' : '넓다') + '</b><br><span class="mute small">파란 선 = 스펀지에 닿는 면</span>'; }
-  el.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; if (b.dataset.g === 'n') st.n = parseInt(b.dataset.o, 10); else st.or = b.dataset.o;
-    el.querySelectorAll('.chip[data-g="' + b.dataset.g + '"]').forEach((x) => x.classList.toggle('sel', x === b)); res(); });
+    if (st.n) s += '<rect x="' + (cx - w / 2) + '" y="' + (top - 3) + '" width="' + w + '" height="6" fill="#1a73e8"/>';
+    s += '<rect x="10" y="90" width="120" height="160" rx="10" fill="#eef0f3" stroke="#c7c7cc" stroke-width="3"/>' + text(70, 112, '벽돌 상자', GR, 16);
+    for (let i = 0; i < tray(); i++) s += '<rect x="30" y="' + (225 - i * 38) + '" width="80" height="34" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3"/>';
+    if (held) s += '<rect x="' + (held.x - w / 2) + '" y="' + (held.y - h / 2) + '" width="' + w + '" height="' + h + '" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3" opacity=".92"/>';
+    s += text(300, 40, '깊이 ' + (d / 10).toFixed(1) + ' cm', R, 26) + text(300, 72, '누르는 힘 벽돌 ' + st.n + '개', B, 20);
+    sv.innerHTML = s; });
+  function res() { el.querySelector('#hint').textContent = '벽돌을 끌어서 스펀지 위에 올려 보세요';
+    el.querySelector('#res').innerHTML = st.n ? '누르는 힘 : 벽돌 <b>' + st.n + '개</b>의 무게 · 닿는 면적 : <b>' + (st.or === '세우기' ? '좁다' : '넓다') + '</b><br><span class="mute small">파란 선 = 스펀지에 닿는 면</span>' : '<span class="mute">아직 벽돌을 올리지 않았어요.</span>'; }
+  el.addEventListener('click', (e) => { const b = e.target.closest('.chip[data-g="or"]'); if (b) { st.or = b.dataset.o; el.querySelectorAll('.chip[data-g="or"]').forEach((x) => x.classList.toggle('sel', x === b)); res(); } });
+  el.querySelector('#rs').onclick = () => { st.n = 0; st.or = '눕히기'; el.querySelectorAll('.chip[data-g="or"]').forEach((x) => x.classList.toggle('sel', x.dataset.o === '눕히기')); res(); };
   res();
   return () => ({ n: st.n, or: st.or });
 }
 
-/* 2차시 · 가상 압력 센서 : 손으로 쥐지 않은 그래프(파랑)와 쥔 그래프(빨강)를 따로 그려 비교 */
+/* 2차시 · 가상 압력 센서 : 피스톤 판을 끌어 부피를 바꾼다. 손으로 쥐지 않은 그래프(파랑)와 쥔 그래프(빨강)를 따로 그려 비교 */
 function simBoyle(it, el, prev) {
   const st = { V: 20, Vd: 20, recs: prev && prev.recs ? prev.recs.slice() : [], warm: false, T: 20 };
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 290"></svg></div>' +
-    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip" id="bm">피스톤 밀기 (−1 mL)</button><button class="chip" id="bp">당기기 (+1 mL)</button><button class="chip" id="bw">주사기 손으로 감싸 쥐기</button></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip" id="bw">주사기 손으로 감싸 쥐기</button></div>' +
     '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip sel" id="rec">이 값 기록하기</button><button class="chip" id="clr">기록 모두 지우기</button></div>' +
     '<div class="sim" style="margin-top:12px"><svg id="gr" viewBox="0 0 600 360"></svg></div><div id="tb" class="small" style="margin-top:8px"></div>';
   const sv = el.querySelector('#sv'), gr = el.querySelector('#gr'), tb = el.querySelector('#tb');
@@ -64,7 +85,7 @@ function simBoyle(it, el, prev) {
     /* 몸통·눈금·날개는 고정, 피스톤(고무 헤드 + 막대 + 누름판)은 한 덩어리로 같은 만큼 움직임 */
     st.Vd += (st.V - st.Vd) * .2; if (Math.abs(st.V - st.Vd) < .01) st.Vd = st.V;
     const x0 = 60, mlpx = 12, BW = 21 * mlpx, RL = BW + 10, xp = x0 + st.Vd * mlpx, s = [];
-    s.push(text(300, 28, '주사기 속 공기 ' + st.V + ' mL', B, 24));
+    s.push(text(300, 28, '주사기 속 공기 ' + st.V + ' mL', B, 24) + text(400, 284, '주황색 피스톤 판을 끌어 보세요', GR, 16));
     s.push('<rect x="' + x0 + '" y="70" width="' + BW + '" height="90" rx="8" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     for (let v = 0; v <= 20; v++) s.push('<line x1="' + (x0 + v * mlpx) + '" y1="70" x2="' + (x0 + v * mlpx) + '" y2="' + (v % 5 ? 80 : 88) + '" stroke="' + GR + '" stroke-width="2"/>' + (v % 5 || v === 0 ? '' : text(x0 + v * mlpx, 60, v, GR, 14)));
     moveBox(ps, xp - x0 - 20, 66, 2.2 * Math.sqrt((st.T + 273) / 293));
@@ -96,8 +117,9 @@ function simBoyle(it, el, prev) {
     tb.innerHTML = a || b ? (a ? '<b style="color:' + B + '">쥐지 않음</b> ' + a + '<br>' : '') + (b ? '<b style="color:' + R + '">손으로 쥠</b> ' + b : '') : '<span class="mute">「이 값 기록하기」를 누르면 그래프에 점이 찍혀요. 손으로 쥐고 기록한 값은 빨간 그래프로 따로 그려져요.</span>';
   }
   anim(el, () => { const goal = st.warm ? 33 : 20; st.T += (goal - st.T) * (st.warm ? .012 : .03); shown += (P() + (Math.random() - .5) * .006 - shown) * .2; draw(); });
-  el.querySelector('#bm').onclick = () => { st.V = Math.max(12, st.V - 1); };
-  el.querySelector('#bp').onclick = () => { st.V = Math.min(20, st.V + 1); };
+  { const x0 = 60, mlpx = 12; let gx = 0;
+    dragSv(sv, 600, 290, { down: (p) => { const xp = x0 + st.Vd * mlpx; if (p.x > xp - 10 && p.x < xp + 21 * mlpx + 30 && p.y > 56 && p.y < 174) { gx = p.x - (x0 + st.V * mlpx); return true; } return false; },
+      move: (p) => { st.V = cl(Math.round((p.x - gx - x0) / mlpx), 12, 20); }, up: () => {} }); }
   el.querySelector('#bw').onclick = (e) => { st.warm = !st.warm; e.target.classList.toggle('sel', st.warm); e.target.textContent = st.warm ? '손 떼기' : '주사기 손으로 감싸 쥐기'; };
   el.querySelector('#rec').onclick = () => { const f = st.T > 21 ? 1 : 0; st.recs = st.recs.filter((r) => !(r[0] === st.V && r[2] === f)); st.recs.push([st.V, Math.round(shown * 100) / 100, f]); graph(); };
   el.querySelector('#clr').onclick = () => { st.recs = []; graph(); };
@@ -105,89 +127,99 @@ function simBoyle(it, el, prev) {
   return () => ({ recs: st.recs });
 }
 
-/* 3차시 · 추를 올려 압력 높이기 : 바깥 압력 = 1 + 추 수(기압), 부피 = 20 / 압력 */
+/* 3차시 · 추 올리기 : 추를 끌어서 피스톤 위에 올린다. 바깥 압력 = 1 + 추 수(기압), 부피 = 20 / 압력 */
 function simWeights(it, el, prev) {
-  const st = { w: prev ? prev.w : 0 }; let V = 20 / (1 + st.w);
+  const st = { w: prev ? prev.w : 0 }; let V = 20 / (1 + st.w), held = null;
   const ps = box(14);
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' +
-    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip" id="wm">추 내리기</button><button class="chip sel" id="wp">추 올리기</button></div>' +
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv');
+  const sv = el.querySelector('#sv'), x0 = 130, w = 180, yb = 370, pxml = 14, ww = w - 80, wh = 30;
+  const shelf = () => 4 - st.w - (held ? 1 : 0), topY = () => yb - V * pxml;
+  dragSv(sv, 600, 400, {
+    down: (p) => { const top = topY();
+      if (st.w > 0 && Math.abs(p.x - (x0 + w / 2)) < ww / 2 + 10 && p.y < top - 12 && p.y > top - 12 - wh * st.w) { st.w--; held = { x: p.x, y: p.y }; return true; }
+      if (shelf() > 0 && p.x > 410 && p.y > 130 && p.y < 330) { held = { x: p.x, y: p.y }; return true; } return false; },
+    move: (p) => { held.x = p.x; held.y = p.y; },
+    up: (p) => { if (Math.abs(p.x - (x0 + w / 2)) < w / 2 + 50 && p.y < yb - 40 && st.w < 4) st.w++; held = null; res(); } });
   anim(el, () => {
-    const tgt = 20 / (1 + st.w); V += (tgt - V) * .08;
-    const x0 = 160, w = 180, yb = 370, pxml = 14, top = yb - V * pxml, s = [];
+    const tgt = 20 / (1 + st.w); V += (tgt - V) * .08; const top = yb - V * pxml, s = [];
     s.push('<rect x="' + x0 + '" y="' + (yb - 20 * pxml - 20) + '" width="' + w + '" height="' + (20 * pxml + 20) + '" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     for (let v = 0; v <= 20; v += 5) s.push('<line x1="' + (x0 + w) + '" y1="' + (yb - v * pxml) + '" x2="' + (x0 + w + 14) + '" y2="' + (yb - v * pxml) + '" stroke="' + GR + '" stroke-width="2"/>' + text(x0 + w + 20, yb - v * pxml + 6, v, GR, 15, 'start'));
     moveBox(ps, w - 20, yb - top - 20, 2.2);
     ps.forEach((p) => s.push('<circle cx="' + (x0 + 10 + (w - 20) * p.x).toFixed(1) + '" cy="' + (top + 10 + (yb - top - 20) * p.y).toFixed(1) + '" r="7" fill="' + B + '"/>'));
     s.push('<rect x="' + x0 + '" y="' + (top - 12) + '" width="' + w + '" height="12" fill="' + O + '"/>');
-    for (let i = 0; i < st.w; i++) s.push('<rect x="' + (x0 + 40) + '" y="' + (top - 12 - 30 * (i + 1)) + '" width="' + (w - 80) + '" height="28" rx="5" fill="#8e8e93" stroke="#5f6368" stroke-width="2"/>' + text(x0 + w / 2, top - 12 - 30 * i - 8, '추', '#fff', 16));
-    s.push(text(470, 60, '추 ' + st.w + '개', '#1d1d1f', 26) + text(470, 100, '압력 ' + (1 + st.w) + ' 기압', R, 24) + text(470, 140, '부피 ' + V.toFixed(1) + ' mL', B, 24));
-    sv.innerHTML = s.join('');
-  });
-  const res = () => { el.querySelector('#res').innerHTML = '압력 <b>' + (1 + st.w) + '배</b> → 부피 <b>' + (st.w ? '1/' + (1 + st.w) : '처음 그대로') + '</b><br><span class="mute small">추 1개를 올릴 때마다 기체가 받는 압력이 1기압씩 커진다고 해요. 온도는 일정해요.</span>'; };
-  el.querySelector('#wm').onclick = () => { st.w = Math.max(0, st.w - 1); res(); };
-  el.querySelector('#wp').onclick = () => { st.w = Math.min(4, st.w + 1); res(); };
+    const wt = (x, y, a) => '<g opacity="' + (a || 1) + '"><rect x="' + (x - ww / 2) + '" y="' + y + '" width="' + ww + '" height="' + (wh - 2) + '" rx="5" fill="#8e8e93" stroke="#5f6368" stroke-width="2"/>' + text(x, y + 20, '추', '#fff', 15) + '</g>';
+    for (let i = 0; i < st.w; i++) s.push(wt(x0 + w / 2, top - 12 - wh * (i + 1), 1));
+    s.push('<rect x="410" y="130" width="170" height="200" rx="10" fill="#eef0f3" stroke="#c7c7cc" stroke-width="3"/>' + text(495, 154, '추 상자', GR, 16));
+    for (let i = 0; i < shelf(); i++) s.push(wt(495, 295 - i * 36, 1));
+    if (held) s.push(wt(held.x, held.y - wh / 2, .92));
+    s.push(text(480, 50, '추 ' + st.w + '개 올림', '#1d1d1f', 24) + text(480, 86, '압력 ' + (1 + st.w) + ' 기압', R, 22) + text(200, 40, '부피 ' + V.toFixed(1) + ' mL', B, 22));
+    sv.innerHTML = s.join(''); });
+  const res = () => { el.querySelector('#hint').textContent = '추를 끌어서 피스톤 위에 올리거나 내려 보세요';
+    el.querySelector('#res').innerHTML = st.w ? '압력 <b>' + (1 + st.w) + '배</b> → 부피 <b>1/' + (1 + st.w) + '</b><br><span class="mute small">추 1개를 올릴 때마다 기체가 받는 압력이 1기압씩 커져요.</span>' : '<span class="mute">추를 올려 압력을 높여 보세요.</span>'; };
+  el.querySelector('#rs').onclick = () => { st.w = 0; res(); };
   res();
   return () => ({ w: st.w });
 }
 
-/* 4차시 · 바닷속 공기 방울 : 수심 10 m마다 물의 압력 1기압 증가, 온도 일정 → 부피 ∝ 1/압력 */
+/* 4차시 · 바닷속 공기 방울 : 잠수부를 끌어 깊이를 정하고 방울을 내보낸다. 수심 10 m마다 1기압 증가, 온도 일정 → 부피 ∝ 1/압력 */
 function simBubble(it, el, prev) {
   const st = { d: prev ? prev.d : 5 }; let y = 1, run = false, best = null;
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
-    slider('sd', '공기 방울이 출발하는 깊이', 0, 30, 5) + '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="go">공기 방울 내보내기</button></div>' +
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;align-items:center"><button class="chip sel" id="go">공기 방울 내보내기</button><button class="chip" id="rs">처음으로</button></div><div class="mute small" style="margin-top:6px">잠수부를 위아래로 끌어서 깊이를 정해 보세요</div>' +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv'), sd = el.querySelector('#sd'); sd.value = st.d;
-  const top = 50, bot = 420, depthAt = (u) => st.d * u; /* u: 0 수면 ~ 1 출발 깊이 */
+  const sv = el.querySelector('#sv'), top = 60, bot = 370;
+  dragSv(sv, 600, 400, {
+    down: (p) => { const sy = top + (bot - top) * st.d / 30; if (!run && Math.abs(p.x - 470) < 90 && Math.abs(p.y - sy) < 50) return true; return false; },
+    move: (p) => { st.d = cl(Math.round((p.y - top) / (bot - top) * 30 / 5) * 5, 0, 30); y = 1; best = null; res(); }, up: () => {} });
   anim(el, () => {
     if (run) { y = Math.max(0, y - .006); if (y === 0) { run = false; best = 1 + st.d / 10; res(); } }
-    const s = ['<rect x="0" y="' + top + '" width="600" height="' + (bot - top) + '" fill="#4fa3d9"/><rect x="0" y="0" width="600" height="' + top + '" fill="#e8f4fb"/>'];
-    for (let m = 0; m <= 30; m += 10) { const yy = top + (bot - top) * m / 30; s.push('<line x1="0" y1="' + yy + '" x2="30" y2="' + yy + '" stroke="#fff" stroke-width="2"/>' + text(36, yy + 6, m + ' m', '#fff', 15, 'start')); }
+    const s = ['<rect x="0" y="' + top + '" width="600" height="' + (bot - top + 20) + '" fill="#4fa3d9"/><rect x="0" y="0" width="600" height="' + top + '" fill="#e8f4fb"/>'];
+    for (let m = 0; m <= 30; m += 10) { const yy = top + (bot - top) * m / 30; s.push('<line x1="0" y1="' + yy + '" x2="40" y2="' + yy + '" stroke="#fff" stroke-width="3"/>' + text(48, yy + (m ? 6 : -8), m + ' m', m ? '#fff' : '#1d1d1f', 16, 'start')); }
     const sy = top + (bot - top) * st.d / 30;
-    s.push('<ellipse cx="480" cy="' + sy + '" rx="34" ry="16" fill="#1d1d1f"/><circle cx="444" cy="' + (sy - 4) + '" r="13" fill="#F2C49B"/><rect x="432" y="' + (sy - 12) + '" width="22" height="9" rx="3" fill="#64D2FF"/>');
-    const dd = depthAt(y), P = 1 + dd / 10, V = (1 + st.d / 10) / P, r = 12 * Math.cbrt(V), by = top + (bot - top) * dd / 30;
-    s.push('<circle cx="390" cy="' + by + '" r="' + r + '" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3"/>');
-    s.push(text(250, 30, '물의 압력 ' + P.toFixed(1) + ' 기압 · 공기 방울 부피 ×' + V.toFixed(2), '#1d1d1f', 20));
-    sv.innerHTML = s.join('');
-  });
-  function res() { el.querySelector('#sdO').textContent = st.d + ' m';
-    el.querySelector('#res').innerHTML = best ? '수면에 도착! 부피가 출발할 때의 <b>' + best.toFixed(1) + '배</b>가 되었어요.<br><span class="mute small">수심 10 m마다 물이 누르는 압력이 약 1기압씩 커져요. 온도는 같다고 해요.</span>' : '<span class="mute">깊이를 정하고 공기 방울을 내보내 보세요.</span>'; }
-  sd.oninput = () => { st.d = +sd.value; y = 1; run = false; best = null; res(); };
+    s.push('<ellipse cx="480" cy="' + sy + '" rx="44" ry="20" fill="#1d1d1f"/><circle cx="436" cy="' + (sy - 6) + '" r="15" fill="#F2C49B"/><rect x="422" y="' + (sy - 16) + '" width="26" height="10" rx="3" fill="#64D2FF"/><path d="M505 ' + (sy - 6) + ' l30 -10 v20z" fill="#64D2FF"/>');
+    s.push('<rect x="395" y="' + (sy - 36) + '" width="170" height="72" rx="14" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>');
+    const dd = st.d * y, P = 1 + dd / 10, V = (1 + st.d / 10) / P, r = 12 * Math.cbrt(V), by = top + (bot - top) * dd / 30;
+    s.push('<circle cx="340" cy="' + by + '" r="' + r + '" fill="rgba(255,255,255,.4)" stroke="#fff" stroke-width="3"/>');
+    s.push(text(300, 32, '깊이 ' + dd.toFixed(0) + ' m · 물의 압력 ' + P.toFixed(1) + ' 기압', '#1d1d1f', 20) + text(300, 52, '공기 방울 부피 ×' + V.toFixed(2), '#1d1d1f', 16));
+    sv.innerHTML = s.join(''); });
+  function res() { el.querySelector('#res').innerHTML = best ? '수면에 도착! 부피가 출발할 때의 <b>' + best.toFixed(1) + '배</b>가 되었어요.<br><span class="mute small">수심 10 m마다 물이 누르는 압력이 약 1기압씩 커져요. 온도는 같다고 보았어요.</span>' : '<span class="mute">출발 깊이 ' + st.d + ' m · 방울을 내보내 보세요.</span>'; }
   el.querySelector('#go').onclick = () => { y = 1; best = null; run = true; res(); };
+  el.querySelector('#rs').onclick = () => { st.d = 5; y = 1; run = false; best = null; res(); };
   res();
   return () => ({ d: st.d, k: best });
 }
 
-/* 6차시 · 탐구 1 : 끝을 막은 주사기를 뜨거운 물과 얼음물에. 피스톤은 기체가 데워지거나 식는 만큼 천천히 움직임 */
+/* 6차시 · 탐구 1 : 끝을 막은 주사기를 끌어서 뜨거운 물·얼음물에 담근다. 피스톤은 기체가 데워지거나 식는 만큼 천천히 움직임 */
 function simHotCold(it, el, prev) {
-  const st = { hot: prev ? prev.hot : null, ice: prev ? prev.ice : null, w: 'room' };
-  const TW = { room: 20, hot: 70, ice: 0 }; let T = 20;
+  const st = { hot: prev ? prev.hot : null, ice: prev ? prev.ice : null, X: 300 };
+  let T = 20, grab = null;
+  const zone = () => (st.X < 190 ? 'hot' : st.X > 410 ? 'ice' : 'room'), TW = { room: 20, hot: 70, ice: 0 };
   const ps = box(14);
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 420"></svg></div>' +
-    chips('w', ['실온', '뜨거운 물 (70 °C)', '얼음물 (0 °C)'], '실온') +
-    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">지금 피스톤 위치 기록</button></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">지금 피스톤 위치 기록</button><button class="chip" id="rs">처음으로</button></div><div class="mute small" style="margin-top:6px">주사기를 끌어서 물에 담가 보세요</div>' +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv');
-  const V = () => 10 * (T + 273) / 293;
+  const sv = el.querySelector('#sv'), yb0 = 300, pxml = 18, w = 90;
+  dragSv(sv, 600, 420, { down: (p) => { if (Math.abs(p.x - st.X) < w / 2 + 20 && p.y > 30 && p.y < 380) { grab = p.x - st.X; return true; } return false; }, move: (p) => { st.X = cl(p.x - grab, 60, 540); }, up: () => {} });
   anim(el, () => {
-    T += (TW[st.w] - T) * .012; const v = V(), x0 = 230, w = 140, yb = 330, pxml = 22, top = yb - v * pxml, s = [];
-    const wc = st.w === 'hot' ? '#ff8a65' : st.w === 'ice' ? '#b3e5fc' : '#e3f2fd';
-    s.push('<rect x="150" y="200" width="300" height="200" rx="14" fill="' + wc + '" opacity=".8" stroke="#90a4ae" stroke-width="3"/>');
-    if (st.w === 'ice') for (let i = 0; i < 6; i++) s.push('<rect x="' + (170 + i * 45) + '" y="' + (220 + (i % 2) * 20) + '" width="30" height="26" rx="5" fill="#fff" opacity=".9"/>');
-    if (st.w === 'hot') for (let i = 0; i < 5; i++) s.push('<path d="M' + (180 + i * 55) + ' 195 q10 -20 0 -40" stroke="#ff7043" stroke-width="3" fill="none" opacity=".6"/>');
-    s.push('<rect x="' + x0 + '" y="' + (yb - 14 * pxml) + '" width="' + w + '" height="' + (14 * pxml) + '" fill="rgba(255,255,255,.55)" stroke="#8e8e93" stroke-width="3"/><rect x="' + (x0 + w / 2 - 8) + '" y="' + yb + '" width="16" height="20" fill="#5f6368"/>');
-    for (let m = 8; m <= 13; m++) s.push('<line x1="' + (x0 + w) + '" y1="' + (yb - m * pxml) + '" x2="' + (x0 + w + 12) + '" y2="' + (yb - m * pxml) + '" stroke="' + GR + '" stroke-width="2"/>' + text(x0 + w + 18, yb - m * pxml + 6, m, GR, 14, 'start'));
-    moveBox(ps, w - 20, yb - top - 20, 1.6 * Math.sqrt((T + 273) / 293));
-    ps.forEach((p) => s.push('<circle cx="' + (x0 + 10 + (w - 20) * p.x).toFixed(1) + '" cy="' + (top + 10 + (yb - top - 20) * p.y).toFixed(1) + '" r="6" fill="' + B + '"/>'));
-    s.push('<rect x="' + x0 + '" y="' + (top - 10) + '" width="' + w + '" height="10" fill="' + O + '"/><rect x="' + (x0 + w / 2 - 6) + '" y="' + (top - 70) + '" width="12" height="60" fill="' + O + '"/>');
-    s.push(text(110, 60, '기체 온도 ' + T.toFixed(0) + ' °C', T > 25 ? R : T < 15 ? B : GR, 22) + text(110, 92, '부피 ' + v.toFixed(1) + ' mL', '#1d1d1f', 22));
-    sv.innerHTML = s.join('');
-  });
+    const z = zone(), yb = z === 'room' ? yb0 : yb0 + 50; T += (TW[z] - T) * .012; const v = 10 * (T + 273) / 293, top = yb - v * pxml, x0 = st.X - w / 2, s = [];
+    s.push('<rect x="0" y="352" width="600" height="68" fill="#d9d2c5"/>');
+    [[20, 170, '#ff8a65', '뜨거운 물 70 °C', 'hot'], [410, 580, '#b3e5fc', '얼음물 0 °C', 'ice']].forEach(([a, b, c, nm, k]) => {
+      s.push('<rect x="' + a + '" y="310" width="' + (b - a) + '" height="100" rx="12" fill="' + c + '" opacity=".85" stroke="#90a4ae" stroke-width="3"/>');
+      if (k === 'ice') for (let i = 0; i < 4; i++) s.push('<rect x="' + (a + 14 + i * 38) + '" y="' + (322 + (i % 2) * 16) + '" width="28" height="24" rx="5" fill="#fff" opacity=".9"/>');
+      else for (let i = 0; i < 4; i++) s.push('<path d="M' + (a + 24 + i * 38) + ' 304 q9 -18 0 -36" stroke="#ff7043" stroke-width="3" fill="none" opacity=".6"/>');
+      s.push(text((a + b) / 2, 392, nm, '#1d1d1f', 16)); });
+    s.push('<rect x="' + x0 + '" y="' + (yb - 14 * pxml) + '" width="' + w + '" height="' + (14 * pxml) + '" fill="rgba(255,255,255,.55)" stroke="#8e8e93" stroke-width="3"/><rect x="' + (st.X - 7) + '" y="' + yb + '" width="14" height="16" fill="#5f6368"/>');
+    for (let m = 8; m <= 13; m++) s.push('<line x1="' + (x0 + w) + '" y1="' + (yb - m * pxml) + '" x2="' + (x0 + w + 10) + '" y2="' + (yb - m * pxml) + '" stroke="' + GR + '" stroke-width="2"/>' + text(x0 + w + 14, yb - m * pxml + 5, m, GR, 13, 'start'));
+    moveBox(ps, w - 16, yb - top - 16, 1.6 * Math.sqrt((T + 273) / 293));
+    ps.forEach((p) => s.push('<circle cx="' + (x0 + 8 + (w - 16) * p.x).toFixed(1) + '" cy="' + (top + 8 + (yb - top - 16) * p.y).toFixed(1) + '" r="6" fill="' + B + '"/>'));
+    s.push('<rect x="' + x0 + '" y="' + (top - 10) + '" width="' + w + '" height="10" fill="' + O + '"/><rect x="' + (st.X - 6) + '" y="' + (top - 66) + '" width="12" height="58" fill="' + O + '"/><rect x="' + (st.X - 24) + '" y="' + (top - 76) + '" width="48" height="10" rx="4" fill="' + O + '"/>');
+    s.push(text(300, 40, '기체 온도 ' + T.toFixed(0) + ' °C · 부피 ' + v.toFixed(1) + ' mL', T > 25 ? R : T < 15 ? B : GR, 22));
+    sv.innerHTML = s.join(''); });
   function res() { const f = (v) => (v == null ? '아직 안 함' : v.toFixed(1) + ' mL');
-    el.querySelector('#res').innerHTML = '처음(실온) 10.0 mL · 뜨거운 물 <b style="color:' + R + '">' + f(st.hot) + '</b> · 얼음물 <b style="color:' + B + '">' + f(st.ice) + '</b><br><span class="mute small">물에 넣자마자 바로 움직이지 않아요. 기체가 데워지거나 식을 때까지 기다렸다가 기록해요.</span>'; }
-  el.addEventListener('click', (e) => { const b = e.target.closest('.chip[data-g="w"]'); if (!b) return; st.w = { '실온': 'room', '뜨거운 물 (70 °C)': 'hot', '얼음물 (0 °C)': 'ice' }[b.dataset.o]; el.querySelectorAll('.chip[data-g="w"]').forEach((x) => x.classList.toggle('sel', x === b)); });
-  el.querySelector('#rec').onclick = () => { if (st.w === 'room') return; if (Math.abs(T - TW[st.w]) > 3) { el.querySelector('#res').innerHTML = '<b style="color:' + R + '">아직 기체 온도가 변하는 중이에요. 피스톤이 멈출 때까지 기다려요.</b>'; return; } st[st.w] = Math.round(V() * 10) / 10; res(); };
+    el.querySelector('#res').innerHTML = '처음(실온) 10.0 mL · 뜨거운 물 <b style="color:' + R + '">' + f(st.hot) + '</b> · 얼음물 <b style="color:' + B + '">' + f(st.ice) + '</b><br><span class="mute small">물에 넣자마자 바로 움직이지 않아요. 피스톤이 멈출 때까지 기다린 뒤 기록해요.</span>'; }
+  el.querySelector('#rec').onclick = () => { const z = zone(); if (z === 'room') return; if (Math.abs(T - TW[z]) > 3) { el.querySelector('#res').innerHTML = '<b style="color:' + R + '">아직 기체 온도가 변하는 중이에요. 피스톤이 멈출 때까지 기다려 주세요.</b>'; return; } st[z] = 10 * (T + 273) / 293; res(); };
+  el.querySelector('#rs').onclick = () => { st.X = 300; T = 20; res(); };
   res();
   return () => ({ hot: st.hot, ice: st.ice });
 }
@@ -217,27 +249,30 @@ function simCharles(it, el, prev) {
   return () => ({ pts: st.pts });
 }
 
-/* 7차시 · 온도와 입자 운동 : 압력 일정, 부피 ∝ 절대 온도, 빠르기 ∝ √절대 온도 */
+/* 7차시 · 온도와 입자 운동 : 열 손잡이를 끌어 온도를 바꾼다. 압력 일정, 부피 ∝ 절대 온도, 빠르기 ∝ √절대 온도 */
 function simTemp(it, el, prev) {
   const st = { T: prev ? prev.T : 20 }; let V = 1;
   const ps = box(16);
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' + slider('sT', '기체의 온도', 0, 100, 10) +
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv'), sT = el.querySelector('#sT'); sT.value = st.T;
+  const sv = el.querySelector('#sv'), ly0 = 90, ly1 = 370, lx = 540;
+  const setT = (p) => { st.T = cl(Math.round((1 - (p.y - ly0) / (ly1 - ly0)) * 100 / 10) * 10, 0, 100); res(); };
+  dragSv(sv, 600, 400, { down: (p) => { const ky = ly1 - (ly1 - ly0) * st.T / 100; if (Math.abs(p.x - lx) < 50 && Math.abs(p.y - ky) < 40) return true; return false; }, move: setT, up: () => {} });
   anim(el, () => {
     const tgt = (st.T + 273) / 293; V += (tgt - V) * .06;
-    const x0 = 180, w = 200, yb = 380, h = 220 * V, top = yb - h, sp = 2.6 * Math.sqrt((st.T + 273) / 293), s = [];
-    s.push('<rect x="' + x0 + '" y="80" width="' + w + '" height="300" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
+    const x0 = 150, w = 200, yb = 380, h = 220 * V, top = yb - h, sp = 2.6 * Math.sqrt((st.T + 273) / 293), s = [];
+    s.push('<rect x="' + x0 + '" y="70" width="' + w + '" height="310" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     moveBox(ps, w - 20, h - 20, sp);
     const u = st.T / 100, col = 'rgb(' + Math.round(26 + 200 * u) + ',' + Math.round(115 - 60 * u) + ',' + Math.round(232 - 200 * u) + ')';
-    ps.forEach((p) => { const X = x0 + 10 + (w - 20) * p.x, Y = top + 10 + (h - 20) * p.y, L = 6 + sp * 5 * p.k; s.push('<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="7" fill="' + col + '"/>' + arrow(X + Math.cos(p.a) * 7, Y + Math.sin(p.a) * 7, X + Math.cos(p.a) * (7 + L), Y + Math.sin(p.a) * (7 + L), col, 3)); });
+    ps.forEach((p) => { const X = x0 + 10 + (w - 20) * p.x, Y = top + 10 + (h - 20) * p.y, L = 6 + sp * 5 * p.k; s.push('<line x1="' + X.toFixed(1) + '" y1="' + Y.toFixed(1) + '" x2="' + (X + Math.cos(p.a) * L).toFixed(1) + '" y2="' + (Y + Math.sin(p.a) * L).toFixed(1) + '" stroke="' + col + '" stroke-width="3" opacity=".6"/><circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="7" fill="' + col + '"/>'); });
     s.push('<rect x="' + x0 + '" y="' + (top - 12) + '" width="' + w + '" height="12" fill="' + O + '"/>');
-    s.push('<line x1="' + (x0 - 20) + '" y1="' + (yb - 220) + '" x2="' + (x0 + w + 20) + '" y2="' + (yb - 220) + '" stroke="' + GR + '" stroke-dasharray="6 5" stroke-width="2"/>' + text(x0 + w + 26, yb - 214, '20 °C 높이', GR, 15, 'start'));
-    s.push(text(480, 60, st.T + ' °C', st.T > 20 ? R : B, 30) + text(100, 60, '부피 ×' + V.toFixed(2), '#1d1d1f', 22));
-    sv.innerHTML = s.join('');
-  });
-  const res = () => { el.querySelector('#sTO').textContent = st.T + ' °C'; el.querySelector('#res').innerHTML = '화살표 길이 = 입자 운동의 빠르기 · 입자 개수 <b>16개 그대로</b> · 입자 크기 <b>그대로</b><br><span class="mute small">피스톤 위 바깥 압력은 일정해요.</span>'; };
-  sT.oninput = () => { st.T = +sT.value; res(); };
+    s.push('<line x1="' + (x0 - 20) + '" y1="' + (yb - 220) + '" x2="' + (x0 + w + 20) + '" y2="' + (yb - 220) + '" stroke="' + GR + '" stroke-dasharray="6 5" stroke-width="2"/>' + text(x0 + w + 26, yb - 214, '처음 부피', GR, 14, 'start'));
+    const ky = ly1 - (ly1 - ly0) * st.T / 100;
+    s.push(text(lx, 60, '열 조절', GR, 18) + '<rect x="' + (lx - 8) + '" y="' + ly0 + '" width="16" height="' + (ly1 - ly0) + '" rx="8" fill="#d1d1d6"/><rect x="' + (lx - 8) + '" y="' + ky + '" width="16" height="' + (ly1 - ky) + '" rx="8" fill="' + col + '"/><rect x="' + (lx - 30) + '" y="' + (ky - 18) + '" width="60" height="36" rx="12" fill="#fff" stroke="' + col + '" stroke-width="5"/>');
+    s.push(text(250, 40, st.T + ' °C', st.T > 20 ? R : B, 28) + text(420, 40, '부피 ×' + V.toFixed(2), '#1d1d1f', 20));
+    sv.innerHTML = s.join(''); });
+  const res = () => { el.querySelector('#hint').textContent = '오른쪽 손잡이를 위아래로 끌어 보세요'; el.querySelector('#res').innerHTML = '온도 <b>' + st.T + ' °C</b> · 입자 개수 <b>16개 그대로</b> · 선 길이 = 입자 운동의 빠르기<br><span class="mute small">온도가 높을수록 입자가 빨라지고, 압력이 같으면 부피가 늘어나요.</span>'; };
+  el.querySelector('#rs').onclick = () => { st.T = 20; res(); };
   res();
   return () => ({ T: st.T });
 }

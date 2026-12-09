@@ -44,19 +44,28 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
     $('#strawSvg').innerHTML=s},function(){d=0});
 })();
 
-/* 1. 스펀지와 벽돌 */
-(function(){var n=1,o='lay',dent=8;
+/* 1. 스펀지와 벽돌 : 벽돌을 끌어서 스펀지 위에 올린다 */
+(function(){var n=0,o='lay',dent=0,held=null,sv=$('#prSvg'),cx=520,top=380;
+  function dm(){return o==='lay'?{w:300,h:64}:{w:104,h:112}}
   function tgt(){return Math.min(70,8*n*(o==='up'?3:1))}
-  $$('#prN [data-n]').forEach(function(b){b.addEventListener('click',function(){n=+b.dataset.n;$$('#prN [data-n]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  function tray(){return 3-n-(held?1:0)}
+  dragSvg(sv,{down:function(p){var d=dm(),ty=top+dent;
+      if(n>0&&Math.abs(p.x-cx)<d.w/2&&p.y<ty&&p.y>ty-d.h*n){n--;held={x:p.x,y:p.y};return true}
+      if(tray()>0&&p.x<250&&p.y>80&&p.y<330){held={x:p.x,y:p.y};return true}return false},
+    move:function(p){held.x=p.x;held.y=p.y},
+    up:function(p){var d=dm();if(Math.abs(p.x-cx)<d.w/2+90&&p.y>40&&p.y<top+40&&n<3)n++;held=null}});
   $$('#prO [data-o]').forEach(function(b){b.addEventListener('click',function(){o=b.dataset.o;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-press',function(){dent+=(tgt()-dent)*.1;var cx=450,top=380,w=o==='lay'?330:110,h=o==='lay'?70:120,x0=cx-w/2,x1=cx+w/2,s='';
-    s+='<path d="M60 '+top+' H'+(x0-30)+' C'+(x0-10)+' '+top+' '+x0+' '+(top+dent)+' '+x0+' '+(top+dent)+' H'+x1+' C'+x1+' '+(top+dent)+' '+(x1+10)+' '+top+' '+(x1+30)+' '+top+' H840 V530 H60z" fill="#FFE27A" stroke="#D4A91C" stroke-width="4"/>';
-    for(var i=0;i<26;i++)s+='<circle cx="'+(80+(i*97)%740)+'" cy="'+(450+(i*37)%60)+'" r="'+(4+i%3*2)+'" fill="#E8C24A"/>';
+  $('#prReset').addEventListener('click',function(){n=0;o='lay';held=null;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
+  animScene('sc-press',function(){dent+=(tgt()-dent)*.1;var d=dm(),w=d.w,h=d.h,x0=cx-w/2,x1=cx+w/2,s='';
+    s+='<path d="M290 '+top+' H'+(x0-30)+' C'+(x0-10)+' '+top+' '+x0+' '+(top+dent)+' '+x0+' '+(top+dent)+' H'+x1+' C'+x1+' '+(top+dent)+' '+(x1+10)+' '+top+' '+(x1+30)+' '+top+' H850 V530 H290z" fill="#FFE27A" stroke="#D4A91C" stroke-width="4"/>';
+    for(var i=0;i<20;i++)s+='<circle cx="'+(310+(i*97)%520)+'" cy="'+(450+(i*37)%60)+'" r="'+(4+i%3*2)+'" fill="#E8C24A"/>';
     var y=top+dent;for(var k=0;k<n;k++){y-=h;s+='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="'+(h-4)+'" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>'}
-    if(o==='up'&&n>1)s+='';
-    s+='<line x1="'+x0+'" y1="'+(top+dent+12)+'" x2="'+x1+'" y2="'+(top+dent+12)+'" stroke="#FF9F0A" stroke-width="6"/>';
-    s+=TX(450,30,'벽돌 '+n+'개 · '+(o==='lay'?'눕히기 (닿는 면적 넓음)':'세우기 (닿는 면적 좁음)'),'#1d1d1f',28)+TX(450,552,'눌린 깊이 '+(dent>40?'아주 깊다':dent>20?'깊다':'얕다'),'#9A7400',26);
-    $('#prSvg').innerHTML=s},function(){n=1;o='lay';dent=8;$$('#prN [data-n]').forEach(function(x){x.classList.toggle('sel',x.dataset.n==='1')});$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
+    if(n)s+='<line x1="'+x0+'" y1="'+(top+dent+12)+'" x2="'+x1+'" y2="'+(top+dent+12)+'" stroke="#FF9F0A" stroke-width="6"/>';
+    s+='<rect x="40" y="70" width="230" height="270" rx="14" fill="#eceef2" stroke="#c7c7cc" stroke-width="3"/>'+TX(155,104,'벽돌 상자','#6e6e73',24);
+    for(var q=0;q<tray();q++)s+='<rect x="75" y="'+(280-q*66)+'" width="160" height="56" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>';
+    if(held)s+='<rect x="'+(held.x-w/2)+'" y="'+(held.y-h/2)+'" width="'+w+'" height="'+(h-4)+'" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4" opacity=".92"/>';
+    s+=TX(570,36,n?('벽돌 '+n+'개 · '+(o==='lay'?'눕히기 (닿는 면적 넓음)':'세우기 (닿는 면적 좁음)')):'벽돌을 끌어서 스펀지 위에 올려 보세요','#1d1d1f',28)+(n?TX(700,150,'눌린 깊이 '+(dent>40?'아주 깊다':dent>20?'깊다':'얕다'),'#9A7400',26):'');
+    sv.innerHTML=s},function(){n=0;o='lay';dent=0;held=null;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
 })();
 
 /* 1. 생활 속 압력 그림 */
