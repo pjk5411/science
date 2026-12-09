@@ -396,8 +396,86 @@ function simStraw(it, el, prev) {
   return () => ({ rubbed: st.red > 0.55, saw: st.saw.slice(), red: Math.round(st.red * 100), blue: Math.round(st.blue * 100) });
 }
 
+
+/* 2차시 · 정전기 유도(깡통) · 검전기(도전)
+   교사용 수업 화면(g2/electricity/lesson2.html)과 같은 물리 파일(g2/electricity/induction-core.js)을 불러와서 쓴다.
+   원자핵은 제자리 · 움직이는 것은 자유 전자뿐 · 전자 개수는 늘거나 줄지 않는다 (땅과 주고받는 것만 따로 센다) */
+let EE_LOAD = null;
+function loadEE() {
+  if (window.EEInd) return Promise.resolve();
+  if (!EE_LOAD) {
+    EE_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/induction-core.js?v=20261209a';
+      sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EE_LOAD;
+}
+function eeSim(kind) {
+  const isScope = kind === 'scope';
+  return (it, el, prev) => {
+    const past = (prev && prev.saw) ? prev.saw : {};
+    const keys = isScope ? ['open', 'ground', 'charged'] : ['neg', 'pos', 'neu'];
+    const seen = {}; keys.forEach((k) => { seen[k] = !!past[k]; });
+    const HINT0 = isScope ? '막대를 금속판 가까이로 끌어 보세요. 손가락은 오른쪽 위의 손가락 그림을 끌어서 금속판에 대요.' : '막대를 끌어서 깡통에 가까이, 또 멀리 해 보세요.';
+    el.innerHTML = mission(it) +
+      '<div class="sim" style="margin-top:12px"><canvas id="eeCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+      '<div class="row" style="display:flex;gap:8px;margin-top:10px">' +
+        '<button class="chip sel" data-sig="-1">(−)대전체</button><button class="chip" data-sig="1">(+)대전체</button>' +
+        (isScope ? '' : '<button class="chip" data-sig="0">대전 안 됨</button>') +
+        '<button class="chip" id="eeRe">처음으로</button></div>' +
+      '<p class="small mute" id="eeHint" style="margin-top:8px">' + HINT0 + '</p>';
+    const cv = el.querySelector('#eeCv'), hint = el.querySelector('#eeHint');
+    let core = null, rf = 0, lt = 0;
+    const W = 1120, H = 760, d = Math.min(2, window.devicePixelRatio || 1) * 1.25;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    const toCv = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+    function say(t) { if (hint.textContent !== t) hint.textContent = t; }
+    function msg(i) {
+      if (isScope) {
+        if (i.grounded && i.pol > 0.3) return i.sig < 0 ? '손가락이 땅과 이어져서 전자가 금속박에서 땅으로 빠져나가요.' : '손가락이 땅과 이어져서 땅에서 전자가 들어와요.';
+        if (!i.grounded && i.pol < 0.03 && Math.abs(i.Q) >= 1.6 && i.phi > 0.25) return '대전체를 치웠는데도 금속박이 벌어져 있어요. 검전기 전체가 ' + (i.Q > 0 ? '(+)' : '(−)') + '전기를 띠게 됐어요.';
+        if (i.pol > 0.3) return '대전체가 가까워서 금속박이 벌어져요. 전자(−)가 이동했어요.';
+        return HINT0;
+      }
+      if (i.pol < 0.04) return (seen.neg || seen.pos || seen.neu) ? '막대를 멀리 하면 전자가 모두 제자리로 돌아와요.' : HINT0;
+      return i.sig < 0 ? '(−)대전체 → 전자가 대전체에서 밀려 먼 쪽으로 이동해요. 가까울수록 더 많이 이동해요.'
+        : i.sig > 0 ? '(+)대전체 → 전자가 대전체 쪽으로 끌려와요. 가까울수록 더 많이 이동해요.' : '대전되지 않은 막대는 전자를 움직이지 못해요.';
+    }
+    function loop(ts) {
+      if (!cv.isConnected) { cancelAnimationFrame(rf); return; }
+      const dt = Math.min(0.05, (ts - (lt || ts)) / 1000); lt = ts;
+      core.step(dt); core.draw(c);
+      const i = core.info(); keys.forEach((k) => { if (i.saw[k]) seen[k] = true; });
+      say(msg(i));
+      rf = requestAnimationFrame(loop);
+    }
+    cv.addEventListener('pointerdown', (e) => { if (!core) return; const p = toCv(e); if (core.down(p.x, p.y)) { cv.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    cv.addEventListener('pointermove', (e) => { if (!core) return; const p = toCv(e); core.move(p.x, p.y); });
+    const up = () => { if (core) core.up(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    el.querySelectorAll('.chip[data-sig]').forEach((b) => b.addEventListener('click', () => {
+      if (!core) return; core.setSig(+b.dataset.sig);
+      el.querySelectorAll('.chip[data-sig]').forEach((x) => x.classList.toggle('sel', x === b));
+    }));
+    el.querySelector('#eeRe').addEventListener('click', () => { if (core) { core.reset(); keys.forEach((k) => { seen[k] = false; }); say(HINT0); } });
+    loadEE().then(() => {
+      core = isScope ? window.EEInd.createScope() : window.EEInd.createCan();
+      rf = requestAnimationFrame(loop);
+    }).catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+    return () => {
+      const i = core ? core.info() : null;
+      const saw = {}; keys.forEach((k) => { saw[k] = seen[k] || !!(i && i.saw[k]); });
+      return { saw, max: i ? (isScope ? Math.round((i.phi || 0) * 100) : Math.round((i.pol || 0) * 100)) : 0 };
+    };
+  };
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'),
   ...GAS_SIMS,
 };

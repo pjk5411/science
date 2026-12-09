@@ -87,7 +87,7 @@ def predict_scene(m):
     rows = ''.join(card_row(c[0], c[1], c[3], f'data-k="{c[0]}"') for c in p['cards'])
     return f'''
 <!-- ============ 예상하기 ============ -->
-<section class="scene s-light" id="sc-predict" data-title="{n} · 예상하기 · {p['h1'].rstrip('?')}" data-sec="{n}" data-push="predict-straw">
+<section class="scene s-light" id="sc-predict" data-title="{n} · 예상하기 · {p['h1'].rstrip('?')}" data-sec="{n}" data-push="{p.get('id', 'predict-straw')}">
   <div class="head"><div class="tag">{n} {m['short']} · 예상하기</div><h1>{p['h1']}</h1></div>
   <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
@@ -180,6 +180,7 @@ def tail_scenes(m):
   #sc-end .ec.on .ecn{{display:none}}
   </style>
   <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
+  {'<div id="endHint" class="abs mid mute nonav" style="left:120px;top:176px;font-size:26px"></div>' if e.get('seq') else ''}
   <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
   <div class="abs" style="left:120px;top:800px;width:1680px">
     <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:34px">{e['next']}</span>
@@ -204,12 +205,12 @@ def build_items(m, V):
     ox = [{'t': s[0], 'a': s[1]} for s in m['ox']]
     p = m['predict']
     cards = [{'k': c[0], 't': c[1], 'options': c[2], 'a': [c[3]]} for c in p['cards']]
-    s = m.get('sim')
+    sims = m.get('sims') or ([m['sim']] if m.get('sim') else [])
     items = [
         "  'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },",
-        f"  'predict-straw': {J({'type': 'predict', 'title': '예상하기 · ' + p['h1'], 'guide': '카드마다 하나씩 골라 보세요.', 'cards': cards})},",
+        "  '" + p.get('id', 'predict-straw') + "': " + f"{J({'type': 'predict', 'title': '예상하기 · ' + p['h1'], 'guide': '카드마다 하나씩 골라 보세요.', 'cards': cards})},",
     ]
-    if s:
+    for s in sims:
         items.append('  ' + J(s['id']) + ': {"type": ' + J(s['type']) + ', "title": ' + J(s['title']) +
                      ', "guide": ' + J(s['guide']) + ', "target": {"text": ' + J(s['target']) + '}, "ok": ' + s['ok'] + '},')
     for qid, q in m.get('q', {}).items():

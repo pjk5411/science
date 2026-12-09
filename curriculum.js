@@ -102,9 +102,10 @@ export const UNITS = [
   {
     id: 'electricity', grade: 2, course: '과학2', no: 7, title: '전기와 자기', area: '운동과 에너지', dir: 'g2/electricity/',
     standards: ['9과14-01', '9과14-02', '9과14-03'],
-    // 2차시(정전기 유도)부터 차례로 더해요
+    // 3차시부터 차례로 더해요
     lessons: [
       { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], pages: 'p.244~245', page: 'lesson1.html' },
+      { id: 'electricity-2', n: 2, title: '정전기 유도', std: ['9과14-01'], pages: 'p.246~247', page: 'lesson2.html' },
     ],
   },
 ];

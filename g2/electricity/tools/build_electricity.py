@@ -52,7 +52,10 @@ end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.messag
 end = tail.index(end_mark) + len(end_mark)
 common = (SRC / 'ee-common.js').read_text(encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
-block = 'try{\n' + common + '\n' + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
+core = ''
+if 'EEInd' in sims:
+    core = (SRC / 'induction-core.js').read_text(encoding='utf-8') + '\n'
+block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일은 이 차시에 없음
 tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
@@ -63,8 +66,17 @@ out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
+if (SRC / 'induction-core.js').exists():
+    (R / 'g2' / 'electricity' / 'induction-core.js').write_text((SRC / 'induction-core.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
+DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽',
+        2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 정리 카드'}
+cards = ''
+for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
+    mm = json.loads(f.read_text(encoding='utf-8'))
+    cards += ('    <a class="c" href="lesson%d.html"><div class="n">%d차시</div><div class="t">%s</div><div class="p">%s</div></a>\n'
+              % (mm['n'], mm['n'], mm['short'], DESC.get(mm['n'], '')))
 idx = f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -95,7 +107,7 @@ a.c .p{{color:#a1a1a6;font-size:15px;margin-top:8px}}
   <div class="tag">과학 2학년 · Ⅶ. 전기와 자기</div>
   <h1>차시 목록</h1>
   <div class="grid">
-    <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">마찰 전기</div><div class="p">빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽</div></a>
+{cards}
   </div>
   <div class="row">
     <a href="../../student.html">학생 입장 화면</a>
