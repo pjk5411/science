@@ -159,19 +159,30 @@ try{
 }catch(e){console.warn(e)}
 
 try{
-/* 9. 경통 그림자로 겨누기 */
-(function(){var cv=$('#shCv');if(!cv)return;var W=720,H=560,sa=$('#shA'),sb=$('#shB'),Lm=250,D=44;
+/* 9. 경통 그림자로 겨누기: 햇빛 속의 망원경 + 햇빛을 받는 흰 판. 경통이 태양을 향하면 판 위 그림자가 가장 짧아짐
+   판 위 그림자의 끝점: 경통 앞·뒤 끝을 햇빛 방향으로 판에 옮긴 위치 (s = (Q−C)·n⊥) */
+(function(){var cv=$('#shCv');if(!cv)return;var S=window.SA,W=720,H=560,sa=$('#shA'),A0=36*Math.PI/180,P=[270,215],LF=150,LB=45,C0,BH=125;
+  function ln(c,x1,y1,x2,y2,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(d||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
   var A=anim('sc-sunhow',cv,W,H,function(c,t){c.clearRect(0,0,W,H);c.fillStyle='#0e0e11';c.fillRect(0,0,W,H);
-    var a=+sa.value,b=+sb.value,dl=Math.hypot(a,b),rad=dl*Math.PI/180,len=Lm*Math.sin(rad)+D*Math.cos(rad),ang=Math.atan2(b,a),cx=W/2,cy=250;
-    ctx_t(c,'햇빛이 오는 쪽에서 본 경통의 그림자',cx,44,'#d1d1d6',26,'center',700);
-    c.fillStyle='#d9d9d1';c.beginPath();c.roundRect(60,70,W-120,370,20);c.fill();
-    c.save();c.translate(cx,cy);c.rotate(ang);c.fillStyle='rgba(20,20,24,.92)';c.beginPath();c.roundRect(-len/2,-D/2,len,D,D/2);c.fill();c.restore();
-    var ok=dl<1.6;c.strokeStyle=ok?'#30D158':'rgba(0,0,0,.25)';c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.arc(cx,cy,D/2+8,0,6.2832);c.stroke();c.setLineDash([]);
-    ctx_t(c,'그림자 길이 '+Math.round(len/D*10)/10+'배 (지름 기준)',cx,418,'#1d1d1f',24,'center',700);
-    if(ok)ctx_t(c,'가장 짧고 동그래요 → 경통이 태양을 향했어요',cx,496,'#30D158',30,'center',800);
-    else ctx_t(c,'그림자가 길쭉해요 → 막대를 움직여 동그랗게 만들어요',cx,496,'#FF9F0A',28,'center',800);
-    ctx_t(c,'(그림 속 흰 판은 햇빛이 비치는 곳)',cx,536,'#8e8e93',20,'center',600)});
-  sa.addEventListener('input',function(){A.draw()});sb.addEventListener('input',function(){A.draw()});
+    var d=+sa.value*Math.PI/180,r=[Math.cos(A0),Math.sin(A0)],nn=[-r[1],r[0]],ua=A0+d,u=[-Math.cos(ua),-Math.sin(ua)];
+    var C=[P[0]+175*r[0],P[1]+175*r[1]],F=[P[0]+LF*u[0],P[1]+LF*u[1]],B=[P[0]-LB*u[0],P[1]-LB*u[1]];
+    function sp(Q){return (Q[0]-C[0])*nn[0]+(Q[1]-C[1])*nn[1]}
+    var sF=sp(F),sB=sp(B),dl=Math.abs(sF-sB),ok=dl<7;
+    ctx_t(c,'햇빛 속의 망원경 (옆에서 본 모습)',W/2,30,'#d1d1d6',24,'center',700);
+    /* 햇빛 */ for(var k=-5;k<=5;k++){var o=k*26,x0=P[0]-235*r[0]+nn[0]*o,y0=P[1]-235*r[1]+nn[1]*o;ln(c,x0,y0,x0+500*r[0],y0+500*r[1],'rgba(255,214,10,.2)',2)}
+    S.sun(c,P[0]-250*r[0],P[1]-250*r[1],34,t,{noProm:1,noSpots:1,noCorona:1});ctx_t(c,'태양',P[0]-250*r[0],P[1]-250*r[1]-48,'#FFD60A',22,'center',700);
+    ctx_t(c,'햇빛 →',560,130,'#FFD60A',22,'left',700);
+    /* 삼각대 */ ln(c,P[0],P[1]+10,P[0]-60,425,'#6e6e73',9);ln(c,P[0],P[1]+10,P[0]+55,425,'#6e6e73',9);c.fillStyle='#48484a';c.beginPath();c.arc(P[0],P[1],13,0,6.2832);c.fill();ln(c,40,427,W-40,427,'rgba(255,255,255,.15)',2);
+    /* 흰 판 */ var b1=[C[0]-nn[0]*BH,C[1]-nn[1]*BH],b2=[C[0]+nn[0]*BH,C[1]+nn[1]*BH];ln(c,b1[0],b1[1],b2[0],b2[1],'#e8e8df',9);ctx_t(c,'흰 판',b2[0]+14,b2[1]+8,'#e8e8df',22,'left',700);
+    /* 그림자가 생기는 길 (경통 앞끝·뒤끝에서 햇빛 방향) */ var pf=[C[0]+sF*nn[0],C[1]+sF*nn[1]],pb=[C[0]+sB*nn[0],C[1]+sB*nn[1]];ln(c,F[0],F[1],pf[0],pf[1],'rgba(255,255,255,.5)',2,[6,6]);ln(c,B[0],B[1],pb[0],pb[1],'rgba(255,255,255,.5)',2,[6,6]);
+    /* 경통 */ c.save();c.translate(P[0],P[1]);c.rotate(Math.atan2(u[1],u[0]));var g=c.createLinearGradient(0,-15,0,15);g.addColorStop(0,'#f5f5f7');g.addColorStop(1,'#8e8e93');c.fillStyle=g;c.beginPath();c.roundRect(-LB,-15,LB+LF,30,6);c.fill();c.fillStyle='#2c2c2e';c.fillRect(LF-8,-17,10,34);c.restore();
+    ctx_t(c,'경통',(P[0]+F[0])/2+nn[0]*40-6,(P[1]+F[1])/2+nn[1]*40+8,'#30D158',22,'center',700);
+    /* 판 위 그림자 */ ln(c,pb[0],pb[1],pf[0],pf[1],'#0a0a0c',11);c.lineCap='round';ln(c,pb[0],pb[1],pf[0],pf[1],'#0a0a0c',11);c.lineCap='butt';
+    var mx=(pf[0]+pb[0])/2,my=(pf[1]+pb[1])/2;ctx_t(c,'경통 그림자',mx+nn[0]*0+26,my+54,'#FF9F0A',22,'left',700);ln(c,mx+26,my+42,mx+4,my+8,'#FF9F0A',2);
+    /* 판을 햇빛 쪽에서 본 모습 */ c.fillStyle='#e8e8df';c.beginPath();c.roundRect(60,462,600,52,10);c.fill();ctx_t(c,'흰 판을 햇빛 쪽에서 본 모습 (그림자의 길이)',74,452,'#a1a1a6',20,'left',700);
+    var cx=360+(sF+sB)/2*2.2,len=dl*2.2+16;c.fillStyle='#1c1c1e';c.beginPath();c.roundRect(cx-len/2,476,len,24,12);c.fill();
+    ctx_t(c,ok?'그림자가 가장 짧아요 → 경통이 태양을 향했어요':'그림자가 길어요 → 막대를 움직여 가장 짧게 만들어요',W/2,546,ok?'#30D158':'#FF9F0A',26,'center',800)});
+  sa.addEventListener('input',function(){A.draw()});
 })();
 }catch(e){console.warn(e)}
 
