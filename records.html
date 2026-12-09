@@ -82,10 +82,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, updateDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261209b';
+import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, updateDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261209c';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf, dirOf } from './curriculum.js?v=20261209b';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf, dirOf } from './curriculum.js?v=20261209c';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -147,7 +147,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + dirOf(l.split('-')[0]) + l + '.items.js?v=20261209b'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + dirOf(l.split('-')[0]) + l + '.items.js?v=20261209c'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]); Object.keys(NOTES).forEach((k) => delete NOTES[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -350,7 +350,7 @@ function gameSent(game, b) {
   const ok = Math.max(0, Math.ceil(b / 100));
   return ({
     goal: '힘의 방향과 크기를 화살표로 나타내 물체를 목표 지점에 멈추게 하는 게임에서 3단계 중 ' + ok + '단계를 성공함',
-    bal: '물체에 작용하는 힘을 더해 합력이 0이 되도록 맞추는 게임에서 5단계를 ' + b + '초 만에 해결함',
+    bal: '물체에 작용하는 힘을 더해 알짜힘이 0이 되도록 맞추는 게임에서 5단계를 ' + b + '초 만에 해결함',
     sling: '용수철을 늘인 길이를 조절해 탄성력의 크기를 바꾸며 과녁을 맞히는 게임에서 과녁과의 거리를 ' + b + ' cm까지 좁힘',
     curl: '접촉면에 따라 달라지는 마찰력을 고려해 미는 속력을 조절하는 게임에서 세 판의 오차 합을 ' + b + ' cm로 줄임',
     ship: '배의 부피와 무게로 받을 수 있는 부력을 예상해 짐을 싣는 게임에서 가라앉지 않고 짐 ' + b + ' kg을 실음',
@@ -799,7 +799,7 @@ async function renderEval(pick) {
   $('#vEval').innerHTML = h;
   $('#eCsv').onclick = async (e) => {
     e.stopPropagation();
-    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261209b');
+    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261209c');
     const [g, cn] = c.split('-').map(Number), W = 13;
     const sheetFor = (A, ai) => {
       const max = A.items.reduce((n, x) => n + x.max, 0), nc = 4 + A.items.length + 1;
@@ -922,7 +922,7 @@ function bindStep6() {
 
 /* 학기 말 백업: 이 학기 모든 기록을 엑셀 한 파일로 */
 async function backupTerm(btn) {
-  const { makeXlsx } = await import('./xlsx-lite.js?v=20261209b');
+  const { makeXlsx } = await import('./xlsx-lite.js?v=20261209c');
   const ids = sessions.map((s) => s.id);
   try {
     btn.textContent = '학생 요약 모으는 중'; await loadAllSums();

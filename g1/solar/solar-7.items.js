@@ -1,5 +1,5 @@
 // 태양계 7차시 「달의 위상」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209b';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209c';
 
 export const LESSON_ID = 'solar-7';
 export const LESSON_TITLE = '태양계 7차시 · 달의 위상 변화';

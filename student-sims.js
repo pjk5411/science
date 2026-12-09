@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261209b';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261209b';
+import { esc } from './live-common.js?v=20261209c';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261209c';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -45,7 +45,7 @@ function simArrow(it, el, prev) {
   return () => ({ mag: st.mag, dir: st.dir });
 }
 
-/* 2차시 · 두 힘의 합력과 평형 */
+/* 2차시 · 두 힘의 알짜힘과 평형 */
 function simNet(it, el, prev) {
   const f1 = it.target.f1, st = { f2: prev ? prev.f2 : 3 };
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 300"></svg></div>' +
@@ -61,10 +61,10 @@ function simNet(it, el, prev) {
     g += arrow(f1 > 0 ? cx + 50 : cx - 50, cy - 15, (f1 > 0 ? cx + 50 : cx - 50) + f1 * k, cy - 15, R);
     if (st.f2) g += arrow(st.f2 > 0 ? cx + 50 : cx - 50, cy + 25, (st.f2 > 0 ? cx + 50 : cx - 50) + st.f2 * k, cy + 25, B);
     if (net) g += arrow(cx, 70, cx + net * k, 70, '#8e44ad', 8) + text(cx + net * k + (net > 0 ? 30 : -30), 78, Math.abs(net) + ' N', '#8e44ad', 22);
-    else g += text(cx, 80, '합력 0 · 힘의 평형', G, 26);
+    else g += text(cx, 80, '알짜힘 0 · 힘의 평형', G, 26);
     sv.innerHTML = g;
     el.querySelector('#s2O').textContent = st.f2 ? Math.abs(st.f2) + ' N ' + dir(st.f2) : '0 N';
-    el.querySelector('#res').textContent = net ? '합력 = ' + Math.abs(net) + ' N, ' + dir(net) + ' → 상자가 ' + dir(net) + '으로 움직여요' : '합력 = 0 N → 힘의 평형, 상자는 그대로';
+    el.querySelector('#res').textContent = net ? '알짜힘 = ' + Math.abs(net) + ' N, ' + dir(net) + ' → 상자가 ' + dir(net) + '으로 움직여요' : '알짜힘 = 0 N → 힘의 평형, 상자는 그대로';
   }
   s2.oninput = draw; draw();
   return () => ({ f2: st.f2 });

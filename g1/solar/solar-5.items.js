@@ -1,5 +1,5 @@
 // 태양계 5차시 「자전과 일주 운동」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209b';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209c';
 
 export const LESSON_ID = 'solar-5';
 export const LESSON_TITLE = '태양계 5차시 · 지구의 자전과 천체의 일주 운동';

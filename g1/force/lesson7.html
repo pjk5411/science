@@ -739,7 +739,7 @@ try{
 
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 try{
-/* 2. 합력 */
+/* 2. 알짜힘 */
 (function(){
   var sv=$('#netSvg'),f1=$('#f1'),f2=$('#f2'),bx=520,vx=0,run=0;
   function lab(v){return v===0?'0 N':(v>0?'→ ':'← ')+Math.abs(v)+' N'}
@@ -748,13 +748,13 @@ try{
     s+=AR(S(a),y-30,S(a)+a*K,y-30,R)+AR(S(b),y+30,S(b)+b*K,y+30,B);
     if(a)s+=TX(S(a)+a*K+(a>0?14:-14),y-20,Math.abs(a)+' N',R,30,a>0?'start':'end');
     if(b)s+=TX(S(b)+b*K+(b>0?14:-14),y+40,Math.abs(b)+' N',B,30,b>0?'start':'end');
-    s+=TX(40,60,'힘 ①',R,28,'start')+TX(160,60,'힘 ②',B,28,'start')+TX(280,60,'합력',G,28,'start');
-    s+= n===0? TX(520,560,'합력 = 0 N  (힘의 평형)',G,38) : AR(520,540,520+n*K,540,G,12)+TX(520+n*K+(n>0?56:-56),552,Math.abs(n)+' N',G,34);
+    s+=TX(40,60,'힘 ①',R,28,'start')+TX(160,60,'힘 ②',B,28,'start')+TX(280,60,'알짜힘',G,28,'start');
+    s+= n===0? TX(520,560,'알짜힘 = 0 N  (힘의 평형)',G,38) : AR(520,540,520+n*K,540,G,12)+TX(520+n*K+(n>0?56:-56),552,Math.abs(n)+' N',G,34);
     sv.innerHTML=s; $('#f1O').textContent=lab(a); $('#f2O').textContent=lab(b);
     var same=a*b>0, A=Math.abs(a),Bb=Math.abs(b);
-    $('#netRes').textContent = (a===0||b===0)?('합력 = '+Math.abs(n)+' N'):
+    $('#netRes').textContent = (a===0||b===0)?('알짜힘 = '+Math.abs(n)+' N'):
       same?('같은 방향 → '+A+' + '+Bb+' = '+Math.abs(n)+' N'):
-      n===0?'크기 같고 반대 방향 → 합력 0, 힘의 평형':
+      n===0?'크기 같고 반대 방향 → 알짜힘 0, 힘의 평형':
       ('반대 방향 → '+Math.max(A,Bb)+' − '+Math.min(A,Bb)+' = '+Math.abs(n)+' N ('+(n>0?'오른쪽':'왼쪽')+')')}
   function stop(){cancelAnimationFrame(run)}
   f1.addEventListener('input',draw);f2.addEventListener('input',draw);
@@ -1069,14 +1069,14 @@ try{
 
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 try{
-/* 2b. 합력 카드 */
+/* 2b. 알짜힘 카드 */
 (function(){
   var C={same:{sv:$('#ncSame'),a:5,b:3,x:150,v:0,rf:0},opp:{sv:$('#ncOpp'),a:5,b:-3,x:300,v:0,rf:0}};
   function draw(c){var x=c.x,n=c.a+c.b,s='<rect x="0" y="150" width="740" height="10" fill="#C7C7CC"/><rect x="'+(x-45)+'" y="60" width="90" height="90" rx="8" fill="#E8B878"/>';
     s+=AR(x+45,85,x+45+c.a*28,85,'#E5483C',7)+TX(x+45+c.a*28+10,94,c.a+' N','#E5483C',26,'start');
     if(c.b>0)s+=AR(x+45,125,x+45+c.b*28,125,'#2F7CF6',7)+TX(x+45+c.b*28+10,134,c.b+' N','#2F7CF6',26,'start');
     else s+=AR(x-45,105,x-45+c.b*28,105,'#2F7CF6',7)+TX(x-45+c.b*28-10,114,(-c.b)+' N','#2F7CF6',26,'end');
-    s+=TX(370,30,'합력 '+n+' N →','#1E8E3E',28);
+    s+=TX(370,30,'알짜힘 '+n+' N →','#1E8E3E',28);
     c.sv.innerHTML=s}
   function go(k){var c=C[k],x0=k==='same'?150:300;cancelAnimationFrame(c.rf);c.x=x0;c.v=0;var n=c.a+c.b,t0=performance.now();
     (function st(t){c.v+=n*.02;c.x+=c.v;if(c.x>470)c.x=470;draw(c);if(c.x<470&&t-t0<4000)c.rf=requestAnimationFrame(st)})(t0)}
@@ -1323,8 +1323,8 @@ try{
       H.forEach(function(h){s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+h[0]+'" y2="'+h[1]+'" stroke="#8e8e93" stroke-width="3"/><circle cx="'+h[0]+'" cy="'+h[1]+'" r="16" fill="#F6C89F"/>'});
       s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#C4391B" stroke-width="9"/><circle cx="'+cx+'" cy="'+cy+'" r="26" fill="#fff" stroke="#8e8e93" stroke-width="3"/>';
       s+=A2(cx+r+8,cy-10,cx+r+8+Fr*K,cy-10,FC,6)+A2(cx-r-8,cy-10,cx-r-8-Fl*K,cy-10,FC,6)+A2(cx,cy-r-8,cx,cy-r-8-K,FC,6)+A2(cx,cy+r+8,cx,cy+r+8+K,FC,6);
-      var net=(Fr-Fl);if(Math.abs(net)>.08)s+=A2(cx,cy+90,cx+net*90,cy+90,VC,7)+T2(cx+net*45,cy+124,'합력',VC,22);
-      return s+T2(335,422-10,Math.abs(net)<.15?'힘의 평형 : 거의 그대로':'합력 방향으로 움직여요',INK,24)},
+      var net=(Fr-Fl);if(Math.abs(net)>.08)s+=A2(cx,cy+90,cx+net*90,cy+90,VC,7)+T2(cx+net*45,cy+124,'알짜힘',VC,22);
+      return s+T2(335,422-10,Math.abs(net)<.15?'힘의 평형 : 거의 그대로':'알짜힘 방향으로 움직여요',INK,24)},
     rv1:function(t){var p=t%3,kick=1.2,s='',P=function(q){var x=30+140*q,y=120;if(q>kick){var d=q-kick;x=30+140*kick+120*d;y=120-90*d+10*d*d}return[x,y]};
       for(var q=0;q<p;q+=.2){var a=P(q);s+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="7" fill="'+DOT+'" opacity=".4"/>'}
       var b=P(p);s+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="13" fill="'+DOT+'"/>';
@@ -1465,8 +1465,8 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="games.js?v=20261209b"></script>
-<script src="illust.js?v=20261209b"></script>
-<script type="module" src="../../live-tv.js?v=20261209b"></script>
+<script src="games.js?v=20261209c"></script>
+<script src="illust.js?v=20261209c"></script>
+<script type="module" src="../../live-tv.js?v=20261209c"></script>
 </body>
 </html>

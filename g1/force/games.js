@@ -117,7 +117,7 @@ const G2 = { gate: true, id: 'bal', n: 2, title: '밸런스 타임어택', link:
     if (this.run || this.done) return; const F = this.stages[this.st], nx = F.reduce((s, f) => s + f[0], 0) + this.me[0], ny = F.reduce((s, f) => s + f[1], 0) + this.me[1];
     this.run = true; this.pos = [0, 0]; let v = [0, 0], el = 0, t0 = this.t;
     loop((dt) => { el += dt; v[0] += nx * dt; v[1] += ny * dt; this.pos[0] += v[0] * dt; this.pos[1] += v[1] * dt; this.draw();
-      if (el > 1.2) { this.run = false; if (!nx && !ny) { msg(this.st + 1 + '단계 성공! 합력 0 N', 'ok'); this.st++; this.me = [0, 0]; this.pos = [0, 0]; if (this.st >= 5) { this.done = true; this.draw(); finish(Math.round((t0 + this.pen) * 10) / 10, '5단계 걸린 시간 + 실패 벌칙'); return false; } }
+      if (el > 1.2) { this.run = false; if (!nx && !ny) { msg(this.st + 1 + '단계 성공! 알짜힘 0 N', 'ok'); this.st++; this.me = [0, 0]; this.pos = [0, 0]; if (this.st >= 5) { this.done = true; this.draw(); finish(Math.round((t0 + this.pen) * 10) / 10, '5단계 걸린 시간 + 실패 벌칙'); return false; } }
         else { this.pen += 5; msg('움직였어요. 남은 힘이 있어요. +5초', 'no'); this.pos = [0, 0]; } this.t = t0; this.timer(); return false; } });
   },
   draw() {
