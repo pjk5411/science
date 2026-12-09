@@ -441,7 +441,7 @@ function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localSto
 
 var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
 var SECT={"1": "샤를 법칙", "2": "입자 모형"};   /* 오른쪽 위 키워드 표시 */
-var maxS=scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m});
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
 var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
 
 /* ---------- 무대 크기 맞추기 ---------- */
@@ -715,7 +715,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261209c').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261209k').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -840,7 +840,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261209c"></script>
-<script type="module" src="../../live-tv.js?v=20261209c"></script>
+<script src="gas-games.js?v=20261209k"></script>
+<script type="module" src="../../live-tv.js?v=20261209k"></script>
 </body>
 </html>

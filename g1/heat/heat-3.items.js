@@ -1,5 +1,5 @@
 // 열 3차시 「전도」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261203a';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209k';
 
 export const LESSON_ID = 'heat-3';
 export const LESSON_TITLE = '열 3차시 · 전도';

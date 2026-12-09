@@ -1,5 +1,5 @@
 // 태양계 6차시 「공전과 별자리 변화」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209f';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209k';
 
 export const LESSON_ID = 'solar-6';
 export const LESSON_TITLE = '태양계 6차시 · 지구의 공전과 별자리의 변화';

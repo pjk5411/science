@@ -10,7 +10,7 @@
 <meta name="lesson" content="heat-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!--
- 열 단원 8차시 · heat/tools/build_heat.py 가 만든 파일이에요. 고칠 때는 heat/src 의 원본을 고치고 다시 만드세요.
+ 열 단원 8차시 · g1/heat/tools/build_heat.py 가 만든 파일이에요. 고칠 때는 g1/heat/src 의 원본을 고치고 다시 만드세요.
  장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
 -->
 <style>
@@ -201,6 +201,8 @@ body.stu .stu-only{display:block}
 .ftb tr.on td{background:rgba(255,214,10,.14)}
 .rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
 .mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
 
 </style>
 </head>
@@ -458,7 +460,7 @@ function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localSto
 
 var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
 var SECT={"8": "단원 정리 · 열 사용 설명서"};   /* 오른쪽 위 키워드 표시 */
-var maxS=scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m});
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
 var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
 
 /* ---------- 무대 크기 맞추기 ---------- */
@@ -1059,7 +1061,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="heat-games.js?v=20261203a"></script>
-<script type="module" src="../../live-tv.js?v=20261203a"></script>
+<script src="heat-games.js?v=20261209k"></script>
+<script type="module" src="../../live-tv.js?v=20261209k"></script>
 </body>
 </html>

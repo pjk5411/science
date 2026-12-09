@@ -1,5 +1,5 @@
 // 4차시 「탄성력」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209d';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209k';
 
 export const LESSON_ID = 'force-4';
 export const LESSON_TITLE = '힘의 작용 4차시 · 탄성력';
