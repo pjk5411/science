@@ -176,7 +176,7 @@
     function (c, w, h, t) { var P = 3.2, k = Math.floor(t / P) % 3, u = (t % P) / P, al = Math.min(sm(u * 8), sm((1 - u) * 8)); c.globalAlpha = al;
       if (k === 0) { ground(c, 150, 70, 402); rr(c, 100, 150, 272, 14, 3, '#6e6e73'); block(c, 186, 84, 100, 66); T(c, '책', 158, 117, C.w, 24); arrow(c, 236, 117, 236, 117 + 70, C.r, 7); arrow(c, 236, 150, 236, 150 - 62, C.b, 7); T(c, '중력', 290, 190, C.r, 24, 'left'); T(c, '떠받치는 힘', 290, 70, C.b, 24, 'left'); }
       if (k === 1) { var by = 120 + Math.sin(t * 2) * 4; c.fillStyle = C.r; c.beginPath(); c.ellipse(236, by, 40, 50, 0, 0, 6.2832); c.fill(); line(c, 236, by + 50, 236, by + 112, C.m, 2); arrow(c, 236, by, 236, by + 78, C.r, 7); arrow(c, 236, by, 236, by - 78, C.b, 7); T(c, '중력', 296, by + 64, C.r, 24, 'left'); T(c, '부력', 296, by - 64, C.b, 24, 'left'); }
-      if (k === 2) { ground(c, 190, 10, 462, true); var bx = 60 + 80 * ((t % P)); block(c, bx % 300 + 60, 126, 100, 64); var xx = bx % 300 + 60; arrow(c, xx + 100, 150, xx + 190, 150, C.b, 7); arrow(c, xx + 90, 214, xx + 10, 214, C.r, 7); T(c, '당기는 힘', xx + 146, 126, C.b, 22); T(c, '마찰력', xx + 50, 244, C.r, 22); T(c, '일정한 속력', 236, 30, C.g, 22); }
+      if (k === 2) { ground(c, 190, 10, 462, true); var xx = 40 + 150 * u; block(c, xx, 126, 100, 64); arrow(c, xx + 100, 150, xx + 190, 150, C.b, 7); arrow(c, xx + 90, 214, xx + 10, 214, C.r, 7); T(c, '당기는 힘', xx + 146, 126, C.b, 22); T(c, '마찰력', xx + 50, 244, C.r, 22); }
       var cap = ['책상 위의 책', '떠 있는 풍선', '일정한 속력으로 끌기'][k]; if (k !== 2) T(c, cap, 236, 24, C.y, 24); else T(c, cap, 236, 24, C.y, 24); c.globalAlpha = 1; }
   ];
 
