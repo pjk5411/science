@@ -262,18 +262,6 @@ try{
     if(S.pa[2]>.02){c.save();c.globalAlpha=S.pa[2];arr2(c,P1[0]+90,P1[1],P1[0]-90,P1[1],YEL,6);pill(c,'전류',pb[0],pb[1]+34,YEL,24);c.restore()}
     if(S.pa[3]>.02){c.save();c.globalAlpha=S.pa[3];pill(c,'전구',pl[0],pl[1]+8,PNK,24);c.restore()}
     if(S.pa[4]>.02){c.save();c.globalAlpha=S.pa[4];pill(c,'전선',pw[0],pw[1],GRY,24);c.restore()}
-    /* 제목 : 물의 흐름 / 전기 회로 · 그 아래 가운데에 지금 짚는 짝꿍 */
-    txt2(c,'물의 흐름',ox+270,OY-30,'#9fd6ff',34);
-    if(S.sp>.05){c.save();c.globalAlpha=S.sp;txt2(c,'전기 회로',cxc,OY-30,'#FFE27A',34);c.restore()}
-    var PR=[['펌프','전지',PUR],['높이 차','전압',GRN],['물의 흐름','전류',YEL],['물레방아','전구',PNK],['수도관','전선',GRY]];
-    for(var q=0;q<5;q++){
-      var al=S.pa[q]*(q<4?1-Math.min(1,Math.max(0,S.pa[q+1])):1);
-      if(al>.02){c.save();c.globalAlpha=al;
-        pill(c,PR[q][0],ox+270,OY+470,PR[q][2],32);
-        pill(c,PR[q][1],cxc,OY+470,PR[q][2],32);
-        arr2(c,ox+270+150,OY+462,cxc-130,OY+462,'rgba(255,255,255,.55)',5);
-        c.restore()}
-    }
   },{enter:init});
 })();
 }catch(e){console.warn(e)}
