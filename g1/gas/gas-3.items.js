@@ -1,5 +1,5 @@
 // 3차시 「보일 법칙」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210c';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210d';
 
 export const LESSON_ID = 'gas-3';
 export const LESSON_TITLE = '기체의 성질 3차시 · 보일 법칙';

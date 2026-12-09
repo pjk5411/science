@@ -1207,9 +1207,15 @@ function solveNet(wires,Vs,closed,rem){
 
 function createBuild(opt){
   opt=opt||{};
-  var S={analog:!!opt.analog,wires:[],V:0,closed:false,rem:[false,false],T:termDefs(!!opt.analog),drag:null,
+  var S={analog:!!opt.analog,wires:[],V:0,closed:false,rem:[false,false],T:null,off:{PS:[0,0],SW:[0,0],B1:[0,0],B2:[0,0],VM:[0,0],AM:[0,0]},drag:null,
     mission:1,hintOn:false,t:0,ev:[],ndA:0,ndV:0,glow:[0,0],tripT:0,res:null,dirty:true,logKeys:{},ptr:{x:0,y:0},flash:0,shorted:false};
   var TX0=44,TX1=176,TY=372;
+  var RECT={PS:[20,190,180,370],SW:[250,40,170,110],B1:[250,215,100,235],B2:[410,215,100,235],VM:[620,70,476,230],AM:[620,360,476,230]};
+  function grp(t){return t==='S+'||t==='S-'?'PS':t[0]==='K'?'SW':t.slice(0,2)==='B1'?'B1':t.slice(0,2)==='B2'?'B2':t[0]==='V'?'VM':'AM'}
+  function placeT(an){var T=termDefs(an);Object.keys(T).forEach(function(t){var o=S.off[grp(t)];T[t].x+=o[0];T[t].y+=o[1]});return T}
+  S.T=placeT(S.analog);
+  function clampOff(k,dx,dy){var r=RECT[k];return [cl(dx,6-r[0],W-6-r[0]-r[2]),cl(dy,6-r[1],H-6-r[1]-r[3])]}
+  function moveDev(k,dx,dy){S.off[k]=clampOff(k,dx,dy);S.T=placeT(S.analog);rebuild()}
   function vOfX(x){return Math.round(cl((x-TX0)/(TX1-TX0),0,1)*60)/10}
   function hx(){return TX0+(TX1-TX0)*S.V/6}
   function tpos(t){var d=S.T[t];return d?{x:d.x,y:d.y}:null}
@@ -1308,9 +1314,9 @@ function createBuild(opt){
   var STAT={none:'',single:'전구 1개',series:'직렬연결',parallel:'병렬연결',other:'기타'};
   function label(p){return p>=.8?'밝아요':p>=.1?'어두워요':p>.005?'희미해요':'꺼져 있어요'}
   var o={W:W,H:H,
-    reset:function(){S.wires=[];S.V=0;S.closed=false;S.rem=[false,false];S.drag=null;S.hintOn=false;S.ndA=0;S.ndV=0;S.glow=[0,0];S.tripT=0;S.dirty=true;S.ev=[];S.flash=0},
+    reset:function(){S.off={PS:[0,0],SW:[0,0],B1:[0,0],B2:[0,0],VM:[0,0],AM:[0,0]};S.T=placeT(S.analog);S.wires=[];S.V=0;S.closed=false;S.rem=[false,false];S.drag=null;S.hintOn=false;S.ndA=0;S.ndV=0;S.glow=[0,0];S.tripT=0;S.dirty=true;S.ev=[];S.flash=0},
     clearLog:function(){S.logKeys={}},
-    setAnalog:function(a){a=!!a;if(a===S.analog)return;S.analog=a;S.T=termDefs(a);
+    setAnalog:function(a){a=!!a;if(a===S.analog)return;S.analog=a;S.T=placeT(a);
       /* 계기 단자에 연결된 전선은 모두 지우고 새 계기로 다시 잇게 한다 */
       S.wires=S.wires.filter(function(w){return !(/^[AV]/.test(w.a)||/^[AV]/.test(w.b))});
       rebuild();S.dirty=true;S.ev.push('mode')},
@@ -1333,11 +1339,11 @@ function createBuild(opt){
       bg(c);var R=cur(),t=S.t,i;
       /* 계기 : 전압계(위) · 전류계(아래) */
       if(S.analog){
-        analogDial(c,620,70,1,'V',S.ndV,R.vr>0?[15,5,1.5].indexOf(R.vr):-1,0,'전압계',true,116);
-        analogDial(c,620,360,1,'A',S.ndA,R.ar>0?[5,.5,.05].indexOf(R.ar):-1,0,'전류계',true,116);
+        analogDial(c,620+S.off.VM[0],70+S.off.VM[1],1,'V',S.ndV,R.vr>0?[15,5,1.5].indexOf(R.vr):-1,0,'전압계',true,116);
+        analogDial(c,620+S.off.AM[0],360+S.off.AM[1],1,'A',S.ndA,R.ar>0?[5,.5,.05].indexOf(R.ar):-1,0,'전류계',true,116);
       }else{
-        digitalMeter(c,620,70,'V',R.Vm,false,116);
-        digitalMeter(c,620,360,'A',R.short?0:R.A,R.short&&S.closed,116);
+        digitalMeter(c,620+S.off.VM[0],70+S.off.VM[1],'V',R.Vm,false,116);
+        digitalMeter(c,620+S.off.AM[0],360+S.off.AM[1],'A',R.short?0:R.A,R.short&&S.closed,116);
       }
       /* 전선 (부품 뒤로 지나가게 먼저 그린다) */
       S.wires.forEach(function(w){
@@ -1352,6 +1358,7 @@ function createBuild(opt){
         }
       });
       /* 전원 장치 */
+      c.save();c.translate(S.off.PS[0],S.off.PS[1]);
       var bgd=c.createLinearGradient(0,190,0,560);bgd.addColorStop(0,'#2b3a4c');bgd.addColorStop(1,'#1f2b3a');
       c.beginPath();c.roundRect(20,190,180,370,22);c.fillStyle=bgd;c.fill();c.strokeStyle='rgba(190,215,240,.7)';c.lineWidth=4;c.stroke();
       txt(c,'전원 장치',110,226,'#E6EDF5',26);
@@ -1364,15 +1371,18 @@ function createBuild(opt){
       for(var q=0;q<=6;q++){var tx=TX0+(TX1-TX0)*q/6;c.strokeStyle=(q===3)?'rgba(255,214,10,.9)':'rgba(255,255,255,.35)';c.lineWidth=q===3?3:2;c.beginPath();c.moveTo(tx,TY+16);c.lineTo(tx,TY+(q===3?30:24));c.stroke()}
       txt(c,'0',TX0,TY+52,'#9aa7b6',20,'center',600);txt(c,'3 V',110,TY+56,'#FFD60A',20,'center',700);txt(c,'6',TX1,TY+52,'#9aa7b6',20,'center',600);
       c.beginPath();c.arc(hx(),TY,19,0,6.2832);var hg=c.createRadialGradient(hx()-5,TY-6,2,hx(),TY,20);hg.addColorStop(0,'#fff6c9');hg.addColorStop(1,'#E9B200');c.fillStyle=hg;c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.stroke();
+      c.restore();
       /* 스위치 */
+      c.save();c.translate(S.off.SW[0],S.off.SW[1]);
       c.strokeStyle='#6c8097';c.lineWidth=5;c.beginPath();c.moveTo(270,110);c.lineTo(296,110);c.moveTo(374,110);c.lineTo(400,110);c.stroke();
       c.beginPath();c.roundRect(292,92,86,36,8);c.fillStyle='#223142';c.fill();c.strokeStyle='rgba(190,215,240,.45)';c.lineWidth=2;c.stroke();
       c.strokeStyle=S.closed?'#FFD60A':'#cfd8e2';c.lineWidth=9;c.beginPath();c.moveTo(304,110);if(S.closed)c.lineTo(366,110);else c.lineTo(354,62);c.stroke();
       c.beginPath();c.arc(304,110,9,0,6.2832);c.fillStyle='#3a4a5c';c.fill();
       txt(c,'스위치 '+(S.closed?'닫힘':'열림'),335,46,S.closed?'#FFD60A':'#9aa7b6',22,'center',700);
+      c.restore();
       /* 전구 (위·아래에 단자) */
       [[0,300,'A'],[1,460,'B']].forEach(function(bp){
-        var i=bp[0],cx=bp[1],cy=330,gl=S.glow[i];
+        var i=bp[0],cx=bp[1],cy=330,gl=S.glow[i];c.save();c.translate(S.off[i?'B2':'B1'][0],S.off[i?'B2':'B1'][1]);
         c.strokeStyle='#6c8097';c.lineWidth=5;c.beginPath();c.moveTo(cx,230);c.lineTo(cx,cy-44);c.moveTo(cx,cy+66);c.lineTo(cx,430);c.stroke();
         c.beginPath();c.roundRect(cx-30,cy+38,60,30,7);c.fillStyle='#2b3a4c';c.fill();c.strokeStyle='rgba(190,215,240,.5)';c.lineWidth=2;c.stroke();
         txt(c,bp[2],cx,cy+61,'#E6EDF5',22,'center',700);
@@ -1386,6 +1396,7 @@ function createBuild(opt){
           c.strokeStyle='rgba(220,232,245,.75)';c.lineWidth=3;c.stroke();
           c.strokeStyle=gl>.1?'#fff7c2':'#7b8794';c.lineWidth=3;c.beginPath();c.moveTo(cx-14,cy+22);c.lineTo(cx-8,cy-4);c.lineTo(cx,cy+8);c.lineTo(cx+8,cy-4);c.lineTo(cx+14,cy+22);c.stroke();
         }
+        c.restore();
       });
       /* 단자 */
       Object.keys(S.T).forEach(function(tt){var d=S.T[tt],col=d.pol==='+'?'#FF6A3D':d.pol==='-'?'#3FA9FF':'#cfd8e2';
@@ -1408,6 +1419,7 @@ function createBuild(opt){
       if(R.short&&S.closed)pill(c,'단락! 전류가 너무 세서 스위치가 열려요',420,690,'#FF6A3D',22);
       else if(R.short&&R.direct)pill(c,'전원의 두 단자를 전선만으로 연결했어요 · 단락!',420,690,'#FF6A3D',22);
       else if(S.closed&&(Math.abs(R.bulbs[0].V)>3.4||Math.abs(R.bulbs[1].V)>3.4))pill(c,'전구의 정격 전압(3 V)을 넘었어요',420,690,'#FF6A3D',22);
+      txt(c,'전선을 누르면 빠져요 · 전원·스위치·전구·계기를 끌어서 옮길 수 있어요',560,H-42,'#FFD60A',20,'center',700);
       txt(c,'※ 전자 속도는 실제보다 크게 그렸어요',300,H-12,'rgba(220,228,238,.7)',18,'center',600);
     },
     down:function(x,y){
@@ -1415,17 +1427,31 @@ function createBuild(opt){
       var t=hitTerm(x,y,38);
       if(t){S.drag={type:'wire',from:t};return true}
       var wi=hitWire(x,y);if(wi>=0){removedWire(wi);S.drag={type:'tap'};return true}
-      if(x>250&&x<420&&y>40&&y<140){S.closed=!S.closed;S.dirty=true;S.tripT=0;S.ev.push(S.closed?'sw+':'sw-');S.drag={type:'tap'};return true}
-      for(var i=0;i<2;i++){var bx=i?460:300;if(Math.hypot(x-bx,y-330)<56){S.rem[i]=!S.rem[i];S.dirty=true;S.ev.push(S.rem[i]?'bulb-':'bulb+');S.drag={type:'tap'};return true}}
-      if(Math.hypot(x-hx(),y-TY)<34||(x>TX0-20&&x<TX1+20&&Math.abs(y-TY)<30)){S.drag={type:'knob'};S.V=vOfX(x);if(Math.abs(S.V-3)<.12)S.V=3;S.dirty=true;S.ev.push('knob');return true}
+      var px=x-S.off.PS[0],py=y-S.off.PS[1];
+      if(Math.hypot(px-hx(),py-TY)<34||(px>TX0-20&&px<TX1+20&&Math.abs(py-TY)<30)){S.drag={type:'knob',ox:S.off.PS[0]};S.V=vOfX(px);if(Math.abs(S.V-3)<.12)S.V=3;S.dirty=true;S.ev.push('knob');return true}
+      function inR(k,pad){var r=RECT[k],o=S.off[k];return x>=r[0]+o[0]-(pad||0)&&x<=r[0]+o[0]+r[2]+(pad||0)&&y>=r[1]+o[1]-(pad||0)&&y<=r[1]+o[1]+r[3]+(pad||0)}
+      var ks=['SW','B1','B2','VM','AM','PS'];
+      for(var q=0;q<ks.length;q++){var k=ks[q];
+        if(k==='B1'||k==='B2'){var bi=k==='B2'?1:0,bx=(bi?460:300)+S.off[k][0],by=330+S.off[k][1];if(!(Math.hypot(x-bx,y-by)<56||(Math.abs(x-bx)<46&&y>by+30&&y<by+78)))continue}
+        else if(k==='SW'){var o=S.off.SW;if(!(x>250+o[0]&&x<420+o[0]&&y>40+o[1]&&y<150+o[1]))continue}
+        else if(!inR(k,0))continue;
+        S.drag={type:'dev',k:k,sx:x,sy:y,o0:S.off[k].slice(),moved:false};return true}
       return false;
     },
     move:function(x,y){
       S.ptr={x:x,y:y};if(!S.drag)return;
-      if(S.drag.type==='knob'){var v=vOfX(x);if(Math.abs(v-3)<.12)v=3;if(v!==S.V){S.V=v;S.dirty=true;S.ev.push('knob')}}
+      if(S.drag.type==='dev'){var d=S.drag;if(!d.moved&&Math.hypot(x-d.sx,y-d.sy)>7)d.moved=true;if(d.moved){moveDev(d.k,d.o0[0]+x-d.sx,d.o0[1]+y-d.sy)}return}
+      if(S.drag.type==='knob'){var v=vOfX(x-S.off.PS[0]);if(Math.abs(v-3)<.12)v=3;if(v!==S.V){S.V=v;S.dirty=true;S.ev.push('knob')}}
     },
     up:function(){
       var d=S.drag;S.drag=null;if(!d)return;
+      if(d.type==='dev'){
+        if(!d.moved){
+          if(d.k==='SW'){S.closed=!S.closed;S.dirty=true;S.tripT=0;S.ev.push(S.closed?'sw+':'sw-')}
+          else if(d.k==='B1'||d.k==='B2'){var i=d.k==='B2'?1:0;S.rem[i]=!S.rem[i];S.dirty=true;S.ev.push(S.rem[i]?'bulb-':'bulb+')}
+        }else S.ev.push('moved');
+        return;
+      }
       if(d.type==='wire'){
         var t2=hitTerm(S.ptr.x,S.ptr.y,48);
         if(t2&&t2!==d.from){var r=addWire(d.from,t2);S.ev.push(r==='ok'?'wire+':'bad-'+r)}
@@ -1934,7 +1960,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="electricity-games.js?v=20261210c"></script>
-<script type="module" src="../../live-tv.js?v=20261210c"></script>
+<script src="electricity-games.js?v=20261210d"></script>
+<script type="module" src="../../live-tv.js?v=20261210d"></script>
 </body>
 </html>

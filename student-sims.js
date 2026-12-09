@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261210c';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261210c';
+import { esc } from './live-common.js?v=20261210d';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261210d';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261210c';
+      sc.src = './g2/electricity/induction-core.js?v=20261210d';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261210c';
+      sc.src = './g2/electricity/circuit-core.js?v=20261210d';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261210c';
+      sc.src = './g2/electricity/ohm-core.js?v=20261210d';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -621,7 +621,7 @@ function loadEO5() {
   if (!EO5_LOAD) {
     EO5_LOAD = loadEO().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm5-core.js?v=20261210c';
+      sc.src = './g2/electricity/ohm5-core.js?v=20261210d';
       sc.onload = res; sc.onerror = () => { EO5_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -737,7 +737,7 @@ function loadEC6() {
   if (!EC6_LOAD) {
     EC6_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/conn6-core.js?v=20261210c';
+      sc.src = './g2/electricity/conn6-core.js?v=20261210d';
       sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
