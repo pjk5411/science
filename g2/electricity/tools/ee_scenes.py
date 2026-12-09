@@ -197,7 +197,10 @@ def build_scenes(m, body):
     body = body.replace('<!--PREDICT-->', predict_scene(m))
     for i, qid in enumerate(qs):
         body = body.replace(f'<!--Q:{qid}-->', q_scene(m, qid, i == len(qs) - 1))
-    return head_scenes(m) + body + tail_scenes(m)
+    after = ''
+    if '<!--AFTER-->' in body:           # 정리 장면 뒤에 놓을 장면 (예: 교육과정 밖 도전)
+        body, after = body.split('<!--AFTER-->', 1)
+    return head_scenes(m) + body + tail_scenes(m) + after
 
 
 def build_items(m, V):

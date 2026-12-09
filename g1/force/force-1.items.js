@@ -1,6 +1,6 @@
 // 1차시 「힘의 표현」에서 학생 기기로 보내는 활동과 정답
 // 수업 화면(TV), 학생 화면, 리모컨이 모두 이 파일 하나를 함께 씁니다.
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209l';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209m';
 
 export const LESSON_ID = 'force-1';
 export const LESSON_TITLE = '힘의 작용 1차시 · 힘의 표현';

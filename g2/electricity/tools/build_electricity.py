@@ -59,6 +59,8 @@ if 'EECirc' in sims:
     core += (SRC / 'circuit-core.js').read_text(encoding='utf-8') + '\n'
 if 'EEOhm' in sims:
     core += (SRC / 'ohm-core.js').read_text(encoding='utf-8') + '\n'
+if 'EEOhm5' in sims:
+    core += (SRC / 'ohm5-core.js').read_text(encoding='utf-8') + '\n'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일은 이 차시에 없음
@@ -70,7 +72,7 @@ out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js'):
+for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js'):
     if (SRC / _core).exists():
         (R / 'g2' / 'electricity' / _core).write_text((SRC / _core).read_text(encoding='utf-8'), encoding='utf-8')
 
@@ -78,7 +80,8 @@ for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js'):
 DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽',
         2: '풍선과 알루미늄박, 깡통에 대전체 가까이 · 전자 이동 시뮬레이션, 검전기 도전 · 정리 카드',
         3: '멈춘 시계, 스위치를 열고 닫는 회로 시뮬레이션, 전류의 방향, 물의 흐름 비유 · 정리 카드',
-        4: '전지를 더 연결한 전구, 전압을 바꾸며 전류 측정, 전압-전류 그래프, 저항이 생기는 까닭 · 정리 카드'}
+        4: '전지를 더 연결한 전구, 전압을 바꾸며 전류 측정, 전압-전류 그래프, 저항이 생기는 까닭 · 정리 카드',
+        5: '스피커 소리와 전류, 저항기를 끌어 끼우는 옴의 법칙 실험, 그래프 기울기, 물질별 저항, 도체·부도체·반도체 · 정리 카드 · 도전(단면적)'}
 cards = ''
 for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))

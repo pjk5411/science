@@ -1,5 +1,5 @@
 // 전기 4차시 「전류·전압·저항」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209l';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209m';
 
 export const LESSON_ID = 'electricity-4';
 export const LESSON_TITLE = '전기와 자기 4차시 · 전류, 전압, 저항 사이의 관계';

@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261209l';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261209l';
+import { esc } from './live-common.js?v=20261209m';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261209m';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261209i';
+      sc.src = './g2/electricity/induction-core.js?v=20261209m';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261209i';
+      sc.src = './g2/electricity/circuit-core.js?v=20261209m';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261209i';
+      sc.src = './g2/electricity/ohm-core.js?v=20261209m';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -612,8 +612,124 @@ function simBench(it, el, prev) {
   };
 }
 
+/* 5차시 · 옴의 법칙 · 물질의 저항
+   교사용 수업 화면(g2/electricity/lesson5.html)과 같은 물리 파일(g2/electricity/ohm5-core.js)을 불러와서 쓴다.
+   저항기를 끌어 끼우고(또는 버튼으로 고르고) 전압을 올려 기록한다 · I = V/R · 기록하기를 눌러야 그래프에 점이 찍힌다 */
+let EO5_LOAD = null;
+function loadEO5() {
+  if (window.EEOhm5) return Promise.resolve();
+  if (!EO5_LOAD) {
+    EO5_LOAD = loadEO().then(() => new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/ohm5-core.js?v=20261209m';
+      sc.onload = res; sc.onerror = () => { EO5_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    }));
+  }
+  return EO5_LOAD;
+}
+function canvasLoop(cv, W, H, getCore, onFrame) {
+  const d = Math.min(2, window.devicePixelRatio || 1) * 1.25;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const toCv = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  let rf = 0, lt = 0, drag = false;
+  const loop = (ts) => {
+    if (!cv.isConnected) { cancelAnimationFrame(rf); return; }
+    const core = getCore(); const dt = Math.min(0.05, (ts - (lt || ts)) / 1000); lt = ts;
+    if (core) { core.step(dt); core.draw(c); if (onFrame) onFrame(core); }
+    rf = requestAnimationFrame(loop);
+  };
+  cv.addEventListener('pointerdown', (e) => { const core = getCore(); if (!core) return; const p = toCv(e); if (core.down(p.x, p.y)) { drag = true; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (canvasLoop.onDown) canvasLoop.onDown(); } });
+  cv.addEventListener('pointermove', (e) => { const core = getCore(); if (!core || !drag) return; const p = toCv(e); core.move(p.x, p.y); if (canvasLoop.onMove) canvasLoop.onMove(); });
+  const end = () => { const core = getCore(); if (!drag) return; drag = false; if (core) core.up(); if (canvasLoop.onUp) canvasLoop.onUp(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  return { start() { rf = requestAnimationFrame(loop); } };
+}
+function simOhm(it, el, prev) {
+  const past = (prev && prev.saw) ? prev.saw : {};
+  const seen = { 5: !!past[5], 10: !!past[10], 20: !!past[20] };
+  const HINT0 = '저항기를 끌어다 빈 자리에 끼워 보세요. (아래 버튼으로 골라도 돼요)';
+  const COLS = { 5: '#FF6FA8', 10: '#64D2FF', 20: '#30D158' };
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="eoCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="chip" data-r="5">5 Ω</button><button class="chip" data-r="10">10 Ω</button><button class="chip" data-r="20">20 Ω</button></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+      '<button class="chip sel" id="eoRec">기록하기</button><button class="chip" id="eoZero">전압 0으로</button><button class="chip" id="eoRe">처음으로</button></div>' +
+    '<p class="small mute" id="eoHint" style="margin-top:8px">' + HINT0 + '</p>' +
+    '<div id="eoLog" style="margin-top:6px"></div>';
+  const cv = el.querySelector('#eoCv'), hint = el.querySelector('#eoHint'), log = el.querySelector('#eoLog');
+  let core = null, rows = {};
+  const say = (t) => { if (hint.innerHTML !== t) hint.innerHTML = t; };
+  function row(r) {
+    if (rows[r]) return rows[r];
+    const dv = document.createElement('div'); dv.style.marginTop = '6px';
+    dv.innerHTML = '<div class="small" style="font-weight:700;color:' + COLS[r] + '">' + r + ' Ω 저항기</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:3px"></div>';
+    log.appendChild(dv); rows[r] = dv.lastChild; return rows[r];
+  }
+  function chip(r, V, I) { const sp = document.createElement('span'); sp.className = 'small'; sp.style.cssText = 'padding:3px 9px;border-radius:9px;background:rgba(127,127,127,.18);white-space:nowrap'; sp.textContent = V.toFixed(1) + ' V → ' + I.toFixed(2) + ' A'; row(r).appendChild(sp); }
+  const loopObj = canvasLoop(cv, 1120, 760, () => core, (k) => { const i = k.info(); [5, 10, 20].forEach((r) => { if (i.saw[r]) seen[r] = true; }); });
+  canvasLoop.onMove = () => { const i = core.info(); if (i.r) say('전압 <b>' + i.V.toFixed(1) + ' V</b> · 저항 <b>' + i.r + ' Ω</b> · 전류 <b>' + i.I.toFixed(2) + ' A</b> · 기록하기를 눌러 점을 찍어요.'); };
+  canvasLoop.onDown = canvasLoop.onMove;
+  canvasLoop.onUp = () => { const i = core.info(); if (i.r) say('<b>' + i.r + ' Ω</b> 저항기를 끼웠어요. 전압을 올려 보세요.'); };
+  el.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => {
+    if (!core) return;
+    if (core.place(+b.dataset.r)) say('<b>' + b.dataset.r + ' Ω</b> 저항기를 끼웠어요. 노란 손잡이를 끌어 전압을 올려 보세요.');
+    else say('먼저 <b>전압을 0</b>으로 낮춘 뒤에 저항기를 바꿔요.');
+  }));
+  el.querySelector('#eoRec').addEventListener('click', () => {
+    if (!core) return;
+    const i = core.info(), r = core.record();
+    if (r === 'ok') { chip(i.r, i.V, i.I); say('<b>' + i.r + ' Ω</b> · ' + i.V.toFixed(1) + ' V일 때 ' + i.I.toFixed(2) + ' A를 기록했어요.'); }
+    else if (r === 'again') say('이미 기록한 전압이에요. 전압을 바꿔 다시 측정해 보세요.');
+    else if (r === 'noR') say('먼저 저항기를 끼워요.');
+    else say('전압이 0이면 전류도 0이에요. 전압을 올려 보세요.');
+  });
+  el.querySelector('#eoZero').addEventListener('click', () => { if (core) { core.zero(); say('전압을 0으로 낮췄어요. 저항기를 바꿀 수 있어요.'); } });
+  el.querySelector('#eoRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; rows = {}; seen[5] = seen[10] = seen[20] = false; say(HINT0); } });
+  loadEO5().then(() => { core = window.EEOhm5.createLab(); loopObj.start(); })
+    .catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => {
+    const i = core ? core.info() : null;
+    return { saw: { 5: seen[5] || !!(i && i.saw[5]), 10: seen[10] || !!(i && i.saw[10]), 20: seen[20] || !!(i && i.saw[20]) } };
+  };
+}
+function simMat(it, el, prev) {
+  const pg = (prev && prev.groups) ? prev.groups.slice() : [];
+  const pn = (prev && prev.n) ? prev.n : 0;
+  const HINT0 = '물질을 끌어다 회로의 빈 자리에 끼워 보세요. (아래 버튼으로 골라도 돼요)';
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="emCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<div class="row" id="emBtns" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="emRe">처음으로</button></div>' +
+    '<p class="small mute" id="emHint" style="margin-top:8px">' + HINT0 + '</p>';
+  const cv = el.querySelector('#emCv'), hint = el.querySelector('#emHint'), btns = el.querySelector('#emBtns');
+  let core = null;
+  const say = (t) => { if (hint.innerHTML !== t) hint.innerHTML = t; };
+  const bulb = (I) => (I >= .45 ? '전구가 밝아요' : I >= .15 ? '전구가 어두워요' : I >= .02 ? '전구가 희미해요' : '전구가 켜지지 않아요');
+  const report = () => { const i = core.info(); if (i.m) say('<b>' + i.name + '</b>을(를) 끼웠어요. 전류 <b>' + i.I.toFixed(2) + ' A</b> · ' + bulb(i.I) + '. (끼워 본 물질 ' + i.tried.length + '개)'); };
+  const loopObj = canvasLoop(cv, 1120, 760, () => core);
+  canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => { if (core) report(); };
+  el.querySelector('#emRe').addEventListener('click', () => { if (core) { core.reset(); say(HINT0); } });
+  loadEO5().then(() => {
+    core = window.EEOhm5.createMat();
+    window.EEOhm5.MATS.forEach((m) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = m.name;
+      b.addEventListener('click', () => { core.place(m.id); report(); });
+      btns.appendChild(b);
+    });
+    loopObj.start();
+  }).catch(() => { say('시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'); });
+  return () => {
+    const i = core ? core.info() : null;
+    const g = pg.slice(); (i ? i.groups : []).forEach((x) => { if (g.indexOf(x) < 0) g.push(x); });
+    return { n: Math.max(pn, i ? i.tried.length : 0), groups: g };
+  };
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-bench': simBench,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   ...GAS_SIMS,
 };

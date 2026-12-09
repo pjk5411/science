@@ -1,5 +1,5 @@
 // 열 6차시 「비열」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261209l';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261209m';
 
 export const LESSON_ID = 'heat-6';
 export const LESSON_TITLE = '열 6차시 · 비열';
