@@ -4,14 +4,14 @@
 // - 학생 답을 모아 장면 안의 .lv 칸에 결과를 보여 줌 (선생님이 「결과 보기」를 누를 때만)
 // - 질문은 숫자로만 표시, Q 키로 열기 · 소단원 끝(data-qcheck)에서 한 번 알림
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
-import './bigtext.js?v=20261210a';
-import './feedback.js?v=20261210a';
-import './ui-fix.js?v=20261210a';
+import './bigtext.js?v=20261210b';
+import './feedback.js?v=20261210b';
+import './ui-fix.js?v=20261210b';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261210a';
-import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261210a';
+} from './live-common.js?v=20261210b';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261210b';
 // TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
 const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
@@ -23,12 +23,31 @@ const UNIT = LESSON_META.split('-')[0];
 const GRADE_DIR = (location.pathname.match(/\/(g[123])\/[a-z0-9]+\//) || [])[1] || 'g1';
 const ITEMS_URL = './' + GRADE_DIR + '/' + UNIT + '/' + LESSON_META + '.items.js';
 const LESSON_PATH = GRADE_DIR + '/' + UNIT + '/' + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261210a');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261210b');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
 const SOLO = new URLSearchParams(location.search).get('solo') === '1';
 // 학생이 직접 조작할 수 있는 장면 (슬라이더 · 단추 · 눌러서 확인하기 카드 · 눌러서 움직이는 그림)
+// 제목이 길면 오른쪽 위의 「결과 보기·학생에게 보내기·정답 보기」 단추와 겹친다 → 제목 글자를 줄여 단추 왼쪽에 맞춘다
+function fitHeadToPush(sc, pb) {
+  const h1 = sc.querySelector('.head h1');
+  if (!h1 || pb.classList.contains('low')) return;
+  const run = () => {
+    h1.style.fontSize = '';
+    const cs = getComputedStyle(h1), size = parseFloat(cs.fontSize);
+    if (!size) return;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+    const w = ctx.measureText(h1.textContent.trim()).width * 1.12;
+    const right = pb.classList.contains('withans') ? 1500 : 1800;
+    const left = right - 470;
+    const avail = left - 120 - 24;
+    if (w > avail) h1.style.fontSize = Math.max(size * 0.62, size * avail / w) + 'px';
+  };
+  run();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+}
 const TRY_SEL = 'input[type=range], button:not(.ansbtn), .rvc, svg [data-p], svg [data-i], [data-mv], [data-pick]';
 const tryId = (i) => 'scene-' + i;
 const pushIdOf = (i) => L.scenes[i].dataset.push || (L.scenes[i].dataset.try ? tryId(i) : null);
@@ -183,6 +202,7 @@ function init() {
     });
     if (clash) pb.classList.add('low');
     sc.appendChild(pb);
+    fitHeadToPush(sc, pb);
     $('.pb-send', pb).addEventListener('click', (e) => {
       e.stopPropagation(); e.target.blur();
       const cur = sess && sess.push && sess.push.id;

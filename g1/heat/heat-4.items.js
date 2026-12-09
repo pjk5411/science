@@ -1,5 +1,5 @@
 // 열 4차시 「대류와 복사」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210a';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210b';
 
 export const LESSON_ID = 'heat-4';
 export const LESSON_TITLE = '열 4차시 · 대류와 복사';

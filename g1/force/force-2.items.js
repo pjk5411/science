@@ -1,5 +1,5 @@
 // 2차시 「힘의 평형」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210a';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210b';
 
 export const LESSON_ID = 'force-2';
 export const LESSON_TITLE = '힘의 작용 2차시 · 힘의 평형';
