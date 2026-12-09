@@ -60,7 +60,7 @@ function createCircuit(){
        openT:0,closeT:0,flipT:0,firstDir:0,saw:{open:false,closed:false,flipped:false},maxV:0,flipN:0};
     build();
   }
-  var VMAX=150;                                    // 화면에서 전자가 이동하는 빠르기(px/초) — 실제보다 훨씬 크게
+  var VMAX=62;                                    // 화면에서 전자가 이동하는 빠르기(px/초) — 실제보다 훨씬 크게
   function dirOf(){return S.plusTop?1:-1}
   function setClosed(b){
     if(b===S.closed)return;S.closed=b;
@@ -96,10 +96,10 @@ function createCircuit(){
     var open=!S.closed;
     el.forEach(function(e){
       e.u+=S.vel*dt;
-      e.oa+=(-e.oa*4)*dt+60*Math.sqrt(dt)*randn();
-      e.oc+=(-e.oc*5)*dt+42*Math.sqrt(dt)*randn();
+      e.oa+=(-e.oa*4)*dt+30*Math.sqrt(dt)*randn();
+      e.oc+=(-e.oc*5)*dt+20*Math.sqrt(dt)*randn();
       e.oc=cl(e.oc,-WH+12,WH-12);
-      e.oa=cl(e.oa,-46,46);
+      e.oa=cl(e.oa,-34,34);
       if(open){                                     // 열려 있으면 스위치 틈으로 들어가지 못한다
         var ue=((e.u+e.oa)%L+L)%L;
         if(ue>GAP0&&ue<GAP1){var edge=(ue-GAP0<GAP1-ue)?GAP0:GAP1;e.oa+=edge-ue}
@@ -179,8 +179,10 @@ function createCircuit(){
     c.save();c.globalAlpha*=S.atoms;
     el.forEach(function(e){
       var p=pos(e.u+e.oa),x=p[0]+p[2]*e.oc,y=p[1]+p[3]*e.oc;
-      var inBat=(((e.u+e.oa)%L+L)%L>BAT0&&((e.u+e.oa)%L+L)%L<BAT1);
-      drawEl(c,x,y,9,inBat?.38:1);
+      var uu=((e.u+e.oa)%L+L)%L;
+      if(uu>BAT0-6&&uu<BAT1+6)return;                          // 전지 속 : 그리지 않음
+      if(Math.hypot(x-X1,y-BULBY)<70)return;                   // 전구 속 : 그리지 않음
+      drawEl(c,x,y,9,1);
     });
     c.restore();
     /* 스위치 날 */

@@ -180,16 +180,19 @@ try{
   var sw=$('#cirSw');
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
-  function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)';d.innerHTML=html;log.appendChild(d)}
-  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;log.innerHTML='';sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
+  function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML=html;log.appendChild(d)}
+  var tOpen=0,tClosed=0,tFlip=0;
+  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;log.innerHTML='';sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
   figLoop('sc-circuit',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info();
     sw.textContent=i.closed?'스위치 열기':'스위치 닫기';
-    if(i.closed)everClosed=true;
-    if(i.saw.open)addLog('open','<b>스위치 열림</b> 전자가 불규칙하게 움직여요 → 전류가 <b style="color:#FFD60A">흐르지 않아요</b>');
-    if(i.saw.closed)addLog('closed','<b>스위치 닫힘</b> 전자가 전지의 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동 → 전류가 <b style="color:#FFD60A">흘러요</b> · 전구에 불이 켜져요');
-    if(i.saw.flipped)addLog('flipped','<b>전지 방향 바꿈</b> 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요');
+    if(i.closed){everClosed=true;tOpen=0;if(i.v>.9)tClosed+=dt;if(i.flips>0&&i.v>.9)tFlip+=dt}
+    else{tClosed=0;tFlip=0;if(everClosed)tOpen+=dt}
+    /* 내가 직접 조작한 뒤에만, 한 줄씩 쌓인다 */
+    if(tClosed>1.2)addLog('closed','<b>스위치를 닫았어요</b> 전자가 전지의 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동 → 전류가 <b style="color:#FFD60A">흘러요</b>, 전구에 불이 켜져요');
+    if(logged.closed&&tFlip>1.2)addLog('flipped','<b>전지 방향을 바꿨어요</b> 전자의 이동 방향도 <b style="color:#FFD60A">반대</b>로 바뀌어요');
+    if(logged.closed&&tOpen>1.2)addLog('open','<b>스위치를 열었어요</b> 전자가 불규칙하게 움직여요 → 전류가 <b style="color:#FFD60A">흐르지 않아요</b>, 전구가 꺼져요');
     if(!i.closed)say(everClosed?'스위치를 열면 전자가 다시 불규칙하게 움직이고 전구는 꺼져요.':'스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.');
     else if(i.v<.9)say('스위치를 닫았어요. 전자가 움직이기 시작해요.');
     else if(i.flips>0)say('전지 방향을 바꿨어요. 전자는 이제 바뀐 (+)극 쪽으로 이동해요.');
@@ -235,27 +238,30 @@ try{
   figLoop('sc-water',cv,W,H,function(c,dt,t){
     var s=stepOf(sc);function ease(v,tg,r){return v+(tg-v)*Math.min(1,dt*r)}
     S.sp=ease(S.sp,s>=2?1:0,2.4);S.h=ease(S.h,s>=2?1:0,3);S.pr=ease(S.pr,s>=3?1:0,3);S.ph+=dt*120;
+    S.pa=S.pa||[0,0,0,0,0];for(var k=0;k<5;k++)S.pa[k]=ease(S.pa[k],s>=3+k?1:0,4);
     core.step(dt);
     bgFig(c,W,H);
     var ox=-6+(1-S.sp)*330;
     waterFig(c,ox,OY,t,{ph:S.ph,h:S.h});
     if(S.sp>.02){c.save();c.globalAlpha=S.sp;drawCirc(c,core,CTX,CTY,CS);c.restore()}
-    /* 물의 흐름 · 전류 화살표와 이름표 (3단계 이후) */
+    var act=s>=3&&s<=7?s-3:-1,HL='rgba(255,255,255,.2)';
+    /* 물 쪽 이름표는 한꺼번에 · 전기 회로 쪽 이름표는 하나씩 (지금 짚는 것은 짝꿍 물 이름표가 밝아진다) */
     if(S.pr>.02){
       c.save();c.globalAlpha=S.pr;
-      var wy=OY+262,P1=P(560,570-60);
+      var wy=OY+262;
       arr2(c,ox+360,wy,ox+180,wy,YEL,7);
-      arr2(c,P1[0]+90,P1[1],P1[0]-90,P1[1],YEL,6);
-      pill(c,'물의 흐름',ox+270,OY+345,YEL,24);
-      var pb=P(560,570+16);pill(c,'전류',pb[0],pb[1]+34,YEL,24);
-      pill(c,'펌프',ox+170,OY+130,PUR,24);var pk=P(190+150,380);pill(c,'전지',pk[0],pk[1]+8,PUR,24);
-      pill(c,'물레방아',ox+372,OY+130,PNK,24);var pl=P(930-160,390);pill(c,'전구',pl[0],pl[1]+8,PNK,24);
-      pill(c,'수도관',ox+270,OY+34,GRY,24);var pw=P(190+130,210-48);pill(c,'전선',pw[0],pw[1],GRY,24);
-      var pv=P(560,300);pill(c,'전압',pv[0],pv[1],GRN,24);
+      pill(c,'물의 흐름',ox+270,OY+345,YEL,24,act===2?HL:null);
+      pill(c,'펌프',ox+170,OY+130,PUR,24,act===0?HL:null);
+      pill(c,'물레방아',ox+372,OY+130,PNK,24,act===3?HL:null);
+      pill(c,'수도관',ox+270,OY+34,GRY,24,act===4?HL:null);
       c.restore();
-    }else if(S.h>.02&&S.sp>.5){
-      c.save();c.globalAlpha=S.h*S.sp;var pv2=P(560,300);pill(c,'전압',pv2[0],pv2[1],GRN,24);c.restore();
     }
+    var P1=P(560,570-60),pb=P(560,570+16),pk=P(190+150,380),pl=P(930-160,390),pw=P(190+130,210-48),pv=P(560,300);
+    if(S.pa[0]>.02){c.save();c.globalAlpha=S.pa[0];pill(c,'전지',pk[0],pk[1]+8,PUR,24);c.restore()}
+    if(S.pa[1]>.02){c.save();c.globalAlpha=S.pa[1];pill(c,'전압',pv[0],pv[1],GRN,24);c.restore()}
+    if(S.pa[2]>.02){c.save();c.globalAlpha=S.pa[2];arr2(c,P1[0]+90,P1[1],P1[0]-90,P1[1],YEL,6);pill(c,'전류',pb[0],pb[1]+34,YEL,24);c.restore()}
+    if(S.pa[3]>.02){c.save();c.globalAlpha=S.pa[3];pill(c,'전구',pl[0],pl[1]+8,PNK,24);c.restore()}
+    if(S.pa[4]>.02){c.save();c.globalAlpha=S.pa[4];pill(c,'전선',pw[0],pw[1],GRY,24);c.restore()}
   },{enter:init});
 })();
 }catch(e){console.warn(e)}
