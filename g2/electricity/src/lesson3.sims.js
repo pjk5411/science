@@ -176,13 +176,13 @@ try{
 try{
 (function(){
   var cv=$('#cirCv');if(!cv)return;
-  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=$('#cirLog'),logged={open:false,closed:false,flipped:false},everClosed=false;
+  var core=EECirc.createCircuit(),W=core.W,H=core.H,msg=$('#cirMsg'),log=null,logged={open:false,closed:false,flipped:false},everClosed=false;
   var sw=$('#cirSw');
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
-  function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML=html;log.appendChild(d)}
+  function addLog(key,html){logged[key]=true;return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML=html;log.appendChild(d)}
   var tOpen=0,tClosed=0,tFlip=0;
-  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;log.innerHTML='';sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
+  function reset(){core.reset();logged={open:false,closed:false,flipped:false};everClosed=false;tOpen=tClosed=tFlip=0;sw.textContent='스위치 닫기';say('스위치가 열려 있어요. 전선 속 전자를 잘 살펴보세요.')}
   figLoop('sc-circuit',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info();
@@ -237,7 +237,7 @@ try{
   function init(){S.sp=0;S.h=0;S.pr=0;S.ph=0;core.reset();core.setLook({hud:false,bg:false,labels:false});core.setClosed(true)}
   figLoop('sc-water',cv,W,H,function(c,dt,t){
     var s=stepOf(sc);function ease(v,tg,r){return v+(tg-v)*Math.min(1,dt*r)}
-    S.sp=ease(S.sp,s>=2?1:0,2.4);S.h=ease(S.h,s>=2?1:0,3);S.pr=ease(S.pr,s>=3?1:0,3);S.ph+=dt*120;
+    S.sp=ease(S.sp,s>=2?1:0,2.4);S.h=1;S.pr=1;S.ph+=dt*120;
     S.pa=S.pa||[0,0,0,0,0];for(var k=0;k<5;k++)S.pa[k]=ease(S.pa[k],s>=3+k?1:0,4);
     core.step(dt);
     bgFig(c,W,H);
@@ -256,12 +256,24 @@ try{
       pill(c,'수도관',ox+270,OY+34,GRY,24,act===4?HL:null);
       c.restore();
     }
-    var P1=P(560,570-60),pb=P(560,570+16),pk=P(190+150,380),pl=P(930-160,390),pw=P(190+130,210-48),pv=P(560,300);
+    var cxc=CTX+560*CS,P1=P(560,570-60),pb=P(560,570+16),pk=P(190+150,380),pl=P(930-160,390),pw=P(190+130,210-48),pv=P(560,300);
     if(S.pa[0]>.02){c.save();c.globalAlpha=S.pa[0];pill(c,'전지',pk[0],pk[1]+8,PUR,24);c.restore()}
     if(S.pa[1]>.02){c.save();c.globalAlpha=S.pa[1];pill(c,'전압',pv[0],pv[1],GRN,24);c.restore()}
     if(S.pa[2]>.02){c.save();c.globalAlpha=S.pa[2];arr2(c,P1[0]+90,P1[1],P1[0]-90,P1[1],YEL,6);pill(c,'전류',pb[0],pb[1]+34,YEL,24);c.restore()}
     if(S.pa[3]>.02){c.save();c.globalAlpha=S.pa[3];pill(c,'전구',pl[0],pl[1]+8,PNK,24);c.restore()}
     if(S.pa[4]>.02){c.save();c.globalAlpha=S.pa[4];pill(c,'전선',pw[0],pw[1],GRY,24);c.restore()}
+    /* 제목 : 물의 흐름 / 전기 회로 · 그 아래 가운데에 지금 짚는 짝꿍 */
+    txt2(c,'물의 흐름',ox+270,OY-30,'#9fd6ff',34);
+    if(S.sp>.05){c.save();c.globalAlpha=S.sp;txt2(c,'전기 회로',cxc,OY-30,'#FFE27A',34);c.restore()}
+    var PR=[['펌프','전지',PUR],['높이 차','전압',GRN],['물의 흐름','전류',YEL],['물레방아','전구',PNK],['수도관','전선',GRY]];
+    for(var q=0;q<5;q++){
+      var al=S.pa[q]*(q<4?1-Math.min(1,Math.max(0,S.pa[q+1])):1);
+      if(al>.02){c.save();c.globalAlpha=al;
+        pill(c,PR[q][0],ox+270,OY+470,PR[q][2],32);
+        pill(c,PR[q][1],cxc,OY+470,PR[q][2],32);
+        arr2(c,ox+270+150,OY+462,cxc-130,OY+462,'rgba(255,255,255,.55)',5);
+        c.restore()}
+    }
   },{enter:init});
 })();
 }catch(e){console.warn(e)}

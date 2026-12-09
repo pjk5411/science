@@ -147,13 +147,14 @@ function createCircuit(){
       c.beginPath();c.arc(x,Y0,9,0,6.2832);c.fillStyle='#d5e0ec';c.fill();
     });
     /* 원자핵 (제자리) */
-    c.save();c.globalAlpha*=S.atoms;nuc.forEach(function(n){var p=pos(n.u);drawNuc(c,p[0]+p[2]*n.c,p[1]+p[3]*n.c,7.5)});c.restore();
+    c.save();c.globalAlpha*=S.atoms;nuc.forEach(function(n){var p=pos(n.u),nx=p[0]+p[2]*n.c,ny=p[1]+p[3]*n.c;if(Math.hypot(nx-X1,ny-BULBY)<72)return;drawNuc(c,nx,ny,7.5)});c.restore();
     /* 전구 유리 + 불빛 */
     var b=S.bright;
     if(b>.01){
       var gl=c.createRadialGradient(X1,BULBY,10,X1,BULBY,190);gl.addColorStop(0,'rgba(255,224,110,'+(.62*b)+')');gl.addColorStop(.45,'rgba(255,200,70,'+(.22*b)+')');gl.addColorStop(1,'rgba(255,200,70,0)');
       c.fillStyle=gl;c.beginPath();c.arc(X1,BULBY,190,0,6.2832);c.fill();
     }
+    c.beginPath();c.arc(X1,BULBY,64,0,6.2832);c.fillStyle='#17222f';c.fill();            // 유리 안쪽은 비치지 않게 불투명하게
     c.beginPath();c.arc(X1,BULBY,64,0,6.2832);
     c.fillStyle='rgba(190,225,255,'+(.10+.30*b)+')';c.fill();
     c.strokeStyle='rgba(205,232,255,.85)';c.lineWidth=5;c.stroke();
