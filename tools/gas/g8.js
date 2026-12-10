@@ -101,7 +101,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
   function init(k){K=k;G=null;
     if(k==='pp')S={x:450,z:'air',Tg:20,D:1,P:UP(10)};
     else if(k==='bowl')S={x:450,z:'air',Tg:20,L:6,pull:0,out:0,P:UP(8),wig:0};
-    else S={bx:430,bz:'air',Tg:20,P:UP(14),ex:620,ey:TB-40,seal:false,nSeal:0,dep:0,sunk:false,pop:0,pv:0,cnt:0}}
+    else S={bx:430,bz:'air',Tg:20,P:UP(14),ex:520,ey:TB-40,seal:false,nSeal:0,dep:0,sunk:false,pop:0,pv:0,cnt:0}}
   function reset(){init(K)}
   $$('#svSeg [data-k]').forEach(function(b){b.addEventListener('click',function(){$$('#svSeg [data-k]').forEach(function(x){x.classList.toggle('sel',x===b)});init(b.dataset.k);pop()})});
   $('#svReset').addEventListener('click',reset);
@@ -133,7 +133,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       if(K==='pp'){S.z=zone(S.x)}
       else if(K==='bowl'){if(m==='st'){S.z=zone(S.x)}else{if(S.pull>70&&S.L>=24){S.out=1}else S.pull=0}}
       else if(m==='bt'){S.bz=zone(S.bx)}
-      else{var mx=S.bx,my=(S.bz==='air'?TB:WL+80)-190;if(Math.abs(S.ex-mx)<46&&Math.abs(S.ey-(my-26))<50&&!S.pop){S.seal=true;S.nSeal=S.P.length;S.ex=mx;S.dep=0}else{S.seal=false}}}});
+      else{var mx=S.bx,my=(S.bz==='air'?TB:WL+80)-190;if(Math.abs(S.ex-mx)<46&&Math.abs(S.ey-(my-26))<50&&!S.pop){S.seal=true;S.nSeal=S.P.length;S.ex=mx;S.dep=0}else{S.seal=false;S.pv=0}}}});
   animScene('sc-solve',function(ms){var t=ms/1000,s='<rect width="900" height="600" rx="20" fill="#232326"/><rect x="0" y="'+TB+'" width="900" height="170" fill="#3a332c"/><rect x="0" y="'+(TB-6)+'" width="900" height="8" fill="#5a4b3c"/>';
     s+=tub(HOT[0],HOT[1])+tub(ICE[0],ICE[1]);var front='';
     var lensS='';
@@ -163,7 +163,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       if(S.sunk){ey=by-34;s+=eggP(bx,ey,0)}
       else if(S.pop){S.pv+=.6;S.ey+=S.pv;if(S.ey>TB-40){S.ey=TB-40;S.pv=0;S.pop=2}if(S.pop===2){S.ex+=(Math.min(850,Math.max(60,bx+130))-S.ex)*.1}else S.ex+=(S.ex>bx?3:-3)*0.5;s+=eggP(S.ex,S.ey,S.pop===1?18:0)}
       else if(S.seal){s+=eggP(bx,by-190-26+S.dep,0)}
-      else s+=eggP(S.ex,S.ey,0);
+      else{if(!G){S.pv+=.8;if(S.ey<TB-40){S.ey=Math.min(TB-40,S.ey+S.pv)}else{S.pv=0;if(zone(S.ex)!=='air')S.ex+=(450-S.ex)*.08}}s+=eggP(S.ex,S.ey,0)}
       lensS=lens(740,125,82,1,S.P,heatCol(S.Tg/90+.1),'병 속 공기 (확대)')+TX(740,255,'병 속 공기 '+Math.round(S.Tg)+' °C','#f5f5f7',26,'middle',700);
       if(K==='egg'){} }
     /* 물(앞쪽 반투명) */

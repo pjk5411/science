@@ -733,7 +733,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210i').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210j').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -905,7 +905,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
   function init(k){K=k;G=null;
     if(k==='pp')S={x:450,z:'air',Tg:20,D:1,P:UP(10)};
     else if(k==='bowl')S={x:450,z:'air',Tg:20,L:6,pull:0,out:0,P:UP(8),wig:0};
-    else S={bx:430,bz:'air',Tg:20,P:UP(14),ex:620,ey:TB-40,seal:false,nSeal:0,dep:0,sunk:false,pop:0,pv:0,cnt:0}}
+    else S={bx:430,bz:'air',Tg:20,P:UP(14),ex:520,ey:TB-40,seal:false,nSeal:0,dep:0,sunk:false,pop:0,pv:0,cnt:0}}
   function reset(){init(K)}
   $$('#svSeg [data-k]').forEach(function(b){b.addEventListener('click',function(){$$('#svSeg [data-k]').forEach(function(x){x.classList.toggle('sel',x===b)});init(b.dataset.k);pop()})});
   $('#svReset').addEventListener('click',reset);
@@ -937,7 +937,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       if(K==='pp'){S.z=zone(S.x)}
       else if(K==='bowl'){if(m==='st'){S.z=zone(S.x)}else{if(S.pull>70&&S.L>=24){S.out=1}else S.pull=0}}
       else if(m==='bt'){S.bz=zone(S.bx)}
-      else{var mx=S.bx,my=(S.bz==='air'?TB:WL+80)-190;if(Math.abs(S.ex-mx)<46&&Math.abs(S.ey-(my-26))<50&&!S.pop){S.seal=true;S.nSeal=S.P.length;S.ex=mx;S.dep=0}else{S.seal=false}}}});
+      else{var mx=S.bx,my=(S.bz==='air'?TB:WL+80)-190;if(Math.abs(S.ex-mx)<46&&Math.abs(S.ey-(my-26))<50&&!S.pop){S.seal=true;S.nSeal=S.P.length;S.ex=mx;S.dep=0}else{S.seal=false;S.pv=0}}}});
   animScene('sc-solve',function(ms){var t=ms/1000,s='<rect width="900" height="600" rx="20" fill="#232326"/><rect x="0" y="'+TB+'" width="900" height="170" fill="#3a332c"/><rect x="0" y="'+(TB-6)+'" width="900" height="8" fill="#5a4b3c"/>';
     s+=tub(HOT[0],HOT[1])+tub(ICE[0],ICE[1]);var front='';
     var lensS='';
@@ -967,7 +967,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       if(S.sunk){ey=by-34;s+=eggP(bx,ey,0)}
       else if(S.pop){S.pv+=.6;S.ey+=S.pv;if(S.ey>TB-40){S.ey=TB-40;S.pv=0;S.pop=2}if(S.pop===2){S.ex+=(Math.min(850,Math.max(60,bx+130))-S.ex)*.1}else S.ex+=(S.ex>bx?3:-3)*0.5;s+=eggP(S.ex,S.ey,S.pop===1?18:0)}
       else if(S.seal){s+=eggP(bx,by-190-26+S.dep,0)}
-      else s+=eggP(S.ex,S.ey,0);
+      else{if(!G){S.pv+=.8;if(S.ey<TB-40){S.ey=Math.min(TB-40,S.ey+S.pv)}else{S.pv=0;if(zone(S.ex)!=='air')S.ex+=(450-S.ex)*.08}}s+=eggP(S.ex,S.ey,0)}
       lensS=lens(740,125,82,1,S.P,heatCol(S.Tg/90+.1),'병 속 공기 (확대)')+TX(740,255,'병 속 공기 '+Math.round(S.Tg)+' °C','#f5f5f7',26,'middle',700);
       if(K==='egg'){} }
     /* 물(앞쪽 반투명) */
@@ -1010,7 +1010,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210i"></script>
-<script type="module" src="../../live-tv.js?v=20261210i"></script>
+<script src="gas-games.js?v=20261210j"></script>
+<script type="module" src="../../live-tv.js?v=20261210j"></script>
 </body>
 </html>

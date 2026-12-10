@@ -1,5 +1,5 @@
 // 6차시 「기체의 온도와 부피 (탐구)」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210i';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210j';
 
 export const LESSON_ID = 'gas-6';
 export const LESSON_TITLE = '기체의 성질 6차시 · 기체의 온도와 부피 (탐구)';
