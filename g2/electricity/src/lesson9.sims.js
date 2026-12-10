@@ -145,19 +145,25 @@ try{
 })();
 }catch(e){console.warn(e)}
 
-/* ---------- 확인 문제 그림 : 앞쪽 전류 위 → 코일 오른쪽 면 S, 자석 N → 끌림 ---------- */
+/* ---------- 확인 문제 그림 : 앞쪽 전류 위 → 정답 보기를 누르면 극이 나타나고 자석 쪽으로 끌려옴 ---------- */
 try{
 (function(){
-  var sv=$('#moveSv');if(!sv)return;var h='';
-  h+='<rect x="250" y="8" width="80" height="18" rx="6" fill="#33475c" stroke="#b9c8d8" stroke-width="2"/>';
-  h+='<path d="M276 26 V86 M304 26 V86" stroke="#c9733a" stroke-width="6" stroke-linecap="round" fill="none"/>';
-  [-15,-5,5,15].forEach(function(o){h+='<path d="M'+(290+o)+' 84 A24 80 0 0 0 '+(290+o)+' 244" fill="none" stroke="rgba(150,96,52,.65)" stroke-width="7"/>'});
-  [-15,-5,5,15].forEach(function(o){var d='M'+(290+o)+' 84 A24 80 0 0 1 '+(290+o)+' 244';h+='<path d="'+d+'" fill="none" stroke="#8a4d1f" stroke-width="9"/><path d="'+d+'" fill="none" stroke="#e39a52" stroke-width="5"/>'});
-  [-15,15].forEach(function(o){h+='<path d="M0 -15 L12 11 L-12 11 Z" fill="#FFD60A" transform="translate('+(290+o+24)+' 164)"/>'});
-  h+='<rect x="500" y="119" width="110" height="90" fill="#E8432E"/><rect x="610" y="119" width="110" height="90" fill="#2F7BEA"/><rect x="500" y="119" width="220" height="90" rx="6" fill="none" stroke="#fff" stroke-width="3"/>';
-  h+='<g font-family="Pretendard Variable, system-ui" font-weight="700" fill="#fff" text-anchor="middle"><text x="555" y="178" font-size="42">N</text><text x="665" y="178" font-size="42">S</text></g>';
-  h+='<g font-family="Pretendard Variable, system-ui" font-weight="700" font-size="25" text-anchor="middle"><text x="130" y="172" fill="#f5f5f7">매달린 코일</text><text x="290" y="284" fill="#FFD60A">앞쪽 전류 : 위로 ↑</text><text x="610" y="248" fill="#f5f5f7">자석</text></g>';
-  sv.innerHTML=h;
+  var sv=$('#moveSv');if(!sv)return;
+  var cv=document.createElement('canvas');cv.id='moveCv';cv.className='abs pbx';cv.style.left=sv.style.left;cv.style.top=sv.style.top;
+  sv.parentNode.insertBefore(cv,sv);sv.remove();
+  var sc=$('#sc-q-move'),W=900,H=300,th=0,om=0;
+  figLoop('sc-q-move',cv,W,H,function(c,dt,t){
+    var on=sc.classList.contains('show-ans');
+    om+=(-14*(th-(on?.28:0))-3.2*om)*dt;th+=om*dt;
+    c.clearRect(0,0,W,H);
+    K.box(c,250,6,80,18,6,'#33475c','#b9c8d8',2);
+    c.setLineDash([6,9]);K.line(c,[[290,24],[290,262]],'rgba(255,255,255,.25)',2);c.setLineDash([]);
+    F.faceMagnet(c,500,184,220,90,'N');
+    F.swingCoil(c,290,14,170,th,70,-1,t,on);
+    txt2(c,'매달린 코일',120,192,'#f5f5f7',25);txt2(c,'자석',610,266,'#f5f5f7',25);
+    txt2(c,'앞쪽 전류 : 위로 ↑',290,292,YEL,25);
+    if(on){var x=290+170*Math.sin(th);F.arrow(c,x+20,72,x+140,72,CYN,11);txt2(c,'코일이 받는 힘',x+235,81,CYN,26)}
+  },{enter:function(){th=0;om=0}});
 })();
 }catch(e){console.warn(e)}
 

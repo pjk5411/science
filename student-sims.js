@@ -935,7 +935,7 @@ function loadEForce9() {
   if (!EF9_LOAD) {
     EF9_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/force9-core.js?v=20261211c';
+      sc.src = './g2/electricity/force9-core.js?v=20261211e';
       sc.onload = res; sc.onerror = () => { EF9_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));

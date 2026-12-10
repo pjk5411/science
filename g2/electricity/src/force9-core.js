@@ -24,7 +24,7 @@ function swingCoil(c, px, py, L, th, r, dir, t, poles) {
   c.lineCap = 'round';
   off.forEach(function (o) { c.strokeStyle = 'rgba(150,96,52,.62)'; c.lineWidth = 7; c.beginPath(); c.ellipse(o, cy, rx, r, 0, Math.PI / 2, Math.PI * 1.5); c.stroke(); });
   off.forEach(function (o) { c.strokeStyle = '#8a4d1f'; c.lineWidth = 9; c.beginPath(); c.ellipse(o, cy, rx, r, 0, -Math.PI / 2, Math.PI / 2); c.stroke(); c.strokeStyle = '#e39a52'; c.lineWidth = 5; c.stroke(); });
-  if (dir) { var u = ((t * .5) % 1) - .5; [-15, 15].forEach(function (o) { var a = u * 1.5; K.head(c, o + rx * Math.cos(a), cy + r * Math.sin(a), Math.atan2(r * Math.cos(a), -rx * Math.sin(a)) + (dir > 0 ? 0 : Math.PI), 12, YEL); }); }
+  if (dir) { var u = ((t * .5) % 1) - .5; [-15, 15].forEach(function (o) { var a = (dir > 0 ? u : -u) * 1.5; K.head(c, o + rx * Math.cos(a), cy + r * Math.sin(a), Math.atan2(r * Math.cos(a), -rx * Math.sin(a)) + (dir > 0 ? 0 : Math.PI), 12, YEL); }); }
   if (poles && dir) {
     [[-rx - 56, dir > 0 ? 'S' : 'N'], [rx + 56, dir > 0 ? 'N' : 'S']].forEach(function (a) { K.disc(c, a[0], cy, 23, a[1] === 'N' ? RED : BLU, '#fff', 3); K.txt(c, a[1], a[0], cy + 9, '#fff', 26); });
   }

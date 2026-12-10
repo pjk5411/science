@@ -1,5 +1,5 @@
 // 전기 9차시 「코일이 받는 힘」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson9.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211c';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211e';
 
 export const LESSON_ID = 'electricity-9';
 export const LESSON_TITLE = '전기와 자기 9차시 · 자기장 속에서 전류가 흐르는 코일이 받는 힘';
