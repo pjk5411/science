@@ -69,10 +69,10 @@ function axes(x0,y0,w,h,xl,yl,col,fs,xb){col=col||'#a1a1a6';fs=fs||24;return '<p
   TX(x0+w+(xb?10:6),y0+(xb||-16),xl,col,fs,'end',600)+TX(x0+10,y0-h-24,yl,col,fs,'start',600)}
 
 /* 압력계 */
-function gauge(v,max,lab){var a=Math.PI*(1-cl(v/max,0,1)),cx=270,cy=180,s='<path d="M60 180 A210 210 0 0 1 480 180" fill="none" stroke="#3a3a3c" stroke-width="26"/>';
-  s+='<path d="M60 180 A210 210 0 0 1 '+(cx+210*Math.cos(a)).toFixed(1)+' '+(cy-210*Math.sin(a)).toFixed(1)+'" fill="none" stroke="#FFD60A" stroke-width="26"/>';
-  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+170*Math.cos(a)).toFixed(1)+'" y2="'+(cy-170*Math.sin(a)).toFixed(1)+'" stroke="#FF453A" stroke-width="7" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="14" fill="#f5f5f7"/>';
-  return s+TX(cx,cy-60,lab||'압력','#a1a1a6',26)}
+function gauge(v,max,lab){var a=Math.PI*(1-cl(v/max,0,1)),cx=270,cy=165,R=140,s='<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 1 '+(cx+R)+' '+cy+'" fill="none" stroke="#3a3a3c" stroke-width="24" stroke-linecap="round"/>';
+  s+='<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 1 '+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy-R*Math.sin(a)).toFixed(1)+'" fill="none" stroke="#FFD60A" stroke-width="24" stroke-linecap="round"/>';
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+(R-34)*Math.cos(a)).toFixed(1)+'" y2="'+(cy-(R-34)*Math.sin(a)).toFixed(1)+'" stroke="#FF453A" stroke-width="7" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="13" fill="#f5f5f7"/>';
+  return s+TX(cx-R+4,cy+30,'작음','#a1a1a6',20,'start')+TX(cx+R-4,cy+30,'큼','#a1a1a6',20,'end')+TX(cx,cy+34,lab||'압력','#f5f5f7',24)}
 /* 온도 → 입자 색 */
 function tcol(T){var u=cl(T/100,0,1);return 'rgb('+Math.round(100+155*u)+','+Math.round(200-120*u)+','+Math.round(255-200*u)+')'}
 /* (구) arrowP — 새 방식: g.svg(col,true,배율) */

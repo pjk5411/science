@@ -1,5 +1,5 @@
 // 4차시 「생활 속 압력과 부피」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210l';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210m';
 
 export const LESSON_ID = 'gas-4';
 export const LESSON_TITLE = '기체의 성질 4차시 · 생활 속 압력과 부피';

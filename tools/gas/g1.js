@@ -52,26 +52,26 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
 })();
 
 /* 1. 스펀지와 벽돌 : 벽돌을 끌어서 스펀지 위에 올린다 */
-(function(){var n=0,o='lay',dent=0,held=null,sv=$('#prSvg'),cx=520,top=380;
-  function dm(){return o==='lay'?{w:300,h:64}:{w:104,h:112}}
+(function(){var n=0,o='lay',dent=0,held=null,sv=$('#prSvg'),cx=570,top=450;
+  function dm(){return o==='lay'?{w:140,h:46}:{w:46,h:140}}
   function tgt(){return Math.min(70,8*n*(o==='up'?3:1))}
   function tray(){return 3-n-(held?1:0)}
   dragSvg(sv,{down:function(p){var d=dm(),ty=top+dent;
       if(n>0&&Math.abs(p.x-cx)<d.w/2&&p.y<ty&&p.y>ty-d.h*n){n--;held={x:p.x,y:p.y};return true}
-      if(tray()>0&&p.x<250&&p.y>80&&p.y<330){held={x:p.x,y:p.y};return true}return false},
+      if(tray()>0&&p.x<250&&p.y>80&&p.y<340){held={x:p.x,y:p.y};return true}return false},
     move:function(p){held.x=p.x;held.y=p.y},
-    up:function(p){var d=dm();if(Math.abs(p.x-cx)<d.w/2+90&&p.y>40&&p.y<top+40&&n<3)n++;held=null}});
+    up:function(p){var d=dm();if(Math.abs(p.x-cx)<d.w/2+120&&p.y>40&&p.y<top+60&&n<3)n++;held=null}});
   $$('#prO [data-o]').forEach(function(b){b.addEventListener('click',function(){o=b.dataset.o;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
   $('#prReset').addEventListener('click',function(){n=0;o='lay';held=null;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
   animScene('sc-press',function(){dent+=(tgt()-dent)*.1;var d=dm(),w=d.w,h=d.h,x0=cx-w/2,x1=cx+w/2,s='';
-    s+='<path d="M290 '+top+' H'+(x0-30)+' C'+(x0-10)+' '+top+' '+x0+' '+(top+dent)+' '+x0+' '+(top+dent)+' H'+x1+' C'+x1+' '+(top+dent)+' '+(x1+10)+' '+top+' '+(x1+30)+' '+top+' H850 V530 H290z" fill="#FFE27A" stroke="#D4A91C" stroke-width="4"/>';
-    for(var i=0;i<20;i++)s+='<circle cx="'+(310+(i*97)%520)+'" cy="'+(450+(i*37)%60)+'" r="'+(4+i%3*2)+'" fill="#E8C24A"/>';
+    s+='<path d="M290 '+top+' H'+(x0-30)+' C'+(x0-10)+' '+top+' '+x0+' '+(top+dent)+' '+x0+' '+(top+dent)+' H'+x1+' C'+x1+' '+(top+dent)+' '+(x1+10)+' '+top+' '+(x1+30)+' '+top+' H850 V545 H290z" fill="#FFE27A" stroke="#D4A91C" stroke-width="4"/>';
+    for(var i=0;i<20;i++)s+='<circle cx="'+(310+(i*97)%520)+'" cy="'+(480+(i*37)%50)+'" r="'+(4+i%3*2)+'" fill="#E8C24A"/>';
     var y=top+dent;for(var k=0;k<n;k++){y-=h;s+='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="'+(h-4)+'" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>'}
     if(n)s+='<line x1="'+x0+'" y1="'+(top+dent+12)+'" x2="'+x1+'" y2="'+(top+dent+12)+'" stroke="#FF9F0A" stroke-width="6"/>';
     s+='<rect x="40" y="70" width="230" height="270" rx="14" fill="#eceef2" stroke="#c7c7cc" stroke-width="3"/>'+TX(155,104,'벽돌 상자','#6e6e73',24);
-    for(var q=0;q<tray();q++)s+='<rect x="75" y="'+(280-q*66)+'" width="160" height="56" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>';
+    for(var q=0;q<tray();q++)s+='<rect x="95" y="'+(290-q*54)+'" width="140" height="46" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>';
     if(held)s+='<rect x="'+(held.x-w/2)+'" y="'+(held.y-h/2)+'" width="'+w+'" height="'+(h-4)+'" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4" opacity=".92"/>';
-    s+=TX(570,36,n?('벽돌 '+n+'개 · '+(o==='lay'?'눕히기 (닿는 면적 넓음)':'세우기 (닿는 면적 좁음)')):'벽돌을 끌어서 스펀지 위에 올려 보세요','#1d1d1f',28)+(n?TX(700,150,'눌린 깊이 '+(dent>40?'아주 깊다':dent>20?'깊다':'얕다'),'#9A7400',26):'');
+    s+=TX(40,36,n?('벽돌 '+n+'개 · '+(o==='lay'?'눕히기 (닿는 면적 넓음)':'세우기 (닿는 면적 좁음)')):'벽돌을 끌어서 스펀지 위에 올려 보세요','#1d1d1f',26,'start')+(n?TX(700,150,'눌린 깊이 '+(dent>40?'아주 깊다':dent>20?'깊다':'얕다'),'#9A7400',26):'');
     sv.innerHTML=s},function(){n=0;o='lay';dent=0;held=null;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
 })();
 
@@ -136,15 +136,15 @@ function balls(g){var P=g.p,d=g.r*2;for(var i=0;i<P.length;i++)for(var j=i+1;j<P
 
 /* 2. 기체의 압력 시뮬레이션 */
 (function(){
-  var g=Gas({b:[40,30,940,690],n:20,v:5,r:12}),N=$('#gsN'),T=$('#gsT'),hist=[],disp=0;
-  function upd(){g.set(+N.value);g.v=5*Math.sqrt((+T.value+273)/293)*1.6-3;$('#gsNO').textContent=N.value+'개';$('#gsTO').textContent=T.value+' °C'}
+  var g=Gas({b:[40,30,940,690],n:20,v:4,r:12,rel:.06}),N=$('#gsN'),T=$('#gsT'),hist=[],disp=0;
+  function upd(){g.set(+N.value);g.v=4*(+T.value+273)/293;$('#gsNO').textContent=N.value+'개';$('#gsTO').textContent=T.value+' °C'}
   N.addEventListener('input',upd);T.addEventListener('input',upd);
   animScene('sc-gas',function(ms){var b0=g.hits.l+g.hits.r+g.hits.t+g.hits.b;g.step();var b1=g.hits.l+g.hits.r+g.hits.t+g.hits.b;
-    for(var i=b0;i<b1;i++)hist.push(ms);hist=hist.filter(function(t){return ms-t<1000});
+    for(var i=b0;i<b1;i++)hist.push(ms);hist=hist.filter(function(t){return ms-t<2000});
     /* 압력 ∝ 충돌 횟수 × 한 번 충돌의 세기(빠르기) */
-    disp+=(hist.length*(g.v/5)-disp)*.08;
+    disp+=(hist.length/2*(g.v/4)-disp)*.08;
     $('#gsSvg').innerHTML='<rect x="30" y="20" width="920" height="680" rx="14" fill="rgba(255,255,255,.03)" stroke="#8e8e93" stroke-width="10"/>'+g.svg(tcol(+T.value));
-    $('#gsHO').textContent=hist.length;$('#gsGauge').innerHTML=gauge(disp,90)},function(){N.value=20;T.value=20;upd();hist=[];disp=0});
+    $('#gsHO').textContent=Math.round(hist.length/2);$('#gsGauge').innerHTML=gauge(disp,90)},function(){N.value=20;T.value=20;upd();hist=[];disp=0});
 })();
 
 /* 2. 모든 방향 */

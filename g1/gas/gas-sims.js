@@ -72,28 +72,28 @@ function resetBtn() { return '<div class="row" style="display:flex;gap:8px;margi
 /* 1차시 · 스펀지와 벽돌 : 벽돌을 끌어 스펀지 위에 올린다 */
 function simPress(it, el, prev) {
   const st = { n: prev ? prev.n : 0, or: prev ? prev.or : '눕히기' }; let d = 0, held = null;
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 360"></svg></div>' +
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 430"></svg></div>' +
     '<div class="ro" style="margin-top:8px"><span>놓는 방법</span></div>' + chips('or', ['눕히기', '세우기'], st.or) + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
-  const sv = el.querySelector('#sv'), cx = 330;
-  const dims = () => (st.or === '세우기' ? { w: 80, h: 110 } : { w: 200, h: 50 });
+  const sv = el.querySelector('#sv'), cx = 370;
+  const dims = () => (st.or === '세우기' ? { w: 34, h: 104 } : { w: 104, h: 34 });
   const tgt = () => Math.min(80, 10 * st.n * (st.or === '세우기' ? 2.6 : 1));
   const tray = () => 3 - st.n - (held ? 1 : 0);
-  dragSv(sv, 600, 360, {
-    down: (p) => { const { w, h } = dims(), top = 250 + d;
+  dragSv(sv, 600, 430, {
+    down: (p) => { const { w, h } = dims(), top = 330 + d;
       if (st.n > 0 && Math.abs(p.x - cx) < w / 2 && p.y < top && p.y > top - h * st.n) { st.n--; held = { x: p.x, y: p.y }; return true; }
-      if (tray() > 0 && p.x < 130 && p.y > 90 && p.y < 250) { held = { x: p.x, y: p.y }; return true; } return false; },
+      if (tray() > 0 && p.x < 130 && p.y > 190 && p.y < 330) { held = { x: p.x, y: p.y }; return true; } return false; },
     move: (p) => { held.x = p.x; held.y = p.y; },
-    up: (p) => { const { w } = dims(); if (Math.abs(p.x - cx) < w / 2 + 70 && p.y > 60 && p.y < 280 && st.n < 3) st.n++; held = null; res(); } });
+    up: (p) => { const { w } = dims(); if (Math.abs(p.x - cx) < w / 2 + 70 && p.y > 40 && p.y < 380 && st.n < 3) st.n++; held = null; res(); } });
   anim(el, () => {
-    d += (tgt() - d) * .12; const { w, h } = dims(), top = 250 + d; let s = '<rect x="150" y="250" width="440" height="90" rx="10" fill="#FFE27A"/>';
-    s += '<path d="M' + (cx - w / 2 - 30) + ' 250 Q' + (cx - w / 2) + ' 250 ' + (cx - w / 2) + ' ' + top + ' H' + (cx + w / 2) + ' Q' + (cx + w / 2) + ' 250 ' + (cx + w / 2 + 30) + ' 250 V255 H' + (cx - w / 2 - 30) + 'z" fill="#f5f5f7"/>';
+    d += (tgt() - d) * .12; const { w, h } = dims(), top = 330 + d; let s = '<rect x="150" y="330" width="440" height="90" rx="10" fill="#FFE27A"/>';
+    s += '<path d="M' + (cx - w / 2 - 30) + ' 330 Q' + (cx - w / 2) + ' 330 ' + (cx - w / 2) + ' ' + top + ' H' + (cx + w / 2) + ' Q' + (cx + w / 2) + ' 250 ' + (cx + w / 2 + 30) + ' 330 V335 H' + (cx - w / 2 - 30) + 'z" fill="#f5f5f7"/>';
     for (let i = 0; i < st.n; i++) s += '<rect x="' + (cx - w / 2) + '" y="' + (top - h * (i + 1)) + '" width="' + w + '" height="' + h + '" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3"/>';
     if (st.n) s += '<rect x="' + (cx - w / 2) + '" y="' + (top - 3) + '" width="' + w + '" height="6" fill="#1a73e8"/>';
-    s += '<rect x="10" y="90" width="120" height="160" rx="10" fill="#eef0f3" stroke="#c7c7cc" stroke-width="3"/>' + text(70, 112, '벽돌 상자', GR, 16);
-    for (let i = 0; i < tray(); i++) s += '<rect x="30" y="' + (225 - i * 38) + '" width="80" height="34" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3"/>';
+    s += '<rect x="10" y="190" width="120" height="140" rx="10" fill="#eef0f3" stroke="#c7c7cc" stroke-width="3"/>' + text(70, 212, '벽돌 상자', GR, 16);
+    for (let i = 0; i < tray(); i++) s += '<rect x="18" y="' + (290 - i * 40) + '" width="104" height="34" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3"/>';
     if (held) s += '<rect x="' + (held.x - w / 2) + '" y="' + (held.y - h / 2) + '" width="' + w + '" height="' + h + '" rx="5" fill="#C8553D" stroke="#8c3a28" stroke-width="3" opacity=".92"/>';
-    s += text(300, 40, '깊이 ' + (d / 10).toFixed(1) + ' cm', R, 26) + text(300, 72, '누르는 힘 벽돌 ' + st.n + '개', B, 20);
+    s += text(590, 40, '깊이 ' + (d / 10).toFixed(1) + ' cm', R, 26, 'end') + text(590, 72, '누르는 힘 벽돌 ' + st.n + '개', B, 20, 'end');
     sv.innerHTML = s; });
   function res() { el.querySelector('#hint').textContent = '벽돌을 끌어서 스펀지 위에 올려 보세요';
     el.querySelector('#res').innerHTML = st.n ? '누르는 힘 : 벽돌 <b>' + st.n + '개</b>의 무게 · 닿는 면적 : <b>' + (st.or === '세우기' ? '좁다' : '넓다') + '</b><br><span class="mute small">파란 선 = 스펀지에 닿는 면</span>' : '<span class="mute">아직 벽돌을 올리지 않았어요.</span>'; }
