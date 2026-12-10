@@ -1,5 +1,5 @@
 // 2차시 「기체의 압력과 부피 (탐구)」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210g';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210i';
 
 export const LESSON_ID = 'gas-2';
 export const LESSON_TITLE = '기체의 성질 2차시 · 기체의 압력과 부피 (탐구)';

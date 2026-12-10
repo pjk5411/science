@@ -719,7 +719,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210g').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210i').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -804,16 +804,20 @@ function hotBox(g,x,yb,w,h,T){g.b=[x,yb-h,x+w,yb];g.v=2.6*Math.sqrt((T+273)/293)
 
 /* 1. 스포이트 : 손으로 감싸면 안의 공기가 데워져 부피가 늘고 잉크가 밀려 올라감 */
 (function(){var hx=860,hy=250,T=20,dr=null,sv=$('#drSvg');
-  dragSvg(sv,{down:function(p){if(Math.hypot(p.x-hx,p.y-(hy+10))<110){dr={x:p.x-hx,y:p.y-hy};return true}return false},move:function(p){hx=cl(p.x-dr.x,90,910);hy=cl(p.y-dr.y,110,520)},up:function(){dr=null}});
+  dragSvg(sv,{down:function(p){if(Math.hypot(p.x-hx,p.y-(hy+10))<110){dr={x:p.x-hx,y:p.y-hy};return true}return false},move:function(p){hx=cl(p.x-dr.x,90,910);hy=cl(p.y-dr.y,110,470)},up:function(){dr=null}});
   $('#drReset').addEventListener('click',function(){hx=860;hy=250;T=20});
   animScene('sc-dropper',function(ms){var t=ms/1000;var h=Math.hypot(hx-500,hy-470)<150?1:0;T+=((h?34:20)-T)*.01;var k=(T+273)/293,s='';
+    var G='<g transform="translate('+hx+' '+hy+')">';
+    var HB=G+'<path d="M-96 -50 C-120 30 -86 126 -30 142 L56 142 C108 120 120 30 96 -50 C60 -80 -60 -80 -96 -50Z" fill="#D9A57A" stroke="#B5835C" stroke-width="3"/></g>';
+    var HF=G;[[-48,0],[-8,4],[32,2]].forEach(function(f,i){var y=f[0];HF+='<path d="M-104 '+y+' C-50 '+(y+34)+' 40 '+(y+34)+' 98 '+(y-6)+'" fill="none" stroke="#B5835C" stroke-width="40" stroke-linecap="round"/><path d="M-104 '+y+' C-50 '+(y+34)+' 40 '+(y+34)+' 98 '+(y-6)+'" fill="none" stroke="#F2C49B" stroke-width="34" stroke-linecap="round"/><path d="M-26 '+(y+14)+' v8 M24 '+(y+14)+' v8" stroke="#C48F66" stroke-width="3" stroke-linecap="round"/><ellipse cx="100" cy="'+(y-8)+'" rx="9" ry="12" fill="#F8E3D0" stroke="#B5835C" stroke-width="2"/>'});
+    HF+='<path d="M-90 120 C-120 80 -122 20 -104 -16" fill="none" stroke="#B5835C" stroke-width="38" stroke-linecap="round"/><path d="M-90 120 C-120 80 -122 20 -104 -16" fill="none" stroke="#F2C49B" stroke-width="32" stroke-linecap="round"/></g>';
     /* 거꾸로 세운 스포이트 : 위가 유리관 입구, 아래가 고무 부분 */
     var x=500,top=60,bulbY=470,gl=24,air0=150,air=air0*((k-1)*7+1),ink=60;
     s+='<rect x="'+(x-gl/2)+'" y="'+top+'" width="'+gl+'" height="'+(bulbY-top-60)+'" rx="8" fill="rgba(255,255,255,.08)" stroke="#d1d1d6" stroke-width="4"/>';
-    s+='<ellipse cx="'+x+'" cy="'+bulbY+'" rx="70" ry="90" fill="#FF6A3D"/>';
+    s+=HB+'<ellipse cx="'+x+'" cy="'+bulbY+'" rx="70" ry="90" fill="#FF6A3D"/>';
     var inkTop=bulbY-60-air-ink;s+='<rect x="'+(x-gl/2+3)+'" y="'+inkTop+'" width="'+(gl-6)+'" height="'+ink+'" fill="#5E5CE6"/>';
     s+=blob(x,bulbY-60-air/2,4,air/2-8,5,tcol(T),t*(1+(T-20)/10),6);
-    s+='<g transform="translate('+(hx-500)+' '+(hy-470)+')" opacity=".88"><path d="M'+(x-120)+' '+(bulbY-90)+' q-40 90 20 170 h200 q60 -80 20 -170z" fill="#F2C49B" stroke="#d9a074" stroke-width="3"/></g>'+(h?'':TX(850,150,'손을 끌어서 스포이트에 감싸 보세요','#a1a1a6',22,'end'));
+    s+=HF+(h?'':TX(850,150,'손을 끌어서 스포이트에 감싸 보세요','#a1a1a6',22,'end'));
     if(T>22)s+=AR(x+60,inkTop+ink/2,x+60,inkTop-40,'#FFD60A',6);
     s+=TX(x+90,inkTop+ink/2,'잉크','#a29bfe',28,'start');
     s+=TX(x-90,bulbY-60-air/2,'공기','#a1a1a6',26,'end')+TX(800,560,'스포이트 속 공기 '+T.toFixed(0)+' °C',T>22?'#FF6A3D':'#a1a1a6',30);
@@ -870,7 +874,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210g"></script>
-<script type="module" src="../../live-tv.js?v=20261210g"></script>
+<script src="gas-games.js?v=20261210i"></script>
+<script type="module" src="../../live-tv.js?v=20261210i"></script>
 </body>
 </html>

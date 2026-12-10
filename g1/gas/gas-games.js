@@ -236,10 +236,17 @@ const GI = { id: 'ice', n: 1, title: '얇은 얼음 건너기', link: '1차시 �
     const sh = this.shoes[this.shoe], A = sh.A, y = gy - 10 + (this.crack ? this.fall * 80 : 0);
     /* 사람 (실제 비율, 키 약 1.6 m를 약 150 px로) */
     cx.save(); cx.translate(px, y);
-    if (this.shoe === 'sled') { cx.fillStyle = '#8b5e34'; cx.fillRect(-70, -8, 140, 8); cx.fillStyle = '#ff6a3d'; cx.beginPath(); cx.ellipse(0, -22, 62, 14, 0, 0, 7); cx.fill(); cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.arc(66, -24, 12, 0, 7); cx.fill(); cx.fillStyle = '#c9a27a'; cx.fillRect(-60, -48, 40, 26); }
-    else { const step = Math.sin(this.x * 40) * 8; cx.strokeStyle = '#3a3a3c'; cx.lineWidth = 8; cx.beginPath(); cx.moveTo(-4, -70); cx.lineTo(-8 - step, -4); cx.moveTo(4, -70); cx.lineTo(8 + step, -4); cx.stroke();
-      cx.fillStyle = '#ff6a3d'; cx.fillRect(-16, -130, 32, 64); cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.arc(0, -146, 14, 0, 7); cx.fill(); cx.fillStyle = '#c9a27a'; cx.fillRect(14, -128, 30, 36);
-      if (this.shoe === 'shoe') { cx.fillStyle = '#8b5e34'; cx.beginPath(); cx.ellipse(-8 - step, -2, 26, 5, 0, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(8 + step, -2, 26, 5, 0, 0, 7); cx.fill(); } }
+    const limb = (x1, y1, x2, y2, w, c) => { cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); };
+    const head = (hx, hy) => { cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.ellipse(hx, hy, 13, 15, 0, 0, 7); cx.fill(); cx.fillStyle = '#3b2a20'; cx.beginPath(); cx.moveTo(hx - 14, hy - 2); cx.bezierCurveTo(hx - 16, hy - 20, hx + 14, hy - 24, hx + 14, hy - 4); cx.bezierCurveTo(hx + 6, hy - 12, hx - 6, hy - 12, hx - 14, hy - 2); cx.fill(); cx.fillStyle = '#3b2a20'; cx.beginPath(); cx.arc(hx + 6, hy - 1, 1.8, 0, 7); cx.fill(); };
+    if (this.shoe === 'sled') { cx.fillStyle = '#8b5e34'; cx.beginPath(); cx.roundRect(-72, -12, 144, 12, 6); cx.fill(); cx.fillStyle = '#6b4526'; cx.fillRect(-60, -4, 120, 4);
+      limb(-6, -26, 52, -24, 15, '#2f3b57'); limb(52, -24, 60, -18, 12, '#3a2e2a'); cx.fillStyle = '#ff6a3d'; cx.beginPath(); cx.moveTo(-30, -18); cx.bezierCurveTo(-34, -48, -30, -66, -18, -72); cx.bezierCurveTo(-8, -76, 6, -70, 8, -54); cx.lineTo(10, -20); cx.closePath(); cx.fill(); head(-14, -88);
+      cx.fillStyle = '#c9a27a'; cx.fillRect(14, -54, 32, 28); cx.fillStyle = '#a98456'; cx.fillRect(28, -54, 4, 28); limb(0, -56, 18, -42, 9, '#ff6a3d'); }
+    else { const step = Math.sin(this.x * 40) * 8;
+      limb(-4, -74, -6 - step * .6, -40, 15, '#2f3b57'); limb(-6 - step * .6, -40, -8 - step, -6, 12, '#2f3b57'); limb(4, -74, 6 + step * .6, -40, 15, '#2f3b57'); limb(6 + step * .6, -40, 8 + step, -6, 12, '#2f3b57');
+      cx.fillStyle = '#ff6a3d'; cx.beginPath(); cx.moveTo(-18, -72); cx.bezierCurveTo(-23, -98, -21, -120, -12, -130); cx.bezierCurveTo(-4, -136, 6, -136, 13, -130); cx.bezierCurveTo(22, -120, 23, -98, 18, -72); cx.closePath(); cx.fill(); cx.fillStyle = 'rgba(0,0,0,.14)'; cx.beginPath(); cx.moveTo(4, -130); cx.bezierCurveTo(22, -120, 23, -98, 18, -72); cx.lineTo(6, -72); cx.closePath(); cx.fill();
+      cx.fillStyle = '#f2c49b'; cx.fillRect(-4, -136, 8, 8); head(0, -148); cx.fillStyle = '#c9a27a'; cx.fillRect(14, -118, 32, 30); cx.fillStyle = '#a98456'; cx.fillRect(28, -118, 4, 30); limb(10, -122, 30, -96, 10, '#e55a2e'); limb(30, -96, 38, -92, 9, '#f2c49b');
+      if (this.shoe === 'shoe') { cx.fillStyle = '#5a3d22'; cx.beginPath(); cx.ellipse(-8 - step, -3, 26, 5, 0, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(8 + step, -3, 26, 5, 0, 0, 7); cx.fill(); }
+      else { cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.ellipse(-6 - step, -4, 8, 4, 0, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(10 + step, -4, 8, 4, 0, 0, 7); cx.fill(); } }
     cx.restore();
     /* 닿는 면적 표시 */
     cx.fillStyle = '#FFD60A'; const aw = this.shoe === 'sled' ? 140 : this.shoe === 'shoe' ? 52 : 12; cx.fillRect(px - aw / 2, gy - 12, aw, 4);
@@ -311,7 +318,7 @@ const GPIC = {
   boyle(w, h) { cx.strokeStyle = '#8e99a6'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(w * .2, h * .1); cx.lineTo(w * .2, h * .85); cx.lineTo(w * .85, h * .85); cx.stroke(); cx.strokeStyle = '#64D2FF'; cx.lineWidth = 4; cx.beginPath(); for (let p = .25; p <= 1; p += .02) { const X = w * .2 + p * w * .62, Y = h * .85 - (.12 / p) * h * .62; p <= .25 ? cx.moveTo(X, Y) : cx.lineTo(X, Y); } cx.stroke(); text('압력', w * .85, h * .95, '#fff', 14, 'center'); text('부피', w * .15, h * .1, '#fff', 14, 'center'); },
   bubble(w, h) { const gd = cx.createLinearGradient(0, 0, 0, h); gd.addColorStop(0, '#5fb8e8'); gd.addColorStop(1, '#0a3d7a'); cx.fillStyle = gd; cx.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(w / 2 + (i % 2 ? 14 : -14), h * (.85 - i * .17), 8 + i * 3, 0, 7); cx.stroke(); } text('?', w * .7, h * .3, '#FFD60A', 30, 'center'); },
   heat(w, h) { cx.strokeStyle = '#c7d3e0'; cx.lineWidth = 4; cx.strokeRect(w * .35, h * .15, w * .3, h * .55); cx.fillStyle = '#ff9f0a'; cx.fillRect(w * .35, h * .25, w * .3, 8); for (let i = 0; i < 8; i++) { cx.fillStyle = '#ff6a3d'; cx.beginPath(); cx.arc(w * (.38 + (i * 31 % 24) / 100), h * (.33 + (i * 19 % 34) / 100), 7, 0, 7); cx.fill(); } cx.fillStyle = '#ff453a'; for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(w * (.42 + i * .08), h * .9); cx.quadraticCurveTo(w * (.44 + i * .08), h * .72, w * (.46 + i * .08), h * .9); cx.fill(); } },
-  charles(w, h) { cx.strokeStyle = '#8e99a6'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(w * .2, h * .1); cx.lineTo(w * .2, h * .85); cx.lineTo(w * .85, h * .85); cx.stroke(); cx.strokeStyle = '#64D2FF'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(w * .2, h * .85); cx.lineTo(w * .8, h * .2); cx.stroke(); text('온도(°C)', w * .85, h * .95, '#fff', 14, 'center'); text('부피', w * .15, h * .1, '#fff', 14, 'center'); text('0', w * .2, h * .95, '#fff', 14, 'center'); },
+  charles(w, h) { const X = (t) => w * (.1 + .8 * (t + 300) / 400), Y = (v) => h * .82 - v * h * .42; cx.strokeStyle = '#8e99a6'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(X(0), h * .08); cx.lineTo(X(0), h * .82); cx.moveTo(w * .1, h * .82); cx.lineTo(w * .92, h * .82); cx.stroke(); cx.strokeStyle = '#64D2FF'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(X(-273), Y(0)); cx.lineTo(X(100), Y(373 / 273)); cx.stroke(); cx.setLineDash([5, 5]); cx.strokeStyle = '#8e99a6'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X(0), Y(1)); cx.lineTo(X(-273), Y(1)); cx.stroke(); cx.setLineDash([]); text('온도(°C)', w * .92, h * .95, '#fff', 14, 'right'); text('부피', X(0) + 6, h * .08, '#fff', 14, 'left'); text('0', X(0), h * .93, '#fff', 14, 'center'); text('-273', X(-273), h * .93, '#fff', 14, 'center'); },
   hab(w, h) { cx.fillStyle = '#ff9f0a'; cx.beginPath(); cx.arc(w / 2, h * .35, h * .22, Math.PI * .85, Math.PI * 2.15); cx.lineTo(w / 2 + 12, h * .65); cx.lineTo(w / 2 - 12, h * .65); cx.fill(); cx.fillStyle = '#8b5e34'; cx.fillRect(w / 2 - 14, h * .72, 28, 18); cx.fillStyle = '#ff453a'; cx.beginPath(); cx.moveTo(w / 2 - 6, h * .66); cx.quadraticCurveTo(w / 2, h * .55, w / 2 + 6, h * .66); cx.fill(); }
 };
 const GS = { gate: true, id: 'gsurv', n: 8, title: '단원 서바이벌', link: '8차시 단원 정리',
@@ -339,7 +346,86 @@ const GS = { gate: true, id: 'gsurv', n: 8, title: '단원 서바이벌', link: 
     hud('<b>점수 ' + this.pts + '</b>', q ? '<b>' + Math.max(0, Math.ceil(this.t)) + '초</b>' : '');
   } };
 
-const GAMES = { ice: GI, marsh: GM, rocket: GR, balloon: GB, gsurv: GS }; let G = GAMES[root.dataset.game]; if (!G) return;
+
+/* ---------- 기체 2차시 압력 센서 맞히기 (보일 법칙 · 압력 = 20 / 부피) ---------- */
+const GP = { id: 'sensor', n: 2, title: '압력 센서 맞히기', link: '2차시 기체의 압력과 부피',
+  how: '주사기 속 공기는 20 mL일 때 1.00 기압이에요. 센서가 목표 압력을 가리키려면 피스톤을 몇 mL에 놓아야 할까요? 피스톤을 끌거나 슬라이더로 위치를 정한 뒤 「측정하기」를 누르면 센서 값이 나타나요. 기회는 판마다 한 번!',
+  note: '기록 기준: 세 판에서 목표 압력과 차이 난 정도(%)를 더한 값이에요. 작을수록 좋아요. (온도는 일정하고, 몸통은 쥐지 않아요.)',
+  better: 'low', fmt: (v) => v + ' %',
+  targets: [2, 1.25, 4], V0: 20, X0: 170, MP: 36,
+  init() { this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.P = null; this.go = false; this.drag = false; },
+  ui() { return '<div class="grow"><span class="chipb" id="spChip"></span></div><div class="grow"><span>피스톤을 놓을 위치</span><span class="val" id="spO"></span></div><div class="grow"><button class="gb gh" id="spm">−</button><input type="range" id="spv" min="4" max="20" step="0.5" value="20"><button class="gb gh" id="spp">+</button></div><div class="grow"><button class="gb" id="spgo" style="min-width:220px">측정하기</button></div>'; },
+  sel() { return +$('#spv').value; },
+  bind() { const u = () => { $('#spO').textContent = this.sel().toFixed(1) + ' mL'; if (!this.go) this.draw(); }; this.u = u; $('#spv').oninput = u; $('#spm').onclick = () => { $('#spv').stepDown(); u(); }; $('#spp').onclick = () => { $('#spv').stepUp(); u(); }; $('#spgo').onclick = () => this.measure(); this.chip(); u(); },
+  chip() { const c = $('#spChip'); if (c) c.textContent = (Math.min(this.r, 2) + 1) + '판 목표: 센서 ' + this.targets[Math.min(this.r, 2)].toFixed(2) + ' 기압'; },
+  down(e) { if (this.go) return; this.drag = true; this.move(e); },
+  move(e) { if (!this.drag || this.go) return; const p = pt(e), v = Math.round((p.x - this.X0) / this.MP * 2) / 2; $('#spv').value = Math.max(4, Math.min(20, v)); this.u(); },
+  up() { this.drag = false; },
+  measure() {
+    if (this.go || this.r >= 3) return; this.go = true; $('#spgo').disabled = true; const to = this.sel(), from = this.V0; let t = 0;
+    loop((dt) => { t = Math.min(1, t + dt * .9); this.V = from + (to - from) * t; this.draw();
+      if (t >= 1) { this.go = false; this.P = this.V0 / this.V; this.draw(); const tg = this.targets[this.r], err = Math.round(Math.abs(this.P / tg - 1) * 100); this.sum += err; this.res.push(tg.toFixed(2) + '기압 ' + err + '%');
+        msg('센서 ' + this.P.toFixed(2) + ' 기압 (부피 ' + to.toFixed(1) + ' mL) · 목표와 ' + err + '% 차이' + (err === 0 ? ' 완벽!' : ''), err <= 5 ? 'ok' : ''); this.r++;
+        if (this.r >= 3) finish(this.sum, this.res.join(' · ')); else setTimeout(() => { this.V = this.V0; this.P = null; $('#spgo').disabled = false; this.chip(); this.draw(); }, 1500); return false; } });
+  },
+  draw() {
+    cx.clearRect(0, 0, W, H); cx.fillStyle = '#0b1b2b'; cx.fillRect(0, 0, W, H);
+    const x0 = this.X0, mp = this.MP, cy = H * .46, hh = 150, xp = x0 + this.V * mp;
+    cx.fillStyle = 'rgba(255,255,255,.06)'; cx.strokeStyle = '#c7d3e0'; cx.lineWidth = 4; cx.fillRect(x0, cy - hh / 2, 20 * mp, hh); cx.strokeRect(x0, cy - hh / 2, 20 * mp, hh);
+    for (let v = 0; v <= 20; v++) { cx.fillStyle = '#8e99a6'; cx.fillRect(x0 + v * mp, cy - hh / 2, 2, v % 5 ? 10 : 18); if (v % 5 === 0) text(v + ' mL', x0 + v * mp, cy - hh / 2 - 10, '#8e99a6', 14, 'center'); }
+    /* 노즐 + 압력 센서 */
+    cx.fillStyle = '#c7d3e0'; cx.fillRect(x0 - 34, cy - 10, 34, 20);
+    cx.fillStyle = '#1f3347'; cx.strokeStyle = '#64D2FF'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(x0 - 154, cy - 46, 120, 92, 12); cx.fill(); cx.stroke();
+    text('압력 센서', x0 - 94, cy - 22, '#8fb8d8', 14, 'center'); text(this.P === null ? '?' : this.P.toFixed(2), x0 - 94, cy + 14, this.P === null ? '#a1a1a8' : '#FFD60A', this.P === null ? 34 : 30, 'center'); text('기압', x0 - 94, cy + 36, '#8fb8d8', 14, 'center');
+    /* 공기 입자: 같은 개수 14개, 공간이 줄면 촘촘해짐 */
+    for (let i = 0; i < 14; i++) { const fx = ((i * 37) % 11 + .5) / 11, fy = ((i * 53) % 9 + .5) / 9; cx.fillStyle = '#64D2FF'; cx.beginPath(); cx.arc(x0 + 12 + fx * Math.max(10, xp - x0 - 28), cy - hh / 2 + 16 + fy * (hh - 32), 7, 0, 7); cx.fill(); }
+    cx.fillStyle = '#ff9f0a'; cx.fillRect(xp - 8, cy - hh / 2 + 4, 16, hh - 8); cx.fillRect(xp + 8, cy - 10, W - xp, 20);
+    if (!this.go && this.V === this.V0) { const gx = x0 + this.sel() * mp; cx.strokeStyle = 'rgba(255,159,10,.7)'; cx.setLineDash([6, 6]); cx.lineWidth = 3; cx.strokeRect(gx - 8, cy - hh / 2 + 4, 16, hh - 8); cx.setLineDash([]); text('여기에 놓기', gx, cy + hh / 2 + 30, '#ffb84d', 16, 'center'); }
+    text('공기 ' + this.V.toFixed(1) + ' mL', x0 + 10 * mp, H * .8, '#fff', 22, 'center'); text('처음: 20 mL → 1.00 기압', x0 + 10 * mp, H * .8 + 34, '#a1a1a8', 18, 'center');
+    hud('<b>' + Math.min(this.r + 1, 3) + ' / 3판</b>', '차이 합계 <b>' + this.sum + ' %</b>');
+  } };
+
+/* ---------- 기체 6차시 물 온도 맞추기 (샤를 법칙 · 부피 = 27.2 × (t+273) / 293) ---------- */
+const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 기체의 온도와 부피',
+  how: '끝을 막은 주사기 속 공기는 20 °C에서 27.2 mL, 80 °C에서 32.8 mL였어요(탐구 2의 표). 피스톤이 목표 부피(노란 점선)에 오려면 물의 온도를 몇 °C로 해야 할까요? 온도를 정하고 「물에 넣기」를 누르세요. 기회는 판마다 한 번!',
+  note: '기록 기준: 세 판에서 목표 부피가 되는 온도와 차이 난 정도(°C)를 더한 값이에요. 작을수록 좋아요. (압력은 일정하고, 공기를 다 데울 때까지 기다려요.)',
+  better: 'low', fmt: (v) => v + ' °C',
+  targets: [30.0, 28.5, 31.5], V0: 27.2,
+  vol(t) { return this.V0 * (t + 273) / 293; }, tOf(v) { return v * 293 / this.V0 - 273; },
+  init() { this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.T = 20; this.go = false; },
+  ui() { return '<div class="grow"><span class="chipb" id="wtChip"></span></div><div class="grow"><span>물의 온도</span><span class="val" id="wtO"></span></div><div class="grow"><button class="gb gh" id="wtm">−</button><input type="range" id="wtv" min="20" max="80" step="1" value="20"><button class="gb gh" id="wtp">+</button></div><div class="grow"><button class="gb" id="wtgo" style="min-width:220px">물에 넣기</button></div>'; },
+  sel() { return +$('#wtv').value; },
+  bind() { const u = () => { $('#wtO').textContent = this.sel() + ' °C'; if (!this.go) { this.T = this.sel() === 20 || this.V === this.V0 ? this.sel() : this.T; this.draw(); } }; this.u = u; $('#wtv').oninput = u; $('#wtm').onclick = () => { $('#wtv').stepDown(); u(); }; $('#wtp').onclick = () => { $('#wtv').stepUp(); u(); }; $('#wtgo').onclick = () => this.dip(); this.chip(); u(); },
+  chip() { const c = $('#wtChip'); if (c) c.textContent = (Math.min(this.r, 2) + 1) + '판 목표: 피스톤을 ' + this.targets[Math.min(this.r, 2)].toFixed(1) + ' mL까지'; },
+  dip() {
+    if (this.go || this.r >= 3) return; this.go = true; $('#wtgo').disabled = true; const t1 = this.sel(); let t = 0;
+    loop((dt) => { t = Math.min(1, t + dt * .6); this.T = 20 + (t1 - 20) * t; this.V = this.vol(this.T); this.draw();
+      if (t >= 1) { this.go = false; const tg = this.targets[this.r], tc = this.tOf(tg), err = Math.round(Math.abs(t1 - tc)); this.sum += err; this.res.push(tg.toFixed(1) + ' mL ' + err + ' °C');
+        msg('부피 ' + this.V.toFixed(1) + ' mL · 목표 ' + tg.toFixed(1) + ' mL는 약 ' + Math.round(tc) + ' °C일 때예요 · ' + err + ' °C 차이' + (err === 0 ? ' 완벽!' : ''), err <= 3 ? 'ok' : ''); this.r++;
+        if (this.r >= 3) finish(this.sum, this.res.join(' · ')); else setTimeout(() => { this.V = this.V0; this.T = 20; $('#wtv').value = 20; $('#wtgo').disabled = false; this.chip(); this.u(); }, 2200); return false; } });
+  },
+  draw() {
+    cx.clearRect(0, 0, W, H); cx.fillStyle = '#0b1b2b'; cx.fillRect(0, 0, W, H);
+    const bx = 250, bw = 340, by = 70, bh = 480, bx0 = 420, yb = 410, mp = 9, k = Math.max(0, Math.min(1, (this.T - 20) / 60));
+    const lerpc = (a, b) => Math.round(a + (b - a) * k); const wc = 'rgb(' + lerpc(40, 205) + ',' + lerpc(120, 80) + ',' + lerpc(180, 50) + ')';
+    cx.fillStyle = wc; cx.globalAlpha = .55; cx.fillRect(bx, by, bw, bh); cx.globalAlpha = 1; cx.strokeStyle = '#d1d1d6'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(bx, by - 14); cx.lineTo(bx, by + bh); cx.lineTo(bx + bw, by + bh); cx.lineTo(bx + bw, by - 14); cx.stroke();
+    text('물 ' + Math.round(this.T) + ' °C', bx + bw / 2, by + bh + 34, '#fff', 22, 'center');
+    /* 주사기: 아래 끝이 막혀 있고 몸통 전체가 물에 잠김 */
+    const sx = bx0 - 45, sw = 90, top = yb - 36 * mp, yp = yb - this.V * mp;
+    cx.fillStyle = 'rgba(255,255,255,.08)'; cx.strokeStyle = '#e5e5ea'; cx.lineWidth = 4; cx.fillRect(sx, top, sw, yb - top); cx.strokeRect(sx, top, sw, yb - top); cx.fillStyle = '#e5e5ea'; cx.fillRect(sx + sw / 2 - 8, yb, 16, 22);
+    for (let v = 0; v <= 35; v++) { cx.fillStyle = '#c7d3e0'; cx.fillRect(sx + sw - (v % 5 ? 10 : 20), yb - v * mp, v % 5 ? 10 : 20, 2); if (v % 5 === 0 && v > 0) text(v, sx + sw + 8, yb - v * mp + 5, '#e5e5ea', 14, 'left'); }
+    for (let i = 0; i < 16; i++) { const fx = ((i * 37) % 11 + .5) / 11, fy = ((i * 53) % 9 + .5) / 9; cx.fillStyle = '#64D2FF'; cx.beginPath(); cx.arc(sx + 12 + fx * (sw - 24), yb - 10 - fy * Math.max(12, this.V * mp - 22), 6, 0, 7); cx.fill(); }
+    cx.fillStyle = '#ff9f0a'; cx.fillRect(sx + 4, yp - 8, sw - 8, 14); cx.fillRect(bx0 - 6, 30, 12, yp - 38); cx.fillRect(bx0 - 30, 20, 60, 12);
+    const tv = this.targets[Math.min(this.r, 2)]; cx.strokeStyle = '#FFD60A'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.moveTo(sx - 70, yb - tv * mp); cx.lineTo(sx + sw - 22, yb - tv * mp); cx.stroke(); cx.setLineDash([]);
+    text('목표 ' + tv.toFixed(1) + ' mL', sx - 76, yb - tv * mp + 6, '#FFD60A', 18, 'right');
+    /* 온도계 */
+    const tx = 760, ty0 = 120, ty1 = 470, f = (this.T - 0) / 100; cx.fillStyle = '#2c2c2e'; cx.strokeStyle = '#d1d1d6'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(tx - 12, ty0, 24, ty1 - ty0, 12); cx.fill(); cx.stroke(); cx.fillStyle = '#ff453a'; cx.fillRect(tx - 6, ty1 - f * (ty1 - ty0 - 20) - 10, 12, f * (ty1 - ty0 - 20) + 10); cx.beginPath(); cx.arc(tx, ty1 + 20, 20, 0, 7); cx.fill();
+    for (let t = 0; t <= 100; t += 20) { const y = ty1 - t / 100 * (ty1 - ty0 - 20) - 10; cx.fillStyle = '#d1d1d6'; cx.fillRect(tx + 14, y, 12, 2); text(t, tx + 32, y + 5, '#a1a1a8', 14, 'left'); }
+    text('°C', tx, ty0 - 12, '#a1a1a8', 16, 'center'); text('공기 ' + this.V.toFixed(1) + ' mL', 930, 250, '#fff', 22, 'center');
+    hud('<b>' + Math.min(this.r + 1, 3) + ' / 3판</b>', '차이 합계 <b>' + this.sum + ' °C</b>');
+  } };
+
+const GAMES = { ice: GI, sensor: GP, wtemp: GW, marsh: GM, rocket: GR, balloon: GB, gsurv: GS }; let G = GAMES[root.dataset.game]; if (!G) return;
 const draw0 = G.draw; G.draw = function () { ensureFit(); draw0.apply(G, arguments); };
 function start() {
   cancelAnimationFrame(raf); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;
