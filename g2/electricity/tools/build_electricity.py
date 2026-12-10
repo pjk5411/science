@@ -65,10 +65,12 @@ if 'EEConn6' in sims:
     core += (SRC / 'conn6-core.js').read_text(encoding='utf-8') + '\n'
 if 'EEBill7' in sims:
     core += (SRC / 'bill7-core.js').read_text(encoding='utf-8') + '\n'
-if 'EECoil8' in sims or 'EEForce9' in sims:
+if 'EECoil8' in sims or 'EEForce9' in sims or 'EEMotor10' in sims:
     core += (SRC / 'coil8-core.js').read_text(encoding='utf-8') + '\n'
 if 'EEForce9' in sims:
     core += (SRC / 'force9-core.js').read_text(encoding='utf-8') + '\n'
+if 'EEMotor10' in sims:
+    core += (SRC / 'motor10-core.js').read_text(encoding='utf-8') + '\n'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (전기와 자기 단원 전체 게임 모음 electricity-games.js)
@@ -84,7 +86,7 @@ out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js', 'conn6-core.js', 'bill7-core.js', 'coil8-core.js', 'force9-core.js'):
+for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js', 'conn6-core.js', 'bill7-core.js', 'coil8-core.js', 'force9-core.js', 'motor10-core.js'):
     if (SRC / _core).exists():
         (R / 'g2' / 'electricity' / _core).write_text((SRC / _core).read_text(encoding='utf-8'), encoding='utf-8')
 
@@ -104,7 +106,8 @@ DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 ·
         6: '간판과 장식 전구, 계기 영점 맞추기·눈금 읽기, 전선을 끌어 잇는 직렬·병렬 회로 만들기, 멀티탭과 퓨즈 · 게임 합성 저항 스피드 · 정리 카드',
         7: '플러그를 꽂는 에너지 전환, 시계를 돌려 비교하는 소비 전력, 누진 요금 고지서 · 게임 우리 집 전기요금 고지서 · 정리 카드',
         8: '떠 있는 액자, 철 가루로 막대자석과 코일 비교, 전선을 바꿔 꽂는 코일 회로, 오른손으로 N극 찾기, 전자석 기중기 · 게임 바늘을 돌려라 · 정리 카드 · 도전(곧은 전선에서 코일까지)',
-        9: '선풍기 속 전동기, 그네 코일 실험(전류·자석 바꾸기), 극으로 밀릴지 끌릴지 예상하기 · 게임 코일 그네 높이 올리기 · 정리 카드'}
+        9: '선풍기 속 전동기, 그네 코일 실험(전류·자석 바꾸기), 극으로 밀릴지 끌릴지 예상하기 · 게임 코일 그네 높이 올리기 · 정리 카드',
+        10: '전동기가 계속 도는 원리(직접 방향 바꾸기·정류자), 스피커 속 코일, 생활 속 활용 · 게임 진동판 따라 하기 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))

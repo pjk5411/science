@@ -968,11 +968,52 @@ const eeForce9 = (make, hint, bar) => (it, el, prev) => {
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
 
+/* 10차시 · 전동기와 활용 : 전동기 돌리기 · 스피커 속 코일 (g2/electricity/motor10-core.js 를 함께 씀) */
+let EM10_LOAD = null;
+function loadEMotor10() {
+  if (window.EEMotor10) return Promise.resolve();
+  if (!EM10_LOAD) {
+    EM10_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/motor10-core.js?v=20261211d';
+      sc.onload = res; sc.onerror = () => { EM10_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    }));
+  }
+  return EM10_LOAD;
+}
+const eeMotor10 = (make, hint, tools) => (it, el, prev) => {
+  const past = (prev && prev.n) || 0;
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="emCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' + tools.map((b) => '<button class="chip" data-t="' + b[0] + '">' + b[1] + '</button>').join('') + '</div>' +
+    '<p class="small mute" id="emMsg" style="margin-top:8px">' + hint + '</p>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><button class="chip" id="emRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button></div>' +
+    '<div id="emLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
+  const cv = el.querySelector('#emCv'), log = el.querySelector('#emLog');
+  const btns = [...el.querySelectorAll('[data-t]')];
+  let core = null, best = past;
+  const paint = () => { if (core) btns.forEach((b) => { const k = b.dataset.t; if (k !== 'flipMagnet') b.classList.toggle('sel', !!core[k]()); }); };
+  loadEMotor10().then(() => {
+    if (!el.isConnected) return;
+    core = window.EEMotor10[make]();
+    canvasLoop(cv, 1120, 760, () => core, () => {
+      best = Math.max(best, core.info().n);
+      core.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:6px 10px;border-radius:10px;background:rgba(127,127,127,.14)'; d.innerHTML = s; log.appendChild(d); });
+    }).start();
+    btns.forEach((b) => { b.onclick = () => { const k = b.dataset.t; if (k === 'flipMagnet') core.flipMagnet(); else core[k](!core[k]()); paint(); }; });
+    cv.addEventListener('pointerdown', paint);
+    el.querySelector('#emRe').onclick = () => { core.reset(); log.innerHTML = ''; paint(); };
+  }).catch(() => { el.querySelector('#emMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
+  return () => ({ n: Math.max(best, core ? core.info().n : 0) });
+};
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
   'sim-filing': eeCoil8('createFiling', '철 가루 통을 끌어 판 위에서 흔들어요. 코일의 스위치도 눌러 보세요.'), 'sim-coil': eeCoil8('createCoil', '스위치를 닫고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요.', true),
   'sim-swing': eeForce9('createSwing', '스위치를 누르고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요. 자석은 좌우로 끌 수 있어요.', true), 'sim-pole9': eeForce9('createPole', '자석과 전지를 눌러 바꾸고, 먼저 골라 보세요.'),
+  'sim-motor': eeMotor10('createMotor', '스위치를 누르고, 코일이 멈추려는 때에 방향 바꾸기를 눌러요. 그다음 정류자를 연결해요.', [['auto', '정류자 연결'], ['strong', '센 자석'], ['flipMagnet', '자석 뒤집기']]), 'sim-speaker': eeMotor10('createSpeaker', '왼쪽 전류 손잡이를 위아래로 끌어요.', [['ac', '번갈아 흘리기'], ['fast', '빠르게'], ['big', '전류 세게']]),
   ...GAS_SIMS,
 };

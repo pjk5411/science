@@ -117,6 +117,7 @@ export const UNITS = [
       { id: 'electricity-7', n: 7, title: '전기 에너지의 전환과 소비 전력', std: ['9과14-03'], page: 'lesson7.html' },
       { id: 'electricity-8', n: 8, title: '코일 주위의 자기장', std: ['9과14-04'], page: 'lesson8.html' },
       { id: 'electricity-9', n: 9, title: '자기장 속 코일이 받는 힘', std: ['9과14-04'], page: 'lesson9.html' },
+      { id: 'electricity-10', n: 10, title: '전동기와 생활 속 활용', std: ['9과14-04'], page: 'lesson10.html' },
     ],
   },
 ];
