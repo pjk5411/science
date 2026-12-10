@@ -786,7 +786,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210o').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210p').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -870,6 +870,12 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
   s+='<ellipse cx="420" cy="440" rx="44" ry="18" fill="#1d1d1f"/><circle cx="374" cy="436" r="15" fill="#F2C49B"/><rect x="360" y="426" width="26" height="10" rx="3" fill="#64D2FF"/>';
   $('#cvSvg').innerHTML=s});
 
+
+/* 타원 칸 속 입자(상태 유지) : 칸이 눌려 작아지는 동안 입자는 계속 움직이며, 줄어든 만큼 더 빨라졌다가 원래 빠르기로 돌아온다 */
+function cellGas(key,rx,ry,n,r,v,fs){var S=sg(key,{n:n,r:r,v:v,rel:.05,fs:fs||.5,box:[-rx,-ry,rx,ry],f:function(x,y){return (Math.hypot(x/rx,y/ry)-1)*Math.min(rx,ry)}});
+  var shr=S.ry?Math.max(0,(S.ry-ry)/ry):0;S.rx=rx;S.ry=ry;S.f=function(x,y){var m=Math.min(S.rx,S.ry);return (Math.hypot(x/S.rx,y/S.ry)-1)*m};
+  if(shr>0)S.p.forEach(function(q){q.vx*=1+2.2*shr;q.vy*=1+2.2*shr});S.step();return S}
+
 /* 1. 뽁뽁이 : 눌리면 칸의 부피가 줄고 압력이 커짐 */
 (function(){var d=0,td=0,sv=$('#wrSvg'),g=null;
   function ans(){return $('#sc-wrap').classList.contains('show-ans')}
@@ -877,7 +883,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
   $('#wrReset').addEventListener('click',function(){td=0});
   animScene('sc-wrap',function(ms){var t=ms/1000;d+=(td-d)*.3;var gy=440,s='<rect x="40" y="'+gy+'" width="780" height="14" fill="#5f6368"/>',A=ans();
     for(var i=0;i<5;i++){var cx=150+i*140,under=i>=1&&i<=3,k=under?1-.45*d:1,rx=58*(under?1+.18*d:1),ry=58*k,cy=gy-ry;
-      s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(100,210,255,.15)" stroke="#9fd3ef" stroke-width="4"/>'+blob(cx,cy,rx-12,ry-12,6,GC,t*(under?1+d:1),7);
+      s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(100,210,255,.15)" stroke="#9fd3ef" stroke-width="4"/>'+'<g transform="translate('+cx+' '+cy+')">'+cellGas('wrp'+i,rx-6,ry-6,7,6,1.8,.55).svg(GC)+'</g>';
       if(A&&under&&d>.5){s+=AR(cx,cy-ry+6,cx,cy-ry-40*d,'#FF453A',6)}}
     var cy0=gy-58*(1-.45*d)*2-(1-d)*60;
     s+='<path d="M290 '+(cy0-180)+' L570 '+(cy0-180)+' L550 '+cy0+' L310 '+cy0+'z" fill="rgba(255,255,255,.18)" stroke="#d1d1d6" stroke-width="5"/>'+TX(430,cy0-80,'유리컵','#d1d1d6',30);
@@ -894,7 +900,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
     s+='<path d="M0 600 L300 120 L420 220 L560 60 L1000 600z" fill="#9BC59D"/><path d="M520 120 L560 60 L600 120 L580 110 L560 125 L540 110z" fill="#fff"/>';
     var y=560-500*h/3000;s+='<line x1="80" y1="560" x2="80" y2="60" stroke="#5f6368" stroke-width="3"/>';[0,1000,2000,3000].forEach(function(m){var yy=560-500*m/3000;s+='<line x1="70" y1="'+yy+'" x2="90" y2="'+yy+'" stroke="#5f6368" stroke-width="3"/>'+TX(100,yy+8,m+' m','#5f6368',20,'start')});
     s+='<circle cx="80" cy="'+y+'" r="22" fill="#d93025" stroke="#fff" stroke-width="5"/>'+TX(130,y-30,'끌어 보세요','#d93025',20,'start');
-    s+=bag(760,330,k,'과자');
+    s+=bag(760,330,k,'')+'<g transform="translate(760 330)">'+(function(){var w=120*Math.min(1.25,Math.pow(k,.35))-14,h=150*Math.min(1.35,Math.pow(k,.5))-14;return cellGas('snP',w,h,14,7,2.0,.6).svg('#1a73e8')})()+'</g>';
     s+='<rect x="190" y="440" width="300" height="120" rx="16" fill="#fff" opacity=".92"/>'+TX(340,485,'바깥 공기의 압력','#5f6368',24)+TX(340,535,P.toFixed(2)+' 기압','#1a73e8',36,'middle',700);
     for(var a=0;a<8;a++){var an=a*Math.PI/4,L=50*P;s+=AR(760+Math.cos(an)*(225),330+Math.sin(an)*(225),760+Math.cos(an)*(225-L),330+Math.sin(an)*(225-L),'#1a73e8',6)}
     sv.innerHTML=s},function(){h=0;k=1});
@@ -972,9 +978,7 @@ endScene([
   function(t){/* 압력 ↑ → 부피 ↓ : 눌리는 뽁뽁이 (칸 속 입자가 움직이며, 눌린 칸은 더 자주 부딪힌다) */
     var d=ewave(t,4),gy=210,s='<rect x="30" y="'+gy+'" width="400" height="10" fill="#5f6368"/>';
     for(var i=0;i<4;i++){var cx=95+i*90,und=i===1||i===2,ry=38*(und?1-.45*d:1),rx=38*(und?1+.18*d:1),cy=gy-ry;
-      var S=sg('wr'+i,{n:5,r:3.4,v:1.6,rel:.05,fs:.4,box:[-40,-40,40,40],f:function(x,y){return 0}});
-      S.f=(function(S){return function(x,y){var m=Math.min(S.rx,S.ry);return (Math.hypot(x/S.rx,y/S.ry)-1)*m}})(S);
-      var shr=S.ry?Math.max(0,(S.ry-ry)/ry):0;S.rx=rx;S.ry=ry;if(shr>0)S.p.forEach(function(q){q.vx*=1+2.2*shr;q.vy*=1+2.2*shr});S.step();
+      var S=cellGas('wr'+i,rx-4,ry-4,5,3.6,1.6,.4);
       s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(100,210,255,.12)" stroke="#9fd3ef" stroke-width="3"/><g transform="translate('+cx+' '+cy+')">'+S.svg('#64D2FF')+'</g>'}
     var cb=gy-2*38*(1-.45*d)-(1-d)*30;s+='<path d="M140 '+(cb-90)+' H320 L305 '+cb+' H155z" fill="rgba(255,255,255,.18)" stroke="#d1d1d6" stroke-width="3"/>';
     return s+ET(230,30,'눌린 칸 : 부피 ↓ → 압력 ↑','#FF8A80',18)},
@@ -993,7 +997,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210o"></script>
-<script type="module" src="../../live-tv.js?v=20261210o"></script>
+<script src="gas-games.js?v=20261210p"></script>
+<script type="module" src="../../live-tv.js?v=20261210p"></script>
 </body>
 </html>
