@@ -91,35 +91,47 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
     s+='<ellipse cx="460" cy="'+(214+k*30)+'" rx="40" ry="20" fill="#F2C49B"/>'+TX(650,250,'넓은 머리 : 손이 덜 아픔','#1d1d1f',24,'start')+TX(650,380,'뾰족한 끝 : 잘 꽂힘','#1d1d1f',24,'start');el.innerHTML=s}
 });
 
-/* 2. 쇠구슬 페트병 흔들기 */
+/* 2. 쇠구슬 페트병 흔들기 : 병이 움직이는 벽이다. 쇠구슬은 중력을 받으며 움직이는 벽과 충돌(v' = 2u - v 꼴)하고,
+   오른쪽 벽(병 바닥)에 부딪힐 때 주는 충격량이 손바닥에 느껴지는 힘이다 */
+/* 손 : 오른손을 옆에서 본 모습(손바닥이 왼쪽 = 병 바닥을 민다). 원점 = 손바닥이 병 바닥에 닿는 점 */
+function shHand(){var SK='#F2C49B',SD='#E4AC80',ED='#B5835C',CR='#C48F66';
+  var s='<path d="M8 120 L8 240 L96 240 L92 120Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3"/><path d="M-2 232 H106 V340 H-2Z" fill="#48484a"/><path d="M-2 232 H106" stroke="#636366" stroke-width="5"/>';/* 손목·팔 + 소매 */
+  /* 뒤쪽 세 손가락(끝만 보임) */
+  [[34,-120,-34],[26,-104,-18],[18,-82,0]].forEach(function(f,i){var x=14+f[0]*.6+i*12;s+='<path d="M'+(x)+' -20 L'+(x)+' '+f[1]+' C'+x+' '+(f[1]-16)+' '+(x+26)+' '+(f[1]-16)+' '+(x+26)+' '+f[1]+' L'+(x+26)+' -20Z" fill="'+SD+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>'});
+  /* 손바닥 */
+  s+='<path d="M2 -30 L2 110 C2 150 24 170 56 170 C84 170 98 150 96 118 L92 20 C90 -10 60 -30 36 -30Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>';
+  /* 검지(가장 앞) : 위로 뻗음 */
+  s+='<path d="M2 -20 L2 -146 C2 -166 34 -166 34 -146 L36 -20Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>';
+  s+='<path d="M3 -62 Q18 -56 35 -62 M3 -104 Q18 -98 35 -104" fill="none" stroke="'+CR+'" stroke-width="2.6" stroke-linecap="round"/>';
+  /* 엄지(앞으로 향해 짧게 보임) + 손톱 */
+  s+='<path d="M-8 52 C-12 30 6 18 26 24 C50 32 58 62 48 96 C40 112 14 114 2 100 C-6 88 -8 70 -8 52Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3"/>';
+  s+='<path d="M4 34 C10 26 22 28 26 36 C28 46 22 54 12 54 C4 52 2 42 4 34Z" fill="#FBE3D2" stroke="#C9966E" stroke-width="2"/>';
+  s+='<path d="M52 70 C46 84 36 92 24 96" fill="none" stroke="'+CR+'" stroke-width="2.4" stroke-linecap="round"/>';
+  return s}
+/* 쇠구슬끼리도 겹치지 않게 : 같은 질량의 탄성 충돌 + 겹침 풀기 */
+function balls(g){var P=g.p,d=g.r*2;for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){var a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy);if(D<d&&D>1e-4){var nx=dx/D,ny=dy/D,ov=(d-D)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+  var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){var k=-(1+g.e)/2*rv;a.vx-=k*nx;a.vy-=k*ny;b.vx+=k*nx;b.vy+=k*ny}}}
+  var B=g.b,r=g.r;P.forEach(function(q){q.x=cl(q.x,B[0]+r,B[2]-r);q.y=cl(q.y,B[1]+r,B[3]-r)})}
 (function(){
-  var sv=$('#shSvg'),N=$('#shN'),bx=300,by=240,vx=0,vy=0,drag=null,last=null,B=[],hits=[],pf=0,BW=360,BH=180;
-  function set(n){while(B.length<n)B.push({x:rnd(14,BW-14),y:rnd(14,BH-14),vx:0,vy:0});B.length=n}
-  N.addEventListener('input',function(){set(+N.value);$('#shNO').textContent=N.value+'개'});
-  sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);drag={dx:p.x-bx,dy:p.y-by};last=p;sv.setPointerCapture(e.pointerId)});
-  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);var nx=cl(p.x-drag.dx,40,500),ny=cl(p.y-drag.dy,130,380);vx=nx-bx;vy=ny-by;bx=nx;by=ny;
-    B.forEach(function(q){q.x-=vx;q.y-=vy})});
-  sv.addEventListener('pointerup',function(){drag=null});
+  var sv=$('#shSvg'),N=$('#shN'),BW=360,BH=180,bx=300,by=240,tx=300,ty=240,drag=null,auto=false,at=0,pf=0,lastImp=0,
+    g=Gas({b:[bx,by,bx+BW,by+BH],n:20,v:0,r:11,rel:0,grav:.4,umax:45,e:.72});
+  function setN(n){g.v=0;g.set(n)}
+  function init(){bx=tx=300;by=ty=240;g.b=[bx,by,bx+BW,by+BH];g.pb=g.b.slice();g.p.length=0;g.v=0;g.set(+N.value);g.imp={l:0,r:0,t:0,b:0};pf=0;lastImp=0;auto=false;at=0;var a=$('#shAuto');if(a)a.textContent='자동으로 흔들기'}
+  N.addEventListener('input',function(){setN(+N.value);$('#shNO').textContent=N.value+'개'});
+  var ab=$('#shAuto');if(ab)ab.addEventListener('click',function(){auto=!auto;ab.textContent=auto?'멈추기':'자동으로 흔들기';at=0;pop()});
+  dragSvg(sv,{down:function(p){if(p.x>bx-70&&p.x<bx+BW+130&&p.y>by-120&&p.y<by+BH+240){drag={dx:p.x-bx,dy:p.y-by};auto=false;if(ab)ab.textContent='자동으로 흔들기';return true}return false},
+    move:function(p){tx=cl(p.x-drag.dx,50,420);ty=cl(p.y-drag.dy,120,320)},up:function(){drag=null}});
   animScene('sc-shake',function(ms){
-    B.forEach(function(q){q.vy+=.15;q.x+=q.vx;q.y+=q.vy;
-      if(q.x<12){q.x=12;q.vx=Math.abs(q.vx)*.8+Math.max(0,-vx)*.3}
-      if(q.x>BW-12){hits.push(ms);q.x=BW-12;q.vx=-Math.abs(q.vx)*.8-Math.max(0,vx)*.3;q.f=8}
-      if(q.y<12){q.y=12;q.vy=Math.abs(q.vy)*.8}if(q.y>BH-12){q.y=BH-12;q.vy=-Math.abs(q.vy)*.7}
-      q.vx*=.995;if(q.f)q.f--});
-    if(!drag){vx*=.8;vy*=.8}
-    hits=hits.filter(function(t){return ms-t<1000});pf+=(hits.length-pf)*.1;
+    if(auto){at+=1/60;tx=250+90*Math.sin(at*2*Math.PI*2.2);ty=240}
+    bx+=(tx-bx)*.55;by+=(ty-by)*.55;g.b=[bx,by,bx+BW,by+BH];g.step();g.p.forEach(function(q){q.vx*=.996;q.vy*=.996});balls(g);
+    var d=g.imp.r-lastImp;lastImp=g.imp.r;pf+=(d*2.2-pf)*.07;
     var s='<rect x="'+bx+'" y="'+by+'" width="'+BW+'" height="'+BH+'" rx="40" fill="rgba(100,210,255,.12)" stroke="#d1d1d6" stroke-width="5"/><rect x="'+(bx-40)+'" y="'+(by+60)+'" width="44" height="60" rx="8" fill="#34C759"/>';
-    B.forEach(function(q){s+='<circle cx="'+(bx+q.x).toFixed(1)+'" cy="'+(by+q.y).toFixed(1)+'" r="11" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/>';if(q.f)s+='<circle cx="'+(bx+BW)+'" cy="'+(by+q.y)+'" r="'+(14+(8-q.f)*2)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(q.f/8)+'"/>'});
-    var hx=bx+BW,hy=by+BH/2;
-    s+='<g transform="translate('+hx.toFixed(1)+' '+hy.toFixed(1)+')"><defs><linearGradient id="shSk" x1="0" x2="1"><stop offset="0" stop-color="#F6CDA8"/><stop offset="1" stop-color="#DDA77C"/></linearGradient><linearGradient id="shFd" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#1d1d1f" stop-opacity="0"/><stop offset="1" stop-color="#1d1d1f"/></linearGradient></defs>'
-     +'<path d="M-2 112 C-6 86 -6 62 -18 46 C-32 32 -34 10 -20 0 C-10 -6 -4 -12 -2 -26 L0 -84 C2 -104 16 -112 30 -108 C44 -104 48 -92 48 -78 L52 -26 C72 14 76 68 62 100 L58 132 L2 132 Z" fill="url(#shSk)" stroke="#B5835C" stroke-width="3"/>'
-     +'<path d="M2 -60 C20 -58 34 -58 48 -62 M0 -30 C18 -28 36 -28 50 -32 M-14 22 C4 34 30 36 56 26" fill="none" stroke="#C48F66" stroke-width="3" stroke-linecap="round"/>'
-     +'<path d="M30 -106 C40 -108 46 -100 46 -90 C40 -92 34 -94 30 -106Z" fill="#F8E3D0" stroke="#B5835C" stroke-width="2"/>'
-     +'<rect x="-12" y="-150" width="80" height="290" fill="url(#shFd)" opacity=".0"/></g>'
-     +TX(hx+34,hy+168,'손바닥','#F2C49B',22);
-    s+='<rect x="40" y="20" width="500" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="20" width="'+Math.min(500,pf*10)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(556,41,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
-    s+=TX(450,622,drag?'흔드는 중…':'페트병을 손가락으로 끌어 흔들어 보세요','#a1a1a6',24);
-    sv.innerHTML=s},function(){N.value=20;set(20);$('#shNO').textContent='20개';bx=300;by=240});
+    g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="11" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/><circle cx="'+(q.x-3.5).toFixed(1)+'" cy="'+(q.y-3.5).toFixed(1)+'" r="3.4" fill="#fff" opacity=".7"/>'});
+    g.flash.forEach(function(f){if(f[3]==='r')s+='<circle cx="'+(bx+BW)+'" cy="'+f[1]+'" r="'+(12+f[2]*2.4)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(1-f[2]/10)+'"/>'});
+    s+='<g transform="translate('+(bx+BW+2).toFixed(1)+' '+(by+BH/2).toFixed(1)+')">'+shHand()+'</g>';
+    s+='<rect x="40" y="20" width="500" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="20" width="'+(500*(1-Math.exp(-Math.max(0,pf)/30))).toFixed(0)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(556,41,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
+    s+=TX(450,622,drag?'흔드는 중…':auto?'자동으로 흔드는 중':'페트병이나 손을 끌어서 흔들어 보세요','#a1a1a6',24);
+    sv.innerHTML=s},function(){init();N.value=20;$('#shNO').textContent='20개'});
 })();
 
 /* 2. 기체의 압력 시뮬레이션 */
@@ -144,16 +156,22 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
 
 /* 정리 카드 모션 */
 endScene([
-  function(t){/* 압력 : 같은 벽돌(같은 힘)을 눕히기 ↔ 세우기, 면적이 좁으면 더 깊이 들어감 */
-    var up=Math.floor(t/3)%2===1,d=up?34:12,w=up?60:180,h=up?110:40,cx=230,gy=170,s='<rect x="40" y="'+gy+'" width="380" height="60" rx="8" fill="#FFE27A"/>';
-    s+='<rect x="'+(cx-w/2)+'" y="'+(gy+d-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="#C8553D"/><rect x="'+(cx-w/2)+'" y="'+(gy+d-6)+'" width="'+w+'" height="6" fill="#4DA3FF"/>';
-    s+='<rect x="'+(cx-w/2)+'" y="'+gy+'" width="'+w+'" height="'+d+'" fill="#d9c25e"/>';
-    return s+ET(230,34,up?'세우기 : 면적 좁음 → 압력 큼':'눕히기 : 면적 넓음 → 압력 작음',up?'#FF6A3D':'#9fd3ef',22)+ET(230,242,'파란 선 = 닿는 면',  '#4DA3FF',16)},
-  function(t){/* 기체의 압력 : 입자가 벽에 부딪힘(노란 점) */
-    return '<rect x="80" y="30" width="300" height="190" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/>'+EP(80,30,300,190,14,160,t,'#64D2FF',8)+ET(230,244,'노란 점 = 벽에 부딪힌 곳','#FFD60A',17)},
-  function(t){/* 모든 방향 같은 크기 */
-    var k=1+.06*Math.sin(t*2),R=78*k,s='<circle cx="230" cy="125" r="'+R+'" fill="rgba(255,55,95,.2)" stroke="#FF375F" stroke-width="4"/>';
-    for(var i=0;i<12;i++){var a=i/12*6.283+.2,x=230+Math.cos(a)*(R+4),y=125+Math.sin(a)*(R+4);s+=EA(x,y,x+Math.cos(a)*26,y+Math.sin(a)*26,'#FFD60A',3)}
-    for(var j=0;j<12;j++){var b=j*2.399,d=Math.sqrt((j+.5)/12)*R*.75;s+='<circle cx="'+(230+Math.cos(b+t*.8)*d)+'" cy="'+(125+Math.sin(b+t*.8)*d)+'" r="6" fill="#64D2FF"/>'}
-    return s+ET(400,40,'같은 크기','#FFD60A',18)}
+  function(t){/* 압력 : 같은 벽돌을 눕혔다가 들어서 세워 놓으면 면적이 좁아져 더 깊이 들어간다 */
+    var KF=[[0,0,0,12],[2,0,0,12],[3,0,90,0],[4.2,90,90,0],[5.2,90,0,0],[6.4,90,0,34],[9,90,0,34],[10,90,90,0],[11.2,0,90,0],[12.2,0,0,0],[13.4,0,0,12]],tt=t%13.4,a=0,lift=0,d=12;
+    for(var k=0;k<KF.length-1;k++){if(tt>=KF[k][0]&&tt<=KF[k+1][0]){var u=sstep(KF[k][0],KF[k+1][0],tt);a=lerp(KF[k][1],KF[k+1][1],u);lift=lerp(KF[k][2],KF[k+1][2],u);d=lerp(KF[k][3],KF[k+1][3],u);break}}
+    var W=180,Hh=40,gy=175,r=a*Math.PI/180,hv=(Hh*Math.cos(r)+W*Math.sin(r)*0+W*Math.cos(r)*0)/2,
+        ex=(W*Math.abs(Math.cos(r))+Hh*Math.abs(Math.sin(r)))/2,ey=(Hh*Math.abs(Math.cos(r))+W*Math.abs(Math.sin(r)))/2,cx=230,cy=gy+d-lift-ey,
+        stand=a>80,s='<rect x="30" y="'+gy+'" width="400" height="60" rx="8" fill="#FFE27A"/>';
+    s+='<g transform="translate('+cx+' '+cy.toFixed(1)+') rotate('+a.toFixed(1)+')"><rect x="'+(-W/2)+'" y="'+(-Hh/2)+'" width="'+W+'" height="'+Hh+'" rx="4" fill="#C8553D"/><rect x="'+(-W/2+8)+'" y="'+(-Hh/2+8)+'" width="'+(W-16)+'" height="5" rx="2" fill="#E07B63"/></g>';
+    var cw=ex*2;s+='<rect x="'+(cx-cw/2-6)+'" y="'+gy+'" width="'+(cw+12)+'" height="'+Math.max(0,d).toFixed(1)+'" fill="#d9c25e"/>';
+    if(lift<1)s+='<rect x="'+(cx-cw/2)+'" y="'+(gy+d-3)+'" width="'+cw+'" height="5" rx="2" fill="#4DA3FF"/>';
+    var lab=tt>5.2&&tt<10?'세우기 : 면적 좁음 → 압력 큼':(tt<2||tt>12.2)?'눕히기 : 면적 넓음 → 압력 작음':'같은 벽돌 · 같은 무게';
+    return s+ET(230,34,lab,tt>5.2&&tt<10?'#FF6A3D':(tt<2||tt>12.2)?'#9fd3ef':'#f5f5f7',22)+ET(230,252,'파란 선 = 닿는 면','#4DA3FF',16)},
+  function(t){/* 기체의 압력 : 입자가 벽에 부딪힘(노란 고리) */
+    var B=[80,30,380,220],g=cg('g1b',{b:B,n:14,v:3.2,r:7,fs:.45});g.step();
+    return '<rect x="80" y="30" width="300" height="190" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="4"/>'+g.svg('#64D2FF',true)+ET(230,246,'노란 고리 = 벽에 부딪힌 곳','#FFD60A',17)},
+  function(t){/* 모든 방향 같은 크기 : 둥근 풍선 속 입자가 사방의 벽을 같은 세기로 민다 */
+    var g=CGS.g1c||(CGS.g1c=CGas(230,125,72,12,2.6,6),CGS.g1c.fs=.45,CGS.g1c);g.step();var k=1+.025*Math.sin(t*3),s='<circle cx="230" cy="125" r="'+(76*k).toFixed(1)+'" fill="rgba(255,55,95,.16)" stroke="#FF375F" stroke-width="4"/>',L=20+5*Math.sin(t*3);
+    for(var i=0;i<12;i++){var a=i/12*6.283+.26,R=80*k+4;s+=EA(230+Math.cos(a)*R,125+Math.sin(a)*R,230+Math.cos(a)*(R+L),125+Math.sin(a)*(R+L),'#FFD60A',3)}
+    return s+g.svg('#64D2FF')+ET(230,246,'모든 방향으로 같은 크기','#FFD60A',18)}
 ]);

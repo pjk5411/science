@@ -30,6 +30,25 @@ var UQ = new URLSearchParams(location.search), SOLO = UQ.get('s') === '1' && UQ.
 function fit() { var r = cv.getBoundingClientRect(); if (!r.width) return; RW = r.width; W = stage.clientWidth; H = stage.clientHeight; var k = r.width / W * (devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cx.setTransform(k, 0, 0, k, 0, 0); }
 function ensureFit() { var r = cv.getBoundingClientRect(); if (r.width && Math.abs(r.width - RW) > .5) fit(); }
 addEventListener('resize', function () { RW = 0; if (G && G.ready) G.draw(); });
+/* 입자 상자(캔버스 좌표) : 속도 벡터 + 움직이는 벽(피스톤)과의 탄성 충돌(v' = 2u - v). 속력은 천천히 처음 값으로 돌아가 부피를 줄이면 잠깐 빨라진다 */
+function mkPG(b, n, v, r, rel) {
+  var g = { b: b.slice(), pb: b.slice(), p: [], v: v, r: r, rel: rel == null ? .008 : rel, pt: 0 };
+  for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, k = .8 + Math.random() * .4; g.p.push({ x: b[0] + r + Math.random() * (b[2] - b[0] - 2 * r), y: b[1] + r + Math.random() * (b[3] - b[1] - 2 * r), vx: Math.cos(a) * v * k, vy: Math.sin(a) * v * k, k: k }); }
+  function cl2(x, a, c) { return Math.max(a, Math.min(c, x)); }
+  g.once = function () {
+    var B = g.b, P = g.pb, u = [0, 1, 2, 3].map(function (i) { return cl2(B[i] - P[i], -5, 5); }); g.pb = B.slice();
+    g.p.forEach(function (q) { q.x += q.vx; q.y += q.vy;
+      if (q.x < B[0] + r) { q.x = B[0] + r; if (q.vx < u[0]) q.vx = 2 * u[0] - q.vx; } if (q.x > B[2] - r) { q.x = B[2] - r; if (q.vx > u[2]) q.vx = 2 * u[2] - q.vx; }
+      if (q.y < B[1] + r) { q.y = B[1] + r; if (q.vy < u[1]) q.vy = 2 * u[1] - q.vy; } if (q.y > B[3] - r) { q.y = B[3] - r; if (q.vy > u[3]) q.vy = 2 * u[3] - q.vy; }
+      var tg = g.v * q.k, sp = Math.hypot(q.vx, q.vy) || 1e-6; if (sp > tg * 2.6) { q.vx *= tg * 2.6 / sp; q.vy *= tg * 2.6 / sp; sp = tg * 2.6; } var f = 1 + (tg / sp - 1) * g.rel; q.vx *= f; q.vy *= f; });
+  };
+  /* 그릴 때마다 지난 시간만큼(60프레임/초 기준) 나아간다 */
+  g.step = function () { var now = performance.now(), m = g.pt ? Math.round((now - g.pt) / 16.7) : 1; g.pt = now; m = Math.max(0, Math.min(3, m)); for (var i = 0; i < m; i++) g.once(); };
+  g.draw = function (col) { cx.fillStyle = col; g.p.forEach(function (q) { cx.beginPath(); cx.arc(q.x, q.y, r, 0, 7); cx.fill(); }); };
+  return g;
+}
+/* 쉬는 동안에도 입자가 움직이도록 가끔 다시 그린다 */
+setInterval(function () { if (G && G.ready && G.ambient && root.offsetParent && !G.go) G.draw(); }, 33);
 const g = 9.8, esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hud = (l, r) => { $('.hl').innerHTML = l; $('.hr').innerHTML = r || ''; };
 const msg = (t, k) => { const m = $('.gmsg'); m.textContent = t; m.className = 'gmsg ' + (k || ''); };
@@ -117,7 +136,7 @@ const GR = { id: 'rocket', n: 4, title: '에어 로켓', link: '4차시 생활 �
     cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.arc(gx, gyy, R + 10, 0, 7); cx.fill(); cx.strokeStyle = '#3a3a3c'; cx.lineWidth = 10; cx.beginPath(); cx.arc(gx, gyy, R, Math.PI * .8, Math.PI * 2.2); cx.stroke();
     const fr = Math.min(1, (P - 1) / 1); cx.strokeStyle = '#FFD60A'; cx.beginPath(); cx.arc(gx, gyy, R, Math.PI * .8, Math.PI * (.8 + 1.4 * fr)); cx.stroke();
     const na = Math.PI * (.8 + 1.4 * fr); cx.strokeStyle = '#ff453a'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(gx, gyy); cx.lineTo(gx + Math.cos(na) * (R - 8), gyy + Math.sin(na) * (R - 8)); cx.stroke();
-    text(P.toFixed(2) + ' 기압', gx, gyy + 34, '#fff', 15, 'center'); text('병 속 공기', gx, gyy - R - 16, '#a1a1a8', 13, 'center');
+    cx.fillStyle = '#f5f5f7'; cx.beginPath(); cx.arc(gx, gyy, 6, 0, 7); cx.fill(); text(P.toFixed(2) + ' 기압', gx, gyy + R + 34, '#fff', 16, 'center'); text('병 속 공기', gx, gyy - R - 20, '#a1a1a8', 13, 'center');
     /* 로켓 */
     const f = this.fly; let rx = lx + Math.cos(th) * 46, ry = ly - Math.sin(th) * 46, ra = -th;
     if (f) { rx = x0 + f.x * S; ry = gy - Math.max(0, f.y) * S; ra = Math.atan2(-f.vy, f.vx); cx.strokeStyle = 'rgba(255,214,10,.6)'; cx.lineWidth = 2; cx.beginPath(); f.pts.forEach((q, i) => { const X = x0 + q[0] * S, Y = gy - q[1] * S; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.stroke(); }
@@ -286,7 +305,7 @@ const GM = { id: 'marsh', n: 3, title: '마시멜로 크기 맞추기', link: '3
     cx.fillStyle = 'rgba(255,255,255,.06)'; cx.strokeStyle = '#c7d3e0'; cx.lineWidth = 4; cx.fillRect(x0, cy0 - hh / 2, 26 * mlpx, hh); cx.strokeRect(x0, cy0 - hh / 2, 26 * mlpx, hh);
     for (let v = 0; v <= 25; v++) { cx.fillStyle = '#8e99a6'; cx.fillRect(x0 + v * mlpx, cy0 - hh / 2, 2, v % 5 ? 10 : 18); if (v % 5 === 0) text(v + '', x0 + v * mlpx, cy0 - hh / 2 - 8, '#8e99a6', 13, 'center'); }
     cx.fillStyle = '#c7d3e0'; cx.fillRect(x0 - 40, cy0 - 12, 40, 24); cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.arc(x0 - 50, cy0, 26, 0, 7); cx.fill();
-    cx.fillStyle = '#ff9f0a'; cx.fillRect(xp - 8, cy0 - hh / 2 + 4, 16, hh - 8); cx.fillRect(xp + 8, cy0 - 10, W - xp, 20);
+    cx.fillStyle = '#ff9f0a'; cx.fillRect(xp - 8, cy0 - hh / 2 + 4, 16, hh - 8); cx.fillStyle = '#b9b9c0'; cx.fillRect(xp + 8, cy0 - 5, 104, 10); cx.fillStyle = '#e5e5ea'; cx.beginPath(); cx.roundRect ? cx.roundRect(xp + 112, cy0 - 34, 14, 68, 7) : cx.rect(xp + 112, cy0 - 34, 14, 68); cx.fill();
     const want = +($('#pv') ? $('#pv').value : 10); if (!this.go && this.k === 1) { cx.strokeStyle = 'rgba(255,159,10,.6)'; cx.setLineDash([6, 6]); cx.strokeRect(x0 + want * mlpx - 8, cy0 - hh / 2 + 4, 16, hh - 8); cx.setLineDash([]); }
     /* 마시멜로 : 부피가 k배 → 반지름은 k의 세제곱근 배 */
     const r0 = 34, r = r0 * Math.cbrt(this.k), mx = x0 + 90;
@@ -353,7 +372,7 @@ const GP = { id: 'sensor', n: 2, title: '압력 센서 맞히기', link: '2차�
   note: '기록 기준: 세 판에서 목표 압력과 차이 난 정도(%)를 더한 값이에요. 작을수록 좋아요. (온도는 일정하고, 몸통은 쥐지 않아요.)',
   better: 'low', fmt: (v) => v + ' %',
   targets: [2, 1.25, 4], V0: 20, X0: 170, MP: 36,
-  init() { this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.P = null; this.go = false; this.drag = false; },
+  init() { this.pg = null; this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.P = null; this.go = false; this.drag = false; },
   ui() { return '<div class="grow"><span class="chipb" id="spChip"></span></div><div class="grow"><span>피스톤을 놓을 위치</span><span class="val" id="spO"></span></div><div class="grow"><button class="gb gh" id="spm">−</button><input type="range" id="spv" min="4" max="20" step="0.5" value="20"><button class="gb gh" id="spp">+</button></div><div class="grow"><button class="gb" id="spgo" style="min-width:220px">측정하기</button></div>'; },
   sel() { return +$('#spv').value; },
   bind() { const u = () => { $('#spO').textContent = this.sel().toFixed(1) + ' mL'; if (!this.go) this.draw(); }; this.u = u; $('#spv').oninput = u; $('#spm').onclick = () => { $('#spv').stepDown(); u(); }; $('#spp').onclick = () => { $('#spv').stepUp(); u(); }; $('#spgo').onclick = () => this.measure(); this.chip(); u(); },
@@ -378,8 +397,9 @@ const GP = { id: 'sensor', n: 2, title: '압력 센서 맞히기', link: '2차�
     cx.fillStyle = '#1f3347'; cx.strokeStyle = '#64D2FF'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(x0 - 154, cy - 46, 120, 92, 12); cx.fill(); cx.stroke();
     text('압력 센서', x0 - 94, cy - 22, '#8fb8d8', 14, 'center'); text(this.P === null ? '?' : this.P.toFixed(2), x0 - 94, cy + 14, this.P === null ? '#a1a1a8' : '#FFD60A', this.P === null ? 34 : 30, 'center'); text('기압', x0 - 94, cy + 36, '#8fb8d8', 14, 'center');
     /* 공기 입자: 같은 개수 14개, 공간이 줄면 촘촘해짐 */
-    for (let i = 0; i < 14; i++) { const fx = ((i * 37) % 11 + .5) / 11, fy = ((i * 53) % 9 + .5) / 9; cx.fillStyle = '#64D2FF'; cx.beginPath(); cx.arc(x0 + 12 + fx * Math.max(10, xp - x0 - 28), cy - hh / 2 + 16 + fy * (hh - 32), 7, 0, 7); cx.fill(); }
-    cx.fillStyle = '#ff9f0a'; cx.fillRect(xp - 8, cy - hh / 2 + 4, 16, hh - 8); cx.fillRect(xp + 8, cy - 10, W - xp, 20);
+    this.ambient = true; if (!this.pg) this.pg = mkPG([x0 + 2, cy - hh / 2 + 2, xp - 8, cy + hh / 2 - 2], 14, 2.2, 7, .008);
+    this.pg.b = [x0 + 2, cy - hh / 2 + 2, xp - 8, cy + hh / 2 - 2]; this.pg.step(); this.pg.draw('#64D2FF');
+    cx.fillStyle = '#ff9f0a'; cx.fillRect(xp - 8, cy - hh / 2 + 4, 16, hh - 8); cx.fillStyle = '#b9b9c0'; cx.fillRect(xp + 8, cy - 5, 104, 10); cx.fillStyle = '#e5e5ea'; cx.beginPath(); cx.roundRect ? cx.roundRect(xp + 112, cy - 34, 14, 68, 7) : cx.rect(xp + 112, cy - 34, 14, 68); cx.fill();
     if (!this.go && this.V === this.V0) { const gx = x0 + this.sel() * mp; cx.strokeStyle = 'rgba(255,159,10,.7)'; cx.setLineDash([6, 6]); cx.lineWidth = 3; cx.strokeRect(gx - 8, cy - hh / 2 + 4, 16, hh - 8); cx.setLineDash([]); text('여기에 놓기', gx, cy + hh / 2 + 30, '#ffb84d', 16, 'center'); }
     text('공기 ' + this.V.toFixed(1) + ' mL', x0 + 10 * mp, H * .8, '#fff', 22, 'center'); text('처음: 20 mL → 1.00 기압', x0 + 10 * mp, H * .8 + 34, '#a1a1a8', 18, 'center');
     hud('<b>' + Math.min(this.r + 1, 3) + ' / 3판</b>', '차이 합계 <b>' + this.sum + ' %</b>');
@@ -392,7 +412,7 @@ const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 �
   better: 'low', fmt: (v) => v + ' °C',
   targets: [30.0, 28.5, 31.5], V0: 27.2,
   vol(t) { return this.V0 * (t + 273) / 293; }, tOf(v) { return v * 293 / this.V0 - 273; },
-  init() { this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.T = 20; this.go = false; },
+  init() { this.pg = null; this.r = 0; this.sum = 0; this.res = []; this.V = this.V0; this.T = 20; this.go = false; },
   ui() { return '<div class="grow"><span class="chipb" id="wtChip"></span></div><div class="grow"><span>물의 온도</span><span class="val" id="wtO"></span></div><div class="grow"><button class="gb gh" id="wtm">−</button><input type="range" id="wtv" min="20" max="80" step="1" value="20"><button class="gb gh" id="wtp">+</button></div><div class="grow"><button class="gb" id="wtgo" style="min-width:220px">물에 넣기</button></div>'; },
   sel() { return +$('#wtv').value; },
   bind() { const u = () => { $('#wtO').textContent = this.sel() + ' °C'; if (!this.go) { this.T = this.sel() === 20 || this.V === this.V0 ? this.sel() : this.T; this.draw(); } }; this.u = u; $('#wtv').oninput = u; $('#wtm').onclick = () => { $('#wtv').stepDown(); u(); }; $('#wtp').onclick = () => { $('#wtv').stepUp(); u(); }; $('#wtgo').onclick = () => this.dip(); this.chip(); u(); },
@@ -414,8 +434,9 @@ const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 �
     const sx = bx0 - 45, sw = 90, top = yb - 36 * mp, yp = yb - this.V * mp;
     cx.fillStyle = 'rgba(255,255,255,.08)'; cx.strokeStyle = '#e5e5ea'; cx.lineWidth = 4; cx.fillRect(sx, top, sw, yb - top); cx.strokeRect(sx, top, sw, yb - top); cx.fillStyle = '#e5e5ea'; cx.fillRect(sx + sw / 2 - 8, yb, 16, 22);
     for (let v = 0; v <= 35; v++) { cx.fillStyle = '#c7d3e0'; cx.fillRect(sx + sw - (v % 5 ? 10 : 20), yb - v * mp, v % 5 ? 10 : 20, 2); if (v % 5 === 0 && v > 0) text(v, sx + sw + 8, yb - v * mp + 5, '#e5e5ea', 14, 'left'); }
-    for (let i = 0; i < 16; i++) { const fx = ((i * 37) % 11 + .5) / 11, fy = ((i * 53) % 9 + .5) / 9; cx.fillStyle = '#64D2FF'; cx.beginPath(); cx.arc(sx + 12 + fx * (sw - 24), yb - 10 - fy * Math.max(12, this.V * mp - 22), 6, 0, 7); cx.fill(); }
-    cx.fillStyle = '#ff9f0a'; cx.fillRect(sx + 4, yp - 8, sw - 8, 14); cx.fillRect(bx0 - 6, 30, 12, yp - 38); cx.fillRect(bx0 - 30, 20, 60, 12);
+    this.ambient = true; if (!this.pg) this.pg = mkPG([sx + 2, yp, sx + sw - 2, yb - 2], 16, 1.5, 6, .03);
+    this.pg.b = [sx + 2, yp + 6, sx + sw - 2, yb - 2]; this.pg.v = 1.2 + 1.8 * Math.max(0, Math.min(1, this.T / 80)); this.pg.step(); this.pg.draw('#64D2FF');
+    cx.fillStyle = '#ff9f0a'; cx.fillRect(sx + 4, yp - 8, sw - 8, 14); cx.fillStyle = '#b9b9c0'; cx.fillRect(bx0 - 4, yp - 66, 8, 60); cx.fillStyle = '#e5e5ea'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx0 - 30, yp - 78, 60, 12, 6) : cx.rect(bx0 - 30, yp - 78, 60, 12); cx.fill();
     const tv = this.targets[Math.min(this.r, 2)]; cx.strokeStyle = '#FFD60A'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.moveTo(sx - 70, yb - tv * mp); cx.lineTo(sx + sw - 22, yb - tv * mp); cx.stroke(); cx.setLineDash([]);
     text('목표 ' + tv.toFixed(1) + ' mL', sx - 76, yb - tv * mp + 6, '#FFD60A', 18, 'right');
     /* 온도계 */

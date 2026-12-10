@@ -175,11 +175,12 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
 
 
 /* 3. 단원 정리 그림 : 보일 · 샤를 */
+function LC(b){return cylSvg(b,'v',{c:'#8e8e93',fill:'#fff',ext:0})}
 (function(){var a=Gas({b:[60,140,360,340],n:12,v:3,r:9}),b=Gas({b:[460,240,610,340],n:12,v:3,r:9}),c=Gas({b:[60,240,210,340],n:12,v:1.6,r:9}),d=Gas({b:[460,140,760,340],n:12,v:3.4,r:9});
   animScene('sc-unit',function(){[a,b,c,d].forEach(function(g){g.step()});
-    var s='<rect x="50" y="130" width="320" height="220" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+a.svg('#1a73e8')+'<rect x="450" y="230" width="170" height="120" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+b.svg('#1a73e8')+AR(390,240,440,240,'#d93025',8)+TX(415,210,'압력 ↑','#d93025',24)+TX(410,60,'보일 법칙 · 온도 일정','#1d1d1f',30)+TX(210,385,'처음','#6e6e73',22)+TX(535,385,'압력 ↑','#6e6e73',22);
+    var s=LC([60,100,360,340])+a.svg('#1a73e8',false)+pistonSvg([60,100,360,340],'v',140,{rod:30,hw:180})+LC([460,100,610,340])+b.svg('#1a73e8',false)+pistonSvg([460,100,610,340],'v',240,{rod:30,hw:100})+AR(390,240,440,240,'#d93025',8)+TX(415,210,'압력 ↑','#d93025',24)+TX(410,60,'보일 법칙 · 온도 일정','#1d1d1f',30)+TX(210,385,'처음','#6e6e73',22)+TX(535,385,'압력 ↑','#6e6e73',22);
     $('#unSvg').innerHTML=s;
-    var s2='<rect x="50" y="230" width="170" height="120" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+c.svg('#64D2FF')+'<rect x="450" y="130" width="320" height="220" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+d.svg('#FF6A3D')+AR(250,240,420,240,'#d93025',8)+TX(335,210,'온도 ↑','#d93025',24)+TX(410,60,'샤를 법칙 · 압력 일정','#1d1d1f',30)+TX(135,385,'처음','#6e6e73',22)+TX(610,385,'온도 ↑','#6e6e73',22);
+    var s2=LC([60,100,210,340])+c.svg('#64D2FF',false)+pistonSvg([60,100,210,340],'v',240,{rod:30,hw:100})+LC([460,100,760,340])+d.svg('#FF6A3D',false)+pistonSvg([460,100,760,340],'v',140,{rod:30,hw:180})+AR(250,240,420,240,'#d93025',8)+TX(335,210,'온도 ↑','#d93025',24)+TX(410,60,'샤를 법칙 · 압력 일정','#1d1d1f',30)+TX(135,385,'처음','#6e6e73',22)+TX(610,385,'온도 ↑','#6e6e73',22);
     $('#unSvg2').innerHTML=s2})})();
 
 /* 정리 카드 모션 */
@@ -194,8 +195,10 @@ endScene([
     s+='<g transform="translate(230 0) scale('+sq+' 1) translate(-230 0)"><path d="M210 40 h40 v24 q40 14 40 54 v100 q0 12 -12 12 h-96 q-12 0 -12 -12 v-100 q0 -40 40 -54z" fill="rgba(100,180,255,.25)" stroke="#5f9ed1" stroke-width="4"/></g><rect x="210" y="28" width="40" height="16" rx="3" fill="#1a73e8"/>';
     var T=20-16*u;return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
   function(t){/* 단원 정리 : 압력 ↑ → 부피 ↓ (보일) · 온도 ↑ → 부피 ↑ (샤를) */
-    var u=ewave(t,6),s='';
-    var t1=60+70*u;s+=ECyl(40,200,150,160,t1)+EP(40,t1,150,200-t1,8,110,t,'#64D2FF',6)+ET(115,232,'보일 : 압력 ↑ 부피 ↓','#64D2FF',15);
-    var t2=130-80*u;s+=ECyl(270,200,150,160,t2)+EP(270,t2,150,200-t2,8,80+140*u,t,tcol(100*u),6)+ET(345,232,'샤를 : 온도 ↑ 부피 ↑','#FF8A80',15);
+    var u=ewave(t,6),s='',B1=[40,40,190,200],B2=[270,40,420,200],t1=90+70*u,t2=140-70*u,
+        g1=cg('g8a',{b:[40,90,190,200],n:8,v:2.2,r:6,rel:.012,fs:.45}),g2=cg('g8b',{b:[270,140,420,200],n:8,v:1.6,r:6,rel:.03});
+    g1.b=[40,t1,190,200];g1.step();g2.b=[270,t2,420,200];g2.v=1.5+1.7*u;g2.step();
+    s+=cylSvg(B1,'v',{ext:0})+g1.svg('#64D2FF',true)+pistonSvg(B1,'v',t1,{rod:26,hw:100})+ET(115,226,'보일 : 압력 ↑ 부피 ↓','#64D2FF',15);
+    s+=cylSvg(B2,'v',{ext:0})+g2.svg(tcol(100*u),false)+pistonSvg(B2,'v',t2,{rod:26,hw:100})+ET(345,226,'샤를 : 온도 ↑ 부피 ↑','#FF8A80',15);
     return s}
 ]);

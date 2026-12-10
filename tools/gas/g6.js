@@ -10,7 +10,7 @@ function foil(cx,cy,k,t){var r=120*Math.cbrt(k),wr=(1-Math.min(1,k))*60,s='';
 /* 세로 주사기(끝 막음) : V mL */
 function vsyr(x,yb,V,k,lab,col){var top=yb-V*k,s='<rect x="'+x+'" y="'+(yb-14*k)+'" width="120" height="'+(14*k)+'" fill="rgba(255,255,255,.7)" stroke="#8e8e93" stroke-width="4"/><rect x="'+(x+52)+'" y="'+yb+'" width="16" height="22" fill="#5f6368"/>';
   for(var m=6;m<=14;m+=2)s+='<line x1="'+(x+120)+'" y1="'+(yb-m*k)+'" x2="'+(x+134)+'" y2="'+(yb-m*k)+'" stroke="#5f6368" stroke-width="2"/>'+TX(x+140,yb-m*k+7,m,'#5f6368',18,'start');
-  s+='<rect x="'+x+'" y="'+top+'" width="120" height="'+(V*k)+'" fill="'+col+'" opacity=".25"/><rect x="'+x+'" y="'+(top-10)+'" width="120" height="10" fill="#FF9F0A"/><rect x="'+(x+54)+'" y="'+(top-80)+'" width="12" height="70" fill="#FF9F0A"/>';
+  s+='<rect x="'+x+'" y="'+top+'" width="120" height="'+(V*k)+'" fill="'+col+'" opacity=".25"/><rect x="'+x+'" y="'+(top-10)+'" width="120" height="10" fill="#FF9F0A"/><rect x="'+(x+54)+'" y="'+(top-80)+'" width="12" height="70" fill="#FF9F0A"/><rect x="'+(x+30)+'" y="'+(top-92)+'" width="60" height="12" rx="6" fill="#FFB340"/>';
   return s+(lab?TX(x+60,yb+60,lab,'#1d1d1f',26):'')}
 
 /* 표지 : 데워졌다 식었다 하는 풍선 */
@@ -57,8 +57,9 @@ tvSim('sc-data','sim-charles','tsCharles','7개의 점을 모두 찍어요');
 endScene([
   function(t){/* 탐구 1 : 뜨거운 물 ↔ 얼음물, 피스톤이 천천히 따라감 */
     var hot=Math.floor(t/5)%2===0,ph=(t%5)/5,k=hot?1+.17*Math.min(1,ph*1.5):1.17-.26*Math.min(1,ph*1.5);if(!hot)k=Math.max(.91,k);
-    var V=10*k,yb=200,top=yb-V*13,s='<rect x="140" y="120" width="180" height="110" rx="12" fill="'+(hot?'#ff8a65':'#b3e5fc')+'" opacity=".55"/>';
-    s+=ECyl(190,yb,80,180,top)+EP(190,top,80,yb-top,8,hot?150:70,t,hot?'#FF6A3D':'#64D2FF',6);
+    var V=10*k,yb=200,top=yb-V*13,B=[190,30,270,yb],g=cg('g6a',{b:[190,top,270,yb],n:8,v:1.6,r:6,rel:.03}),s='<rect x="140" y="120" width="180" height="110" rx="12" fill="'+(hot?'#ff8a65':'#b3e5fc')+'" opacity=".55"/>';
+    g.b=[190,top,270,yb];g.v=hot?3.1:1.6;g.step();
+    s+=cylSvg(B,'v',{ext:0})+g.svg(hot?'#FF6A3D':'#64D2FF',false)+pistonSvg(B,'v',top,{rod:24,hw:60});
     return s+ET(390,110,hot?'뜨거운 물':'얼음물',hot?'#FF8A80':'#9fd3ef',20)+ET(390,140,hot?'피스톤 ↑':'피스톤 ↓','#FFD60A',20)},
   function(t){/* 탐구 2 : 점이 하나씩 찍히며 직선 */
     var T=[20,30,40,50,60,70,80],V=[27.2,28.1,29.1,30.0,30.9,31.8,32.8],n=Math.min(7,Math.floor(t/.8)%10),ox=50,oy=215,s='<path d="M'+ox+' 20 V'+oy+' H440" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(436,238,'온도(°C)','#a1a1a6',15,'end')+ET(56,18,'부피(mL)','#a1a1a6',15,'start');
@@ -66,7 +67,8 @@ endScene([
     if(n>=7)s+='<line x1="'+X(20)+'" y1="'+Y(27.2)+'" x2="'+X(80)+'" y2="'+Y(32.8)+'" stroke="#FF453A" stroke-width="3"/>';
     for(var i=0;i<n;i++)s+='<circle cx="'+X(T[i])+'" cy="'+Y(V[i])+'" r="7" fill="#64D2FF"/>';return s},
   function(t){/* 관계 : 온도 오르내림에 따라 부피도 */
-    var u=ewave(t,8),T=20+60*u,yb=215,top=yb-(110*(T+273)/293),s=ECyl(120,yb,120,190,top)+EP(120,top,120,yb-top,9,70+100*u,t,tcol(T),7);
+    var u=ewave(t,8),T=20+60*u,yb=215,top=yb-(110*(T+273)/293),B=[120,50,240,yb],g=cg('g6c',{b:[120,top,240,yb],n:9,v:1.6,r:6,rel:.03});g.b=[120,top,240,yb];g.v=1.5+1.7*u;g.step();
+    var s=cylSvg(B,'v',{ext:0})+g.svg(tcol(T),false)+pistonSvg(B,'v',top,{rod:24,hw:80});
     s+='<rect x="330" y="40" width="20" height="160" rx="10" fill="#2c2c2e"/><rect x="333" y="'+(197-150*u)+'" width="14" height="'+(150*u+3)+'" rx="7" fill="#FF453A"/><circle cx="340" cy="205" r="16" fill="#FF453A"/>';
     return s+ET(400,120,T.toFixed(0)+' °C','#f5f5f7',20,'start')}
 ]);

@@ -679,18 +679,44 @@ function cl(v,a,b){return Math.max(a,Math.min(b,v))}
 function rnd(a,b){return a+Math.random()*(b-a)}
 /* 눌러서 확인하기 카드 : 장면에 들어올 때마다 닫힘 */
 document.addEventListener('click',function(e){var c=e.target.closest('.rvc');if(!c)return;c.classList.toggle('open');if(c.classList.contains('open'))pop()});
-/* 입자 상자 : 벽에 부딪히면 튕기고, 벽마다 충돌 횟수를 센다 */
-function Gas(o){var g={b:o.b,n:0,p:[],v:o.v||3,r:o.r||9,hits:{l:0,r:0,t:0,b:0},flash:[]};
-  g.set=function(n){while(g.p.length<n){var a=Math.random()*6.283;g.p.push({x:rnd(g.b[0]+g.r,g.b[2]-g.r),y:rnd(g.b[1]+g.r,g.b[3]-g.r),a:a,k:rnd(.75,1.25)})}g.p.length=n};
-  g.step=function(){var B=g.b,r=g.r;g.p.forEach(function(q){var s=g.v*q.k;q.x+=Math.cos(q.a)*s;q.y+=Math.sin(q.a)*s;
-      if(q.x<B[0]+r){q.x=B[0]+r;q.a=Math.PI-q.a;g.hits.l++;g.flash.push([B[0],q.y,0,'l'])}
-      if(q.x>B[2]-r){q.x=B[2]-r;q.a=Math.PI-q.a;g.hits.r++;g.flash.push([B[2],q.y,0,'r'])}
-      if(q.y<B[1]+r){q.y=B[1]+r;q.a=-q.a;g.hits.t++;g.flash.push([q.x,B[1],0,'t'])}
-      if(q.y>B[3]-r){q.y=B[3]-r;q.a=-q.a;g.hits.b++;g.flash.push([q.x,B[3],0,'b'])}});
+/* 입자 상자 : 속도 벡터로 움직이고, 움직이는 벽(피스톤)에 부딪히면 v' = -v + 2u (탄성 충돌).
+   벽마다 충돌 횟수를 센다. 속력은 천천히 처음 값(온도)으로 되돌아간다(rel) → 압축하면 잠시 빨라지고 팽창하면 느려진다. */
+function Gas(o){var g={b:o.b,p:[],v:o.v||3,r:o.r||9,rel:o.rel==null?.006:o.rel,grav:o.grav||0,fs:o.fs||1,umax:o.umax||5,e:o.e==null?1:o.e,cap:o.cap||2.6,hits:{l:0,r:0,t:0,b:0},imp:{l:0,r:0,t:0,b:0},flash:[],pb:o.b.slice()};
+  g.set=function(n){while(g.p.length<n){var a=Math.random()*6.283,k=rnd(.8,1.2);g.p.push({x:rnd(g.b[0]+g.r,g.b[2]-g.r),y:rnd(g.b[1]+g.r,g.b[3]-g.r),vx:Math.cos(a)*g.v*k,vy:Math.sin(a)*g.v*k,k:k})}g.p.length=n};
+  /* 벽 속도 u 로 움직이는 벽에서의 반사 : v' = (1+e)u - e v  (e=1 이면 탄성 충돌 v' = 2u - v) */
+  function rf(v,u){return (1+g.e)*u-g.e*v}
+  g.step=function(){var B=g.b,r=g.r,P=g.pb,m=g.umax,u=[0,1,2,3].map(function(i){return cl(B[i]-P[i],-m,m)});g.pb=B.slice();
+    g.p.forEach(function(q){q.vy+=g.grav;q.x+=q.vx;q.y+=q.vy;var o;
+      if(q.x<B[0]+r){q.x=B[0]+r;if(q.vx<u[0]){o=q.vx;q.vx=rf(q.vx,u[0]);g.hits.l++;g.imp.l+=q.vx-o;g.flash.push([B[0],q.y,0,'l'])}}
+      if(q.x>B[2]-r){q.x=B[2]-r;if(q.vx>u[2]){o=q.vx;q.vx=rf(q.vx,u[2]);g.hits.r++;g.imp.r+=o-q.vx;g.flash.push([B[2],q.y,0,'r'])}}
+      if(q.y<B[1]+r){q.y=B[1]+r;if(q.vy<u[1]){o=q.vy;q.vy=rf(q.vy,u[1]);g.hits.t++;g.imp.t+=q.vy-o;g.flash.push([q.x,B[1],0,'t'])}}
+      if(q.y>B[3]-r){q.y=B[3]-r;if(q.vy>u[3]){o=q.vy;q.vy=rf(q.vy,u[3]);g.hits.b++;g.imp.b+=o-q.vy;g.flash.push([q.x,B[3],0,'b'])}}
+      if(g.rel){var tg=g.v*q.k,sp=Math.hypot(q.vx,q.vy)||1e-6;if(sp>tg*g.cap){q.vx*=tg*g.cap/sp;q.vy*=tg*g.cap/sp;sp=tg*g.cap}var f=1+(tg/sp-1)*g.rel;q.vx*=f;q.vy*=f}});
     g.flash.forEach(function(f){f[2]++});g.flash=g.flash.filter(function(f){return f[2]<10})};
-  g.svg=function(col,fl){var s='';if(fl!==false)g.flash.forEach(function(f){var a=1-f[2]/10;s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="'+(10+f[2]*2.4)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+a+'"/>'});
-    g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+g.r+'" fill="'+(q.c||col||'#64D2FF')+'"/>'});return s};
+  /* arr : 화살표 배율(없으면 안 그림). 화살표는 입자 중심에서 나가는 가는 선, 길이 = 속력 × arr (입자 지름보다 짧게) */
+  g.svg=function(col,fl,arr){var s='';if(fl!==false)g.flash.forEach(function(f){var a=1-f[2]/10;s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="'+((10+f[2]*2.4)*g.fs).toFixed(1)+'" fill="none" stroke="#FFD60A" stroke-width="'+(4*Math.max(.6,g.fs)).toFixed(1)+'" opacity="'+a+'"/>'});
+    g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+g.r+'" fill="'+(q.c||col||'#64D2FF')+'"/>';if(arr)s+=vArrow(q.x,q.y,q.vx,q.vy,arr)});return s};
   g.set(o.n||20);return g}
+/* 정리 카드처럼 상태를 유지해야 하는 입자 상자 */
+var CGS={};function cg(k,o){return CGS[k]||(CGS[k]=Gas(o))}
+/* 속도 화살표 : 입자 중심에서 속도 방향으로, 가늘고 작은 머리. 길이 = 속력 × k */
+function vArrow(x,y,vx,vy,k){var sp=Math.hypot(vx,vy);if(sp<.01)return '';var L=sp*k,ux=vx/sp,uy=vy/sp,hx=x+ux*L,hy=y+uy*L,h=Math.min(5,L*.5);
+  return '<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(hx-ux*h*.6).toFixed(1)+'" y2="'+(hy-uy*h*.6).toFixed(1)+'" stroke="#fff" stroke-width="2" stroke-linecap="round"/><polygon points="'+hx.toFixed(1)+','+hy.toFixed(1)+' '+(hx-ux*h-uy*h*.55).toFixed(1)+','+(hy-uy*h+ux*h*.55).toFixed(1)+' '+(hx-ux*h+uy*h*.55).toFixed(1)+','+(hy-uy*h-ux*h*.55).toFixed(1)+'" fill="#fff"/>'}
+/* ===== 피스톤 한 몸(판 + 막대 + 손잡이) ===== 
+   dir 'v' : 위쪽이 열린 세로 용기, 피스톤이 위에서 내려옴.  dir 'h' : 오른쪽이 열린 가로 용기, 피스톤이 오른쪽에서 들어옴.
+   b = [x0,y0,x1,y1] 용기 안쪽, p = 피스톤 판의 위치(세로: y, 가로: x), rod = 막대 길이(손잡이까지) */
+function cylSvg(b,dir,o){o=o||{};var x0=b[0],y0=b[1],x1=b[2],y1=b[3],c=o.c||'#d1d1d6',w=o.w||4,fl=o.fill||'rgba(255,255,255,.05)',ex=o.ext==null?18:o.ext,s;
+  if(dir==='v'){s='<rect x="'+x0+'" y="'+(y0-ex)+'" width="'+(x1-x0)+'" height="'+(y1-y0+ex)+'" fill="'+fl+'"/><path d="M'+x0+' '+(y0-ex)+' V'+y1+' H'+x1+' V'+(y0-ex)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+  else{s='<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0+ex)+'" height="'+(y1-y0)+'" fill="'+fl+'"/><path d="M'+(x1+ex)+' '+y0+' H'+x0+' V'+y1+' H'+(x1+ex)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+  return s}
+function pistonSvg(b,dir,p,o){o=o||{};var x0=b[0],y0=b[1],x1=b[2],y1=b[3],rod=o.rod==null?70:o.rod,t=o.t||14,hw=o.hw||Math.min(70,((dir==='v'?x1-x0:y1-y0))*.7),col=o.col||'#FF9F0A',s;
+  if(dir==='v'){var cx=(x0+x1)/2;
+    s='<rect x="'+(cx-4)+'" y="'+(p-rod)+'" width="8" height="'+(rod-t+2)+'" fill="#b9b9c0"/><rect x="'+(cx-hw/2)+'" y="'+(p-rod-12)+'" width="'+hw+'" height="12" rx="6" fill="#e5e5ea" stroke="#8e8e93" stroke-width="2"/><rect x="'+(x0+2)+'" y="'+(p-t)+'" width="'+(x1-x0-4)+'" height="'+t+'" rx="2" fill="'+col+'"/><rect x="'+(x0+2)+'" y="'+(p-t)+'" width="'+(x1-x0-4)+'" height="3" fill="rgba(255,255,255,.35)"/>'}
+  else{var cy=(y0+y1)/2;
+    s='<rect x="'+(p+t-2)+'" y="'+(cy-4)+'" width="'+(rod-t+2)+'" height="8" fill="#b9b9c0"/><rect x="'+(p+rod)+'" y="'+(cy-hw/2)+'" width="12" height="'+hw+'" rx="6" fill="#e5e5ea" stroke="#8e8e93" stroke-width="2"/><rect x="'+p+'" y="'+(y0+2)+'" width="'+t+'" height="'+(y1-y0-4)+'" rx="2" fill="'+col+'"/><rect x="'+p+'" y="'+(y0+2)+'" width="3" height="'+(y1-y0-4)+'" fill="rgba(255,255,255,.35)"/>'}
+  return s}
+/* 용기 + 피스톤 한 번에. 입자 상자 g.b 는 피스톤 판 안쪽 면까지 = [x0, p, x1, y1](세로) / [x0,y0,p,y1](가로) */
+function pisSvg(b,dir,p,o){return cylSvg(b,dir,o)+pistonSvg(b,dir,p,o)}
 
 /* 장면에 들어와 있는 동안만 도는 애니메이션 묶음 */
 function animScene(id,fn,onEnter){var rf=0;function loop(t){fn(t);rf=requestAnimationFrame(loop)}
@@ -701,13 +727,13 @@ function puff(t,sx,sy,dx,dy,n,spread,col,r,speed){var s='';speed=speed||.22;
     s+='<circle cx="'+(sx+dx*a+wx).toFixed(1)+'" cy="'+(sy+dy*a+wy).toFixed(1)+'" r="'+(r||7)+'" fill="'+col+'" opacity="'+(Math.min(1,a*6)*(1-a*.75)).toFixed(2)+'"/>'}return s}
 
 /* 둥근 용기 속 입자 : 벽에 부딪힌 방향(8칸)을 센다 */
-function CGas(cx,cy,R,n,v,r){var g={cx:cx,cy:cy,R:R,v:v,r:r,p:[],sec:[0,0,0,0,0,0,0,0],flash:[]};
+function CGas(cx,cy,R,n,v,r){var g={cx:cx,cy:cy,R:R,v:v,r:r,fs:1,p:[],sec:[0,0,0,0,0,0,0,0],flash:[]};
   g.set=function(n){while(g.p.length<n){var a=rnd(0,6.283),d=rnd(0,g.R-g.r-4),b=rnd(0,6.283);g.p.push({x:g.cx+Math.cos(a)*d,y:g.cy+Math.sin(a)*d,vx:Math.cos(b),vy:Math.sin(b),k:rnd(.8,1.2)})}g.p.length=n};
   g.step=function(){g.p.forEach(function(q){var s=g.v*q.k;q.x+=q.vx*s;q.y+=q.vy*s;var dx=q.x-g.cx,dy=q.y-g.cy,d=Math.hypot(dx,dy),lim=g.R-g.r;
     if(d>lim){var nx=dx/d,ny=dy/d,dot=q.vx*nx+q.vy*ny;if(dot>0){q.vx-=2*dot*nx;q.vy-=2*dot*ny}q.x=g.cx+nx*lim;q.y=g.cy+ny*lim;
       var a=Math.atan2(ny,nx),k=((Math.round(a/(Math.PI/4))%8)+8)%8;g.sec[k]++;g.flash.push([g.cx+nx*g.R,g.cy+ny*g.R,0])}});
     g.flash.forEach(function(f){f[2]++});g.flash=g.flash.filter(function(f){return f[2]<10})};
-  g.svg=function(col){var s='';g.flash.forEach(function(f){s+='<circle cx="'+f[0].toFixed(1)+'" cy="'+f[1].toFixed(1)+'" r="'+(8+f[2]*2.2)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(1-f[2]/10)+'"/>'});
+  g.svg=function(col){var s='';g.flash.forEach(function(f){s+='<circle cx="'+f[0].toFixed(1)+'" cy="'+f[1].toFixed(1)+'" r="'+((8+f[2]*2.2)*g.fs).toFixed(1)+'" fill="none" stroke="#FFD60A" stroke-width="'+(4*Math.max(.6,g.fs)).toFixed(1)+'" opacity="'+(1-f[2]/10)+'"/>'});
     g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+g.r+'" fill="'+col+'"/>'});return s};
   g.set(n);return g}
 
@@ -723,14 +749,14 @@ function gauge(v,max,lab){var a=Math.PI*(1-cl(v/max,0,1)),cx=270,cy=180,s='<path
   return s+TX(cx,cy-60,lab||'압력','#a1a1a6',26)}
 /* 온도 → 입자 색 */
 function tcol(T){var u=cl(T/100,0,1);return 'rgb('+Math.round(100+155*u)+','+Math.round(200-120*u)+','+Math.round(255-200*u)+')'}
-/* 화살표가 붙은 입자(화살표 길이 = 빠르기) */
-function arrowP(g,col,L){var s='';g.p.forEach(function(q){var l=L*q.k;s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+g.r+'" fill="'+col+'"/>'+AR(q.x+Math.cos(q.a)*g.r,q.y+Math.sin(q.a)*g.r,q.x+Math.cos(q.a)*(g.r+l),q.y+Math.sin(q.a)*(g.r+l),col,4)});return s}
+/* (구) arrowP — 새 방식: g.svg(col,true,배율) */
+function arrowP(g,col,k){return g.svg(col,false,k)}
 /* 정답 카드 클릭 고르기: 장면 안 .mdl[data-m] 중 정답 ok */
 function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.classList.toggle('right',on&&m.dataset.m===ok);m.classList.toggle('wrong',on&&m.dataset.m!==ok)})}
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210j').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210l').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -802,16 +828,15 @@ function lens(lx,ly,R,vol,P,col,label){var rin=R*.78*Math.sqrt(Math.max(.2,vol))
 
 /* ===================== 기체 3차시 : 보일 법칙 ===================== */
 var GC='#64D2FF';
-/* 세로 용기 + 피스톤 + 추 (그림) */
-function cyl(x,yb,w,h,top,nw,dark){var c=dark?'#d1d1d6':'#8e8e93',s='<rect x="'+x+'" y="'+(yb-h)+'" width="'+w+'" height="'+h+'" fill="'+(dark?'rgba(255,255,255,.06)':'#fff')+'" stroke="'+c+'" stroke-width="4"/>';
-  s+='<rect x="'+x+'" y="'+(top-14)+'" width="'+w+'" height="14" fill="#FF9F0A"/>';
-  for(var i=0;i<nw;i++)s+='<rect x="'+(x+w*.2)+'" y="'+(top-14-34*(i+1))+'" width="'+(w*.6)+'" height="32" rx="6" fill="#8e8e93" stroke="#636366" stroke-width="2"/>';
+/* 세로 용기 + 피스톤(판·막대·손잡이 한 몸) + 추 : 추는 손잡이 위에 올린다 */
+function cyl(x,yb,w,y0,p,nw,dark){var b=[x,y0,x+w,yb],s=cylSvg(b,'v',{c:dark?'#d1d1d6':'#8e8e93',fill:dark?'rgba(255,255,255,.06)':'#fff',ext:0})+pistonSvg(b,'v',p,{rod:70,hw:w*.9}),hy=p-82;
+  for(var i=0;i<nw;i++)s+='<rect x="'+(x+w*.2)+'" y="'+(hy-34*(i+1))+'" width="'+(w*.6)+'" height="32" rx="6" fill="#8e8e93" stroke="#636366" stroke-width="2"/>';
   return s}
 
 /* 표지 : 추가 하나씩 쌓이며 피스톤이 내려감 */
 (function(){var g=Gas({b:[240,200,400,440],n:14,v:3,r:9}),top=200;
-  animScene('sc-cover',function(ms){var t=ms/1000,nw=Math.floor(t/1.5)%4,tg=440-240/(1+nw);top+=(tg-top)*.06;g.b=[240,top,400,440];g.step();
-    $('#cvSvg').innerHTML=cyl(240,440,160,280,top,nw,true)+g.svg(GC,false)+TX(520,300,'추 '+nw+'개','#a1a1a6',30)+TX(520,350,'부피 1/'+(1+nw),'#64D2FF',30)})})();
+  animScene('sc-cover',function(ms){var t=ms/1000,nw=Math.floor(t/1.5)%4,tg=440-240/(1+nw);top+=cl((tg-top)*.06,-3,3);g.b=[240,top,400,440];g.step();
+    $('#cvSvg').innerHTML=cyl(240,440,160,170,top,nw,true)+g.svg(GC,false)+TX(520,300,'추 '+nw+'개','#a1a1a6',30)+TX(520,350,'부피 1/'+(1+nw),'#64D2FF',30)})})();
 
 /* 1. 추 올리기 (학생 앱과 같은 시뮬레이션) */
 tvSim('sc-weights','sim-weights','tsWeights','기체의 부피가 처음(20 mL)의 1/4이 되게 해요');
@@ -826,43 +851,47 @@ animScene('sc-boyle',function(ms){var t=ms/1000,ox=100,oy=540,sx=150,sy=22,s=axe
   s+=TX(560,90,'압력 '+P0.toFixed(1)+' × 부피 '+V0.toFixed(1)+' = 20','#d93025',28);
   $('#byGr').innerHTML=s});
 
-/* 2. 예상하기 : 피스톤 누르기 (입자 개수·크기·빠르기 그대로) */
-(function(){var V=20,tv=20,g=Gas({b:[140,120,640,420],n:12,v:3.4,r:13}),sv=$('#mdSvg');
-  dragSvg(sv,{down:function(p){var xr=140+25*V;return p.x>xr-14&&p.x<xr+160&&p.y>100&&p.y<440},move:function(p){tv=cl((p.x-140-9)/25,10,20)},up:function(){}});
+/* 2. 예상하기 : 피스톤 누르기 (입자 개수·크기는 그대로, 부피가 줄면 입자가 잠깐 빨라짐) */
+(function(){var V=20,tv=20,g=Gas({b:[140,120,640,420],n:12,v:3.4,r:11,rel:.008}),sv=$('#mdSvg'),dx=0,CB=[140,120,660,420];
+  function xr(){return 140+25*V}
+  dragSvg(sv,{down:function(p){var x=xr();if(p.x>x-10&&p.x<x+120&&p.y>100&&p.y<440){dx=p.x-x;return true}return false},move:function(p){tv=cl((p.x-dx-140)/25,10,20)},up:function(){}});
   $('#mdReset').addEventListener('click',function(){tv=20});
-  animScene('sc-model',function(){V+=(tv-V)*.25;var xr=140+25*V;g.b=[140,120,xr,420];g.step();var s='';
-    s+='<rect x="130" y="110" width="530" height="320" rx="10" fill="rgba(255,255,255,.06)" stroke="#d1d1d6" stroke-width="5"/><rect x="100" y="250" width="30" height="40" fill="#d1d1d6"/>';
-    s+=g.svg(GC,true)+'<rect x="'+xr+'" y="114" width="18" height="312" rx="4" fill="#FF9F0A"/><rect x="'+(xr+18)+'" y="260" width="'+(780-xr)+'" height="20" fill="#FF9F0A"/><rect x="760" y="226" width="30" height="88" rx="8" fill="#FFB340" stroke="#fff" stroke-width="3"/>';
-    s+=TX(400,500,'입자 12개 · 벽에 부딪힐 때 노랗게 빛나요','#a1a1a6',26)+TX(400,80,'피스톤을 끌어 보세요','#FFB340',24);
-    sv.innerHTML=s},function(){tv=20;V=20});
+  animScene('sc-model',function(){V+=cl((tv-V)*.2,-.24,.24);var x=xr();g.b=[140,120,x,420];g.step();var s='';
+    s+=cylSvg(CB,'h',{ext:70,w:5})+'<rect x="100" y="250" width="40" height="40" fill="#d1d1d6"/>';
+    s+=g.svg(GC,true)+pistonSvg([140,120,x,420],'h',x,{rod:105,hw:100});
+    s+=TX(400,500,'입자 12개 · 벽에 부딪힐 때 노랗게 빛나요','#a1a1a6',26)+TX(400,80,'피스톤 손잡이를 끌어 보세요','#FFB340',24);
+    sv.innerHTML=s},function(){tv=20;V=20;g.b=[140,120,640,420]});
 })();
 
 /* 2. 입자 모형 고르기 */
 (function(){var P=[[.2,.15],[.7,.1],[.45,.3],[.1,.45],[.8,.4],[.35,.55],[.6,.6],[.2,.75],[.85,.7],[.5,.85],[.15,.95],[.75,.92]];
-  function box(id,h,n,r){var top=380-h,s='<rect x="40" y="'+top+'" width="264" height="'+h+'" fill="rgba(255,255,255,.06)" stroke="#d1d1d6" stroke-width="4"/><rect x="40" y="'+(top-14)+'" width="264" height="14" fill="#FF9F0A"/>';
+  function box(id,h,n,r){var top=380-h,B=[40,60,304,380],s=cylSvg(B,'v',{c:'#d1d1d6',ext:0})+pistonSvg(B,'v',top,{rod:34,hw:150});
     for(var i=0;i<n;i++)s+='<circle cx="'+(60+224*P[i][0])+'" cy="'+(top+20+(h-40)*P[i][1])+'" r="'+r+'" fill="'+GC+'"/>';$('#'+id).innerHTML=s}
-  box('pk0',340,12,14);box('pk1',170,12,7);box('pk2',170,12,14);box('pk3',170,6,14);
+  box('pk0',320,12,14);box('pk1',160,12,7);box('pk2',160,12,14);box('pk3',160,6,14);
   var mark=modelPick('sc-pick','b');reg('sc-pick',{enter:function(){mark(false)}});
 })();
 
-/* 2. 충돌 횟수 비교 : 같은 입자 수·빠르기, 부피만 1/2 */
-(function(){var A=Gas({b:[120,60,720,460],n:12,v:4,r:11}),B=Gas({b:[960,60,1260,460],n:12,v:4,r:11}),t0=0,ca=0,cb=0,la=0,lb=0;
-  function tot(g){return g.hits.l+g.hits.r+g.hits.t+g.hits.b}
-  animScene('sc-hits',function(ms){A.step();B.step();if(!t0)t0=ms;var el=(ms-t0)/1000;if(el>6){la=tot(A)-ca;lb=tot(B)-cb;ca=tot(A);cb=tot(B);t0=ms;el=0}
-    var s='<rect x="120" y="60" width="600" height="400" fill="rgba(255,255,255,.05)" stroke="#d1d1d6" stroke-width="5"/><rect x="960" y="60" width="300" height="400" fill="rgba(255,255,255,.05)" stroke="#d1d1d6" stroke-width="5"/>';
-    s+=A.svg(GC)+B.svg(GC);
-    s+=TX(420,40,'부피 V','#a1a1a6',28)+TX(1110,40,'부피 V/2','#a1a1a6',28);
-    s+=TX(420,505,'지금 센 충돌 '+(tot(A)-ca)+'회'+(la?' · 지난 6초 '+la+'회':''),'#FFD60A',28)+TX(1110,505,'지금 센 충돌 '+(tot(B)-cb)+'회'+(lb?' · 지난 6초 '+lb+'회':''),'#FFD60A',28);
-    s+='<rect x="1340" y="120" width="300" height="300" rx="18" fill="#1d1d1f"/>'+TX(1490,180,'6초마다 다시 세요','#a1a1a6',24)+TX(1490,270,la?'약 '+(lb/la).toFixed(1)+'배':'세는 중…','#FFD60A',54,'middle',700)+TX(1490,340,'오른쪽 ÷ 왼쪽','#a1a1a6',24);
+/* 2. 충돌 횟수 비교 : 같은 입자 수·빠르기, 부피만 1/2 → 피스톤(오른쪽 벽)에 부딪히는 횟수 */
+(function(){var CA=[40,70,640,420],CB=[800,70,1100,420];
+  function mk(b){var g=Gas({b:b,n:30,v:7,r:7,rel:0});g.p.forEach(function(q,i){var s=i%2?1:-1,t=i%4<2?1:-1;q.vx=s*7*rnd(.92,1.08);q.vy=t*7*rnd(.4,1.1)});return g}
+  var A=mk(CA),B=mk(CB),t0=0,ca=0,cb=0,la=0,lb=0;
+  function fl(g){var s='';g.flash.forEach(function(f){if(f[3]==='r')s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="'+(10+f[2]*2.4)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(1-f[2]/10)+'"/>'});return s}
+  animScene('sc-hits',function(ms){A.step();B.step();if(!t0)t0=ms;var el=(ms-t0)/1000;if(el>6){la=A.hits.r-ca;lb=B.hits.r-cb;ca=A.hits.r;cb=B.hits.r;t0=ms}
+    var s=cylSvg(CA,'h',{ext:100,w:5})+cylSvg(CB,'h',{ext:300,w:5});
+    s+=A.svg(GC,false)+B.svg(GC,false)+fl(A)+fl(B)+pistonSvg(CA,'h',640,{rod:90,hw:110})+pistonSvg(CB,'h',1100,{rod:90,hw:110});
+    s+=TX(340,45,'부피 V','#a1a1a6',28)+TX(950,45,'부피 V/2','#a1a1a6',28);
+    s+=TX(340,480,'피스톤에 부딪힌 횟수 '+(A.hits.r-ca)+'회'+(la?' · 지난 6초 '+la+'회':''),'#FFD60A',26)+TX(950,480,'피스톤에 부딪힌 횟수 '+(B.hits.r-cb)+'회'+(lb?' · 지난 6초 '+lb+'회':''),'#FFD60A',26);
+    s+='<rect x="1440" y="120" width="230" height="300" rx="18" fill="#1d1d1f"/>'+TX(1555,180,'6초마다 다시 세요','#a1a1a6',22)+TX(1555,275,la?'약 '+(lb/la).toFixed(1)+'배':'세는 중…','#FFD60A',48,'middle',700)+TX(1555,340,'오른쪽 ÷ 왼쪽','#a1a1a6',22);
     $('#hitSvg').innerHTML=s},function(){t0=0;ca=0;cb=0;la=0;lb=0;A.hits={l:0,r:0,t:0,b:0};B.hits={l:0,r:0,t:0,b:0}});
 })();
 
 /* 2. 주사기 속 풍선 : 정답을 보이면 피스톤을 당기고 풍선이 커짐 */
 animScene('sc-qballoon',function(ms){var t=ms/1000,u=(Math.sin(t*1.1)+1)/2;
-  var V=10+8*u,xp=110+V*30,P=10/V,r=46*Math.cbrt(1/P),s='';
-  s+='<rect x="100" y="120" width="610" height="180" rx="12" fill="rgba(255,255,255,.06)" stroke="#d1d1d6" stroke-width="5"/><rect x="60" y="195" width="40" height="30" fill="#d1d1d6"/><circle cx="55" cy="210" r="18" fill="#F2C49B"/>';
+  var V=10+8*u,xp=110+V*26,P=10/V,r=46*Math.cbrt(1/P),s='',CB=[100,120,640,300];
+  s+=cylSvg(CB,'h',{ext:140,w:5})+'<rect x="60" y="195" width="40" height="30" fill="#d1d1d6"/>';
+  s+='<rect x="-20" y="192" width="84" height="36" rx="18" fill="#F2C49B" stroke="#B5835C" stroke-width="3"/><path d="M28 199 q14 -2 24 4" stroke="#B5835C" stroke-width="2" fill="none"/><path d="M8 196 v-0" stroke="#B5835C"/>';
   s+='<ellipse cx="220" cy="210" rx="'+r+'" ry="'+(r*1.08)+'" fill="rgba(255,55,95,.45)" stroke="#FF375F" stroke-width="4"/><path d="M'+(220+r)+' 210 l14 -6 v12z" fill="#FF375F"/>';
-  s+='<rect x="'+(xp-8)+'" y="124" width="16" height="172" rx="4" fill="#FF9F0A"/><rect x="'+(xp+8)+'" y="200" width="'+(790-xp)+'" height="20" fill="#FF9F0A"/>';
+  s+=pistonSvg([100,120,xp,300],'h',xp,{rod:70,hw:90});
   s+=TX(400,360,'피스톤을 당기면 → 주사기 속 압력 ↓ → 풍선 부피 ↑','#a1a1a6',26)+TX(400,80,'입구를 손가락으로 막았어요','#a1a1a6',24);
   $('#sbSvg').innerHTML=s});
 
@@ -873,11 +902,12 @@ endScene([
     var d='';for(var P=.8;P<=4.2;P+=.05)d+=(P<.85?'M':'L')+(ox+P*90).toFixed(1)+' '+(oy-(4/P)*42).toFixed(1);s+='<path d="'+d+'" stroke="#64D2FF" stroke-width="4" fill="none"/>';
     var P0=1+2.6*ewave(t,7),X=ox+P0*90,Y=oy-(4/P0)*42;return s+'<rect x="'+ox+'" y="'+Y+'" width="'+(X-ox)+'" height="'+(oy-Y)+'" fill="#FF453A" opacity=".18"/><circle cx="'+X+'" cy="'+Y+'" r="8" fill="#FF453A"/>'+ET(300,50,'넓이(압력×부피)는 늘 같아요','#FF8A80',17)},
   function(t){/* 입자 모형 : 부피가 줄면 충돌 ↑ */
-    var u=ewave(t,6),top=40+90*u;return ECyl(150,230,160,200,top)+EP(150,top,160,230-top,12,140,t,'#64D2FF',7)+ET(400,120,u>.5?'충돌 ↑':'',  '#FFD60A',24)},
+    var u=ewave(t,6),top=100+80*u,B=[150,70,310,230],g=cg('g3b',{b:[150,100,310,230],n:12,v:2.3,r:6,rel:.01,fs:.45});g.b=[150,top,310,230];g.step();
+    return cylSvg(B,'v',{ext:0})+g.svg('#64D2FF',true)+pistonSvg(B,'v',top,{rod:34,hw:110})+ET(400,120,u>.5?'충돌 ↑':'','#FFD60A',24)},
   function(){/* 변하지 않는 것 : 개수·크기 */
-    var P=[[.2,.2],[.7,.15],[.45,.4],[.15,.6],[.8,.55],[.35,.8],[.65,.85],[.5,.6]],s='';
-    [[40,170,150],[270,85,150]].forEach(function(b){s+='<rect x="'+b[0]+'" y="'+(210-b[1])+'" width="'+b[2]+'" height="'+b[1]+'" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/>';P.forEach(function(p){s+='<circle cx="'+(b[0]+12+p[0]*(b[2]-24))+'" cy="'+(210-b[1]+12+p[1]*(b[1]-24))+'" r="9" fill="#64D2FF"/>'})});
-    return s+EA(205,150,255,150,'#FF453A',4)+ET(230,240,'입자 8개 · 크기 같음','#f5f5f7',18)}
+    var s='';[[40,90,'a'],[270,152,'b']].forEach(function(c){var B=[c[0],50,c[0]+150,215],g=cg('g3c'+c[2],{b:[c[0],c[1],c[0]+150,215],n:8,v:2.2,r:6});g.step();
+      s+=cylSvg(B,'v',{ext:0})+g.svg('#64D2FF',false)+pistonSvg(B,'v',c[1],{rod:28,hw:100})});
+    return s+ET(230,246,'입자 8개 · 크기 같음','#f5f5f7',18)}
 ]);
 
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
@@ -886,7 +916,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210j"></script>
-<script type="module" src="../../live-tv.js?v=20261210j"></script>
+<script src="gas-games.js?v=20261210l"></script>
+<script type="module" src="../../live-tv.js?v=20261210l"></script>
 </body>
 </html>

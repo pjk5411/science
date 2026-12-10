@@ -23,6 +23,40 @@ function anim(el, fn) { let rf = 0; const loop = (t) => { if (!el.isConnected) r
 function box(n, sp) { return Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), a: Math.random() * 6.283, k: .7 + Math.random() * .6 })); }
 function moveBox(ps, w, h, sp) { ps.forEach((p) => { p.x += Math.cos(p.a) * sp * p.k / w; p.y += Math.sin(p.a) * sp * p.k / h; if (p.x < 0 || p.x > 1) { p.x = Math.max(0, Math.min(1, p.x)); p.a = Math.PI - p.a; } if (p.y < 0 || p.y > 1) { p.y = Math.max(0, Math.min(1, p.y)); p.a = -p.a; } }); }
 
+/* 입자 상자(그림 좌표 px) : 속도 벡터로 움직이고, 움직이는 벽(피스톤)과 탄성 충돌한다(v' = 2u - v).
+   속력은 천천히 처음 값(온도)으로 되돌아가므로 부피를 줄이면 잠깐 빨라지고, 늘리면 느려진다 */
+function PG(b, n, v, r, rel) {
+  const g = { b: b.slice(), pb: b.slice(), p: [], v, r, rel: rel == null ? .006 : rel };
+  g.set = (m) => { while (g.p.length < m) { const a = Math.random() * 6.283, k = .8 + Math.random() * .4; g.p.push({ x: g.b[0] + r + Math.random() * (g.b[2] - g.b[0] - 2 * r), y: g.b[1] + r + Math.random() * (g.b[3] - g.b[1] - 2 * r), vx: Math.cos(a) * g.v * k, vy: Math.sin(a) * g.v * k, k }); } g.p.length = m; };
+  g.step = () => {
+    const B = g.b, P = g.pb, u = [0, 1, 2, 3].map((i) => cl(B[i] - P[i], -5, 5)); g.pb = B.slice();
+    g.p.forEach((q) => {
+      q.x += q.vx; q.y += q.vy;
+      if (q.x < B[0] + r) { q.x = B[0] + r; if (q.vx < u[0]) q.vx = 2 * u[0] - q.vx; }
+      if (q.x > B[2] - r) { q.x = B[2] - r; if (q.vx > u[2]) q.vx = 2 * u[2] - q.vx; }
+      if (q.y < B[1] + r) { q.y = B[1] + r; if (q.vy < u[1]) q.vy = 2 * u[1] - q.vy; }
+      if (q.y > B[3] - r) { q.y = B[3] - r; if (q.vy > u[3]) q.vy = 2 * u[3] - q.vy; }
+      const tg = g.v * q.k; let sp = Math.hypot(q.vx, q.vy) || 1e-6; if (sp > tg * 2.6) { q.vx *= tg * 2.6 / sp; q.vy *= tg * 2.6 / sp; sp = tg * 2.6; }
+      const f = 1 + (tg / sp - 1) * g.rel; q.vx *= f; q.vy *= f; });
+  };
+  g.svg = (col, op) => g.p.map((q) => '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + r + '" fill="' + col + '"' + (op ? ' opacity="' + op + '"' : '') + '/>').join('');
+  g.set(n); return g;
+}
+/* 용기 + 피스톤 한 몸(판·막대·손잡이) : dir 'v' = 위가 열린 세로 용기, 'h' = 오른쪽이 열린 가로 용기 */
+function cylS(b, dir, o) {
+  o = o || {}; const [x0, y0, x1, y1] = b, c = o.c || '#8e8e93', w = o.w || 3, fl = o.fill || '#f1f6fb', ex = o.ext == null ? 0 : o.ext;
+  return dir === 'v'
+    ? '<rect x="' + x0 + '" y="' + (y0 - ex) + '" width="' + (x1 - x0) + '" height="' + (y1 - y0 + ex) + '" fill="' + fl + '"/><path d="M' + x0 + ' ' + (y0 - ex) + ' V' + y1 + ' H' + x1 + ' V' + (y0 - ex) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round"/>'
+    : '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0 + ex) + '" height="' + (y1 - y0) + '" fill="' + fl + '"/><path d="M' + (x1 + ex) + ' ' + y0 + ' H' + x0 + ' V' + y1 + ' H' + (x1 + ex) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round"/>';
+}
+function pistS(b, dir, p, o) {
+  o = o || {}; const [x0, y0, x1, y1] = b, rod = o.rod == null ? 60 : o.rod, t = 14, hw = o.hw || 60, col = O;
+  if (dir === 'v') { const cx = (x0 + x1) / 2;
+    return '<rect x="' + (cx - 4) + '" y="' + (p - rod) + '" width="8" height="' + (rod - t + 2) + '" fill="#b9b9c0"/><rect x="' + (cx - hw / 2) + '" y="' + (p - rod - 12) + '" width="' + hw + '" height="12" rx="6" fill="#e5e5ea" stroke="#8e8e93" stroke-width="2"/><rect x="' + (x0 + 2) + '" y="' + (p - t) + '" width="' + (x1 - x0 - 4) + '" height="' + t + '" rx="2" fill="' + col + '"/><rect x="' + (x0 + 2) + '" y="' + (p - t) + '" width="' + (x1 - x0 - 4) + '" height="3" fill="rgba(255,255,255,.4)"/>'; }
+  const cy = (y0 + y1) / 2;
+  return '<rect x="' + (p + t - 2) + '" y="' + (cy - 4) + '" width="' + (rod - t + 2) + '" height="8" fill="#b9b9c0"/><rect x="' + (p + rod) + '" y="' + (cy - hw / 2) + '" width="12" height="' + hw + '" rx="6" fill="#e5e5ea" stroke="#8e8e93" stroke-width="2"/><rect x="' + p + '" y="' + (y0 + 2) + '" width="' + t + '" height="' + (y1 - y0 - 4) + '" rx="2" fill="' + col + '"/><rect x="' + p + '" y="' + (y0 + 2) + '" width="3" height="' + (y1 - y0 - 4) + '" fill="rgba(255,255,255,.4)"/>';
+}
+
 /* 끌어서 조작하는 그림 공통 도구 : (보이는 좌표 → 그림 좌표) */
 function dragSv(sv, vw, vh, o) {
   const pt = (e) => { const r = sv.getBoundingClientRect(); return { x: (e.clientX - r.left) * vw / r.width, y: (e.clientY - r.top) * vh / r.height }; };
@@ -80,7 +114,7 @@ function simBoyle(it, el, prev) {
   /* 센서 값 : 보일 법칙 P = 20/V (온도 일정). 손으로 쥐면 기체 온도가 올라 같은 부피에서도 압력이 커짐 */
   const P = () => (20 / st.Vd) * ((st.T + 273) / 293);
   let shown = P();
-  const ps = box(16);
+  const gB = PG([62, 72, 60 + 20 * 12, 158], 16, 2, 6);
   function draw() {
     /* 몸통·눈금·날개는 고정, 피스톤(고무 헤드 + 막대 + 누름판)은 한 덩어리로 같은 만큼 움직임 */
     st.Vd += (st.V - st.Vd) * .2; if (Math.abs(st.V - st.Vd) < .01) st.Vd = st.V;
@@ -88,8 +122,7 @@ function simBoyle(it, el, prev) {
     s.push(text(300, 28, '주사기 속 공기 ' + st.V + ' mL', B, 24) + text(400, 284, '주황색 피스톤 판을 끌어 보세요', GR, 16));
     s.push('<rect x="' + x0 + '" y="70" width="' + BW + '" height="90" rx="8" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     for (let v = 0; v <= 20; v++) s.push('<line x1="' + (x0 + v * mlpx) + '" y1="70" x2="' + (x0 + v * mlpx) + '" y2="' + (v % 5 ? 80 : 88) + '" stroke="' + GR + '" stroke-width="2"/>' + (v % 5 || v === 0 ? '' : text(x0 + v * mlpx, 60, v, GR, 14)));
-    moveBox(ps, xp - x0 - 20, 66, 2.2 * Math.sqrt((st.T + 273) / 293));
-    ps.forEach((p) => s.push('<circle cx="' + (x0 + 10 + (xp - x0 - 20) * p.x).toFixed(1) + '" cy="' + (82 + 66 * p.y).toFixed(1) + '" r="6" fill="' + B + '" opacity=".75"/>'));
+    gB.b = [x0 + 2, 72, xp, 158]; gB.v = 1.9 * Math.sqrt((st.T + 273) / 293); gB.step(); s.push(gB.svg(B, .8));
     s.push('<g><rect x="' + xp + '" y="72" width="10" height="86" rx="3" fill="' + O + '"/><rect x="' + (xp + 10) + '" y="108" width="' + RL + '" height="12" fill="#FFB340"/><rect x="' + (xp + 10 + RL) + '" y="64" width="12" height="100" rx="4" fill="' + O + '"/></g>');
     s.push('<rect x="' + (x0 + BW) + '" y="56" width="8" height="118" rx="3" fill="#8e8e93"/>');
     s.push('<line x1="' + xp + '" y1="44" x2="' + xp + '" y2="70" stroke="' + R + '" stroke-width="3"/>');
@@ -130,30 +163,29 @@ function simBoyle(it, el, prev) {
 /* 3차시 · 추 올리기 : 추를 끌어서 피스톤 위에 올린다. 바깥 압력 = 1 + 추 수(기압), 부피 = 20 / 압력 */
 function simWeights(it, el, prev) {
   const st = { w: prev ? prev.w : 0 }; let V = 20 / (1 + st.w), held = null;
-  const ps = box(14);
+  const gW = PG([132, 90, 308, 368], 14, 2.2, 7, .01);
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
   const sv = el.querySelector('#sv'), x0 = 130, w = 180, yb = 370, pxml = 14, ww = w - 80, wh = 30;
   const shelf = () => 4 - st.w - (held ? 1 : 0), topY = () => yb - V * pxml;
   dragSv(sv, 600, 400, {
     down: (p) => { const top = topY();
-      if (st.w > 0 && Math.abs(p.x - (x0 + w / 2)) < ww / 2 + 10 && p.y < top - 12 && p.y > top - 12 - wh * st.w) { st.w--; held = { x: p.x, y: p.y }; return true; }
+      if (st.w > 0 && Math.abs(p.x - (x0 + w / 2)) < ww / 2 + 10 && p.y < top - 52 && p.y > top - 52 - wh * st.w) { st.w--; held = { x: p.x, y: p.y }; return true; }
       if (shelf() > 0 && p.x > 410 && p.y > 130 && p.y < 330) { held = { x: p.x, y: p.y }; return true; } return false; },
     move: (p) => { held.x = p.x; held.y = p.y; },
     up: (p) => { if (Math.abs(p.x - (x0 + w / 2)) < w / 2 + 50 && p.y < yb - 40 && st.w < 4) st.w++; held = null; res(); } });
   anim(el, () => {
     const tgt = 20 / (1 + st.w); V += (tgt - V) * .08; const top = yb - V * pxml, s = [];
-    s.push('<rect x="' + x0 + '" y="' + (yb - 20 * pxml - 20) + '" width="' + w + '" height="' + (20 * pxml + 20) + '" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
+    s.push(cylS([x0, yb - 20 * pxml - 20, x0 + w, yb], 'v'));
     for (let v = 0; v <= 20; v += 5) s.push('<line x1="' + (x0 + w) + '" y1="' + (yb - v * pxml) + '" x2="' + (x0 + w + 14) + '" y2="' + (yb - v * pxml) + '" stroke="' + GR + '" stroke-width="2"/>' + text(x0 + w + 20, yb - v * pxml + 6, v, GR, 15, 'start'));
-    moveBox(ps, w - 20, yb - top - 20, 2.2);
-    ps.forEach((p) => s.push('<circle cx="' + (x0 + 10 + (w - 20) * p.x).toFixed(1) + '" cy="' + (top + 10 + (yb - top - 20) * p.y).toFixed(1) + '" r="7" fill="' + B + '"/>'));
-    s.push('<rect x="' + x0 + '" y="' + (top - 12) + '" width="' + w + '" height="12" fill="' + O + '"/>');
+    gW.b = [x0 + 2, top, x0 + w - 2, yb - 2]; gW.step(); s.push(gW.svg(B));
+    s.push(pistS([x0, yb - 20 * pxml - 20, x0 + w, yb], 'v', top, { rod: 40, hw: w * .8 }));
     const wt = (x, y, a) => '<g opacity="' + (a || 1) + '"><rect x="' + (x - ww / 2) + '" y="' + y + '" width="' + ww + '" height="' + (wh - 2) + '" rx="5" fill="#8e8e93" stroke="#5f6368" stroke-width="2"/>' + text(x, y + 20, '추', '#fff', 15) + '</g>';
-    for (let i = 0; i < st.w; i++) s.push(wt(x0 + w / 2, top - 12 - wh * (i + 1), 1));
+    for (let i = 0; i < st.w; i++) s.push(wt(x0 + w / 2, top - 52 - wh * (i + 1), 1));
     s.push('<rect x="410" y="130" width="170" height="200" rx="10" fill="#eef0f3" stroke="#c7c7cc" stroke-width="3"/>' + text(495, 154, '추 상자', GR, 16));
     for (let i = 0; i < shelf(); i++) s.push(wt(495, 295 - i * 36, 1));
     if (held) s.push(wt(held.x, held.y - wh / 2, .92));
-    s.push(text(480, 50, '추 ' + st.w + '개 올림', '#1d1d1f', 24) + text(480, 86, '압력 ' + (1 + st.w) + ' 기압', R, 22) + text(200, 40, '부피 ' + V.toFixed(1) + ' mL', B, 22));
+    s.push(text(480, 50, '추 ' + st.w + '개 올림', '#1d1d1f', 24) + text(480, 86, '압력 ' + (1 + st.w) + ' 기압', R, 22) + text(20, 34, '부피 ' + V.toFixed(1) + ' mL', B, 22, 'start'));
     sv.innerHTML = s.join(''); });
   const res = () => { el.querySelector('#hint').textContent = '추를 끌어서 피스톤 위에 올리거나 내려 보세요';
     el.querySelector('#res').innerHTML = st.w ? '압력 <b>' + (1 + st.w) + '배</b> → 부피 <b>1/' + (1 + st.w) + '</b><br><span class="mute small">추 1개를 올릴 때마다 기체가 받는 압력이 1기압씩 커져요.</span>' : '<span class="mute">추를 올려 압력을 높여 보세요.</span>'; };
@@ -195,7 +227,7 @@ function simHotCold(it, el, prev) {
   const st = { hot: prev ? prev.hot : null, ice: prev ? prev.ice : null, X: 300 };
   let T = 20, grab = null;
   const zone = () => (st.X < 190 ? 'hot' : st.X > 410 ? 'ice' : 'room'), TW = { room: 20, hot: 70, ice: 0 };
-  const ps = box(14);
+  const gH = PG([0, 0, 90, 300], 14, 1.4, 6, .03);
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 420"></svg></div>' +
     '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">지금 피스톤 위치 기록</button><button class="chip" id="rs">처음으로</button></div><div class="mute small" style="margin-top:6px">주사기를 끌어서 물에 담가 보세요</div>' +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
@@ -209,11 +241,10 @@ function simHotCold(it, el, prev) {
       if (k === 'ice') for (let i = 0; i < 4; i++) s.push('<rect x="' + (a + 14 + i * 38) + '" y="' + (322 + (i % 2) * 16) + '" width="28" height="24" rx="5" fill="#fff" opacity=".9"/>');
       else for (let i = 0; i < 4; i++) s.push('<path d="M' + (a + 24 + i * 38) + ' 304 q9 -18 0 -36" stroke="#ff7043" stroke-width="3" fill="none" opacity=".6"/>');
       s.push(text((a + b) / 2, 392, nm, '#1d1d1f', 16)); });
-    s.push('<rect x="' + x0 + '" y="' + (yb - 14 * pxml) + '" width="' + w + '" height="' + (14 * pxml) + '" fill="rgba(255,255,255,.55)" stroke="#8e8e93" stroke-width="3"/><rect x="' + (st.X - 7) + '" y="' + yb + '" width="14" height="16" fill="#5f6368"/>');
+    s.push(cylS([x0, yb - 14 * pxml, x0 + w, yb], 'v', { fill: 'rgba(255,255,255,.55)' }) + '<rect x="' + (st.X - 7) + '" y="' + yb + '" width="14" height="16" fill="#5f6368"/>');
     for (let m = 8; m <= 13; m++) s.push('<line x1="' + (x0 + w) + '" y1="' + (yb - m * pxml) + '" x2="' + (x0 + w + 10) + '" y2="' + (yb - m * pxml) + '" stroke="' + GR + '" stroke-width="2"/>' + text(x0 + w + 14, yb - m * pxml + 5, m, GR, 13, 'start'));
-    moveBox(ps, w - 16, yb - top - 16, 1.6 * Math.sqrt((T + 273) / 293));
-    ps.forEach((p) => s.push('<circle cx="' + (x0 + 8 + (w - 16) * p.x).toFixed(1) + '" cy="' + (top + 8 + (yb - top - 16) * p.y).toFixed(1) + '" r="6" fill="' + B + '"/>'));
-    s.push('<rect x="' + x0 + '" y="' + (top - 10) + '" width="' + w + '" height="10" fill="' + O + '"/><rect x="' + (st.X - 6) + '" y="' + (top - 66) + '" width="12" height="58" fill="' + O + '"/><rect x="' + (st.X - 24) + '" y="' + (top - 76) + '" width="48" height="10" rx="4" fill="' + O + '"/>');
+    gH.b = [x0 + 2, top, x0 + w - 2, yb - 2]; gH.v = 1.2 + 1.8 * cl(T / 70, 0, 1); gH.step(); s.push(gH.svg(B));
+    s.push(pistS([x0, yb - 14 * pxml, x0 + w, yb], 'v', top, { rod: 66, hw: 52 }));
     s.push(text(300, 40, '기체 온도 ' + T.toFixed(0) + ' °C · 부피 ' + v.toFixed(1) + ' mL', T > 25 ? R : T < 15 ? B : GR, 22));
     sv.innerHTML = s.join(''); });
   function res() { const f = (v) => (v == null ? '아직 안 함' : v.toFixed(1) + ' mL');
@@ -252,7 +283,7 @@ function simCharles(it, el, prev) {
 /* 7차시 · 온도와 입자 운동 : 열 손잡이를 끌어 온도를 바꾼다. 압력 일정, 부피 ∝ 절대 온도, 빠르기 ∝ √절대 온도 */
 function simTemp(it, el, prev) {
   const st = { T: prev ? prev.T : 20 }; let V = 1;
-  const ps = box(16);
+  const gT = PG([152, 160, 348, 380], 16, 1.6, 7, .02);
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' + resetBtn() +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
   const sv = el.querySelector('#sv'), ly0 = 90, ly1 = 370, lx = 540;
@@ -261,17 +292,16 @@ function simTemp(it, el, prev) {
   anim(el, () => {
     const tgt = (st.T + 273) / 293; V += (tgt - V) * .06;
     const x0 = 150, w = 200, yb = 380, h = 220 * V, top = yb - h, sp = 2.6 * Math.sqrt((st.T + 273) / 293), s = [];
-    s.push('<rect x="' + x0 + '" y="70" width="' + w + '" height="310" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
-    moveBox(ps, w - 20, h - 20, sp);
+    s.push(cylS([x0, 70, x0 + w, yb], 'v'));
     const u = st.T / 100, col = 'rgb(' + Math.round(26 + 200 * u) + ',' + Math.round(115 - 60 * u) + ',' + Math.round(232 - 200 * u) + ')';
-    ps.forEach((p) => { const X = x0 + 10 + (w - 20) * p.x, Y = top + 10 + (h - 20) * p.y, L = 6 + sp * 5 * p.k; s.push('<line x1="' + X.toFixed(1) + '" y1="' + Y.toFixed(1) + '" x2="' + (X + Math.cos(p.a) * L).toFixed(1) + '" y2="' + (Y + Math.sin(p.a) * L).toFixed(1) + '" stroke="' + col + '" stroke-width="3" opacity=".6"/><circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="7" fill="' + col + '"/>'); });
-    s.push('<rect x="' + x0 + '" y="' + (top - 12) + '" width="' + w + '" height="12" fill="' + O + '"/>');
+    gT.b = [x0 + 2, top, x0 + w - 2, yb - 2]; gT.v = 1.3 + 2 * u; gT.step(); s.push(gT.svg(col));
+    s.push(pistS([x0, 70, x0 + w, yb], 'v', top, { rod: 34, hw: 120 }));
     s.push('<line x1="' + (x0 - 20) + '" y1="' + (yb - 220) + '" x2="' + (x0 + w + 20) + '" y2="' + (yb - 220) + '" stroke="' + GR + '" stroke-dasharray="6 5" stroke-width="2"/>' + text(x0 + w + 26, yb - 214, '처음 부피', GR, 14, 'start'));
     const ky = ly1 - (ly1 - ly0) * st.T / 100;
     s.push(text(lx, 60, '열 조절', GR, 18) + '<rect x="' + (lx - 8) + '" y="' + ly0 + '" width="16" height="' + (ly1 - ly0) + '" rx="8" fill="#d1d1d6"/><rect x="' + (lx - 8) + '" y="' + ky + '" width="16" height="' + (ly1 - ky) + '" rx="8" fill="' + col + '"/><rect x="' + (lx - 30) + '" y="' + (ky - 18) + '" width="60" height="36" rx="12" fill="#fff" stroke="' + col + '" stroke-width="5"/>');
     s.push(text(250, 40, st.T + ' °C', st.T > 20 ? R : B, 28) + text(420, 40, '부피 ×' + V.toFixed(2), '#1d1d1f', 20));
     sv.innerHTML = s.join(''); });
-  const res = () => { el.querySelector('#hint').textContent = '오른쪽 손잡이를 위아래로 끌어 보세요'; el.querySelector('#res').innerHTML = '온도 <b>' + st.T + ' °C</b> · 입자 개수 <b>16개 그대로</b> · 선 길이 = 입자 운동의 빠르기<br><span class="mute small">온도가 높을수록 입자가 빨라지고, 압력이 같으면 부피가 늘어나요.</span>'; };
+  const res = () => { el.querySelector('#hint').textContent = '오른쪽 손잡이를 위아래로 끌어 보세요'; el.querySelector('#res').innerHTML = '온도 <b>' + st.T + ' °C</b> · 입자 개수 <b>16개 그대로</b> · 입자가 붉고 빠를수록 온도가 높아요<br><span class="mute small">온도가 높을수록 입자가 빨라지고, 압력이 같으면 부피가 늘어나요. (빠르기 차이는 보기 쉽게 과장했어요)</span>'; };
   el.querySelector('#rs').onclick = () => { st.T = 20; res(); };
   res();
   return () => ({ T: st.T });
