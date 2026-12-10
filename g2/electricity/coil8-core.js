@@ -28,6 +28,7 @@ function createCoil() {
     seen: { dir: false, levels: {}, moved: {} },
     _take: [], _drag: null, _t: 0
   };
+  o.W = W; o.H = H; /* 7차시 bill7-core.js base(o) 패턴: 탐구 장면이 core.W/core.H로 캔버스 크기를 잡는다 */
   function log(s) { o._take.push(s); }
   function levelOf(I) { if (I < 0.5) return 0; if (I < 1.5) return 1; if (I < 2.5) return 2; return 3; }
   function markLevel() {
