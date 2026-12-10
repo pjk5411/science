@@ -48,13 +48,22 @@ var SGS={};function sg(k,o){return SGS[k]||(SGS[k]=SG(o))}
    d(깊이 0~1)는 온도 T 에서 정해지는 목표값(1 - (T-20)/32)으로 부드럽게 따라가며, 한 번 펴진 뒤 식어도 다시 찌그러지지 않는다(ratchet=true) */
 function ppR(R,D,ang){return function(a){var q=a-ang;q=Math.atan2(Math.sin(q),Math.cos(q));return R*(1-D*.32*Math.exp(-Math.pow(Math.abs(q)/.6,3)))}}
 function PBall(key,R,n,ang){var S=sg(key,{n:n,r:4.2,v:1.4,rel:.06,fs:.55,box:[-R,-R,R,R],f:function(x,y){return Math.hypot(x,y)-R*.9}});
-  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
+  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+2.5};
   S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1.45),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
   S.draw=function(x,y,T,gid){var s='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path d="',f=ppR(R,S.D,S.ang);
     for(var i=0;i<=90;i++){var a=i/90*6.2832,r=f(a);s+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
     s+='z" fill="rgba(255,255,255,.12)" stroke="#f2f2f7" stroke-width="5" stroke-linejoin="round"/>'+S.svg(heatCol(cl(T/90+.12,0,1)))+'<ellipse cx="'+(-R*.42)+'" cy="'+(-R*.5)+'" rx="'+(R*.16)+'" ry="'+(R*.1)+'" transform="rotate(-35 '+(-R*.42)+' '+(-R*.5)+')" fill="#fff" opacity=".28"/></g>';return s};
   return S}
 
+
+/* 타원 칸 속 입자(상태 유지) : 칸(껍질)이 줄어드는 동안 입자는 계속 움직이며 껍질 안쪽 면까지 부딪친다. 줄어든 만큼 잠깐 더 빨라졌다가 원래 빠르기로 돌아온다
+   rx, ry 는 입자 중심이 아니라 껍질 안쪽 면의 반지름(선 굵기의 절반을 뺀 값) */
+function cellGas(key,rx,ry,n,r,v,fs){var S=sg(key,{n:n,r:r,v:v,rel:.05,fs:fs||.5,box:[-rx,-ry,rx,ry],f:function(x,y){return (Math.hypot(x/rx,y/ry)-1)*Math.min(rx,ry)}});
+  var shr=S.ry?(S.ry-ry)/ry:0;S.rx=rx;S.ry=ry;S.f=function(x,y){var m=Math.min(S.rx,S.ry);return (Math.hypot(x/S.rx,y/S.ry)-1)*m};S.v=v;
+  if(shr!==0){var fk=cl(1+2.2*shr,.6,1.6);S.p.forEach(function(q){q.vx*=fk;q.vy*=fk})}S.step();return S}
+/* 곡선(베지어) 여러 조각으로 된 껍질의 옆면 폭 표 : segs = [[P0,P1,P2,P3],...] (x=중심에서 거리, y), hwAt(y) 로 폭을 얻는다 */
+function bezTab(segs){var T=[];segs.forEach(function(s){for(var i=0;i<=24;i++){var t=i/24,u=1-t;T.push([u*u*u*s[0][1]+3*u*u*t*s[1][1]+3*u*t*t*s[2][1]+t*t*t*s[3][1],u*u*u*s[0][0]+3*u*u*t*s[1][0]+3*u*t*t*s[2][0]+t*t*t*s[3][0]])}});
+  return function(y){var a=T[0],b;if(y<=T[0][0])return T[0][1];for(var i=1;i<T.length;i++){b=T[i];if(y<=b[0]){var d=b[0]-a[0];return d<1e-6?b[1]:a[1]+(b[1]-a[1])*(y-a[0])/d}a=b}return T[T.length-1][1]}}
 /* 속도 화살표 : 입자 중심에서 속도 방향으로, 가늘고 작은 머리. 길이 = 속력 × k */
 function vArrow(x,y,vx,vy,k){var sp=Math.hypot(vx,vy);if(sp<.01)return '';var L=sp*k,ux=vx/sp,uy=vy/sp,hx=x+ux*L,hy=y+uy*L,h=Math.min(5,L*.5);
   return '<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(hx-ux*h*.6).toFixed(1)+'" y2="'+(hy-uy*h*.6).toFixed(1)+'" stroke="#fff" stroke-width="2" stroke-linecap="round"/><polygon points="'+hx.toFixed(1)+','+hy.toFixed(1)+' '+(hx-ux*h-uy*h*.55).toFixed(1)+','+(hy-uy*h+ux*h*.55).toFixed(1)+' '+(hx-ux*h+uy*h*.55).toFixed(1)+','+(hy-uy*h-ux*h*.55).toFixed(1)+'" fill="#fff"/>'}
@@ -154,6 +163,6 @@ function lens(lx,ly,R,vol,P,col,label){var rin=R*.78*Math.sqrt(Math.max(.2,vol))
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+R+'" fill="#0e2233" stroke="#e5e5ea" stroke-width="5"/>';
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+(R*.78)+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>';
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+rin.toFixed(1)+'" fill="rgba(110,180,255,.16)" stroke="#8ecbff" stroke-width="3"/>';
-  P.forEach(function(q){s+='<circle cx="'+(lx+q.x*rin).toFixed(1)+'" cy="'+(ly+q.y*rin).toFixed(1)+'" r="7" fill="'+col+'"/>'});
+  P.forEach(function(q){s+='<circle cx="'+(lx+q.x*(rin-7)).toFixed(1)+'" cy="'+(ly+q.y*(rin-7)).toFixed(1)+'" r="7" fill="'+col+'"/>'});
   if(label)s+='<text x="'+lx+'" y="'+(ly-R-12)+'" fill="#a1a1a6" font-size="22" font-weight="700" text-anchor="middle">'+label+'</text>';
   return s}

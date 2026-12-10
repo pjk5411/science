@@ -734,13 +734,22 @@ var SGS={};function sg(k,o){return SGS[k]||(SGS[k]=SG(o))}
    d(깊이 0~1)는 온도 T 에서 정해지는 목표값(1 - (T-20)/32)으로 부드럽게 따라가며, 한 번 펴진 뒤 식어도 다시 찌그러지지 않는다(ratchet=true) */
 function ppR(R,D,ang){return function(a){var q=a-ang;q=Math.atan2(Math.sin(q),Math.cos(q));return R*(1-D*.32*Math.exp(-Math.pow(Math.abs(q)/.6,3)))}}
 function PBall(key,R,n,ang){var S=sg(key,{n:n,r:4.2,v:1.4,rel:.06,fs:.55,box:[-R,-R,R,R],f:function(x,y){return Math.hypot(x,y)-R*.9}});
-  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
+  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+2.5};
   S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1.45),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
   S.draw=function(x,y,T,gid){var s='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path d="',f=ppR(R,S.D,S.ang);
     for(var i=0;i<=90;i++){var a=i/90*6.2832,r=f(a);s+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
     s+='z" fill="rgba(255,255,255,.12)" stroke="#f2f2f7" stroke-width="5" stroke-linejoin="round"/>'+S.svg(heatCol(cl(T/90+.12,0,1)))+'<ellipse cx="'+(-R*.42)+'" cy="'+(-R*.5)+'" rx="'+(R*.16)+'" ry="'+(R*.1)+'" transform="rotate(-35 '+(-R*.42)+' '+(-R*.5)+')" fill="#fff" opacity=".28"/></g>';return s};
   return S}
 
+
+/* 타원 칸 속 입자(상태 유지) : 칸(껍질)이 줄어드는 동안 입자는 계속 움직이며 껍질 안쪽 면까지 부딪친다. 줄어든 만큼 잠깐 더 빨라졌다가 원래 빠르기로 돌아온다
+   rx, ry 는 입자 중심이 아니라 껍질 안쪽 면의 반지름(선 굵기의 절반을 뺀 값) */
+function cellGas(key,rx,ry,n,r,v,fs){var S=sg(key,{n:n,r:r,v:v,rel:.05,fs:fs||.5,box:[-rx,-ry,rx,ry],f:function(x,y){return (Math.hypot(x/rx,y/ry)-1)*Math.min(rx,ry)}});
+  var shr=S.ry?(S.ry-ry)/ry:0;S.rx=rx;S.ry=ry;S.f=function(x,y){var m=Math.min(S.rx,S.ry);return (Math.hypot(x/S.rx,y/S.ry)-1)*m};S.v=v;
+  if(shr!==0){var fk=cl(1+2.2*shr,.6,1.6);S.p.forEach(function(q){q.vx*=fk;q.vy*=fk})}S.step();return S}
+/* 곡선(베지어) 여러 조각으로 된 껍질의 옆면 폭 표 : segs = [[P0,P1,P2,P3],...] (x=중심에서 거리, y), hwAt(y) 로 폭을 얻는다 */
+function bezTab(segs){var T=[];segs.forEach(function(s){for(var i=0;i<=24;i++){var t=i/24,u=1-t;T.push([u*u*u*s[0][1]+3*u*u*t*s[1][1]+3*u*t*t*s[2][1]+t*t*t*s[3][1],u*u*u*s[0][0]+3*u*u*t*s[1][0]+3*u*t*t*s[2][0]+t*t*t*s[3][0]])}});
+  return function(y){var a=T[0],b;if(y<=T[0][0])return T[0][1];for(var i=1;i<T.length;i++){b=T[i];if(y<=b[0]){var d=b[0]-a[0];return d<1e-6?b[1]:a[1]+(b[1]-a[1])*(y-a[0])/d}a=b}return T[T.length-1][1]}}
 /* 속도 화살표 : 입자 중심에서 속도 방향으로, 가늘고 작은 머리. 길이 = 속력 × k */
 function vArrow(x,y,vx,vy,k){var sp=Math.hypot(vx,vy);if(sp<.01)return '';var L=sp*k,ux=vx/sp,uy=vy/sp,hx=x+ux*L,hy=y+uy*L,h=Math.min(5,L*.5);
   return '<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(hx-ux*h*.6).toFixed(1)+'" y2="'+(hy-uy*h*.6).toFixed(1)+'" stroke="#fff" stroke-width="2" stroke-linecap="round"/><polygon points="'+hx.toFixed(1)+','+hy.toFixed(1)+' '+(hx-ux*h-uy*h*.55).toFixed(1)+','+(hy-uy*h+ux*h*.55).toFixed(1)+' '+(hx-ux*h+uy*h*.55).toFixed(1)+','+(hy-uy*h-ux*h*.55).toFixed(1)+'" fill="#fff"/>'}
@@ -798,7 +807,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210p').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210r').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -840,7 +849,7 @@ function lens(lx,ly,R,vol,P,col,label){var rin=R*.78*Math.sqrt(Math.max(.2,vol))
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+R+'" fill="#0e2233" stroke="#e5e5ea" stroke-width="5"/>';
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+(R*.78)+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>';
   s+='<circle cx="'+lx+'" cy="'+ly+'" r="'+rin.toFixed(1)+'" fill="rgba(110,180,255,.16)" stroke="#8ecbff" stroke-width="3"/>';
-  P.forEach(function(q){s+='<circle cx="'+(lx+q.x*rin).toFixed(1)+'" cy="'+(ly+q.y*rin).toFixed(1)+'" r="7" fill="'+col+'"/>'});
+  P.forEach(function(q){s+='<circle cx="'+(lx+q.x*(rin-7)).toFixed(1)+'" cy="'+(ly+q.y*(rin-7)).toFixed(1)+'" r="7" fill="'+col+'"/>'});
   if(label)s+='<text x="'+lx+'" y="'+(ly-R-12)+'" fill="#a1a1a6" font-size="22" font-weight="700" text-anchor="middle">'+label+'</text>';
   return s}
 
@@ -916,32 +925,33 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
   function bindKnob(id){var sv=document.getElementById(id);if(!sv)return;dragSvg(sv,{down:function(p){if(p.y>440){drg=true;U=cl((p.x-160)/600,0,1);return true}return false},move:function(p){U=cl((p.x-160)/600,0,1)},up:function(){drg=false}})}
   Object.keys(IDS).forEach(function(k){bindKnob(IDS[k])});
   function knob(lab0,lab1){return '<rect x="160" y="488" width="600" height="14" rx="7" fill="#d1d1d6"/><rect x="160" y="488" width="'+(600*U).toFixed(1)+'" height="14" rx="7" fill="#1a73e8"/><circle cx="'+(160+600*U).toFixed(1)+'" cy="495" r="26" fill="#fff" stroke="#1a73e8" stroke-width="6"/>'+TX(160,470,lab0,'#6e6e73',24,'start',700)+TX(760,470,lab1,'#6e6e73',24,'end',700)}
-  function inner(key,cx,cy,f,box,n,v,u){var S=sg(key,{n:n,r:6,v:v,rel:.06,fs:.6,box:box,f:f});S.f=f;S.v=v;S.step();return '<g transform="translate('+cx+' '+cy+')">'+S.svg(heatCol(u))+'</g>'}
+  function inner(key,cx,cy,f,box,n,v,u){var S=sg(key,{n:n,r:6,v:v,rel:.06,fs:.6,box:box,f:f});S.f=f;S.v=v;S.step();return '<g transform="translate('+cx+' '+cy+')">'+S.svg(typeof u==='string'?u:heatCol(u))+'</g>'}
   function bag8(cx,cy,k){var w=150*Math.pow(k,.3),h=150*Math.pow(k,.4),b=34*(k-1)*3;return '<path d="M'+(cx-w)+' '+(cy-h)+' Q'+cx+' '+(cy-h-b)+' '+(cx+w)+' '+(cy-h)+' Q'+(cx+w+b*2)+' '+cy+' '+(cx+w)+' '+(cy+h)+' Q'+cx+' '+(cy+h+b)+' '+(cx-w)+' '+(cy+h)+' Q'+(cx-w-b*2)+' '+cy+' '+(cx-w)+' '+(cy-h)+'z" fill="#FFB340" stroke="#C77700" stroke-width="5"/>'}
   animScene('sc-life2',function(ms){var t=ms/1000,k=cur(),s='';
     if(k==='tire'){var T=10+25*U;s='<rect width="920" height="540" fill="'+(U>.5?'#fff1dd':'#e8f3fd')+'"/><circle cx="460" cy="270" r="'+(160+10*U)+'" fill="none" stroke="#2b2b2e" stroke-width="'+(44+10*U)+'"/><circle cx="460" cy="270" r="'+(137+3*U)+'" fill="none" stroke="#9aa0a6" stroke-width="6"/>';
       for(var i=0;i<12;i++){var a=i*.5236;s+='<line x1="460" y1="270" x2="'+(460+Math.cos(a)*134)+'" y2="'+(270+Math.sin(a)*134)+'" stroke="#9aa0a6" stroke-width="3"/>'}
-      s+='<circle cx="460" cy="270" r="22" fill="#5f6368"/>'+TX(790,90,T.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('선선한 아침','뜨거운 한낮')}
-    else if(k==='snack'){var T2=20+22*U,kk=(T2+273)/293;s='<rect width="920" height="540" fill="'+(U>.5?'#fff3d6':'#f4f1ea')+'"/><circle cx="790" cy="100" r="'+(36+16*U)+'" fill="#FFD60A" opacity="'+(.25+.75*U)+'"/>'+bag8(460,260,1+(kk-1)*3)+inner('lfSnackP',460,260,(function(){var kb=1+(kk-1)*3,w=150*Math.pow(kb,.3)-14,hh=150*Math.pow(kb,.4)-14;return function(x,y){return (Math.hypot(x/w,y/hh)-1)*Math.min(w,hh)}})(),[-120,-120,120,120],12,1.2+2.4*U,U*.8+.1)+'<rect x="300" y="220" width="320" height="60" rx="10" fill="#fff" opacity=".35"/>'+TX(160,100,T2.toFixed(0)+' °C',heatCol(U),44,'start',700)+knob('그늘','뜨거운 햇볕')}
+      s+='<circle cx="460" cy="270" r="22" fill="#5f6368"/>'+inner('lfTireP',460,270,(function(){var R=160+10*U,hw=22+5*U-2;return function(x,y){return Math.abs(Math.hypot(x,y)-R)-hw}})(),[-200,-200,200,200],16,1.0+2.4*U,'#9fd3ff')+TX(790,90,T.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('선선한 아침','뜨거운 한낮')}
+    else if(k==='snack'){var T2=20+22*U,kk=(T2+273)/293;s='<rect width="920" height="540" fill="'+(U>.5?'#fff3d6':'#f4f1ea')+'"/><circle cx="790" cy="100" r="'+(36+16*U)+'" fill="#FFD60A" opacity="'+(.25+.75*U)+'"/>'+bag8(460,260,1+(kk-1)*3)+inner('lfSnackP',460,260,(function(){var kb=1+(kk-1)*3,w=150*Math.pow(kb,.3),hh=150*Math.pow(kb,.4),b=34*(kb-1)*3;return function(x,y){var yy=cl(y,-hh,hh),xx=cl(x,-w,w),fs=Math.max(Math.abs(x)-(w+b*(1-yy*yy/(hh*hh))-2.5),Math.abs(y)-(hh-2.5)),ft=Math.max(Math.abs(x)-(w-2.5),Math.abs(y)-(hh+(b/2)*(1-xx*xx/(w*w))-2.5));return Math.min(fs,ft)}})(),[-200,-200,200,200],12,1.2+2.4*U,U*.8+.1)+'<rect x="300" y="220" width="320" height="60" rx="10" fill="#fff" opacity=".35"/>'+TX(160,100,T2.toFixed(0)+' °C',heatCol(U),44,'start',700)+knob('그늘','뜨거운 햇볕')}
     else if(k==='bottle'){var T3=20-16*U,sq=U*.3;s='<rect width="920" height="540" fill="#e5f1fb"/><rect x="0" y="0" width="920" height="40" fill="#cfe4f5"/>';
-      var cx=460,wd=84,dn=wd*sq;s+='<path d="M'+(cx-24)+' 90 h48 v40 C'+(cx+60)+' 150 '+(cx+wd)+' 170 '+(cx+wd-dn*.3)+' 210 C'+(cx+wd-dn)+' 270 '+(cx+wd-dn)+' 330 '+(cx+wd-dn*.3)+' 390 q0 36 -26 36 h-'+(2*(wd-dn*.3)-52)+' q-26 0 -26 -36 C'+(cx-wd+dn)+' 330 '+(cx-wd+dn)+' 270 '+(cx-wd+dn*.3)+' 210 C'+(cx-wd)+' 170 '+(cx-60)+' 150 '+(cx-24)+' 130z" fill="rgba(120,185,255,.28)" stroke="#5f9ed1" stroke-width="5"/><rect x="'+(cx-30)+'" y="68" width="60" height="26" rx="5" fill="#1a73e8"/>'+inner('lfBottleP',460,290,(function(){var HW=wd-dn*.7-9;return function(x,y){var hw=y<-120?30:y<-60?30+(y+120)/60*(HW-30):HW;return Math.max(Math.abs(x)-hw,y-96,-150-y)}})(),[-80,-150,80,96],11,1.0+2.4*(T3/20),(T3/20)*.4)+TX(790,90,T3.toFixed(0)+' °C',heatCol(.1+.4*(1-U)),44,'middle',700)+knob('실온','냉장고')}
+      var cx=460,wd=84,dn=wd*sq;s+='<path d="M'+(cx-24)+' 90 h48 v40 C'+(cx+60)+' 150 '+(cx+wd)+' 170 '+(cx+wd-dn*.3)+' 210 C'+(cx+wd-dn)+' 270 '+(cx+wd-dn)+' 330 '+(cx+wd-dn*.3)+' 390 q0 36 -26 36 h-'+(2*(wd-dn*.3)-52)+' q-26 0 -26 -36 C'+(cx-wd+dn)+' 330 '+(cx-wd+dn)+' 270 '+(cx-wd+dn*.3)+' 210 C'+(cx-wd)+' 170 '+(cx-60)+' 150 '+(cx-24)+' 130z" fill="rgba(120,185,255,.28)" stroke="#5f9ed1" stroke-width="5"/><rect x="'+(cx-30)+'" y="68" width="60" height="26" rx="5" fill="#1a73e8"/>'+inner('lfBottleP',460,290,(function(){var h0=wd-dn*.3,tab=bezTab([[[24,90],[24,100],[24,120],[24,130]],[[24,130],[60,150],[wd,170],[h0,210]],[[h0,210],[wd-dn,270],[wd-dn,330],[h0,390]],[[h0,390],[h0,414],[h0-26/3,426],[h0-26,426]]]);return function(x,y){var ya=y+290;return Math.max(Math.abs(x)-(tab(ya)-2.5),ya-423.5,94-ya)}})(),[-95,-195,95,136],11,1.0+2.4*(T3/20),(T3/20)*.4)+TX(790,90,T3.toFixed(0)+' °C',heatCol(.1+.4*(1-U)),44,'middle',700)+knob('실온','냉장고')}
     else if(k==='egg'){var T4=20+80*U,r=24*(1+.35*U);s='<rect width="920" height="540" fill="#fff"/><path d="M200 300 h520 v150 q0 40 -40 40 h-440 q-40 0 -40 -40z" fill="'+(U>.5?'#ffd2c2':'#dcecfa')+'"/><ellipse cx="460" cy="330" rx="104" ry="136" fill="#fbf1e2" stroke="#d7a86e" stroke-width="5"/><ellipse cx="460" cy="'+(226+r*.5)+'" rx="'+(r*1.5)+'" ry="'+r+'" fill="#dfe6ea" stroke="#90a4ae" stroke-width="3"/>';
       if(U>.85)s+='<path d="M430 240 l14 24 -12 18 16 22" fill="none" stroke="#8d6e63" stroke-width="4"/>';
-      s+=TX(460,196,'공기주머니','#5f6368',24)+TX(790,90,T4.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('찬물','끓는 물')}
+      s+=inner('lfEggP',460,226+r*.5,(function(){var ax=1.5*r-1.5,ay=r-1.5;return function(x,y){return (Math.hypot(x/ax,y/ay)-1)*Math.min(ax,ay)}})(),[-60,-40,60,40],4,1.0+2.4*U,'#1a73e8')+TX(460,196,'공기주머니','#5f6368',24)+TX(790,90,T4.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('찬물','끓는 물')}
     var id=IDS[k];if(id)document.getElementById(id).innerHTML=s},function(){U=0});
   $$('#sc-life2 [data-pick]').forEach(function(p){p.addEventListener('click',function(){U=0})});
 })();
 
 /* 1. 열기구 원리 : 버너 손잡이를 끌어 불꽃 세기를 바꾼다 */
 (function(){var N0=40,T=20,fl=0,P=[],O=[],y=0,sv=$('#habSvg'),cx=330,R=140,gnd=548,lv={x:840,y0:370,y1:540},dr=false;
-  function reset(){P=UP(N0);O=[];T=20;fl=0;y=0}
+  var hwT=bezTab([[[0,-R],[1.45*R,-R],[1.15*R,.85*R],[42,1.05*R]]]),HG=SG({n:N0,r:8,v:1.6,rel:.05,fs:.6,box:[-R*1.1,-R,R*1.1,R],f:function(x,y){return Math.max(Math.abs(x)-(hwT(y)-6),y-(1.05*R-6))}});P=HG.p;
+  function reset(){HG.p.length=0;HG.set(N0);P=HG.p;O=[];T=20;fl=0;y=0}
   function setF(p){fl=cl(1-(p.y-lv.y0)/(lv.y1-lv.y0),0,1)}
   dragSvg(sv,{down:function(p){if(Math.abs(p.x-lv.x)<50&&p.y>lv.y0-40&&p.y<lv.y1+40){dr=true;setF(p);return true}return false},move:setF,up:function(){dr=false}});
   $('#habReset').addEventListener('click',reset);
   animScene('sc-hab',function(ms){var t=ms/1000;T+=((20+80*fl)-T)*.004;var want=Math.round(N0*293/(T+273));
-    upStep(P,.012*Math.sqrt((T+273)/293));
-    if(P.length>want&&Math.random()<.05){var mi=0;P.forEach(function(q,i){if(q.y>P[mi].y)mi=i});var q=P.splice(mi,1)[0];O.push({x:q.x,y:q.y,o:0})}
-    if(P.length<want&&Math.random()<.05){var q2=UPn();q2.x=rnd(-.15,.15);q2.y=.95;q2.vx=0;q2.vy=-1;P.push(q2)}
+    HG.v=1.6*Math.sqrt((T+273)/293);HG.step();
+    if(P.length>want&&Math.random()<.05){var mi=0;P.forEach(function(q,i){if(q.y>P[mi].y)mi=i});var q=P.splice(mi,1)[0];O.push({x:q.x/R,y:0,o:0})}
+    if(P.length<want&&Math.random()<.05){P.push({x:rnd(-.15,.15)*R,y:R*.8,vx:0,vy:-1.6,k:rnd(.8,1.2)})}
     O.forEach(function(q){q.y+=.015;q.o+=.01});O=O.filter(function(q){return q.o<.9});
     var lift=(N0-P.length)/N0,ty=-Math.min(105,lift*1000);y+=(ty-y)*.03;
     var cy=300+y,s='<defs><clipPath id="hbC"><path id="hbP" d=""/></clipPath><linearGradient id="hbS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16243c"/><stop offset="1" stop-color="#1b3555"/></linearGradient></defs>';
@@ -951,7 +961,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
     for(var gi=-3;gi<=3;gi++)s+='<path d="M'+cx+' '+(cy-R)+' C'+(cx+gi*R*.5)+' '+(cy-R*.3)+' '+(cx+gi*R*.34)+' '+(cy+R*.6)+' '+(cx+gi*13)+' '+(cy+R*1.05)+'" fill="none" stroke="rgba(255,159,10,.22)" stroke-width="3"/>';
     s+='<ellipse cx="'+cx+'" cy="'+(cy+R*1.05)+'" rx="42" ry="7" fill="#050b14" stroke="#FF9F0A" stroke-width="4"/>';
     var col=heatCol((T-20)/80+.25);
-    P.forEach(function(q){s+='<circle cx="'+(cx+q.x*R*.82).toFixed(1)+'" cy="'+(cy+q.y*R*.82-8).toFixed(1)+'" r="8" fill="'+col+'"/>'});
+    P.forEach(function(q){s+='<circle cx="'+(cx+q.x).toFixed(1)+'" cy="'+(cy+q.y).toFixed(1)+'" r="8" fill="'+col+'"/>'});
     O.forEach(function(q){s+='<circle cx="'+(cx+q.x*R*.5).toFixed(1)+'" cy="'+(cy+R*1.05+q.o*160).toFixed(1)+'" r="8" fill="'+col+'" opacity="'+(1-q.o*1.1).toFixed(2)+'"/>'});
     s+='<line x1="'+(cx-42)+'" y1="'+(cy+R*1.05)+'" x2="'+(cx-36)+'" y2="'+(cy+R*1.05+52)+'" stroke="#d1d1d6" stroke-width="3"/><line x1="'+(cx+42)+'" y1="'+(cy+R*1.05)+'" x2="'+(cx+36)+'" y2="'+(cy+R*1.05+52)+'" stroke="#d1d1d6" stroke-width="3"/>';
     s+='<rect x="'+(cx-44)+'" y="'+(cy+R*1.05+52)+'" width="88" height="54" rx="6" fill="#8b5e34"/><path d="M'+(cx-44)+' '+(cy+R*1.05+70)+' h88" stroke="#6b4423" stroke-width="3"/>';
@@ -1063,7 +1073,7 @@ endScene([
   function(t){/* 온도 ↓ → 부피 ↓ : 냉장고 속 페트병 */
     var u=ewave(t,8),sq=1-.2*u,s='<rect width="460" height="250" fill="#0f2a3d"/>';
     s+='<g transform="translate(230 0) scale('+sq+' 1) translate(-230 0)"><path d="M210 40 h40 v24 q40 14 40 54 v100 q0 12 -12 12 h-96 q-12 0 -12 -12 v-100 q0 -40 40 -54z" fill="rgba(100,180,255,.25)" stroke="#5f9ed1" stroke-width="4"/></g><rect x="210" y="28" width="40" height="16" rx="3" fill="#1a73e8"/>';
-    var T=20-16*u,w60=60*sq,hwf=function(y){return (y<64?20:y<118?20+(y-64)/54*(w60-20):w60)-6};s+='<g transform="translate(230 0)">'+(function(){var S=sg('g8pet',{n:10,r:4.2,v:1.5,rel:.06,fs:.5,box:[-40,70,40,224],f:function(x,y){return Math.max(Math.abs(x)-hwf(y+0),y-226,66-y)}});S.f=function(x,y){var yy=y;return Math.max(Math.abs(x)-hwf(yy),yy-226,66-yy)};S.v=.9+1.9*(T/20);S.step();return S.svg(heatCol(.1+.3*(T/20)))})()+'</g>';return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
+    var T=20-16*u,w60=60*sq,hwf=function(y){return (y<64?20:y<118?20+(y-64)/54*(w60-20):w60)-2},pf=function(x,y){return Math.max(Math.abs(x)-hwf(y),y-228,46-y)};s+='<g transform="translate(230 0)">'+(function(){var S=sg('g8pet',{n:10,r:4.2,v:1.5,rel:.06,fs:.5,box:[-40,70,40,224],f:pf});S.f=pf;S.v=.9+1.9*(T/20);S.step();return S.svg(heatCol(.1+.3*(T/20)))})()+'</g>';return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
   function(t){/* 단원 정리 : 압력 ↑ → 부피 ↓ (보일) · 온도 ↑ → 부피 ↑ (샤를) */
     var u=ewave(t,6),s='',B1=[40,40,190,200],B2=[270,40,420,200],t1=90+70*u,t2=140-70*u,
         g1=cg('g8a',{b:[40,90,190,200],n:8,v:2.2,r:6,rel:.012,fs:.45}),g2=cg('g8b',{b:[270,140,420,200],n:8,v:1.6,r:6,rel:.03});
@@ -1079,7 +1089,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210p"></script>
-<script type="module" src="../../live-tv.js?v=20261210p"></script>
+<script src="gas-games.js?v=20261210r"></script>
+<script type="module" src="../../live-tv.js?v=20261210r"></script>
 </body>
 </html>

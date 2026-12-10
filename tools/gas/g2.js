@@ -49,7 +49,7 @@ function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 �
     s+='<line x1="'+(cx+20)+'" y1="'+(gy-2*R)+'" x2="'+(cx+R+170)+'" y2="'+(gy-2*R)+'" stroke="#a1a1a6" stroke-width="2" stroke-dasharray="8 7"/>'+TX(cx+R+176,gy-2*R+8,'처음 높이','#a1a1a6',22,'start');
     if(q>.02)s+='<line x1="'+(cx+rx*.7)+'" y1="'+top+'" x2="'+(cx+R+170)+'" y2="'+top+'" stroke="#FF6A3D" stroke-width="2"/>'+AR(cx+R+110,gy-2*R+4,cx+R+110,top-4,'#FF6A3D',4)+TX(cx+R+176,top+8,'지금 높이','#FF6A3D',22,'start');
     s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(255,106,61,.25)" stroke="#FF6A3D" stroke-width="8"/>';
-    s+=blob(cx,cy,rx-16,ry-16,14,GC,t*(1+q*5),11);
+    s+='<g transform="translate('+cx+' '+cy+')">'+cellGas('g2ball',rx-4,ry-4,14,9,1.8+q*3,.6).svg(GC)+'</g>';
     if(p){var big=p===2;s+=sitter(cx,top,big,t);
       /* 누르는 힘 : 공과 닿은 곳에서 아래로, 무거울수록 길고 굵게 */
       var L=big?120:70,w=big?14:8;s+=AR(cx+64,top+4,cx+64,top+4+L,'#4DA3FF',w)+(document.querySelector('#sc-ball').classList.contains('show-ans')?TX(cx+64-20,top-14,big?'누르는 힘 (더 큼)':'누르는 힘','#4DA3FF',26,'start'):'')}

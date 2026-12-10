@@ -25,7 +25,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,T=5+15*(1+Math.sin(t*.8)),k=(T+2
   animScene('sc-foil',function(ms){var t=ms/1000,Te=20-30*sstep(400,460,X);T+=(Te-T)*.02;k=(T+273)/293;
     var s='<rect width="860" height="560" rx="20" fill="#3a2a1a"/><rect x="430" y="0" width="430" height="560" rx="0" fill="#16324a"/><rect x="418" y="0" width="24" height="560" fill="#222"/>';
     for(var i=0;i<24;i++)s+='<circle cx="'+(440+(i*97+t*20)%410)+'" cy="'+((i*53+t*40)%560)+'" r="4" fill="#fff" opacity=".7"/>';
-    var R=90*Math.cbrt(k);s+=foil(X,230,k,t)+blob(X,230,R,R,12,heatCol((T+10)/40),t*(.6+.6*(T+273)/293),9);
+    var R=90*Math.cbrt(k);s+=foil(X,230,k,t)+(function(){var r=120*Math.cbrt(k)-4-(1-Math.min(1,k))*30;return '<g transform="translate('+X+' 230)">'+cellGas('g6foil',r,r,12,9,1.4+1.6*(T+10)/40,.6).svg(heatCol((T+10)/40))+'</g>'})();
     s+=TX(215,60,'따뜻한 실내 20 °C','#FFB340',28)+TX(645,60,'추운 밖 −10 °C','#9fd3ef',28)+TX(430,530,'풍선 속 기체 '+Math.round(T)+' °C · 입자 12개','#f5f5f7',28)+TX(430,100,'풍선을 끌어서 옮겨 보세요 · ※ 변화가 잘 보이게 과장했어요','#a1a1a6',20);
     sv.innerHTML=s},function(){X=215;T=20;k=1});
 })();

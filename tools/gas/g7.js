@@ -37,7 +37,7 @@ function handPart(front){var SK='#F2C49B',ED='#B5835C',CR='#C48F66',s='';
     s+='<rect x="'+(x-gl/2)+'" y="'+top+'" width="'+gl+'" height="'+(bulbY-top-60)+'" rx="8" fill="rgba(255,255,255,.08)" stroke="#d1d1d6" stroke-width="4"/>';
     s+=HB+'<ellipse cx="'+x+'" cy="'+bulbY+'" rx="70" ry="90" fill="#FF6A3D"/>';
     var inkTop=bulbY-60-air-ink;s+='<rect x="'+(x-gl/2+3)+'" y="'+inkTop+'" width="'+(gl-6)+'" height="'+ink+'" fill="#5E5CE6"/>';
-    s+=blob(x,bulbY-60-air/2,4,air/2-8,5,tcol(T),t*(1+(T-20)/10),6);
+    s+=(function(){var cyA=bulbY-60-air/2,hw=gl/2-2,hh=air/2,S=sg('drP',{n:5,r:4.5,v:1.6,rel:.06,fs:.5,box:[-hw,-hh,hw,hh],f:function(x,y){return -50}});S.f=function(x,y){return Math.max(Math.abs(x)-hw,Math.abs(y)-hh)};S.v=1.4+2.0*(T-20)/14+.8;S.p.forEach(function(q){q.y=cl(q.y,-hh,hh)});S.step();return '<g transform="translate('+x+' '+cyA+')">'+S.svg(tcol(T))+'</g>'})();
     s+=HF+(h?'':TX(940,60,'손을 끌어서 스포이트에 감싸 보세요','#a1a1a6',22,'end'));
     if(T>22)s+=AR(x+60,inkTop+ink/2,x+60,inkTop-40,'#FFD60A',6);
     s+=TX(x+90,inkTop+ink/2,'잉크','#a29bfe',28,'start');
