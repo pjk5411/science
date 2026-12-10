@@ -137,14 +137,14 @@ function balls(g){var P=g.p,d=g.r*2;for(var i=0;i<P.length;i++)for(var j=i+1;j<P
 /* 2. 기체의 압력 시뮬레이션 */
 (function(){
   var g=Gas({b:[40,30,940,690],n:20,v:4,r:12,rel:.06}),N=$('#gsN'),T=$('#gsT'),hist=[],disp=0;
-  function upd(){g.set(+N.value);g.v=4*(+T.value+273)/293;$('#gsNO').textContent=N.value+'개';$('#gsTO').textContent=T.value+' °C'}
+  function upd(){g.set(+N.value);g.v=2+4.5*(+T.value)/100;$('#gsNO').textContent=N.value+'개';$('#gsTO').textContent=T.value+' °C'}
   N.addEventListener('input',upd);T.addEventListener('input',upd);
   animScene('sc-gas',function(ms){var b0=g.hits.l+g.hits.r+g.hits.t+g.hits.b;g.step();var b1=g.hits.l+g.hits.r+g.hits.t+g.hits.b;
     for(var i=b0;i<b1;i++)hist.push(ms);hist=hist.filter(function(t){return ms-t<2000});
     /* 압력 ∝ 충돌 횟수 × 한 번 충돌의 세기(빠르기) */
     disp+=(hist.length/2*(g.v/4)-disp)*.08;
     $('#gsSvg').innerHTML='<rect x="30" y="20" width="920" height="680" rx="14" fill="rgba(255,255,255,.03)" stroke="#8e8e93" stroke-width="10"/>'+g.svg(tcol(+T.value));
-    $('#gsHO').textContent=Math.round(hist.length/2);$('#gsGauge').innerHTML=gauge(disp,90)},function(){N.value=20;T.value=20;upd();hist=[];disp=0});
+    $('#gsHO').textContent=Math.round(hist.length/2);$('#gsGauge').innerHTML=gauge(disp,70)},function(){N.value=20;T.value=20;upd();hist=[];disp=0});
 })();
 
 /* 2. 모든 방향 */

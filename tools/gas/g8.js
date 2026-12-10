@@ -47,14 +47,15 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
   function bindKnob(id){var sv=document.getElementById(id);if(!sv)return;dragSvg(sv,{down:function(p){if(p.y>440){drg=true;U=cl((p.x-160)/600,0,1);return true}return false},move:function(p){U=cl((p.x-160)/600,0,1)},up:function(){drg=false}})}
   Object.keys(IDS).forEach(function(k){bindKnob(IDS[k])});
   function knob(lab0,lab1){return '<rect x="160" y="488" width="600" height="14" rx="7" fill="#d1d1d6"/><rect x="160" y="488" width="'+(600*U).toFixed(1)+'" height="14" rx="7" fill="#1a73e8"/><circle cx="'+(160+600*U).toFixed(1)+'" cy="495" r="26" fill="#fff" stroke="#1a73e8" stroke-width="6"/>'+TX(160,470,lab0,'#6e6e73',24,'start',700)+TX(760,470,lab1,'#6e6e73',24,'end',700)}
+  function inner(key,cx,cy,f,box,n,v,u){var S=sg(key,{n:n,r:6,v:v,rel:.06,fs:.6,box:box,f:f});S.f=f;S.v=v;S.step();return '<g transform="translate('+cx+' '+cy+')">'+S.svg(heatCol(u))+'</g>'}
   function bag8(cx,cy,k){var w=150*Math.pow(k,.3),h=150*Math.pow(k,.4),b=34*(k-1)*3;return '<path d="M'+(cx-w)+' '+(cy-h)+' Q'+cx+' '+(cy-h-b)+' '+(cx+w)+' '+(cy-h)+' Q'+(cx+w+b*2)+' '+cy+' '+(cx+w)+' '+(cy+h)+' Q'+cx+' '+(cy+h+b)+' '+(cx-w)+' '+(cy+h)+' Q'+(cx-w-b*2)+' '+cy+' '+(cx-w)+' '+(cy-h)+'z" fill="#FFB340" stroke="#C77700" stroke-width="5"/>'}
   animScene('sc-life2',function(ms){var t=ms/1000,k=cur(),s='';
     if(k==='tire'){var T=10+25*U;s='<rect width="920" height="540" fill="'+(U>.5?'#fff1dd':'#e8f3fd')+'"/><circle cx="460" cy="270" r="'+(160+10*U)+'" fill="none" stroke="#2b2b2e" stroke-width="'+(44+10*U)+'"/><circle cx="460" cy="270" r="'+(137+3*U)+'" fill="none" stroke="#9aa0a6" stroke-width="6"/>';
       for(var i=0;i<12;i++){var a=i*.5236;s+='<line x1="460" y1="270" x2="'+(460+Math.cos(a)*134)+'" y2="'+(270+Math.sin(a)*134)+'" stroke="#9aa0a6" stroke-width="3"/>'}
       s+='<circle cx="460" cy="270" r="22" fill="#5f6368"/>'+TX(790,90,T.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('선선한 아침','뜨거운 한낮')}
-    else if(k==='snack'){var T2=20+22*U,kk=(T2+273)/293;s='<rect width="920" height="540" fill="'+(U>.5?'#fff3d6':'#f4f1ea')+'"/><circle cx="790" cy="100" r="'+(36+16*U)+'" fill="#FFD60A" opacity="'+(.25+.75*U)+'"/>'+bag8(460,260,1+(kk-1)*3)+'<rect x="300" y="220" width="320" height="60" rx="10" fill="#fff" opacity=".35"/>'+TX(160,100,T2.toFixed(0)+' °C',heatCol(U),44,'start',700)+knob('그늘','뜨거운 햇볕')}
+    else if(k==='snack'){var T2=20+22*U,kk=(T2+273)/293;s='<rect width="920" height="540" fill="'+(U>.5?'#fff3d6':'#f4f1ea')+'"/><circle cx="790" cy="100" r="'+(36+16*U)+'" fill="#FFD60A" opacity="'+(.25+.75*U)+'"/>'+bag8(460,260,1+(kk-1)*3)+inner('lfSnackP',460,260,(function(){var kb=1+(kk-1)*3,w=150*Math.pow(kb,.3)-14,hh=150*Math.pow(kb,.4)-14;return function(x,y){return (Math.hypot(x/w,y/hh)-1)*Math.min(w,hh)}})(),[-120,-120,120,120],12,1.2+2.4*U,U*.8+.1)+'<rect x="300" y="220" width="320" height="60" rx="10" fill="#fff" opacity=".35"/>'+TX(160,100,T2.toFixed(0)+' °C',heatCol(U),44,'start',700)+knob('그늘','뜨거운 햇볕')}
     else if(k==='bottle'){var T3=20-16*U,sq=U*.3;s='<rect width="920" height="540" fill="#e5f1fb"/><rect x="0" y="0" width="920" height="40" fill="#cfe4f5"/>';
-      var cx=460,wd=84,dn=wd*sq;s+='<path d="M'+(cx-24)+' 90 h48 v40 C'+(cx+60)+' 150 '+(cx+wd)+' 170 '+(cx+wd-dn*.3)+' 210 C'+(cx+wd-dn)+' 270 '+(cx+wd-dn)+' 330 '+(cx+wd-dn*.3)+' 390 q0 36 -26 36 h-'+(2*(wd-dn*.3)-52)+' q-26 0 -26 -36 C'+(cx-wd+dn)+' 330 '+(cx-wd+dn)+' 270 '+(cx-wd+dn*.3)+' 210 C'+(cx-wd)+' 170 '+(cx-60)+' 150 '+(cx-24)+' 130z" fill="rgba(120,185,255,.28)" stroke="#5f9ed1" stroke-width="5"/><rect x="'+(cx-30)+'" y="68" width="60" height="26" rx="5" fill="#1a73e8"/>'+TX(790,90,T3.toFixed(0)+' °C',heatCol(.1+.4*(1-U)),44,'middle',700)+knob('실온','냉장고')}
+      var cx=460,wd=84,dn=wd*sq;s+='<path d="M'+(cx-24)+' 90 h48 v40 C'+(cx+60)+' 150 '+(cx+wd)+' 170 '+(cx+wd-dn*.3)+' 210 C'+(cx+wd-dn)+' 270 '+(cx+wd-dn)+' 330 '+(cx+wd-dn*.3)+' 390 q0 36 -26 36 h-'+(2*(wd-dn*.3)-52)+' q-26 0 -26 -36 C'+(cx-wd+dn)+' 330 '+(cx-wd+dn)+' 270 '+(cx-wd+dn*.3)+' 210 C'+(cx-wd)+' 170 '+(cx-60)+' 150 '+(cx-24)+' 130z" fill="rgba(120,185,255,.28)" stroke="#5f9ed1" stroke-width="5"/><rect x="'+(cx-30)+'" y="68" width="60" height="26" rx="5" fill="#1a73e8"/>'+inner('lfBottleP',460,290,(function(){var HW=wd-dn*.7-9;return function(x,y){var hw=y<-120?30:y<-60?30+(y+120)/60*(HW-30):HW;return Math.max(Math.abs(x)-hw,y-96,-150-y)}})(),[-80,-150,80,96],11,1.0+2.4*(T3/20),(T3/20)*.4)+TX(790,90,T3.toFixed(0)+' °C',heatCol(.1+.4*(1-U)),44,'middle',700)+knob('실온','냉장고')}
     else if(k==='egg'){var T4=20+80*U,r=24*(1+.35*U);s='<rect width="920" height="540" fill="#fff"/><path d="M200 300 h520 v150 q0 40 -40 40 h-440 q-40 0 -40 -40z" fill="'+(U>.5?'#ffd2c2':'#dcecfa')+'"/><ellipse cx="460" cy="330" rx="104" ry="136" fill="#fbf1e2" stroke="#d7a86e" stroke-width="5"/><ellipse cx="460" cy="'+(226+r*.5)+'" rx="'+(r*1.5)+'" ry="'+r+'" fill="#dfe6ea" stroke="#90a4ae" stroke-width="3"/>';
       if(U>.85)s+='<path d="M430 240 l14 24 -12 18 16 22" fill="none" stroke="#8d6e63" stroke-width="4"/>';
       s+=TX(460,196,'공기주머니','#5f6368',24)+TX(790,90,T4.toFixed(0)+' °C',heatCol(U),44,'middle',700)+knob('찬물','끓는 물')}
@@ -99,7 +100,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
   function zone(x){return x>HOT[0]&&x<HOT[1]?'hot':x>ICE[0]&&x<ICE[1]?'ice':'air'}
   function envT(z){return z==='hot'?80:z==='ice'?0:20}
   function init(k){K=k;G=null;
-    if(k==='pp')S={x:450,z:'air',Tg:20,D:1,P:UP(10)};
+    if(k==='pp'){S={x:450,z:'air',Tg:20,D:1,P:UP(10)};var P0=PBall('g8pp',48,12,-.7);P0.D=1;P0.Dm=1}
     else if(k==='bowl')S={x:450,z:'air',Tg:20,L:6,pull:0,out:0,P:UP(8),wig:0};
     else S={bx:430,bz:'air',Tg:20,P:UP(14),ex:520,ey:TB-40,seal:false,nSeal:0,dep:0,sunk:false,pop:0,pv:0,cnt:0}}
   function reset(){init(K)}
@@ -139,9 +140,9 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
     var lensS='';
     if(K==='pp'){var inb=S.z==='hot'||S.z==='ice';var rest=inb?WL-14:TB-46;
       if(S.z==='drag'){S.x=S.x;var y=S.gy}else{S.gy=rest;y=rest}
-      var Te=(S.z==='drag')?20:envT(S.z);S.Tg+=(Te-S.Tg)*.007;S.D=Math.min(S.D,cl(1-(S.Tg-20)/32,0,1));upStep(S.P,.016*Math.pow((S.Tg+273)/293,3));
-      s+=pingpong(S.x,y,S.D,S.Tg);
-      lensS=lens(450,130,82,1+((S.Tg+273)/293-1)*2.6,S.P,heatCol(S.Tg/90+.1),'공 속 기체 (확대)')+TX(450,262,'탁구공 속 기체 '+Math.round(S.Tg)+' °C','#f5f5f7',26,'middle',700)}
+      var Te=(S.z==='drag')?20:envT(S.z);S.Tg+=(Te-S.Tg)*.007;var PB=PBall('g8pp',48,12,-.7);PB.upd(S.Tg,true);
+      s+='<g>'+PB.draw(S.x,y,S.Tg)+'</g>';
+      lensS=TX(450,262,'탁구공 속 기체 '+Math.round(S.Tg)+' °C (입자가 빨라지며 안에서 밀어요)','#f5f5f7',24,'middle',700)}
     else if(K==='bowl'){var base=(S.z==='drag')?S.gy:(S.z==='air'?TB:WL+50);
       var Te2=S.z==='hot'?80:S.z==='ice'?0:20;S.Tg+=(Te2-S.Tg)*.007;S.L=Math.max(S.L,6+(S.Tg>20?40*cl((S.Tg-20)/55,0,1):0));if(S.Tg<20)S.L=Math.max(6,S.L-.3);
       if(S.wig>0){S.wig--}var wx=S.wig>0?Math.sin(S.wig*2.2)*4:0;
@@ -193,7 +194,7 @@ endScene([
   function(t){/* 온도 ↓ → 부피 ↓ : 냉장고 속 페트병 */
     var u=ewave(t,8),sq=1-.2*u,s='<rect width="460" height="250" fill="#0f2a3d"/>';
     s+='<g transform="translate(230 0) scale('+sq+' 1) translate(-230 0)"><path d="M210 40 h40 v24 q40 14 40 54 v100 q0 12 -12 12 h-96 q-12 0 -12 -12 v-100 q0 -40 40 -54z" fill="rgba(100,180,255,.25)" stroke="#5f9ed1" stroke-width="4"/></g><rect x="210" y="28" width="40" height="16" rx="3" fill="#1a73e8"/>';
-    var T=20-16*u;return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
+    var T=20-16*u,hwp=(40*sq)-7;s+='<g transform="translate(230 0)">'+(function(){var S=sg('g8pet',{n:8,r:4.2,v:1.5,rel:.06,fs:.5,box:[-30,112,30,206],f:function(x,y){return Math.max(Math.abs(x)-33,y-206,114-y)}});S.f=function(x,y){return Math.max(Math.abs(x)-hwp,y-206,114-y)};S.v=.9+1.9*(T/20);S.step();return '<g transform="translate(0 0)">'+S.svg(heatCol(.1+.3*(T/20)))+'</g>'})()+'</g>';return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
   function(t){/* 단원 정리 : 압력 ↑ → 부피 ↓ (보일) · 온도 ↑ → 부피 ↑ (샤를) */
     var u=ewave(t,6),s='',B1=[40,40,190,200],B2=[270,40,420,200],t1=90+70*u,t2=140-70*u,
         g1=cg('g8a',{b:[40,90,190,200],n:8,v:2.2,r:6,rel:.012,fs:.45}),g2=cg('g8b',{b:[270,140,420,200],n:8,v:1.6,r:6,rel:.03});

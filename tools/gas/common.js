@@ -25,6 +25,36 @@ function Gas(o){var g={b:o.b,p:[],v:o.v||3,r:o.r||9,rel:o.rel==null?.006:o.rel,g
   g.set(o.n||20);return g}
 /* 정리 카드처럼 상태를 유지해야 하는 입자 상자 */
 var CGS={};function cg(k,o){return CGS[k]||(CGS[k]=Gas(o))}
+/* ===== 부드러운 곡선 : 점 배열 → 닫힌/열린 3차 곡선 경로 (Catmull-Rom) ===== */
+function sp(P,closed){var n=P.length,f=function(v){return Math.round(v*10)/10},s='M'+f(P[0][0])+' '+f(P[0][1]);
+  for(var i=0;i<(closed?n:n-1);i++){var p1=P[i],p2=P[(i+1)%n],p0=closed?P[(i-1+n)%n]:P[Math.max(i-1,0)],p3=closed?P[(i+2)%n]:P[Math.min(i+2,n-1)];
+    s+='C'+f(p1[0]+(p2[0]-p0[0])/6)+' '+f(p1[1]+(p2[1]-p0[1])/6)+' '+f(p2[0]-(p3[0]-p1[0])/6)+' '+f(p2[1]-(p3[1]-p1[1])/6)+' '+f(p2[0])+' '+f(p2[1])}
+  return s+(closed?'z':'')}
+/* ===== 모양이 변하는 껍질 속 입자 : f(x,y) = 껍질까지의 부호 있는 거리(안쪽 < 0). 입자는 껍질 안쪽에서 튕긴다.
+   벽(껍질)이 바깥으로 밀려나는 동안 입자는 계속 움직이며 벽을 민다. g.v = 입자 빠르기(온도) ===== */
+function SG(o){var g={f:o.f,box:o.box,p:[],v:o.v||2,r:o.r||5,rel:o.rel==null?.05:o.rel,fs:o.fs||.5,flash:[]};
+  g.set=function(n){var tries=0;while(g.p.length<n&&tries++<4000){var x=rnd(g.box[0],g.box[2]),y=rnd(g.box[1],g.box[3]);if(g.f(x,y)<-g.r-2){var a=Math.random()*6.283,k=rnd(.8,1.2);g.p.push({x:x,y:y,vx:Math.cos(a)*g.v*k,vy:Math.sin(a)*g.v*k,k:k})}}g.p.length=Math.min(g.p.length,n)};
+  g.step=function(){var r=g.r;g.p.forEach(function(q){q.x+=q.vx;q.y+=q.vy;var d=g.f(q.x,q.y)+r,it=0;
+      while(d>0&&it++<4){var e=1.5,gx=g.f(q.x+e,q.y)-g.f(q.x-e,q.y),gy=g.f(q.x,q.y+e)-g.f(q.x,q.y-e),L=Math.hypot(gx,gy)||1;gx/=L;gy/=L;
+        q.x-=gx*(d+.5);q.y-=gy*(d+.5);var vn=q.vx*gx+q.vy*gy;if(vn>0){q.vx-=2*vn*gx;q.vy-=2*vn*gy;g.flash.push([q.x+gx*r,q.y+gy*r,0])}d=g.f(q.x,q.y)+r}
+      if(it>=4&&g.f(q.x,q.y)+r>0){q.x=(g.box[0]+g.box[2])/2;q.y=(g.box[1]+g.box[3])/2}
+      var tg=g.v*q.k,sp=Math.hypot(q.vx,q.vy)||1e-6,k=1+(tg/sp-1)*g.rel;q.vx*=k;q.vy*=k});
+    g.flash.forEach(function(f){f[2]++});g.flash=g.flash.filter(function(f){return f[2]<9})};
+  g.svg=function(col,fl){var s='';if(fl!==false)g.flash.forEach(function(f){s+='<circle cx="'+f[0].toFixed(1)+'" cy="'+f[1].toFixed(1)+'" r="'+((6+f[2]*1.6)*g.fs*2).toFixed(1)+'" fill="none" stroke="#FFD60A" stroke-width="'+(3*g.fs*1.6).toFixed(1)+'" opacity="'+(1-f[2]/9).toFixed(2)+'"/>'});
+    g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+g.r+'" fill="'+col+'"/>'});return s};
+  g.set(o.n||12);return g}
+var SGS={};function sg(k,o){return SGS[k]||(SGS[k]=SG(o))}
+/* ===== 찌그러졌다 펴지는 탁구공 : 속 입자 빠르기(온도)가 올라가면 안쪽 압력이 커져 찌그러진 부분이 천천히 펴진다 =====
+   d(깊이 0~1)는 온도 T 에서 정해지는 목표값(1 - (T-20)/32)으로 부드럽게 따라가며, 한 번 펴진 뒤 식어도 다시 찌그러지지 않는다(ratchet=true) */
+function ppR(R,D,ang){return function(a){var q=a-ang;q=Math.atan2(Math.sin(q),Math.cos(q));return R*(1-D*.32*Math.exp(-Math.pow(Math.abs(q)/.6,3)))}}
+function PBall(key,R,n,ang){var S=sg(key,{n:n,r:4.2,v:1.4,rel:.06,fs:.55,box:[-R,-R,R,R],f:function(x,y){return Math.hypot(x,y)-R*.9}});
+  S.R=R;S.D=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
+  S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
+  S.draw=function(x,y,T,gid){var s='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path d="',f=ppR(R,S.D,S.ang);
+    for(var i=0;i<=90;i++){var a=i/90*6.2832,r=f(a);s+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
+    s+='z" fill="rgba(255,255,255,.12)" stroke="#f2f2f7" stroke-width="5" stroke-linejoin="round"/>'+S.svg(heatCol(cl(T/90+.12,0,1)))+'<ellipse cx="'+(-R*.42)+'" cy="'+(-R*.5)+'" rx="'+(R*.16)+'" ry="'+(R*.1)+'" transform="rotate(-35 '+(-R*.42)+' '+(-R*.5)+')" fill="#fff" opacity=".28"/></g>';return s};
+  return S}
+
 /* 속도 화살표 : 입자 중심에서 속도 방향으로, 가늘고 작은 머리. 길이 = 속력 × k */
 function vArrow(x,y,vx,vy,k){var sp=Math.hypot(vx,vy);if(sp<.01)return '';var L=sp*k,ux=vx/sp,uy=vy/sp,hx=x+ux*L,hy=y+uy*L,h=Math.min(5,L*.5);
   return '<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(hx-ux*h*.6).toFixed(1)+'" y2="'+(hy-uy*h*.6).toFixed(1)+'" stroke="#fff" stroke-width="2" stroke-linecap="round"/><polygon points="'+hx.toFixed(1)+','+hy.toFixed(1)+' '+(hx-ux*h-uy*h*.55).toFixed(1)+','+(hy-uy*h+ux*h*.55).toFixed(1)+' '+(hx-ux*h+uy*h*.55).toFixed(1)+','+(hy-uy*h-ux*h*.55).toFixed(1)+'" fill="#fff"/>'}
