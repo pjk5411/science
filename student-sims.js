@@ -927,10 +927,52 @@ const eeCoil8 = (make, hint, bar) => (it, el, prev) => {
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
 
+/* 9차시 · 자기장 속 코일이 받는 힘 : 그네 코일 · 밀릴까 끌릴까
+   교사용 수업 화면(g2/electricity/lesson9.html)과 같은 파일(g2/electricity/force9-core.js)을 쓴다. */
+let EF9_LOAD = null;
+function loadEForce9() {
+  if (window.EEForce9) return Promise.resolve();
+  if (!EF9_LOAD) {
+    EF9_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/force9-core.js?v=20261211c';
+      sc.onload = res; sc.onerror = () => { EF9_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    }));
+  }
+  return EF9_LOAD;
+}
+const eeForce9 = (make, hint, bar) => (it, el, prev) => {
+  const past = (prev && prev.n) || 0;
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="efCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    (bar ? '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip" id="efFlip">자석 뒤집기</button><button class="chip" id="efPole">코일의 극 보기</button></div>' : '') +
+    '<p class="small mute" id="efMsg" style="margin-top:8px">' + hint + '</p>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><button class="chip" id="efRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button></div>' +
+    '<div id="efLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
+  const cv = el.querySelector('#efCv'), log = el.querySelector('#efLog');
+  const flip = el.querySelector('#efFlip'), pole = el.querySelector('#efPole');
+  let core = null, best = past;
+  const paint = () => { if (pole && core) { const on = core.pole(); pole.textContent = on ? '코일의 극 숨기기' : '코일의 극 보기'; pole.classList.toggle('sel', on); } };
+  loadEForce9().then(() => {
+    if (!el.isConnected) return;
+    core = window.EEForce9[make]();
+    canvasLoop(cv, 1120, 760, () => core, () => {
+      best = Math.max(best, core.info().n);
+      core.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:6px 10px;border-radius:10px;background:rgba(127,127,127,.14)'; d.innerHTML = s; log.appendChild(d); });
+    }).start();
+    if (flip) flip.onclick = () => core.flip();
+    if (pole) pole.onclick = () => { core.pole(!core.pole()); paint(); };
+    el.querySelector('#efRe').onclick = () => { core.reset(); log.innerHTML = ''; paint(); };
+  }).catch(() => { el.querySelector('#efMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
+  return () => ({ n: Math.max(best, core ? core.info().n : 0) });
+};
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
   'sim-filing': eeCoil8('createFiling', '철 가루 통을 끌어 판 위에서 흔들어요. 코일의 스위치도 눌러 보세요.'), 'sim-coil': eeCoil8('createCoil', '스위치를 닫고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요.', true),
+  'sim-swing': eeForce9('createSwing', '스위치를 누르고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요. 자석은 좌우로 끌 수 있어요.', true), 'sim-pole9': eeForce9('createPole', '자석과 전지를 눌러 바꾸고, 먼저 골라 보세요.'),
   ...GAS_SIMS,
 };
