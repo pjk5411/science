@@ -325,6 +325,64 @@ COVER=function(c,W,H,t){
   }
   END=[A,B,C8];
 })();
+
+/* ---------- 도전(교육과정 밖) : 곧은 전선 → 한 번 감기 → 여러 번 감기
+   곧은 전선은 위에서 내려다본 판(B ∝ I/r), 고리와 코일은 축을 지나는 판(coil8-core 의 비오-사바르 계산).
+   화면의 앞쪽 도선 전류가 아래면 N극(자기장)은 오른쪽. 지구 자기장은 뺀다. ---------- */
+try{
+(function(){
+  var cv=$('#chalCv');if(!cv)return;var sc=$('#sc-chal'),W=1120,H=760,CX=560,CY=400,HOME={x:130,y:672};
+  var SH=[null,{half:3,a:150},{half:210,a:105}],COIL={x:CX,y:CY,half:210,a:105,n:9,wind:1};
+  var mode=0,flow=1,fe=false,feT=0,marks=[],cp={x:HOME.x,y:HOME.y},drag=false,seen={};
+  var PTS=[];for(var y=140;y<=660;y+=26)for(var x=60;x<=1060;x+=26){var k=PTS.length;PTS.push([x+((k*37)%11)-5,y+((k*53)%11)-5,((k*29)%62)/10])}
+  function B(x,y){
+    var dx=x-CX,dy=y-CY;
+    if(mode===0){var r2=dx*dx+dy*dy+1;return {x:flow*dy/r2*150,y:-flow*dx/r2*150}}
+    var o=SH[mode],b=K.field(dx,dy,o.half,o.a);return {x:b.x*flow,y:b.y*flow};
+  }
+  function onWire(x,y,m){var dx=x-CX,dy=y-CY;if(mode===0)return Math.hypot(dx,dy)<34+m;var o=SH[mode];
+    if(mode===1)return Math.abs(dx)<34+m&&Math.abs(dy)<o.a+24+m;return Math.abs(dx)<o.half+4+m&&Math.abs(Math.abs(dy)-o.a)<10+m}
+  function pierce(c,x,y,out){K.disc(c,x,y,24,'#c9733a','#ffe0be',3);
+    if(out)K.disc(c,x,y,7,'#fff');else{c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+9,y+9);c.moveTo(x+9,y-9);c.lineTo(x-9,y+9);c.stroke()}}
+  function loopHalf(c,front){var a=SH[1].a;c.strokeStyle=front?'#e39a52':'rgba(150,96,52,.6)';c.lineWidth=front?13:10;c.lineCap='round';c.beginPath();c.ellipse(CX,CY,30,a,0,-Math.PI/2,Math.PI/2,!front);c.stroke()}
+  function log(key,s){if(seen[key])return;seen[key]=1;var d=document.createElement('div');d.style.cssText='padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.08)';d.textContent=s;var L=$('#chalLog');L.appendChild(d);L.scrollTop=L.scrollHeight}
+  var SAY=['곧은 전선: 가루가 전선을 빙 둘러 동그라미를 그려요','한 번 감기: 가루가 고리 안을 지나 밖으로 돌아요','여러 번 감기: 코일 속은 나란히, 밖은 막대자석 둘레 모양'];
+  function paintBtn(){$$('[data-m]',sc).forEach(function(b){b.classList.toggle('ghost',+b.dataset.m!==mode)});$('#chalFe').textContent=fe?'철 가루 치우기':'철 가루 뿌리기'}
+  function clear(){marks=[];fe=false;feT=0;cp.x=HOME.x;cp.y=HOME.y}
+  function reset(){mode=0;flow=1;seen={};$('#chalLog').innerHTML='';clear();paintBtn()}
+  $$('[data-m]',sc).forEach(function(b){b.addEventListener('click',function(){mode=+b.dataset.m;clear();paintBtn()})});
+  $('#chalFe').addEventListener('click',function(){fe=!fe;feT=0;if(fe)log('fe'+mode,SAY[mode]);paintBtn()});
+  $('#chalFlip').addEventListener('click',function(){flow=-flow;if(marks.length)log('fl'+mode,'전류를 바꾸니 나침반의 N극이 모두 반대로 돌았어요')});
+  $('#chalRe').addEventListener('click',reset);
+  function move(x,y){cp.x=cl(x,60,1060);cp.y=cl(y,150,690)}
+  bindDrag(cv,W,H,{down:function(x,y){if(Math.hypot(x-cp.x,y-cp.y)<60){drag=true;return true}return false},move:move,
+    up:function(){drag=false;if(!onWire(cp.x,cp.y,20)&&Math.hypot(cp.x-HOME.x,cp.y-HOME.y)>70){
+      marks=marks.filter(function(m){return Math.hypot(m.x-cp.x,m.y-cp.y)>56});marks.push({x:cp.x,y:cp.y});if(marks.length>12)marks.shift();cp.x=HOME.x;cp.y=HOME.y}}});
+  function needle(c,x,y){var b=B(x,y);K.compass(c,x,y,30,Math.atan2(b.y,b.x))}
+  figLoop('sc-chal',cv,W,H,function(c,dt,t){
+    bgFig(c,W,H);
+    if(fe){feT=Math.min(1,feT+dt/1.2);c.lineCap='round';c.lineWidth=2.4;
+      PTS.forEach(function(p,i){if((i%17)/17>feT||onWire(p[0],p[1],6))return;
+        var b=B(p[0],p[1]),m=Math.hypot(b.x,b.y),k=cl((mode===0?m*2.6:m*9),0,1)*feT,ang=Math.atan2(b.y,b.x),d=Math.atan2(Math.sin(ang-p[2]),Math.cos(ang-p[2]));
+        if(d>Math.PI/2)d-=Math.PI;if(d<-Math.PI/2)d+=Math.PI;var a=p[2]+d*k;
+        c.strokeStyle='rgba(214,222,232,'+(.45+.45*k)+')';c.beginPath();c.moveTo(p[0]-Math.cos(a)*9,p[1]-Math.sin(a)*9);c.lineTo(p[0]+Math.cos(a)*9,p[1]+Math.sin(a)*9);c.stroke()})}
+    if(mode===0){pierce(c,CX,CY,flow>0);
+      pill(c,flow>0?'판을 위에서 본 모습 · 전류가 판에서 나와요 (눈 쪽으로)':'판을 위에서 본 모습 · 전류가 판으로 들어가요',560,52,YEL,27);
+    }else if(mode===1){var a=SH[1].a;loopHalf(c,false);loopHalf(c,true);
+      pierce(c,CX,CY-a,flow>0);pierce(c,CX,CY+a,flow<0);
+      K.head(c,CX+30,CY+flow*((t*60)%90-45),flow*Math.PI/2,15,YEL);
+      pill(c,'고리를 옆에서 비스듬히 본 모습 · 앞쪽 전류 '+(flow>0?'아래로 ↓':'위로 ↑'),560,52,YEL,27);
+    }else{K.coilBack(c,COIL,11);K.coilFront(c,COIL,11);K.frontArrows(c,COIL,flow,t,15);
+      pill(c,'여러 번 감은 코일 · 앞쪽 전류 '+(flow>0?'아래로 ↓':'위로 ↑'),560,52,YEL,27)}
+    marks.forEach(function(m){needle(c,m.x,m.y)});
+    needle(c,cp.x,cp.y);
+    box8(c,HOME.x+52,HOME.y-20,280,40,12,'#0c1824');txt2(c,'나침반을 끌어다 놓아요',HOME.x+192,HOME.y+8,GRY,22);
+    if(mode===1)txt2(c,'● 눈 쪽으로 나오는 전류   × 들어가는 전류',1090,708,GRY,21,'right');
+    txt2(c,'전류가 아주 세다고 보고 지구 자기장은 뺐어요',1090,740,GRY,21,'right');
+  },{enter:reset});
+})();
+}catch(e){console.warn(e)}
+
 /* ---------- 정리 카드: 누를 때마다 하나씩 순서대로 열기 ---------- */
 (function(){
   var box=$('#endCards');if(!box)return;
