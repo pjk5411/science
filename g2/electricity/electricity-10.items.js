@@ -1,5 +1,5 @@
 // 전기 10차시 「전동기와 활용」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson10.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211d';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211f';
 
 export const LESSON_ID = 'electricity-10';
 export const LESSON_TITLE = '전기와 자기 10차시 · 전동기의 원리와 생활 속 활용';
