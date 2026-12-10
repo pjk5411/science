@@ -106,7 +106,7 @@ export const UNITS = [
   {
     id: 'electricity', grade: 2, course: '과학2', no: 7, title: '전기와 자기', area: '운동과 에너지', dir: 'g2/electricity/',
     standards: ['9과14-01', '9과14-02', '9과14-03', '9과14-04'],
-    // 7차시부터 차례로 더해요
+    // 8차시부터 차례로 더해요
     lessons: [
       { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], page: 'lesson1.html' },
       { id: 'electricity-2', n: 2, title: '정전기 유도', std: ['9과14-01'], page: 'lesson2.html' },
@@ -114,6 +114,7 @@ export const UNITS = [
       { id: 'electricity-4', n: 4, title: '전류, 전압, 저항 사이의 관계', std: ['9과14-02'], page: 'lesson4.html' },
       { id: 'electricity-5', n: 5, title: '옴의 법칙과 도체·부도체·반도체', std: ['9과14-02'], page: 'lesson5.html' },
       { id: 'electricity-6', n: 6, title: '저항의 직렬연결과 병렬연결', std: ['9과14-03'], page: 'lesson6.html' },
+      { id: 'electricity-7', n: 7, title: '전기 에너지의 전환과 소비 전력', std: ['9과14-03'], page: 'lesson7.html' },
     ],
   },
 ];

@@ -848,8 +848,44 @@ function simMeter(it, el, prev) {
   return () => ({ zeroA: st.zeroA || !!(Z && Z.info().A), zeroV: st.zeroV || !!(Z && Z.info().V), read: Math.max(st.read, nOK()) });
 }
 
+/* 7차시 · 소비 전력 : 플러그 꽂기, 시계 돌리기, 전기요금 계산기
+   교사용 수업 화면(g2/electricity/lesson7.html)과 같은 파일(g2/electricity/bill7-core.js)을 쓴다. 결과는 조작한 뒤에만 쌓인다 */
+let EB7_LOAD = null;
+function loadEB7() {
+  if (window.EEBill7) return Promise.resolve();
+  if (!EB7_LOAD) {
+    EB7_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/electricity/bill7-core.js?v=20261210v';
+      sc.onload = res; sc.onerror = () => { EB7_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EB7_LOAD;
+}
+const eeBill = (make, hint) => (it, el, prev) => {
+  const past = (prev && prev.n) || 0;
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="ebCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<p class="small mute" id="ebMsg" style="margin-top:8px">' + hint + '</p>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><button class="chip" id="ebRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button></div>' +
+    '<div id="ebLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
+  const cv = el.querySelector('#ebCv'), log = el.querySelector('#ebLog');
+  let core = null, best = past;
+  const loopObj = canvasLoop(cv, 1120, 760, () => core, (k) => {
+    k.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)'; d.innerHTML = s.replace(/style="color:[^"]*"/g, ''); log.appendChild(d); });
+    best = Math.max(best, k.info().n);
+  });
+  canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
+  el.querySelector('#ebRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; } });
+  loadEB7().then(() => { core = window.EEBill7[make](); loopObj.start(); })
+    .catch(() => { el.querySelector('#ebMsg').textContent = '시뮬레이션을 불러오지 못했어요. 화면을 새로고침해 주세요.'; });
+  return () => ({ n: Math.max(best, core ? core.info().n : 0) });
+};
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
+  'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
   ...GAS_SIMS,
 };
