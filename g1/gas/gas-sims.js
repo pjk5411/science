@@ -103,6 +103,19 @@ function simPress(it, el, prev) {
   return () => ({ n: st.n, or: st.or });
 }
 
+function handPart(front){var SK='#F2C49B',ED='#B5835C',CR='#C48F66',s='';
+  function fing(y,x0,x1,w){var h=w/2,tl=x1;return '<path d="M'+x0+' '+(y-h)+' Q'+((x0+tl)/2)+' '+(y-h-7)+' '+(tl+h*.8)+' '+(y-h+3)+' A'+(h*.92)+' '+h+' 0 0 0 '+(tl+h*.8)+' '+(y+h)+' Q'+((x0+tl)/2)+' '+(y+h+7)+' '+x0+' '+(y+h)+'Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>'
+    +[.55,.2].map(function(f){var cx=tl+(x0-tl)*f;return '<path d="M'+cx+' '+(y-h+6)+' Q'+(cx+5)+' '+y+' '+cx+' '+(y+h-6)+'" fill="none" stroke="'+CR+'" stroke-width="2.6" stroke-linecap="round"/>'}).join('')
+    +'<path d="M'+(tl+h*.9)+' '+(y-h*.52)+' Q'+(tl+h*.35)+' '+(y-h*.62)+' '+(tl+h*.28)+' '+y+' Q'+(tl+h*.35)+' '+(y+h*.62)+' '+(tl+h*.9)+' '+(y+h*.52)+'Z" fill="#FBE3D2" stroke="#C9966E" stroke-width="1.8"/>'}
+  if(!front){/* 손등 + 팔(소매) : 오른쪽 아래로 이어짐 */
+    s+='<path d="M60 -92 C140 -100 172 -20 170 60 C168 130 132 162 70 160Z" fill="'+SK+'"/>';
+    s+='<path d="M104 116 L156 4 L456 144 L404 256Z" fill="'+SK+'"/><path d="M104 116 L404 256 M156 4 L456 144" stroke="'+ED+'" stroke-width="3" fill="none"/>';
+    s+='<path d="M72 -90 C140 -98 172 -20 170 60 C168 130 132 162 70 160" fill="none" stroke="'+ED+'" stroke-width="3"/>';
+    s+='<path d="M330 120 L382 8 L496 62 L444 174Z" fill="#48484a"/><path d="M330 120 L382 8" stroke="#636366" stroke-width="5"/>';return s}
+  /* 앞쪽 : 엄지(위) + 검지·중지·약지·새끼 (오른쪽 손바닥에서 왼쪽으로 물체를 감싼다) */
+  s+=fing(-70,128,-34,31)+fing(-26,134,-84,35)+fing(14,136,-92,36)+fing(54,132,-84,34)+fing(92,124,-52,30);
+  return s}
+function gripHand(cx, cy, sc, front, mir) { return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + (mir ? -sc : sc) + ' ' + sc + ') rotate(90)">' + handPart(front) + '</g>'; }
 /* 2차시 · 가상 압력 센서 : 피스톤 판을 끌어 부피를 바꾼다. 손으로 쥐지 않은 그래프(파랑)와 쥔 그래프(빨강)를 따로 그려 비교 */
 function simBoyle(it, el, prev) {
   const st = { V: 20, Vd: 20, recs: prev && prev.recs ? prev.recs.slice() : [], warm: false, T: 20 };
@@ -120,6 +133,7 @@ function simBoyle(it, el, prev) {
     st.Vd += (st.V - st.Vd) * .2; if (Math.abs(st.V - st.Vd) < .01) st.Vd = st.V;
     const x0 = 60, mlpx = 12, BW = 21 * mlpx, RL = BW + 10, xp = x0 + st.Vd * mlpx, s = [];
     s.push(text(300, 28, '주사기 속 공기 ' + st.V + ' mL', B, 24) + text(400, 284, '주황색 피스톤 판을 끌어 보세요', GR, 16));
+    if (st.warm) s.push(gripHand(x0 + BW / 2, 115, .5, false, true));
     s.push('<rect x="' + x0 + '" y="70" width="' + BW + '" height="90" rx="8" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     for (let v = 0; v <= 20; v++) s.push('<line x1="' + (x0 + v * mlpx) + '" y1="70" x2="' + (x0 + v * mlpx) + '" y2="' + (v % 5 ? 80 : 88) + '" stroke="' + GR + '" stroke-width="2"/>' + (v % 5 || v === 0 ? '' : text(x0 + v * mlpx, 60, v, GR, 14)));
     gB.b = [x0 + 2, 72, xp, 158]; gB.v = 1.9 * Math.sqrt((st.T + 273) / 293); gB.step(); s.push(gB.svg(B, .8));
@@ -128,8 +142,8 @@ function simBoyle(it, el, prev) {
     s.push('<line x1="' + xp + '" y1="44" x2="' + xp + '" y2="70" stroke="' + R + '" stroke-width="3"/>');
     s.push('<rect x="20" y="102" width="40" height="24" fill="' + GR + '"/><rect x="0" y="180" width="200" height="90" rx="12" fill="#1d1d1f"/>' + text(100, 208, '압력 센서', '#a1a1a6', 16) + '<line x1="40" y1="126" x2="40" y2="180" stroke="' + GR + '" stroke-width="5"/>');
     s.push(text(100, 252, shown.toFixed(2) + ' 기압', '#30d158', 30));
-    if (st.warm) s.push('<ellipse cx="' + (x0 + 110) + '" cy="115" rx="100" ry="56" fill="#F2C49B" opacity=".6"/>' + text(400, 215, '손으로 감싸 쥐는 중', R, 18));
-    s.push(text(400, 252, '주사기 속 기체 온도 ' + st.T.toFixed(1) + ' °C', st.T > 21 ? R : GR, 18));
+    if (st.warm) s.push(gripHand(x0 + BW / 2, 115, .5, true, true) + text(470, 215, '손으로 감싸 쥐는 중', R, 18));
+    s.push(text(470, 252, '주사기 속 기체 온도 ' + st.T.toFixed(1) + ' °C', st.T > 21 ? R : GR, 18));
     sv.innerHTML = s.join('');
   }
   function graph() {

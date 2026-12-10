@@ -408,7 +408,7 @@ const GP = { id: 'sensor', n: 2, title: '압력 센서 맞히기', link: '2차�
 /* ---------- 기체 6차시 물 온도 맞추기 (샤를 법칙 · 부피 = 27.2 × (t+273) / 293) ---------- */
 const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 기체의 온도와 부피',
   how: '끝을 막은 주사기 속 공기는 20 °C에서 27.2 mL, 80 °C에서 32.8 mL였어요(탐구 2의 표). 피스톤이 목표 부피(노란 점선)에 오려면 물의 온도를 몇 °C로 해야 할까요? 온도를 정하고 「물에 넣기」를 누르세요. 기회는 판마다 한 번!',
-  note: '기록 기준: 세 판에서 목표 부피가 되는 온도와 차이 난 정도(°C)를 더한 값이에요. 작을수록 좋아요. (압력은 일정하고, 공기를 다 데울 때까지 기다려요.)',
+  note: '기록 기준: 세 판에서 목표 온도와 차이 난 °C를 더한 값이에요. 작을수록 좋아요.',
   better: 'low', fmt: (v) => v + ' °C',
   targets: [30.0, 28.5, 31.5], V0: 27.2,
   vol(t) { return this.V0 * (t + 273) / 293; }, tOf(v) { return v * 293 / this.V0 - 273; },
@@ -421,7 +421,7 @@ const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 �
     if (this.go || this.r >= 3) return; this.go = true; $('#wtgo').disabled = true; const t1 = this.sel(); let t = 0;
     loop((dt) => { t = Math.min(1, t + dt * .6); this.T = 20 + (t1 - 20) * t; this.V = this.vol(this.T); this.draw();
       if (t >= 1) { this.go = false; const tg = this.targets[this.r], tc = this.tOf(tg), err = Math.round(Math.abs(t1 - tc)); this.sum += err; this.res.push(tg.toFixed(1) + ' mL ' + err + ' °C');
-        msg('부피 ' + this.V.toFixed(1) + ' mL · 목표 ' + tg.toFixed(1) + ' mL는 약 ' + Math.round(tc) + ' °C일 때예요 · ' + err + ' °C 차이' + (err === 0 ? ' 완벽!' : ''), err <= 3 ? 'ok' : ''); this.r++;
+        msg('목표는 약 ' + Math.round(tc) + ' °C · ' + err + ' °C 차이' + (err === 0 ? ' 완벽!' : ''), err <= 3 ? 'ok' : ''); this.r++;
         if (this.r >= 3) finish(this.sum, this.res.join(' · ')); else setTimeout(() => { this.V = this.V0; this.T = 20; $('#wtv').value = 20; $('#wtgo').disabled = false; this.chip(); this.u(); }, 2200); return false; } });
   },
   draw() {
@@ -437,8 +437,8 @@ const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 �
     this.ambient = true; if (!this.pg) this.pg = mkPG([sx + 2, yp, sx + sw - 2, yb - 2], 16, 1.5, 6, .03);
     this.pg.b = [sx + 2, yp + 6, sx + sw - 2, yb - 2]; this.pg.v = 1.2 + 1.8 * Math.max(0, Math.min(1, this.T / 80)); this.pg.step(); this.pg.draw('#64D2FF');
     cx.fillStyle = '#ff9f0a'; cx.fillRect(sx + 4, yp - 8, sw - 8, 14); cx.fillStyle = '#b9b9c0'; cx.fillRect(bx0 - 4, yp - 66, 8, 60); cx.fillStyle = '#e5e5ea'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx0 - 30, yp - 78, 60, 12, 6) : cx.rect(bx0 - 30, yp - 78, 60, 12); cx.fill();
-    const tv = this.targets[Math.min(this.r, 2)]; cx.strokeStyle = '#FFD60A'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.moveTo(sx - 70, yb - tv * mp); cx.lineTo(sx + sw - 22, yb - tv * mp); cx.stroke(); cx.setLineDash([]);
-    text('목표 ' + tv.toFixed(1) + ' mL', sx - 76, yb - tv * mp + 6, '#FFD60A', 18, 'right');
+    const tv = this.targets[Math.min(this.r, 2)]; cx.strokeStyle = '#FFD60A'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.moveTo(bx + 6, yb - tv * mp); cx.lineTo(sx + sw - 22, yb - tv * mp); cx.stroke(); cx.setLineDash([]);
+    text('목표 ' + tv.toFixed(1) + ' mL', bx - 10, yb - tv * mp + 6, '#FFD60A', 18, 'right');
     /* 온도계 */
     const tx = 760, ty0 = 120, ty1 = 470, f = (this.T - 0) / 100; cx.fillStyle = '#2c2c2e'; cx.strokeStyle = '#d1d1d6'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(tx - 12, ty0, 24, ty1 - ty0, 12); cx.fill(); cx.stroke(); cx.fillStyle = '#ff453a'; cx.fillRect(tx - 6, ty1 - f * (ty1 - ty0 - 20) - 10, 12, f * (ty1 - ty0 - 20) + 10); cx.beginPath(); cx.arc(tx, ty1 + 20, 20, 0, 7); cx.fill();
     for (let t = 0; t <= 100; t += 20) { const y = ty1 - t / 100 * (ty1 - ty0 - 20) - 10; cx.fillStyle = '#d1d1d6'; cx.fillRect(tx + 14, y, 12, 2); text(t, tx + 32, y + 5, '#a1a1a8', 14, 'left'); }

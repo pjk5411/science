@@ -12,12 +12,15 @@ function syr(x0,y,V,k,h,dark){var xp=x0+V*k,c=dark?'#d1d1d6':'#8e8e93',BW=21*k,R
   s+='<rect x="'+(x0+BW)+'" y="'+(y-h/2-16)+'" width="10" height="'+(h+32)+'" rx="3" fill="'+c+'"/>';
   return s}
 
+
+/* 주사기 속 기체 입자 : 몸통 왼쪽 끝(고정)과 피스톤 면(움직임) 사이 상자 안에서 사방으로 튕김. 부피가 줄면 입자가 빨라지고 피스톤 면과 자주 부딪침 */
+function syrGas(key,x0,y,V,k,h,r,v){var g=cg(key,{b:[x0+2,y-h/2+2,x0+V*k,y+h/2-2],n:14,v:v||2.2,r:r||5,rel:.02,fs:.4,umax:6});g.b=[x0+2+0,y-h/2+3,x0+V*k-1,y+h/2-3];g.step();return g.svg(GC,true)}
 /* 표지 : 눌렀다 놓는 주사기와 센서 숫자 */
 animScene('sc-cover',function(ms){var t=ms/1000,V=16+4*Math.cos(t*1.2),x0=110,k=11,s='';
   s+=syr(x0,190,V,k,90,true);
   s+='<rect x="'+(x0-36)+'" y="180" width="36" height="20" fill="#8e8e93"/><line x1="'+(x0-26)+'" y1="200" x2="'+(x0-26)+'" y2="300" stroke="#8e8e93" stroke-width="6"/><rect x="'+(x0-100)+'" y="300" width="230" height="110" rx="16" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="3"/>';
   s+=TX(x0+15,338,'압력 센서','#a1a1a6',22)+TX(x0+15,388,(20/V).toFixed(2)+' 기압','#30d158',38,'middle',700);
-  for(var i=0;i<10;i++){var u=(i*0.137+t*.3*(1+i%3*.3))%1,w=(i*.61)%1;s+='<circle cx="'+(x0+8+(V*k-16)*u)+'" cy="'+(160+60*w)+'" r="7" fill="'+GC+'"/>'}
+  s+=syrGas('cvS',x0,190,V,k,90,7,2.6);
   $('#cvSvg').innerHTML=s});
 
 /* 1. 고무공 예상하기 : 위에서 누르는 무게가 클수록 공이 더 찌그러진다
@@ -71,7 +74,7 @@ function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 �
   svg.addEventListener('pointerup',function(){if(drag){drag=null;setV(Math.round(Vt))}});
   animScene('sc-setup',function(){Vd+=(Vt-Vd)*.15;if(Math.abs(Vt-Vd)<.01)Vd=Vt;var r=Math.round(Vd);if(Math.abs(Vd-r)<.05)seen[r]=1;
     var P=20/Vd,xp=X0+Vd*K,s='';
-    s+=syr(X0,Y,Vd,K,H,false);
+    s+=syr(X0,Y,Vd,K,H,false)+syrGas('setS',X0,Y,Vd,K,H,6,2.4);
     s+='<line x1="'+xp+'" y1="'+(Y-H/2-40)+'" x2="'+xp+'" y2="'+(Y+H/2)+'" stroke="#d93025" stroke-width="3"/>'+TX(Math.max(250,xp),Y-H/2-48,'여기를 읽어요 · '+Vd.toFixed(1)+' mL','#d93025',22);
     s+='<rect x="'+(X0-40)+'" y="'+(Y-10)+'" width="40" height="20" fill="#8e8e93"/><line x1="'+(X0-30)+'" y1="'+(Y+10)+'" x2="'+(X0-30)+'" y2="300" stroke="#8e8e93" stroke-width="7"/>';
     s+='<rect x="20" y="300" width="250" height="120" rx="16" fill="#1d1d1f"/>'+TX(145,340,'압력 센서','#a1a1a6',22)+TX(145,397,P.toFixed(2)+' 기압','#30d158',38,'middle',700);
@@ -111,13 +114,16 @@ tvSim('sc-sensor','sim-boyle','tsBoyle','손으로 쥐지 않은 채 20 mL부터
 /* 정리 카드 모션 */
 endScene([
   function(t){/* 측정 결과 : 20 → 12 mL, 센서 값이 올라감 */
-    var V=16+4*Math.cos(t*.9),P=20/V;return syr(40,80,V,8,50,true)+'<rect x="40" y="150" width="200" height="80" rx="12" fill="#000" stroke="#3a3a3c"/>'+ET(140,178,'압력 센서','#a1a1a6',16)+ET(140,214,P.toFixed(2)+' 기압','#30d158',28)+ET(350,200,V.toFixed(1)+' mL','#64D2FF',26)},
+    var V=16+4*Math.cos(t*.9),P=20/V;return syr(40,80,V,8,50,true)+syrGas('en1',40,80,V,8,50,4,1.8)+'<rect x="40" y="150" width="200" height="80" rx="12" fill="#000" stroke="#3a3a3c"/>'+ET(140,178,'압력 센서','#a1a1a6',16)+ET(140,214,P.toFixed(2)+' 기압','#30d158',28)+ET(350,200,V.toFixed(1)+' mL','#64D2FF',26)},
   function(t){/* 관계 : 곡선을 따라 움직이는 점 */
     var ox=60,oy=210,s='<path d="M'+ox+' 20 V'+oy+' H430" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(420,236,'부피','#a1a1a6',16,'end')+ET(66,20,'압력','#a1a1a6',16,'start');
     var d='';for(var V=6;V<=20;V+=.5)d+=(V>6?'L':'M')+(ox+(V-5)*24)+' '+(oy-(20/V)*50);s+='<path d="'+d+'" stroke="#64D2FF" stroke-width="4" fill="none"/>';
     var v=12+8*ewave(t,6);return s+'<circle cx="'+(ox+(v-5)*24)+'" cy="'+(oy-(20/v)*50)+'" r="9" fill="#FF453A"/>'},
   function(t){/* 주의 : 손으로 쥐면 온도가 올라 값이 틀어짐 */
-    var on=Math.floor(t/3)%2===1,s=syr(40,110,16,8,56,true);
-    if(on)s+='<ellipse cx="130" cy="110" rx="80" ry="44" fill="#F2C49B" opacity=".75"/>'+'<path d="M80 60 l100 100 M180 60 l-100 100" stroke="#FF453A" stroke-width="8" stroke-linecap="round"/>';
-    return s+ET(230,220,on?'손으로 쥐면 온도 ↑ → 압력이 더 크게 재져요':'몸통을 쥐지 않고 재요',on?'#FF453A':'#30d158',19)}
+    var on=Math.floor(t/3)%2===1,s='',T=on?34:20;
+    var G=cg('en3',{b:[42,110-25,40+16*8,110+25],n:14,v:2,r:4,rel:.02,fs:.4,umax:6});G.v=1.7+1.4*(T-20)/14;G.b=[42,85,40+16*8-1,135];G.step();
+    if(on)s+=gripHand(124,112,.52,false,false);
+    s+=syr(40,110,16,8,56,true)+G.svg(on?'#FF8A80':GC,true);
+    if(on)s+=gripHand(124,112,.52,true,false);
+    return s+ET(250,30,on?'손으로 쥐면 온도 ↑ → 압력이 더 크게 재져요':'몸통을 쥐지 않고 재요',on?'#FF453A':'#30d158',19)}
 ]);

@@ -11,21 +11,6 @@ function hotBox(g,x,yb,w,h,T){g.b=[x,yb-h,x+w,yb];if(!g.ini){g.ini=1;g.pb=g.b.sl
     s+='<rect x="200" y="420" width="240" height="14" fill="#636366"/>';if(T>50)for(var i=0;i<3;i++)s+='<path d="M'+(270+i*50)+' 470 q12 -36 0 -40 q-12 4 0 40" fill="#FF453A" opacity="'+((T-50)/50)+'"/>';
     s+=TX(540,260,T.toFixed(0)+' °C',tcol(T),40,'middle',700);$('#cvSvg').innerHTML=s})})();
 
-/* 손(오른손, 스포이트를 쥔 모습) : 원점 = 쥔 물체(고무 부분) 중심.
-   뒤쪽(손등·팔)과 앞쪽(엄지·네 손가락: 마디 주름·손톱)을 따로 그려 물체가 손 사이에 끼도록 한다 */
-function handPart(front){var SK='#F2C49B',ED='#B5835C',CR='#C48F66',s='';
-  function fing(y,x0,x1,w){var h=w/2,tl=x1;return '<path d="M'+x0+' '+(y-h)+' Q'+((x0+tl)/2)+' '+(y-h-7)+' '+(tl+h*.8)+' '+(y-h+3)+' A'+(h*.92)+' '+h+' 0 0 0 '+(tl+h*.8)+' '+(y+h)+' Q'+((x0+tl)/2)+' '+(y+h+7)+' '+x0+' '+(y+h)+'Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>'
-    +[.55,.2].map(function(f){var cx=tl+(x0-tl)*f;return '<path d="M'+cx+' '+(y-h+6)+' Q'+(cx+5)+' '+y+' '+cx+' '+(y+h-6)+'" fill="none" stroke="'+CR+'" stroke-width="2.6" stroke-linecap="round"/>'}).join('')
-    +'<path d="M'+(tl+h*.9)+' '+(y-h*.52)+' Q'+(tl+h*.35)+' '+(y-h*.62)+' '+(tl+h*.28)+' '+y+' Q'+(tl+h*.35)+' '+(y+h*.62)+' '+(tl+h*.9)+' '+(y+h*.52)+'Z" fill="#FBE3D2" stroke="#C9966E" stroke-width="1.8"/>'}
-  if(!front){/* 손등 + 팔(소매) : 오른쪽 아래로 이어짐 */
-    s+='<path d="M60 -92 C140 -100 172 -20 170 60 C168 130 132 162 70 160Z" fill="'+SK+'"/>';
-    s+='<path d="M104 116 L156 4 L456 144 L404 256Z" fill="'+SK+'"/><path d="M104 116 L404 256 M156 4 L456 144" stroke="'+ED+'" stroke-width="3" fill="none"/>';
-    s+='<path d="M72 -90 C140 -98 172 -20 170 60 C168 130 132 162 70 160" fill="none" stroke="'+ED+'" stroke-width="3"/>';
-    s+='<path d="M330 120 L382 8 L496 62 L444 174Z" fill="#48484a"/><path d="M330 120 L382 8" stroke="#636366" stroke-width="5"/>';return s}
-  /* 앞쪽 : 엄지(위) + 검지·중지·약지·새끼 (오른쪽 손바닥에서 왼쪽으로 물체를 감싼다) */
-  s+=fing(-70,128,-34,31)+fing(-26,134,-84,35)+fing(14,136,-92,36)+fing(54,132,-84,34)+fing(92,124,-52,30);
-  return s}
-
 /* 1. 스포이트 : 손으로 감싸면 안의 공기가 데워져 부피가 늘고 잉크가 밀려 올라감 */
 (function(){var hx=700,hy=230,T=20,dr=null,sv=$('#drSvg');
   dragSvg(sv,{down:function(p){if(Math.hypot(p.x-hx,p.y-(hy+10))<110){dr={x:p.x-hx,y:p.y-hy};return true}return false},move:function(p){hx=cl(p.x-dr.x,90,790);hy=cl(p.y-dr.y,110,470)},up:function(){dr=null}});

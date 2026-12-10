@@ -166,3 +166,23 @@ function lens(lx,ly,R,vol,P,col,label){var rin=R*.78*Math.sqrt(Math.max(.2,vol))
   P.forEach(function(q){s+='<circle cx="'+(lx+q.x*(rin-7)).toFixed(1)+'" cy="'+(ly+q.y*(rin-7)).toFixed(1)+'" r="7" fill="'+col+'"/>'});
   if(label)s+='<text x="'+lx+'" y="'+(ly-R-12)+'" fill="#a1a1a6" font-size="22" font-weight="700" text-anchor="middle">'+label+'</text>';
   return s}
+
+/* 손(오른손, 스포이트를 쥔 모습) : 원점 = 쥔 물체(고무 부분) 중심.
+   뒤쪽(손등·팔)과 앞쪽(엄지·네 손가락: 마디 주름·손톱)을 따로 그려 물체가 손 사이에 끼도록 한다 */
+function handPart(front){var SK='#F2C49B',ED='#B5835C',CR='#C48F66',s='';
+  function fing(y,x0,x1,w){var h=w/2,tl=x1;return '<path d="M'+x0+' '+(y-h)+' Q'+((x0+tl)/2)+' '+(y-h-7)+' '+(tl+h*.8)+' '+(y-h+3)+' A'+(h*.92)+' '+h+' 0 0 0 '+(tl+h*.8)+' '+(y+h)+' Q'+((x0+tl)/2)+' '+(y+h+7)+' '+x0+' '+(y+h)+'Z" fill="'+SK+'" stroke="'+ED+'" stroke-width="3" stroke-linejoin="round"/>'
+    +[.55,.2].map(function(f){var cx=tl+(x0-tl)*f;return '<path d="M'+cx+' '+(y-h+6)+' Q'+(cx+5)+' '+y+' '+cx+' '+(y+h-6)+'" fill="none" stroke="'+CR+'" stroke-width="2.6" stroke-linecap="round"/>'}).join('')
+    +'<path d="M'+(tl+h*.9)+' '+(y-h*.52)+' Q'+(tl+h*.35)+' '+(y-h*.62)+' '+(tl+h*.28)+' '+y+' Q'+(tl+h*.35)+' '+(y+h*.62)+' '+(tl+h*.9)+' '+(y+h*.52)+'Z" fill="#FBE3D2" stroke="#C9966E" stroke-width="1.8"/>'}
+  if(!front){/* 손등 + 팔(소매) : 오른쪽 아래로 이어짐 */
+    s+='<path d="M60 -92 C140 -100 172 -20 170 60 C168 130 132 162 70 160Z" fill="'+SK+'"/>';
+    s+='<path d="M104 116 L156 4 L456 144 L404 256Z" fill="'+SK+'"/><path d="M104 116 L404 256 M156 4 L456 144" stroke="'+ED+'" stroke-width="3" fill="none"/>';
+    s+='<path d="M72 -90 C140 -98 172 -20 170 60 C168 130 132 162 70 160" fill="none" stroke="'+ED+'" stroke-width="3"/>';
+    s+='<path d="M330 120 L382 8 L496 62 L444 174Z" fill="#48484a"/><path d="M330 120 L382 8" stroke="#636366" stroke-width="5"/>';return s}
+  /* 앞쪽 : 엄지(위) + 검지·중지·약지·새끼 (오른쪽 손바닥에서 왼쪽으로 물체를 감싼다) */
+  s+=fing(-70,128,-34,31)+fing(-26,134,-84,35)+fing(14,136,-92,36)+fing(54,132,-84,34)+fing(92,124,-52,30);
+  return s}
+
+
+/* 가로 주사기 몸통을 감싸 쥔 손 : handPart(스포이트용)를 90° 돌려 손바닥이 아래, 손가락이 몸통 위로 감아 올라가게 한다.
+   front=false → 몸통 뒤(손등·팔), front=true → 몸통 앞(엄지·네 손가락). mir=true 이면 좌우 반전(팔이 오른쪽 아래로) */
+function gripHand(cx,cy,sc,front,mir){return '<g transform="translate('+cx+' '+cy+') scale('+(mir?-sc:sc)+' '+sc+') rotate(90)">'+handPart(front)+'</g>'}
