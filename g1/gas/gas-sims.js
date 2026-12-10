@@ -199,7 +199,7 @@ function simWeights(it, el, prev) {
 /* 원 모양 껍질 속 입자(공기 방울) : 부피가 변하는 동안에도 계속 움직이며 껍질 안쪽 면까지 부딪친다 */
 function bubParts(st, r, n, v) {
   if (!st.p) { st.p = []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * .7, b = Math.random() * 6.283; st.p.push({ x: Math.cos(a) * d * r, y: Math.sin(a) * d * r, vx: Math.cos(b) * v, vy: Math.sin(b) * v }); } st.r = r; }
-  const k = Math.max(.6, Math.min(1.6, 1 + 2.2 * (st.r - r) / r)); st.r = r; const pr = 2.6, lim = Math.max(1, r - pr - 1.5);
+  const k = Math.max(.6, Math.min(1.6, 1 + 2.2 * (st.r - r) / r)); st.r = r; const pr = 3, lim = Math.max(1, r - pr - 1.5);
   return st.p.map((q) => {
     q.vx *= k; q.vy *= k; const sp = Math.hypot(q.vx, q.vy) || 1e-6, f = 1 + (v / sp - 1) * .05; q.vx *= f; q.vy *= f;
     q.x += q.vx; q.y += q.vy; const d = Math.hypot(q.x, q.y);
@@ -222,9 +222,9 @@ function simBubble(it, el, prev) {
     const sy = top + (bot - top) * st.d / 30;
     s.push('<ellipse cx="480" cy="' + sy + '" rx="44" ry="20" fill="#1d1d1f"/><circle cx="436" cy="' + (sy - 6) + '" r="15" fill="#F2C49B"/><rect x="422" y="' + (sy - 16) + '" width="26" height="10" rx="3" fill="#64D2FF"/><path d="M505 ' + (sy - 6) + ' l30 -10 v20z" fill="#64D2FF"/>');
     s.push('<rect x="395" y="' + (sy - 36) + '" width="170" height="72" rx="14" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>');
-    const dd = st.d * y, P = 1 + dd / 10, V = (1 + st.d / 10) / P, r = 12 * Math.cbrt(V), by = top + (bot - top) * dd / 30;
+    const dd = st.d * y, P = 1 + dd / 10, V = (1 + st.d / 10) / P, r = 17 * Math.cbrt(V), by = top + (bot - top) * dd / 30;
     s.push('<circle cx="340" cy="' + by + '" r="' + r + '" fill="rgba(255,255,255,.4)" stroke="#fff" stroke-width="3"/>');
-    bubParts(bp, r, 7, 1.4).forEach((q) => s.push('<circle cx="' + (340 + q.x).toFixed(1) + '" cy="' + (by + q.y).toFixed(1) + '" r="2.6" fill="#0a3d7a"/>'));
+    bubParts(bp, r, 8, 1.3).forEach((q) => s.push('<circle cx="' + (340 + q.x).toFixed(1) + '" cy="' + (by + q.y).toFixed(1) + '" r="2.6" fill="#0a3d7a"/>'));
     s.push(text(300, 32, '깊이 ' + dd.toFixed(0) + ' m · 물의 압력 ' + P.toFixed(1) + ' 기압', '#1d1d1f', 20) + text(300, 52, '공기 방울 부피 ×' + V.toFixed(2), '#1d1d1f', 16));
     sv.innerHTML = s.join(''); });
   function res() { el.querySelector('#res').innerHTML = best ? '수면에 도착! 부피가 출발할 때의 <b>' + best.toFixed(1) + '배</b>가 되었어요.<br><span class="mute small">수심 10 m마다 물이 누르는 압력이 약 1기압씩 커져요. 온도는 같다고 보았어요.</span>' : '<span class="mute">출발 깊이 ' + st.d + ' m · 방울을 내보내 보세요.</span>'; }
