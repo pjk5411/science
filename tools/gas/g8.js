@@ -129,7 +129,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
     move:function(p){if(!G)return;
       if(K==='pp'){S.x=cl(p.x-G.dx,60,840);S.gy=cl(p.y-G.dy,80,TB-46)}
       else if(K==='bowl'){if(G.m==='st'){S.x=cl(p.x-G.dx,120,780);S.gy=p.y}else S.pull=cl(G.p0+(G.y0-p.y),0,150)}
-      else if(G.m==='bt'){S.bx=cl(p.x-G.dx,70,830)}else{S.ex=cl(p.x-G.dx,50,850);S.ey=cl(p.y-G.dy,60,TB-40)}},
+      else if(G.m==='bt'){S.bx=cl(p.x-G.dx,240,830)}else{S.ex=cl(p.x-G.dx,230,850);S.ey=cl(p.y-G.dy,60,TB-40)}},
     up:function(){if(!G)return;var m=G.m;G=null;
       if(K==='pp'){S.z=zone(S.x)}
       else if(K==='bowl'){if(m==='st'){S.z=zone(S.x)}else{if(S.pull>70&&S.L>=24){S.out=1}else S.pull=0}}
@@ -140,7 +140,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
     var lensS='';
     if(K==='pp'){var inb=S.z==='hot'||S.z==='ice';var rest=inb?WL-14:TB-46;
       if(S.z==='drag'){S.x=S.x;var y=S.gy}else{S.gy=rest;y=rest}
-      var Te=(S.z==='drag')?20:envT(S.z);S.Tg+=(Te-S.Tg)*.007;var PB=PBall('g8pp',48,12,-.7);PB.upd(S.Tg,true);
+      var Te=(S.z==='drag')?20:envT(S.z);S.Tg+=(Te-S.Tg)*.007;var PB=PBall('g8pp',48,12,-.7);PB.upd(S.Tg,false);
       s+='<g>'+PB.draw(S.x,y,S.Tg)+'</g>';
       lensS=TX(450,262,'탁구공 속 기체 '+Math.round(S.Tg)+' °C (입자가 빨라지며 안에서 밀어요)','#f5f5f7',24,'middle',700)}
     else if(K==='bowl'){var base=(S.z==='drag')?S.gy:(S.z==='air'?TB:WL+50);
@@ -152,12 +152,12 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       s+=bowl(cx+wx,base-S.L-pl*0.0-(S.out?0:0)-(S.out?0:S.pull),88,76,'#eef2f5','#9aa7b0');
       lensS=lens(450,130,82,1+((S.Tg+273)/293-1)*2.6,S.P,heatCol(S.Tg/90+.1),'두 그릇 사이 공기 (확대)')+TX(450,262,'그릇 사이 공기 '+Math.round(S.Tg)+' °C','#f5f5f7',26,'middle',700)}
     else{var bb=(S.bz==='drag')?TB:(S.bz==='air'?TB:WL+80);if(S.bz==='drag')bb=TB;
-      var Te3=(S.bz==='hot')?80:(S.bz==='ice')?0:20;S.Tg+=(Te3-S.Tg)*.007;
+      var Te3=(S.bz==='hot')?80:(S.bz==='ice')?0:20;S.Tg+=(Te3-S.Tg)*.014;
       var want=Math.round(14*293/(S.Tg+273));
       if(!S.seal&&!S.sunk&&!S.pop||S.dep===0&&!S.seal){ if(S.P.length>want&&Math.random()<.05)S.P.splice(Math.floor(Math.random()*S.P.length),1); if(S.P.length<want&&Math.random()<.05)S.P.push(UPn()) }
       upStep(S.P,.016*Math.pow((S.Tg+273)/293,3));
       var pr=(S.P.length/14)*(S.Tg+273)/293,f=1-pr;
-      if(S.seal&&!S.sunk&&!S.pop){ if(f>.05){S.dep+=(f-.05)*14;if(S.dep>=104){S.sunk=true;S.seal=false}} else if(f<-.06){S.pop=1;S.pv=-14;S.seal=false;S.ey=bb-190-26} }
+      if(S.seal&&!S.sunk&&!S.pop){ if(f>.02){S.dep+=(f-.02)*40;if(S.dep>=104){S.sunk=true;S.seal=false}} else if(f<-.06){S.pop=1;S.pv=-14;S.seal=false;S.ey=bb-190-26} }
       var by=bb,bx=S.bx;
       s+='<path d="'+bottleP(bx,by)+'" fill="rgba(140,200,255,.22)" stroke="#8ecbff" stroke-width="5"/><rect x="'+(bx-27)+'" y="'+(by-196)+'" width="54" height="10" rx="4" fill="#8ecbff" opacity=".9"/>';
       var ey;
@@ -165,7 +165,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
       else if(S.pop){S.pv+=.6;S.ey+=S.pv;if(S.ey>TB-40){S.ey=TB-40;S.pv=0;S.pop=2}if(S.pop===2){S.ex+=(Math.min(850,Math.max(60,bx+130))-S.ex)*.1}else S.ex+=(S.ex>bx?3:-3)*0.5;s+=eggP(S.ex,S.ey,S.pop===1?18:0)}
       else if(S.seal){s+=eggP(bx,by-190-26+S.dep,0)}
       else{if(!G){S.pv+=.8;if(S.ey<TB-40){S.ey=Math.min(TB-40,S.ey+S.pv)}else{S.pv=0;if(zone(S.ex)!=='air')S.ex+=(450-S.ex)*.08}}s+=eggP(S.ex,S.ey,0)}
-      lensS=lens(740,125,82,1,S.P,heatCol(S.Tg/90+.1),'병 속 공기 (확대)')+TX(740,255,'병 속 공기 '+Math.round(S.Tg)+' °C','#f5f5f7',26,'middle',700);
+      lensS=lens(120,120,72,1,S.P,heatCol(S.Tg/90+.1),'병 속 공기 (확대)')+TX(120,228,'병 속 공기 '+Math.round(S.Tg)+' °C','#f5f5f7',24,'middle',700)+(S.seal&&!S.sunk&&!S.pop?TX(230,60,S.dep>2?'병 속 공기가 식어 부피가 줄어요 → 계란이 빨려 들어가요':'계란이 병 입구를 막았어요. 병을 얼음물에 담가 보세요','#FFD60A',24,'start',700):'');
       if(K==='egg'){} }
     /* 물(앞쪽 반투명) */
     front+=water(HOT[0],HOT[1],'#ff8a65','뜨거운 물',true,t)+water(ICE[0],ICE[1],'#64b5f6','얼음물',false,t);
@@ -194,7 +194,7 @@ endScene([
   function(t){/* 온도 ↓ → 부피 ↓ : 냉장고 속 페트병 */
     var u=ewave(t,8),sq=1-.2*u,s='<rect width="460" height="250" fill="#0f2a3d"/>';
     s+='<g transform="translate(230 0) scale('+sq+' 1) translate(-230 0)"><path d="M210 40 h40 v24 q40 14 40 54 v100 q0 12 -12 12 h-96 q-12 0 -12 -12 v-100 q0 -40 40 -54z" fill="rgba(100,180,255,.25)" stroke="#5f9ed1" stroke-width="4"/></g><rect x="210" y="28" width="40" height="16" rx="3" fill="#1a73e8"/>';
-    var T=20-16*u,hwp=(40*sq)-7;s+='<g transform="translate(230 0)">'+(function(){var S=sg('g8pet',{n:8,r:4.2,v:1.5,rel:.06,fs:.5,box:[-30,112,30,206],f:function(x,y){return Math.max(Math.abs(x)-33,y-206,114-y)}});S.f=function(x,y){return Math.max(Math.abs(x)-hwp,y-206,114-y)};S.v=.9+1.9*(T/20);S.step();return '<g transform="translate(0 0)">'+S.svg(heatCol(.1+.3*(T/20)))+'</g>'})()+'</g>';return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
+    var T=20-16*u,w60=60*sq,hwf=function(y){return (y<64?20:y<118?20+(y-64)/54*(w60-20):w60)-6};s+='<g transform="translate(230 0)">'+(function(){var S=sg('g8pet',{n:10,r:4.2,v:1.5,rel:.06,fs:.5,box:[-40,70,40,224],f:function(x,y){return Math.max(Math.abs(x)-hwf(y+0),y-226,66-y)}});S.f=function(x,y){var yy=y;return Math.max(Math.abs(x)-hwf(yy),yy-226,66-yy)};S.v=.9+1.9*(T/20);S.step();return S.svg(heatCol(.1+.3*(T/20)))})()+'</g>';return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
   function(t){/* 단원 정리 : 압력 ↑ → 부피 ↓ (보일) · 온도 ↑ → 부피 ↑ (샤를) */
     var u=ewave(t,6),s='',B1=[40,40,190,200],B2=[270,40,420,200],t1=90+70*u,t2=140-70*u,
         g1=cg('g8a',{b:[40,90,190,200],n:8,v:2.2,r:6,rel:.012,fs:.45}),g2=cg('g8b',{b:[270,140,420,200],n:8,v:1.6,r:6,rel:.03});

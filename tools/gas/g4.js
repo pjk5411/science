@@ -123,7 +123,7 @@ endScene([
     return s+ET(230,30,'눌린 칸 : 부피 ↓ → 압력 ↑','#FF8A80',18)},
   function(t){/* 찾을 때 주의 : 온도가 변하는 현상은 보일 법칙이 아님 — 뜨거운 물 위에서 속 입자가 빨라지며 찌그러진 곳이 펴진다 */
     var P=PBall('g4pp',56,10,-.7),cyc=12,k=Math.floor(t/cyc),tt=t-k*cyc,hh=cl(tt/7,0,1),T=20+60*(hh*hh*(3-2*hh)),op=Math.min(1,tt/.5,(cyc-tt)/.5);
-    if(P.k!==k){P.k=k;P.D=1;P.Dm=1}P.upd(T,true);
+    if(P.k!==k){P.k=k;P.D=1;P.Dm=1}P.upd(T,false);
     var s='<rect x="90" y="176" width="280" height="62" rx="12" fill="#ff8a65" opacity=".55"/>'+ET(230,224,'뜨거운 물 80 °C','#fff',16);
     for(var i=0;i<4;i++){var ph=(t*.6+i*.25)%1;s+='<path d="M'+(130+i*60)+' '+(172-ph*18)+' q8 -8 0 -16" stroke="#ffd2c2" stroke-width="3" fill="none" opacity="'+(.8-ph*.8).toFixed(2)+'"/>'}
     s+='<g opacity="'+op.toFixed(2)+'">'+P.draw(230,118,T)+'</g>'+ET(230,26,'탁구공이 펴짐 = 온도 때문','#FFD60A',19)+ET(20,98,'속 입자','#cfeaf7',15,'start')+ET(20,120,Math.round(T)+' °C',T>45?'#FF9F0A':'#cfeaf7',20,'start');

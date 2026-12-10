@@ -48,8 +48,8 @@ var SGS={};function sg(k,o){return SGS[k]||(SGS[k]=SG(o))}
    d(깊이 0~1)는 온도 T 에서 정해지는 목표값(1 - (T-20)/32)으로 부드럽게 따라가며, 한 번 펴진 뒤 식어도 다시 찌그러지지 않는다(ratchet=true) */
 function ppR(R,D,ang){return function(a){var q=a-ang;q=Math.atan2(Math.sin(q),Math.cos(q));return R*(1-D*.32*Math.exp(-Math.pow(Math.abs(q)/.6,3)))}}
 function PBall(key,R,n,ang){var S=sg(key,{n:n,r:4.2,v:1.4,rel:.06,fs:.55,box:[-R,-R,R,R],f:function(x,y){return Math.hypot(x,y)-R*.9}});
-  S.R=R;S.D=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
-  S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
+  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
+  S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1.45),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
   S.draw=function(x,y,T,gid){var s='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path d="',f=ppR(R,S.D,S.ang);
     for(var i=0;i<=90;i++){var a=i/90*6.2832,r=f(a);s+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
     s+='z" fill="rgba(255,255,255,.12)" stroke="#f2f2f7" stroke-width="5" stroke-linejoin="round"/>'+S.svg(heatCol(cl(T/90+.12,0,1)))+'<ellipse cx="'+(-R*.42)+'" cy="'+(-R*.5)+'" rx="'+(R*.16)+'" ry="'+(R*.1)+'" transform="rotate(-35 '+(-R*.42)+' '+(-R*.5)+')" fill="#fff" opacity=".28"/></g>';return s};

@@ -213,6 +213,9 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
 .relbar.up span{background:#fdecea;color:#d93025}
 .relbar.dn span{background:#e8f0fe;color:#1a73e8}
 
+/* 골라 보기 패널 안의 그림(손잡이를 끄는 장면)이 눌리도록 */
+.panel.show svg{pointer-events:auto}
+
 </style>
 </head>
 <body>
@@ -728,8 +731,8 @@ var SGS={};function sg(k,o){return SGS[k]||(SGS[k]=SG(o))}
    d(깊이 0~1)는 온도 T 에서 정해지는 목표값(1 - (T-20)/32)으로 부드럽게 따라가며, 한 번 펴진 뒤 식어도 다시 찌그러지지 않는다(ratchet=true) */
 function ppR(R,D,ang){return function(a){var q=a-ang;q=Math.atan2(Math.sin(q),Math.cos(q));return R*(1-D*.32*Math.exp(-Math.pow(Math.abs(q)/.6,3)))}}
 function PBall(key,R,n,ang){var S=sg(key,{n:n,r:4.2,v:1.4,rel:.06,fs:.55,box:[-R,-R,R,R],f:function(x,y){return Math.hypot(x,y)-R*.9}});
-  S.R=R;S.D=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
-  S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
+  if(S.inited)return S;S.inited=1;S.R=R;S.D=1;S.Dm=1;S.ang=ang==null?-.7:ang;S.f=function(x,y){var a=Math.atan2(y,x);return Math.hypot(x,y)-ppR(S.R,S.D,S.ang)(a)+4.5};
+  S.upd=function(T,ratchet){var tg=cl(1-(T-20)/32,0,1.45),now=performance.now(),dt=S.tn?Math.min(.2,(now-S.tn)/1000):.016;S.tn=now;S.D+=(tg-S.D)*(1-Math.exp(-dt*2.4));if(ratchet&&S.D>S.Dm)S.D=S.Dm;S.Dm=Math.min(S.Dm==null?1:S.Dm,S.D);S.v=1.1+2.6*cl(T/80,0,1.1);S.step()};
   S.draw=function(x,y,T,gid){var s='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path d="',f=ppR(R,S.D,S.ang);
     for(var i=0;i<=90;i++){var a=i/90*6.2832,r=f(a);s+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
     s+='z" fill="rgba(255,255,255,.12)" stroke="#f2f2f7" stroke-width="5" stroke-linejoin="round"/>'+S.svg(heatCol(cl(T/90+.12,0,1)))+'<ellipse cx="'+(-R*.42)+'" cy="'+(-R*.5)+'" rx="'+(R*.16)+'" ry="'+(R*.1)+'" transform="rotate(-35 '+(-R*.42)+' '+(-R*.5)+')" fill="#fff" opacity=".28"/></g>';return s};
@@ -792,7 +795,7 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261210n').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261210o').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
@@ -952,7 +955,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261210n"></script>
-<script type="module" src="../../live-tv.js?v=20261210n"></script>
+<script src="gas-games.js?v=20261210o"></script>
+<script type="module" src="../../live-tv.js?v=20261210o"></script>
 </body>
 </html>
