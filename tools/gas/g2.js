@@ -33,10 +33,16 @@ function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 �
   s+='<path d="M'+(cx-23)+' '+(top-226)+' A30 30 0 0 1 '+(cx+36)+' '+(top-228)+' Q'+(cx+8)+' '+(top-238)+' '+(cx-23)+' '+(top-226)+'z" fill="#3a2a1a"/><circle cx="'+(cx-12)+'" cy="'+(top-222)+'" r="3.5" fill="#1d1d1f"/>';
   s+='<path d="M'+(cx+2)+' '+(top-150)+' Q'+(cx-34)+' '+(top-96)+' '+(knee[0]+18)+' '+(knee[1]-8)+'" stroke="'+sh+'" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="'+(knee[0]+16)+'" cy="'+(knee[1]-8)+'" r="10" fill="'+sk+'"/>';
   return s}
-(function(){var p=0,q=0;
-  $$('#ballSeg [data-p]').forEach(function(b){b.addEventListener('click',function(){p=+b.dataset.p;$$('#ballSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+(function(){var p=0,q=0,hold=null,sv=$('#ballSvg'),gy=540,R=150,cx=400,SC=.42,tray=[[690,520,1],[790,520,2]];
+  function inBall(pt){return Math.abs(pt.x-cx)<R+90&&pt.y<gy+10&&pt.y>120}
+  dragSvg(sv,{down:function(pt){
+      if(p&&Math.abs(pt.x-cx)<150&&pt.y<gy-2*R*(1-q)+10&&pt.y>gy-2*R*(1-q)-250){hold={k:p,x:pt.x,y:pt.y};p=0;return true}
+      for(var i=0;i<2;i++){var T=tray[i];if(Math.abs(pt.x-T[0])<45&&pt.y>T[1]-170&&pt.y<T[1]+30&&p!==T[2]&&!(hold)){hold={k:T[2],x:pt.x,y:pt.y};if(p===T[2])p=0;return true}}return false},
+    move:function(pt){hold.x=pt.x;hold.y=pt.y},
+    up:function(pt){if(inBall(pt))p=hold.k;hold=null}});
+  $('#ballReset').addEventListener('click',function(){p=0;hold=null});
   animScene('sc-ball',function(ms){var t=ms/1000,tg=[0,.25,.42][p];q+=(tg-q)*.07;
-    var gy=540,R=150,cx=400,ry=R*(1-q),rx=Math.min(R*1.16,R*(1+.35*q)),cy=gy-ry,top=cy-ry,s='';
+    var ry=R*(1-q),rx=Math.min(R*1.16,R*(1+.35*q)),cy=gy-ry,top=cy-ry,s='';
     s+='<rect x="0" y="'+gy+'" width="860" height="40" fill="#3a3a3c"/>';
     /* 처음(비어 있을 때) 크기 : 연한 점선 */
     s+='<ellipse cx="'+cx+'" cy="'+(gy-R)+'" rx="'+R+'" ry="'+R+'" fill="none" stroke="#a1a1a6" stroke-width="3" stroke-dasharray="10 9" opacity=".75"/>';
@@ -46,9 +52,12 @@ function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 �
     s+=blob(cx,cy,rx-16,ry-16,14,GC,t*(1+q*5),11);
     if(p){var big=p===2;s+=sitter(cx,top,big,t);
       /* 누르는 힘 : 공과 닿은 곳에서 아래로, 무거울수록 길고 굵게 */
-      var L=big?120:70,w=big?14:8;s+=AR(cx+64,top+4,cx+64,top+4+L,'#4DA3FF',w)+TX(cx+rx+16,top+L*.5+46,big?'누르는 힘 (더 큼)':'누르는 힘','#4DA3FF',26,'start')}
-    s+=TX(430,40,['공기 입자 14개 · 처음 부피','공기 입자 14개 · 부피가 줄어들었어요','공기 입자 14개 · 부피가 더 크게 줄어들었어요 · 압력 상승'][p],p===2?'#FF6A3D':p?'#FFB340':'#a1a1a6',p===2?26:28);
-    $('#ballSvg').innerHTML=s},function(){p=0;q=0;$$('#ballSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='0')})});
+      var L=big?120:70,w=big?14:8;s+=AR(cx+64,top+4,cx+64,top+4+L,'#4DA3FF',w)+(document.querySelector('#sc-ball').classList.contains('show-ans')?TX(cx+64-20,top-14,big?'누르는 힘 (더 큼)':'누르는 힘','#4DA3FF',26,'start'):'')}
+    s+=TX(430,40,document.querySelector('#sc-ball').classList.contains('show-ans')?['공기 입자 14개 · 처음 부피','공기 입자 14개 · 부피가 줄어들었어요','공기 입자 14개 · 부피가 더 크게 줄어들었어요 · 압력 상승'][p]:'고무공 속 공기',p===2&&document.querySelector('#sc-ball').classList.contains('show-ans')?'#FF6A3D':'#a1a1a6',26);
+    tray.forEach(function(T){if(p===T[2]||(hold&&hold.k===T[2]))return;s+='<g transform="translate('+T[0]+' '+(T[1]-10)+') scale('+SC+')">'+sitter(0,0,T[2]===2,t)+'</g>'});
+    s+=TX(430,570,'앉힐 사람을 끌어다 공 위에 올려 보세요','#a1a1a6',22);
+    if(hold)s+='<g transform="translate('+hold.x+' '+(hold.y+60)+') scale('+SC+')">'+sitter(0,0,hold.k===2,t)+'</g>';
+    sv.innerHTML=s},function(){p=0;q=0;hold=null});
 })();
 
 /* 2. 실험 장치 : 피스톤을 밀고 당기면 눈금 · 센서 값 · 컴퓨터 그래프가 함께 바뀜 (보일 법칙 P = 20/V, 온도 일정)

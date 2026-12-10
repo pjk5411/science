@@ -16,32 +16,39 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
   $('#cvSvg').innerHTML='<rect x="0" y="300" width="640" height="180" fill="#9fd3ef" opacity=".35"/><rect x="0" y="300" width="640" height="14" fill="#cfeaf7"/>'+
     '<g transform="translate('+(x-320)*.0+' 0)">'+bear(x,300,'crawl',t)+'</g>'+'<path d="M80 314 l40 30 l-10 30 M420 314 l-30 40" stroke="#5aa9d6" stroke-width="3" fill="none" opacity=".6"/>'});
 
-/* 1. 북극곰 예상하기 */
-(function(){var pose='walk',st={walk:{a:4*28,t:'닿는 면적 좁음 → 압력 큼'},crawl:{a:300,t:'닿는 면적 넓음 → 압력 작음'}};
-  $$('#bearSeg [data-p]').forEach(function(b){b.addEventListener('click',function(){pose=b.dataset.p;$$('#bearSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-bear',function(ms){var t=ms/1000,gy=380,x=380,s='';
+/* 1. 북극곰 예상하기 : 곰의 등을 끌어 올리면 네 발로 걷고, 내리면 엎드려 긴다 (정답 단서는 [정답 보기] 뒤에만) */
+(function(){var pose='walk',sv=$('#bearSvg'),gy=380,x=380,hy=gy-215;
+  function ans(){return $('#sc-bear').classList.contains('show-ans')}
+  dragSvg(sv,{down:function(p){return Math.abs(p.x-x)<170&&p.y<gy-30&&p.y>gy-270},move:function(p){hy=cl(p.y,gy-260,gy-120);pose=hy<gy-190?'walk':'crawl'},up:function(){hy=pose==='walk'?gy-215:gy-150}});
+  $('#bearReset').addEventListener('click',function(){pose='walk';hy=gy-215});
+  animScene('sc-bear',function(ms){var t=ms/1000,s='';
     s+='<rect x="0" y="'+gy+'" width="860" height="140" fill="#9fd3ef" opacity=".3"/><rect x="0" y="'+gy+'" width="860" height="10" fill="#cfeaf7"/>'+TX(780,gy+60,'얇은 얼음','#9fd3ef',24,'end');
-    var P=pose==='walk';/* 닿는 곳 표시 */
-    if(P)[-80,-50,55,85].forEach(function(o){s+='<rect x="'+(x+o-16)+'" y="'+(gy)+'" width="32" height="10" fill="#FFD60A"/>'});else s+='<rect x="'+(x-160)+'" y="'+gy+'" width="320" height="10" fill="#FFD60A"/>';
-    if(P){s+='<path d="M'+(x-80)+' '+(gy+10)+' l-20 40 l14 30 M'+(x+85)+' '+(gy+10)+' l24 46 M'+(x+55)+' '+(gy+10)+' l-10 50" stroke="#ff6b6b" stroke-width="4" fill="none" opacity="'+(.6+.4*Math.sin(t*6))+'"/>'}
+    var P=pose==='walk',A=ans();
+    if(A){if(P)[-80,-50,55,85].forEach(function(o){s+='<rect x="'+(x+o-16)+'" y="'+gy+'" width="32" height="10" fill="#FFD60A"/>'});else s+='<rect x="'+(x-160)+'" y="'+gy+'" width="320" height="10" fill="#FFD60A"/>'}
     s+=bear(x,gy,pose,t);
-    s+=AR(x,gy-(P?240:160),x,gy-(P?140:50),'#4DA3FF',9)+TX(x+18,gy-(P?200:120),'무게 (같다)','#4DA3FF',26,'start');
-    s+=TX(430,gy+120,st[pose].t,'#FFD60A',30);
-    $('#bearSvg').innerHTML=s},function(){pose='walk';$$('#bearSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='walk')})});
+    s+='<g opacity=".9"><circle cx="'+x+'" cy="'+(P?gy-215:gy-150)+'" r="24" fill="#fff" stroke="#4DA3FF" stroke-width="6"/><path d="M'+(x-9)+' '+((P?gy-215:gy-150)+4)+' l9 -10 l9 10" stroke="#4DA3FF" stroke-width="5" fill="none"/></g>';
+    s+=TX(430,gy+90,pose==='walk'?'네 발로 걷는 곰':'엎드려 기는 곰','#f5f5f7',30)+TX(430,gy+130,'곰의 등을 위아래로 끌어 보세요','#a1a1a6',22);
+    if(A){s+=AR(x+190,gy-(P?240:160),x+190,gy-(P?140:50),'#4DA3FF',9)+TX(x+210,gy-(P?200:120),'무게 (같다)','#4DA3FF',26,'start')+TX(430,gy+170,P?'닿는 면적 좁음 → 압력 큼':'닿는 면적 넓음 → 압력 작음','#FFD60A',30)}
+    sv.innerHTML=s},function(){pose='walk';hy=gy-215});
 })();
 
-/* 1. 빨대 꽂기 */
-(function(){var e='sharp',d=0;
-  $$('#strawSeg [data-e]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.e;d=0;$$('#strawSeg [data-e]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-straw',function(){var max=e==='sharp'?120:14;d=Math.min(max,d+(e==='sharp'?1.6:.4));var s='';
-    s+='<path d="M300 300 h220 v240 q0 30 -30 30 h-160 q-30 0 -30 -30z" fill="#FFF4E0" stroke="#c7c7cc" stroke-width="4"/><rect x="300" y="290" width="220" height="16" fill="#e5e5ea"/>'+TX(410,460,'요구르트','#c98b5e',30);
-    var y=300-160+d,sx=410;s+='<rect x="'+(sx-12)+'" y="'+(y-200)+'" width="24" height="200" fill="#FF6A3D"/>';
-    s+=e==='sharp'?'<path d="M'+(sx-12)+' '+y+' L'+(sx+12)+' '+(y-18)+' V'+y+'z" fill="#FF6A3D"/>':'';
-    if(e==='flat'&&d>=14)s+='<path d="M'+(sx-30)+' 300 q30 14 60 0" stroke="#8e8e93" stroke-width="3" fill="none"/>'+TX(sx,560,'포장이 눌리기만 해요','#6e6e73',26);
-    if(e==='sharp'&&d>=120)s+=TX(sx,560,'쏙 들어갔어요!','#1E8E3E',28);
-    s+='<ellipse cx="'+sx+'" cy="'+(y-215)+'" rx="40" ry="22" fill="#F2C49B"/>'+AR(sx+70,y-260,sx+70,y-190,'#1A66D9',8)+TX(sx+84,y-225,'누르는 힘 (같다)','#1A66D9',24,'start');
-    s+='<rect x="'+(sx-(e==='sharp'?3:12))+'" y="296" width="'+(e==='sharp'?6:24)+'" height="8" fill="#FFD60A"/>'+TX(660,320,e==='sharp'?'닿는 면적 좁음':'닿는 면적 넓음','#9A7400',26);
-    $('#strawSvg').innerHTML=s},function(){d=0});
+/* 1. 빨대 꽂기 : 빨대를 아래로 눌러 본다 (누르는 힘은 같게) */
+(function(){var e='sharp',d=0,py=0,sv=$('#strawSvg'),g=null;
+  function ans(){return $('#sc-straw').classList.contains('show-ans')}
+  $$('#strawSeg [data-e]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.e;d=0;py=0;$$('#strawSeg [data-e]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  $('#strawReset').addEventListener('click',function(){d=0;py=0});
+  dragSvg(sv,{down:function(p){if(Math.abs(p.x-410)<70&&p.y<300){g=p.y-py;return true}return false},move:function(p){py=cl(p.y-g,0,190)},up:function(){}});
+  animScene('sc-straw',function(){var sx=410,lid=296,tip=e==='sharp'?Math.min(200+py,lid+70):Math.min(200+py,lid+6);d=tip-200;var s='';
+    s+='<path d="M300 300 h220 v240 q0 30 -30 30 h-160 q-30 0 -30 -30z" fill="#FFF4E0" stroke="#c7c7cc" stroke-width="4"/>'+TX(410,460,'요구르트','#c98b5e',30);
+    if(e==='flat'&&tip>=lid)s+='<path d="M'+(sx-60)+' 296 Q'+sx+' '+(300+(tip-lid)*6)+' '+(sx+60)+' 296" fill="#e5e5ea" stroke="#c7c7cc" stroke-width="3"/>';
+    else if(e==='sharp'&&tip>lid+6)s+='<path d="M'+(sx-14)+' 300 L'+(sx+14)+' 300" stroke="#c7c7cc" stroke-width="4"/><rect x="300" y="290" width="'+(sx-14-300)+'" height="16" fill="#e5e5ea"/><rect x="'+(sx+14)+'" y="290" width="'+(520-sx-14)+'" height="16" fill="#e5e5ea"/>';
+    else s+='<rect x="300" y="290" width="220" height="16" fill="#e5e5ea"/>';
+    s+='<rect x="'+(sx-12)+'" y="'+(tip-170)+'" width="24" height="'+(e==='sharp'?144:170)+'" fill="#FF6A3D"/>'+(e==='sharp'?'<polygon points="'+(sx-12)+','+(tip-26)+' '+(sx+12)+','+(tip-26)+' '+(sx+2)+','+tip+' '+(sx-2)+','+tip+'" fill="#FF6A3D"/>':'');
+    s+='<ellipse cx="'+sx+'" cy="'+(tip-186)+'" rx="40" ry="22" fill="#F2C49B"/>'+TX(40,40,'손으로 빨대를 아래로 눌러 보세요','#6e6e73',22,'start');
+    if(e==='flat'&&tip>=lid)s+=TX(560,380,'포장이 눌리기만 해요','#6e6e73',26,'start');
+    if(e==='sharp'&&tip>=lid+60)s+=TX(560,380,'쏙 들어갔어요!','#1E8E3E',28,'start');
+    if(ans()){s+=AR(sx+70,tip-230,sx+70,tip-170,'#1A66D9',8)+TX(sx+84,tip-196,'누르는 힘 (같다)','#1A66D9',24,'start')+'<rect x="'+(sx-(e==='sharp'?3:12))+'" y="'+(lid+6)+'" width="'+(e==='sharp'?6:24)+'" height="8" fill="#FFD60A"/>'+TX(560,330,e==='sharp'?'닿는 면적 좁음':'닿는 면적 넓음','#9A7400',26,'start')}
+    sv.innerHTML=s},function(){d=0;py=0});
 })();
 
 /* 1. 스펀지와 벽돌 : 벽돌을 끌어서 스펀지 위에 올린다 */

@@ -14,16 +14,18 @@ animScene('sc-cover',function(ms){var t=ms/1000,s='<rect width="640" height="480
   $('#cvSvg').innerHTML=s});
 
 /* 1. 뽁뽁이 : 눌리면 칸의 부피가 줄고 압력이 커짐 */
-(function(){var p=0,d=0;
-  $$('#wrSeg [data-p]').forEach(function(b){b.addEventListener('click',function(){p=+b.dataset.p;$$('#wrSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-wrap',function(ms){var t=ms/1000;d+=((p?1:0)-d)*.08;var gy=440,s='<rect x="40" y="'+gy+'" width="780" height="14" fill="#5f6368"/>';
+(function(){var d=0,td=0,sv=$('#wrSvg'),g=null;
+  function ans(){return $('#sc-wrap').classList.contains('show-ans')}
+  dragSvg(sv,{down:function(p){var cb=440-116*(1-.45*d)-(1-d)*60;if(p.x>280&&p.x<580&&p.y<cb+10&&p.y>cb-190){g=p.y-cb;return true}return false},move:function(p){td=cl((p.y-g-264)/112,0,1)},up:function(){}});
+  $('#wrReset').addEventListener('click',function(){td=0});
+  animScene('sc-wrap',function(ms){var t=ms/1000;d+=(td-d)*.3;var gy=440,s='<rect x="40" y="'+gy+'" width="780" height="14" fill="#5f6368"/>',A=ans();
     for(var i=0;i<5;i++){var cx=150+i*140,under=i>=1&&i<=3,k=under?1-.45*d:1,rx=58*(under?1+.18*d:1),ry=58*k,cy=gy-ry;
       s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(100,210,255,.15)" stroke="#9fd3ef" stroke-width="4"/>'+blob(cx,cy,rx-12,ry-12,6,GC,t*(under?1+d:1),7);
-      if(under&&d>.5){s+=AR(cx,cy-ry+6,cx,cy-ry-40*d,'#FF453A',6)}}
+      if(A&&under&&d>.5){s+=AR(cx,cy-ry+6,cx,cy-ry-40*d,'#FF453A',6)}}
     var cy0=gy-58*(1-.45*d)*2-(1-d)*60;
     s+='<path d="M290 '+(cy0-180)+' L570 '+(cy0-180)+' L550 '+cy0+' L310 '+cy0+'z" fill="rgba(255,255,255,.18)" stroke="#d1d1d6" stroke-width="5"/>'+TX(430,cy0-80,'유리컵','#d1d1d6',30);
-    s+=TX(430,60,p?'눌린 칸 : 부피 ↓ → 압력 ↑ (빨간 화살표가 컵을 되밀어요)':'칸마다 공기가 갇혀 있어요',p?'#FF453A':'#a1a1a6',28);
-    $('#wrSvg').innerHTML=s},function(){p=0;d=0;$$('#wrSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='0')})});
+    s+=TX(430,60,A&&d>.5?'눌린 칸 : 부피 ↓ → 압력 ↑ (빨간 화살표가 컵을 되밀어요)':'유리컵을 아래로 끌어 뽁뽁이를 눌러 보세요','#a1a1a6',26);
+    sv.innerHTML=s},function(){d=0;td=0});
 })();
 
 /* 1. 산 위의 과자 봉지 : 바깥 압력 ≈ exp(−h/8400) 기압, 봉지 속 기체 부피 ∝ 1/바깥 압력 */
