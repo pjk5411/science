@@ -65,6 +65,8 @@ if 'EEConn6' in sims:
     core += (SRC / 'conn6-core.js').read_text(encoding='utf-8') + '\n'
 if 'EEBill7' in sims:
     core += (SRC / 'bill7-core.js').read_text(encoding='utf-8') + '\n'
+if 'EECoil8' in sims:
+    core += (SRC / 'coil8-core.js').read_text(encoding='utf-8') + '\n'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (전기와 자기 단원 전체 게임 모음 electricity-games.js)
@@ -80,7 +82,7 @@ out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js', 'conn6-core.js', 'bill7-core.js'):
+for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js', 'conn6-core.js', 'bill7-core.js', 'coil8-core.js'):
     if (SRC / _core).exists():
         (R / 'g2' / 'electricity' / _core).write_text((SRC / _core).read_text(encoding='utf-8'), encoding='utf-8')
 
@@ -98,7 +100,8 @@ DESC = {1: '빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 ·
         4: '전지를 더 연결한 전구, 전압을 바꾸며 전류 측정, 전압-전류 그래프, 저항이 생기는 까닭 · 게임 전류 순위 맞히기 · 정리 카드',
         5: '스피커 소리와 전류, 저항기를 끌어 끼우는 옴의 법칙 실험, 그래프 기울기, 물질별 저항, 도체·부도체·반도체 · 게임 옴의 법칙 스피드 · 정리 카드 · 도전(단면적)',
         6: '간판과 장식 전구, 계기 영점 맞추기·눈금 읽기, 전선을 끌어 잇는 직렬·병렬 회로 만들기, 멀티탭과 퓨즈 · 게임 합성 저항 스피드 · 정리 카드',
-        7: '플러그를 꽂는 에너지 전환, 시계를 돌려 비교하는 소비 전력, 누진 요금 고지서 · 게임 우리 집 전기요금 고지서 · 정리 카드'}
+        7: '플러그를 꽂는 에너지 전환, 시계를 돌려 비교하는 소비 전력, 누진 요금 고지서 · 게임 우리 집 전기요금 고지서 · 정리 카드',
+        8: '코일 자기장 관찰, 전류 방향·세기 바꾸기, 나침반 끌어 놓기 · 게임 나침반 방향 맞히기 스피드 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))
