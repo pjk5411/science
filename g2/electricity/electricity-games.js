@@ -500,54 +500,74 @@ const E7 = { id: 'bill', n: 7, title: '우리 집 전기요금 고지서', link:
     }
   } };
 
-/* ---------- 전기 8차시 코일 주위의 자기장 · 나침반 방향 맞히기 스피드 ----------
-   코일에 흐르는 전류 방향과 나침반 위치가 주어지면, 나침반 바늘의 N극이 가리키는 방향을 맞힌다.
-   40초 · 점수 = 맞힌 수 − 틀린 수 (높을수록 위) · 보기 네 개 중 하나를 누른다 · 정답은 누른 뒤에만 알려 줌
-   자기장 방향은 코일 축 방향 쌍극자 모형으로 정한다 (위: 전류 방향과 반대, 오른쪽: 전류 방향과 같음). */
-const E8 = { gate: true, id: 'compass', n: 8, title: '나침반 방향 맞히기 스피드', link: '8차시 코일 주위의 자기장',
-  how: '코일에 흐르는 전류 방향(화살표)과 나침반 위치가 나와요. 나침반 바늘의 N극이 가리키는 방향을 보기에서 눌러요. 40초 동안 계속돼요. 전류 방향을 모르면 맞힐 수 없어요.',
-  note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 코일 주위 자기장의 모양은 막대자석 주위와 비슷해요.',
-  better: 'high', fmt: (v) => v + '점',
-  ui() { return ['왼쪽', '오른쪽', '위쪽', '아래쪽'].map((s, i) => '<button class="gb" data-r="s' + i + '" style="min-width:110px">' + s + '</button>').join(''); },
-  bind() { ['왼쪽', '오른쪽', '위쪽', '아래쪽'].forEach((s, i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },
-  init() { this.ok = 0; this.no = 0; this.left = 40; this.fb = null; this.next(); let last = performance.now();
-    loop(() => { if (this.done) return false; const now = performance.now(); this.left -= Math.min(.05, (now - last) / 1000); last = now;
+/* ---------- 전기 8차시 코일 주위의 자기장 · 바늘을 돌려라 ----------
+   코일의 감긴 방향 + 전지의 (+)극 → 코일의 N극 → 나침반 바늘의 N극 방향
+   - 바늘 문제: 바늘을 손가락으로 돌려 놓는다 / N극 문제: N극이 되는 코일의 끝을 누른다
+   - 코일 끝·속에서는 코일 속 자기장과 같은 방향, 코일 옆(위·아래)에서는 반대 방향
+   - 60초 · 점수 = 맞힌 수 − 틀린 수 · 처음 3문제만 앞쪽 도선에 전류 화살표를 보여 줌
+   - 지구 자기장은 코일 자기장에 견주어 약하다고 보고 무시 (화면에 밝힘) · 까닭은 답한 뒤에만 */
+const E8 = { gate: true, id: 'needle', n: 8, title: '바늘을 돌려라', link: '8차시 전류가 흐르는 코일 주위의 자기장',
+  how: '코일이 감긴 방향과 전지를 보고, 나침반 바늘을 끌어 N극(빨간 쪽)이 가리킬 방향에 놓아요. 「N극이 되는 끝」 문제는 코일의 한쪽 끝을 눌러요. 60초 동안 계속돼요.',
+  note: '기록 기준: 60초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 전지는 볼록한 쪽이 (+)극이에요. 코일의 자기장이 세서 지구 자기장은 무시해요.',
+  better: 'high', fmt: (v) => v + '점', ph: '예) 앞쪽 도선의 전류 방향을 먼저 찾고 오른손을 대 볼래요. 감긴 방향이 바뀌면 N극도 바뀌니까요.',
+  G(w) { return { x: 550, y: 262, half: 130, a: 58, n: 6, wind: w }; },
+  init() { this.ok = 0; this.no = 0; this.cnt = 0; this.left = 60; this.q = null; this.hold = 0; this.t = 0; this.next();
+    let last = performance.now();
+    loop(() => { if (this.done) return false; const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; this.t += dt;
+      this.left -= dt; if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.next(); }
       if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); finish(this.ok - this.no, '맞힘 ' + this.ok + '개 · 틀림 ' + this.no + '개'); return false; } this.draw(); }); },
   next() {
-    const dir = Math.random() < .5 ? 1 : -1;
-    const pos = ['위쪽', '오른쪽', '아래쪽', '왼쪽'][Math.floor(Math.random() * 4)];
-    /* 쌍극자 모형: 위·아래에서는 자기장 방향이 전류 방향과 반대, 오른쪽·왼쪽에서는 전류 방향과 같음 */
-    const ans = (pos === '위쪽' || pos === '아래쪽') ? (dir > 0 ? '왼쪽' : '오른쪽') : (dir > 0 ? '오른쪽' : '왼쪽');
-    const opts = ['왼쪽', '오른쪽', '위쪽', '아래쪽'];
-    opts.sort(() => Math.random() - .5);
-    this.q = { dir: dir, pos: pos, ans: ans, opts: opts };
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    this.cnt++;
+    const wind = pick([1, -1]), plusLeft = Math.random() < .5, nRight = window.EECoil8.northRight(wind, plusLeft ? 1 : -1);
+    const type = this.cnt === 2 || (this.cnt > 3 && Math.random() < .3) ? 'pole' : 'needle';
+    const POS = [{ k: '왼쪽 끝 밖', x: 300, y: 262, s: 1 }, { k: '오른쪽 끝 밖', x: 800, y: 262, s: 1 }, { k: '코일 위', x: 550, y: 136, s: -1 }, { k: '코일 아래', x: 550, y: 390, s: -1 }, { k: '코일 속', x: 550, y: 262, s: 1 }];
+    const pos = this.cnt === 1 ? POS[1] : pick(POS);
+    this.q = { wind, plusLeft, nRight, type, pos, ans: (nRight ? 1 : -1) * pos.s > 0 ? 0 : Math.PI, ang: pick([-Math.PI / 2, Math.PI / 2]), arrows: this.cnt <= 3, res: null };
+    this.drag = false;
   },
-  choose(i) { if (this.done || !this.q) return; const q = this.q, ok = q.opts[i] === q.ans; ok ? this.ok++ : this.no++;
-    this.fb = { ok: ok, t: performance.now(), txt: '코일 ' + q.pos + '에서는 자기장 방향이 ' + (q.dir > 0 ? '전류 방향과 반대' : '전류 방향과 같음') + '이므로 N극은 ' + q.ans + '을(를) 가리켜요' }; this.next(); },
+  judge(ok, why) { const q = this.q; ok ? this.ok++ : this.no++; q.res = { ok, why }; this.hold = ok ? 1.4 : 2.8; },
+  rule() { const q = this.q; return '앞쪽 전류가 ' + (q.nRight ? '아래' : '위') + '로 흘러요 → ' + (q.nRight ? '오른쪽' : '왼쪽') + ' 끝이 N극'; },
+  aim(e) { const p = pt(e), q = this.q; if (Math.hypot(p.x - q.pos.x, p.y - q.pos.y) > 8) q.ang = Math.atan2(p.y - q.pos.y, p.x - q.pos.x); },
+  down(e) { const q = this.q; if (this.done || !q || q.res) return; const p = pt(e);
+    if (q.type === 'needle') { if (Math.hypot(p.x - q.pos.x, p.y - q.pos.y) < 105) { this.drag = true; this.start0 = q.ang; this.aim(e); } return; }
+    if (Math.abs(p.y - 262) > 95) return; const right = p.x > 550; if (Math.abs(p.x - 550) < 40 || Math.abs(p.x - 550) > 315) return;
+    q.chose = right; this.judge(right === q.nRight, this.rule()); },
+  move(e) { if (this.drag && this.q && !this.q.res) this.aim(e); },
+  up() { const q = this.q; if (!this.drag || !q || q.res) return; this.drag = false;
+    const d = Math.atan2(Math.sin(q.ang - q.ans), Math.cos(q.ang - q.ans));
+    if (Math.abs(Math.cos(q.ang)) < .5) return;   // 위·아래를 향한 채로 놓으면 아직 답하지 않은 것
+    this.judge(Math.abs(d) < Math.PI / 2, this.rule() + (q.pos.s < 0 ? ' · 코일 옆에서는 코일 속과 반대 방향' : '')); q.ang = Math.cos(q.ang) > 0 ? 0 : Math.PI; },
   draw() {
-    cx.clearRect(0, 0, W, H); if (!this.q) return; const q = this.q;
-    /* 코일 */
-    cx.fillStyle = '#8a6d3b'; cx.beginPath(); cx.roundRect(W / 2 - 110, H / 2 - 70, 220, 140, 18); cx.fill();
-    cx.strokeStyle = '#e8d5a8'; cx.lineWidth = 3; cx.stroke();
-    for (let li = 0; li < 5; li++) { const lx = W / 2 - 84 + li * 42; cx.beginPath(); cx.ellipse(lx, H / 2, 9, 70, 0, 0, 6.2832); cx.strokeStyle = '#5d4a1e'; cx.lineWidth = 5; cx.stroke(); }
-    text('코일', W / 2, H / 2 + 100, '#E6EDF5', 24, 'center');
-    /* 전류 방향 화살표 */
-    const ay = H / 2 - 110;
-    arrow(W / 2 - 160, ay, W / 2 + 160, ay, q.dir > 0 ? '#FF6A3D' : '#3FA9FF', 8);
-    text(q.dir > 0 ? '전류 → 오른쪽' : '전류 → 왼쪽', W / 2, ay - 24, '#FFD60A', 28, 'center');
-    /* 나침반 위치 */
-    const P = { '위쪽': [W / 2, H / 2 - 190], '오른쪽': [W / 2 + 260, H / 2], '아래쪽': [W / 2, H / 2 + 190], '왼쪽': [W / 2 - 260, H / 2] };
-    const p = P[q.pos];
-    cx.beginPath(); cx.arc(p[0], p[1], 44, 0, 6.2832); cx.fillStyle = '#e9eef4'; cx.fill(); cx.strokeStyle = '#8fa3b8'; cx.lineWidth = 3; cx.stroke();
-    text('?', p[0], p[1] + 10, '#5d6a78', 34, 'center');
-    text('나침반은 코일 ' + q.pos + '에 있어요', W / 2, 96, '#f5f5f7', 34, 'center');
-    text('바늘의 N극은 어느 쪽을 가리킬까?', W - 100, H / 2, '#FFD60A', 30, 'right');
-    if (this.fb && performance.now() - this.fb.t < 1500) { text(this.fb.ok ? '정답!' : '아쉬워요', W / 2, 430, this.fb.ok ? '#30D158' : '#FF6A3D', 30, 'center'); text(this.fb.txt, W / 2, 472, '#d6d6db', 22, 'center'); }
-    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 540, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 540, (W - 120) * this.left / 40, 16);
+    const C = window.EECoil8; cx.clearRect(0, 0, W, H); const q = this.q; if (!q || !C) return;
+    const G = this.G(q.wind), L = [G.x - G.half, G.y + G.a], R = [G.x + G.half, G.y + G.a], by = 486;
+    C.coilBack(cx, G, 10);
+    C.line(cx, [L, [L[0], 450], [360, 450], [360, by], [q.plusLeft ? 500 : 511, by]], '#c9733a', 6); C.line(cx, [R, [R[0], 450], [740, 450], [740, by], [q.plusLeft ? 589 : 600, by]], '#c9733a', 6);
+    C.coilFront(cx, G, 10);
+    // 전지 : 볼록한 돌기 쪽이 (+)
+    const px = q.plusLeft ? 498 : 602, mx = q.plusLeft ? 602 : 498, s = q.plusLeft ? 1 : -1;
+    C.box(cx, 510, by - 24, 80, 48, 8, '#3d4f63', '#b9c8d8', 2); C.box(cx, q.plusLeft ? 510 : 566, by - 24, 24, 48, 6, '#b8452f');
+    C.box(cx, q.plusLeft ? 499 : 590, by - 11, 11, 22, 3, '#d9e1ea');
+    text('+', px - 22 * s, by - 32, '#FF8A7A', 30, 'center'); text('−', mx + 22 * s, by - 32, '#cfd8e2', 30, 'center');
+    if (q.arrows || q.res) C.frontArrows(cx, G, q.plusLeft ? 1 : -1, this.t, 11);
+    if (q.type === 'needle') {
+      C.disc(cx, q.pos.x, q.pos.y, 58, 'rgba(255,214,10,.14)');
+      C.compass(cx, q.pos.x, q.pos.y, 50, q.res ? q.ans : q.ang);
+      text('나침반(' + q.pos.k + ')의 바늘을 돌려 놓아요', 550, 66, '#f5f5f7', 28, 'center');
+    } else {
+      text('N극이 되는 코일의 끝을 눌러요', 550, 66, '#FFD60A', 28, 'center');
+      [[320, '왼쪽 끝', false], [780, '오른쪽 끝', true]].forEach((a) => {
+        const right = q.res && a[2] === q.nRight;
+        C.box(cx, a[0] - 72, 234, 144, 56, 14, right ? '#E8432E' : 'rgba(255,255,255,.08)', right ? '#fff' : '#FFD60A', 2);
+        text(right ? 'N극' : a[1], a[0], 271, '#fff', 26, 'center');
+      });
+    }
+    if (q.res) { text(q.res.ok ? '정답!' : '아쉬워요', 550, 540, q.res.ok ? '#30D158' : '#FF6A3D', 28, 'center'); text(q.res.why, 550, 572, '#d6d6db', 21, 'center'); }
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 592, W - 120, 12); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 592, (W - 120) * this.left / 60, 12);
     hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
   } };
 
-const GAMES = { fric: E1, induc: E2, circuit: E3, rank: E4, ohm: E5, conn: E6, bill: E7, compass: E8 }; let G = GAMES[root.dataset.game]; if (!G) return;
+const GAMES = { fric: E1, induc: E2, circuit: E3, rank: E4, ohm: E5, conn: E6, bill: E7, needle: E8 }; let G = GAMES[root.dataset.game]; if (!G) return;
 const draw0 = G.draw; G.draw = function () { ensureFit(); draw0.apply(G, arguments); };
 function start() {
   cancelAnimationFrame(raf); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;
