@@ -93,11 +93,11 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
 
 /* 2. 쇠구슬 페트병 흔들기 */
 (function(){
-  var sv=$('#shSvg'),N=$('#shN'),bx=300,by=200,vx=0,vy=0,drag=null,last=null,B=[],hits=[],pf=0,BW=360,BH=180;
+  var sv=$('#shSvg'),N=$('#shN'),bx=300,by=240,vx=0,vy=0,drag=null,last=null,B=[],hits=[],pf=0,BW=360,BH=180;
   function set(n){while(B.length<n)B.push({x:rnd(14,BW-14),y:rnd(14,BH-14),vx:0,vy:0});B.length=n}
   N.addEventListener('input',function(){set(+N.value);$('#shNO').textContent=N.value+'개'});
   sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);drag={dx:p.x-bx,dy:p.y-by};last=p;sv.setPointerCapture(e.pointerId)});
-  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);var nx=cl(p.x-drag.dx,40,500),ny=cl(p.y-drag.dy,40,380);vx=nx-bx;vy=ny-by;bx=nx;by=ny;
+  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);var nx=cl(p.x-drag.dx,40,500),ny=cl(p.y-drag.dy,130,380);vx=nx-bx;vy=ny-by;bx=nx;by=ny;
     B.forEach(function(q){q.x-=vx;q.y-=vy})});
   sv.addEventListener('pointerup',function(){drag=null});
   animScene('sc-shake',function(ms){
@@ -110,10 +110,16 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
     hits=hits.filter(function(t){return ms-t<1000});pf+=(hits.length-pf)*.1;
     var s='<rect x="'+bx+'" y="'+by+'" width="'+BW+'" height="'+BH+'" rx="40" fill="rgba(100,210,255,.12)" stroke="#d1d1d6" stroke-width="5"/><rect x="'+(bx-40)+'" y="'+(by+60)+'" width="44" height="60" rx="8" fill="#34C759"/>';
     B.forEach(function(q){s+='<circle cx="'+(bx+q.x).toFixed(1)+'" cy="'+(by+q.y).toFixed(1)+'" r="11" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/>';if(q.f)s+='<circle cx="'+(bx+BW)+'" cy="'+(by+q.y)+'" r="'+(14+(8-q.f)*2)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(q.f/8)+'"/>'});
-    s+='<rect x="'+(bx+BW-6)+'" y="'+(by-20)+'" width="70" height="'+(BH+40)+'" rx="30" fill="#F2C49B" opacity=".9"/>'+TX(bx+BW+30,by+BH+60,'손바닥','#F2C49B',22);
-    s+='<rect x="40" y="560" width="600" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="560" width="'+Math.min(600,pf*12)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(660,582,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
-    s+=TX(450,30,drag?'흔드는 중…':'페트병을 손가락으로 끌어 흔들어 보세요','#a1a1a6',24);
-    sv.innerHTML=s},function(){N.value=20;set(20);$('#shNO').textContent='20개';bx=300;by=200});
+    var hx=bx+BW,hy=by+BH/2;
+    s+='<g transform="translate('+hx.toFixed(1)+' '+hy.toFixed(1)+')"><defs><linearGradient id="shSk" x1="0" x2="1"><stop offset="0" stop-color="#F6CDA8"/><stop offset="1" stop-color="#DDA77C"/></linearGradient><linearGradient id="shFd" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#1d1d1f" stop-opacity="0"/><stop offset="1" stop-color="#1d1d1f"/></linearGradient></defs>'
+     +'<path d="M-2 112 C-6 86 -6 62 -18 46 C-32 32 -34 10 -20 0 C-10 -6 -4 -12 -2 -26 L0 -84 C2 -104 16 -112 30 -108 C44 -104 48 -92 48 -78 L52 -26 C72 14 76 68 62 100 L58 132 L2 132 Z" fill="url(#shSk)" stroke="#B5835C" stroke-width="3"/>'
+     +'<path d="M2 -60 C20 -58 34 -58 48 -62 M0 -30 C18 -28 36 -28 50 -32 M-14 22 C4 34 30 36 56 26" fill="none" stroke="#C48F66" stroke-width="3" stroke-linecap="round"/>'
+     +'<path d="M30 -106 C40 -108 46 -100 46 -90 C40 -92 34 -94 30 -106Z" fill="#F8E3D0" stroke="#B5835C" stroke-width="2"/>'
+     +'<rect x="-12" y="-150" width="80" height="290" fill="url(#shFd)" opacity=".0"/></g>'
+     +TX(hx+34,hy+168,'손바닥','#F2C49B',22);
+    s+='<rect x="40" y="20" width="500" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="20" width="'+Math.min(500,pf*10)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(556,41,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
+    s+=TX(450,622,drag?'흔드는 중…':'페트병을 손가락으로 끌어 흔들어 보세요','#a1a1a6',24);
+    sv.innerHTML=s},function(){N.value=20;set(20);$('#shNO').textContent='20개';bx=300;by=240});
 })();
 
 /* 2. 기체의 압력 시뮬레이션 */

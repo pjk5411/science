@@ -1,5 +1,5 @@
 // 1차시 「기체의 압력」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261210f';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261210g';
 
 export const LESSON_ID = 'gas-1';
 export const LESSON_TITLE = '기체의 성질 1차시 · 기체의 압력';
