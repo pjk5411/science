@@ -190,14 +190,14 @@ function createGas() {
     } else if (S.flow > .03) { S.outT += dt; if (S.outT > 1.2 && noteT <= 0) say('기체가 공기 중으로 나가요. 고무관 끝을 석회수 속에 넣어요'); }
     S.jb = S.jb.filter(function (b) { b.y -= (80 + b.r * 10) * dt; b.x += Math.sin(t * 8 + b.r) * .6; return b.y > LW + 4; });
     /* 관찰 기록 */
-    if (S.liq === 'vin' && S.I > .3) { sus.b = (sus.b || 0) + dt; if (sus.b > .6) { seen.bub = 1; log('bub', name() + ' · 플라스크 안: <b>기포가 생겨요.</b> 탄산수소 나트륨 가루 쪽에서 부글부글 올라와요.'); } }
+    if (S.liq === 'vin' && S.I > .3) { sus.b = (sus.b || 0) + dt; if (sus.b > .6) { seen.bub = 1; log('bub', name() + ' · 플라스크 안: <b>기포가 부글부글 생겨요.</b>'); } }
     if (S.liq === 'vin' && S.soda < .93) log('soda', name() + ' · 탄산수소 나트륨 가루가 <b>조금씩 줄어요.</b>');
-    if (S.cloud > .3) { seen.cloud = 1; log('cloud', name() + ' · 석회수: <b>뿌옇게 흐려져요.</b>' + (S.paper ? '' : ' 검은 종이를 대면 더 잘 보여요.')); }
+    if (S.cloud > .3) { seen.cloud = 1; { if (!said.cloud && !S.paper) say('검은 종이를 집기병 뒤에 대면 더 잘 보여요'); log('cloud', name() + ' · 석회수: <b>뿌옇게 흐려져요.</b>'); } }
     if (S.paper && S.cloud > .2) log('paper', '검은 종이를 대니 <b>흐림이 뚜렷하게</b> 보여요.');
     /* 물: 조금만 부어도(예전에는 3 mL 넘게 부어야 기록됨) 잠시 지켜보면 기록. 석회수 쪽은 고무관 끝을 넣고 2초 지켜보면 기록 */
     if (S.liq === 'water' && S.L > .04) { sus.w = (sus.w || 0) + dt; if (sus.w > 1.5) { seen.water = 1; log('water', name() + ' · 플라스크 안: <b>기포가 생기지 않아요.</b>'); } }
     if (S.liq === 'water' && S.L > .04 && S.inJar) { sus.wj = (sus.wj || 0) + dt; if (sus.wj > 2) log('water2', name() + ' · 석회수: <b>변화가 없어요.</b>'); }
-    if (S.liq === 'vin' && S.poured >= .999 && S.fv < .001 && S.A < .002 && said.cloud) log('end', '식초를 다 넣었더니 기포가 멈췄어요. 석회수는 흐린 그대로예요.');
+    if (S.liq === 'vin' && S.poured >= .999 && S.fv < .001 && S.A < .002 && said.cloud) log('end', '식초를 다 넣었더니 <b>기포가 멈췄어요.</b>');
   }
   function guide() {
     if (note && noteT > 0) return note;

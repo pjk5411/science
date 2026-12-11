@@ -5,10 +5,10 @@ function bindLab(scId,cvId,logId,reId,make){
   var cv=$(cvId);if(!cv)return;
   var c=hiDPI(cv,1120,760),core=RX2[make](),rf=0,lt=0,drag=false,log=$(logId);
   c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
-  /* 캔버스를 .84로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 (다른 그림은 ×1.2) */
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 (다른 그림은 ×1.2) */
   Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
   function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
-    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.4;margin-top:8px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);e.scrollIntoView({block:'nearest'})});
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
     rf=requestAnimationFrame(lp)}
   function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
   cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
@@ -16,7 +16,7 @@ function bindLab(scId,cvId,logId,reId,make){
   function end(){if(!drag)return;drag=false;core.up()}
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   /* 처음으로: 실험만 처음 상태로. 관찰 기록은 남겨서 앞 실험과 비교한다 (지우기는 [기록 지우기]만) */
-  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:12px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);e.scrollIntoView&&e.scrollIntoView({block:'nearest'})}});
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
   var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
   core.draw(c);
   reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
