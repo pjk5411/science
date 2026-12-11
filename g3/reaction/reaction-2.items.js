@@ -1,5 +1,5 @@
 // 화학 반응 2차시 「새로운 물질이 생기는 화학 변화」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211t2';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211t3';
 
 export const LESSON_ID = 'reaction-2';
 export const LESSON_TITLE = '화학 반응의 규칙성 2차시 · 새로운 물질이 생기는 화학 변화';

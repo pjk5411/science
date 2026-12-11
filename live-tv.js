@@ -6,8 +6,8 @@
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
 import './bigtext.js?v=20261210d';
 import './feedback.js?v=20261210d';
-import './ui-fix.js?v=20261211t2';
-import './ink.js?v=20261211t2';
+import './ui-fix.js?v=20261211t3';
+import './ink.js?v=20261211t3';
 import './endfx.js?v=20261211s8';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,

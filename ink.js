@@ -9,7 +9,9 @@
 //   도형: 동그라미·네모 / 도장: ★(같은 자리를 다시 누르면 ★★·★★★)·✓·?·!·물결 밑줄 / 지우개: 문지르면 한 획씩, 되돌리기, 모두 지우기
 // 그린 것은 장면마다 따로 남는다(앞 장면으로 돌아가면 다시 보임). 차시 화면을 닫으면 지워진다. 레이저는 손을 떼면 1초 뒤 사라진다.
 // 화이트 판서: 수업 화면 위를 흰 판으로 덮고 여러 쪽에 쓴다(바탕: 흰 판·칠판·모눈·줄). 「수업으로」를 누르면 돌아가고, 다시 열면 그대로 있다.
-// 도구를 고른 동안: 화면을 눌러도 쪽이 넘어가지 않고 그리기만 된다(넘기기는 리모컨·방향키·쪽수 버튼). 도구 단추 위 × 를 누르면 도구가 꺼진다.
+// 도구를 고른 동안: 메뉴는 그리기 줄(아이콘·색·굵기)만 작게 남아 그리는 동안 닫히지 않는다(선생님 요청 2026-12-11). 나머지 메뉴는 「☰ 메뉴」로 펼침.
+//   메뉴를 닫으려면 「도구」 단추를 다시 누르거나 「그리기 끄기」. 화면을 눌러도 쪽이 넘어가지 않고 그리기만 된다(넘기기는 리모컨·방향키·쪽수 버튼).
+//   메뉴를 닫은 채 그리는 중이면 도구 단추 위 × 로 끈다.
 // 손가락으로 그리기: 자동/켬/끔 (자동 = 최근 5분 안에 펜을 썼으면 손가락은 안 그림, 손바닥 방지).
 // 단축키: L 레이저 · P 펜 · G 형광펜 · E 지우개 · Z 되돌리기 · C 모두 지우기 · D 화이트 판서 · Esc 도구 끄기
 (function () {
@@ -39,7 +41,7 @@
   function hlCol() { return (HL[pref.hcol] || HL[0])[0]; }
 
   /* ---------------- 상태 ---------------- */
-  var tool = '', laser = [], drawing = null, swallow = false, raf = 0;
+  var more = false, tool = '', laser = [], drawing = null, swallow = false, raf = 0;
   var pages = {}, key = 's0', lessonKey = 's0', boardOn = false, bpage = 0, bcount = 1, bbg = ls('inkBg') || 'white';
   function page(k) { k = k || key; return pages[k] || (pages[k] = { items: [], undo: [] }); }
 
@@ -197,6 +199,9 @@
     '#tools .inkr .wb{display:flex;align-items:center;height:18px}#tools .inkr b{display:block;width:26px;border-radius:9px;background:currentColor}' +
     '#tools .inkr .gl{font-size:19px;line-height:20px;font-weight:800;font-style:normal}' +
     '#tools .inkr.wide button{flex-direction:row;justify-content:center;gap:5px;font-size:13px;padding:8px 0}' +
+    '#tools .inkf{display:none;gap:4px}#tools.inkmode .inkf{display:flex}' +
+    '#tools .inkf button{flex:1;min-width:0;text-align:center;font-size:13px;padding:7px 0;border-radius:9px;background:rgba(255,255,255,.1);color:#f5f5f7}' +
+    '#tools.inkmode>:not(.inkbox){display:none!important}' +
     '#tools .inkn{font-size:12px;line-height:1.4;color:#a1a1a6;padding:0 4px;word-break:keep-all}' +
     '#inkx{position:fixed;right:26px;bottom:84px;width:40px;height:40px;padding:0;border-radius:50%;border:0;background:rgba(60,60,64,.85);color:#fff;font:inherit;font-size:22px;line-height:40px;text-align:center;z-index:31;display:none;cursor:pointer}' +
     'body.tool #inkx{display:block}body.tool #tools:not(.hide)~#inkx{display:none}' +
@@ -226,7 +231,8 @@
       b.type = 'button'; b.setAttribute('data-ink', 'tool'); b.setAttribute('data-k', t); b.title = NAME[t]; b.setAttribute('aria-label', NAME[t]); g.appendChild(b);
     });
     opt = el('div', 'inko');
-    box.appendChild(g); box.appendChild(opt);
+    var foot = el('div', 'inkf', '<button type="button" data-ink="more">\u2630 메뉴</button><button type="button" data-ink="off">\u00d7 그리기 끄기</button>');
+    box.appendChild(g); box.appendChild(opt); box.appendChild(foot);
     tools.insertBefore(box, tools.firstChild);
     /* 화이트 판서: 전체 화면 다음 */
     wbBtn = el('button', '', '화이트 판서 (D)'); wbBtn.type = 'button'; wbBtn.setAttribute('data-ink', 'board');
@@ -274,22 +280,26 @@
       var c = tool && curColor(); toolbtn.style.boxShadow = c ? 'inset 0 0 0 4px ' + c : '';
     }
     if (wbBtn) wbBtn.classList.toggle('on', boardOn);
+    if (tools) tools.classList.toggle('inkmode', !!tool && !more);
     paintOpt();
   }
-  function setTool(t) { tool = (tool === t) ? '' : t; d.body.classList.toggle('tool', !!tool); paintTools(); }
+  function setTool(t) { tool = (tool === t) ? '' : t; more = false; d.body.classList.toggle('tool', !!tool); paintTools(); }
   function paintF() { $$('#tools [data-f]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === fmode); }); }
 
   if (tools) tools.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ink],[data-f]'); if (!b) return;
     if (b.hasAttribute('data-f')) { fmode = b.getAttribute('data-f'); ls('fset2', fmode); paintF(); b.blur(); return; }
     var a = b.getAttribute('data-ink'), v = b.getAttribute('data-v');
-    if (a === 'tool') { setTool(b.getAttribute('data-k')); if (!tool || tool === 'laser') tools.classList.add('hide'); }
+    if (a === 'tool') { setTool(b.getAttribute('data-k')); if (!tool) tools.classList.add('hide'); }   /* 도구를 고른 동안 메뉴는 열린 채 */
+    else if (a === 'more') { more = true; paintTools(); }
+    else if (a === 'off') { if (tool) setTool(tool); tools.classList.add('hide'); }
     else if (a === 'board') { board(!boardOn); tools.classList.add('hide'); }
     else if (a === 'do') { if (v === 'undo') undo(); else clearAll(); }
     else if (a === 'col' || a === 'hcol' || a === 'w' || a === 'hw' || a === 'dash') { pref[a] = +v; save(); paintTools(); }
     else if (a === 'shape' || a === 'stamp') { pref[a] = v; save(); paintTools(); }
     if (b.blur) b.blur();
   });
+  if (toolbtn) toolbtn.addEventListener('click', function () { more = false; setTimeout(paintTools, 0); });   /* 메뉴를 다시 열면 그리기 줄만 */
   if (xbtn) xbtn.addEventListener('click', function (e) { e.stopPropagation(); if (tool) setTool(tool); });
   paintF(); paintTools();
 
@@ -350,10 +360,9 @@
   addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'pen') penT = Date.now();
     if (!tool) return;
-    if (e.target.closest && e.target.closest(window.INK_SKIP || '.ui')) return;   /* 기체 단원은 단추·카드 위에서 그리지 않음 */
+    if (e.target.closest && e.target.closest(window.INK_SKIP || '.ui')) { if (e.target.closest('.ui')) swallow = false; return; }   /* 메뉴 단추를 누르는 클릭은 삼키지 않음 */   /* 기체 단원은 단추·카드 위에서 그리지 않음 */
     if (e.pointerType === 'touch' && !fingerOK()) return;
     e.preventDefault();
-    if (tools && !tools.classList.contains('hide')) tools.classList.add('hide');
     var q = pt(e), P = page(), it = null, now = performance.now();
     if (tool === 'laser') { it = { t: 'laser', pts: [q], end: 0 }; laser.push(it); }
     else if (tool === 'erase') { it = { t: 'erase', got: [], last: q }; eraseAt(q, it.got); redraw(); }
