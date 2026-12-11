@@ -97,9 +97,9 @@ function blueFlame(c,x,y,s,t){for(var i=0;i<7;i++){var a=-.9+i*.3,fx=x+Math.cos(
   draw(0);reg('sc-lime',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
 })();
 
-/* 개념 · 주변의 예 4가지 (새로 생기는 물질을 글로 함께 쓴다) */
+/* 개념 · 주변의 예 4가지 ([다음 단계]마다 하나씩 나타남, 새로 생기는 물질을 글로 함께 쓴다) */
 (function(){
-  var cv=$('#exCv');if(!cv)return;var W=1680,H=380,c=hiDPI(cv,W,H),rf=0,t0=0;
+  var cv=$('#exCv');if(!cv)return;var W=1680,H=380,c=hiDPI(cv,W,H),rf=0,t0=0,rev=[0,0,0,0];
   var NM=[['도시가스가 탄다','이산화 탄소와 물이 생겨요'],['김치가 익는다','신맛을 내는 물질이 생겨요'],['바나나 껍질이 검게 변한다','검은 물질이 생겨요'],['철이 녹슨다','녹이 생겨요']];
   function icon(i,x,y,t){
     var u=.5-.5*Math.cos(t*.5);c.save();c.translate(x,y);
@@ -117,10 +117,17 @@ function blueFlame(c,x,y,s,t){for(var i=0;i<7;i++){var a=-.9+i*.3,fx=x+Math.cos(
   }
   function draw(t){
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,18,'#fff1ec');
-    for(var k=0;k<4;k++){var x=210+k*420;icon(k,x,130,t);label(c,NM[k][0],x,280,'#1d1d1f',30);label(c,NM[k][1],x,330,'#C4391B',26)}
+    var now=performance.now();
+    for(var k=0;k<4;k++){var x=210+k*420;
+      if(!rev[k]){c.save();c.setLineDash([10,10]);c.strokeStyle='rgba(196,57,27,.22)';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-190,20,380,340,16):c.rect(x-190,20,380,340);c.stroke();c.restore();continue}
+      var a=rev[k]<0?1:Math.min(1,(now-rev[k])/600);c.save();c.globalAlpha=a;c.translate(0,(1-a)*18);
+      icon(k,x,130,t);label(c,NM[k][0],x,280,'#1d1d1f',30);label(c,NM[k][1],x,330,'#C4391B',26);c.restore()}
   }
+  function setN(s,instant){var n=s>=3?Math.min(4,s-2):0,now=performance.now();
+    for(var k=0;k<4;k++){if(k<n){if(!rev[k])rev[k]=instant?-1:now}else rev[k]=0}
+    if(!rf)draw(3)}
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
-  draw(3);reg('sc-def',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+  draw(3);reg('sc-def',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf);rf=0},step:setN});
 })();
 
 /* 표지 모션: 물컵 속에서 녹는 발포 알약과 쏟아지는 기포 (기체 이름은 알려 주지 않는다) */
