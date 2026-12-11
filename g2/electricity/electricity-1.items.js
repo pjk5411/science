@@ -1,5 +1,5 @@
 // 전기 1차시 「마찰 전기」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r6';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
 
 export const LESSON_ID = 'electricity-1';
 export const LESSON_TITLE = '전기와 자기 1차시 · 마찰 전기';

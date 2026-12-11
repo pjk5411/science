@@ -1,5 +1,5 @@
 // 전기 8차시 「코일 주위의 자기장」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r6';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
 
 export const LESSON_ID = 'electricity-8';
 export const LESSON_TITLE = '전기와 자기 8차시 · 전류가 흐르는 코일 주위의 자기장';

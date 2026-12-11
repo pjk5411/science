@@ -1,5 +1,5 @@
 // 전기 5차시 「옴의 법칙」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r6';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
 
 export const LESSON_ID = 'electricity-5';
 export const LESSON_TITLE = '전기와 자기 5차시 · 옴의 법칙과 도체·부도체·반도체';

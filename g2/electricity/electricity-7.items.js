@@ -1,5 +1,5 @@
 // 전기 7차시 「소비 전력」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r6';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
 
 export const LESSON_ID = 'electricity-7';
 export const LESSON_TITLE = '전기와 자기 7차시 · 전기 에너지의 전환과 소비 전력';
