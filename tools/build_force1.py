@@ -10,7 +10,7 @@ sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(_
 import solo_patch
 s = open(SRC, encoding='utf-8').read()
 
-COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 
 # ---------- 원본 조각 ----------
 head_end = s.index('</style>')

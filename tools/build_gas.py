@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(R, 'tools', 'gas'))
 from gas_spec import UNIT, LESSONS, GAMES
 
 T = open(os.path.join(R, 'g1', 'force', 'lesson3.html'), encoding='utf-8').read()
-COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 ESC = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 rd = lambda p: open(os.path.join(R, 'tools', 'gas', p), encoding='utf-8').read()
 

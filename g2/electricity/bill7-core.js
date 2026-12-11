@@ -2,7 +2,7 @@
    - 요금: 한전 주택용 전력 (전력량·기본요금 2023.11.9. 약관, 기후환경 9원·연료비조정 5원/kWh, 부가세 10%, 전력기금 2.7% · 2026년 12월 기준)
    - 그림은 모두 canvas 코드로 그린다. 가전 수치는 대표 예시값이다.
    - 결과(에너지 갈래·사용량·요금)는 학생이 조작한 뒤에만 보인다.
-   만든 사람: jaeverse 박재국 */
+   만든 사람: jaeverse 과학 박재국 */
 (function (g) {
 'use strict';
 var W = 1120, H = 760, F = 'px Pretendard Variable, Pretendard, system-ui, sans-serif';

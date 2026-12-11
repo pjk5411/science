@@ -2,7 +2,7 @@
    - 장면 안 <div class="gm" data-game="pee|ice|marsh|rocket|balloon|gsurv"> 에 게임을 그림
    - 학생 혼자 해 보기(solo)에서는 한 판이 끝날 때마다 기록을 학생 앱으로 보냄 → TV 순위표 · 수업 기록
    - 주소의 tries=N 이면 N판까지만 (선생님이 보낼 때 고른 기회 수)
-   만든 사람: jaeverse 박재국 · 무단 복제·배포 금지 */
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
 var root = document.querySelector('.gm[data-game]'); if (!root) return;
 var css = document.createElement('style');

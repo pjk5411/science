@@ -5,7 +5,7 @@
 """
 import json, html
 
-COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 E = lambda s: s  # 원본은 이미 HTML로 씀
 
 
