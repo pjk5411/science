@@ -189,7 +189,64 @@
     cycle([F7[0], F7[1], F7[2]], null, 3.6)
   ];
 
-  var D = { 'force-2': F2, 'force-3': F3, 'force-4': F4, 'force-5': F5, 'force-6': F6, 'force-7': F7, 'force-8': F8, 'force-8-eq': EQ };
+
+  /* ---------- 1차시: 힘이란 · 화살표 · 단위 ---------- */
+  function ball(c, x, y, rx, ry) { c.fillStyle = '#FF9F0A'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.2832); c.fill(); c.strokeStyle = '#ffd08a'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, rx * .6, ry * .6, 0, 3.5, 4.6); c.stroke(); }
+  var F1 = [
+    /* 위: 막대로 누르면 모양이 변함 · 아래: 치는 동안만 힘, 떨어진 뒤에는 힘 없이 움직임 */
+    function (c, w, h, t) {
+      var u = t % 5, k = sm((u - .6) / 1.0) * (1 - sm((u - 3.2) / 1.0));
+      T(c, '모양이 변함', 16, 22, C.m, 22, 'left');
+      rr(c, 200, 108, 220, 14, 3, '#3a3a3c');
+      var rx = 30 + 14 * k, ry = 30 - 12 * k, cy = 108 - ry, top = cy - ry;
+      ball(c, 310, cy, rx, ry);
+      var py = u < .6 ? 28 + (48 - 28) * sm(u / .6) : (u > 4.2 ? 48 - 20 * sm((u - 4.2) / .6) : top);
+      rr(c, 272, py - 14, 76, 14, 5, C.gr);
+      if (k > .15) { arrow(c, 372, top - 34, 372, top + 2, C.r, 6); T(c, '힘', 396, top - 18, C.r, 22); }
+      T(c, '운동이 변함', 16, 154, C.m, 22, 'left');
+      ground(c, 220, 20, 452);
+      var hitA = .9, hitB = 1.8, x0 = 130, V = 110, x, rod;
+      if (u < hitA) { x = x0; rod = x0 - 28 - 40 * (1 - sm(u / hitA)); }
+      else if (u < hitB) { var q = u - hitA, D = hitB - hitA; x = x0 + V * q * q / (2 * D); rod = x - 28; }
+      else { var xr = x0 + V * (hitB - hitA) / 2; x = xr + V * (u - hitB); rod = xr - 28 - 30 * sm((u - hitB) / .5); }
+      rr(c, rod - 70, 182, 70, 16, 6, C.gr);
+      if (x < 480) ball(c, x, 192, 28, 28);
+      if (u >= hitA && u < hitB) { arrow(c, x - 28, 192, x + 36, 192, C.r, 6); T(c, '힘', x + 52, 192, C.r, 22); }
+      if (u >= hitB && x < 340) { arrow(c, x - 18, 148, x + 30, 148, C.g, 5); T(c, '운동 방향', x + 38, 148, C.g, 20, 'left'); }
+    },
+    /* 작용점 고정 · 힘의 크기에 비례해 길이 변화 · 방향 변화 */
+    function (c, w, h, t) {
+      var u = t % 9, n = 2 + 2 * sm((u - 2) / .8), dir = u < 5.6 ? 1 : -1;
+      if (u > 8.2) n = 4 - 2 * sm((u - 8.2) / .8);
+      var px = dir > 0 ? 276 : 196, y = 130, U = 40;
+      ground(c, 170, 20, 452);
+      block(c, 196, 90, 80, 80);
+      arrow(c, px, y, px + dir * n * U, y, C.r, 8);
+      circ(c, px, y, 8, C.y);
+      line(c, px, y - 10, px, 62, C.y, 2, [4, 4]); T(c, '작용점', px, 46, C.y, 24);
+      line(c, px, 210, px + dir * n * U, 210, C.m, 2);
+      line(c, px, 202, px, 218, C.m, 2); line(c, px + dir * n * U, 202, px + dir * n * U, 218, C.m, 2);
+      T(c, '길이 = 크기', px + dir * n * U / 2, 236, C.w, 22);
+    },
+    /* 용수철저울: 당기는 힘이 커질수록 용수철이 일정하게 늘어남 */
+    function (c, w, h, t) {
+      var u = t % 8, f = sm((u - .8) / .8) + sm((u - 2.8) / .8) + sm((u - 4.8) / .8);
+      if (u > 7) f *= 1 - sm((u - 7) / .8);
+      var cx = 190, y0 = 58, U = 30;
+      rr(c, cx - 50, 6, 100, 10, 4, C.gr); line(c, cx, 16, cx, 28, C.m, 3);
+      rr(c, cx - 32, 28, 64, 150, 10, '#2c2c2e');
+      for (var i = 0; i <= 3; i++) { var yy = y0 + i * U; line(c, cx + 12, yy, cx + 30, yy, C.m, 2); T(c, i + ' N', cx + 58, yy, C.m, 20, 'left'); }
+      var p = y0 + f * U;
+      vspring(c, cx - 8, 32, p, 9, 11);
+      line(c, cx - 22, p, cx + 30, p, C.y, 4);
+      line(c, cx - 8, p, cx - 8, p + 30, C.m, 4);
+      var hy = p + 30; circ(c, cx - 8, hy, 6, C.w);
+      if (f > .2) { arrow(c, cx - 8, hy, cx - 8, hy + f * 22, C.r, 6); T(c, '당기는 힘', cx - 24, hy + 14, C.r, 22, 'right'); }
+      chip(c, f.toFixed(0) + ' N', 370, 130, C.y);
+    }
+  ];
+
+  var D = { 'force-1': F1, 'force-2': F2, 'force-3': F3, 'force-4': F4, 'force-5': F5, 'force-6': F6, 'force-7': F7, 'force-8': F8, 'force-8-eq': EQ };
 
   /* ---------- 실행: 정리 장면이 열려 있는 동안만 그린다 ---------- */
   var meta = document.querySelector('meta[name="lesson"]'), lid = meta ? meta.content : '';

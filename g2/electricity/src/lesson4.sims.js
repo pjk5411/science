@@ -307,27 +307,5 @@ COVER=function(c,W,H,t){
   }
   END=[A,B,Cf];
 })();
-/* ---------- 정리 카드: 누를 때마다 하나씩 순서대로 열기 ---------- */
-(function(){
-  var box=$('#endCards');if(!box)return;
-  var cards=$$('.ec',box),shown=0;
-  var st=document.createElement('style');
-  st.textContent='#sc-end .ec.lock{opacity:.42}#sc-end .ec.nxt{opacity:1;animation:ecPulse 1.6s ease-in-out infinite}'+
-    '@keyframes ecPulse{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,214,10,.15)}50%{box-shadow:inset 0 0 0 3px rgba(255,214,10,.75)}}'+
-    '#sc-end .ec{transition:opacity .4s,background .3s,box-shadow .4s}';
-  document.head.appendChild(st);
-  function paint(){
-    cards.forEach(function(cd,i){
-      var on=i<shown;
-      if(on&&!cd.classList.contains('on')){cd.classList.add('on');var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0}
-      if(!on&&cd.classList.contains('on'))cd.classList.remove('on');
-      cd.classList.toggle('nxt',i===shown);cd.classList.toggle('lock',i>shown);
-    });
-    var h=$('#endHint');if(h)h.textContent=shown>=cards.length?'세 장 모두 열었어요':'카드를 누르면 순서대로 열려요 ('+shown+' / '+cards.length+')';
-  }
-  box.addEventListener('click',function(e){if(!e.target.closest('.ec'))return;if(shown<cards.length){shown++;paint()}});
-  window.END_ENTER=function(){shown=0;paint()};
-  paint();
-})();
 
 runScenes();
