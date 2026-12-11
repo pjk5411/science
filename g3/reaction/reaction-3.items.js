@@ -1,5 +1,5 @@
 // 화학 반응 3차시 「화학 반응을 표현하는 화학 반응식」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211u1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211u2';
 
 export const LESSON_ID = 'reaction-3';
 export const LESSON_TITLE = '화학 반응의 규칙성 3차시 · 화학 반응을 표현하는 화학 반응식 (1)';
