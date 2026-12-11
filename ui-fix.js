@@ -4,8 +4,8 @@
 //    - 오른쪽 아래 쪽수 버튼(#pg 「☰ 8 / 17」)을 누르면 장면 목록이 바로 열린다. 장면을 누르면 이동하며 닫히고,
 //      쪽수 버튼을 다시 누르거나 × · 목록 밖을 눌러도 닫힌다(목록 밖을 눌러 닫을 때는 쪽이 넘어가지 않음).
 //    - 이전·다음은 화면 왼쪽·오른쪽 누르기·리모컨·방향키, 타이머·전체 화면은 도구 메뉴, 소리 켬/끔은 도구 메뉴에 새로 넣음.
-// 3) 도구 메뉴: 낮은 화면(가로 폰)에서는 2열로 배치해 화면 안에 넣고, 넘치면 스크롤. 레이저·펜을 고르면 메뉴를 닫고 도구 버튼에 이름을 표시.
-// 4) 손가락으로 그리기 '자동' = 최근 5분 안에 펜을 썼을 때만 손가락을 끈다(손바닥 방지). 예전에 남은 설정은 초기화.
+// 3) 도구 메뉴: 낮은 화면(가로 폰)에서는 2열로 배치해 화면 안에 넣고, 넘치면 스크롤.
+// 4) 판서(레이저·펜·지우기·손가락으로 그리기)는 ink.js 가 맡는다.
 // 5) 타이머: 안내 글을 없애 ×가 오른쪽 위에 보이게 하고, ×를 누르면 시간도 멈춘다.
 (function () {
   'use strict';
@@ -90,53 +90,7 @@
     sLab();
   }
 
-  /* 레이저·펜 고르면 메뉴 닫기 + 도구 버튼에 이름 표시 */
-  function syncTool() {
-    if (!toolbtn) return;
-    var on = tools && tools.querySelector('[data-t].on');
-    toolbtn.textContent = on ? (on.getAttribute('data-t') === 'laser' ? '레이저' : '펜') : '도구';
-    toolbtn.classList.toggle('act', !!on);
-  }
-  if (tools) {
-    if (window.MutationObserver) new MutationObserver(syncTool).observe(tools, { attributes: true, attributeFilter: ['class'], subtree: true });
-    addEventListener('click', function (e) {
-      var t = e.target;
-      if (t.closest && t.closest('#tools [data-t]')) tools.classList.add('hide');
-    }, true);
-    syncTool();
-  }
-
-  /* 손가락으로 그리기: 화면의 세 단추(자동/켬/끔)를 직접 처리하고, 원래 코드에는 '켬'/'끔' 신호만 보낸다 */
-  var row = tools && tools.querySelector('.row');
-  if (row) {
-    var FIVE_MIN = 5 * 60 * 1000, penT = 0, mode = 'auto', proxy = {};
-    try { mode = localStorage.getItem('fset2') || 'auto'; } catch (e) {}
-    if (mode !== 'auto' && mode !== 'on' && mode !== 'off') mode = 'auto';
-    ['on', 'off'].forEach(function (v) {
-      var b = d.createElement('button'); b.hidden = true; b.setAttribute('data-f', v); b.tabIndex = -1; tools.appendChild(b); proxy[v] = b;
-    });
-    var vis = Array.prototype.slice.call(row.querySelectorAll('[data-f]'));
-    vis.forEach(function (b) { b.setAttribute('data-ff', b.getAttribute('data-f')); b.removeAttribute('data-f'); });
-    var under = '';
-    function setUnder(v) { if (under === v) return; under = v; setTimeout(function () { if (under === v) { proxy[v].click(); paint(); } }, 150); } /* 그리는 중 클릭 무시(swallow)를 피해 잠시 뒤에 보냄 */
-    function paint() { vis.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ff') === mode); }); }
-    function penRecent() { return Date.now() - penT < FIVE_MIN; }
-    function apply() { setUnder(mode === 'off' ? 'off' : mode === 'on' ? 'on' : (penRecent() ? 'off' : 'on')); paint(); }
-    row.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-ff]'); if (!b) return;
-      e.stopPropagation();
-      mode = b.getAttribute('data-ff'); try { localStorage.setItem('fset2', mode); } catch (er) {}
-      apply();
-    });
-    addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'pen') { penT = Date.now(); if (mode === 'auto') setUnder('off'); }
-    }, true);
-    setInterval(function () { if (mode === 'auto' && under === 'off' && !penRecent()) setUnder('on'); }, 5000);
-    var note = d.createElement('div'); note.className = 'note';
-    note.textContent = '자동: 펜을 쓰면 5분 동안은 손가락이 안 그려져요 (손바닥 방지)';
-    row.insertAdjacentElement('afterend', note);
-    apply();
-  }
+  /* 판서(레이저·펜·지우기·손가락으로 그리기·도구 단추 이름)는 ink.js 가 맡는다 */
 
   /* 타이머: ×를 누르면 시간도 멈추고 처음 상태로 */
   if (timer) {

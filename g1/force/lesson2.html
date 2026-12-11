@@ -526,7 +526,7 @@ function show(i,s,instant){
   i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
   if(i!==cur){
     if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
-    cur=i; scenes[cur].classList.add('active'); clearInk(); enter(scenes[cur]);
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
   }
   step=s; apply(cur,s,instant); ui();
 }
@@ -553,58 +553,20 @@ function fillOverview(){
   o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
 }
 
-/* ---------- 판서 (레이저·빨간 펜) ---------- */
-var cv=$('#ink'), cx=cv.getContext('2d'), tool='', pen=[], laser=[], drawing=null, swallow=false, raf=0;
-var fset=ls('fset')||'auto', penSeen=ls('penSeen')==='1';
-function fingerOK(){return fset==='on'||(fset==='auto'&&!penSeen)}
-function pt(e){var r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
-function path(s,color,w,a){ if(s.pts.length<1)return; cx.globalAlpha=a; cx.strokeStyle=color; cx.lineWidth=w; cx.beginPath();
-  cx.moveTo(s.pts[0].x,s.pts[0].y); for(var i=1;i<s.pts.length;i++)cx.lineTo(s.pts[i].x,s.pts[i].y);
-  if(s.pts.length===1)cx.lineTo(s.pts[0].x+.1,s.pts[0].y); cx.stroke() }
-function redraw(){
-  cx.clearRect(0,0,1920,1080); cx.lineCap='round'; cx.lineJoin='round';
-  pen.forEach(function(s){path(s,'#e0201c',7,1)});
-  var now=performance.now(); laser=laser.filter(function(s){return !s.end||now-s.end<1000});
-  laser.forEach(function(s){var a=s.end?1-(now-s.end)/1000:1; path(s,'#ff453a',10,a);
-    var p=s.pts[s.pts.length-1]; cx.globalAlpha=a; cx.fillStyle='#ff453a'; cx.beginPath(); cx.arc(p.x,p.y,16,0,6.283); cx.fill()});
-  cx.globalAlpha=1;
-  if(drawing||laser.length)raf=requestAnimationFrame(redraw); else raf=0;
-}
-function kick(){ if(!raf)raf=requestAnimationFrame(redraw) }
-function clearInk(){pen=[];laser=[];drawing=null;redraw()}
-function setTool(t){ tool=(tool===t)?'':t; document.body.classList.toggle('tool',!!tool);
-  $$('#tools [data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===tool)}) }
-function setF(v){fset=v;ls('fset',v);$$('#tools [data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===v)})}
-setF(fset);
-
-addEventListener('pointerdown',function(e){
-  if(e.pointerType==='pen'){penSeen=true;ls('penSeen','1')}
-  if(!document.hasFocus||!document.hasFocus())window.focus();
-  if(!tool)return;
-  if(e.target.closest&&e.target.closest('.ui'))return;
-  if(e.pointerType==='touch'&&!fingerOK())return;
-  e.preventDefault();
-  var s={id:e.pointerId,pts:[pt(e)],end:0};
-  drawing=s; if(tool==='pen')pen.push(s); else laser.push(s);
-  swallow=true; kick();
-},true);
-addEventListener('pointermove',function(e){
-  if(!drawing||e.pointerId!==drawing.id)return; e.preventDefault(); drawing.pts.push(pt(e)); kick();
-},true);
-function up(e){ if(!drawing||e.pointerId!==drawing.id)return; drawing.end=performance.now(); drawing=null; kick();
-  setTimeout(function(){swallow=false},80) }
-addEventListener('pointerup',up,true); addEventListener('pointercancel',up,true);
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
 
 /* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
 document.addEventListener('touchmove',function(e){
-  if((document.fullscreenElement||tool)&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
 },{passive:false});
 
 /* 좌우로 밀기 */
 var tx=0,ty=0,tt=0;
 addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
 addEventListener('touchend',function(e){
-  if(tool&&fingerOK())return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
   var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
 },{passive:true});
@@ -617,7 +579,7 @@ function act(a){
     case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
     case 'timer':window.__timerToggle&&window.__timerToggle();break;
     case 'list':toggle('#overview');break;
-    case 'undo':if(pen.length){pen.pop();redraw()}break; case 'clear':clearInk();break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
   }
 }
 function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
@@ -628,10 +590,9 @@ function doPick(el){
   var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
 }
 addEventListener('click',function(e){
-  if(swallow){swallow=false;e.stopPropagation();e.preventDefault();return}
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
   var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
-  var tb=t.closest('[data-t]'); if(tb){setTool(tb.dataset.t);tb.blur();return}
-  var fb=t.closest('[data-f]'); if(fb){setF(fb.dataset.f);fb.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
   var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
   if(SOLO&&t.closest('[data-go],[data-act]'))return;
   var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
@@ -665,10 +626,10 @@ addEventListener('keydown',function(e){
     case 'm':act('sound');break;
     case 'b':veil('b');break; case 'w':veil('w');break;
     case 'h':toggle('#help');break;
-    case 'l':setTool('laser');break; case 'p':setTool('pen');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
     case 'z':act('undo');break; case 'c':act('clear');break;
     case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
-    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');if(tool)setTool(tool);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
   }
 });
 
@@ -1472,6 +1433,7 @@ if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 <script src="illust.js?v=20261210d"></script>
 <script src="endcards.js?v=20261210d"></script>
 <script src="../../coverfx.js?v=20261211r8"></script>
-<script type="module" src="../../live-tv.js?v=20261211s9"></script>
+<script type="module" src="../../ink.js?v=20261211t1"></script>
+<script type="module" src="../../live-tv.js?v=20261211t1"></script>
 </body>
 </html>

@@ -138,8 +138,11 @@ def build(L):
     sect = 'var SECT=' + json.dumps(L['secs'], ensure_ascii=False) + ';'
     eng = re.sub(r"var SECT=\{.*?\};", sect, engine, count=1)
     # 판서 도구(레이저·펜)는 장면을 넘기면 꺼지고, 단추·입력칸·카드를 누를 때는 그려지지 않는다
-    eng = eng.replace("clearInk(); enter(scenes[cur]);", "clearInk(); if(tool)setTool(tool); enter(scenes[cur]);")
-    eng = eng.replace("if(e.target.closest&&e.target.closest('.ui'))return;", "if(e.target.closest&&e.target.closest('.ui,button,input,select,.pick,.ansbtn,.opt,.chip,.mdl,.rvc'))return;")
+    # (판서 코드는 루트 ink.js 에 있음: 장면 넘길 때 도구 끄기 = ink('scene',cur,1), 그리지 않을 곳 = window.INK_SKIP)
+    eng = eng.replace("ink('scene',cur); enter(scenes[cur]);", "ink('scene',cur,1); enter(scenes[cur]);")
+    STUB = "function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}\n"
+    SKIP = "window.INK_SKIP='.ui,button,input,select,.pick,.ansbtn,.opt,.chip,.mdl,.rvc';   /* 이 단추·입력칸·카드를 누를 때는 그리지 않음 */\n"
+    if SKIP not in eng: eng = eng.replace(STUB, STUB + SKIP)
     core = open(os.path.join(R, 'g1', 'gas', 'doll-core.js'), encoding='utf-8').read() + '\n' if n == 5 else ''
     js = SP + core + rd('common.js') + '\n' + answers + '\n' + rd('g%d.js' % n)
     tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V

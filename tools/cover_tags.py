@@ -13,4 +13,17 @@ def add(html, v):
     tag = '<script type="module" src="../../live-tv.js'
     i = html.rindex(tag)
     html = html[:i] + '<script src="../../coverfx.js?v=%s"></script>\n' % v + html[i:]
+    html = ink_tag(html)
     return html.replace('</head>', HEAD + '</head>', 1)
+
+
+def ink_tag(html):
+    """판서 공통 파일 ink.js 를 live-tv.js 와 따로도 부른다(인터넷이 막혀 live-tv.js 가 안 떠도 판서는 되게).
+    live-tv.js 가 가져오는 ink.js 와 같은 주소(?v=)로 불러야 한 번만 실행된다."""
+    import os
+    lt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'live-tv.js'), encoding='utf-8').read()
+    iv = re.search(r"import '\./ink\.js\?v=(\w+)'", lt).group(1)
+    html = re.sub(r'<script type="module" src="\.\./\.\./ink\.js\?v=[0-9a-z]+"></script>\n', '', html)
+    tag = '<script type="module" src="../../live-tv.js'
+    i = html.rindex(tag)
+    return html[:i] + '<script type="module" src="../../ink.js?v=%s"></script>\n' % iv + html[i:]

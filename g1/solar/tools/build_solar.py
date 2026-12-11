@@ -19,13 +19,13 @@ L = (R / 'g1' / 'force' / 'lesson3.html').read_text(encoding='utf-8').split('\n'
 def rng(a, b):  # 1부터 세는 줄 번호, 양 끝 포함
     return '\n'.join(L[a - 1:b])
 
-# 틀에서 가져오는 부분이 그대로인지 확인 (lesson3.html 이 바뀌면 여기서 멈춤)
+# 틀에서 가져오는 부분이 그대로인지 확인 (lesson3.html 이 바뀌면 여기서 멈춤; 2026-12-11 판서 코드를 ink.js 로 옮겨 39줄 줄어듦)
 assert L[177] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 178'
 assert L[194].startswith('<div id="stage">'), '195'
 assert L[459].startswith('<div id="kw">'), '460'
-assert L[724].startswith('function reg('), '725'
-assert L[1428] == 'try{' and L[1452].startswith('}catch'), '1429~1453'
-assert L[1588].startswith('/* ---------- 시작') and L[1593] == '</script>', '1589~1594'
+assert L[685].startswith('function reg('), '686'
+assert L[1389] == 'try{' and L[1413].startswith('}catch'), '1390~1414'
+assert L[1549].startswith('/* ---------- 시작') and L[1554] == '</script>', '1550~1555'
 
 head = rng(1, 178)
 head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
@@ -34,7 +34,7 @@ head = re.sub(r'<!--\n=+.*?=+\n-->', '<!--\n 태양계 단원 ' + n + '차시 ·
 extra_css = (SRC / 'solar.css').read_text(encoding='utf-8')
 head = head[:-len('</style>')] + extra_css + '\n</style>'
 
-frame = rng(458, 726).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+frame = rng(458, 687).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
 scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
 if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 만듦
     sys.path.insert(0, str(R / 'g1' / 'solar' / 'tools'))
@@ -48,9 +48,9 @@ common = (SRC / 'solar-common.js').read_text(encoding='utf-8')
 
 out = '\n'.join([
     head, rng(179, 196), scenes, frame,
-    rng(1429, 1453),
+    rng(1390, 1414),
     'try{\n' + common + '\n' + sims + '\nrunEnd();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
-    rng(1589, 1594),
+    rng(1550, 1555),
     f'<script src="solar-games.js?v={V}"></script>',
     f'<script type="module" src="../../live-tv.js?v={V}"></script>',
     '</body>', '</html>', ''])
