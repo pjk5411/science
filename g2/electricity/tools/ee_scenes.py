@@ -6,7 +6,7 @@
 """
 import json
 
-COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 GRADE = '과학 2학년 · Ⅶ. 전기와 자기'
 
 

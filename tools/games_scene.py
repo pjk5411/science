@@ -1,5 +1,5 @@
 """수업 화면에 넣는 기록 게임 장면 (games.js가 그림). 각 차시 본문 끝, 서술·도전 앞에 들어간다."""
-COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 GAMES = {
     'goal': ('한 방 골인', '힘 화살표 하나로 퍽을 원 안에 멈춰라!',
              '이번엔 게임이에요. 화살표 방향이 힘의 방향, 길이가 힘의 크기예요. 힘 화살표 하나로 퍽을 노란 원에 멈추게 해 보세요. 단계마다 기회는 세 번이에요.'),

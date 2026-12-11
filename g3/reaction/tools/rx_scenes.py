@@ -6,7 +6,7 @@
 """
 import json
 
-COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 GRADE = '과학 3학년 · Ⅰ. 화학 반응의 규칙성'
 
 

@@ -35,4 +35,4 @@ https://pjk5411.github.io/science/
     python3 g1/heat/tools/build_heat.py all 20261202i    # 열 단원 1~8차시 화면
     python3 g1/solar/tools/build_solar.py all 20261202i  # 태양계 단원 1~9차시 화면
 
-© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.
+© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.

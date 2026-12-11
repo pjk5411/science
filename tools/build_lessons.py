@@ -9,7 +9,7 @@ import force8
 
 SRC, OUTDIR, V = (sys.argv[1:4] + ['', '', ''])[:3] if __name__ == '__main__' else (__import__('os').environ['FORCE_SRC'], '', '')
 s = open(SRC, encoding='utf-8').read()
-COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+COPY = '<div class="copy">© 2026 jaeverse 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 ESC = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 # ---------- 원본 조각 ----------
