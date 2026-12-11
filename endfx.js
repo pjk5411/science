@@ -5,11 +5,14 @@
 // 카드 안은 (.mute 제목 + canvas·설명) 이거나 (.ech 제목줄 + .ecb 내용) 둘 다 받는다. live-tv.js 와 단원 틀이 불러온다.
 (function () {
   'use strict';
+  // 한 번만: 페이지가 이 파일을 다른 ?v= 주소로 두 번 불러도(live-tv.js 와 수업 틀) 카드가 한 번에 두 장씩 열리지 않게
+  if (window.__endfx) return; window.__endfx = 1;
   var sc = document.getElementById('sc-end');
   if (!sc) return;
   var cards = [].slice.call(sc.querySelectorAll(':scope > div > .card.st[data-s]'));
   if (!cards.length) return;
   var box = cards[0].parentNode, NUM = '①②③④⑤';
+  if (box.classList.contains('endseq')) return; // 예전 판이 이미 꾸민 화면
   var nextBox = sc.querySelector(':scope > .card.st[data-s]');
 
   var css = document.createElement('style');
@@ -29,7 +32,8 @@
     S + '.lock{opacity:.42}' +
     S + '.nxt{animation:endPulse 1.6s ease-in-out infinite}' +
     '@keyframes endPulse{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,214,10,.2)}50%{box-shadow:inset 0 0 0 5px rgba(255,214,10,.9)}}' +
-    '#sc-end>.card.st[data-s]{top:848px!important;padding:14px 44px!important}' +
+    /* 궁금증 상자는 가운데 폭: 왼쪽 아래 「수업 연결」, 오른쪽 아래 쪽수·도구 버튼과 겹치지 않게 */
+    '#sc-end>.card.st[data-s]{top:848px!important;left:190px!important;width:1390px!important;padding:14px 44px!important}' +
     '#sc-end>.card.st[data-s] .big{margin-top:4px!important;font-size:36px!important;line-height:1.3!important}' +
     '#sc-end>.card.st[data-s] .mute{font-size:26px!important}' +
     '#sc-end>.mid.mute.st[data-s]{top:1000px!important;font-size:26px!important}';
@@ -40,7 +44,7 @@
   if (h1) h1.textContent = '오늘 배운 것';
 
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; }
-  box.classList.add('endseq', 'nonav');
+  box.classList.add('endseq');
   cards.forEach(function (cd, i) {
     // 설명 속 화살표(↑↓)만 다음 줄로 넘어가지 않게 앞말에 붙인다
     var w = document.createTreeWalker(cd, NodeFilter.SHOW_TEXT), nd;
@@ -70,12 +74,16 @@
       if (cd.classList.contains('lock') !== l) cd.classList.toggle('lock', l);
     });
   }
-  var mo = new MutationObserver(paint);
-  cards.forEach(function (cd) { mo.observe(cd, { attributes: true, attributeFilter: ['class'] }); });
-  box.addEventListener('click', function (e) {
-    if (!e.target.closest('.card') || !window.LESSON) return;
-    var left = cards.some(function (cd) { return !cd.classList.contains('on'); }) || (nextBox && !nextBox.classList.contains('on'));
-    if (left) window.LESSON.next();
+  function left() { return cards.some(function (cd) { return !cd.classList.contains('on'); }) || !!(nextBox && !nextBox.classList.contains('on')); }
+  // 열 카드가 남아 있는 동안은 화면 어디를 눌러도(왼쪽 절반·빈 곳 포함) 위에서부터 한 장씩 열린다.
+  // 다 연 뒤에는 다른 화면처럼 왼쪽 절반 = 이전, 오른쪽 절반 = 다음.
+  function lockNav() { var l = left(); if (sc.classList.contains('nonav') !== l) sc.classList.toggle('nonav', l); }
+  var mo = new MutationObserver(function () { paint(); lockNav(); });
+  cards.concat(nextBox ? [nextBox] : []).forEach(function (cd) { mo.observe(cd, { attributes: true, attributeFilter: ['class'] }); });
+  sc.addEventListener('click', function (e) {
+    if (!window.LESSON || !left()) return;
+    if (e.target.closest('button,a,input,iframe,.ui')) return;
+    window.LESSON.next();
   });
-  paint();
+  paint(); lockNav();
 })();

@@ -1016,7 +1016,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261211s1';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261211s2';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1028,7 +1028,7 @@ const rxSim = (k, make, hint) => (it, el, prev) => {
   el.innerHTML = mission(it) +
     '<div class="sim" style="margin-top:12px"><canvas id="rxCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
     '<p class="small mute" id="rxMsg" style="margin-top:8px">' + hint + '</p>' +
-    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><button class="chip" id="rxRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><span style="display:flex;gap:8px"><button class="chip" id="rxRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button><button class="chip" id="rxClr" style="flex:none;width:auto;padding:8px 16px">기록 지우기</button></span></div>' +
     '<div id="rxLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
   const cv = el.querySelector('#rxCv'), log = el.querySelector('#rxLog');
   let core = null, best = past;
@@ -1037,7 +1037,9 @@ const rxSim = (k, make, hint) => (it, el, prev) => {
     best = Math.max(best, c.info().n);
   });
   canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
-  el.querySelector('#rxRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; } });
+  // 처음으로: 실험만 처음으로, 관찰 기록은 남겨서 비교한다. 지우기는 [기록 지우기]만
+  el.querySelector('#rxRe').addEventListener('click', () => { if (!core) return; core.reset(); const l = log.lastElementChild; if (l && !l.classList.contains('lgsep')) { const d = document.createElement('div'); d.className = 'lgsep small'; d.style.cssText = 'text-align:center;opacity:.6;border-top:2px dashed currentColor;padding-top:4px'; d.textContent = '다시 시작'; log.appendChild(d); } });
+  el.querySelector('#rxClr').addEventListener('click', () => { log.innerHTML = ''; });
   loadRx(k).then(() => { core = window['RX' + k][make](); loopObj.start(); })
     .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });

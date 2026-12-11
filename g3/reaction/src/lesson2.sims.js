@@ -13,7 +13,9 @@ function bindLab(scId,cvId,logId,reId,make){
   cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
   function end(){if(!drag)return;drag=false;core.up()}
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-  $(reId).addEventListener('click',function(){core.reset();log.innerHTML=''});
+  /* 처음으로: 실험만 처음 상태로. 관찰 기록은 남겨서 앞 실험과 비교한다 (지우기는 [기록 지우기]만) */
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:12px;font-size:20px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);e.scrollIntoView&&e.scrollIntoView({block:'nearest'})}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
   core.draw(c);
   reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
 }

@@ -158,7 +158,7 @@ function createGas() {
     t += dt; if (noteT > 0) noteT -= dt;
     /* 병을 깔때기에 대면 붓기 */
     if (drag && (drag.k === 'vin' || drag.k === 'water')) {
-      drag.pour = Math.hypot(drag.x - (FX + 40), drag.y - 70) < 80;
+      drag.pour = Math.abs(drag.x - (FX + 40)) < 150 && drag.y > 10 && drag.y < 190; /* 깔때기 위 넓은 범위 */
       if (drag.pour) {
         if (S.liq && S.liq !== drag.k) { drag.pour = false; say('다른 액체로 해 보려면 [처음으로]를 눌러요'); }
         else if (S.fl && S.fl !== drag.k && S.fv > .02) { drag.pour = false; say('깔때기 속 액체를 다 쓴 뒤에 부어요'); }
@@ -218,8 +218,9 @@ function createGas() {
     txt(c, '가상 실험 · 기포와 흐림은 크게 그렸어요', 600, 680, '#7f93a8', 19, 'center', 600);
     txt(c, '석회수가 흐려진 뒤의 변화는 단순화했어요', 600, 712, '#7f93a8', 19, 'center', 600);
     if (drag && (drag.k === 'vin' || drag.k === 'water')) {
-      bottle(c, drag.x, drag.y, drag.k, drag.pour ? -2.2 : 0);
-      if (drag.pour) { c.strokeStyle = liquidCol(drag.k, .9); c.lineWidth = 6; c.beginPath(); c.moveTo(drag.x - 52, drag.y - 34); c.quadraticCurveTo(FX + 10, 60, FX, 120); c.stroke(); }
+      var bx = drag.pour ? FX + 84 : drag.x, by = drag.pour ? 66 : drag.y; /* 범위 안이면 깔때기 위로 붙여서 붓기 */
+      bottle(c, bx, by, drag.k, drag.pour ? -2.2 : 0);
+      if (drag.pour) { c.strokeStyle = liquidCol(drag.k, .9); c.lineWidth = 6; c.beginPath(); c.moveTo(bx - 52, by - 34); c.quadraticCurveTo(FX + 10, 60, FX, 120); c.stroke(); }
     }
     if (drag && drag.k === 'paper') box(c, drag.x - 90, drag.y - 110, 180, 220, 8, 'rgba(11,12,15,.92)', 'rgba(255,255,255,.4)', 2);
   }
@@ -237,11 +238,16 @@ function createGas() {
   function move(x, y) {
     if (!drag) return;
     if (drag.k === 'clamp') { S.o = clamp((x + drag.ox - FX - 52) / 48, 0, 1); return; }
-    if (drag.k === 'tube') { S.E = { x: clamp(x + drag.ox, 470, 1060), y: clamp(y + drag.oy, 240, JBOT - 18) }; return; }
+    if (drag.k === 'tube') {
+      var ex = clamp(x + drag.ox, 470, 1060), ey = clamp(y + drag.oy, 240, JBOT - 18);
+      /* 집기병 근처(병보다 넓게, 입구 위쪽까지)에 가져가면 고무관 끝이 석회수 속으로 들어간다 */
+      if (Math.abs(ex - JX) < 160 && ey > JTOP - 90) { ex = clamp(ex, JX - 56, JX + 56); ey = clamp(Math.max(ey, LW + 70), LW + 30, JBOT - 24); }
+      S.E = { x: ex, y: ey }; return;
+    }
     drag.x = clamp(x, 40, 1080); drag.y = clamp(y - (drag.k === 'paper' ? 0 : 40), 40, 720);
   }
   function up() {
-    if (drag && drag.k === 'paper') { if (Math.abs(drag.x - JX) < 170 && drag.y > 220 && drag.y < 640) { S.paper = true; } }
+    if (drag && drag.k === 'paper') { if (Math.abs(drag.x - JX) < 210 && drag.y > 150 && drag.y < 700) { S.paper = true; } }
     drag = null;
   }
   reset();
@@ -260,7 +266,7 @@ function createView() {
   var S = { soda: .9, L: .6, liq: 'vin', fv: .6, fl: 'vin', o: .7, I: .8, flow: .3, E: { x: JX, y: 560 }, inJar: true, cloud: .5, paper: true, bub: [], jb: [], drops: [] };
   function reset() { lens = { x: 140, y: 680 }; drag = false; queue = []; said = {}; dwell = [0, 0, 0]; grains = []; }
   function toRig(p) { return { x: (p.x - OX) / SC, y: (p.y - OY) / SC }; }
-  function zone() { var p = toRig(lens); for (var i = 0; i < 3; i++) if (Math.hypot(p.x - ZONE[i].x, p.y - ZONE[i].y) < ZONE[i].r + 30) return i; return -1; }
+  function zone() { var p = toRig(lens), best = -1, bd = 1e9; for (var i = 0; i < 3; i++) { var d = Math.hypot(p.x - ZONE[i].x, p.y - ZONE[i].y); if (d < ZONE[i].r + 50 && d < bd) { bd = d; best = i; } } return best; }
   function step(dt) {
     t += dt;
     var ly = FBOT - 56 * Math.sqrt(S.L), n = S.I * 50 * dt;
@@ -341,7 +347,9 @@ function createInd() {
   function log(k, s) { if (said[k]) return; said[k] = 1; queue.push(s); }
   function target() { if (!S.ph) return 0; var f = Math.max(0, (NEQ - S.n) / NEQ); return ease(f / .55); }
   function colName() { return !S.ph ? '무색 (지시약 넣기 전)' : S.I > .75 ? '붉은색' : S.I > .12 ? '옅은 붉은색' : '무색'; }
-  function over(d) { return d && Math.abs(d.x - MX) < 70 && d.y > 150 && d.y < 330; }
+  /* 플라스크 입구 위 넓은 범위(입구 폭보다 훨씬 넓게, 위쪽으로 넉넉히)에 대면 입구 위로 붙고 한 방울씩 떨어진다 */
+  function over(d) { return d && Math.abs(d.x - MX) < 200 && d.y > 100 && d.y < 340; }
+  function at(d) { return over(d) ? { x: MX, y: clamp(d.y, 236, 286) } : d; }
   function step(dt) {
     t += dt;
     if (drag && over(drag)) {
@@ -349,7 +357,7 @@ function createInd() {
       if (drag.hold > .6) {
         drag.hold = 0;
         if (drag.k === 'ph' && S.ph >= 3) { S.msg = '지시약은 몇 방울이면 충분해요'; S.msgT = 2.5; }
-        else S.drops.push({ k: drag.k, y: drag.y + 70, v: 0 });
+        else S.drops.push({ k: drag.k, y: at(drag).y + 46, v: 0 });
       }
     } else if (drag) drag.hold = 0;
     S.drops = S.drops.filter(function (d) {
@@ -409,14 +417,14 @@ function createInd() {
       var h = HOME[d[0]]; txt(c, d[1], h.x + 50, 700, '#f5f5f7', 24, 'left', 700);
       if (!drag || drag.k !== d[0]) dropper(c, h.x, h.y + 46, d[0], false, .68);
     });
-    if (drag) dropper(c, drag.x, drag.y, drag.k, over(drag));
+    if (drag) { var q = at(drag); c.save(); c.strokeStyle = over(drag) ? 'rgba(255,214,10,.75)' : 'rgba(255,255,255,.28)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.roundRect(MX - 200, 130, 400, 250, 22); c.stroke(); c.restore(); dropper(c, q.x, q.y, drag.k, over(drag)); }
     txt(c, '가상 실험 · 방울은 크게 그렸어요', 1090, 108, '#7f93a8', 19, 'right', 600);
   }
   function down(x, y) {
     for (var k in HOME) { var h = HOME[k]; if (Math.abs(x - h.x) < 60 && y > h.y - 110 && y < h.y + 90) { drag = { k: k, x: x, y: y - 60 }; return true; } }
     return false;
   }
-  function move(x, y) { if (drag) { drag.x = clamp(x, 40, 1080); drag.y = clamp(y - 60, 140, 700); } }
+  function move(x, y) { if (drag) { drag.x = clamp(x, 40, 1080); drag.y = clamp(y - 60, 110, 700); } }
   function up() { drag = null; }
   reset();
   return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: Object.keys(seen).length }; }, take: function () { return queue.splice(0); } };

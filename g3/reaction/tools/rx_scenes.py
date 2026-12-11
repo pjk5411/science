@@ -12,7 +12,7 @@ GRADE = '과학 3학년 · Ⅰ. 화학 반응의 규칙성'
 
 def card_row(k, text, ans, lv):
     a = f'<span class="qa acc" style="font-size:{40 if len(ans) < 3 else 34}px">{ans}</span>' if ans is not None else ''
-    return (f'<div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
+    return (f'<div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
             f'<b style="color:var(--acc)">{k}</b><span style="flex:1">{text}</span>{a}</div><div class="lv" {lv}></div></div>')
 
 
@@ -26,7 +26,7 @@ def head_scenes(m):
     <div class="mid mute">{GRADE} · {n}차시</div>
     <div style="font-size:{c.get('size', 130)}px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">{c['title']}</div>
   </div>
-  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
     <div class="mid mute">생각 열기</div>
     <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">{c['hook']}</div>
   </div>
@@ -114,8 +114,8 @@ def q_scene(m, qid, last):
     for i, o in enumerate(q['opts']):
         ok = i == q['a']
         mark = '<span class="hl qa"></span><span class="mark qa">정답</span>' if ok else ''
-        opts += f'<div class="opt{" sm" if grid else ""}">{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
-    lay = 'display:grid;grid-template-columns:1fr 1fr;gap:16px' if grid else 'display:flex;flex-direction:column;gap:18px'
+        opts += f'<div class="opt sm">{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
+    lay = 'display:grid;grid-template-columns:1fr 1fr;gap:16px' if grid else 'display:flex;flex-direction:column;gap:14px'
     return f'''
 <!-- ============ 확인 문제 · {qid} ============ -->
 <section class="scene s-dark" id="sc-{qid}" data-title="{n} · 문제로 확인하기 · {q['name']}" data-sec="{n}" data-push="{qid}"{' data-qcheck' if last else ''}>
@@ -123,8 +123,8 @@ def q_scene(m, qid, last):
   <div class="abs" style="left:120px;top:{top - 10}px;width:1560px;font-size:{qsize}px;line-height:1.45">{q['q']}</div>
   {body}
   <div class="abs" style="left:120px;top:{otop}px;width:1680px;{lay}">{opts}</div>
-  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
-    <div style="font-size:29px;line-height:1.5">{q['exp']}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:{otop + (2 if grid else 4) * 84 + (1 if grid else 3) * 14 + 18}px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">{q['exp']}</div>
   </div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
   {COPY}
@@ -140,7 +140,7 @@ def game_scene(m, g):
 <section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}">
   <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']}</h1></div>
   <div class="abs nonav gm" data-game="{g['id']}" style="left:120px;top:228px;width:1680px;height:760px"></div>
-  <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
   {COPY}
   <div class="script">{g['script']} (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
 </section>
@@ -156,11 +156,11 @@ def tail_scenes(m):
 <!-- ============ 서술 · 도전 ============ -->
 <section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
   <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
-  <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
     <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">{w['s'][0]}</div>
     <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['s'][1]}</div>
   </div>
-  <div class="abs card" style="left:980px;top:270px;width:820px;height:660px">
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
     <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">{w['c'][0]}</div>
     <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['c'][1]}</div>
   </div>
@@ -182,7 +182,7 @@ def tail_scenes(m):
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
   <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
-  <div class="abs card st" data-s="{len(e['cards']) + 1}" style="left:120px;top:848px;width:1680px;padding:14px 44px">
+  <div class="abs card st" data-s="{len(e['cards']) + 1}" style="left:190px;top:848px;width:1390px;padding:14px 44px">
     <div class="mute mid">{e.get('nextlabel', '다음 시간 궁금증')}</div>
     <div class="big" style="margin-top:4px;color:#FFD60A">{e['next']}</div>
   </div>
