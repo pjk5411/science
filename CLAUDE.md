@@ -11,6 +11,7 @@
   - `tools/build_gas.py <버전>` — 기체 단원 (`g1/gas/gasN.html`, `g1/gas/gas-N.items.js`)
   - `g1/heat/tools/build_heat.py all <버전>` · `g1/solar/tools/build_solar.py all <버전>` — 열 · 태양계 단원
   - `g3/reaction/tools/build_reaction.py <n|all> <버전>` — 3학년 화학 반응의 규칙성 (`g3/reaction/src/`)
+- 빌드 스크립트는 HTML 저장 직전에 `tools/cover_tags.py` 의 `add(html, 버전)` 을 부른다. 표지 코드(`coverfx.js`)를 화면과 함께 바로 불러 예전 모양이 잠깐 비치지 않게 한다. 새 단원 빌드에도 넣는다.
 - 모듈과 수업 페이지의 `?v=` 버전은 올릴 때마다 함께 바꾼다. (문항 파일·게임 파일은 빌드 스크립트가 새 버전으로 다시 만든다.)
 - 문항 파일(`<단원>-N.items.js`)은 그 단원 폴더 안에 있고, 루트의 `items-core.js` 를 `'../../items-core.js'` 로 불러온다. `live-tv.js` 는 `<meta name="lesson" content="force-2">` 값으로 `g1/<단원>/<id>.items.js` 를 찾는다.
 - 단원을 더할 때: 장면·문항 파일과 `?v=` 를 `g1/<단원>/` 아래에 두고 `curriculum.js` 의 `UNITS` 에 단원(`dir`, `lessons`)을 더한다. `lessons.html` 은 `UNITS` 를 읽어 차시 목록을 그린다.

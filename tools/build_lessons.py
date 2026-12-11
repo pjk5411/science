@@ -744,6 +744,8 @@ if __name__ == '__main__':
         pushes = re.findall(r'data-push="([^"]+)"', html)
         missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post', 'exit')]
         assert not missing, (L['n'], missing)
+        import cover_tags
+        html = cover_tags.add(html, V)
         open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
         open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))
         print('%d차시 %s: 장면 %d개, 학생 활동 %s, %dKB' % (L['n'], L['name'], len(scenes), ', '.join(pushes), len(html) // 1024))

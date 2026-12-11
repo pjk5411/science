@@ -54,6 +54,8 @@ out = '\n'.join([
     f'<script src="solar-games.js?v={V}"></script>',
     f'<script type="module" src="../../live-tv.js?v={V}"></script>',
     '</body>', '</html>', ''])
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); import cover_tags
+out = cover_tags.add(out, V)
 (R / 'g1' / 'solar' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('solar/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
 

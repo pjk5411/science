@@ -87,6 +87,8 @@ tail = tail.replace('</body>', f'<script type="module" src="../../endfx.js?v={V}
 out = head + scenes + tail
 out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); import cover_tags
+out = cover_tags.add(out, V)
 (R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
 for _core in ('induction-core.js', 'circuit-core.js', 'ohm-core.js', 'ohm5-core.js', 'conn6-core.js', 'bill7-core.js', 'coil8-core.js', 'force9-core.js', 'motor10-core.js'):

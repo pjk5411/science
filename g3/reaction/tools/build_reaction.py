@@ -69,6 +69,8 @@ tail = tail.replace('</body>', f'<script type="module" src="../../endfx.js?v={V}
 out = head + scenes + tail
 out = out.replace('/g1/heat/', '/g3/reaction/')
 out = out.replace('heat-games.js', 'reaction-games.js')
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); import cover_tags
+out = cover_tags.add(out, V)
 (R / 'g3' / 'reaction' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('reaction/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
 for _f in SRC.glob('*-core.js'):

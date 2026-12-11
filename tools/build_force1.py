@@ -316,5 +316,7 @@ out = (title_fix + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scen
        '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script src="endcards.js?v=%s"></script>\n' % V + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
 out = out.replace('/* ---------- 시작', MS_JS + '\n/* ---------- 시작', 1)
 out = illust_patch.apply(solo_patch.apply(out))
+import cover_tags
+out = cover_tags.add(out, V)
 open(OUT, 'w', encoding='utf-8').write(out)
 print('장면', len(scenes), '개 ·', round(len(out) / 1024), 'KB')

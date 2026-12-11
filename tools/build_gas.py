@@ -145,6 +145,8 @@ def build(L):
     tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V
     page = h + '\n' + ''.join(out) + '\n' + chrome + eng + js + start + tags
     page = re.sub(r'\?v=2026[0-9a-z]+', '?v=' + V, page)
+    import cover_tags
+    page = cover_tags.add(page, V)
     open(os.path.join(R, 'g1', 'gas', 'gas%d.html' % n), 'w', encoding='utf-8').write(page)
     # 문항 파일
     items = {'ox-pre': None}

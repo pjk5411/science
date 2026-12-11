@@ -1,5 +1,5 @@
 // 태양계 3차시 「태양의 표면과 대기」에서 학생 기기로 보내는 활동과 정답 (solar/tools/build_solar.py 가 solar/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r8';
 
 export const LESSON_ID = 'solar-3';
 export const LESSON_TITLE = '태양계 3차시 · 태양의 표면과 대기';

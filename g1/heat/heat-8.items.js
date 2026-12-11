@@ -1,5 +1,5 @@
 // 열 8차시 「단원 정리」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r8';
 
 export const LESSON_ID = 'heat-8';
 export const LESSON_TITLE = '열 8차시 · 단원 정리와 열 사용 설명서';

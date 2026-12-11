@@ -1,5 +1,5 @@
 // 열 2차시 「열평형」에서 학생 기기로 보내는 활동과 정답 (heat/tools/build_heat.py 가 heat/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211r7';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211r8';
 
 export const LESSON_ID = 'heat-2';
 export const LESSON_TITLE = '열 2차시 · 열평형';
