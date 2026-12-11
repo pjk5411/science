@@ -26,12 +26,16 @@ const HOLE = { x: 90, y: -50 };
 const BODY = 'M-58 0C-90 -8 -92 -62 -72 -92C-60 -112 -40 -124 -22 -128L24 -128C46 -122 66 -106 74 -86C90 -54 86 -8 56 0C20 6 -22 6 -58 0Z';
 const HEAD = 'M-54 -172C-56 -208 -30 -232 2 -232C36 -232 60 -208 58 -172C57 -142 34 -120 2 -120C-28 -120 -53 -142 -54 -172Z';
 let uid = 0;
+/* 공기 입자(모형) : 처음 N0개. 속 공기의 양(n)이 줄면 그만큼의 입자가 구멍으로 걸어 나가고, 늘면 구멍으로 들어와요 */
+const N0 = 36, MOUTH = { x: 62, y: -50 };
+const count = (d) => Math.round(N0 * d.n);
 function particles(d, level, col) {
-  const N = Math.round(34 * d.n), now = Date.now();
-  if (!d.p) d.p = [];
-  const dt = Math.min(3, d.pt ? (now - d.pt) / 16.7 : 1); d.pt = now;
-  while (d.p.length < N) { const a = Math.random() * 6.283; d.p.push({ x: (Math.random() - .5) * 70, y: -60 - Math.random() * 130, a }); }
-  d.p.length = N;
+  const N = count(d), now = Date.now(), fresh = !d.p || now - d.pt > 400;
+  if (fresh) { d.p = []; d.out = []; }
+  const sec = fresh ? .016 : Math.min(.05, (now - d.pt) / 1000), dt = sec * 60; d.pt = now;
+  while (d.p.length < N) { const a = Math.random() * 6.283; d.p.push(fresh ? { x: (Math.random() - .5) * 70, y: -60 - Math.random() * 130, a } : { x: MOUTH.x, y: MOUTH.y, a: Math.PI + Math.random() - .5 }); }
+  while (d.p.length > N) { let k = 0, best = 1e9; d.p.forEach((q, i) => { const g = Math.hypot(q.x - MOUTH.x, q.y - MOUTH.y); if (g < best) { best = g; k = i; } }); const q = d.p.splice(k, 1)[0]; d.out.push({ x: q.x, y: q.y, t: 0 }); }
+  d.out.forEach((q) => { q.t += sec; }); d.out = d.out.filter((q) => q.t < 2.3);
   const sp = 1.1 * Math.sqrt(d.T / ROOM) * dt, floor = Math.min(level - 6, -14);
   return d.p.map((q) => {
     q.x += Math.cos(q.a) * sp; q.y += Math.sin(q.a) * sp;
@@ -39,6 +43,17 @@ function particles(d, level, col) {
     if (q.x > hw) { q.x = hw; q.a = Math.PI - q.a; } if (q.x < -hw) { q.x = -hw; q.a = Math.PI - q.a; }
     if (q.y < -222) { q.y = -222; q.a = -q.a; } if (q.y > floor) { q.y = floor; q.a = -q.a; }
     return '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="5" fill="' + col + '"/>';
+  }).join('');
+}
+/* 빠져나가는 입자 : 구멍 앞까지 → 대롱 밖 → 위로. 물속이면 방울에 담겨 올라가요 */
+function leaving(d, col, sub) {
+  return (d.out || []).map((q) => {
+    let x, y;
+    if (q.t < .55) { const u = q.t / .55; x = q.x + (MOUTH.x - q.x) * u; y = q.y + (MOUTH.y - q.y) * u; }
+    else if (q.t < .85) { x = MOUTH.x + 44 * (q.t - .55) / .3; y = MOUTH.y; }
+    else { x = MOUTH.x + 44 + 7 * Math.sin((q.t - .85) * 9); y = MOUTH.y - (q.t - .85) * 85; }
+    const o = q.t > 1.9 ? Math.max(0, (2.3 - q.t) / .4) : 1;
+    return '<g opacity="' + o.toFixed(2) + '">' + (sub && q.t > .8 ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11" fill="#fff" stroke="#6aa9d8" stroke-width="2"/>' : '') + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + col + '"/></g>';
   }).join('');
 }
 function svg(d, x, y, sc, o) {
@@ -66,6 +81,7 @@ function svg(d, x, y, sc, o) {
     s += '<path d="M-26 -126C-10 -114 18 -114 30 -126" fill="none" stroke="#2b5a84" stroke-width="7" stroke-linecap="round"/>';
     s += '<path d="M-44 -212C-30 -222 -14 -224 -4 -222" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>';
   }
+  if (cut) s += leaving(d, o.pc || '#ff9f43', o.sub); else d.p = null;
   return s + '</g>';
 }
 /* 대야(물통) : cx 가운데, top 수면, bottom 바닥 */
@@ -84,5 +100,5 @@ function jet(x0, y0, yg, reachPx, t) {
   const h = yg - y0, path = 'M' + x0 + ' ' + y0 + 'Q' + (x0 + reachPx / 2) + ' ' + y0 + ' ' + (x0 + reachPx) + ' ' + (y0 + h);
   return '<path d="' + path + '" fill="none" stroke="#4fb3f0" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="' + path + '" fill="none" stroke="#e6f6ff" stroke-width="3" stroke-dasharray="10 16" stroke-dashoffset="' + (-(t * 220) % 26) + '"/><ellipse cx="' + (x0 + reachPx) + '" cy="' + yg + '" rx="' + (12 + 3 * Math.sin(t * 20)) + '" ry="4" fill="#4fb3f0" opacity=".7"/>';
 }
-G.DollCore = { HOT, COLD, ROOM, HOLE, make, step, reach, svg, tub, kettle, jet };
+G.DollCore = { HOT, COLD, ROOM, HOLE, N0, count, make, step, reach, svg, tub, kettle, jet };
 })(typeof window !== 'undefined' ? window : globalThis);

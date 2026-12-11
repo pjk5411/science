@@ -1,5 +1,5 @@
 // 기체의 성질 단원 · 학생 기기에서 직접 조작하는 시뮬레이션
-import './doll-core.js?v=20261211g5';
+import './doll-core.js?v=20261211g6';
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -371,14 +371,14 @@ function simDoll(it, el, prev) {
     if (ep) { ep.s += dt; if (ep.s > (ep.k === 'pour' ? 5 : 4.5)) { const k = ep.k; endEp(); if (k === 'pour') { pouring = false; kt = Object.assign({}, KH); } } }
     let s = '<rect width="600" height="450" rx="14" fill="#f7f3ec"/><rect x="0" y="262" width="600" height="7" fill="#b9a58c"/><rect x="40" y="200" width="130" height="62" rx="6" fill="#d8c7ae"/>';
     s += C.tub(HT.x, 322, 442, 230, true, false) + C.tub(CT.x, 322, 442, 230, false, false);
-    s += C.svg(d, p.x, p.y, SC, { cut }) + C.tub(HT.x, 322, 442, 230, true, true) + C.tub(CT.x, 322, 442, 230, false, true);
-    s += bubbles.map((b) => '<circle cx="' + b.x.toFixed(1) + '" cy="' + b.y.toFixed(1) + '" r="' + b.s.toFixed(1) + '" fill="#fff" stroke="#6aa9d8" stroke-width="1.5"/>').join('');
+    s += C.svg(d, p.x, p.y, SC, { cut, sub }) + C.tub(HT.x, 322, 442, 230, true, true) + C.tub(CT.x, 322, 442, 230, false, true);
+    if (!cut) s += bubbles.map((b) => '<circle cx="' + b.x.toFixed(1) + '" cy="' + b.y.toFixed(1) + '" r="' + b.s.toFixed(1) + '" fill="#fff" stroke="#6aa9d8" stroke-width="1.5"/>').join('');
     s += text(HT.x - 78, 290, '뜨거운 물', R, 17) + text(CT.x + 80, 290, '찬물', B, 17);
     if (pouring) { const sx = kt.x - 58, sy = kt.y + 14; s += '<path d="M' + sx + ' ' + sy + 'Q' + (p.x + 6) + ' ' + (sy + 6) + ' ' + p.x + ' ' + (p.y - 150) + '" fill="none" stroke="#ff9f7a" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="M' + p.x + ' ' + (p.y - 150) + 'q-42 18 -44 74M' + p.x + ' ' + (p.y - 150) + 'q40 16 42 60" fill="none" stroke="#ff9f7a" stroke-width="4" stroke-linecap="round" opacity=".6"/>'; }
     if (rch > .05) s += C.jet(p.x + C.HOLE.x * SC + 2, p.y + C.HOLE.y * SC, 262, rch * 115, t);
     s += C.kettle(kt.x, kt.y, pouring || kheld) + text(kt.x, kt.y + 52, pouring || kheld ? '' : '뜨거운 물 주전자', GR, 15);
     s += text(590, 22, '인형과 주전자를 끌어 보세요 · 시간은 빠르게 흘러요', GR, 15, 'end');
-    if (cut) s += text(590, 44, '주황 점 = 인형 속 공기 입자 ' + Math.round(34 * d.n) + '개(모형) · 파랑 = 물', GR, 15, 'end');
+    if (cut) s += text(590, 44, '주황 점 = 공기 입자(모형) · 파랑 = 물', GR, 15, 'end') + text(14, 30, '인형 속 입자 ' + C.count(d) + '개' + (C.count(d) < C.N0 ? ' · 처음보다 ' + (C.N0 - C.count(d)) + '개 적어요' : ''), '#c2570c', 17, 'start');
     sv.innerHTML = s;
   });
   return () => ({ squirt });

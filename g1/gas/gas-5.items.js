@@ -1,5 +1,5 @@
 // 5차시 「오줌싸개 인형의 비밀」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211g5';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211g6';
 
 export const LESSON_ID = 'gas-5';
 export const LESSON_TITLE = '기체의 성질 5차시 · 오줌싸개 인형의 비밀';

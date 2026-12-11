@@ -15,18 +15,21 @@ animScene('sc-pred',function(){var s='';
   s+=TX(450,470,'인형은 속이 비어 있고, 작은 구멍이 하나 있어요','#3b2b1f',30)+TX(450,520,'처음에는 속에 공기만 들어 있어요','#6e6e73',26);
   $('#pdSvg').innerHTML=s});
 /* 개념 : 속을 들여다본 세 장면 (단계마다 하나씩 열림) */
-(function(){var D,t0=0,last=0;function init(){D=[C.make(),C.make(),C.make()];D[1].n=C.ROOM/C.HOT;D[1].T=C.HOT;D[2].n=C.ROOM/C.HOT;D[2].T=C.COLD;D[2].w=1-D[2].n*C.COLD/C.ROOM;t0=0;last=0}
-  init();
-  animScene('sc-why',function(ms){if(!t0)t0=ms;var dt=Math.min(.05,last?(ms-last)/1000:.016);last=ms;var t=(ms-t0)/1000,ph=t%6,st=window.LESSON?LESSON.step:3,s='';
-    if(ph<dt){var k=[C.make()];D[0]=k[0];D[1]=C.make();D[1].n=C.ROOM/C.HOT;D[1].T=C.HOT;D[2]=C.make();D[2].n=C.ROOM/C.HOT;D[2].T=C.COLD;D[2].w=1-D[2].n*C.COLD/C.ROOM}
-    var r0=C.step(D[0],dt,{Tt:C.HOT,tau:1.5,sub:true});C.step(D[1],dt,{Tt:C.COLD,tau:1.5,sub:true});var rc=C.reach(D[2],363);C.step(D[2],dt,{Tt:363,tau:2,sub:false});
-    [0,1,2].forEach(function(i){var x=270+i*570,on=st>=i+1;
+(function(){var D=[null,null,null],T=[0,0,0],last=0;
+  function mk(i){var d=C.make();if(i){d.n=C.ROOM/C.HOT;d.T=i===1?C.HOT:C.COLD;if(i===2)d.w=1-d.n*C.COLD/C.ROOM}return d}
+  function init(){D=[null,null,null];T=[0,0,0];last=0}
+  animScene('sc-why',function(ms){var dt=Math.min(.05,last?(ms-last)/1000:.016);last=ms;var st=window.LESSON?LESSON.step:6,t=ms/1000,s='';
+    $$('#sc-why .wx').forEach(function(e,i){e.style.opacity=st>=2*i+2?1:0});
+    [0,1,2].forEach(function(i){var x=270+i*570,on=st>=2*i+1,rc=0;
+      if(!on){D[i]=null}else{if(!D[i]||T[i]>7){D[i]=mk(i);T[i]=0}T[i]+=dt;
+        if(i===2&&T[i]>1)rc=C.reach(D[i],363);
+        if(T[i]>1)C.step(D[i],dt,i===2?{Tt:363,tau:2,sub:false}:{Tt:i?C.COLD:C.HOT,tau:1.5,sub:true})}
       if(i<2){s+=C.tub(x,170,420,300,i===0,false)}
-      if(on){s+=C.svg(D[i],x,400,1.1,{cut:true,pc:i===1?'#2f9be0':'#ff7a45'})}else{s+=C.svg(C.make(),x,400,1.1,{})}
+      s+=on?C.svg(D[i],x,400,1.1,{cut:true,sub:i<2,pc:i===1?'#2f9be0':'#ff7a45'}):C.svg(C.make(),x,400,1.1,{});
       if(i<2){s+=C.tub(x,170,420,300,i===0,true)}else{s+='<rect x="'+(x-90)+'" y="400" width="180" height="14" rx="4" fill="#b9a58c"/><path d="M'+(x+92)+' 98Q'+(x+6)+' 102 '+x+' 148" stroke="#ff9f7a" stroke-width="10" fill="none" stroke-linecap="round"/>'+C.kettle(x+150,84,true)}
-      if(on&&i===0&&r0.outA>1e-4)for(var j=0;j<4;j++){var u=(t*1.4+j/4)%1;s+='<circle cx="'+(x+104+8*Math.sin(u*9+j))+'" cy="'+(345-u*165)+'" r="'+(6+j)+'" fill="#fff" stroke="#6aa9d8" stroke-width="2"/>'}
-      if(on&&i===1&&D[1].w<.2)s+=EA(x+170,345,x+112,345,'#1a73e8',7)+TX(x+180,320,'물','#1a73e8',24);
-      if(on&&i===2&&rc>.05)s+=C.jet(x+C.HOLE.x*1.1+2,400+C.HOLE.y*1.1,430,rc*62,t)});
+      if(on&&i===1&&D[1].w>.005&&D[1].w<.2)s+=EA(x+170,345,x+112,345,'#1a73e8',7)+TX(x+180,320,'물','#1a73e8',24);
+      if(rc>.05)s+=C.jet(x+C.HOLE.x*1.1+2,400+C.HOLE.y*1.1,430,rc*62,t);
+      if(on){var n=C.count(D[i]),gone=C.N0-n;s+=TX(x,445,'인형 속 입자 '+n+'개'+(i===0&&gone?' ('+gone+'개 나감)':i===1?' (그대로)':''),'#c2570c',24)}});
     s+=TX(840,36,'속을 들여다본 모형 · 점 = 공기 입자(크기·개수 과장) · 시간 빠르게','#6e6e73',22);
     $('#whSvg').innerHTML=s},init);
 })();
@@ -42,8 +45,7 @@ tvSim('sc-collide','sim-collide','tsCollide','예상한 뒤, 처음과 데운 �
 /* 정리 카드 : 세 단계 */
 function card(mode){var d,last=0,cyc=-1;return function(t){var c=Math.floor(t/5);if(c!==cyc||!d){cyc=c;d=C.make();if(mode){d.n=C.ROOM/C.HOT;d.T=mode===1?C.HOT:C.COLD;if(mode===2)d.w=1-d.n*C.COLD/C.ROOM}}
   var dt=Math.min(.05,Math.max(0,t-last));last=t;var rc=mode===2?C.reach(d,363):0;C.step(d,dt,mode===0?{Tt:C.HOT,tau:1.4,sub:true}:mode===1?{Tt:C.COLD,tau:1.4,sub:true}:{Tt:363,tau:1.8,sub:false});
-  var s='<rect width="460" height="250" fill="#f7f3ec"/>';if(mode<2)s+=C.tub(160,80,240,220,mode===0,false);s+=C.svg(d,150,238,.72,{cut:true,pc:mode===1?'#2f9be0':'#ff7a45'});if(mode<2)s+=C.tub(160,80,240,220,mode===0,true);
-  if(mode===0&&d.T<C.HOT-3)for(var j=0;j<3;j++){var u=(t*1.4+j/3)%1;s+='<circle cx="'+(230+5*Math.sin(u*9+j))+'" cy="'+(192-u*100)+'" r="'+(5+j)+'" fill="#fff" stroke="#6aa9d8" stroke-width="2"/>'}
+  var s='<rect width="460" height="250" fill="#f7f3ec"/>';if(mode<2)s+=C.tub(160,80,240,220,mode===0,false);s+=C.svg(d,150,238,.72,{cut:true,sub:mode<2,pc:mode===1?'#2f9be0':'#ff7a45'});if(mode<2)s+=C.tub(160,80,240,220,mode===0,true);
   if(mode===1&&d.T>C.COLD+3)s+=EA(300,192,238,192,'#1a73e8',6);
   if(mode===2){s+=C.kettle(262,34,true)+'<path d="M204 48Q155 52 150 72" stroke="#ff9f7a" stroke-width="7" fill="none" stroke-linecap="round"/>'+C.jet(217,202,240,rc*70,t)}
   return s+ET(446,30,['공기 ↑','공기 ↓','공기 ↑'][mode],mode===1?'#1a73e8':'#d93025',24,'end')}}
