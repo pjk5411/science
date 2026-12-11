@@ -117,7 +117,7 @@ END=[
     label(c,'원자가 다시 짝지어 새 분자',w/2,272,'#ffd60a',24)},
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');rr(c,206,170,84,100,10,'#efe6c8');c.fillStyle='#e9d58e';c.beginPath();c.ellipse(248,172,30,7,0,0,6.2832);c.fill();
     c.strokeStyle='#4a3a2a';c.lineWidth=5;c.beginPath();c.moveTo(248,172);c.lineTo(250,140);c.stroke();RX1.flame(c,250,142,.72,t);
-    label(c,'타기',100,80,'#ff9a6b',28);label(c,'(화학)',100,114,'#ff9a6b',22);label(c,'융해·기화',396,196,'#9fd0ff',28);label(c,'(물리)',396,230,'#9fd0ff',22)}
+    label(c,'연소',100,80,'#ff9a6b',28);label(c,'(화학)',100,114,'#ff9a6b',22);label(c,'융해·기화',396,196,'#9fd0ff',28);label(c,'(물리)',396,230,'#9fd0ff',22)}
 ];
 }catch(e){console.error(e)}
 runScenes();

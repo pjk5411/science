@@ -191,7 +191,7 @@ def tail_scenes(m):
     out += f'''
 <!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>{END_BIG if m.get('big') else ''}
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>{END_BIG if m.get('big') else (END_TIGHT if m.get('endtight') else '')}
   <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
   <div class="abs card st" data-s="{len(e['cards']) + 1}" style="left:190px;top:848px;width:1390px;padding:14px 44px">
     <div class="mute mid">{e.get('nextlabel', '다음 시간 궁금증')}</div>
@@ -213,6 +213,13 @@ END_BIG = ('''
   #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
   #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
   #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>''')
+
+
+# 카드 제목이 길 때(meta "endtight": true): 제목줄 여백을 줄이고 한 줄로
+END_TIGHT = ('''
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>''')
 
 
 def build_scenes(m, body):
