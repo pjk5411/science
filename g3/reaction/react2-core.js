@@ -194,8 +194,9 @@ function createGas() {
     if (S.liq === 'vin' && S.soda < .93) log('soda', name() + ' · 탄산수소 나트륨 가루가 <b>조금씩 줄어요.</b>');
     if (S.cloud > .3) { seen.cloud = 1; log('cloud', name() + ' · 석회수: <b>뿌옇게 흐려져요.</b>' + (S.paper ? '' : ' 검은 종이를 대면 더 잘 보여요.')); }
     if (S.paper && S.cloud > .2) log('paper', '검은 종이를 대니 <b>흐림이 뚜렷하게</b> 보여요.');
-    if (S.liq === 'water' && S.L > .3) { seen.water = 1; log('water', name() + ' · 플라스크 안: <b>기포가 생기지 않아요.</b>'); }
-    if (S.liq === 'water' && S.L > .9) { if (S.inJar) log('water2', name() + ' · 석회수: <b>변화가 없어요.</b>'); }
+    /* 물: 조금만 부어도(예전에는 3 mL 넘게 부어야 기록됨) 잠시 지켜보면 기록. 석회수 쪽은 고무관 끝을 넣고 2초 지켜보면 기록 */
+    if (S.liq === 'water' && S.L > .04) { sus.w = (sus.w || 0) + dt; if (sus.w > 1.5) { seen.water = 1; log('water', name() + ' · 플라스크 안: <b>기포가 생기지 않아요.</b>'); } }
+    if (S.liq === 'water' && S.L > .04 && S.inJar) { sus.wj = (sus.wj || 0) + dt; if (sus.wj > 2) log('water2', name() + ' · 석회수: <b>변화가 없어요.</b>'); }
     if (S.liq === 'vin' && S.poured >= .999 && S.fv < .001 && S.A < .002 && said.cloud) log('end', '식초를 다 넣었더니 기포가 멈췄어요. 석회수는 흐린 그대로예요.');
   }
   function guide() {
@@ -205,7 +206,7 @@ function createGas() {
     if (!S.inJar && (S.L > .02 || S.o > .15)) return '고무관 끝을 끌어 석회수 속에 넣어요';
     if (S.cloud > .2 && !S.paper) return '검은 종이를 끌어 집기병 뒤에 대 보세요';
     if (S.liq === 'vin' && said.end) return '[처음으로]를 누르고 물로도 해 보세요';
-    if (S.liq === 'water' && S.L > .9) return '식초로 했을 때와 무엇이 다른지 비교해요';
+    if (S.liq === 'water' && said.water2) return '식초로 했을 때와 무엇이 다른지 비교해요';
     return '플라스크 안과 석회수를 번갈아 살펴봐요';
   }
   function draw(c) {
