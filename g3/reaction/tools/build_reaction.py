@@ -52,7 +52,9 @@ end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.messag
 end = tail.index(end_mark) + len(end_mark)
 common = (SRC / 'rx-common.js').read_text(encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
-core = (SRC / 'react1-core.js').read_text(encoding='utf-8') + '\n' if 'RX1' in sims else ''
+# 실험 core(src/reactN-core.js, 전역 RXN)는 sims 에서 그 이름을 쓸 때만 넣는다
+core = ''.join((SRC / f'react{k}-core.js').read_text(encoding='utf-8') + '\n'
+               for k in range(1, 10) if (SRC / f'react{k}-core.js').exists() and f'RX{k}' in sims)
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (화학 반응 단원 게임 모음 reaction-games.js)
@@ -84,7 +86,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '마그네슘 리본을 구부리고 태워 염산 대 보기, 입자 돋보기, 양초 관찰 · 게임 변화 감식반 · 정리 카드'}
+DESC = {1: '마그네슘 리본을 구부리고 태워 염산 대 보기, 입자 돋보기, 양초 관찰 · 게임 변화 감식반 · 정리 카드',
+        2: '탄산수소 나트륨에 식초 떨어뜨려 석회수 확인, 물과 비교, 입자 돋보기, 지시약 색 변화 · 게임 석회수 탐정 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g3' / 'reaction' / 'src').glob('lesson*.meta.json')):
     mm = json.loads(f.read_text(encoding='utf-8'))

@@ -1008,21 +1008,22 @@ const eeMotor10 = (make, hint, tools) => (it, el, prev) => {
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
 
-/* 3학년 화학 반응 1차시 : 마그네슘 리본 · 입자 돋보기 · 촛불 (g3/reaction/react1-core.js 를 교사 화면과 함께 씀) */
-let RX1_LOAD = null;
-function loadRx1() {
-  if (window.RX1) return Promise.resolve();
-  if (!RX1_LOAD) {
-    RX1_LOAD = new Promise((res, rej) => {
+/* 3학년 화학 반응 : 1차시 마그네슘 리본 · 입자 돋보기 · 촛불 (react1-core.js → window.RX1)
+   2차시 석회수 장치 · 입자 돋보기 · 지시약 (react2-core.js → window.RX2) · 교사 화면과 같은 core 를 씀 */
+const RX_LOAD = {};
+function loadRx(k) {
+  if (window['RX' + k]) return Promise.resolve();
+  if (!RX_LOAD[k]) {
+    RX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react1-core.js?v=20261211r3';
-      sc.onload = res; sc.onerror = () => { RX1_LOAD = null; rej(new Error('load')); };
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261211s1';
+      sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
-  return RX1_LOAD;
+  return RX_LOAD[k];
 }
-const rx1Sim = (make, hint) => (it, el, prev) => {
+const rxSim = (k, make, hint) => (it, el, prev) => {
   const past = (prev && prev.n) || 0;
   el.innerHTML = mission(it) +
     '<div class="sim" style="margin-top:12px"><canvas id="rxCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
@@ -1031,16 +1032,17 @@ const rx1Sim = (make, hint) => (it, el, prev) => {
     '<div id="rxLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
   const cv = el.querySelector('#rxCv'), log = el.querySelector('#rxLog');
   let core = null, best = past;
-  const loopObj = canvasLoop(cv, 1120, 760, () => core, (k) => {
-    k.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)'; d.innerHTML = s; log.appendChild(d); });
-    best = Math.max(best, k.info().n);
+  const loopObj = canvasLoop(cv, 1120, 760, () => core, (c) => {
+    c.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)'; d.innerHTML = s; log.appendChild(d); });
+    best = Math.max(best, c.info().n);
   });
   canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
   el.querySelector('#rxRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; } });
-  loadRx1().then(() => { core = window.RX1[make](); loopObj.start(); })
+  loadRx(k).then(() => { core = window['RX' + k][make](); loopObj.start(); })
     .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
+const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint);
 
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
@@ -1050,5 +1052,6 @@ export const SIMS = {
   'sim-swing': eeForce9('createSwing', '스위치를 누르고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요. 자석은 좌우로 끌 수 있어요.', true), 'sim-pole9': eeForce9('createPole', '자석과 전지를 눌러 바꾸고, 먼저 골라 보세요.'),
   'sim-motor': eeMotor10('createMotor', '스위치를 누르고, 코일이 멈추려는 때에 방향 바꾸기를 눌러요. 그다음 정류자를 연결해요.', [['auto', '정류자 연결'], ['strong', '센 자석'], ['flipMagnet', '자석 뒤집기']]), 'sim-speaker': eeMotor10('createSpeaker', '왼쪽 전류 손잡이를 위아래로 끌어요.', [['ac', '번갈아 흘리기'], ['fast', '빠르게'], ['big', '전류 세게']]),
   'sim-rx-mg': rx1Sim('createBench', '아래 도구를 끌어 접시로 가져가요. 휴대폰은 가로로 돌리면 더 크게 보여요.'), 'sim-rx-lens': rx1Sim('createLens', '가열 장치와 전원을 끌어 점선 자리에 놓아요.'), 'sim-rx-candle': rx1Sim('createCandle', '돋보기를 끌어 양초의 여러 곳에 대고 잠시 기다려요.'),
+  'sim-rx-gas': rx2Sim('createGas', '병을 끌어 깔때기에 붓고, 파란 손잡이로 핀치 집게를 열어요. 고무관 끝은 석회수 속으로 끌어요.'), 'sim-rx-view': rx2Sim('createView', '돋보기를 끌어 기포, 고무관, 석회수에 대고 잠시 기다려요.'), 'sim-rx-ind': rx2Sim('createInd', '스포이트를 끌어 플라스크 위에 대고 있으면 한 방울씩 떨어져요.'),
   ...GAS_SIMS,
 };
