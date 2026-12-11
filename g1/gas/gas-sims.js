@@ -1,4 +1,5 @@
 // 기체의 성질 단원 · 학생 기기에서 직접 조작하는 시뮬레이션
+import './doll-core.js?v=20261211g5';
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -333,7 +334,153 @@ function simTemp(it, el, prev) {
   return () => ({ T: st.T });
 }
 
+/* ===== 5차시 · 오줌싸개 인형 : 인형과 주전자를 직접 끌어요. 계산은 doll-core.js ===== */
+function logBox(el) { return (list) => { el.innerHTML = list.length ? list.map((t, i) => '<div style="padding:5px 0;border-bottom:1px solid #e5e5ea"><b>' + (i + 1) + '</b> ' + t + '</div>').join('') : '<span class="mute">해 본 것이 여기에 차례로 쌓여요.</span>'; }; }
+function simDoll(it, el, prev) {
+  const C = globalThis.DollCore, SC = .65, SHELF = { x: 105, y: 200 }, HT = { x: 170, y: 432 }, CT = { x: 440, y: 432 }, KH = { x: 535, y: 105 };
+  let d, pos, held, kt, kheld, pouring, cut, bubbles, log, ep, squirt = !!(prev && prev.squirt), t = 0, last = 0, maxR;
+  function reset() { d = C.make(); pos = 'shelf'; held = null; kt = Object.assign({}, KH); kheld = false; pouring = false; cut = false; bubbles = []; log = []; ep = null; maxR = 0; sync(); }
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 450"></svg></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip" id="xr">속 들여다보기</button><button class="chip" id="rs">처음으로</button></div>' +
+    '<div class="card small" style="padding:10px 16px;margin-top:10px;background:#f5f5f7;max-height:300px;overflow:auto" id="log"></div>';
+  const sv = el.querySelector('#sv'), show = logBox(el.querySelector('#log'));
+  function sync() { show(log); const b = el.querySelector('#xr'); b.classList.toggle('sel', cut); b.textContent = cut ? '겉모습 보기' : '속 들여다보기'; }
+  const where = () => held ? held : pos === 'hot' ? HT : pos === 'cold' ? CT : SHELF;
+  const overHead = (k) => { const p = where(); return pos === 'shelf' && !held && Math.abs(k.x - 55 - p.x) < 75 && k.y < p.y - 120 + 40; };
+  function endEp() { if (!ep) return; if (ep.k === 'hot') log.push('<b>뜨거운 물</b>에 담금 → ' + (ep.air > .02 ? '구멍에서 공기 방울이 보글보글' : '방울이 거의 안 나옴'));
+    else if (ep.k === 'cold') log.push('<b>찬물</b>에 담금 → 겉으로는 조용함 <span class="mute">(속을 들여다봐요)</span>');
+    else log.push('<b>머리에 뜨거운 물</b> 붓기 → ' + (maxR > 1.5 ? '물줄기가 힘차게 ' + maxR.toFixed(1) + ' m' : maxR > .15 ? '물줄기가 약하게 ' + maxR.toFixed(1) + ' m' : '물줄기가 안 나옴'));
+    ep = null; sync(); }
+  dragSv(sv, 600, 450, {
+    down: (p) => { if (Math.hypot(p.x - kt.x, p.y - kt.y) < 55) { kheld = true; endEp(); pouring = false; return true; }
+      const w = where(); if (Math.abs(p.x - w.x) < 65 && p.y < w.y + 8 && p.y > w.y - 160) { endEp(); held = { x: p.x, y: p.y + 75 }; return true; } return false; },
+    move: (p) => { if (kheld) { kt = { x: p.x, y: p.y }; pouring = overHead(kt); } else if (held) held = { x: cl(p.x, 50, 550), y: cl(p.y + 75, 150, 440) }; },
+    up: (p) => { if (kheld) { kheld = false; if (overHead(kt)) { pouring = true; kt = { x: where().x + 55, y: where().y - 168 }; maxR = 0; ep = { k: 'pour', s: 0 }; } else { pouring = false; kt = Object.assign({}, KH); } }
+      else if (held) { pos = held.y > 285 ? (held.x < 305 ? 'hot' : 'cold') : 'shelf'; held = null; if (pos !== 'shelf') ep = { k: pos, s: 0, air: 0 }; } } });
+  el.querySelector('#xr').onclick = () => { cut = !cut; sync(); };
+  el.querySelector('#rs').onclick = reset;
+  reset();
+  anim(el, (ms) => {
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms; t += dt;
+    const sub = !held && pos !== 'shelf';
+    const env = sub ? { Tt: pos === 'hot' ? C.HOT : C.COLD, tau: 1.1, sub: true } : pouring ? { Tt: 363, tau: 1.8, sub: false } : { Tt: C.ROOM, tau: 60, sub: false };
+    const rch = pouring && !sub ? C.reach(d, 363) : 0; if (rch > maxR) maxR = rch; if (maxR > 1.5) squirt = true;
+    const r = C.step(d, dt, env), p = where();
+    if (sub && r.outA + r.outW > 4e-4) { bubbles.push({ x: p.x + C.HOLE.x * SC + 4, y: p.y + C.HOLE.y * SC, s: 3 + Math.random() * 4 }); if (ep) ep.air += r.outA; }
+    bubbles.forEach((b) => { b.y -= 75 * dt; b.x += Math.sin(b.y / 9) * .6; }); bubbles = bubbles.filter((b) => b.y > 305);
+    if (ep) { ep.s += dt; if (ep.s > (ep.k === 'pour' ? 5 : 4.5)) { const k = ep.k; endEp(); if (k === 'pour') { pouring = false; kt = Object.assign({}, KH); } } }
+    let s = '<rect width="600" height="450" rx="14" fill="#f7f3ec"/><rect x="0" y="262" width="600" height="7" fill="#b9a58c"/><rect x="40" y="200" width="130" height="62" rx="6" fill="#d8c7ae"/>';
+    s += C.tub(HT.x, 322, 442, 230, true, false) + C.tub(CT.x, 322, 442, 230, false, false);
+    s += C.svg(d, p.x, p.y, SC, { cut }) + C.tub(HT.x, 322, 442, 230, true, true) + C.tub(CT.x, 322, 442, 230, false, true);
+    s += bubbles.map((b) => '<circle cx="' + b.x.toFixed(1) + '" cy="' + b.y.toFixed(1) + '" r="' + b.s.toFixed(1) + '" fill="#fff" stroke="#6aa9d8" stroke-width="1.5"/>').join('');
+    s += text(HT.x - 78, 290, '뜨거운 물', R, 17) + text(CT.x + 80, 290, '찬물', B, 17);
+    if (pouring) { const sx = kt.x - 58, sy = kt.y + 14; s += '<path d="M' + sx + ' ' + sy + 'Q' + (p.x + 6) + ' ' + (sy + 6) + ' ' + p.x + ' ' + (p.y - 150) + '" fill="none" stroke="#ff9f7a" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="M' + p.x + ' ' + (p.y - 150) + 'q-42 18 -44 74M' + p.x + ' ' + (p.y - 150) + 'q40 16 42 60" fill="none" stroke="#ff9f7a" stroke-width="4" stroke-linecap="round" opacity=".6"/>'; }
+    if (rch > .05) s += C.jet(p.x + C.HOLE.x * SC + 2, p.y + C.HOLE.y * SC, 262, rch * 115, t);
+    s += C.kettle(kt.x, kt.y, pouring || kheld) + text(kt.x, kt.y + 52, pouring || kheld ? '' : '뜨거운 물 주전자', GR, 15);
+    s += text(590, 22, '인형과 주전자를 끌어 보세요 · 시간은 빠르게 흘러요', GR, 15, 'end');
+    if (cut) s += text(590, 44, '주황 점 = 인형 속 공기 입자 ' + Math.round(34 * d.n) + '개(모형) · 파랑 = 물', GR, 15, 'end');
+    sv.innerHTML = s;
+  });
+  return () => ({ squirt });
+}
+/* ===== 5차시 · 빨대 속 공기 : 얼음과 뜨거운 물을 끌어 넣어 물의 온도를 바꿔요 ===== */
+function simStraw(it, el, prev) {
+  const st = { T: 50, Tt: 50, recs: prev && prev.recs ? prev.recs.slice() : [] }; let held = null, last = 0;
+  const marks = (T) => 35.5 * (T + 273) / 298;
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">지금 값 기록하기</button><button class="chip" id="rs">처음으로</button></div>' +
+    '<div class="card small" style="padding:10px 16px;margin-top:10px;background:#f5f5f7" id="tb"></div>';
+  const sv = el.querySelector('#sv'), tb = el.querySelector('#tb');
+  function table() { tb.innerHTML = st.recs.length ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 24px">' + st.recs.map((r) => '<div>' + r[0] + ' °C → <b>' + r[1].toFixed(1) + '칸</b></div>').join('') + '</div>' : '<span class="mute">온도를 바꿔 가며 기록해 보세요.</span>'; }
+  dragSv(sv, 600, 440, {
+    down: (p) => { if (p.x > 14 && p.x < 130 && p.y > 40 && p.y < 118) { held = { k: 'ice', x: p.x, y: p.y }; return true; } if (p.x > 150 && p.x < 290 && p.y > 30 && p.y < 120) { held = { k: 'hot', x: p.x, y: p.y }; return true; } return false; },
+    move: (p) => { held.x = p.x; held.y = p.y; },
+    up: (p) => { if (p.x > 30 && p.x < 290 && p.y > 130) st.Tt = cl(st.Tt + (held.k === 'ice' ? -5 : 5), 5, 60); held = null; } });
+  el.querySelector('#rec').onclick = () => { const T = Math.round(st.T); if (st.recs.some((r) => Math.abs(r[0] - T) < 3)) { tb.insertAdjacentHTML('beforeend', '<div class="mute">거의 같은 온도는 이미 기록했어요.</div>'); return; } st.recs.push([T, Math.round(marks(st.T) * 2) / 2]); st.recs.sort((a, b) => b[0] - a[0]); if (st.recs.length > 8) st.recs.pop(); table(); };
+  el.querySelector('#rs').onclick = () => { st.T = st.Tt = 50; st.recs = []; table(); };
+  table();
+  const ice = (x, y) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M-18 -12L-6 -20H20L18 12L6 20H-18Z" fill="#cdeeff" stroke="#4fa8d8" stroke-width="2.5" stroke-linejoin="round"/><path d="M-18 -12H6L20 -20M6 -12V20" fill="none" stroke="#4fa8d8" stroke-width="2"/></g>';
+  anim(el, (ms) => {
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms; st.T += (st.Tt - st.T) * (1 - Math.exp(-dt / 1.6));
+    const C = globalThis.DollCore, n = marks(st.T), u = cl((st.T - 5) / 55, 0, 1), wc = 'rgb(' + Math.round(80 + 175 * u) + ',' + Math.round(170 - 40 * u) + ',' + Math.round(240 - 160 * u) + ')';
+    let s = '<rect width="600" height="440" rx="14" fill="#f7f3ec"/>' + ice(48, 80) + ice(92, 70) + ice(70, 100) + text(70, 138, '얼음', B, 16) + C.kettle(225, 72, false) + text(225, 138, '뜨거운 물', R, 16);
+    s += '<rect x="55" y="170" width="220" height="240" fill="' + wc + '" opacity=".35"/><path d="M45 152L55 168V410H275V168L285 152" fill="none" stroke="#8e99a6" stroke-width="5" stroke-linejoin="round"/>';
+    const dy = 400 - n * 5;
+    s += '<rect x="153" y="176" width="24" height="226" rx="3" fill="#fff" fill-opacity=".7" stroke="#6b7680" stroke-width="2"/><rect x="153" y="398" width="24" height="10" fill="#d93025"/><rect x="154" y="' + (dy - 9) + '" width="22" height="11" rx="4" fill="#1e8e3e"/><path d="M180 ' + (dy - 4) + 'L318 70M180 ' + (dy + 2) + 'L318 400" stroke="#b9a58c" stroke-width="1.5" stroke-dasharray="5 5"/>';
+    /* 온도계 */
+    s += '<rect x="235" y="180" width="12" height="190" rx="6" fill="#fff" stroke="#6b7680" stroke-width="2"/><rect x="238" y="' + (366 - st.T * 2.8) + '" width="6" height="' + (st.T * 2.8 + 8) + '" fill="#d93025"/><circle cx="241" cy="378" r="11" fill="#d93025"/>' + text(165, 434, '물 ' + st.T.toFixed(0) + ' °C', '#1d1d1f', 22);
+    /* 확대 창 : 32 ~ 41칸 */
+    const Y = (m) => 400 - (m - 32) * 36;
+    s += '<rect x="318" y="46" width="270" height="376" rx="16" fill="#fff" stroke="#b9a58c" stroke-width="3"/>' + text(453, 36, '확대해서 본 방울', GR, 16);
+    s += '<rect x="400" y="60" width="90" height="352" fill="#f1f6fb" stroke="#6b7680" stroke-width="3"/>';
+    for (let m = 32; m <= 41; m++) s += '<line x1="400" y1="' + Y(m) + '" x2="428" y2="' + Y(m) + '" stroke="#5f6368" stroke-width="3"/><line x1="400" y1="' + (Y(m) - 18) + '" x2="416" y2="' + (Y(m) - 18) + '" stroke="#5f6368" stroke-width="1.5"/>' + text(388, Y(m) + 6, m, GR, 17, 'end');
+    s += '<rect x="402" y="' + (Y(n) - 26) + '" width="86" height="26" rx="10" fill="#1e8e3e"/>' + text(498, Y(n) - 7, '방울', G, 16, 'start') + text(498, Y(n) + 20, '↓ 갇힌', GR, 14, 'start') + text(498, Y(n) + 38, '  공기', GR, 14, 'start');
+    if (held) s += held.k === 'ice' ? ice(held.x, held.y) : C.kettle(held.x, held.y, true);
+    s += text(300, 18, '', GR, 14);
+    sv.innerHTML = s;
+  });
+  return () => ({ recs: st.recs });
+}
+/* ===== 5차시 도전(교육과정 밖) ① · 계속 식히면 부피는? : 273 mL(0 °C) 기체는 1 °C마다 1 mL씩 변해요 ===== */
+function simKelvin(it, el, prev) {
+  const st = { t: 20, pts: [], guess: null, line: !!(prev && prev.line) }; let drag = false;
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">점 찍기</button><button class="chip" id="rs">처음으로</button></div>' +
+    '<div class="small" style="margin-top:12px;font-weight:700">선을 왼쪽으로 늘이면 부피가 0이 되는 온도는?</div>' + chips('g', ['약 −100 °C', '약 −273 °C', '약 −1000 °C'], null) +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip" id="ext">선 늘여 보기</button></div><div class="card small" style="padding:10px 16px;margin-top:10px;background:#fff4d6" id="res"></div>';
+  const sv = el.querySelector('#sv'), res = el.querySelector('#res');
+  const X = (t) => 70 + (t + 300) * 1.22, Y = (v) => 395 - v * .82, tx = (t) => 90 + (t + 150) * 1.7;
+  function say(m) { res.innerHTML = st.line ? '1 °C 내릴 때마다 <b>0 °C 때 부피의 1/273</b>씩 줄어요.<br><b>V = V₀ × (1 + t/273)</b><br>−273 °C를 0으로 다시 센 온도가 <b>절대 온도 T = t + 273 (K)</b> · 부피는 T에 비례해요.<br><span class="mute">점선은 가상이에요. 실제 기체는 그 전에 액체·고체가 돼요.</span>' : (m || '<span class="mute">손잡이를 끌어 온도를 바꾸고, 서로 다른 온도 3곳에 점을 찍어 보세요.</span>'); }
+  function draw() {
+    const v = 273 + st.t; let s = '<rect width="600" height="440" rx="14" fill="#fff"/>';
+    s += '<line x1="90" y1="34" x2="515" y2="34" stroke="#d2d2d7" stroke-width="10" stroke-linecap="round"/><circle cx="' + tx(st.t) + '" cy="34" r="19" fill="' + O + '" stroke="#fff" stroke-width="4"/>' + text(90, 70, '−150', GR, 14) + text(515, 70, '100 °C', GR, 14) + text(300, 74, st.t + ' °C · ' + v + ' mL', B, 22);
+    s += '<path d="M' + X(0) + ' 395V92" stroke="#c7c7cc" stroke-width="2"/><path d="M50 395H580" stroke="#5f6368" stroke-width="3"/><path d="M' + X(0) + ' 92l-6 12h12z" fill="#5f6368"/><path d="M588 395l-12 -6v12z" fill="#5f6368"/>' + text(X(0) + 10, 102, '부피(mL)', GR, 15, 'start') + text(585, 436, '온도(°C)', GR, 15, 'end');
+    [-200, -100, 0, 100].forEach((t) => { s += '<line x1="' + X(t) + '" y1="395" x2="' + X(t) + '" y2="402" stroke="#5f6368" stroke-width="2"/>' + text(X(t), 420, t, GR, 14); });
+    [100, 200, 273].forEach((q) => { s += text(X(0) - 8, Y(q) + 5, q, GR, 13, 'end') + '<line x1="' + (X(0) - 4) + '" y1="' + Y(q) + '" x2="' + (X(0) + 4) + '" y2="' + Y(q) + '" stroke="#5f6368" stroke-width="2"/>'; });
+    if (st.pts.length >= 3 || st.line) s += '<line x1="' + X(-150) + '" y1="' + Y(123) + '" x2="' + X(100) + '" y2="' + Y(373) + '" stroke="' + R + '" stroke-width="3"/>';
+    if (st.line) s += '<line x1="' + X(-273) + '" y1="' + Y(0) + '" x2="' + X(-150) + '" y2="' + Y(123) + '" stroke="' + R + '" stroke-width="3" stroke-dasharray="9 7"/><circle cx="' + X(-273) + '" cy="395" r="8" fill="' + R + '"/>' + text(X(-273) - 14, 368, '−273 °C', R, 18);
+    st.pts.forEach((t) => { s += '<circle cx="' + X(t) + '" cy="' + Y(273 + t) + '" r="7" fill="' + B + '"/>'; });
+    sv.innerHTML = s;
+  }
+  dragSv(sv, 600, 440, { down: (p) => { if (p.y < 62) { drag = true; st.t = Math.round(cl((p.x - 90) / 1.7 - 150, -150, 100)); draw(); return true; } return false; }, move: (p) => { st.t = Math.round(cl((p.x - 90) / 1.7 - 150, -150, 100)); draw(); }, up: () => { drag = false; } });
+  el.querySelector('#rec').onclick = () => { if (!st.pts.some((t) => Math.abs(t - st.t) < 15)) st.pts.push(st.t); say(st.pts.length < 3 ? '<span class="mute">점 ' + st.pts.length + '개 · 조금 떨어진 온도에 더 찍어요.</span>' : '점들이 한 직선 위에 있어요. 왼쪽으로 늘이면 어디에 닿을까요?'); draw(); };
+  el.querySelectorAll('.chip[data-g="g"]').forEach((b) => { b.onclick = () => { st.guess = b.dataset.o; el.querySelectorAll('.chip[data-g="g"]').forEach((x) => x.classList.toggle('sel', x === b)); }; });
+  el.querySelector('#ext').onclick = () => { if (st.pts.length < 3) { say('먼저 점을 3개 찍어요.'); return; } if (!st.guess) { say('먼저 예상을 골라요.'); return; } st.line = true; say(); draw(); };
+  el.querySelector('#rs').onclick = () => { st.t = 20; st.pts = []; st.guess = null; st.line = false; el.querySelectorAll('.chip[data-g="g"]').forEach((x) => x.classList.remove('sel')); say(); draw(); };
+  st.line = false; say(); draw();
+  return () => ({ line: st.line, guess: st.guess, pts: st.pts });
+}
+/* ===== 5차시 도전(교육과정 밖) ② · 부피가 다 커진 뒤에도 더 자주 부딪칠까? (바깥 압력 일정) =====
+   부피 ∝ T, 입자 빠르기 ∝ √T → 벽 같은 넓이에 부딪히는 횟수 ∝ 빠르기/부피 ∝ 1/√T, 한 번의 세기 ∝ √T, 곱(압력) 일정 */
+function simCollide(it, el, prev) {
+  const st = { C: 27, Vd: 1, guess: null, recs: [] }; let last = 0, acc = 0;
+  const V = () => (st.C + 273) / 300, f = (x) => x.toFixed(2);
+  const g = PG([42, 250, 262, 380], 18, 2, 7, .2);
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
+    '<div class="small" style="font-weight:700">부피가 다 커진 뒤, 벽의 같은 넓이에 부딪히는 횟수는 처음보다?</div>' + chips('g', ['많아진다', '같다', '적어진다'], null) +
+    '<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="chip sel" id="rec">지금 상태 재기</button><button class="chip" id="rs">처음으로</button></div><div class="card small" style="padding:10px 16px;margin-top:10px;background:#f5f5f7" id="tb"></div>';
+  const sv = el.querySelector('#sv'), tb = el.querySelector('#tb');
+  function table(m) { tb.innerHTML = (st.recs.length ? '<table style="width:100%;border-collapse:collapse;text-align:center"><tr><th>온도</th><th>부피</th><th>횟수<br><span class="mute">(같은 넓이)</span></th><th>한 번의 세기</th><th>압력</th></tr>' + st.recs.map((c) => { const k = (c + 273) / 300; return '<tr><td>' + c + ' °C</td><td>' + f(k) + '배</td><td>' + f(1 / Math.sqrt(k)) + '배</td><td>' + f(Math.sqrt(k)) + '배</td><td>1.00배</td></tr>'; }).join('') + '</table>' : '<span class="mute">예상을 고른 뒤, 온도계를 끌어 데우고 「지금 상태 재기」를 눌러요.</span>') + (m ? '<div style="margin-top:6px;font-weight:700">' + m + '</div>' : ''); }
+  const set = (y) => { st.C = Math.round(cl(27 + (380 - y) / 300 * 300, 27, 327)); };
+  dragSv(sv, 600, 440, { down: (p) => { if (p.x > 330 && p.x < 440) { set(p.y); return true; } return false; }, move: (p) => set(p.y), up: () => {} });
+  el.querySelectorAll('.chip[data-g="g"]').forEach((b) => { b.onclick = () => { st.guess = b.dataset.o; el.querySelectorAll('.chip[data-g="g"]').forEach((x) => x.classList.toggle('sel', x === b)); }; });
+  el.querySelector('#rec').onclick = () => { if (!st.guess) { table('먼저 예상을 골라요.'); return; } if (Math.abs(st.Vd - V()) > .03) { table('피스톤이 멈춘 뒤에 재요.'); return; } if (!st.recs.includes(st.C)) st.recs.push(st.C); if (st.recs.length > 5) st.recs.shift(); table(st.C >= 150 ? '더 <b>드물게</b>, 하지만 더 <b>세게</b> 부딪혀서 압력은 처음과 같아요.' : ''); };
+  el.querySelector('#rs').onclick = () => { st.C = 27; st.Vd = 1; st.recs = []; st.guess = null; el.querySelectorAll('.chip[data-g="g"]').forEach((x) => x.classList.remove('sel')); g.b = [42, 250, 262, 380]; g.pb = g.b.slice(); g.p = []; g.set(18); table(); };
+  table();
+  anim(el, (ms) => {
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms; st.Vd += (V() - st.Vd) * (1 - Math.exp(-dt / .8));
+    const top = 380 - 130 * st.Vd; g.b = [42, top, 262, 380]; g.v = 2 * Math.sqrt((st.C + 273) / 300); acc += dt * 60; let k = 0; while (acc >= 1 && k < 3) { g.step(); acc -= 1; k++; } acc = Math.min(acc, 1);
+    let s = '<rect width="600" height="440" rx="14" fill="#fff"/>' + cylS([40, 60, 264, 382], 'v', {}) + g.svg(st.C > 150 ? '#ff7a45' : B) + pistS([40, 60, 264, 382], 'v', top, { rod: 30, hw: 90 });
+    s += text(152, 412, '기체 입자 18개 (개수·크기 그대로)', GR, 15);
+    s += '<rect x="372" y="70" width="22" height="320" rx="11" fill="#f1f2f4" stroke="#8e8e93" stroke-width="2"/><rect x="376" y="' + (380 - (st.C - 27)) + '" width="14" height="' + (st.C - 27 + 8) + '" fill="' + R + '"/><circle cx="383" cy="400" r="20" fill="' + R + '"/><circle cx="383" cy="' + (380 - (st.C - 27)) + '" r="17" fill="' + O + '" stroke="#fff" stroke-width="4"/>' + text(383, 50, st.C + ' °C', R, 22);
+    s += text(515, 200, '↕ 온도 손잡이를', GR, 15) + text(515, 222, '끌어 보세요', GR, 15);
+    sv.innerHTML = s;
+  });
+  return () => ({ guess: st.guess, recs: st.recs });
+}
+
 export const GAS_SIMS = {
+  'sim-doll': simDoll, 'sim-straw': simStraw, 'sim-kelvin': simKelvin, 'sim-collide': simCollide,
   'sim-press': simPress, 'sim-boyle': simBoyle, 'sim-weights': simWeights, 'sim-bubble': simBubble,
   'sim-hotcold': simHotCold, 'sim-charles': simCharles, 'sim-temp': simTemp,
 };

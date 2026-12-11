@@ -1,5 +1,5 @@
 /* 기체의 성질 단원 기록 게임 (수업 화면 안 게임 장면) · games.js 와 같은 틀
-   - 장면 안 <div class="gm" data-game="ice|marsh|rocket|balloon|gsurv"> 에 게임을 그림
+   - 장면 안 <div class="gm" data-game="pee|ice|marsh|rocket|balloon|gsurv"> 에 게임을 그림
    - 학생 혼자 해 보기(solo)에서는 한 판이 끝날 때마다 기록을 학생 앱으로 보냄 → TV 순위표 · 수업 기록
    - 주소의 tries=N 이면 N판까지만 (선생님이 보낼 때 고른 기회 수)
    만든 사람: 주례중학교 박재국 · 무단 복제·배포 금지 */
@@ -446,7 +446,53 @@ const GW = { id: 'wtemp', n: 6, title: '물 온도 맞추기', link: '6차시 �
     hud('<b>' + Math.min(this.r + 1, 3) + ' / 3판</b>', '차이 합계 <b>' + this.sum + ' °C</b>');
   } };
 
-const GAMES = { ice: GI, sensor: GP, wtemp: GW, marsh: GM, rocket: GR, balloon: GB, gsurv: GS }; let G = GAMES[root.dataset.game]; if (!G) return;
+/* ---------- 기체 5차시 물줄기 과녁 맞히기 (온도와 부피) ---------- */
+const GD = { id: 'pee', n: 5, title: '물줄기 과녁 맞히기', link: '5차시 오줌싸개 인형의 비밀',
+  how: '인형을 끌어 원하는 곳에 담갔다가 선반에 올려놓고, 머리에 부을 물의 온도를 정해 「붓기」를 누르세요. 물줄기가 과녁에 떨어지게! 세 판이고, 판마다 붓기는 한 번이에요.',
+  note: '기록 기준: 세 판에서 과녁과 떨어진 거리의 합. 작을수록 좋아요. (실험을 단순하게 만든 모형이에요.)',
+  better: 'low', fmt: (v) => v.toFixed(2) + ' m',
+  targets: [1.2, 2.4, 1.8], PX: 280, ambient: true,
+  SH: { x: 150, y: 270 }, HT: { x: 280, y: 585 }, CT: { x: 640, y: 585 },
+  init() { this.r = 0; this.sum = 0; this.res = []; this.fresh(); },
+  fresh() { this.d = window.DollCore.make(); this.pos = 'shelf'; this.held = null; this.pouring = false; this.rch = 0; this.land = 0; this.pt = 0; },
+  ui() { return '<div class="grow"><span class="chipb" id="pChip"></span></div><div class="grow"><span>붓는 물의 온도</span><span class="val" id="pO"></span></div><div class="grow"><button class="gb gh" id="pm">−</button><input type="range" id="pv" min="20" max="100" step="2" value="60"><button class="gb gh" id="pp">+</button></div><div class="grow"><button class="gb" id="pgo" style="min-width:200px">머리에 붓기</button><button class="gb gh" id="pre">이번 판 다시 준비</button></div>'; },
+  bind() { const u = () => { $('#pO').textContent = $('#pv').value + ' °C'; };
+    $('#pv').oninput = u; $('#pm').onclick = () => { $('#pv').stepDown(); u(); }; $('#pp').onclick = () => { $('#pv').stepUp(); u(); };
+    $('#pre').onclick = () => { if (!this.pouring && this.r < 3) { this.fresh(); msg(''); } }; $('#pgo').onclick = () => this.pour(); u(); this.chip(); },
+  chip() { const c = $('#pChip'); if (c) c.textContent = (Math.min(this.r, 2) + 1) + '판 과녁: ' + this.targets[Math.min(this.r, 2)].toFixed(1) + ' m'; },
+  where() { return this.held || (this.pos === 'hot' ? this.HT : this.pos === 'cold' ? this.CT : this.SH); },
+  down(e) { if (this.pouring || this.r >= 3) return; const p = pt(e), w = this.where(); if (Math.abs(p.x - w.x) < 90 && p.y < w.y + 10 && p.y > w.y - 200) this.held = { x: p.x, y: p.y + 90 }; },
+  move(e) { if (!this.held) return; const p = pt(e); this.held = { x: Math.max(60, Math.min(W - 60, p.x)), y: Math.max(200, Math.min(600, p.y + 90)) }; },
+  up() { if (!this.held) return; const h = this.held; this.pos = h.y > 400 ? (h.x < 460 ? 'hot' : 'cold') : 'shelf'; this.held = null; },
+  pour() {
+    if (this.pouring || this.r >= 3 || this.held) return; if (this.pos !== 'shelf') { msg('인형을 선반에 올려놓고 부어요.'); return; }
+    const C = window.DollCore, Tp = +$('#pv').value + 273, v = C.reach(this.d, Tp); this.pouring = true; this.Tp = Tp; this.rch = v; this.t = 0; $('#pgo').disabled = true; msg('');
+    setTimeout(() => {
+      const tg = this.targets[this.r], err = Math.round(Math.abs(v - tg) * 100) / 100; this.sum = Math.round((this.sum + err) * 100) / 100; this.res.push(tg.toFixed(1) + ' m 과녁에서 ' + err.toFixed(2) + ' m');
+      msg((v < .05 ? '물줄기가 안 나왔어요. 인형 속에 무엇이 들어 있어야 할까요?' : v.toFixed(2) + ' m에 떨어짐 · 과녁과 ' + err.toFixed(2) + ' m') , err < .2 ? 'ok' : ''); this.r++;
+      if (this.r >= 3) finish(this.sum, this.res.join(' · ')); else setTimeout(() => { this.fresh(); $('#pgo').disabled = false; this.chip(); }, 2400);
+    }, 1800);
+  },
+  draw() {
+    const C = window.DollCore, now = performance.now(), dt = Math.min(.05, this.pt ? (now - this.pt) / 1000 : .016); this.pt = now;
+    const sub = !this.held && this.pos !== 'shelf';
+    C.step(this.d, dt, sub ? { Tt: this.pos === 'hot' ? C.HOT : C.COLD, tau: .7, sub: true } : this.pouring ? { Tt: this.Tp, tau: 1.8, sub: false } : { Tt: C.ROOM, tau: 60, sub: false });
+    const p = this.where(), SC = .8, yg = 350, x0 = this.SH.x + C.HOLE.x * SC + 2, y0 = this.SH.y + C.HOLE.y * SC, tg = this.targets[Math.min(this.r, 2)], X = x0 + tg * this.PX;
+    let s = '<rect width="1100" height="619" fill="#f7f3ec"/><rect x="0" y="' + yg + '" width="1100" height="8" fill="#b9a58c"/><rect x="70" y="270" width="150" height="80" rx="8" fill="#d8c7ae"/>';
+    for (let m = .5; m <= 2.8; m += .5) s += '<rect x="' + (x0 + m * this.PX) + '" y="' + yg + '" width="2" height="16" fill="#8a6f56"/><text x="' + (x0 + m * this.PX) + '" y="' + (yg + 34) + '" font-size="15" text-anchor="middle" fill="#6e6e73">' + m + ' m</text>';
+    s += '<ellipse cx="' + X + '" cy="' + yg + '" rx="52" ry="10" fill="#d93025"/><ellipse cx="' + X + '" cy="' + yg + '" rx="32" ry="6" fill="#fff"/><ellipse cx="' + X + '" cy="' + yg + '" rx="13" ry="3" fill="#0066cc"/><text x="' + X + '" y="' + (yg - 20) + '" font-size="20" font-weight="700" text-anchor="middle" fill="#d93025">과녁 ' + tg.toFixed(1) + ' m</text>';
+    s += C.tub(this.HT.x, 450, 600, 320, true, false) + C.tub(this.CT.x, 450, 600, 320, false, false) + C.svg(this.d, p.x, p.y, SC, {}) + C.tub(this.HT.x, 450, 600, 320, true, true) + C.tub(this.CT.x, 450, 600, 320, false, true);
+    s += '<text x="' + (this.HT.x - 110) + '" y="420" font-size="20" font-weight="700" fill="#d93025">뜨거운 물</text><text x="' + (this.CT.x + 75) + '" y="420" font-size="20" font-weight="700" fill="#1a73e8">찬물</text>';
+    if (sub && this.pos === 'hot' && this.d.T < C.HOT - 4) for (let j = 0; j < 4; j++) { const u = (now / 700 + j / 4) % 1; s += '<circle cx="' + (p.x + C.HOLE.x * SC + 6) + '" cy="' + (p.y + C.HOLE.y * SC - u * 95) + '" r="' + (5 + j) + '" fill="#fff" stroke="#6aa9d8" stroke-width="2"/>'; }
+    if (this.pouring && this.r < 3) { s += '<path d="M' + (p.x + 62) + ' 66Q' + (p.x + 5) + ' 70 ' + p.x + ' ' + (p.y - 186) + '" fill="none" stroke="#ff9f7a" stroke-width="10" stroke-linecap="round"/>' + C.kettle(p.x + 120, 52, true); this.t += dt;
+      if (this.rch > .05) s += C.jet(x0, y0, yg, this.rch * this.PX * Math.min(1, this.t * 1.6), now / 1000); }
+    this.paint(s);
+    hud('<b style="color:#1d1d1f">' + Math.min(this.r + 1, 3) + ' / 3판</b>', '<span style="color:#1d1d1f">차이 합계 <b>' + this.sum.toFixed(2) + ' m</b></span>');
+  },
+  /* 인형 그림은 SVG라서 캔버스 위에 같은 크기의 SVG 층을 얹어 그려요 */
+  paint(s) { if (!this.layer || !this.layer.isConnected) { this.layer = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.layer.setAttribute('viewBox', '0 0 1100 619'); this.layer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; stage.insertBefore(this.layer, $('.ghud')); } this.layer.innerHTML = s; } };
+
+const GAMES = { pee: GD, ice: GI, sensor: GP, wtemp: GW, marsh: GM, rocket: GR, balloon: GB, gsurv: GS }; let G = GAMES[root.dataset.game]; if (!G) return;
 const draw0 = G.draw; G.draw = function () { ensureFit(); draw0.apply(G, arguments); };
 function start() {
   cancelAnimationFrame(raf); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;

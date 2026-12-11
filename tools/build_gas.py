@@ -111,6 +111,9 @@ def build(L):
   </div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>''',
         '서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)', ' data-sec="%s"' % L['last_sec']))
+    # 도전(교육과정 밖) 장면 : tools/gas/gNx.html 이 있으면 서술·도전 뒤에
+    if os.path.exists(os.path.join(R, 'tools', 'gas', 'g%d x.html'.replace(' ', '') % n)):
+        out.append('\n' + rd('g%dx.html' % n).replace('{{COPY}}', COPY))
     # O/X 수업 후
     ans = ', '.join('%d번 %s' % (i + 1, 'O' if a else 'X') for i, (t, a) in enumerate(L['ox']))
     out.append(sec('s-light', 'sc-ox-post', '내 생각 점검 · 수업 후',
@@ -137,7 +140,8 @@ def build(L):
     # 판서 도구(레이저·펜)는 장면을 넘기면 꺼지고, 단추·입력칸·카드를 누를 때는 그려지지 않는다
     eng = eng.replace("clearInk(); enter(scenes[cur]);", "clearInk(); if(tool)setTool(tool); enter(scenes[cur]);")
     eng = eng.replace("if(e.target.closest&&e.target.closest('.ui'))return;", "if(e.target.closest&&e.target.closest('.ui,button,input,select,.pick,.ansbtn,.opt,.chip,.mdl,.rvc'))return;")
-    js = SP + rd('common.js') + '\n' + answers + '\n' + rd('g%d.js' % n)
+    core = open(os.path.join(R, 'g1', 'gas', 'doll-core.js'), encoding='utf-8').read() + '\n' if n == 5 else ''
+    js = SP + core + rd('common.js') + '\n' + answers + '\n' + rd('g%d.js' % n)
     tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V
     page = h + '\n' + ''.join(out) + '\n' + chrome + eng + js + start + tags
     page = re.sub(r'\?v=2026[0-9a-z]+', '?v=' + V, page)

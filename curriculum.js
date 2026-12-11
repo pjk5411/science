@@ -76,12 +76,13 @@ export const UNITS = [
   {
     id: 'gas', grade: 1, course: '과학1', no: 6, title: '기체의 성질', area: '물질', dir: 'g1/gas/',
     standards: ['9과06-01', '9과06-02', '9과06-03'],
-    // 5차시는 형성평가, 9차시는 대단원 마무리라 수업 화면이 없어요.
+    // 9차시는 대단원 마무리라 수업 화면이 없어요.
     lessons: [
       { id: 'gas-1', n: 1, title: '기체의 압력', std: ['9과06-01'], page: 'gas1.html' },
       { id: 'gas-2', n: 2, title: '기체의 압력과 부피 (탐구)', std: ['9과06-02'], page: 'gas2.html' },
       { id: 'gas-3', n: 3, title: '보일 법칙', std: ['9과06-02'], page: 'gas3.html' },
       { id: 'gas-4', n: 4, title: '생활 속 압력과 부피', std: ['9과06-02'], page: 'gas4.html' },
+      { id: 'gas-5', n: 5, title: '오줌싸개 인형의 비밀', std: ['9과06-03'], page: 'gas5.html' },
       { id: 'gas-6', n: 6, title: '기체의 온도와 부피 (탐구)', std: ['9과06-03'], page: 'gas6.html' },
       { id: 'gas-7', n: 7, title: '샤를 법칙', std: ['9과06-03'], page: 'gas7.html' },
       { id: 'gas-8', n: 8, title: '생활 속 온도와 부피 · 단원 정리', std: ['9과06-03'], page: 'gas8.html' },
