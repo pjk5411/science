@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>화학 반응의 규칙성 3차시 · 화학 반응을 표현하는 화학 반응식 (1)</title>
+<meta name="lesson" content="reaction-3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 화학 반응 단원 3차시 · g3/reaction/tools/build_reaction.py 가 만든 파일이에요. 고칠 때는 g3/reaction/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 3차시 화학 반응을 표현하는 화학 반응식">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅰ. 화학 반응의 규칙성 · 3차시</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">물을 내뿜는<br>수소 버스</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">이 반응을 기호 한 줄로 쓸 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지난 시간 끝에 이런 궁금증이 있었죠. 화학 변화를 기호로 간단히 나타낼 수 있을까? 이 버스는 수소를 연료로 달려요. 그런데 배기구에서 매연 대신 물방울이 떨어져요. 오늘은 이 버스 안에서 일어나는 반응을 기호 한 줄로 쓰는 방법을 배워요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">화학 반응이 일어나면 원자의 종류와 수가 변한다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">화학 반응식에서 반응물은 화살표의 왼쪽에 쓴다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">양쪽 원자 수를 맞추려면 화학식의 첨자를 바꿔도 된다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화학 반응식에서 화살표(→) 대신 등호(=)를 써도 된다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">화학 반응을 기호로 어떻게 나타낼까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">화학 반응의 의미를 알고, 반응 전후 원자의 종류와 수가 변하지 않음을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">간단한 화학 반응을 화학 반응식으로 나타낼 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 화학 반응을 기호로 어떻게 나타낼까? (1단계) 첫째, 화학 반응의 의미를 알고, 반응 전후 원자의 종류와 수가 변하지 않음을 설명할 수 있다. (2단계) 둘째, 간단한 화학 반응을 화학 반응식으로 나타낼 수 있다.</div>
+</section>
+<!-- ============ 3. 도입 · 수소 버스 ============ -->
+<section class="scene s-dark" id="sc-bus" data-title="3 · 도입 · 물을 내뿜는 수소 버스" data-sec="3">
+  <div class="head"><div class="tag">3 화학 반응식 · 생각 열기</div><h1>수소 버스의 배기구에서는 무엇이 나올까?</h1></div>
+  <canvas id="busCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1140px;top:230px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">수소 버스는 <b>수소</b>와 공기 속 <b>산소</b>가 반응해 얻은 전기로 달리고, 배기구로 <b>물</b>이 나와요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1140px;top:452px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">이 변화를 글로 쓰면 「수소와 산소가 반응해 물이 생긴다」. 길고, 나라마다 말도 달라요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1140px;top:674px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4"><b>기호</b>로 짧게, 누구나 같은 뜻으로 쓸 수는 없을까요?</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수소를 연료로 달리는 버스예요. 지붕에 수소 탱크가 있어요. (1단계) 버스 안에서 수소와 공기 속 산소가 반응해 전기를 얻고, 배기구로는 매연 대신 물이 나와요. (2단계) 이 변화를 글로 쓰면 수소와 산소가 반응해 물이 생긴다, 이렇게 길어지고 나라마다 말도 달라요. (3단계) 기호를 써서 짧게, 세계 누구나 같은 뜻으로 읽게 쓸 수는 없을까요? 지난 시간 끝에 나온 궁금증이 바로 이거였어요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="3 · 예상하기 · 수소와 산소가 물이 될 때, 원자는" data-sec="3" data-push="predict-eq">
+  <div class="head"><div class="tag">3 화학 반응을 표현하는 화학 반응식 · 예상하기</div><h1>수소와 산소가 물이 될 때, 원자는?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">수소와 산소가 반응해 물이 생길 때, 반응 전과 후의 원자 수는?</span><span class="qa acc" style="font-size:40px">같다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">H₂ + O₂ → H₂O 에서 양쪽 산소 원자 수를 맞추려면?</span><span class="qa acc" style="font-size:34px">H₂O 앞에 2를 쓴다</span></div><div class="lv" data-k="B"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">버스 속 반응을 미리 생각해 봐요. 첫째, 수소와 산소가 반응해 물이 생길 때 원자의 수는 늘어날까요, 줄어들까요, 그대로일까요? 둘째, H₂ + O₂ → H₂O 라고 쓰면 왼쪽 산소 원자는 2개, 오른쪽은 1개예요. 어떻게 맞추면 될까요? 태블릿으로 골라 주세요. 정답은 직접 해 본 뒤에 확인해요.</div>
+</section>
+
+
+<!-- ============ 3. 개념 · 화학 반응 ============ -->
+<section class="scene s-light" id="sc-rxn" data-title="3 · 화학 반응이란" data-sec="3">
+  <div class="head"><div class="tag">3 화학 반응식</div><h1>화학 변화와 화학 반응은 같은 말일까?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:26px 48px">
+    <div class="line" style="font-size:38px;line-height:1.8">성질이 다른 새로운 물질이 생기는 현상은<span class="blank" data-s="1" style="min-width:230px"><i class="no">1</i><b class="ans">화학 변화</b></span>이고,</div>
+    <div class="line" style="font-size:38px;line-height:1.8">화학 변화가 일어나는<span class="blank" data-s="2" style="min-width:150px"><i class="no">2</i><b class="ans">과정</b></span>을<span class="blank" data-s="3" style="min-width:230px"><i class="no">3</i><b class="ans">화학 반응</b></span>이라고 한다.</div>
+  </div>
+  <div class="abs card st" data-s="4" style="left:120px;top:500px;width:820px;padding:26px 34px"><div class="mute" style="font-size:30px">화학 변화 · 겉으로 보이는 것</div><div style="font-size:36px;line-height:1.45;margin-top:10px">배기구에서 <b>물</b>이 나와요.<br>처음에 없던 새로운 물질이 생겼어요.</div></div>
+  <div class="abs card st" data-s="5" style="left:980px;top:500px;width:820px;padding:26px 34px"><div class="mute" style="font-size:30px">화학 반응 · 그 속에서 일어나는 과정</div><div style="font-size:36px;line-height:1.45;margin-top:10px">수소와 산소를 이루는 <b>원자</b>들에게<br>무슨 일이 일어날까요?</div></div>
+  <div class="abs card st" data-s="6" style="left:190px;top:756px;width:1390px;padding:18px 34px"><div style="font-size:34px;line-height:1.45"><b>반응물</b>: 반응하는 물질 (수소, 산소) &nbsp;·&nbsp; <b>생성물</b>: 반응으로 생긴 물질 (물)</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지난 시간에 배운 말부터 떠올려요. (1단계) 성질이 다른 새로운 물질이 생기는 현상은 화학 변화였어요. (2단계, 3단계) 그런데 화학 반응이라는 말도 들어 봤죠? 화학 반응은 화학 변화가 일어나는 과정을 말해요. 두 말은 같은 말이 아니에요. (4단계) 화학 변화는 겉으로 보이는 것, 배기구에서 물이 나오는 거예요. (5단계) 화학 반응은 그 속에서 일어나는 과정이에요. 수소와 산소를 이루는 원자들에게 무슨 일이 일어날까요? (6단계) 반응하는 물질을 반응물, 반응으로 생긴 물질을 생성물이라고 해요. 이제 반응 상자로 직접 확인해 봐요.</div>
+</section>
+
+<!-- ============ 3. 반응 상자 ============ -->
+<section class="scene s-dark" id="sc-box" data-title="3 · 반응 상자 · 원자는 어떻게 될까" data-sec="3" data-push="sim-box">
+  <div class="head"><div class="tag">3 화학 반응식 · 해 보기 (입자 모형)</div><h1>반응하면 원자는 어떻게 될까?</h1></div>
+  <canvas id="boxCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 수소 분자와 산소 분자를 끌어 상자에 넣어요.<br>② [반응시키기]를 누르고 원자를 지켜봐요.<br>③ [다시 하기] 뒤 분자 수를 바꿔 또 해 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="boxRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="boxClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="boxLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">모형 안내: 원자는 아주 크게, 반응은 아주 느리게 그렸어요. 실제 원자는 눈에 보이지 않아요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 반응 전과 반응 후 막대의 길이를 원소마다 비교해 보세요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">원자의 종류와 수는 <b>그대로</b>, 원자의 <b>배열</b>만 바뀌어요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">흰 공이 수소 원자, 빨간 공이 산소 원자예요. 공마다 원소 기호도 쓰여 있어요. 아래에서 수소 분자와 산소 분자를 끌어 상자에 넣고 반응시키기를 눌러요. 분자 속 원자들이 어떻게 되는지 끝까지 지켜보세요. 반응이 끝나면 오른쪽에 원자 수 막대가 나와요. 다시 하기를 누르고 분자 수를 바꿔 한 번 더 해 봐요. (1단계) 반응 전과 반응 후 막대의 길이를 수소, 산소 따로 비교해 보세요. (2단계) 원자 사이의 결합이 끊어지고 원자가 다시 짝지었을 뿐, 원자가 새로 생기거나 없어지지 않았어요. 원자의 종류와 수는 그대로이고 배열만 바뀌어요. 이것이 화학 반응이에요.</div>
+</section>
+
+<!-- ============ 3. 개념 · 화학 반응식의 약속 ============ -->
+<section class="scene s-light" id="sc-eq" data-title="3 · 화학 반응식의 약속" data-sec="3">
+  <div class="head"><div class="tag">3 화학 반응식</div><h1>화학 반응을 기호로 나타내는 약속</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:26px 48px">
+    <div class="line" style="font-size:38px;line-height:1.8">화학식과 기호를 써서 화학 반응을 나타낸 식을<span class="blank" data-s="1" style="min-width:270px"><i class="no">1</i><b class="ans">화학 반응식</b></span>이라고 한다.</div>
+  </div>
+  <div class="abs card st" data-s="2" style="left:120px;top:400px;width:1680px;padding:24px 48px;display:flex;align-items:center;gap:56px">
+    <div style="font-size:150px;font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap"><span style="color:#C4391B;border-bottom:8px solid #C4391B">3</span>CO<sub style="color:#1F6FD1;font-size:.55em;border-bottom:8px dashed #1F6FD1">2</sub></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div style="font-size:36px;line-height:1.4"><b style="color:#C4391B">계수</b> (밑줄): 화학식 앞의 큰 숫자. 1이면 쓰지 않아요.</div>
+      <div style="font-size:36px;line-height:1.4"><b style="color:#1F6FD1">첨자</b> (점선 밑줄): 화학식 속 작은 숫자. 분자 하나를 이루는 원자 수로, 그 물질만의 약속이에요.</div>
+    </div>
+  </div>
+  <div class="abs st" data-s="3" style="left:120px;top:660px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card" style="padding:20px 26px"><div style="font-size:34px;line-height:1.4">반응물은 화살표 <b>왼쪽</b>,<br>생성물은 <b>오른쪽</b></div></div>
+    <div class="card" style="padding:20px 26px"><div style="font-size:34px;line-height:1.4">물질이 여러 개면<br><b>+</b> 로 이어요</div></div>
+    <div class="card" style="padding:20px 26px"><div style="font-size:34px;line-height:1.4"><b>→</b> 는 반응이 진행되는 방향<br><b style="color:#C4391B">= 를 쓰지 않아요</b></div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 화학식과 기호를 써서 화학 반응을 나타낸 식을 화학 반응식이라고 해요. (2단계) 2학년 때 배운 화학식을 떠올려 봐요. 이산화 탄소 CO₂에서 작은 2는 첨자예요. 이산화 탄소 분자 하나에 산소 원자가 2개 있다는 뜻이고, 이산화 탄소라는 물질의 약속이에요. 화학식 앞에 붙은 큰 숫자 3은 계수라고 해요. 계수가 1이면 쓰지 않아요. (3단계) 반응물은 화살표 왼쪽, 생성물은 오른쪽에 쓰고, 물질이 여럿이면 더하기 기호로 이어요. 화살표는 반응이 진행되는 방향을 나타내요. 수학의 등호처럼 양쪽이 같다는 뜻이 아니라서 등호를 쓰면 안 돼요.</div>
+</section>
+
+<!-- ============ 3. 반응식 만들기 ============ -->
+<section class="scene s-dark" id="sc-build" data-title="3 · 반응식 만들기 · 물이 생기는 반응" data-sec="3" data-push="sim-eq">
+  <div class="head"><div class="tag">3 화학 반응식 · 해 보기</div><h1>수소 버스 속 반응을 반응식으로 써 볼까?</h1></div>
+  <canvas id="eqCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 단어 카드를 끌어 빈칸에 놓아요.<br>② 카드를 눌러 화학식으로 바꿔요.<br>③ ▲ ▼ 로 계수를 바꿔 저울을 맞춰요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">시도 기록</div><button class="btn ghost" id="eqRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="eqClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="eqLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">카드의 자물쇠: 첨자는 바꿀 수 없어요. 카드를 누르면 까닭이 나와요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 기울어진 저울을 보세요. 화학식은 그대로 두고 앞의 숫자만 바꿔요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:32px;line-height:1.35"><b>2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</b></div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이제 수소 버스 속 반응을 직접 반응식으로 써 봐요. 먼저 수소, 산소, 물 단어 카드를 끌어 빈칸에 놓아요. 반응물은 왼쪽, 생성물은 오른쪽이에요. 다 놓았으면 카드를 하나씩 눌러 화학식으로 바꿔요. 그러면 아래에 분자 모형과 원소마다 원자 저울이 나와요. 저울이 기울어 있으면 양쪽 원자 수가 다르다는 뜻이에요. 화살표 위아래 버튼으로 계수를 올리고 내려서 모든 저울을 맞춰 보세요. 카드의 화학식을 눌러 첨자를 바꾸려 하면 어떻게 되는지도 확인해 봐요. (1단계) 기울어진 저울을 보세요. 화학식은 그대로 두고 앞의 숫자만 바꿔요. (2단계) 2H₂ + O₂ → 2H₂O 예요. 산소를 맞추려고 물 앞에 2를 쓰면 수소가 달라지니 수소 앞에도 2를 써요.</div>
+</section>
+
+<!-- ============ 3. 정리 · 반응식 쓰는 3단계 ============ -->
+<section class="scene s-light" id="sc-step" data-title="3 · 화학 반응식 쓰는 3단계" data-sec="3">
+  <div class="head"><div class="tag">3 화학 반응식</div><h1>화학 반응식은 이렇게 써요</h1></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:236px;width:1680px;padding:22px 44px;display:flex;align-items:center;gap:30px"><div style="font-size:34px;line-height:1.4;width:760px"><b style="color:#C4391B">1단계</b> 반응물과 생성물을 이름으로 쓴다.</div><div style="font-size:52px;font-weight:800">수소 + 산소 → 물</div></div>
+  <div class="abs card st" data-s="2" style="left:120px;top:384px;width:1680px;padding:22px 44px;display:flex;align-items:center;gap:30px"><div style="font-size:34px;line-height:1.4;width:760px"><b style="color:#C4391B">2단계</b> 이름을 화학식으로 바꾼다.</div><div style="font-size:52px;font-weight:800">H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O</div></div>
+  <div class="abs card st" data-s="3" style="left:120px;top:532px;width:1680px;padding:22px 44px;display:flex;align-items:center;gap:30px"><div style="font-size:34px;line-height:1.4;width:760px"><b style="color:#C4391B">3단계</b> 원소마다 원자 수가 같게 계수를 맞춘다 (가장 간단한 정수, 1은 생략).</div><div style="font-size:52px;font-weight:800">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</div></div>
+  <div class="abs st" data-s="4" style="left:120px;top:712px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card" style="padding:18px 28px"><div style="font-size:32px;line-height:1.4"><b style="color:#C4391B">✗ H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O<sub>2</sub></b><br>첨자를 바꾸면 과산화 수소, 다른 물질이에요.</div></div>
+    <div class="card" style="padding:18px 28px"><div style="font-size:32px;line-height:1.4"><b style="color:#C4391B">✗ 2H<sub>2</sub> + O<sub>2</sub> = 2H<sub>2</sub>O</b><br>화살표 대신 = 를 쓰지 않아요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">방금 한 과정을 세 단계로 정리해요. (1단계) 반응물과 생성물을 이름으로 써요. 수소 더하기 산소, 화살표, 물. (2단계) 이름을 화학식으로 바꿔요. 수소는 H₂, 산소는 O₂, 물은 H₂O예요. 이때 왼쪽 산소 원자는 2개, 오른쪽은 1개라 맞지 않아요. (3단계) 원소마다 원자 수가 같도록 화학식 앞에 계수를 붙여요. 가장 간단한 정수로 쓰고, 1은 쓰지 않아요. (4단계) 이렇게 쓰면 안 돼요. 물의 첨자를 바꿔 H₂O₂로 쓰면 원자 수는 맞아도 과산화 수소라는 다른 물질이 돼요. 그리고 화살표 대신 등호를 쓰지 않아요. 이제 처음 예상하기로 돌아가 답을 확인해도 좋아요.</div>
+</section>
+
+<!-- ============ 3. 다르게 해 보기 ============ -->
+<section class="scene s-dark" id="sc-more" data-title="3 · 다르게 해 보기 · 다른 반응식 맞추기" data-sec="3" data-push="sim-more">
+  <div class="head"><div class="tag">3 화학 반응식 · 다르게 해 보기</div><h1>다른 반응도 반응식으로 맞춰 볼까?</h1></div>
+  <canvas id="moreCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 위에서 반응을 골라요.<br>② ▲ ▼ 로 계수를 바꿔 저울을 맞춰요.<br>③ 맞춘 반응식은 아래에 쌓여요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">시도 기록</div><button class="btn ghost" id="moreRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="moreClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="moreLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">염소 원자(Cl)는 초록, 탄소 원자(C)는 회색으로 그리고 원소 기호를 함께 썼어요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 원자 수가 적은 쪽 물질의 계수부터 하나씩 올려 봐요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">H<sub>2</sub> + Cl<sub>2</sub> → 2HCl<br>2CO + O<sub>2</sub> → 2CO<sub>2</sub> &nbsp;·&nbsp; 2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이번에는 다른 반응 세 가지예요. 수소와 염소가 반응해 염화 수소가 생기는 반응, 일산화 탄소가 산소와 반응해 이산화 탄소가 생기는 반응, 과산화 수소가 물과 산소로 나뉘는 반응이에요. 위에서 하나를 골라 계수를 올리고 내리며 원자 저울을 모두 맞춰 보세요. 두 개 이상 맞춰 봐요. (1단계) 원자 수가 적은 쪽 물질의 계수부터 하나씩 올려 보세요. (2단계) 수소 더하기 염소는 2HCl, 일산화 탄소는 2CO 더하기 O₂ 가 2CO₂, 과산화 수소는 2H₂O₂ 가 2H₂O 더하기 O₂ 예요. 과산화 수소처럼 반응물이 하나여도 같은 방법으로 써요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-def ============ -->
+<section class="scene s-dark" id="sc-q-def" data-title="3 · 문제로 확인하기 · 화학 변화와 화학 반응" data-sec="3" data-push="q-def">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">화학 반응에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 화학 반응은 화학 변화가 일어나는 과정이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 화학 반응이 일어나면 원자가 새로 생기거나 없어진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 화학 반응이 일어나면 원자가 다른 종류의 원자로 바뀐다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 화학 반응이 일어나도 원자의 배열은 그대로이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">화학 반응은 화학 변화가 일어나는 과정이에요. 반응물을 이루는 원자 사이의 결합이 끊어지고 원자들이 다시 배열해 생성물이 돼요. 원자의 종류와 수는 변하지 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">반응 상자에서 본 장면을 떠올려 보세요. 원자는 새로 생기거나 사라졌나요, 아니면 짝만 바뀌었나요?</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-sub ============ -->
+<section class="scene s-dark" id="sc-q-sub" data-title="3 · 문제로 확인하기 · 첨자를 바꾸면?" data-sec="3" data-push="q-sub">
+  <div class="head"><div class="tag">확인 문제</div><h1>옳게 쓴 화학 반응식은?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">질소(N₂)와 산소(O₂)가 반응해 일산화 질소(NO)가 생긴다. 화학 반응식으로 옳게 나타낸 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① N₂ + O₂ → N₂O₂<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② N₂ + O₂ → 2NO<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ N + O → NO<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 2N₂ + 2O₂ → 4NO<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">생성물은 일산화 질소(NO)예요. N₂O₂처럼 첨자를 바꾸면 다른 물질이 되고, 질소와 산소는 분자(N₂, O₂)로 써야 해요. ④는 원자 수는 맞지만 계수를 가장 간단한 정수로 쓰지 않았어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">네 가지 반응식을 하나씩 따져 보세요. 물질이 바뀌지 않았는지, 원자 수가 같은지, 계수가 가장 간단한지 차례로 봐요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-arrow ============ -->
+<section class="scene s-dark" id="sc-q-arrow" data-title="3 · 문제로 확인하기 · 화살표의 뜻" data-sec="3" data-push="q-arrow" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>화살표(→)는 무엇을 나타낼까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">화학 반응식의 화살표(→)에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 양쪽이 같다는 뜻이므로 = 로 바꿔 써도 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 반응물이 생성물로 변하는 방향을 나타낸다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 화살표 왼쪽에는 생성물, 오른쪽에는 반응물을 쓴다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 화살표 양쪽의 분자 수는 항상 같아야 한다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">→ 는 반응물이 생성물로 변하는 방향을 나타내요. 양쪽이 같은 물질이라는 뜻이 아니라서 = 를 쓰지 않아요. 양쪽이 같아야 하는 것은 분자 수가 아니라 원소마다의 원자 수예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수학의 등호와 화학 반응식의 화살표는 무엇이 다를까요? 양쪽에 있는 물질이 같은 물질인지 생각해 보세요.</div>
+</section>
+
+
+<!-- ============ 게임 · 남는 원자 없이! ============ -->
+<section class="scene s-black" id="sc-game" data-title="3 · 게임 남는 원자 없이!" data-sec="3" data-tries="1,2,3" data-game="bal">
+  <div class="head"><div class="tag">3 화학 반응을 표현하는 화학 반응식 · 게임</div><h1><span class="mtag">GAME</span>남는 원자 없이!</h1></div>
+  <div class="abs nonav gm" data-game="bal" data-big="1" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 화학식만 쓰인 반응식이 하나씩 나와요. 아래 분자 모형을 끌거나 눌러서 반응 전 접시와 반응 후 접시에 담아요. 원소마다 양쪽 원자 수가 같아졌다고 생각하면 완성을 눌러요. 맞으면 1점, 틀리면 1점이 깎여요. 분자째로만 담을 수 있어서 첨자는 바꿀 수 없어요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="3 · 서술 · 도전" data-sec="3">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">친구가 물이 생기는 반응을 H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O<sub>2</sub> 로 썼다. 양쪽 원자 수는 맞는데 왜 틀렸을까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">H<sub>2</sub>O<sub>2</sub>는 물이 아니라 과산화 수소라는 다른 물질이에요. 첨자를 바꾸면 물질이 바뀌므로 첨자는 그대로 두고 계수로 맞춰 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O 로 써야 해요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">메테인이 산소와 반응해 이산화 탄소와 물이 생긴다. CH<sub>4</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O 의 계수를 맞춰 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O<br>탄소 1개, 수소 4개, 산소 4개로 양쪽이 같아요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">화학 반응이 일어나면 원자의 종류와 수가 변한다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">화학 반응식에서 반응물은 화살표의 왼쪽에 쓴다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">양쪽 원자 수를 맞추려면 화학식의 첨자를 바꿔도 된다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화학 반응식에서 화살표(→) 대신 등호(=)를 써도 된다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 원자의 재배열</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 결합이 끊어지고 원자가 다시 결합</div><div class="bl">• 원자의 종류와 수는 그대로</div></div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 반응식 3단계</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl eq">• 수소 + 산소 → 물</div><div class="bl eq">• H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O</div><div class="bl eq">• 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</div></div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 첨자 그대로, 계수로</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 첨자를 바꾸면 다른 물질</div><div class="bl">• 계수는 가장 간단한 정수, 1은 생략</div></div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">화학 반응식의 계수는 무엇을 알려 줄까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 화학 반응은 화학 변화가 일어나는 과정이에요. 반응물 원자 사이의 결합이 끊어지고 원자가 다시 결합해 생성물이 돼요. 원자의 종류와 수는 변하지 않아요. (2단계) 화학 반응식은 세 단계로 써요. 반응물과 생성물을 이름으로 쓰고, 화학식으로 바꾸고, 계수를 맞춰요. (3단계) 원자 수를 맞출 때 첨자는 그대로 두고 계수로 맞춰요. 계수는 가장 간단한 정수로, 1은 쓰지 않아요. (4단계) 다음 시간에는 화학 반응식의 계수가 무엇을 알려 주는지 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"3": "화학 반응식"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   화학 반응 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 입자 모형: 산소 원자 O = 빨강, 수소 원자 H = 흰색, 탄소 원자 C = 회색. 항상 글자를 함께 쓴다.
+   - 조작해도 원자의 종류와 수는 변하지 않는다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25,k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 화학 반응 3차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 3가지 (원본: g3/reaction/src/react3-core.js)
+   RX3.createBox()   반응 상자: 수소 분자·산소 분자를 끌어 넣고 [반응시키기] → 결합이 끊어지고 원자가 다시 짝지어 물 분자
+                     원소별 원자 수 막대(반응 전·후)는 반응한 뒤에만 보인다
+   RX3.createEq()    반응식 만들기: 단어 카드 → 화학식 카드 → 계수 올리고 내리기 (첨자는 자물쇠로 잠금)
+                     계수에 따라 분자 모형 수와 원소별 원자 저울이 바로 변하고, 맞춘 반응식은 아래에 쌓인다
+   RX3.createMore()  다르게 해 보기: 수소+염소, 일산화 탄소+산소, 과산화 수소 분해 중 골라 계수 맞추기
+   공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
+   과학 약속: 원자의 종류·수·크기는 바뀌지 않는다. 같은 분자의 원자는 붙여 그리고 반응 중에만 떨어진다.
+              첨자는 바꾸지 않는다(바꾸면 다른 물질). 계수는 가장 간단한 정수, 1은 쓰지 않는다. 화살표 대신 = 를 쓰지 않는다.
+   이 차시에서 다루지 않는 것: 계수비 = 입자 수비(4차시), 질량 보존, 상태 기호, 반응 조건 */
+(function () {
+var W = 1120, H = 760, TAU = 6.2832;
+var F = 'Pretendard Variable, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function ease(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function hit(x, y, r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function bg(c) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101d2b'); g.addColorStop(1, '#0a131d'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function banner(c, s) { box(c, 20, 16, 1080, 58, 14, 'rgba(255,214,10,.12)', 'rgba(255,214,10,.4)', 2); txt(c, s, 560, 55, '#ffd60a', 26); }
+function dashed(c, x, y, w, h, r, col) { c.save(); c.setLineDash([10, 9]); box(c, x, y, w, h, r, null, col || 'rgba(255,255,255,.28)', 3); c.restore(); }
+
+/* ---------- 원자와 분자 ----------
+   색만으로 구분하지 않도록 원자마다 원소 기호를 함께 쓴다. 크기는 원소마다 고정 (반응해도 그대로) */
+var EL = {
+  H: { r: 15, c0: '#ffffff', c1: '#b9c7d6', t: '#1d2a38', name: '수소' },
+  O: { r: 21, c0: '#ff8a80', c1: '#d93025', t: '#ffffff', name: '산소' },
+  C: { r: 19, c0: '#9aa0a8', c1: '#4a4f57', t: '#ffffff', name: '탄소' },
+  N: { r: 19, c0: '#9cc2ff', c1: '#2f5fd0', t: '#ffffff', name: '질소' },
+  Cl: { r: 24, c0: '#d4f5a8', c1: '#4f9a2a', t: '#14300a', name: '염소' }
+};
+function atom(c, x, y, el, s) {
+  var e = EL[el], r = e.r * (s || 1);
+  var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, e.c0); g.addColorStop(1, e.c1);
+  disc(c, x, y, r, g); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.fillStyle = e.t; c.font = '800 ' + Math.round(r * (el.length > 1 ? .8 : 1.05)) + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(el, x, y + 1); c.textBaseline = 'alphabetic';
+}
+/* 분자 속 원자 자리 (배율 1). 결합한 원자는 서로 겹치게 붙여 그린다. 그리는 순서 = 적힌 순서 */
+var GEO = {
+  H2: [['H', -11, 0], ['H', 11, 0]],
+  O2: [['O', -16, 0], ['O', 16, 0]],
+  N2: [['N', -14, 0], ['N', 14, 0]],
+  Cl2: [['Cl', -18, 0], ['Cl', 18, 0]],
+  H2O: [['O', 0, -5], ['H', -22, 13], ['H', 22, 13]],
+  H2O2: [['O', -15, 2], ['O', 15, -2], ['H', -33, -13], ['H', 33, 13]],
+  HCl: [['Cl', 10, 0], ['H', -20, 0]],
+  CO: [['C', -14, 0], ['O', 15, 0]],
+  CO2: [['O', -30, 0], ['O', 30, 0], ['C', 0, 0]],
+  NO: [['N', -14, 0], ['O', 15, 0]],
+  NO2: [['N', 0, -7], ['O', -26, 10], ['O', 26, 10]],
+  O3: [['O', 0, -11], ['O', -28, 9], ['O', 28, 9]]
+};
+var NAME = { H2: '수소', O2: '산소', N2: '질소', Cl2: '염소', H2O: '물', H2O2: '과산화 수소', HCl: '염화 수소', CO: '일산화 탄소', CO2: '이산화 탄소', NO: '일산화 질소', NO2: '이산화 질소', O3: '오존' };
+function molPts(f, x, y, s, a) {
+  var ca = Math.cos(a || 0), sa = Math.sin(a || 0);
+  return GEO[f].map(function (p) { return { el: p[0], x: x + (p[1] * ca - p[2] * sa) * s, y: y + (p[1] * sa + p[2] * ca) * s }; });
+}
+function drawMol(c, f, x, y, s, a) { molPts(f, x, y, s, a).forEach(function (p) { atom(c, p.x, p.y, p.el, s); }); }
+/* 화학식 읽기: 'H2O' → [['H',2],['O',1]] */
+function toks(f) { var out = [], re = /([A-Z][a-z]?)(\d*)/g, m; while ((m = re.exec(f))) out.push([m[1], m[2] ? +m[2] : 1, m[2]]); return out; }
+function count(f, k) { var o = {}; toks(f).forEach(function (t) { o[t[0]] = (o[t[0]] || 0) + t[1] * (k || 1); }); return o; }
+/* 화학식 쓰기: 첨자는 작게 아래로. 30px 이하는 교사 화면에서 함께 1.32배가 되고, 그보다 크면 둘 다 그대로 (첨자는 pt 로 지정) */
+function subFont(px, wt) { var sp = px * .62; return (wt || 800) + ' ' + (px > 30 ? (sp * .75).toFixed(1) + 'pt' : sp.toFixed(1) + 'px') + ' ' + F; }
+function fmlW(c, f, px, wt) {
+  var w = 0; toks(f).forEach(function (t) { c.font = (wt || 800) + ' ' + px + 'px ' + F; w += c.measureText(t[0]).width; if (t[2]) { c.font = subFont(px, wt); w += c.measureText(t[2]).width + 1; } }); return w;
+}
+function fml(c, f, x, y, px, col, al, wt) {
+  var w = fmlW(c, f, px, wt); x = al === 'left' ? x : al === 'right' ? x - w : x - w / 2;
+  c.fillStyle = col || '#f5f5f7'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  toks(f).forEach(function (t) {
+    c.font = (wt || 800) + ' ' + px + 'px ' + F; c.fillText(t[0], x, y); x += c.measureText(t[0]).width;
+    if (t[2]) { c.font = subFont(px, wt); var sw = c.measureText(t[2]).width; c.fillText(t[2], x + .5, y + px * .2); x += sw + 1; }
+  });
+  return w;
+}
+/* 반응식 (계수 1은 쓰지 않는다) */
+function eqParts(L, R, k) {
+  var p = [], i;
+  for (i = 0; i < L.length; i++) { if (i) p.push(['+']); p.push(['f', L[i], k[i]]); }
+  p.push(['>']);
+  for (i = 0; i < R.length; i++) { if (i) p.push(['+']); p.push(['f', R[i], k[L.length + i]]); }
+  return p;
+}
+function eqW(c, L, R, k, px) {
+  var w = 0; eqParts(L, R, k).forEach(function (q) {
+    if (q[0] === 'f') { if (q[2] > 1) { c.font = '800 ' + px + 'px ' + F; w += c.measureText(String(q[2])).width + 2; } w += fmlW(c, q[1], px); }
+    else w += q[0] === '>' ? px * 2.4 : px * 1.5;
+  }); return w;
+}
+function drawEq(c, L, R, k, x, y, px, col) {
+  eqParts(L, R, k).forEach(function (q) {
+    if (q[0] === 'f') { if (q[2] > 1) { txt(c, String(q[2]), x, y, col, px, 'left', 800); c.font = '800 ' + px + 'px ' + F; x += c.measureText(String(q[2])).width + 2; } x += fml(c, q[1], x, y, px, col, 'left'); }
+    else if (q[0] === '+') { txt(c, '+', x + px * .75, y, col, px, 'center', 700); x += px * 1.5; }
+    else { arrowR(c, x + px * .45, x + px * 1.95, y - px * .32, col, Math.max(3, px * .11)); x += px * 2.4; }
+  });
+}
+function arrowR(c, x1, x2, y, col, w) { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round'; var h = w * 3.2; c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - h, y); c.stroke(); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - h, y - h * .6); c.lineTo(x2 - h, y + h * .6); c.fill(); }
+function fmlHTML(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
+function eqHTML(L, R, k) {
+  var a = L.map(function (f, i) { return (k[i] > 1 ? k[i] : '') + fmlHTML(f); }).join(' + ');
+  var b = R.map(function (f, i) { return (k[L.length + i] > 1 ? k[L.length + i] : '') + fmlHTML(f); }).join(' + ');
+  return a + ' → ' + b;
+}
+function lockIcon(c, x, y, s, col) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(0, -6, 6, Math.PI, 0); c.lineTo(6, 0); c.moveTo(-6, 0); c.lineTo(-6, -6); c.stroke();
+  box(c, -9, -1, 18, 14, 3, col); disc(c, 0, 5, 2.2, 'rgba(0,0,0,.55)');
+  c.restore();
+}
+
+/* =====================================================================
+   1. 반응 상자
+   ===================================================================== */
+function createBox() {
+  var BX = 40, BY = 96, BW = 650, BH = 470, SC = 1.35, CAP = 8, TOT = 12;
+  var SRC = { H2: [40, 598, 190, 140], O2: [250, 598, 190, 140] }, BTN = [740, 604, 350, 78];
+  var S, queue = [], runs = 0, drag = null, t = 0;
+  function reset() { S = { mols: [], ph: 0, pt: 0, at: null, done: false, before: null, after: null, msg: '', msgT: 0 }; drag = null; }
+  function say(m) { S.msg = m; S.msgT = 3.2; }
+  function n(f) { return S.mols.filter(function (m) { return m.f === f; }).length; }
+  function add(f, x, y) { var a = Math.random() * TAU, v = 35 + Math.random() * 30; S.mols.push({ f: f, x: clamp(x, BX + 50, BX + BW - 50), y: clamp(y, BY + 50, BY + BH - 50), vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * TAU, va: (Math.random() - .5) * 1.4 }); }
+  function atoms() { var o = { H: 0, O: 0 }; S.mols.forEach(function (m) { var k = count(m.f); for (var e in k) o[e] += k[e]; }); return o; }
+  function inBox(x, y) { return x > BX && x < BX + BW && y > BY && y < BY + BH; }
+  function go() {
+    if (S.done) { reset(); say('새로 분자를 넣어 다시 해 봐요'); return; }
+    if (S.ph) return;
+    var nh = n('H2'), no = n('O2');
+    if (!nh || !no) { say('수소 분자와 산소 분자를 모두 상자에 넣어요'); return; }
+    var k = Math.min(Math.floor(nh / 2), no);
+    if (!k) { say('이 분자들로는 물 분자가 생기지 않았어요. 분자를 더 넣어 봐요'); return; }
+    S.before = atoms();
+    var hs = [], os = [], rest = [];
+    S.mols.forEach(function (m) { if (m.f === 'H2' && hs.length < 2 * k) hs.push(m); else if (m.f === 'O2' && os.length < k) os.push(m); else rest.push(m); });
+    /* 물 분자 j: O2 의 원자 하나 + 서로 다른 H2 에서 온 H 원자 두 개 (결합이 끊어지고 다시 짝지음) */
+    var slot = [], cols = 4, A = [];
+    for (var j = 0; j < 2 * k; j++) slot.push({ x: BX + 92 + (j % cols) * 155, y: BY + 92 + Math.floor(j / cols) * 150 + (j % 2) * 26 });
+    function pts(m) { return molPts(m.f, m.x, m.y, SC, m.a).map(function (p) { var dx = p.x - m.x, dy = p.y - m.y, L = Math.hypot(dx, dy) || 1; return { el: p.el, sx: p.x, sy: p.y, mx: clamp(p.x + dx / L * 40, BX + 30, BX + BW - 30), my: clamp(p.y + dy / L * 40, BY + 30, BY + BH - 30) }; }); }
+    var hp = hs.map(pts), op = os.map(pts);
+    for (j = 0; j < 2 * k; j++) {
+      var w = molPts('H2O', slot[j].x, slot[j].y, SC, 0);
+      var o = op[j >> 1][j & 1], h1 = hp[j][0], h2 = hp[(j + 1) % (2 * k)][1];
+      [o, h1, h2].forEach(function (p, i) { p.ex = w[i].x; p.ey = w[i].y; p.w = j; A.push(p); });
+    }
+    S.at = A; S.slot = slot; S.mols = rest; S.ph = 1; S.pt = 0;
+  }
+  function finish() {
+    S.slot.forEach(function (p) { var a = Math.random() * TAU, v = 30 + Math.random() * 25; S.mols.push({ f: 'H2O', x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: 0, va: (Math.random() - .5) * 1.2 }); });
+    S.at = null; S.ph = 0; S.done = true; S.after = atoms(); runs++;
+    queue.push('반응 ' + runs + ' · 수소 원자(H) 반응 전 ' + S.before.H + '개, 반응 후 ' + S.after.H + '개 · 산소 원자(O) 반응 전 ' + S.before.O + '개, 반응 후 ' + S.after.O + '개');
+  }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt;
+    S.mols.forEach(function (m) {
+      if (m === (drag && drag.m)) return;
+      var sp = S.ph === 1 && S.pt < 1 ? 2.2 : 1;
+      m.x += m.vx * dt * sp; m.y += m.vy * dt * sp; m.a += m.va * dt;
+      if (m.x < BX + 46) { m.x = BX + 46; m.vx = Math.abs(m.vx); } if (m.x > BX + BW - 46) { m.x = BX + BW - 46; m.vx = -Math.abs(m.vx); }
+      if (m.y < BY + 46) { m.y = BY + 46; m.vy = Math.abs(m.vy); } if (m.y > BY + BH - 46) { m.y = BY + BH - 46; m.vy = -Math.abs(m.vy); }
+    });
+    if (S.ph) { S.pt += dt; if (S.pt > 5.2) finish(); }
+  }
+  function phaseMsg() {
+    var p = S.pt; return p < 1 ? '분자들이 빠르게 움직이며 부딪쳐요' : p < 2.6 ? '분자 속 원자 사이의 결합이 끊어져요' : p < 4.3 ? '원자들이 새로 짝지어요' : '새로운 분자가 생겼어요';
+  }
+  function draw(c) {
+    bg(c);
+    banner(c, S.msgT > 0 ? S.msg : S.ph ? phaseMsg() : S.done ? '반응이 끝났어요. 오른쪽에서 반응 전과 후의 원자 수를 비교해요' : !S.mols.length ? '아래 수소 분자와 산소 분자를 끌어 상자에 넣어요' : '분자를 더 넣거나 [반응시키기]를 눌러요');
+    /* 상자 */
+    box(c, BX, BY, BW, BH, 26, 'rgba(160,200,240,.07)', 'rgba(210,235,255,.75)', 4);
+    txt(c, '반응 상자', BX + 22, BY + 36, '#9fb3c8', 24, 'left', 700);
+    S.mols.forEach(function (m) { if (!drag || drag.m !== m) drawMol(c, m.f, m.x, m.y, SC, m.a); });
+    if (S.at) {
+      var p = S.pt;
+      S.at.forEach(function (q, i) {
+        var x, y;
+        if (p < 1) { var j = Math.sin(t * 40 + i * 1.7) * 3 * p; x = q.sx + j; y = q.sy + Math.cos(t * 37 + i) * 3 * p; }
+        else if (p < 2.6) { var u = ease((p - 1) / 1.1); x = lerp(q.sx, q.mx, u); y = lerp(q.sy, q.my, u); }
+        else { var u2 = ease((p - 2.6) / 1.5); x = lerp(q.mx, q.ex, u2); y = lerp(q.my, q.ey, u2); }
+        q.x = x; q.y = y;
+      });
+      /* 물 분자 안에서는 O 를 먼저, H 를 위에 */
+      S.at.filter(function (q) { return q.el === 'O'; }).forEach(function (q) { atom(c, q.x, q.y, 'O', SC); });
+      S.at.filter(function (q) { return q.el === 'H'; }).forEach(function (q) { atom(c, q.x, q.y, 'H', SC); });
+    }
+    txt(c, '원자는 크게, 반응은 느리게 그린 모형', BX + BW - 18, BY + BH - 16, '#7f93a8', 19, 'right', 600);
+    /* 원자 수 막대: 반응한 뒤에만 */
+    var PX = 720, PY = 96, PW = 380;
+    box(c, PX, PY, PW, BH, 22, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.14)', 2);
+    txt(c, '원자 수 세기', PX + PW / 2, PY + 42, '#f5f5f7', 28, 'center', 800);
+    if (!S.done) {
+      dashed(c, PX + 26, PY + 70, PW - 52, BH - 96, 16);
+      txt(c, S.ph ? '반응하는 중…' : '반응시킨 뒤에', PX + PW / 2, PY + 250, '#9fb3c8', 26, 'center', 700);
+      if (!S.ph) txt(c, '볼 수 있어요', PX + PW / 2, PY + 292, '#9fb3c8', 26, 'center', 700);
+    } else {
+      [['H', '수소 원자'], ['O', '산소 원자']].forEach(function (e, i) {
+        var y0 = PY + 78 + i * 196, k = (PW - 200) / 16;
+        box(c, PX + 18, y0, PW - 36, 180, 14, 'rgba(255,255,255,.05)');
+        atom(c, PX + 46, y0 + 34, e[0], 1); txt(c, e[1] + ' (' + e[0] + ')', PX + 72, y0 + 44, '#f5f5f7', 26, 'left', 800);
+        [['반응 전', S.before[e[0]], '#64aaff'], ['반응 후', S.after[e[0]], '#ffd60a']].forEach(function (b, j) {
+          var by = y0 + 80 + j * 52;
+          txt(c, b[0], PX + 34, by + 26, '#cfe0f1', 22, 'left', 700);
+          box(c, PX + 120, by, Math.max(6, b[1] * k), 34, 8, b[2]);
+          { c.save(); for (var q = 0; q < b[1]; q++) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(PX + 120 + q * k + k - 1.5, by + 6, 1.5, 22); } c.restore(); }
+          txt(c, b[1] + '개', PX + 128 + Math.max(6, b[1] * k), by + 27, '#f5f5f7', 24, 'left', 800);
+        });
+      });
+    }
+    /* 아래: 분자 꺼내는 곳 + 버튼 */
+    box(c, 20, 586, 700, 164, 18, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.12)', 2);
+    ['H2', 'O2'].forEach(function (f) {
+      var r = SRC[f], off = S.done || S.ph;
+      c.save(); if (off) c.globalAlpha = .35;
+      box(c, r[0], r[1], r[2], r[3], 16, 'rgba(255,255,255,.06)', 'rgba(255,255,255,.2)', 2);
+      drawMol(c, f, r[0] + r[2] / 2, r[1] + 44, SC, 0);
+      txt(c, NAME[f] + ' 분자', r[0] + r[2] / 2, r[1] + 96, '#f5f5f7', 24, 'center', 700);
+      fml(c, f, r[0] + r[2] / 2, r[1] + 128, 26, '#cfe0f1');
+      c.restore();
+      if (n(f)) { box(c, r[0] + r[2] - 58, r[1] + 6, 52, 30, 10, 'rgba(41,151,255,.85)'); txt(c, n(f) + '개', r[0] + r[2] - 32, r[1] + 28, '#fff', 18, 'center', 800); }
+    });
+    txt(c, '끌어서 상자에 넣기', 585, 652, '#9fb3c8', 20, 'center', 700);
+    txt(c, '상자 밖으로 끌면 빼기', 585, 690, '#9fb3c8', 20, 'center', 700);
+    var lab = S.done ? '다시 하기' : S.ph ? '반응하는 중…' : '반응시키기';
+    box(c, BTN[0], BTN[1], BTN[2], BTN[3], 18, S.ph ? 'rgba(255,214,10,.25)' : '#ffd60a');
+    txt(c, lab, BTN[0] + BTN[2] / 2, BTN[1] + 51, '#1d1d1f', 30, 'center', 800);
+    txt(c, '반응 ' + runs + '번 해 봤어요', BTN[0] + BTN[2] / 2, 730, '#9fb3c8', 20, 'center', 600);
+    if (drag) { c.save(); c.globalAlpha = .9; drawMol(c, drag.f, drag.x, drag.y, SC, drag.a || 0); c.restore(); if (inBox(drag.x, drag.y)) box(c, BX, BY, BW, BH, 26, null, 'rgba(255,214,10,.8)', 4); }
+  }
+  function down(x, y) {
+    if (hit(x, y, BTN)) { go(); return true; }
+    if (S.ph) return false;
+    for (var f in SRC) if (hit(x, y, SRC[f])) {
+      if (S.done) { say('다시 하려면 [다시 하기]를 눌러요'); return true; }
+      drag = { f: f, x: x, y: y, a: 0 }; return true;
+    }
+    if (inBox(x, y) && !S.done) {
+      var best = null, bd = 50; S.mols.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d < bd) { bd = d; best = m; } });
+      if (best) { S.mols.splice(S.mols.indexOf(best), 1); drag = { f: best.f, x: x, y: y, a: best.a, old: true }; return true; }
+    }
+    return false;
+  }
+  function move(x, y) { if (drag) { drag.x = x; drag.y = y; } }
+  function up() {
+    if (!drag) return; var d = drag; drag = null;
+    if (inBox(d.x, d.y)) {
+      if (!d.old && (n(d.f) >= CAP || S.mols.length >= TOT)) { say('상자가 꽉 찼어요'); return; }
+      add(d.f, d.x, d.y); if (d.old) S.mols[S.mols.length - 1].a = d.a;
+    } else if (d.old) say(NAME[d.f] + ' 분자 하나를 뺐어요');
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: runs }; }, take: function () { return queue.splice(0); } };
+}
+
+/* =====================================================================
+   2·3. 반응식 만들기 / 다르게 해 보기 (같은 틀)
+   ===================================================================== */
+var RXS = [
+  { key: 'w', L: ['H2', 'O2'], R: ['H2O'], chip: '수소 + 산소' },
+  { key: 'hcl', L: ['H2', 'Cl2'], R: ['HCl'], chip: '수소 + 염소' },
+  { key: 'co', L: ['CO', 'O2'], R: ['CO2'], chip: '일산화 탄소 + 산소' },
+  { key: 'hp', L: ['H2O2'], R: ['H2O', 'O2'], chip: '과산화 수소 분해' }
+];
+function makeEq(more) {
+  var T = more ? 50 : 0, MT = more ? 338 : 296, MH = more ? 152 : 190, RG = more ? 50 : 62;
+  var S, queue = [], t = 0, solved = {}, results = [], chips = [];
+  function reset() {
+    var rx = more ? RXS[1] : RXS[0];
+    S = { rx: rx, terms: rx.L.concat(rx.R), stage: more ? 3 : 1, k: [1, 1, 1], flip: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0], ft: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0],
+      slot: [null, null, null], cards: [], drag: null, cd: null, msg: '', msgT: 0, lockT: 0, lockI: -1, logAt: 0, th: {}, best: 0 };
+    if (!more) {
+      [['수소', 'H2'], ['물', 'H2O'], ['산소', 'O2']].forEach(function (w, i) { S.cards.push({ w: w[0], f: w[1], hx: 330 + i * 230, hy: MT + 70, x: 330 + i * 230, y: MT + 70, at: -1 }); });
+    }
+    results = []; solved = {};
+  }
+  function say(m, d) { S.msg = m; S.msgT = d || 3.6; }
+  function lay() {
+    var n = S.terms.length, nl = S.rx.L.length, plus = n - 2, tot = n * 220 + plus * 50 + 100, x = (W - tot) / 2, g = [], sg = [];
+    for (var i = 0; i < n; i++) {
+      if (i && i !== nl) { sg.push({ s: '+', x: x + 25 }); x += 50; }
+      if (i === nl) { sg.push({ s: '>', x: x + 50 }); x += 100; }
+      g.push({ x: x, kb: [x, 130 + T, 64, 100], cb: [x + 72, 130 + T, 148, 100], up: [x, 82 + T, 64, 42], dn: [x, 236 + T, 64, 42], mx: x + 110 });
+      x += 220;
+    }
+    return { g: g, s: sg, arrowX: sg.filter(function (q) { return q.s === '>'; })[0].x };
+  }
+  function cnt() { var L = {}, R = {}, nl = S.rx.L.length; S.terms.forEach(function (f, i) { var o = count(f, S.k[i]), tgt = i < nl ? L : R; for (var e in o) tgt[e] = (tgt[e] || 0) + o[e]; }); return { L: L, R: R }; }
+  function els() { var o = []; S.terms.forEach(function (f) { toks(f).forEach(function (q) { if (o.indexOf(q[0]) < 0) o.push(q[0]); }); }); return o; }
+  function check(fromUser) {
+    var c2 = cnt(), ok = els().every(function (e) { return c2.L[e] === c2.R[e]; });
+    if (!ok) { if (fromUser) S.logAt = t + 1.6; return; }
+    var gg = S.k.slice(0, S.terms.length).reduce(function (a, b) { return gcd(a, b); });
+    if (gg > 1) { say('양쪽 원자 수는 같아요. 계수는 가장 간단한 정수로 써요', 4.5); S.logAt = t + 1.6; return; }
+    S.stage = 4; S.logAt = 0; solved[S.rx.key] = S.k.slice(0, S.terms.length);
+    results.push({ rx: S.rx, k: S.k.slice(0, S.terms.length) });
+    queue.push('✓ ' + eqHTML(S.rx.L, S.rx.R, S.k) + ' · 남는 원자 없이 맞았어요');
+    say(more ? '남는 원자 없이 맞았어요! 다른 반응도 골라 봐요' : '남는 원자 없이 맞았어요! 계수 1은 쓰지 않아요', 6);
+  }
+  function logTry() {
+    var c2 = cnt(); queue.push(eqHTML(S.rx.L, S.rx.R, S.k) + ' · ' + els().map(function (e) { return e + ' 왼쪽 ' + (c2.L[e] || 0) + '개, 오른쪽 ' + (c2.R[e] || 0) + '개'; }).join(' / '));
+  }
+  function setK(i, v) { v = clamp(v, 1, 6); if (S.k[i] === v) return; S.k[i] = v; check(true); }
+  function pick(rx) {
+    S.rx = rx; S.terms = rx.L.concat(rx.R); S.lockI = -1; S.th = {};
+    if (solved[rx.key]) { S.k = solved[rx.key].concat([1, 1, 1]).slice(0, 3); S.stage = 4; say('이미 맞춘 반응이에요'); }
+    else { S.k = [1, 1, 1]; S.stage = 3; say(NAME[rx.L[0]] + (rx.L[1] ? ' + ' + NAME[rx.L[1]] : '') + ' → ' + rx.R.map(function (f) { return NAME[f]; }).join(' + '), 3); }
+  }
+  function info() { return { n: more ? Object.keys(solved).length : S.stage >= 4 ? 3 : S.stage - 1 }; }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt; if (S.lockT > 0) S.lockT -= dt;
+    for (var i = 0; i < 3; i++) S.ft[i] += (S.flip[i] - S.ft[i]) * Math.min(1, dt * 7);
+    if (S.logAt && t > S.logAt) { S.logAt = 0; if (S.stage === 3) logTry(); }
+    if (S.stage >= 3) { var c2 = cnt(); els().forEach(function (e) { var tg = clamp(((c2.R[e] || 0) - (c2.L[e] || 0)) * .07, -.22, .22); S.th[e] = (S.th[e] || 0) + (tg - (S.th[e] || 0)) * Math.min(1, dt * 6); }); }
+  }
+  function bannerText() {
+    if (S.msgT > 0) return S.msg;
+    if (S.stage === 1) return '단어 카드를 끌어 빈칸에 놓아 반응을 말로 써요';
+    if (S.stage === 2) return '카드를 눌러 화학식으로 바꿔요';
+    if (S.stage === 3) return '아래 원자 저울을 보고 계수를 올리고 내려요 (▲ ▼)';
+    return more ? '맞춘 반응식은 아래에 쌓여요. 다른 반응도 골라 봐요' : '반응식을 완성했어요. 아래에 쌓였어요';
+  }
+  function drawCard(c, g, i) {
+    var r = g.cb, f = S.terms[i], st = S.stage;
+    if (st === 1) {
+      var cd = S.slot[i];
+      if (cd == null) { dashed(c, r[0], r[1], r[2], r[3], 14, 'rgba(255,214,10,.55)'); txt(c, '?', r[0] + r[2] / 2, r[1] + 64, 'rgba(255,214,10,.6)', 40, 'center', 800); }
+      return;
+    }
+    var u = S.ft[i], sx = Math.abs(Math.cos(Math.PI * u)), cx0 = r[0] + r[2] / 2, wig = S.lockI === i && S.lockT > 0 ? Math.sin(t * 50) * 5 * S.lockT : 0;
+    c.save(); c.translate(cx0 + wig, 0); c.scale(Math.max(.02, sx), 1); c.translate(-cx0, 0);
+    box(c, r[0], r[1], r[2], r[3], 14, '#f5f7fa', 'rgba(255,255,255,.9)', 2);
+    if (u < .5) { txt(c, NAME[f], cx0, r[1] + 62, '#1d2a38', NAME[f].length > 3 ? 26 : 32, 'center', 800); if (st === 2) txt(c, '눌러 보기', cx0, r[1] + 90, '#7f93a8', 16, 'center', 600); }
+    else { fml(c, f, cx0, r[1] + 60, 44, '#1d2a38'); txt(c, NAME[f], cx0, r[1] + 90, '#5b6b7c', 18, 'center', 600); }
+    c.restore();
+    if (u > .5 && st >= 3) lockIcon(c, r[0] + r[2] - 16, r[1] + 18, .9, S.lockI === i && S.lockT > 0 ? '#ff9f0a' : '#8e9aa8');
+  }
+  function drawK(c, g, i) {
+    if (S.stage < 3) return;
+    var r = g.kb, v = S.k[i], act = S.stage === 3;
+    box(c, r[0], r[1], r[2], r[3], 12, act ? 'rgba(255,214,10,.16)' : 'rgba(255,255,255,.06)', act ? 'rgba(255,214,10,.75)' : 'rgba(255,255,255,.2)', 2);
+    txt(c, String(v), r[0] + r[2] / 2, r[1] + 66, v === 1 ? '#7f93a8' : '#ffd60a', 48, 'center', 800);
+    if (v === 1) txt(c, '(생략)', r[0] + r[2] / 2, r[1] + 92, '#7f93a8', 15, 'center', 600);
+    if (act) [g.up, g.dn].forEach(function (b, j) {
+      var en = j ? v > 1 : v < 6; box(c, b[0], b[1], b[2], b[3], 10, en ? '#2997ff' : 'rgba(41,151,255,.25)');
+      c.fillStyle = '#fff'; c.beginPath(); var cx0 = b[0] + b[2] / 2, cy0 = b[1] + b[3] / 2;
+      if (!j) { c.moveTo(cx0, cy0 - 9); c.lineTo(cx0 - 12, cy0 + 8); c.lineTo(cx0 + 12, cy0 + 8); } else { c.moveTo(cx0, cy0 + 9); c.lineTo(cx0 - 12, cy0 - 8); c.lineTo(cx0 + 12, cy0 - 8); }
+      c.fill();
+    });
+  }
+  function drawModels(c, Lg) {
+    if (S.stage < 2) return;
+    if (S.stage === 2) { txt(c, '화학식으로 바꾸면 분자 모형과 원자 저울이 나타나요', 560, MT + 100, '#7f93a8', 22, 'center', 600); return; }
+    if (S.stage < 3) return;
+    txt(c, '분자 모형', 36, MT + 20, '#7f93a8', 18, 'left', 700);
+    var ax = Lg.arrowX; c.save(); c.setLineDash([8, 8]); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, MT); c.lineTo(ax, MT + MH); c.stroke(); c.restore();
+    Lg.g.forEach(function (g, i) {
+      var f = S.terms[i], s = f === 'CO2' || f === 'H2O2' ? .74 : .82;
+      for (var q = 0; q < S.k[i]; q++) {
+        var col = q % 2, row = Math.floor(q / 2), x = g.mx + (col ? 54 : -54), y = MT + 30 + row * RG + Math.sin(t * 1.6 + q + i) * 2;
+        drawMol(c, f, x, y, s, 0);
+      }
+    });
+  }
+  function drawScales(c) {
+    var es = els(), Y = 590;
+    if (S.stage < 3) { if (S.stage === 2 || S.stage === 1) dashed(c, 40, 506, 1040, 172, 18, 'rgba(255,255,255,.12)'); if (S.stage === 1) txt(c, '원자 저울은 화학식으로 바꾼 뒤에 나타나요', 560, 600, '#5f7388', 22, 'center', 600); return; }
+    var c2 = cnt();
+    es.forEach(function (e, i) {
+      var cx0 = es.length === 1 ? 560 : es.length === 2 ? 290 + i * 540 : 200 + i * 360, th = S.th[e] || 0, L = c2.L[e] || 0, R = c2.R[e] || 0, same = L === R;
+      box(c, cx0 - 250, 504, 500, 176, 16, 'rgba(255,255,255,.035)');
+      txt(c, EL[e].name + ' 원자 (' + e + ')', cx0, 532, '#f5f5f7', 22, 'center', 800);
+      c.fillStyle = '#5d6876'; c.beginPath(); c.moveTo(cx0, Y); c.lineTo(cx0 - 26, Y + 54); c.lineTo(cx0 + 26, Y + 54); c.fill();
+      var ca = Math.cos(th), sa = Math.sin(th), bl = 160;
+      c.strokeStyle = '#c9d3de'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx0 - bl * ca, Y - bl * sa); c.lineTo(cx0 + bl * ca, Y + bl * sa); c.stroke();
+      disc(c, cx0, Y, 7, '#9aa6b4');
+      [[-1, L], [1, R]].forEach(function (p) {
+        var ex = cx0 + p[0] * bl * ca, ey = Y + p[0] * bl * sa, py = ey + 34;
+        c.strokeStyle = 'rgba(201,211,222,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - 52, py); c.moveTo(ex, ey); c.lineTo(ex + 52, py); c.stroke();
+        c.fillStyle = '#8e9aa8'; c.beginPath(); c.ellipse(ex, py, 62, 8, 0, 0, TAU); c.fill();
+        var s = .55, rr = EL[e].r * s, sp = rr * 1.9, per = 6, nn = Math.min(p[1], 18);
+        for (var q = 0; q < nn; q++) { var row = Math.floor(q / per), inRow = Math.min(per, nn - row * per), col = q % per; atom(c, ex + (col - (inRow - 1) / 2) * sp, py - rr - 2 - row * (rr * 1.8), e, s); }
+        txt(c, (p[0] < 0 ? '왼쪽 ' : '오른쪽 ') + p[1] + '개', ex, 674, '#cfe0f1', 20, 'center', 700);
+      });
+      txt(c, same ? '같아요 ✓' : '달라요', cx0, 674, same ? '#30d158' : '#ff9f0a', 21, 'center', 800);
+    });
+  }
+  function drawResults(c) {
+    box(c, 20, 690, 1080, 60, 14, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.12)', 2);
+    txt(c, '맞춘 반응식', 38, 729, '#9fb3c8', 20, 'left', 700);
+    if (!results.length) { txt(c, '아직 없어요', 180, 729, '#5f7388', 20, 'left', 600); return; }
+    var px = 24, x = 180, avail = 1090 - x, ws;
+    for (;;) { ws = results.map(function (r) { return eqW(c, r.rx.L, r.rx.R, r.k, px); }); var sum = ws.reduce(function (a, b) { return a + b; }, 0) + (ws.length - 1) * 40; if (sum <= avail || px <= 16) break; px -= 2; }
+    results.forEach(function (r, i) { drawEq(c, r.rx.L, r.rx.R, r.k, x, 730, px, '#ffd60a'); x += ws[i] + 40; });
+  }
+  function draw(c) {
+    bg(c); banner(c, bannerText());
+    if (more) {
+      var x = 40; chips = [];
+      c.font = '700 22px ' + F;
+      RXS.slice(1).forEach(function (rx) { c.font = '700 22px ' + F; var w = c.measureText(rx.chip).width + 64; chips.push({ rx: rx, r: [x, 82, w, 44] }); x += w + 14; });
+      chips.forEach(function (ch) { var on = ch.rx === S.rx, ok = !!solved[ch.rx.key];
+        box(c, ch.r[0], ch.r[1], ch.r[2], ch.r[3], 22, on ? '#2997ff' : 'rgba(255,255,255,.08)', on ? '#bfe0ff' : 'rgba(255,255,255,.25)', 2);
+        txt(c, (ok ? '✓ ' : '') + ch.rx.chip, ch.r[0] + ch.r[2] / 2, ch.r[1] + 30, '#fff', 22, 'center', 700); });
+    }
+    var Lg = lay();
+    Lg.s.forEach(function (q) {
+      var cy = 180 + T;
+      if (q.s === '+') txt(c, '+', q.x, cy + 16, '#f5f5f7', 48, 'center', 700);
+      else { arrowR(c, q.x - 38, q.x + 38, cy, '#f5f5f7', 6); }
+    });
+    if (S.stage === 1) {
+      txt(c, '반응하기 전', (Lg.g[0].cb[0] + Lg.g[Lg.g.length - 2].cb[0] + 148) / 2, 120, '#7f93a8', 18, 'center', 600);
+      txt(c, '반응한 뒤', Lg.g[Lg.g.length - 1].cb[0] + 74, 120, '#7f93a8', 18, 'center', 600);
+    }
+    Lg.g.forEach(function (g, i) { drawK(c, g, i); drawCard(c, g, i); });
+    drawModels(c, Lg);
+    if (S.stage === 1) {
+      txt(c, '단어 카드', 36, MT + 20, '#7f93a8', 18, 'left', 700);
+      S.cards.forEach(function (cd) {
+        if (cd === S.drag) return;
+        var r = cd.at >= 0 ? Lg.g[cd.at].cb : [cd.x - 74, cd.y - 50, 148, 100];
+        box(c, r[0], r[1], r[2], r[3], 14, '#f5f7fa', 'rgba(255,255,255,.9)', 2); txt(c, cd.w, r[0] + 74, r[1] + 62, '#1d2a38', 32, 'center', 800);
+      });
+      if (S.drag) { var d = S.drag; box(c, d.x - 74, d.y - 50, 148, 100, 14, '#ffffff', '#ffd60a', 4); txt(c, d.w, d.x, d.y + 12, '#1d2a38', 32, 'center', 800); }
+    }
+    drawScales(c); drawResults(c);
+  }
+  function down(x, y) {
+    if (more) for (var q = 0; q < chips.length; q++) if (hit(x, y, chips[q].r)) { if (chips[q].rx !== S.rx) pick(chips[q].rx); return true; }
+    var Lg = lay(), i, g;
+    if (S.stage === 1) {
+      for (i = S.cards.length - 1; i >= 0; i--) { var cd = S.cards[i], r = cd.at >= 0 ? Lg.g[cd.at].cb : [cd.x - 74, cd.y - 50, 148, 100];
+        if (hit(x, y, r)) { if (cd.at >= 0) { S.slot[cd.at] = null; cd.at = -1; } cd.x = x; cd.y = y; cd.ox = x; cd.oy = y; S.drag = cd; return true; } }
+      return false;
+    }
+    if (hit(x, y, [Lg.arrowX - 50, 130 + T, 100, 100])) { say('→ 는 반응물이 생성물로 변하는 방향이에요. 같다는 뜻이 아니라서 = 로 쓰지 않아요', 5); return true; }
+    for (i = 0; i < Lg.g.length; i++) {
+      g = Lg.g[i];
+      if (S.stage === 2 && hit(x, y, g.cb)) { if (!S.flip[i]) { S.flip[i] = 1; if (S.flip.slice(0, S.terms.length).every(Boolean)) { S.stage = 3; S.logAt = 0; queue.push(eqHTML(S.rx.L, S.rx.R, [1, 1, 1]) + ' · 화학식으로 바꿨어요'); say('화학식으로 바꿨어요. 이제 원자 저울을 보고 계수를 맞춰요', 4); } } return true; }
+      if (S.stage >= 3 && hit(x, y, g.cb)) { S.lockI = i; S.lockT = 1; say('첨자는 잠겨 있어요. 첨자를 바꾸면 다른 물질이 돼요 (H₂O₂는 물이 아니라 과산화 수소)', 5.5); return true; }
+      if (S.stage === 3) {
+        if (hit(x, y, g.up)) { setK(i, S.k[i] + 1); return true; }
+        if (hit(x, y, g.dn)) { setK(i, S.k[i] - 1); return true; }
+        if (hit(x, y, g.kb)) { S.cd = { i: i, y: y, k: S.k[i] }; return true; }
+      }
+    }
+    return false;
+  }
+  function move(x, y) {
+    if (S.drag) { S.drag.x = x; S.drag.y = y; }
+    if (S.cd) setK(S.cd.i, S.cd.k + Math.round((S.cd.y - y) / 40));
+  }
+  function up() {
+    S.cd = null;
+    var cd = S.drag; if (!cd) return; S.drag = null;
+    var Lg = lay(), nl = S.rx.L.length, put = -1;
+    Lg.g.forEach(function (g, i) { var r = g.cb; if (hit(cd.x, cd.y, [r[0] - 20, r[1] - 30, r[2] + 40, r[3] + 60])) put = i; });
+    if (put < 0) { cd.x = cd.hx; cd.y = cd.hy; return; }
+    var left = put < nl, isL = S.rx.L.indexOf(cd.f) >= 0;
+    if (S.slot[put] != null) { cd.x = cd.hx; cd.y = cd.hy; say('이미 카드가 있어요. 다른 빈칸에 놓아요'); return; }
+    if (left !== isL) { cd.x = cd.hx; cd.y = cd.hy; say(isL ? cd.w + '는 반응하는 물질(반응물)이에요. 화살표 왼쪽에 놓아요' : cd.w + '은 반응으로 새로 생기는 물질(생성물)이에요. 화살표 오른쪽에 놓아요', 5); return; }
+    S.slot[put] = cd; cd.at = put; S.terms[put] = cd.f;
+    if (S.slot.slice(0, S.terms.length).every(function (s) { return s != null; })) {
+      S.rx = { key: S.rx.key, L: S.terms.slice(0, nl), R: S.terms.slice(nl), chip: S.rx.chip }; S.stage = 2;
+      queue.push(S.terms.slice(0, nl).map(function (f) { return NAME[f]; }).join(' + ') + ' → ' + S.terms.slice(nl).map(function (f) { return NAME[f]; }).join(' + ') + ' · 말로 썼어요');
+      say('말로 썼어요. 이제 카드를 눌러 화학식으로 바꿔요', 4);
+    }
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: info, take: function () { return queue.splice(0); } };
+}
+function createEq() { return makeEq(false); }
+function createMore() { return makeEq(true); }
+
+window.RX3 = { createBox: createBox, createEq: createEq, createMore: createMore, atom: atom, drawMol: drawMol, molPts: molPts, fml: fml, fmlW: fmlW, drawEq: drawEq, eqW: eqW, arrowR: arrowR, lockIcon: lockIcon, count: count, NAME: NAME };
+})();
+
+/* 화학 반응 3차시 「화학 반응을 표현하는 화학 반응식」 · 장면 그림과 실험 연결 (실험 계산·그림은 react3-core.js 의 RX3) */
+try{
+/* 실험 3가지: 캔버스 1120×760 에 같은 core 를 올리고, 기록을 아래로 쌓는다 */
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return;
+  var c=hiDPI(cv,1120,760),core=RX3[make](),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 (pt 로 쓴 첨자는 그대로) */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  /* 처음으로: 실험만 처음 상태로. 기록은 남겨서 앞 시도와 비교한다 (지우기는 [기록 지우기]만) */
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+}
+bindLab('sc-box','#boxCv','#boxLog','#boxRe','createBox');
+bindLab('sc-build','#eqCv','#eqLog','#eqRe','createEq');
+bindLab('sc-more','#moreCv','#moreLog','#moreRe','createMore');
+}catch(e){console.error(e)}
+
+try{
+/* ---------- 작은 그림들 ---------- */
+function hsh(i,k){var h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h)}
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 수소 버스 (옆모습, 오른쪽이 앞). x,y = 뒤쪽 바퀴 아래 땅. 배기구는 왼쪽 뒤 아래, 물방울이 떨어진다 */
+function bus(c,x,y,s,t,lab){
+  c.save();c.translate(x,y);c.scale(s,s);var bob=Math.sin(t*3)*1.2;
+  /* 그림자 */
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(280,4,300,10,0,0,6.2832);c.fill();
+  c.translate(0,bob);
+  /* 지붕 수소 탱크 */
+  rr(c,150,-250,280,40,20,'#dfe6ee');rr(c,150,-250,280,12,8,'rgba(255,255,255,.6)');
+  for(var k=0;k<3;k++)rr(c,190+k*85,-252,10,44,3,'#9aa6b4');
+  /* 몸체 */
+  rr(c,0,-214,560,184,26,'#f2f6fa');rr(c,0,-104,560,26,0,'#2fb67a');rr(c,0,-78,560,48,0,'#e3e9f0');
+  c.beginPath();c.roundRect(0,-214,560,184,26);c.strokeStyle='#9aa6b4';c.lineWidth=3;c.stroke();
+  /* 창문 */
+  for(var w=0;w<5;w++)rr(c,26+w*92,-190,80,70,10,'#2b4a66');
+  rr(c,488,-196,62,96,12,'#35597a');rr(c,494,-190,20,84,8,'rgba(255,255,255,.18)');
+  /* 문 */
+  rr(c,410,-180,58,146,8,'#c9d3de');rr(c,414,-176,22,60,4,'#2b4a66');rr(c,442,-176,22,60,4,'#2b4a66');
+  /* 전조등 */
+  dot(c,548,-58,9,'#ffe9a8');
+  /* 바퀴 */
+  [[110,-30],[440,-30]].forEach(function(p){dot(c,p[0],p[1],36,'#1d2228');dot(c,p[0],p[1],16,'#8e9aa8');var a=t*4;for(var i=0;i<4;i++){c.strokeStyle='#5d6876';c.lineWidth=4;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+Math.cos(a+i*1.57)*14,p[1]+Math.sin(a+i*1.57)*14);c.stroke()}});
+  /* 배기구 */
+  rr(c,-24,-46,34,12,5,'#7a8592');
+  c.restore();
+  /* 물방울: 배기구 끝에서 떨어짐 */
+  var ex=x-22*s,ey=y-36*s;
+  for(var i=0;i<5;i++){var p=(t*.55+i/5)%1,dy=p*p*(36*s+4);c.globalAlpha=p<.9?1:(1-p)*10;
+    c.fillStyle='#8fd3ff';c.beginPath();var r=5*s*.8;c.moveTo(ex,ey+dy-r*1.6);c.quadraticCurveTo(ex+r,ey+dy,ex,ey+dy+r);c.quadraticCurveTo(ex-r,ey+dy,ex,ey+dy-r*1.6);c.fill()}
+  c.globalAlpha=1;
+  c.fillStyle='rgba(143,211,255,.35)';c.beginPath();c.ellipse(ex,y+2,30*s*(.8+.2*Math.sin(t)),5*s,0,0,6.2832);c.fill();
+  if(lab){tag(c,'수소 탱크',x+290*s,y-262*s,'#f5f5f7',24);tag(c,'배기구 · 물방울',ex+10,y+52,'#8fd3ff',24)}
+}
+
+/* 도입 · 수소 버스 (멈춰 선 버스, 배기구에서 물방울) */
+(function(){
+  var cv=$('#busCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0;
+  function draw(t){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2d44');g.addColorStop(1,'#0d1622');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(var b=0;b<9;b++){var bh=120+hsh(b,1)*200;rr(c,b*140-20,560-bh,120,bh,4,'rgba(255,255,255,.05)')}
+    rr(c,0,600,W,160,0,'#2a2f36');for(var k=0;k<7;k++)rr(c,k*190+((t*0)%190),672,110,10,4,'rgba(255,255,255,.35)');
+    /* 공기 속 산소 분자, 탱크 근처 수소 분자 */
+    for(var i=0;i<6;i++){var a=t*.3+i,ox=180+i*150+Math.sin(a)*20,oy=120+hsh(i,3)*90+Math.cos(a*1.3)*12;RX3.drawMol(c,i%2?'O2':'H2',ox,oy,1.1,Math.sin(a)*.6)}
+    bus(c,230,600,1.45,t,true);
+    label(c,'입자는 크게 그린 모형',W-24,740,'#7f93a8',22,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(1);reg('sc-bus',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 표지 모션: 저녁 도시를 지나는 수소 버스, 주변에 떠다니는 수소·산소 분자, 배기구의 물방울 (재배열 장면은 넣지 않는다) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1424');g.addColorStop(.6,'#1d2c46');g.addColorStop(1,'#2a2030');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var gl=c.createRadialGradient(1480,420,40,1480,420,620);gl.addColorStop(0,'rgba(80,200,150,.16)');gl.addColorStop(1,'rgba(80,200,150,0)');c.fillStyle=gl;c.fillRect(800,0,1120,1080);
+  for(var b=0;b<16;b++){var bh=160+hsh(b,2)*300,bx=b*126-30;rr(c,bx,720-bh,110,bh,4,'rgba(255,255,255,.045)');for(var w=0;w<6;w++)if(hsh(b,w+5)>.55)rr(c,bx+16+(w%2)*46,720-bh+24+Math.floor(w/2)*46,30,26,3,'rgba(255,214,120,.16)')}
+  rr(c,0,720,W,360,0,'#1a1d22');for(var k=0;k<12;k++){var lx=((k*200-t*60)%2400+2400)%2400-200;rr(c,lx,738,120,8,4,'rgba(255,255,255,.22)')}
+  for(var i=0;i<10;i++){var a=t*.25+i*1.7,mx=1000+(i%5)*190+Math.sin(a)*30,my=140+Math.floor(i/5)*120+hsh(i,4)*60+Math.cos(a*1.2)*16;RX3.drawMol(c,i%3===0?'O2':'H2',mx,my,1.45,Math.sin(a)*.7)}
+  bus(c,1140,715,1.32,t,false);
+  sparkles(c,W,H,t,40,'#cfe6ff',.3);
+};
+
+/* 정리 카드 */
+var EQL=['H2','O2'],EQR=['H2O'];
+END=[
+  /* ① 수소 분자 2개 + 산소 분자 1개 → 결합이 끊어짐 → 물 분자 2개 (같은 원자가 자리만 바꾼다) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
+    var p=t%9,A=[ ['H',150,90],['H',176,90],['H',150,210],['H',176,210],['O',122,150],['O',162,150] ];
+    var M=[ ['H',140,70],['H',210,80],['H',140,230],['H',210,220],['O',90,150],['O',250,150] ];
+    var E=[ ['H',318,104],['H',318,230],['H',362,104],['H',362,230],['O',340,86],['O',340,212] ];
+    var u1=sm((p-1.5)/1.5),u2=sm((p-3.6)/1.8),pos=A.map(function(a,i){var x=a[1]+(M[i][1]-a[1])*u1,y=a[2]+(M[i][2]-a[2])*u1;x+=(E[i][1]-M[i][1])*u2;y+=(E[i][2]-M[i][2])*u2;return [a[0],x,y]});
+    pos.filter(function(q){return q[0]==='O'}).forEach(function(q){RX3.atom(c,q[1],q[2],'O',1.05)});pos.filter(function(q){return q[0]==='H'}).forEach(function(q){RX3.atom(c,q[1],q[2],'H',1.05)});
+    label(c,p<1.5?'반응 전':p<3.6?'결합이 끊어져요':p<5.5?'원자가 다시 결합해요':'반응 후',w/2,40,'#ffd60a',24);
+    label(c,'원자의 종류와 수는 그대로',w/2,284,'#f5f5f7',22)},
+  /* ② 3단계가 한 줄씩 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var p=t%10;
+    c.globalAlpha=sm(p/.6);label(c,'수소 + 산소 → 물',w/2,80,'#cfe6ff',30);
+    c.globalAlpha=sm((p-2)/.6);RX3.drawEq(c,EQL,EQR,[1,1,1],w/2-RX3.eqW(c,EQL,EQR,[1,1,1],34)/2,160,34,'#f5f5f7');
+    c.globalAlpha=sm((p-4)/.6);RX3.drawEq(c,EQL,EQR,[2,1,2],w/2-RX3.eqW(c,EQL,EQR,[2,1,2],34)/2,240,34,'#ffd60a');
+    c.globalAlpha=1},
+  /* ③ 첨자에는 자물쇠, 계수는 오르내린다 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
+    var k=1+Math.floor((t*.8)%2),jump=Math.abs(Math.sin(t*2.5))*10;
+    var fw=RX3.fmlW(c,'H2O',64),x0=w/2-fw/2+26;
+    label(c,String(k),x0-34,150-jump,'#ffd60a',64,'center',800);
+    RX3.fml(c,'H2O',x0,150,64,'#f5f5f7','left');
+    RX3.lockIcon(c,x0+46,96,1.3,'#ff9f0a');
+    label(c,'계수',x0-34,200,'#ffd60a',22);label(c,'첨자',x0+52,200,'#ff9f0a',22);
+    label(c,'H₂O₂ 로 바꾸면 과산화 수소',w/2,262,'#ff9a8a',22)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="reaction-games.js?v=20261211u1"></script>
+<script src="../../coverfx.js?v=20261211u1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261211u1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
