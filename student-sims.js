@@ -1008,6 +1008,40 @@ const eeMotor10 = (make, hint, tools) => (it, el, prev) => {
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
 
+/* 3학년 화학 반응 1차시 : 마그네슘 리본 · 입자 돋보기 · 촛불 (g3/reaction/react1-core.js 를 교사 화면과 함께 씀) */
+let RX1_LOAD = null;
+function loadRx1() {
+  if (window.RX1) return Promise.resolve();
+  if (!RX1_LOAD) {
+    RX1_LOAD = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g3/reaction/react1-core.js?v=20261211r1';
+      sc.onload = res; sc.onerror = () => { RX1_LOAD = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return RX1_LOAD;
+}
+const rx1Sim = (make, hint) => (it, el, prev) => {
+  const past = (prev && prev.n) || 0;
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><canvas id="rxCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
+    '<p class="small mute" id="rxMsg" style="margin-top:8px">' + hint + '</p>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b class="small">관찰 기록</b><button class="chip" id="rxRe" style="flex:none;width:auto;padding:8px 16px">처음으로</button></div>' +
+    '<div id="rxLog" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>';
+  const cv = el.querySelector('#rxCv'), log = el.querySelector('#rxLog');
+  let core = null, best = past;
+  const loopObj = canvasLoop(cv, 1120, 760, () => core, (k) => {
+    k.take().forEach((s) => { const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)'; d.innerHTML = s; log.appendChild(d); });
+    best = Math.max(best, k.info().n);
+  });
+  canvasLoop.onMove = () => {}; canvasLoop.onDown = () => {}; canvasLoop.onUp = () => {};
+  el.querySelector('#rxRe').addEventListener('click', () => { if (core) { core.reset(); log.innerHTML = ''; } });
+  loadRx1().then(() => { core = window.RX1[make](); loopObj.start(); })
+    .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
+  return () => ({ n: Math.max(best, core ? core.info().n : 0) });
+};
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
@@ -1015,5 +1049,6 @@ export const SIMS = {
   'sim-filing': eeCoil8('createFiling', '철 가루 통을 끌어 판 위에서 흔들어요. 코일의 스위치도 눌러 보세요.'), 'sim-coil': eeCoil8('createCoil', '스위치를 닫고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요.', true),
   'sim-swing': eeForce9('createSwing', '스위치를 누르고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요. 자석은 좌우로 끌 수 있어요.', true), 'sim-pole9': eeForce9('createPole', '자석과 전지를 눌러 바꾸고, 먼저 골라 보세요.'),
   'sim-motor': eeMotor10('createMotor', '스위치를 누르고, 코일이 멈추려는 때에 방향 바꾸기를 눌러요. 그다음 정류자를 연결해요.', [['auto', '정류자 연결'], ['strong', '센 자석'], ['flipMagnet', '자석 뒤집기']]), 'sim-speaker': eeMotor10('createSpeaker', '왼쪽 전류 손잡이를 위아래로 끌어요.', [['ac', '번갈아 흘리기'], ['fast', '빠르게'], ['big', '전류 세게']]),
+  'sim-rx-mg': rx1Sim('createBench', '아래 도구를 끌어 접시로 가져가요. 휴대폰은 가로로 돌리면 더 크게 보여요.'), 'sim-rx-lens': rx1Sim('createLens', '가열 장치와 전원을 끌어 점선 자리에 놓아요.'), 'sim-rx-candle': rx1Sim('createCandle', '돋보기를 끌어 양초의 여러 곳에 대고 잠시 기다려요.'),
   ...GAS_SIMS,
 };

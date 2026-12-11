@@ -1,0 +1,132 @@
+"""화학 반응 단원 차시 화면 만들기
+사용: python3 g3/reaction/tools/build_reaction.py 1 20261203a   (저장소 어디서나)
+
+틀(장면 넘기기 · 판서 · 타이머 · 정답 보기 · 화면 밖 UI)은 열 단원 g1/heat/lesson1.html 에서
+그대로 가져오고(디자인·CSS·JS 100% 동일), 장면은 g3/reaction/src/lessonN.scenes.html,
+시뮬레이션은 g3/reaction/src/lessonN.sims.js 에서 읽어 g3/reaction/lessonN.html 을 만든다.
+"""
+import sys, re, json, pathlib
+
+R = pathlib.Path(__file__).resolve().parents[3]
+n, V = sys.argv[1], sys.argv[2]
+if n == 'all':
+    import subprocess
+    for f in sorted((R / 'g3' / 'reaction' / 'src').glob('lesson*.meta.json')):
+        subprocess.run([sys.executable, __file__, f.name[6:-10], V], check=True)
+    sys.exit(0)
+
+SRC = R / 'g3' / 'reaction' / 'src'
+BASE = (R / 'g1' / 'heat' / 'lesson1.html').read_text(encoding='utf-8')
+meta = json.loads((SRC / f'lesson{n}.meta.json').read_text(encoding='utf-8'))
+
+# ---------- 틀에서 가져오는 부분이 그대로인지 확인 ----------
+for must in ('<div id="stage">', '<div id="kw"></div>', 'function reg(id,o)',
+             '/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */'):
+    assert must in BASE, f'g1/heat/lesson1.html 의 틀이 바뀌었어요: {must}'
+
+# ---------- 머리(스타일·CSS) ----------
+i_stage = BASE.index('<!-- ============ 표지 ============ -->')
+i_kw = BASE.index('<div id="kw"></div>')
+head = BASE[:i_stage]
+head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
+head = head.replace('<meta name="lesson" content="heat-1">', f'<meta name="lesson" content="{meta["id"]}">')
+head = re.sub(r'<!--\n 열 단원.*?-->',
+              '<!--\n 화학 반응 단원 ' + n + '차시 · g3/reaction/tools/build_reaction.py 가 만든 파일이에요. 고칠 때는 g3/reaction/src 의 원본을 고치고 다시 만드세요.\n 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1\n-->',
+              head, flags=re.S)
+assert '<meta name="lesson" content="%s">' % meta['id'] in head
+
+# ---------- 장면 + 나머지 틀 ----------
+scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
+sys.path.insert(0, str(R / 'g3' / 'reaction' / 'tools'))
+import rx_scenes
+scenes = rx_scenes.build_scenes(meta, scenes)
+(R / 'g3' / 'reaction' / f"{meta['id']}.items.js").write_text(rx_scenes.build_items(meta, V), encoding='utf-8')
+
+tail = BASE[i_kw:]
+# 오른쪽 위 키워드(단원 이름)를 이 차시 것으로 바꿉니다
+tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+assert 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';' in tail, 'SECT 를 바꾸지 못했어요'
+# 공통 + 시뮬레이션 블록 바꾸기
+start = tail.index('try{\n/* ============================================================\n   열 단원 공통')
+end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
+end = tail.index(end_mark) + len(end_mark)
+common = (SRC / 'rx-common.js').read_text(encoding='utf-8')
+sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
+core = (SRC / 'react1-core.js').read_text(encoding='utf-8') + '\n' if 'RX1' in sims else ''
+block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
+tail = tail[:start] + block + tail[end:]
+# 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (화학 반응 단원 게임 모음 reaction-games.js)
+if meta.get('game'):
+    tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>', f'<script src="heat-games.js?v={V}"></script>', tail)
+    assert f'heat-games.js?v={V}' in tail, '게임 스크립트 연결을 찾지 못했어요'
+else:
+    tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
+tail = re.sub(r'(\.\./\.\./live-tv\.js\?v=)\w+', r'\g<1>' + V, tail)
+
+out = head + scenes + tail
+out = out.replace('/g1/heat/', '/g3/reaction/')
+out = out.replace('heat-games.js', 'reaction-games.js')
+(R / 'g3' / 'reaction' / f'lesson{n}.html').write_text(out, encoding='utf-8')
+print('reaction/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
+for _f in SRC.glob('*-core.js'):
+    (R / 'g3' / 'reaction' / _f.name).write_text(_f.read_text(encoding='utf-8'), encoding='utf-8')
+
+# ---------- 게임 모음 reaction-games.js = 공통 엔진(앞) + src/games/*.js + 장면 연결(뒤) ----------
+_G = sorted((SRC / 'games').glob('*.js'))
+_names = [re.search(r"const (\w+) = \{[^\n]*?id: '(\w+)'", f.read_text(encoding='utf-8')) for f in _G]
+_reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _names if m) + ' }; let G = GAMES[root.dataset.game]; if (!G) return;\n'
+(R / 'g3' / 'reaction' / 'reaction-games.js').write_text(
+    (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
+
+# ---------- 차시 목록 ----------
+DESC = {1: '마그네슘 리본을 구부리고 태워 염산 대 보기, 입자 돋보기, 양초 관찰 · 게임 변화 감식반 · 정리 카드'}
+cards = ''
+for f in sorted((R / 'g3' / 'reaction' / 'src').glob('lesson*.meta.json')):
+    mm = json.loads(f.read_text(encoding='utf-8'))
+    cards += ('    <a class="c" href="lesson%d.html"><div class="n">%d차시</div><div class="t">%s</div><div class="p">%s</div></a>\n'
+              % (mm['n'], mm['n'], mm['short'], DESC.get(mm['n'], '')))
+idx = f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>화학 반응의 규칙성 · 차시 목록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;background:#000;color:#f5f5f7;word-break:keep-all;-webkit-font-smoothing:antialiased}}
+.wrap{{max-width:1080px;margin:0 auto;padding:56px 24px 80px}}
+.tag{{color:#a1a1a6;font-size:17px}}
+h1{{font-size:48px;font-weight:700;letter-spacing:-.02em;margin-top:6px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:36px}}
+a.c{{display:block;background:#1c1c1e;border-radius:20px;padding:24px;color:inherit;text-decoration:none;transition:background .2s}}
+a.c:hover{{background:#2c2c2e}}
+a.c .n{{color:#2997ff;font-size:15px;font-weight:600}}
+a.c .t{{font-size:26px;font-weight:700;margin-top:6px}}
+a.c .p{{color:#a1a1a6;font-size:15px;margin-top:8px}}
+.row{{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}}
+.row a{{color:#2997ff;background:#1c1c1e;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:16px}}
+.note{{color:#8e8e93;font-size:14px;margin-top:28px;line-height:1.7}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">과학 3학년 · Ⅰ. 화학 반응의 규칙성</div>
+  <h1>차시 목록</h1>
+  <div class="grid">
+{cards}
+  </div>
+  <div class="row">
+    <a href="../../student.html">학생 입장 화면</a>
+    <a href="../../remote.html">선생님 리모컨</a>
+    <a href="../../records.html">수업 기록</a>
+    <a href="../../lessons.html">차시 목록</a>
+  </div>
+  <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
+</div>
+</body>
+</html>
+'''
+(R / 'g3' / 'reaction' / 'index.html').write_text(idx, encoding='utf-8')
+print('reaction/index.html')
