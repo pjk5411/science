@@ -1,9 +1,9 @@
 // 수업 화면 공통 보정 (live-tv.js 가 불러와서 모든 수업 화면에 적용됨)
 // 1) 누르고 있기(길게 누르기)가 우클릭 신호로 바뀌어 '이전 장면'으로 넘어가는 것을 막는다.
-// 2) 아래 조작 막대(#bar)는 터치·마우스 이동에 저절로 뜨지 않는다.
-//    - 오른쪽 아래 작은 쪽수 표시(#pg)를 누르면 열리고, 한 번 열면 그대로 유지된다.
-//    - 마우스는 화면 맨 아래 띠에 올렸을 때만 열린다.
-//    - 막대 밖을 누르거나 쪽수(가운데 숫자)를 누르면 닫힌다.
+// 2) 아래 조작 막대(#bar)는 쓰지 않는다 (2026-12-11, 폰·태블릿·노트북 같은 방식).
+//    - 오른쪽 아래 쪽수 버튼(#pg 「☰ 8 / 17」)을 누르면 장면 목록이 바로 열린다. 장면을 누르면 이동하며 닫히고,
+//      쪽수 버튼을 다시 누르거나 × · 목록 밖을 눌러도 닫힌다(목록 밖을 눌러 닫을 때는 쪽이 넘어가지 않음).
+//    - 이전·다음은 화면 왼쪽·오른쪽 누르기·리모컨·방향키, 타이머·전체 화면은 도구 메뉴, 소리 켬/끔은 도구 메뉴에 새로 넣음.
 // 3) 도구 메뉴: 낮은 화면(가로 폰)에서는 2열로 배치해 화면 안에 넣고, 넘치면 스크롤. 레이저·펜을 고르면 메뉴를 닫고 도구 버튼에 이름을 표시.
 // 4) 손가락으로 그리기 '자동' = 최근 5분 안에 펜을 썼을 때만 손가락을 끈다(손바닥 방지). 예전에 남은 설정은 초기화.
 // 5) 타이머: 안내 글을 없애 ×가 오른쪽 위에 보이게 하고, ×를 누르면 시간도 멈춘다.
@@ -15,14 +15,13 @@
 
   var st = d.createElement('style');
   st.textContent =
-    '#bar:not(.pin):not(.hov),#bar.show:not(.pin):not(.hov){opacity:0!important;pointer-events:none!important}' +
-    '#bar.pin,#bar.hov{opacity:1!important;pointer-events:auto!important}' +
-    '#bar #cnt{cursor:pointer}' +
+    '#bar{display:none!important}' +
     'button,.btn,[data-act],[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
-    '#pg{position:fixed;right:84px;bottom:30px;height:32px;padding:0 14px;border-radius:16px;border:0;background:rgba(60,60,64,.45);' +
-    'color:#fff;font:inherit;font-size:15px;line-height:32px;z-index:31;opacity:.55;cursor:pointer;white-space:nowrap}' +
-    '#pg:hover,#pg:active{opacity:1;background:rgba(60,60,64,.9)}' +
-    'body.pgopen #pg,.solo #pg{display:none!important}' +
+    '#pg{position:fixed;right:84px;bottom:24px;height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(60,60,64,.6);' +
+    'color:#fff;font:inherit;font-size:17px;font-weight:600;line-height:44px;z-index:31;opacity:.85;cursor:pointer;white-space:nowrap}' +
+    '#pg:hover,#pg:active,#pg.on{opacity:1;background:rgba(60,60,64,.95)}' +
+    '.solo #pg{display:none!important}' +
+    '#tools{max-height:calc(100vh - 100px);overflow-y:auto;-webkit-overflow-scrolling:touch}' +
     /* 도구 메뉴: 낮은 화면은 2열 + 스크롤 */
     '#tools .note{font-size:12px;line-height:1.4;color:#a1a1a6;padding:0 6px 2px}' +
     '#toolbtn.act{background:#2997ff;color:#000;font-weight:700}' +
@@ -40,47 +39,31 @@
   var bar = d.getElementById('bar'), cnt = d.getElementById('cnt');
   if (!bar) return;
 
-  /* ---- 쪽수 표시 ---- */
+  /* ---- 쪽수 버튼 = 장면 목록 ---- */
+  var ov = d.getElementById('overview'), listBtn = bar.querySelector('[data-act="list"]');
   var pg = d.createElement('button');
   pg.id = 'pg'; pg.className = 'ui'; pg.type = 'button';
-  pg.setAttribute('aria-label', '조작 막대 열기');
-  pg.textContent = cnt ? cnt.textContent : '';
+  pg.setAttribute('aria-label', '장면 목록 열기');
+  function pgText() { pg.textContent = '\u2630 ' + (cnt ? cnt.textContent : ''); }
+  pgText();
   d.body.appendChild(pg);
   if (cnt && window.MutationObserver) {
-    new MutationObserver(function () { pg.textContent = cnt.textContent; })
-      .observe(cnt, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(pgText).observe(cnt, { childList: true, characterData: true, subtree: true });
   }
-
-  function openBar() { bar.classList.add('pin'); bar.classList.remove('hov'); d.body.classList.add('pgopen'); }
-  function closeBar() { bar.classList.remove('pin', 'hov'); d.body.classList.remove('pgopen'); }
-  pg.addEventListener('click', function (e) { e.stopPropagation(); openBar(); });
-  bar.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.closest && (t.closest('#cnt') || t.closest('[data-act="list"]'))) closeBar();
+  function ovOpen() { return !!ov && !ov.classList.contains('hide'); }
+  if (ov && window.MutationObserver) new MutationObserver(function () { pg.classList.toggle('on', ovOpen()); }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+  /* 수업 틀은 목록이 열려 있을 때 목록 밖을 누르면 먼저 닫는다 → 누르기 시작할 때 열려 있었는지 기억 */
+  var wasOpen = false;
+  pg.addEventListener('pointerdown', function () { wasOpen = ovOpen(); }, true);
+  pg.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (wasOpen) { if (ov) ov.classList.add('hide'); }
+    else if (!ovOpen() && listBtn) listBtn.click();
+    wasOpen = false;
   });
 
   var lastPT = 'mouse';
-  /* 막대 밖을 누르면 닫기 (누른 동작은 평소처럼 진행) */
-  addEventListener('pointerdown', function (e) {
-    lastPT = e.pointerType || lastPT;
-    if (!bar.classList.contains('pin')) return;
-    var t = e.target;
-    if (t.closest && (t.closest('#bar') || t.closest('#pg'))) return;
-    closeBar();
-  }, true);
-
-  /* 마우스: 맨 아래 띠에 올렸을 때만 열기 (터치가 만드는 가짜 마우스 신호는 pointermove 가 아니라 무시됨) */
-  var hovT = 0;
-  addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    if (e.clientY > innerHeight - 80) {
-      clearTimeout(hovT);
-      if (!bar.classList.contains('pin')) bar.classList.add('hov');
-    } else if (bar.classList.contains('hov')) {
-      clearTimeout(hovT);
-      hovT = setTimeout(function () { bar.classList.remove('hov'); }, 500);
-    }
-  }, true);
+  addEventListener('pointerdown', function (e) { lastPT = e.pointerType || lastPT; }, true);
 
   /* ---- 길게 누르기 → '이전 장면' 막기 ----
      손가락으로 길게 누르면 우클릭(contextmenu) 신호가 생긴다. 원래 코드는 이를 '이전'으로 처리했다.
@@ -95,6 +78,17 @@
   }, true);
   /* ---- 도구 메뉴 · 손가락 그리기 · 타이머 ---- */
   var tools = d.getElementById('tools'), toolbtn = d.getElementById('toolbtn'), timer = d.getElementById('timer');
+
+  /* 소리 켬/끔: 도구 메뉴의 전체 화면 위에 (원래 막대의 #sbtn 과 같은 신호, 글자는 따라 바뀜) */
+  var sb = d.getElementById('sbtn');
+  if (tools && sb && !d.getElementById('sbtnT')) {
+    var sbt = d.createElement('button'); sbt.id = 'sbtnT'; sbt.type = 'button'; sbt.setAttribute('data-act', 'sound');
+    var fsb = tools.querySelector('[data-act="fs"]');
+    tools.insertBefore(sbt, fsb || null);
+    var sLab = function () { sbt.textContent = /끔/.test(sb.textContent) ? '소리: 끔' : '소리: 켬'; };
+    if (window.MutationObserver) new MutationObserver(sLab).observe(sb, { childList: true, characterData: true, subtree: true });
+    sLab();
+  }
 
   /* 레이저·펜 고르면 메뉴 닫기 + 도구 버튼에 이름 표시 */
   function syncTool() {
