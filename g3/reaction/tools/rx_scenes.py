@@ -155,7 +155,7 @@ def tail_scenes(m):
     out += f'''
 <!-- ============ 서술 · 도전 ============ -->
 <section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
-  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>활동지에 써 보세요</h1></div>
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
   <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
     <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">{w['s'][0]}</div>
     <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['s'][1]}</div>
