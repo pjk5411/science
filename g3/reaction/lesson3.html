@@ -785,6 +785,7 @@ function runScenes(){
    RX3.createEq()    반응식 만들기: 단어 카드 → 화학식 카드 → 계수 올리고 내리기 (첨자는 자물쇠로 잠금)
                      계수에 따라 분자 모형 수와 원소별 원자 저울이 바로 변하고, 맞춘 반응식은 아래에 쌓인다
    RX3.createMore()  다르게 해 보기: 수소+염소, 일산화 탄소+산소, 과산화 수소 분해 중 골라 계수 맞추기
+   RX3.createAmm()   4차시 암모니아 반응식 만들기: 질소·수소·암모니아 카드로 같은 3단계 (react4-core.js 도 이 파일의 그림 도구를 씀)
    공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
    과학 약속: 원자의 종류·수·크기는 바뀌지 않는다. 같은 분자의 원자는 붙여 그리고 반응 중에만 떨어진다.
               첨자는 바꾸지 않는다(바꾸면 다른 물질). 계수는 가장 간단한 정수, 1은 쓰지 않는다. 화살표 대신 = 를 쓰지 않는다.
@@ -832,9 +833,10 @@ var GEO = {
   CO2: [['O', -30, 0], ['O', 30, 0], ['C', 0, 0]],
   NO: [['N', -14, 0], ['O', 15, 0]],
   NO2: [['N', 0, -7], ['O', -26, 10], ['O', 26, 10]],
-  O3: [['O', 0, -11], ['O', -28, 9], ['O', 28, 9]]
+  O3: [['O', 0, -11], ['O', -28, 9], ['O', 28, 9]],
+  NH3: [['N', 0, 2], ['H', -24, 14], ['H', 24, 14], ['H', 0, -24]]
 };
-var NAME = { H2: '수소', O2: '산소', N2: '질소', Cl2: '염소', H2O: '물', H2O2: '과산화 수소', HCl: '염화 수소', CO: '일산화 탄소', CO2: '이산화 탄소', NO: '일산화 질소', NO2: '이산화 질소', O3: '오존' };
+var NAME = { H2: '수소', O2: '산소', N2: '질소', Cl2: '염소', H2O: '물', H2O2: '과산화 수소', HCl: '염화 수소', CO: '일산화 탄소', CO2: '이산화 탄소', NO: '일산화 질소', NO2: '이산화 질소', O3: '오존', NH3: '암모니아' };
 function molPts(f, x, y, s, a) {
   var ca = Math.cos(a || 0), sa = Math.sin(a || 0);
   return GEO[f].map(function (p) { return { el: p[0], x: x + (p[1] * ca - p[2] * sa) * s, y: y + (p[1] * sa + p[2] * ca) * s }; });
@@ -1043,15 +1045,20 @@ var RXS = [
   { key: 'co', L: ['CO', 'O2'], R: ['CO2'], chip: '일산화 탄소 + 산소' },
   { key: 'hp', L: ['H2O2'], R: ['H2O', 'O2'], chip: '과산화 수소 분해' }
 ];
-function makeEq(more) {
+/* 받침이 있으면 a(은·이), 없으면 b(는·가) */
+function josa(w, a, b) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; }
+var AMM = { key: 'nh3', L: ['N2', 'H2'], R: ['NH3'], chip: '질소 + 수소' };
+/* mode 0 = 물이 생기는 반응(3차시), 1 = 다르게 해 보기(3차시), 2 = 암모니아가 생기는 반응(4차시) */
+function makeEq(mode) {
+  var more = mode === 1;
   var T = more ? 50 : 0, MT = more ? 338 : 296, MH = more ? 152 : 190, RG = more ? 50 : 62;
   var S, queue = [], t = 0, solved = {}, results = [], chips = [];
   function reset() {
-    var rx = more ? RXS[1] : RXS[0];
+    var rx = more ? RXS[1] : mode === 2 ? AMM : RXS[0];
     S = { rx: rx, terms: rx.L.concat(rx.R), stage: more ? 3 : 1, k: [1, 1, 1], flip: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0], ft: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0],
       slot: [null, null, null], cards: [], drag: null, cd: null, msg: '', msgT: 0, lockT: 0, lockI: -1, logAt: 0, th: {}, best: 0 };
     if (!more) {
-      [['수소', 'H2'], ['물', 'H2O'], ['산소', 'O2']].forEach(function (w, i) { S.cards.push({ w: w[0], f: w[1], hx: 330 + i * 230, hy: MT + 70, x: 330 + i * 230, y: MT + 70, at: -1 }); });
+      (mode === 2 ? [['질소', 'N2'], ['암모니아', 'NH3'], ['수소', 'H2']] : [['수소', 'H2'], ['물', 'H2O'], ['산소', 'O2']]).forEach(function (w, i) { S.cards.push({ w: w[0], f: w[1], hx: 330 + i * 230, hy: MT + 70, x: 330 + i * 230, y: MT + 70, at: -1 }); });
     }
     results = []; solved = {};
   }
@@ -1240,7 +1247,7 @@ function makeEq(more) {
     if (put < 0) { cd.x = cd.hx; cd.y = cd.hy; return; }
     var left = put < nl, isL = S.rx.L.indexOf(cd.f) >= 0;
     if (S.slot[put] != null) { cd.x = cd.hx; cd.y = cd.hy; say('이미 카드가 있어요. 다른 빈칸에 놓아요'); return; }
-    if (left !== isL) { cd.x = cd.hx; cd.y = cd.hy; say(isL ? cd.w + '는 반응하는 물질(반응물)이에요. 화살표 왼쪽에 놓아요' : cd.w + '은 반응으로 새로 생기는 물질(생성물)이에요. 화살표 오른쪽에 놓아요', 5); return; }
+    if (left !== isL) { cd.x = cd.hx; cd.y = cd.hy; say(isL ? cd.w + josa(cd.w, '은', '는') + ' 반응하는 물질(반응물)이에요. 화살표 왼쪽에 놓아요' : cd.w + josa(cd.w, '은', '는') + ' 반응으로 새로 생기는 물질(생성물)이에요. 화살표 오른쪽에 놓아요', 5); return; }
     S.slot[put] = cd; cd.at = put; S.terms[put] = cd.f;
     if (S.slot.slice(0, S.terms.length).every(function (s) { return s != null; })) {
       S.rx = { key: S.rx.key, L: S.terms.slice(0, nl), R: S.terms.slice(nl), chip: S.rx.chip }; S.stage = 2;
@@ -1251,10 +1258,11 @@ function makeEq(more) {
   reset();
   return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: info, take: function () { return queue.splice(0); } };
 }
-function createEq() { return makeEq(false); }
-function createMore() { return makeEq(true); }
+function createEq() { return makeEq(0); }
+function createMore() { return makeEq(1); }
+function createAmm() { return makeEq(2); }
 
-window.RX3 = { createBox: createBox, createEq: createEq, createMore: createMore, atom: atom, drawMol: drawMol, molPts: molPts, fml: fml, fmlW: fmlW, drawEq: drawEq, eqW: eqW, arrowR: arrowR, lockIcon: lockIcon, count: count, NAME: NAME };
+window.RX3 = { createBox: createBox, createEq: createEq, createMore: createMore, createAmm: createAmm, EL: EL, GEO: GEO, toks: toks, eqHTML: eqHTML, fmlHTML: fmlHTML, atom: atom, drawMol: drawMol, molPts: molPts, fml: fml, fmlW: fmlW, drawEq: drawEq, eqW: eqW, arrowR: arrowR, lockIcon: lockIcon, count: count, NAME: NAME };
 })();
 
 /* 화학 반응 3차시 「화학 반응을 표현하는 화학 반응식」 · 장면 그림과 실험 연결 (실험 계산·그림은 react3-core.js 의 RX3) */
@@ -1387,10 +1395,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="reaction-games.js?v=20261211u2"></script>
-<script src="../../coverfx.js?v=20261211u2"></script>
+<script src="reaction-games.js?v=20261212a"></script>
+<script src="../../coverfx.js?v=20261212a"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261211u2"></script>
+<script type="module" src="../../live-tv.js?v=20261212a"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>

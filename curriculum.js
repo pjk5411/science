@@ -141,6 +141,7 @@ export const UNITS = [
       { id: 'reaction-1', n: 1, title: '물질의 변화', std: ['9과16-01'], page: 'lesson1.html' },
       { id: 'reaction-2', n: 2, title: '새로운 물질의 생성', std: ['9과16-01'], page: 'lesson2.html' },
       { id: 'reaction-3', n: 3, title: '화학 반응을 표현하는 화학 반응식', std: ['9과16-02'], page: 'lesson3.html' },
+      { id: 'reaction-4', n: 4, title: '화학 반응식으로 알 수 있는 것', std: ['9과16-02'], page: 'lesson4.html' },
     ],
   },
 ];

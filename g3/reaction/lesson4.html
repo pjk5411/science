@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>화학 반응의 규칙성 4차시 · 화학 반응을 표현하는 화학 반응식 (2)</title>
+<meta name="lesson" content="reaction-4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 화학 반응 단원 4차시 · g3/reaction/tools/build_reaction.py 가 만든 파일이에요. 고칠 때는 g3/reaction/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 4차시 화학 반응식으로 알 수 있는 것">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅰ. 화학 반응의 규칙성 · 4차시</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">공기로 만드는<br>밀밭의 비료</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">반응식 속 숫자 2, 3은 무엇을 알려 줄까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">밀이 잘 자라려면 질소가 들어 있는 비료가 필요해요. 공장에서는 공기에서 얻은 질소와 따로 만든 수소를 반응시켜 비료의 원료인 암모니아를 만들어요. 지난 시간에 반응식을 쓰고 계수를 맞추는 방법을 배웠죠. 오늘은 반응식 속 계수가 무엇을 알려 주는지 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">화학 반응식의 계수의 비는 반응물과 생성물의 입자 수의 비와 같다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">N₂ + 3H₂ → 2NH₃ 에서 계수의 비 1 : 3 : 2는 원자 수의 비이다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">화학 반응이 일어나도 분자 수는 항상 그대로이다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화학 반응식을 보면 반응물과 생성물의 종류를 알 수 있다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">화학 반응식으로 무엇을 알 수 있을까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">암모니아가 생기는 반응을 화학 반응식과 모형으로 나타낼 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">화학 반응식에서 계수의 비를 입자 수의 비로 해석하여 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 화학 반응식으로 무엇을 알 수 있을까? (1단계) 첫째, 암모니아가 생기는 반응을 화학 반응식과 모형으로 나타낼 수 있다. (2단계) 둘째, 화학 반응식에서 계수의 비를 입자 수의 비로 해석하여 설명할 수 있다.</div>
+</section>
+<!-- ============ 4. 도입 · 밀밭의 비료 ============ -->
+<section class="scene s-dark" id="sc-farm" data-title="4 · 도입 · 공기로 만드는 밀밭의 비료" data-sec="4">
+  <div class="head"><div class="tag">4 화학 반응식 (2) · 생각 열기</div><h1>밀밭의 비료는 무엇으로 만들까?</h1></div>
+  <canvas id="farmCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1140px;top:230px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">공장에서는 공기에서 얻은 <b>질소</b>와 따로 만든 <b>수소</b>를 반응시켜 비료의 원료인 <b>암모니아</b>를 만들어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1140px;top:470px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">이 반응도 지난 시간처럼 <b>화학 반응식</b>으로 쓸 수 있어요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1140px;top:652px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">반응식의 화학식 앞 숫자, <b>계수</b>는 무엇을 알려 줄까요?</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">밀밭과 비료 공장이에요. 밀이 잘 자라려면 질소가 들어 있는 비료가 필요해요. (1단계) 공기의 대부분은 질소예요. 공장에서는 공기에서 얻은 질소와 따로 만든 수소를 반응시켜 비료의 원료인 암모니아를 만들어요. (2단계) 이 반응도 지난 시간에 배운 방법으로 화학 반응식으로 쓸 수 있어요. (3단계) 그런데 반응식의 화학식 앞에 붙는 숫자, 계수는 무엇을 알려 줄까요? 오늘 모형을 만들며 알아봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="4 · 예상하기 · 반응식의 계수는 무엇을 알려 줄까" data-sec="4" data-push="predict-ratio">
+  <div class="head"><div class="tag">4 화학 반응식으로 알 수 있는 것 · 예상하기</div><h1>반응식의 계수는 무엇을 알려 줄까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">질소와 수소가 반응해 암모니아가 생기는 반응식에서 계수는 무엇의 수를 나타낼까?</span><span class="qa acc" style="font-size:34px">분자 수</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">질소 분자 2개와 수소 분자 6개가 남김없이 반응하면 암모니아 분자는 몇 개 생길까?</span><span class="qa acc" style="font-size:40px">4개</span></div><div class="lv" data-k="B"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">먼저 예상해 봐요. 첫째, 질소와 수소가 반응해 암모니아가 생기는 반응식을 쓰면 화학식 앞에 계수가 붙어요. 이 계수는 원자의 수일까요, 분자의 수일까요, 질량일까요? 둘째, 질소 분자 2개와 수소 분자 6개가 남김없이 반응하면 암모니아 분자는 몇 개 생길까요? 태블릿으로 골라 주세요. 정답은 모형을 만들어 본 뒤에 확인해요.</div>
+</section>
+
+
+<!-- ============ 4. 반응식 만들기 · 암모니아 ============ -->
+<section class="scene s-dark" id="sc-amm" data-title="4 · 반응식 만들기 · 암모니아가 생기는 반응" data-sec="4" data-push="sim-amm">
+  <div class="head"><div class="tag">4 화학 반응식 (2) · 탐구 1</div><h1>암모니아가 생기는 반응을 반응식으로 써 볼까?</h1></div>
+  <canvas id="ammCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 단어 카드를 끌어 빈칸에 놓아요.<br>② 카드를 눌러 화학식으로 바꿔요.<br>③ ▲ ▼ 로 계수를 바꿔 저울을 맞춰요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">시도 기록</div><button class="btn ghost" id="ammRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="ammClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="ammLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">질소 원자(N)는 파랑, 수소 원자(H)는 흰색으로 그리고 원소 기호를 함께 썼어요. 첨자는 자물쇠로 잠겨 있어요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 질소 원자 저울부터 맞추고, 그다음 수소 원자 저울을 맞춰 봐요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:32px;line-height:1.35"><b>N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub></b></div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지난 시간에 배운 세 단계로 암모니아가 생기는 반응식을 써 봐요. 질소, 수소, 암모니아 단어 카드를 끌어 빈칸에 놓아요. 반응물은 왼쪽, 생성물은 오른쪽이에요. 카드를 눌러 화학식으로 바꾸면 분자 모형과 원자 저울이 나와요. 화살표 위아래 버튼으로 계수를 바꿔 저울을 모두 맞춰 보세요. (1단계) 질소 원자 저울부터 맞추고, 그다음 수소 원자 저울을 맞춰 봐요. (2단계) N₂ + 3H₂ → 2NH₃ 이에요. 질소를 맞추려고 암모니아 앞에 2를 쓰면 오른쪽 수소 원자가 6개가 되니, 수소 앞에 3을 써요.</div>
+</section>
+
+<!-- ============ 4. 모형 만들기 ============ -->
+<section class="scene s-dark" id="sc-model" data-title="4 · 모형 만들기 · 반응물의 원자로 생성물 만들기" data-sec="4" data-push="sim-model">
+  <div class="head"><div class="tag">4 화학 반응식 (2) · 탐구 2 (입자 모형)</div><h1>반응물의 원자만으로 암모니아를 만들어 볼까?</h1></div>
+  <canvas id="modelCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 질소 분자와 수소 분자를 판에 넣고 [결합 끊기]<br>② 수소 원자를 끌거나 눌러 질소 원자에 붙여요.<br>③ [다 만들었어요] 뒤 분자 수를 바꿔 또 해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="modelRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="modelClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="modelLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">모형 약속: 판 위의 원자만 쓰고 새 원자를 더하지 않아요. 이 탐구에서 입자 수는 분자 수예요. 원자는 아주 크게 그렸어요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 남은 분자가 없는 줄에서 질소, 수소, 암모니아 분자 수를 나란히 비교해 보세요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">질소 : 수소 : 암모니아 = <b>1 : 3 : 2</b><br>계수의 비와 같아요 (예: 2개 : 6개 : 4개).</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">교과서에서는 원형 자석으로 하는 활동을 화면에서 해 봐요. 아래에서 질소 분자와 수소 분자를 끌어 판에 넣고 결합 끊기를 눌러요. 그러면 분자가 원자로 나뉘어요. 이제 판 위의 원자만 써서 암모니아 분자를 만들어요. 수소 원자를 끌어 질소 원자에 붙이거나, 수소 원자를 누르면 가까운 질소 원자에 붙어요. 새 원자를 더할 수는 없어요. 다 만들었으면 다 만들었어요를 눌러요. 반응하지 않은 원자는 원래 분자로 남아요. 분자 수를 여러 가지로 바꿔 두 번 이상 해 보세요. (1단계) 오른쪽 기록 표에서 남은 분자가 없는 줄을 찾아 질소, 수소, 암모니아 분자 수를 비교해 보세요. (2단계) 남김없이 반응하면 질소 대 수소 대 암모니아 분자 수는 1 대 3 대 2예요. 반응식의 계수의 비와 같아요.</div>
+</section>
+
+<!-- ============ 4. 개념 · 반응식으로 알 수 있는 것 ============ -->
+<section class="scene s-light" id="sc-read" data-title="4 · 화학 반응식으로 알 수 있는 것" data-sec="4">
+  <div class="head"><div class="tag">4 화학 반응식 (2)</div><h1>화학 반응식으로 무엇을 알 수 있을까?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:22px 48px">
+    <div class="line" style="font-size:38px;line-height:1.8">화학 반응식을 보면 반응물과 생성물의<span class="blank" data-s="1" style="min-width:150px"><i class="no">1</i><b class="ans">종류</b></span>를 알 수 있고,</div>
+    <div class="line" style="font-size:38px;line-height:1.8">계수의 비는 반응물과 생성물의<span class="blank" data-s="2" style="min-width:210px"><i class="no">2</i><b class="ans">입자 수</b></span>의 비와 같다.</div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:120px;top:440px;width:1680px;padding:10px 20px"><canvas id="readCv" style="display:block;width:1640px;height:330px"></canvas></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:806px;width:1460px;padding:16px 34px"><div style="font-size:32px;line-height:1.4">이 반응에서 입자 수는 분자 수예요. 질소 분자 2개와 수소 분자 6개라면 암모니아 분자 <b>4개</b>가 생겨요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">모형으로 확인한 것을 정리해요. (1단계) 화학 반응식을 보면 반응물이 질소와 수소, 생성물이 암모니아라는 것처럼 물질의 종류를 알 수 있어요. (2단계) 그리고 계수의 비는 반응물과 생성물의 입자 수의 비와 같아요. (3단계) 암모니아가 생기는 반응식에서 질소, 수소, 암모니아의 계수의 비는 1 대 3 대 2예요. 입자 수의 비도 1 대 3 대 2예요. 질소 분자 1개와 수소 분자 3개가 반응해 암모니아 분자 2개가 생긴다는 뜻이에요. (4단계) 여기서 입자 수는 분자 수예요. 그래서 질소 분자 2개와 수소 분자 6개가 반응하면 암모니아 분자 4개가 생겨요. 예상하기 B의 답이에요.</div>
+</section>
+
+<!-- ============ 4. 다르게 해 보기 ============ -->
+<section class="scene s-dark" id="sc-ratio" data-title="4 · 다르게 해 보기 · 분자 수는 늘까, 줄까" data-sec="4" data-push="sim-ratio">
+  <div class="head"><div class="tag">4 화학 반응식 (2) · 다르게 해 보기</div><h1>다른 반응에서도 분자 수가 줄어들까?</h1></div>
+  <canvas id="ratioCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:30px;line-height:1.35">① 위에서 반응을 골라요.<br>② 반응물 분자를 끌어 판에 넣고 [반응시키기]<br>③ 반응 전후 분자 수와 원자 수를 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="ratioRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="ratioClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="ratioLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">산소 원자(O)는 빨강, 염소 원자(Cl)는 초록으로 그리고 원소 기호를 함께 썼어요. 반응식의 계수만큼씩 묶음으로 반응해요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 화살표 왼쪽 계수의 합과 오른쪽 계수의 합을 비교해 보세요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">분자 수: 과산화 수소 분해 2 → 3, 수소 + 염소 2 → 2, 질소 + 수소 4 → 2<br>원자 수는 모두 그대로예요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">암모니아가 생길 때는 분자 수가 줄었어요. 다른 반응에서도 그럴까요? 위에서 과산화 수소 분해, 수소와 염소, 질소와 수소 중 하나를 골라요. 반응물 분자를 끌어 판에 넣고 반응시키기를 눌러요. 반응식의 계수만큼씩 묶음으로 반응하고, 묶음이 되지 않는 분자는 그대로 남아요. 오른쪽에서 반응 전후 분자 수와 원자 수를 비교해 보세요. 두 가지 이상 해 봐요. (1단계) 화살표 왼쪽 계수의 합과 오른쪽 계수의 합을 비교해 보세요. (2단계) 과산화 수소가 분해되면 분자 2개가 3개로 늘고, 수소와 염소는 2개가 2개로 그대로, 암모니아가 생길 때는 4개가 2개로 줄어요. 원자 수는 세 반응 모두 그대로예요.</div>
+</section>
+
+<!-- ============ 4. 개념 · 원자 수와 분자 수 ============ -->
+<section class="scene s-light" id="sc-count" data-title="4 · 원자 수는 그대로, 분자 수는?" data-sec="4">
+  <div class="head"><div class="tag">4 화학 반응식 (2)</div><h1>원자 수는 그대로, 분자 수는?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:18px 40px">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:0;font-size:34px;line-height:1.5">
+      <div class="mute" style="padding:8px 0">화학 반응식</div><div class="mute" style="padding:8px 0;text-align:center">원자 수</div><div class="mute" style="padding:8px 0;text-align:center">분자 수 (계수의 합)</div>
+      <div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12)"><b>2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></b></div><div class="st" data-s="1" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">그대로</div><div class="st" data-s="2" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">2 → 3 <b>늘어남</b></div>
+      <div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12)"><b>H<sub>2</sub> + Cl<sub>2</sub> → 2HCl</b></div><div class="st" data-s="1" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">그대로</div><div class="st" data-s="2" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">2 → 2 <b>같음</b></div>
+      <div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12)"><b>N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub></b></div><div class="st" data-s="1" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">그대로</div><div class="st" data-s="2" style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">4 → 2 <b>줄어듦</b></div>
+    </div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:120px;top:650px;width:1680px;padding:22px 40px"><div style="font-size:36px;line-height:1.45">화학 반응에서 원자의 종류와 수는 <b>변하지 않아요</b>. 원자가 다시 배열하므로 분자 수는 반응에 따라 <b>늘거나 줄거나 같을 수 있어요</b>.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">다르게 해 보기에서 본 세 반응을 표로 정리해요. (1단계) 원자 수는 세 반응 모두 반응 전후에 그대로였어요. (2단계) 분자 수는 계수의 합으로 비교할 수 있어요. 과산화 수소가 분해될 때는 2에서 3으로 늘고, 수소와 염소가 반응할 때는 2에서 2로 같고, 암모니아가 생길 때는 4에서 2로 줄어요. (3단계) 화학 반응에서 원자의 종류와 수는 변하지 않아요. 원자가 다시 배열하므로 분자 수는 반응에 따라 늘 수도, 줄 수도, 같을 수도 있어요. 그러니 분자 수가 줄었다고 원자가 사라진 것은 아니에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-nh3 ============ -->
+<section class="scene s-dark" id="sc-q-nh3" data-title="4 · 문제로 확인하기 · 필요한 분자 수" data-sec="4" data-push="q-nh3">
+  <div class="head"><div class="tag">확인 문제</div><h1>질소 분자 3개가 모두 반응하려면?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">N₂ + 3H₂ → 2NH₃ 에서 질소 분자 3개가 남김없이 반응하려면 수소 분자가 몇 개 필요하고, 암모니아 분자는 몇 개 생길까?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 수소 분자 3개, 암모니아 분자 3개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 수소 분자 9개, 암모니아 분자 6개<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 수소 분자 9개, 암모니아 분자 3개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 수소 분자 6개, 암모니아 분자 6개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">계수의 비 1 : 3 : 2는 질소, 수소, 암모니아의 분자 수의 비예요. 질소 분자가 3개이면 수소 분자는 3 × 3 = 9개가 필요하고, 암모니아 분자는 3 × 2 = 6개가 생겨요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">반응식의 계수 1, 3, 2를 분자 수의 비로 읽어 보세요. 질소 분자가 3배가 되면 나머지도 3배가 돼요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-mg ============ -->
+<section class="scene s-dark" id="sc-q-mg" data-title="4 · 문제로 확인하기 · 마그네슘의 연소" data-sec="4" data-push="q-mg">
+  <div class="head"><div class="tag">확인 문제</div><h1>계수로 입자 수 비교하기</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">마그네슘이 연소하는 반응은 2Mg + O₂ → 2MgO 이다. 계수를 이용해 반응 전과 후의 물질을 이루는 입자 수를 비교한 것으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 반응 전 3, 반응 후 2로 반응 전 입자 수가 더 많다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 반응 전 2, 반응 후 2로 입자 수가 같다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 반응 전 3, 반응 후 4로 반응 후 입자 수가 더 많다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 계수는 입자 수와 관계가 없어 비교할 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">계수의 비 2 : 1 : 2는 마그네슘, 산소, 산화 마그네슘을 이루는 입자 수의 비와 같아요. 반응 전 입자 수는 2 + 1 = 3, 반응 후는 2이므로 3 : 2로 반응 전이 더 많아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">화학 반응식의 계수의 비는 입자 수의 비와 같았어요. 반응 전 계수를 모두 더하고, 반응 후 계수와 비교해 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-hp ============ -->
+<section class="scene s-dark" id="sc-q-hp" data-title="4 · 문제로 확인하기 · 원자 수와 분자 수" data-sec="4" data-push="q-hp">
+  <div class="head"><div class="tag">확인 문제</div><h1>과산화 수소가 분해될 때</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">과산화 수소가 분해되는 반응 2H₂O₂ → 2H₂O + O₂ 에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 반응 후 수소 원자 수가 늘어난다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 반응 전과 후의 분자 수는 같다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 원자 수는 그대로이고, 분자 수는 2개에서 3개로 늘어난다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 계수의 비 2 : 2 : 1은 반응물과 생성물의 질량의 비이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">원자의 종류와 수는 반응 전후에 그대로예요 (수소 원자 4개, 산소 원자 4개). 분자 수는 과산화 수소 2개에서 물 2개와 산소 1개, 모두 3개로 늘어나요. 계수의 비는 입자 수의 비예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">다르게 해 보기에서 과산화 수소를 분해했을 때 오른쪽 표를 떠올려 보세요. 원자 수와 분자 수를 따로 따져 봐요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-cao ============ -->
+<section class="scene s-dark" id="sc-q-cao" data-title="4 · 문제로 확인하기 · 발열 팩 속 반응" data-sec="4" data-push="q-cao" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>발열 팩 속 반응을 반응식으로</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">발열 팩 속 산화 칼슘(CaO)이 물(H₂O)과 반응하면 수산화 칼슘(Ca(OH)₂)이 생긴다. 화학 반응식으로 옳게 나타낸 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① CaO + H₂O → Ca(OH)₂<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② CaO + 2H₂O → Ca(OH)₂<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ CaO + H₂O → CaO₂H₂<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 2CaO + H₂O → Ca(OH)₂<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">Ca(OH)₂에는 칼슘 원자 1개, 산소 원자 2개, 수소 원자 2개가 있어요. CaO + H₂O에도 칼슘 1개, 산소 2개, 수소 2개가 있어 계수가 모두 1이에요. ③처럼 화학식을 바꿔 쓰면 안 돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">Ca(OH)₂ 에서 괄호 밖의 2는 OH가 2개라는 뜻이에요. 원소마다 양쪽 원자 수를 세어 보세요.</div>
+</section>
+
+
+<!-- ============ 게임 · 분자 주문서 ============ -->
+<section class="scene s-black" id="sc-game" data-title="4 · 게임 분자 주문서" data-sec="4" data-tries="1,2,3" data-game="ord">
+  <div class="head"><div class="tag">4 화학 반응식으로 알 수 있는 것 · 게임</div><h1><span class="mtag">GAME</span>분자 주문서</h1></div>
+  <div class="abs nonav gm" data-game="ord" data-big="1" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 계수를 맞춘 반응식과 주문서가 나와요. 예를 들어 질소 분자 2개가 남김없이 반응한다는 주문이에요. 주문서에 맞게 나머지 분자를 반응 전 접시와 반응 후 접시에 담고 완성을 눌러요. 계수의 비대로 담으면 1점, 틀리면 1점이 깎여요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="4 · 서술 · 도전" data-sec="4">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">친구가 「N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub> 에서 반응 전 입자 4개가 반응 후 2개로 줄었으니, 반응하면서 원자가 사라졌다」라고 말했다. 이 말은 왜 틀렸을까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">여기서 입자 수는 분자 수예요. 분자 수는 4개에서 2개로 줄었지만, 질소 원자 2개와 수소 원자 6개는 반응 후에도 그대로예요. 원자가 다시 배열해 암모니아 분자를 이루었을 뿐이에요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">수소 분자 5개와 산소 분자 3개를 반응시켰다 (2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O). 반응식의 계수만큼씩 반응한다면, 물 분자는 몇 개 생기고 어떤 분자가 몇 개 남을까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">수소 분자 2개와 산소 분자 1개가 한 묶음으로 반응해요. 수소 분자 5개로는 두 묶음만 되므로 수소 분자 4개와 산소 분자 2개가 반응해 물 분자 4개가 생겨요. 수소 분자 1개와 산소 분자 1개가 남아요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">화학 반응식의 계수의 비는 반응물과 생성물의 입자 수의 비와 같다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">N₂ + 3H₂ → 2NH₃ 에서 계수의 비 1 : 3 : 2는 원자 수의 비이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">화학 반응이 일어나도 분자 수는 항상 그대로이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화학 반응식을 보면 반응물과 생성물의 종류를 알 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 반응식으로 아는 것</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 반응물과 생성물의 종류</div><div class="bl">• 반응물과 생성물의 입자 수의 비</div></div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 계수의 비</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 계수의 비 = 입자 수의 비</div><div class="bl eq">• N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub></div><div class="bl eq">• 질소 : 수소 : 암모니아 = 1 : 3 : 2</div></div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 원자 수는 그대로</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 원자의 종류와 수는 변하지 않는다</div><div class="bl">• 분자 수는 늘거나 줄 수 있다</div></div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">원자 수가 그대로라면 반응 전후 질량은 어떨까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 화학 반응식을 보면 반응물과 생성물의 종류, 그리고 입자 수의 비를 알 수 있어요. (2단계) 화학 반응식의 계수의 비는 반응물과 생성물의 입자 수의 비와 같아요. 암모니아가 생기는 반응에서 질소, 수소, 암모니아의 계수의 비 1 대 3 대 2는 분자 수의 비예요. 질소 분자 1개와 수소 분자 3개가 반응해 암모니아 분자 2개가 생겨요. (3단계) 반응 전후 원자의 종류와 수는 변하지 않아요. 하지만 분자 수는 반응에 따라 늘 수도, 줄 수도, 그대로일 수도 있어요. (4단계) 원자 수가 그대로라면 반응 전후 질량은 어떨까요? 다음 시간에 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"4": "화학 반응식 (2)"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   화학 반응 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 입자 모형: 산소 원자 O = 빨강, 수소 원자 H = 흰색, 탄소 원자 C = 회색. 항상 글자를 함께 쓴다.
+   - 조작해도 원자의 종류와 수는 변하지 않는다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25,k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 화학 반응 3차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 3가지 (원본: g3/reaction/src/react3-core.js)
+   RX3.createBox()   반응 상자: 수소 분자·산소 분자를 끌어 넣고 [반응시키기] → 결합이 끊어지고 원자가 다시 짝지어 물 분자
+                     원소별 원자 수 막대(반응 전·후)는 반응한 뒤에만 보인다
+   RX3.createEq()    반응식 만들기: 단어 카드 → 화학식 카드 → 계수 올리고 내리기 (첨자는 자물쇠로 잠금)
+                     계수에 따라 분자 모형 수와 원소별 원자 저울이 바로 변하고, 맞춘 반응식은 아래에 쌓인다
+   RX3.createMore()  다르게 해 보기: 수소+염소, 일산화 탄소+산소, 과산화 수소 분해 중 골라 계수 맞추기
+   RX3.createAmm()   4차시 암모니아 반응식 만들기: 질소·수소·암모니아 카드로 같은 3단계 (react4-core.js 도 이 파일의 그림 도구를 씀)
+   공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
+   과학 약속: 원자의 종류·수·크기는 바뀌지 않는다. 같은 분자의 원자는 붙여 그리고 반응 중에만 떨어진다.
+              첨자는 바꾸지 않는다(바꾸면 다른 물질). 계수는 가장 간단한 정수, 1은 쓰지 않는다. 화살표 대신 = 를 쓰지 않는다.
+   이 차시에서 다루지 않는 것: 계수비 = 입자 수비(4차시), 질량 보존, 상태 기호, 반응 조건 */
+(function () {
+var W = 1120, H = 760, TAU = 6.2832;
+var F = 'Pretendard Variable, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function ease(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function hit(x, y, r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function bg(c) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101d2b'); g.addColorStop(1, '#0a131d'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function banner(c, s) { box(c, 20, 16, 1080, 58, 14, 'rgba(255,214,10,.12)', 'rgba(255,214,10,.4)', 2); txt(c, s, 560, 55, '#ffd60a', 26); }
+function dashed(c, x, y, w, h, r, col) { c.save(); c.setLineDash([10, 9]); box(c, x, y, w, h, r, null, col || 'rgba(255,255,255,.28)', 3); c.restore(); }
+
+/* ---------- 원자와 분자 ----------
+   색만으로 구분하지 않도록 원자마다 원소 기호를 함께 쓴다. 크기는 원소마다 고정 (반응해도 그대로) */
+var EL = {
+  H: { r: 15, c0: '#ffffff', c1: '#b9c7d6', t: '#1d2a38', name: '수소' },
+  O: { r: 21, c0: '#ff8a80', c1: '#d93025', t: '#ffffff', name: '산소' },
+  C: { r: 19, c0: '#9aa0a8', c1: '#4a4f57', t: '#ffffff', name: '탄소' },
+  N: { r: 19, c0: '#9cc2ff', c1: '#2f5fd0', t: '#ffffff', name: '질소' },
+  Cl: { r: 24, c0: '#d4f5a8', c1: '#4f9a2a', t: '#14300a', name: '염소' }
+};
+function atom(c, x, y, el, s) {
+  var e = EL[el], r = e.r * (s || 1);
+  var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, e.c0); g.addColorStop(1, e.c1);
+  disc(c, x, y, r, g); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.fillStyle = e.t; c.font = '800 ' + Math.round(r * (el.length > 1 ? .8 : 1.05)) + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(el, x, y + 1); c.textBaseline = 'alphabetic';
+}
+/* 분자 속 원자 자리 (배율 1). 결합한 원자는 서로 겹치게 붙여 그린다. 그리는 순서 = 적힌 순서 */
+var GEO = {
+  H2: [['H', -11, 0], ['H', 11, 0]],
+  O2: [['O', -16, 0], ['O', 16, 0]],
+  N2: [['N', -14, 0], ['N', 14, 0]],
+  Cl2: [['Cl', -18, 0], ['Cl', 18, 0]],
+  H2O: [['O', 0, -5], ['H', -22, 13], ['H', 22, 13]],
+  H2O2: [['O', -15, 2], ['O', 15, -2], ['H', -33, -13], ['H', 33, 13]],
+  HCl: [['Cl', 10, 0], ['H', -20, 0]],
+  CO: [['C', -14, 0], ['O', 15, 0]],
+  CO2: [['O', -30, 0], ['O', 30, 0], ['C', 0, 0]],
+  NO: [['N', -14, 0], ['O', 15, 0]],
+  NO2: [['N', 0, -7], ['O', -26, 10], ['O', 26, 10]],
+  O3: [['O', 0, -11], ['O', -28, 9], ['O', 28, 9]],
+  NH3: [['N', 0, 2], ['H', -24, 14], ['H', 24, 14], ['H', 0, -24]]
+};
+var NAME = { H2: '수소', O2: '산소', N2: '질소', Cl2: '염소', H2O: '물', H2O2: '과산화 수소', HCl: '염화 수소', CO: '일산화 탄소', CO2: '이산화 탄소', NO: '일산화 질소', NO2: '이산화 질소', O3: '오존', NH3: '암모니아' };
+function molPts(f, x, y, s, a) {
+  var ca = Math.cos(a || 0), sa = Math.sin(a || 0);
+  return GEO[f].map(function (p) { return { el: p[0], x: x + (p[1] * ca - p[2] * sa) * s, y: y + (p[1] * sa + p[2] * ca) * s }; });
+}
+function drawMol(c, f, x, y, s, a) { molPts(f, x, y, s, a).forEach(function (p) { atom(c, p.x, p.y, p.el, s); }); }
+/* 화학식 읽기: 'H2O' → [['H',2],['O',1]] */
+function toks(f) { var out = [], re = /([A-Z][a-z]?)(\d*)/g, m; while ((m = re.exec(f))) out.push([m[1], m[2] ? +m[2] : 1, m[2]]); return out; }
+function count(f, k) { var o = {}; toks(f).forEach(function (t) { o[t[0]] = (o[t[0]] || 0) + t[1] * (k || 1); }); return o; }
+/* 화학식 쓰기: 첨자는 작게 아래로. 30px 이하는 교사 화면에서 함께 1.32배가 되고, 그보다 크면 둘 다 그대로 (첨자는 pt 로 지정) */
+function subFont(px, wt) { var sp = px * .62; return (wt || 800) + ' ' + (px > 30 ? (sp * .75).toFixed(1) + 'pt' : sp.toFixed(1) + 'px') + ' ' + F; }
+function fmlW(c, f, px, wt) {
+  var w = 0; toks(f).forEach(function (t) { c.font = (wt || 800) + ' ' + px + 'px ' + F; w += c.measureText(t[0]).width; if (t[2]) { c.font = subFont(px, wt); w += c.measureText(t[2]).width + 1; } }); return w;
+}
+function fml(c, f, x, y, px, col, al, wt) {
+  var w = fmlW(c, f, px, wt); x = al === 'left' ? x : al === 'right' ? x - w : x - w / 2;
+  c.fillStyle = col || '#f5f5f7'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  toks(f).forEach(function (t) {
+    c.font = (wt || 800) + ' ' + px + 'px ' + F; c.fillText(t[0], x, y); x += c.measureText(t[0]).width;
+    if (t[2]) { c.font = subFont(px, wt); var sw = c.measureText(t[2]).width; c.fillText(t[2], x + .5, y + px * .2); x += sw + 1; }
+  });
+  return w;
+}
+/* 반응식 (계수 1은 쓰지 않는다) */
+function eqParts(L, R, k) {
+  var p = [], i;
+  for (i = 0; i < L.length; i++) { if (i) p.push(['+']); p.push(['f', L[i], k[i]]); }
+  p.push(['>']);
+  for (i = 0; i < R.length; i++) { if (i) p.push(['+']); p.push(['f', R[i], k[L.length + i]]); }
+  return p;
+}
+function eqW(c, L, R, k, px) {
+  var w = 0; eqParts(L, R, k).forEach(function (q) {
+    if (q[0] === 'f') { if (q[2] > 1) { c.font = '800 ' + px + 'px ' + F; w += c.measureText(String(q[2])).width + 2; } w += fmlW(c, q[1], px); }
+    else w += q[0] === '>' ? px * 2.4 : px * 1.5;
+  }); return w;
+}
+function drawEq(c, L, R, k, x, y, px, col) {
+  eqParts(L, R, k).forEach(function (q) {
+    if (q[0] === 'f') { if (q[2] > 1) { txt(c, String(q[2]), x, y, col, px, 'left', 800); c.font = '800 ' + px + 'px ' + F; x += c.measureText(String(q[2])).width + 2; } x += fml(c, q[1], x, y, px, col, 'left'); }
+    else if (q[0] === '+') { txt(c, '+', x + px * .75, y, col, px, 'center', 700); x += px * 1.5; }
+    else { arrowR(c, x + px * .45, x + px * 1.95, y - px * .32, col, Math.max(3, px * .11)); x += px * 2.4; }
+  });
+}
+function arrowR(c, x1, x2, y, col, w) { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round'; var h = w * 3.2; c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - h, y); c.stroke(); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - h, y - h * .6); c.lineTo(x2 - h, y + h * .6); c.fill(); }
+function fmlHTML(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
+function eqHTML(L, R, k) {
+  var a = L.map(function (f, i) { return (k[i] > 1 ? k[i] : '') + fmlHTML(f); }).join(' + ');
+  var b = R.map(function (f, i) { return (k[L.length + i] > 1 ? k[L.length + i] : '') + fmlHTML(f); }).join(' + ');
+  return a + ' → ' + b;
+}
+function lockIcon(c, x, y, s, col) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(0, -6, 6, Math.PI, 0); c.lineTo(6, 0); c.moveTo(-6, 0); c.lineTo(-6, -6); c.stroke();
+  box(c, -9, -1, 18, 14, 3, col); disc(c, 0, 5, 2.2, 'rgba(0,0,0,.55)');
+  c.restore();
+}
+
+/* =====================================================================
+   1. 반응 상자
+   ===================================================================== */
+function createBox() {
+  var BX = 40, BY = 96, BW = 650, BH = 470, SC = 1.35, CAP = 8, TOT = 12;
+  var SRC = { H2: [40, 598, 190, 140], O2: [250, 598, 190, 140] }, BTN = [740, 604, 350, 78];
+  var S, queue = [], runs = 0, drag = null, t = 0;
+  function reset() { S = { mols: [], ph: 0, pt: 0, at: null, done: false, before: null, after: null, msg: '', msgT: 0 }; drag = null; }
+  function say(m) { S.msg = m; S.msgT = 3.2; }
+  function n(f) { return S.mols.filter(function (m) { return m.f === f; }).length; }
+  function add(f, x, y) { var a = Math.random() * TAU, v = 35 + Math.random() * 30; S.mols.push({ f: f, x: clamp(x, BX + 50, BX + BW - 50), y: clamp(y, BY + 50, BY + BH - 50), vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * TAU, va: (Math.random() - .5) * 1.4 }); }
+  function atoms() { var o = { H: 0, O: 0 }; S.mols.forEach(function (m) { var k = count(m.f); for (var e in k) o[e] += k[e]; }); return o; }
+  function inBox(x, y) { return x > BX && x < BX + BW && y > BY && y < BY + BH; }
+  function go() {
+    if (S.done) { reset(); say('새로 분자를 넣어 다시 해 봐요'); return; }
+    if (S.ph) return;
+    var nh = n('H2'), no = n('O2');
+    if (!nh || !no) { say('수소 분자와 산소 분자를 모두 상자에 넣어요'); return; }
+    var k = Math.min(Math.floor(nh / 2), no);
+    if (!k) { say('이 분자들로는 물 분자가 생기지 않았어요. 분자를 더 넣어 봐요'); return; }
+    S.before = atoms();
+    var hs = [], os = [], rest = [];
+    S.mols.forEach(function (m) { if (m.f === 'H2' && hs.length < 2 * k) hs.push(m); else if (m.f === 'O2' && os.length < k) os.push(m); else rest.push(m); });
+    /* 물 분자 j: O2 의 원자 하나 + 서로 다른 H2 에서 온 H 원자 두 개 (결합이 끊어지고 다시 짝지음) */
+    var slot = [], cols = 4, A = [];
+    for (var j = 0; j < 2 * k; j++) slot.push({ x: BX + 92 + (j % cols) * 155, y: BY + 92 + Math.floor(j / cols) * 150 + (j % 2) * 26 });
+    function pts(m) { return molPts(m.f, m.x, m.y, SC, m.a).map(function (p) { var dx = p.x - m.x, dy = p.y - m.y, L = Math.hypot(dx, dy) || 1; return { el: p.el, sx: p.x, sy: p.y, mx: clamp(p.x + dx / L * 40, BX + 30, BX + BW - 30), my: clamp(p.y + dy / L * 40, BY + 30, BY + BH - 30) }; }); }
+    var hp = hs.map(pts), op = os.map(pts);
+    for (j = 0; j < 2 * k; j++) {
+      var w = molPts('H2O', slot[j].x, slot[j].y, SC, 0);
+      var o = op[j >> 1][j & 1], h1 = hp[j][0], h2 = hp[(j + 1) % (2 * k)][1];
+      [o, h1, h2].forEach(function (p, i) { p.ex = w[i].x; p.ey = w[i].y; p.w = j; A.push(p); });
+    }
+    S.at = A; S.slot = slot; S.mols = rest; S.ph = 1; S.pt = 0;
+  }
+  function finish() {
+    S.slot.forEach(function (p) { var a = Math.random() * TAU, v = 30 + Math.random() * 25; S.mols.push({ f: 'H2O', x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: 0, va: (Math.random() - .5) * 1.2 }); });
+    S.at = null; S.ph = 0; S.done = true; S.after = atoms(); runs++;
+    queue.push('반응 ' + runs + ' · 수소 원자(H) 반응 전 ' + S.before.H + '개, 반응 후 ' + S.after.H + '개 · 산소 원자(O) 반응 전 ' + S.before.O + '개, 반응 후 ' + S.after.O + '개');
+  }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt;
+    S.mols.forEach(function (m) {
+      if (m === (drag && drag.m)) return;
+      var sp = S.ph === 1 && S.pt < 1 ? 2.2 : 1;
+      m.x += m.vx * dt * sp; m.y += m.vy * dt * sp; m.a += m.va * dt;
+      if (m.x < BX + 46) { m.x = BX + 46; m.vx = Math.abs(m.vx); } if (m.x > BX + BW - 46) { m.x = BX + BW - 46; m.vx = -Math.abs(m.vx); }
+      if (m.y < BY + 46) { m.y = BY + 46; m.vy = Math.abs(m.vy); } if (m.y > BY + BH - 46) { m.y = BY + BH - 46; m.vy = -Math.abs(m.vy); }
+    });
+    if (S.ph) { S.pt += dt; if (S.pt > 5.2) finish(); }
+  }
+  function phaseMsg() {
+    var p = S.pt; return p < 1 ? '분자들이 빠르게 움직이며 부딪쳐요' : p < 2.6 ? '분자 속 원자 사이의 결합이 끊어져요' : p < 4.3 ? '원자들이 새로 짝지어요' : '새로운 분자가 생겼어요';
+  }
+  function draw(c) {
+    bg(c);
+    banner(c, S.msgT > 0 ? S.msg : S.ph ? phaseMsg() : S.done ? '반응이 끝났어요. 오른쪽에서 반응 전과 후의 원자 수를 비교해요' : !S.mols.length ? '아래 수소 분자와 산소 분자를 끌어 상자에 넣어요' : '분자를 더 넣거나 [반응시키기]를 눌러요');
+    /* 상자 */
+    box(c, BX, BY, BW, BH, 26, 'rgba(160,200,240,.07)', 'rgba(210,235,255,.75)', 4);
+    txt(c, '반응 상자', BX + 22, BY + 36, '#9fb3c8', 24, 'left', 700);
+    S.mols.forEach(function (m) { if (!drag || drag.m !== m) drawMol(c, m.f, m.x, m.y, SC, m.a); });
+    if (S.at) {
+      var p = S.pt;
+      S.at.forEach(function (q, i) {
+        var x, y;
+        if (p < 1) { var j = Math.sin(t * 40 + i * 1.7) * 3 * p; x = q.sx + j; y = q.sy + Math.cos(t * 37 + i) * 3 * p; }
+        else if (p < 2.6) { var u = ease((p - 1) / 1.1); x = lerp(q.sx, q.mx, u); y = lerp(q.sy, q.my, u); }
+        else { var u2 = ease((p - 2.6) / 1.5); x = lerp(q.mx, q.ex, u2); y = lerp(q.my, q.ey, u2); }
+        q.x = x; q.y = y;
+      });
+      /* 물 분자 안에서는 O 를 먼저, H 를 위에 */
+      S.at.filter(function (q) { return q.el === 'O'; }).forEach(function (q) { atom(c, q.x, q.y, 'O', SC); });
+      S.at.filter(function (q) { return q.el === 'H'; }).forEach(function (q) { atom(c, q.x, q.y, 'H', SC); });
+    }
+    txt(c, '원자는 크게, 반응은 느리게 그린 모형', BX + BW - 18, BY + BH - 16, '#7f93a8', 19, 'right', 600);
+    /* 원자 수 막대: 반응한 뒤에만 */
+    var PX = 720, PY = 96, PW = 380;
+    box(c, PX, PY, PW, BH, 22, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.14)', 2);
+    txt(c, '원자 수 세기', PX + PW / 2, PY + 42, '#f5f5f7', 28, 'center', 800);
+    if (!S.done) {
+      dashed(c, PX + 26, PY + 70, PW - 52, BH - 96, 16);
+      txt(c, S.ph ? '반응하는 중…' : '반응시킨 뒤에', PX + PW / 2, PY + 250, '#9fb3c8', 26, 'center', 700);
+      if (!S.ph) txt(c, '볼 수 있어요', PX + PW / 2, PY + 292, '#9fb3c8', 26, 'center', 700);
+    } else {
+      [['H', '수소 원자'], ['O', '산소 원자']].forEach(function (e, i) {
+        var y0 = PY + 78 + i * 196, k = (PW - 200) / 16;
+        box(c, PX + 18, y0, PW - 36, 180, 14, 'rgba(255,255,255,.05)');
+        atom(c, PX + 46, y0 + 34, e[0], 1); txt(c, e[1] + ' (' + e[0] + ')', PX + 72, y0 + 44, '#f5f5f7', 26, 'left', 800);
+        [['반응 전', S.before[e[0]], '#64aaff'], ['반응 후', S.after[e[0]], '#ffd60a']].forEach(function (b, j) {
+          var by = y0 + 80 + j * 52;
+          txt(c, b[0], PX + 34, by + 26, '#cfe0f1', 22, 'left', 700);
+          box(c, PX + 120, by, Math.max(6, b[1] * k), 34, 8, b[2]);
+          { c.save(); for (var q = 0; q < b[1]; q++) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(PX + 120 + q * k + k - 1.5, by + 6, 1.5, 22); } c.restore(); }
+          txt(c, b[1] + '개', PX + 128 + Math.max(6, b[1] * k), by + 27, '#f5f5f7', 24, 'left', 800);
+        });
+      });
+    }
+    /* 아래: 분자 꺼내는 곳 + 버튼 */
+    box(c, 20, 586, 700, 164, 18, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.12)', 2);
+    ['H2', 'O2'].forEach(function (f) {
+      var r = SRC[f], off = S.done || S.ph;
+      c.save(); if (off) c.globalAlpha = .35;
+      box(c, r[0], r[1], r[2], r[3], 16, 'rgba(255,255,255,.06)', 'rgba(255,255,255,.2)', 2);
+      drawMol(c, f, r[0] + r[2] / 2, r[1] + 44, SC, 0);
+      txt(c, NAME[f] + ' 분자', r[0] + r[2] / 2, r[1] + 96, '#f5f5f7', 24, 'center', 700);
+      fml(c, f, r[0] + r[2] / 2, r[1] + 128, 26, '#cfe0f1');
+      c.restore();
+      if (n(f)) { box(c, r[0] + r[2] - 58, r[1] + 6, 52, 30, 10, 'rgba(41,151,255,.85)'); txt(c, n(f) + '개', r[0] + r[2] - 32, r[1] + 28, '#fff', 18, 'center', 800); }
+    });
+    txt(c, '끌어서 상자에 넣기', 585, 652, '#9fb3c8', 20, 'center', 700);
+    txt(c, '상자 밖으로 끌면 빼기', 585, 690, '#9fb3c8', 20, 'center', 700);
+    var lab = S.done ? '다시 하기' : S.ph ? '반응하는 중…' : '반응시키기';
+    box(c, BTN[0], BTN[1], BTN[2], BTN[3], 18, S.ph ? 'rgba(255,214,10,.25)' : '#ffd60a');
+    txt(c, lab, BTN[0] + BTN[2] / 2, BTN[1] + 51, '#1d1d1f', 30, 'center', 800);
+    txt(c, '반응 ' + runs + '번 해 봤어요', BTN[0] + BTN[2] / 2, 730, '#9fb3c8', 20, 'center', 600);
+    if (drag) { c.save(); c.globalAlpha = .9; drawMol(c, drag.f, drag.x, drag.y, SC, drag.a || 0); c.restore(); if (inBox(drag.x, drag.y)) box(c, BX, BY, BW, BH, 26, null, 'rgba(255,214,10,.8)', 4); }
+  }
+  function down(x, y) {
+    if (hit(x, y, BTN)) { go(); return true; }
+    if (S.ph) return false;
+    for (var f in SRC) if (hit(x, y, SRC[f])) {
+      if (S.done) { say('다시 하려면 [다시 하기]를 눌러요'); return true; }
+      drag = { f: f, x: x, y: y, a: 0 }; return true;
+    }
+    if (inBox(x, y) && !S.done) {
+      var best = null, bd = 50; S.mols.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d < bd) { bd = d; best = m; } });
+      if (best) { S.mols.splice(S.mols.indexOf(best), 1); drag = { f: best.f, x: x, y: y, a: best.a, old: true }; return true; }
+    }
+    return false;
+  }
+  function move(x, y) { if (drag) { drag.x = x; drag.y = y; } }
+  function up() {
+    if (!drag) return; var d = drag; drag = null;
+    if (inBox(d.x, d.y)) {
+      if (!d.old && (n(d.f) >= CAP || S.mols.length >= TOT)) { say('상자가 꽉 찼어요'); return; }
+      add(d.f, d.x, d.y); if (d.old) S.mols[S.mols.length - 1].a = d.a;
+    } else if (d.old) say(NAME[d.f] + ' 분자 하나를 뺐어요');
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: runs }; }, take: function () { return queue.splice(0); } };
+}
+
+/* =====================================================================
+   2·3. 반응식 만들기 / 다르게 해 보기 (같은 틀)
+   ===================================================================== */
+var RXS = [
+  { key: 'w', L: ['H2', 'O2'], R: ['H2O'], chip: '수소 + 산소' },
+  { key: 'hcl', L: ['H2', 'Cl2'], R: ['HCl'], chip: '수소 + 염소' },
+  { key: 'co', L: ['CO', 'O2'], R: ['CO2'], chip: '일산화 탄소 + 산소' },
+  { key: 'hp', L: ['H2O2'], R: ['H2O', 'O2'], chip: '과산화 수소 분해' }
+];
+/* 받침이 있으면 a(은·이), 없으면 b(는·가) */
+function josa(w, a, b) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; }
+var AMM = { key: 'nh3', L: ['N2', 'H2'], R: ['NH3'], chip: '질소 + 수소' };
+/* mode 0 = 물이 생기는 반응(3차시), 1 = 다르게 해 보기(3차시), 2 = 암모니아가 생기는 반응(4차시) */
+function makeEq(mode) {
+  var more = mode === 1;
+  var T = more ? 50 : 0, MT = more ? 338 : 296, MH = more ? 152 : 190, RG = more ? 50 : 62;
+  var S, queue = [], t = 0, solved = {}, results = [], chips = [];
+  function reset() {
+    var rx = more ? RXS[1] : mode === 2 ? AMM : RXS[0];
+    S = { rx: rx, terms: rx.L.concat(rx.R), stage: more ? 3 : 1, k: [1, 1, 1], flip: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0], ft: [more ? 1 : 0, more ? 1 : 0, more ? 1 : 0],
+      slot: [null, null, null], cards: [], drag: null, cd: null, msg: '', msgT: 0, lockT: 0, lockI: -1, logAt: 0, th: {}, best: 0 };
+    if (!more) {
+      (mode === 2 ? [['질소', 'N2'], ['암모니아', 'NH3'], ['수소', 'H2']] : [['수소', 'H2'], ['물', 'H2O'], ['산소', 'O2']]).forEach(function (w, i) { S.cards.push({ w: w[0], f: w[1], hx: 330 + i * 230, hy: MT + 70, x: 330 + i * 230, y: MT + 70, at: -1 }); });
+    }
+    results = []; solved = {};
+  }
+  function say(m, d) { S.msg = m; S.msgT = d || 3.6; }
+  function lay() {
+    var n = S.terms.length, nl = S.rx.L.length, plus = n - 2, tot = n * 220 + plus * 50 + 100, x = (W - tot) / 2, g = [], sg = [];
+    for (var i = 0; i < n; i++) {
+      if (i && i !== nl) { sg.push({ s: '+', x: x + 25 }); x += 50; }
+      if (i === nl) { sg.push({ s: '>', x: x + 50 }); x += 100; }
+      g.push({ x: x, kb: [x, 130 + T, 64, 100], cb: [x + 72, 130 + T, 148, 100], up: [x, 82 + T, 64, 42], dn: [x, 236 + T, 64, 42], mx: x + 110 });
+      x += 220;
+    }
+    return { g: g, s: sg, arrowX: sg.filter(function (q) { return q.s === '>'; })[0].x };
+  }
+  function cnt() { var L = {}, R = {}, nl = S.rx.L.length; S.terms.forEach(function (f, i) { var o = count(f, S.k[i]), tgt = i < nl ? L : R; for (var e in o) tgt[e] = (tgt[e] || 0) + o[e]; }); return { L: L, R: R }; }
+  function els() { var o = []; S.terms.forEach(function (f) { toks(f).forEach(function (q) { if (o.indexOf(q[0]) < 0) o.push(q[0]); }); }); return o; }
+  function check(fromUser) {
+    var c2 = cnt(), ok = els().every(function (e) { return c2.L[e] === c2.R[e]; });
+    if (!ok) { if (fromUser) S.logAt = t + 1.6; return; }
+    var gg = S.k.slice(0, S.terms.length).reduce(function (a, b) { return gcd(a, b); });
+    if (gg > 1) { say('양쪽 원자 수는 같아요. 계수는 가장 간단한 정수로 써요', 4.5); S.logAt = t + 1.6; return; }
+    S.stage = 4; S.logAt = 0; solved[S.rx.key] = S.k.slice(0, S.terms.length);
+    results.push({ rx: S.rx, k: S.k.slice(0, S.terms.length) });
+    queue.push('✓ ' + eqHTML(S.rx.L, S.rx.R, S.k) + ' · 남는 원자 없이 맞았어요');
+    say(more ? '남는 원자 없이 맞았어요! 다른 반응도 골라 봐요' : '남는 원자 없이 맞았어요! 계수 1은 쓰지 않아요', 6);
+  }
+  function logTry() {
+    var c2 = cnt(); queue.push(eqHTML(S.rx.L, S.rx.R, S.k) + ' · ' + els().map(function (e) { return e + ' 왼쪽 ' + (c2.L[e] || 0) + '개, 오른쪽 ' + (c2.R[e] || 0) + '개'; }).join(' / '));
+  }
+  function setK(i, v) { v = clamp(v, 1, 6); if (S.k[i] === v) return; S.k[i] = v; check(true); }
+  function pick(rx) {
+    S.rx = rx; S.terms = rx.L.concat(rx.R); S.lockI = -1; S.th = {};
+    if (solved[rx.key]) { S.k = solved[rx.key].concat([1, 1, 1]).slice(0, 3); S.stage = 4; say('이미 맞춘 반응이에요'); }
+    else { S.k = [1, 1, 1]; S.stage = 3; say(NAME[rx.L[0]] + (rx.L[1] ? ' + ' + NAME[rx.L[1]] : '') + ' → ' + rx.R.map(function (f) { return NAME[f]; }).join(' + '), 3); }
+  }
+  function info() { return { n: more ? Object.keys(solved).length : S.stage >= 4 ? 3 : S.stage - 1 }; }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt; if (S.lockT > 0) S.lockT -= dt;
+    for (var i = 0; i < 3; i++) S.ft[i] += (S.flip[i] - S.ft[i]) * Math.min(1, dt * 7);
+    if (S.logAt && t > S.logAt) { S.logAt = 0; if (S.stage === 3) logTry(); }
+    if (S.stage >= 3) { var c2 = cnt(); els().forEach(function (e) { var tg = clamp(((c2.R[e] || 0) - (c2.L[e] || 0)) * .07, -.22, .22); S.th[e] = (S.th[e] || 0) + (tg - (S.th[e] || 0)) * Math.min(1, dt * 6); }); }
+  }
+  function bannerText() {
+    if (S.msgT > 0) return S.msg;
+    if (S.stage === 1) return '단어 카드를 끌어 빈칸에 놓아 반응을 말로 써요';
+    if (S.stage === 2) return '카드를 눌러 화학식으로 바꿔요';
+    if (S.stage === 3) return '아래 원자 저울을 보고 계수를 올리고 내려요 (▲ ▼)';
+    return more ? '맞춘 반응식은 아래에 쌓여요. 다른 반응도 골라 봐요' : '반응식을 완성했어요. 아래에 쌓였어요';
+  }
+  function drawCard(c, g, i) {
+    var r = g.cb, f = S.terms[i], st = S.stage;
+    if (st === 1) {
+      var cd = S.slot[i];
+      if (cd == null) { dashed(c, r[0], r[1], r[2], r[3], 14, 'rgba(255,214,10,.55)'); txt(c, '?', r[0] + r[2] / 2, r[1] + 64, 'rgba(255,214,10,.6)', 40, 'center', 800); }
+      return;
+    }
+    var u = S.ft[i], sx = Math.abs(Math.cos(Math.PI * u)), cx0 = r[0] + r[2] / 2, wig = S.lockI === i && S.lockT > 0 ? Math.sin(t * 50) * 5 * S.lockT : 0;
+    c.save(); c.translate(cx0 + wig, 0); c.scale(Math.max(.02, sx), 1); c.translate(-cx0, 0);
+    box(c, r[0], r[1], r[2], r[3], 14, '#f5f7fa', 'rgba(255,255,255,.9)', 2);
+    if (u < .5) { txt(c, NAME[f], cx0, r[1] + 62, '#1d2a38', NAME[f].length > 3 ? 26 : 32, 'center', 800); if (st === 2) txt(c, '눌러 보기', cx0, r[1] + 90, '#7f93a8', 16, 'center', 600); }
+    else { fml(c, f, cx0, r[1] + 60, 44, '#1d2a38'); txt(c, NAME[f], cx0, r[1] + 90, '#5b6b7c', 18, 'center', 600); }
+    c.restore();
+    if (u > .5 && st >= 3) lockIcon(c, r[0] + r[2] - 16, r[1] + 18, .9, S.lockI === i && S.lockT > 0 ? '#ff9f0a' : '#8e9aa8');
+  }
+  function drawK(c, g, i) {
+    if (S.stage < 3) return;
+    var r = g.kb, v = S.k[i], act = S.stage === 3;
+    box(c, r[0], r[1], r[2], r[3], 12, act ? 'rgba(255,214,10,.16)' : 'rgba(255,255,255,.06)', act ? 'rgba(255,214,10,.75)' : 'rgba(255,255,255,.2)', 2);
+    txt(c, String(v), r[0] + r[2] / 2, r[1] + 66, v === 1 ? '#7f93a8' : '#ffd60a', 48, 'center', 800);
+    if (v === 1) txt(c, '(생략)', r[0] + r[2] / 2, r[1] + 92, '#7f93a8', 15, 'center', 600);
+    if (act) [g.up, g.dn].forEach(function (b, j) {
+      var en = j ? v > 1 : v < 6; box(c, b[0], b[1], b[2], b[3], 10, en ? '#2997ff' : 'rgba(41,151,255,.25)');
+      c.fillStyle = '#fff'; c.beginPath(); var cx0 = b[0] + b[2] / 2, cy0 = b[1] + b[3] / 2;
+      if (!j) { c.moveTo(cx0, cy0 - 9); c.lineTo(cx0 - 12, cy0 + 8); c.lineTo(cx0 + 12, cy0 + 8); } else { c.moveTo(cx0, cy0 + 9); c.lineTo(cx0 - 12, cy0 - 8); c.lineTo(cx0 + 12, cy0 - 8); }
+      c.fill();
+    });
+  }
+  function drawModels(c, Lg) {
+    if (S.stage < 2) return;
+    if (S.stage === 2) { txt(c, '화학식으로 바꾸면 분자 모형과 원자 저울이 나타나요', 560, MT + 100, '#7f93a8', 22, 'center', 600); return; }
+    if (S.stage < 3) return;
+    txt(c, '분자 모형', 36, MT + 20, '#7f93a8', 18, 'left', 700);
+    var ax = Lg.arrowX; c.save(); c.setLineDash([8, 8]); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, MT); c.lineTo(ax, MT + MH); c.stroke(); c.restore();
+    Lg.g.forEach(function (g, i) {
+      var f = S.terms[i], s = f === 'CO2' || f === 'H2O2' ? .74 : .82;
+      for (var q = 0; q < S.k[i]; q++) {
+        var col = q % 2, row = Math.floor(q / 2), x = g.mx + (col ? 54 : -54), y = MT + 30 + row * RG + Math.sin(t * 1.6 + q + i) * 2;
+        drawMol(c, f, x, y, s, 0);
+      }
+    });
+  }
+  function drawScales(c) {
+    var es = els(), Y = 590;
+    if (S.stage < 3) { if (S.stage === 2 || S.stage === 1) dashed(c, 40, 506, 1040, 172, 18, 'rgba(255,255,255,.12)'); if (S.stage === 1) txt(c, '원자 저울은 화학식으로 바꾼 뒤에 나타나요', 560, 600, '#5f7388', 22, 'center', 600); return; }
+    var c2 = cnt();
+    es.forEach(function (e, i) {
+      var cx0 = es.length === 1 ? 560 : es.length === 2 ? 290 + i * 540 : 200 + i * 360, th = S.th[e] || 0, L = c2.L[e] || 0, R = c2.R[e] || 0, same = L === R;
+      box(c, cx0 - 250, 504, 500, 176, 16, 'rgba(255,255,255,.035)');
+      txt(c, EL[e].name + ' 원자 (' + e + ')', cx0, 532, '#f5f5f7', 22, 'center', 800);
+      c.fillStyle = '#5d6876'; c.beginPath(); c.moveTo(cx0, Y); c.lineTo(cx0 - 26, Y + 54); c.lineTo(cx0 + 26, Y + 54); c.fill();
+      var ca = Math.cos(th), sa = Math.sin(th), bl = 160;
+      c.strokeStyle = '#c9d3de'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx0 - bl * ca, Y - bl * sa); c.lineTo(cx0 + bl * ca, Y + bl * sa); c.stroke();
+      disc(c, cx0, Y, 7, '#9aa6b4');
+      [[-1, L], [1, R]].forEach(function (p) {
+        var ex = cx0 + p[0] * bl * ca, ey = Y + p[0] * bl * sa, py = ey + 34;
+        c.strokeStyle = 'rgba(201,211,222,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - 52, py); c.moveTo(ex, ey); c.lineTo(ex + 52, py); c.stroke();
+        c.fillStyle = '#8e9aa8'; c.beginPath(); c.ellipse(ex, py, 62, 8, 0, 0, TAU); c.fill();
+        var s = .55, rr = EL[e].r * s, sp = rr * 1.9, per = 6, nn = Math.min(p[1], 18);
+        for (var q = 0; q < nn; q++) { var row = Math.floor(q / per), inRow = Math.min(per, nn - row * per), col = q % per; atom(c, ex + (col - (inRow - 1) / 2) * sp, py - rr - 2 - row * (rr * 1.8), e, s); }
+        txt(c, (p[0] < 0 ? '왼쪽 ' : '오른쪽 ') + p[1] + '개', ex, 674, '#cfe0f1', 20, 'center', 700);
+      });
+      txt(c, same ? '같아요 ✓' : '달라요', cx0, 674, same ? '#30d158' : '#ff9f0a', 21, 'center', 800);
+    });
+  }
+  function drawResults(c) {
+    box(c, 20, 690, 1080, 60, 14, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.12)', 2);
+    txt(c, '맞춘 반응식', 38, 729, '#9fb3c8', 20, 'left', 700);
+    if (!results.length) { txt(c, '아직 없어요', 180, 729, '#5f7388', 20, 'left', 600); return; }
+    var px = 24, x = 180, avail = 1090 - x, ws;
+    for (;;) { ws = results.map(function (r) { return eqW(c, r.rx.L, r.rx.R, r.k, px); }); var sum = ws.reduce(function (a, b) { return a + b; }, 0) + (ws.length - 1) * 40; if (sum <= avail || px <= 16) break; px -= 2; }
+    results.forEach(function (r, i) { drawEq(c, r.rx.L, r.rx.R, r.k, x, 730, px, '#ffd60a'); x += ws[i] + 40; });
+  }
+  function draw(c) {
+    bg(c); banner(c, bannerText());
+    if (more) {
+      var x = 40; chips = [];
+      c.font = '700 22px ' + F;
+      RXS.slice(1).forEach(function (rx) { c.font = '700 22px ' + F; var w = c.measureText(rx.chip).width + 64; chips.push({ rx: rx, r: [x, 82, w, 44] }); x += w + 14; });
+      chips.forEach(function (ch) { var on = ch.rx === S.rx, ok = !!solved[ch.rx.key];
+        box(c, ch.r[0], ch.r[1], ch.r[2], ch.r[3], 22, on ? '#2997ff' : 'rgba(255,255,255,.08)', on ? '#bfe0ff' : 'rgba(255,255,255,.25)', 2);
+        txt(c, (ok ? '✓ ' : '') + ch.rx.chip, ch.r[0] + ch.r[2] / 2, ch.r[1] + 30, '#fff', 22, 'center', 700); });
+    }
+    var Lg = lay();
+    Lg.s.forEach(function (q) {
+      var cy = 180 + T;
+      if (q.s === '+') txt(c, '+', q.x, cy + 16, '#f5f5f7', 48, 'center', 700);
+      else { arrowR(c, q.x - 38, q.x + 38, cy, '#f5f5f7', 6); }
+    });
+    if (S.stage === 1) {
+      txt(c, '반응하기 전', (Lg.g[0].cb[0] + Lg.g[Lg.g.length - 2].cb[0] + 148) / 2, 120, '#7f93a8', 18, 'center', 600);
+      txt(c, '반응한 뒤', Lg.g[Lg.g.length - 1].cb[0] + 74, 120, '#7f93a8', 18, 'center', 600);
+    }
+    Lg.g.forEach(function (g, i) { drawK(c, g, i); drawCard(c, g, i); });
+    drawModels(c, Lg);
+    if (S.stage === 1) {
+      txt(c, '단어 카드', 36, MT + 20, '#7f93a8', 18, 'left', 700);
+      S.cards.forEach(function (cd) {
+        if (cd === S.drag) return;
+        var r = cd.at >= 0 ? Lg.g[cd.at].cb : [cd.x - 74, cd.y - 50, 148, 100];
+        box(c, r[0], r[1], r[2], r[3], 14, '#f5f7fa', 'rgba(255,255,255,.9)', 2); txt(c, cd.w, r[0] + 74, r[1] + 62, '#1d2a38', 32, 'center', 800);
+      });
+      if (S.drag) { var d = S.drag; box(c, d.x - 74, d.y - 50, 148, 100, 14, '#ffffff', '#ffd60a', 4); txt(c, d.w, d.x, d.y + 12, '#1d2a38', 32, 'center', 800); }
+    }
+    drawScales(c); drawResults(c);
+  }
+  function down(x, y) {
+    if (more) for (var q = 0; q < chips.length; q++) if (hit(x, y, chips[q].r)) { if (chips[q].rx !== S.rx) pick(chips[q].rx); return true; }
+    var Lg = lay(), i, g;
+    if (S.stage === 1) {
+      for (i = S.cards.length - 1; i >= 0; i--) { var cd = S.cards[i], r = cd.at >= 0 ? Lg.g[cd.at].cb : [cd.x - 74, cd.y - 50, 148, 100];
+        if (hit(x, y, r)) { if (cd.at >= 0) { S.slot[cd.at] = null; cd.at = -1; } cd.x = x; cd.y = y; cd.ox = x; cd.oy = y; S.drag = cd; return true; } }
+      return false;
+    }
+    if (hit(x, y, [Lg.arrowX - 50, 130 + T, 100, 100])) { say('→ 는 반응물이 생성물로 변하는 방향이에요. 같다는 뜻이 아니라서 = 로 쓰지 않아요', 5); return true; }
+    for (i = 0; i < Lg.g.length; i++) {
+      g = Lg.g[i];
+      if (S.stage === 2 && hit(x, y, g.cb)) { if (!S.flip[i]) { S.flip[i] = 1; if (S.flip.slice(0, S.terms.length).every(Boolean)) { S.stage = 3; S.logAt = 0; queue.push(eqHTML(S.rx.L, S.rx.R, [1, 1, 1]) + ' · 화학식으로 바꿨어요'); say('화학식으로 바꿨어요. 이제 원자 저울을 보고 계수를 맞춰요', 4); } } return true; }
+      if (S.stage >= 3 && hit(x, y, g.cb)) { S.lockI = i; S.lockT = 1; say('첨자는 잠겨 있어요. 첨자를 바꾸면 다른 물질이 돼요 (H₂O₂는 물이 아니라 과산화 수소)', 5.5); return true; }
+      if (S.stage === 3) {
+        if (hit(x, y, g.up)) { setK(i, S.k[i] + 1); return true; }
+        if (hit(x, y, g.dn)) { setK(i, S.k[i] - 1); return true; }
+        if (hit(x, y, g.kb)) { S.cd = { i: i, y: y, k: S.k[i] }; return true; }
+      }
+    }
+    return false;
+  }
+  function move(x, y) {
+    if (S.drag) { S.drag.x = x; S.drag.y = y; }
+    if (S.cd) setK(S.cd.i, S.cd.k + Math.round((S.cd.y - y) / 40));
+  }
+  function up() {
+    S.cd = null;
+    var cd = S.drag; if (!cd) return; S.drag = null;
+    var Lg = lay(), nl = S.rx.L.length, put = -1;
+    Lg.g.forEach(function (g, i) { var r = g.cb; if (hit(cd.x, cd.y, [r[0] - 20, r[1] - 30, r[2] + 40, r[3] + 60])) put = i; });
+    if (put < 0) { cd.x = cd.hx; cd.y = cd.hy; return; }
+    var left = put < nl, isL = S.rx.L.indexOf(cd.f) >= 0;
+    if (S.slot[put] != null) { cd.x = cd.hx; cd.y = cd.hy; say('이미 카드가 있어요. 다른 빈칸에 놓아요'); return; }
+    if (left !== isL) { cd.x = cd.hx; cd.y = cd.hy; say(isL ? cd.w + josa(cd.w, '은', '는') + ' 반응하는 물질(반응물)이에요. 화살표 왼쪽에 놓아요' : cd.w + josa(cd.w, '은', '는') + ' 반응으로 새로 생기는 물질(생성물)이에요. 화살표 오른쪽에 놓아요', 5); return; }
+    S.slot[put] = cd; cd.at = put; S.terms[put] = cd.f;
+    if (S.slot.slice(0, S.terms.length).every(function (s) { return s != null; })) {
+      S.rx = { key: S.rx.key, L: S.terms.slice(0, nl), R: S.terms.slice(nl), chip: S.rx.chip }; S.stage = 2;
+      queue.push(S.terms.slice(0, nl).map(function (f) { return NAME[f]; }).join(' + ') + ' → ' + S.terms.slice(nl).map(function (f) { return NAME[f]; }).join(' + ') + ' · 말로 썼어요');
+      say('말로 썼어요. 이제 카드를 눌러 화학식으로 바꿔요', 4);
+    }
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: info, take: function () { return queue.splice(0); } };
+}
+function createEq() { return makeEq(0); }
+function createMore() { return makeEq(1); }
+function createAmm() { return makeEq(2); }
+
+window.RX3 = { createBox: createBox, createEq: createEq, createMore: createMore, createAmm: createAmm, EL: EL, GEO: GEO, toks: toks, eqHTML: eqHTML, fmlHTML: fmlHTML, atom: atom, drawMol: drawMol, molPts: molPts, fml: fml, fmlW: fmlW, drawEq: drawEq, eqW: eqW, arrowR: arrowR, lockIcon: lockIcon, count: count, NAME: NAME };
+})();
+
+/* 화학 반응 4차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 2가지 (원본: g3/reaction/src/react4-core.js)
+   그림 도구(원자·분자·화학식·반응식)는 react3-core.js 의 window.RX3 를 함께 쓴다 (react3-core.js 를 먼저 불러야 함)
+   RX4.createModel()  암모니아 모형 만들기: 질소 분자·수소 분자를 판에 끌어 넣고 [결합 끊기] →
+                      그 원자들만 써서 질소 원자(N)에 수소 원자(H) 3개를 붙여 암모니아 분자를 만든다 (새 원자를 더할 수 없다)
+                      [다 만들었어요] → 반응하지 않은 원자는 원래 분자(N₂, H₂)로 남는다. 분자 수·원자 수는 완성한 뒤에만 보인다
+   RX4.createRatio()  다르게 해 보기: 과산화 수소 분해, 수소 + 염소, 질소 + 수소 중 골라 분자를 넣고 [반응시키기]
+                      반응 전후 분자 수(늘어남·같음·줄어듦)와 원소별 원자 수를 비교한다
+   공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
+   과학 약속: 원자의 종류·수·크기는 바뀌지 않는다. 반응은 반응식의 계수만큼씩 묶음으로 일어나고, 반응하지 않은 분자는 그대로 남는다.
+              이 탐구에서 입자 수는 분자 수를 뜻한다. 원자 혼자 남는 일은 없다.
+   이 차시에서 다루지 않는 것: 질량 보존(5차시), 기체 반응 부피비, 질량비 계산 */
+(function () {
+var W = 1120, H = 760, TAU = 6.2832, SC = 1.35;
+var F = 'Pretendard Variable, system-ui, sans-serif';
+function R() { return window.RX3; }
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function ease(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function hit(x, y, r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function bg(c) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101d2b'); g.addColorStop(1, '#0a131d'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function banner(c, s) { box(c, 20, 16, 1080, 58, 14, 'rgba(255,214,10,.12)', 'rgba(255,214,10,.4)', 2); var px = 26; c.font = '700 ' + px + 'px ' + F; while (px > 16 && c.measureText(s).width > 1040) { px--; c.font = '700 ' + px + 'px ' + F; } txt(c, s, 560, 55, '#ffd60a', px); }
+function dashed(c, x, y, w, h, r, col, lw) { c.save(); c.setLineDash([10, 9]); box(c, x, y, w, h, r, null, col || 'rgba(255,255,255,.28)', lw || 3); c.restore(); }
+/* 원자·분자 판 (두 실험 공통) */
+var BX = 20, BY = 150, BW = 690, BH = 440;
+function slots() { var o = []; for (var r = 0; r < 3; r++) for (var q = 0; q < 5; q++) o.push({ x: BX + 72 + q * 137, y: BY + 82 + r * 138 }); return o; }
+function inBoard(x, y) { return x > BX && x < BX + BW && y > BY && y < BY + BH; }
+function nearFree(list, x, y) { var S = slots(), best = -1, bd = 1e9; S.forEach(function (s, i) { if (list.some(function (m) { return m.slot === i; })) return; var d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = i; } }); return best; }
+function srcBox(c, r, f, n, off) {
+  c.save(); if (off) c.globalAlpha = .35;
+  box(c, r[0], r[1], r[2], r[3], 16, 'rgba(255,255,255,.06)', 'rgba(255,255,255,.2)', 2);
+  R().drawMol(c, f, r[0] + r[2] / 2, r[1] + 44, SC, 0);
+  var nm = R().NAME[f] + ' 분자', px = 22; c.font = '700 ' + px + 'px ' + F; while (px > 14 && c.measureText(nm).width > r[2] - 14) { px--; c.font = '700 ' + px + 'px ' + F; } txt(c, nm, r[0] + r[2] / 2, r[1] + 96, '#f5f5f7', px, 'center', 700);
+  R().fml(c, f, r[0] + r[2] / 2, r[1] + 128, 24, '#cfe0f1');
+  c.restore();
+  if (n) { box(c, r[0] + r[2] - 56, r[1] + 6, 50, 30, 10, 'rgba(41,151,255,.85)'); txt(c, n + '개', r[0] + r[2] - 31, r[1] + 28, '#fff', 18, 'center', 800); }
+}
+function bigBtn(c, r, lab, on) { box(c, r[0], r[1], r[2], r[3], 18, on ? '#ffd60a' : 'rgba(255,214,10,.25)'); txt(c, lab, r[0] + r[2] / 2, r[1] + r[3] / 2 + 11, '#1d1d1f', 28, 'center', 800); }
+function sub(f) { return f.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); }
+
+/* =====================================================================
+   1. 암모니아 모형 만들기
+   ===================================================================== */
+function createModel() {
+  var CAP = { N2: 3, H2: 9 }, TOT = 12;
+  var SRC = { N2: [20, 606, 170, 144], H2: [200, 606, 170, 144] }, BTN = [390, 606, 320, 70];
+  var S, queue = [], rows = [], runs = 0, drag = null, t = 0;
+  var HOFF = [[-24, 14], [24, 14], [0, -24]], EL0 = { N: 19, H: 15 };
+  function reset() { S = { ph: 0, mols: [], at: [], pt: 0, before: null, res: null, msg: '', msgT: 0 }; drag = null; }
+  function say(m, d) { S.msg = m; S.msgT = d || 3.6; }
+  function n(f) { return S.mols.filter(function (m) { return m.f === f; }).length; }
+  function Ns() { return S.at.filter(function (a) { return a.el === 'N'; }); }
+  function made() { return Ns().filter(function (a) { return a.hs.length === 3; }).length; }
+  function place(nA) { nA.hs.forEach(function (h, i) { h.x = nA.x + HOFF[i][0] * SC; h.y = nA.y + HOFF[i][1] * SC; }); }
+  function breakIt() {
+    var nn = n('N2'), nh = n('H2');
+    if (!nn || !nh) { say('질소 분자와 수소 분자를 모두 판에 넣어요'); return; }
+    S.before = { N2: nn, H2: nh };
+    var A = [];
+    S.mols.forEach(function (m) {
+      var sl = slots()[m.slot];
+      R().molPts(m.f, sl.x, sl.y, SC, m.a).forEach(function (p) { A.push({ el: p.el, sx: p.x, sy: p.y, x: p.x, y: p.y, hs: [], on: null }); });
+    });
+    /* 결합이 끊어진 원자는 판 위에 넓게 흩어 놓는다: N 은 위쪽(암모니아를 만들 자리를 띄워), H 는 아래쪽 두 줄 */
+    function spread(L, rowsY, per) { L.forEach(function (a, i) { var r = Math.floor(i / per), inRow = Math.min(per, L.length - r * per), j = i - r * per; a.ex = BX + BW * (j + 1) / (inRow + 1); a.ey = rowsY[r]; }); }
+    var NL = A.filter(function (a) { return a.el === 'N'; }), HL = A.filter(function (a) { return a.el === 'H'; });
+    spread(NL, [BY + 125, BY + 262], NL.length > 3 ? Math.ceil(NL.length / 2) : 3);
+    spread(HL, [BY + 350, BY + 408], HL.length > 9 ? Math.ceil(HL.length / 2) : 9);
+    S.at = A; S.mols = []; S.ph = 1; S.pt = 0;
+    queue.push('질소 분자 ' + nn + '개 + 수소 분자 ' + nh + '개 · 결합을 끊었어요');
+  }
+  function done() {
+    var NA = Ns(), part = NA.filter(function (a) { return a.hs.length && a.hs.length < 3; });
+    if (part.length) { say('수소 원자가 3개 붙지 않은 질소 원자가 있어요. 암모니아(NH₃)는 N 1개에 H 3개예요', 5); return; }
+    var a = made(), nN = NA.length, nH = S.at.length - nN, lN = nN - a, lH = nH - 3 * a;
+    if (lN % 2 || lH % 2) { say('혼자 남은 원자가 생겨요. 반응하지 않은 원자는 원래 분자로 남아야 해요. 만든 암모니아 수를 바꿔 봐요', 6); return; }
+    var u = Math.min(S.before.N2, Math.floor(S.before.H2 / 3));
+    if (a < 2 * u) { say('남은 원자로 암모니아 분자를 더 만들 수 있어요', 4); return; }
+    /* 반응하지 않은 원자는 원래 분자로: 가까운 것끼리 둘씩 */
+    var left = { N: NA.filter(function (q) { return !q.hs.length; }), H: S.at.filter(function (q) { return q.el === 'H' && !q.on; }) }, rest = [];
+    ['N', 'H'].forEach(function (e) {
+      var L = left[e].slice();
+      while (L.length > 1) {
+        var p = L.shift(), bi = 0, bd = 1e9; L.forEach(function (q, i) { var d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bi = i; } });
+        var q = L.splice(bi, 1)[0], mx = clamp((p.x + q.x) / 2, BX + 50, BX + BW - 50), my = clamp((p.y + q.y) / 2, BY + 50, BY + BH - 84);
+        rest.push({ f: e + '2', x: mx, y: my, pa: [p, q], ox: [p.x, p.y, q.x, q.y] });
+      }
+    });
+    var after = { N: nN, H: nH }, mol = a + rest.length;
+    S.res = { a: a, rest: rest, lN2: lN / 2, lH2: lH / 2, after: after, mol: mol }; S.ph = 3; S.pt = 0; runs++;
+    var row = { n: S.before.N2, m: S.before.H2, a: a, lN2: lN / 2, lH2: lH / 2 }; rows.push(row);
+    var lt = (row.lN2 ? ' + 남은 질소 분자 ' + row.lN2 + '개' : '') + (row.lH2 ? ' + 남은 수소 분자 ' + row.lH2 + '개' : '');
+    queue.push('모형 ' + runs + ' · 질소 분자 ' + row.n + '개 + 수소 분자 ' + row.m + '개 → 암모니아 분자 ' + a + '개' + lt +
+      ' · 원자 수 N ' + nN + '→' + after.N + ', H ' + nH + '→' + after.H + ' · 분자 수 ' + (row.n + row.m) + '→' + mol);
+    say(a ? '완성! 오른쪽에서 반응 전과 후를 비교해요' : '이 분자 수로는 암모니아 분자가 생기지 않아요. 분자 수를 바꿔 다시 해 봐요', 5);
+  }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt;
+    if (S.ph === 1) { S.pt += dt; var u = ease(S.pt / 1.2); S.at.forEach(function (a) { a.x = lerp(a.sx, a.ex, u); a.y = lerp(a.sy, a.ey, u); }); if (S.pt >= 1.2) { S.ph = 2; say('수소 원자(H)를 끌어 질소 원자(N)에 붙여요. H를 누르면 가까운 N에 붙어요', 6); } }
+    if (S.ph === 3) S.pt += dt;
+  }
+  function bannerText() {
+    if (S.msgT > 0) return S.msg;
+    if (S.ph === 0) return S.mols.length ? '분자를 더 넣거나 [결합 끊기]를 눌러요' : '아래 질소 분자와 수소 분자를 끌거나 눌러 판에 넣어요';
+    if (S.ph === 1) return '분자 속 원자 사이의 결합이 끊어져요';
+    if (S.ph === 2) return '암모니아 분자 ' + made() + '개를 만들었어요. 다 만들었으면 [다 만들었어요]';
+    return '반응하지 않은 원자는 원래 분자로 남아요. 오른쪽에서 비교해요';
+  }
+  function drawAtoms(c) {
+    var NA = Ns();
+    NA.forEach(function (a) { if (a.hs.length === 3) { c.save(); c.globalAlpha = .9; box(c, a.x - 62, a.y - 60, 124, 106, 22, 'rgba(255,214,10,.10)', 'rgba(255,214,10,.65)', 2); c.restore(); } });
+    NA.forEach(function (a) { if (drag && drag.a === a) return; R().atom(c, a.x, a.y, 'N', SC); });
+    S.at.forEach(function (a) { if (a.el === 'H' && !(drag && drag.a === a)) R().atom(c, a.x, a.y, 'H', SC); });
+    NA.forEach(function (a) { if (drag && drag.a === a) a.hs.forEach(function (h) { R().atom(c, h.x, h.y, 'H', SC); }); });
+  }
+  function drawPanel(c) {
+    var PX = 726, PY = 84, PW = 374, PH = 506;
+    box(c, PX, PY, PW, PH, 22, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.14)', 2);
+    txt(c, '반응 전과 후', PX + PW / 2, PY + 38, '#f5f5f7', 26, 'center', 800);
+    if (!S.res) {
+      dashed(c, PX + 22, PY + 56, PW - 44, 196, 16);
+      txt(c, S.ph ? '[다 만들었어요]를' : '모형을 완성한 뒤에', PX + PW / 2, PY + 146, '#9fb3c8', 22, 'center', 700);
+      txt(c, S.ph ? '누르면 보여요' : '볼 수 있어요', PX + PW / 2, PY + 180, '#9fb3c8', 22, 'center', 700);
+    } else {
+      var r = S.res, b = S.before, y = PY + 70;
+      [['분자 수', (b.N2 + b.H2) + '개', r.mol + '개'], ['N 원자', 2 * b.N2 + '개', r.after.N + '개'], ['H 원자', 2 * b.H2 + '개', r.after.H + '개']].forEach(function (q, i) {
+        box(c, PX + 16, y + i * 58, PW - 32, 50, 12, i ? 'rgba(255,255,255,.05)' : 'rgba(41,151,255,.14)');
+        txt(c, q[0], PX + 30, y + i * 58 + 34, '#cfe0f1', 20, 'left', 700);
+        txt(c, q[1] + ' → ' + q[2], PX + PW - 30, y + i * 58 + 35, '#f5f5f7', 24, 'right', 800);
+      });
+      txt(c, '반응 전 → 반응 후', PX + PW - 30, y - 6, '#7f93a8', 16, 'right', 600);
+    }
+    /* 기록 표 (처음으로를 눌러도 남는다) */
+    var TY = PY + 268;
+    txt(c, '기록 표 · 분자 수', PX + 20, TY, '#9fb3c8', 20, 'left', 700);
+    var cx = [PX + 62, PX + 140, PX + 222, PX + 312];
+    ['N2', 'H2', 'NH3'].forEach(function (f, i) { R().fml(c, f, cx[i], TY + 36, 22, '#f5f5f7'); });
+    txt(c, '남은 분자', cx[3], TY + 36, '#f5f5f7', 18, 'center', 700);
+    c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(PX + 16, TY + 46, PW - 32, 2);
+    if (!rows.length) { txt(c, '아직 없어요', PX + PW / 2, TY + 88, '#5f7388', 20, 'center', 600); return; }
+    rows.slice(-5).forEach(function (q, i) {
+      var yy = TY + 80 + i * 36;
+      txt(c, q.n, cx[0], yy, '#f5f5f7', 22, 'center', 800); txt(c, q.m, cx[1], yy, '#f5f5f7', 22, 'center', 800); txt(c, q.a, cx[2], yy, '#ffd60a', 22, 'center', 800);
+      var l = (q.lN2 ? sub('N2') + ' ' + q.lN2 : '') + (q.lN2 && q.lH2 ? ' · ' : '') + (q.lH2 ? sub('H2') + ' ' + q.lH2 : '');
+      txt(c, l || '없음', cx[3], yy, l ? '#cfe0f1' : '#7f93a8', 17, 'center', 700);
+    });
+  }
+  function draw(c) {
+    bg(c); banner(c, bannerText());
+    R().drawEq(c, ['N2', 'H2'], ['NH3'], [1, 3, 2], 40, 126, 30, '#cfe0f1');
+    txt(c, '이 반응식을 모형으로', 40 + R().eqW(c, ['N2', 'H2'], ['NH3'], [1, 3, 2], 30) + 18, 124, '#7f93a8', 18, 'left', 600);
+    box(c, BX, BY, BW, BH, 26, 'rgba(160,200,240,.07)', 'rgba(210,235,255,.75)', 4);
+    txt(c, S.ph >= 1 ? '반응 판 · 이 원자들만 써요' : '반응 판', BX + 20, BY + 32, '#9fb3c8', 20, 'left', 700);
+    if (S.ph === 0) S.mols.forEach(function (m) { var sl = slots()[m.slot]; R().drawMol(c, m.f, sl.x, sl.y + Math.sin(t * 1.6 + m.slot) * 2, SC, m.a); });
+    if (S.ph === 1 || S.ph === 2) drawAtoms(c);
+    if (S.ph === 3) {
+      var u = ease(S.pt / .6), r = S.res;
+      Ns().forEach(function (a) { if (a.hs.length === 3) { R().atom(c, a.x, a.y, 'N', SC); a.hs.forEach(function (h) { R().atom(c, h.x, h.y, 'H', SC); }); } });
+      r.rest.forEach(function (m) {
+        var o = m.ox, g = R().molPts(m.f, m.x, m.y, SC, 0);
+        if (u > .98) { dashed(c, m.x - 54, m.y - 40, 108, 80, 18, 'rgba(255,255,255,.5)', 2); txt(c, '남은 분자', m.x, m.y + 58, '#cfe0f1', 16, 'center', 700); }
+        R().atom(c, lerp(o[0], g[0].x, u), lerp(o[1], g[0].y, u), g[0].el, SC); R().atom(c, lerp(o[2], g[1].x, u), lerp(o[3], g[1].y, u), g[1].el, SC);
+      });
+    }
+    txt(c, '원자는 아주 크게 그린 모형', BX + BW - 18, BY + 32, '#7f93a8', 17, 'right', 600);
+    drawPanel(c);
+    srcBox(c, SRC.N2, 'N2', S.ph ? 0 : n('N2'), S.ph > 0); srcBox(c, SRC.H2, 'H2', S.ph ? 0 : n('H2'), S.ph > 0);
+    var lab = S.ph === 0 ? '결합 끊기' : S.ph === 1 ? '끊는 중…' : S.ph === 2 ? '다 만들었어요' : '다시 하기';
+    bigBtn(c, BTN, lab, S.ph !== 1);
+    txt(c, S.ph === 0 ? '판 밖으로 끌면 빼기' : S.ph === 2 ? '원자를 끌어 붙이고 떼요' : '', BTN[0] + BTN[2] / 2, 712, '#9fb3c8', 18, 'center', 600);
+    txt(c, '모형 ' + runs + '번 완성', BTN[0] + BTN[2] / 2, 742, '#9fb3c8', 18, 'center', 600);
+    if (S.ph === 0) { txt(c, '분자를 끌거나 눌러', 918, 640, '#9fb3c8', 18, 'center', 600); txt(c, '판에 넣어요', 918, 668, '#9fb3c8', 18, 'center', 600); }
+    if (drag && drag.f) { c.save(); c.globalAlpha = .9; R().drawMol(c, drag.f, drag.x, drag.y, SC, 0); c.restore(); if (inBoard(drag.x, drag.y)) box(c, BX, BY, BW, BH, 26, null, 'rgba(255,214,10,.8)', 4); }
+    if (drag && drag.a) { R().atom(c, drag.a.x, drag.a.y, drag.a.el, SC); }
+  }
+  function pickAtom(x, y) {
+    /* 위에 그린 수소 원자를 먼저 고른다 */
+    var best = null, bd = 1e9;
+    ['H', 'N'].some(function (e) { S.at.forEach(function (a) { if (a.el !== e) return; var d = Math.hypot(a.x - x, a.y - y); if (d < EL0[e] * SC + 6 && d < bd) { bd = d; best = a; } }); return !!best; });
+    return best;
+  }
+  function attach(h, cand) {
+    var free = Ns().filter(function (a) { return a.hs.length < 3; });
+    if (cand) free = free.filter(function (a) { return Math.hypot(a.x - h.x, a.y - h.y) < 74; });
+    if (!free.length) return false;
+    free.sort(function (p, q) { return Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y); });
+    var nA = free[0]; nA.hs.push(h); h.on = nA; place(nA); return true;
+  }
+  function down(x, y) {
+    if (hit(x, y, BTN)) { if (S.ph === 0) breakIt(); else if (S.ph === 2) done(); else if (S.ph === 3) { reset(); say('분자 수를 바꿔 다시 해 봐요'); } return true; }
+    if (S.ph === 0) {
+      for (var f in SRC) if (hit(x, y, SRC[f])) { drag = { f: f, x: x, y: y, sx: x, sy: y }; return true; }
+      var S0 = slots(), best = null, bd = 56; S.mols.forEach(function (m) { var d = Math.hypot(S0[m.slot].x - x, S0[m.slot].y - y); if (d < bd) { bd = d; best = m; } });
+      if (best) { S.mols.splice(S.mols.indexOf(best), 1); drag = { f: best.f, x: x, y: y, old: true }; return true; }
+      return false;
+    }
+    if (S.ph === 2) {
+      var a = pickAtom(x, y); if (!a) return false;
+      if (a.el === 'H' && a.on) { var nA = a.on; nA.hs.splice(nA.hs.indexOf(a), 1); a.on = null; place(nA); a.prev = nA; }
+      drag = { a: a, sx: x, sy: y, dx: a.x - x, dy: a.y - y };
+      return true;
+    }
+    if (hit(x, y, SRC.N2) || hit(x, y, SRC.H2)) { say(S.ph === 3 ? '다시 하려면 [다시 하기]를 눌러요' : '이제는 판 위의 원자만 쓸 수 있어요'); return true; }
+    return false;
+  }
+  function move(x, y) {
+    if (!drag) return;
+    if (drag.f) { drag.x = x; drag.y = y; return; }
+    var a = drag.a; a.x = clamp(x + drag.dx, BX + 24, BX + BW - 24); a.y = clamp(y + drag.dy, BY + 24, BY + BH - 24); if (a.el === 'N') place(a);
+  }
+  function up() {
+    var d = drag; if (!d) return; drag = null;
+    if (d.f) {
+      if (!d.old && Math.hypot(d.x - d.sx, d.y - d.sy) < 12) { d.x = BX + 40; d.y = BY + 40; }
+      if (inBoard(d.x, d.y)) {
+        if (!d.old && (n(d.f) >= CAP[d.f] || S.mols.length >= TOT)) { say(n(d.f) >= CAP[d.f] ? R().NAME[d.f] + ' 분자는 ' + CAP[d.f] + '개까지 넣을 수 있어요' : '판이 꽉 찼어요'); return; }
+        var s = nearFree(S.mols, d.x, d.y); if (s < 0) { say('판이 꽉 찼어요'); return; }
+        S.mols.push({ f: d.f, slot: s, a: 0 });
+      } else if (d.old) say(R().NAME[d.f] + ' 분자 하나를 뺐어요');
+      return;
+    }
+    var a = d.a, tap = Math.hypot(a.x - (d.sx + d.dx), a.y - (d.sy + d.dy)) < 12;
+    if (a.el === 'H') {
+      var prev = a.prev; a.prev = null;
+      if (tap && prev) { prev.hs.push(a); a.on = prev; place(prev); return; }
+      if (!attach(a, !tap) && tap) say('수소 원자를 더 붙일 수 있는 질소 원자가 없어요');
+    }
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: runs }; }, take: function () { return queue.splice(0); } };
+}
+
+/* =====================================================================
+   2. 다르게 해 보기 · 분자 수는 늘까, 줄까?
+   ===================================================================== */
+var RXR = [
+  { key: 'hp', L: ['H2O2'], R: ['H2O', 'O2'], k: [2, 2, 1], chip: '과산화 수소 분해', cap: { H2O2: 6 } },
+  { key: 'hcl', L: ['H2', 'Cl2'], R: ['HCl'], k: [1, 1, 2], chip: '수소 + 염소', cap: { H2: 5, Cl2: 5 } },
+  { key: 'nh3', L: ['N2', 'H2'], R: ['NH3'], k: [1, 3, 2], chip: '질소 + 수소', cap: { N2: 3, H2: 6 } }
+];
+function createRatio() {
+  var BTN = [740, 606, 360, 70], S, queue = [], done = {}, drag = null, t = 0, chips = [], src = [];
+  function reset() { var rx = S ? S.rx : RXR[0]; S = { rx: rx, ph: 0, mols: [], at: null, pt: 0, before: null, res: null, msg: '', msgT: 0 }; drag = null; }
+  function say(m, d) { S.msg = m; S.msgT = d || 3.6; }
+  function n(f) { return S.mols.filter(function (m) { return m.f === f; }).length; }
+  function atoms(list) { var o = {}; list.forEach(function (m) { var k = R().count(m.f); for (var e in k) o[e] = (o[e] || 0) + k[e]; }); return o; }
+  function go() {
+    if (S.ph === 2) { reset(); say('분자 수를 바꿔 다시 해 봐요'); return; }
+    if (S.ph) return;
+    var rx = S.rx, nl = rx.L.length;
+    if (rx.L.some(function (f) { return !n(f); })) { say('반응물 분자를 모두 넣어요'); return; }
+    var u = Math.min.apply(null, rx.L.map(function (f, i) { return Math.floor(n(f) / rx.k[i]); }));
+    if (!u) { say('이 분자 수로는 반응식만큼 묶음이 되지 않아요. 분자를 더 넣어 봐요', 4.5); return; }
+    S.before = { mol: S.mols.length, at: atoms(S.mols) };
+    var take = [], rest = [], need = {}; rx.L.forEach(function (f, i) { need[f] = rx.k[i] * u; });
+    S.mols.forEach(function (m) { if (need[m.f]) { need[m.f]--; take.push(m); } else rest.push(m); });
+    /* 반응한 분자의 원자를 생성물 자리로: 원소마다 가까운 원자부터 */
+    var pool = [], S0 = slots();
+    take.forEach(function (m) { var sl = S0[m.slot]; R().molPts(m.f, sl.x, sl.y, SC, 0).forEach(function (p) { var dx = p.x - sl.x, dy = p.y - sl.y, L = Math.hypot(dx, dy) || 1; pool.push({ el: p.el, sx: p.x, sy: p.y, mx: clamp(p.x + dx / L * 30, BX + 26, BX + BW - 26), my: clamp(p.y + dy / L * 30, BY + 26, BY + BH - 26) }); }); });
+    var prods = [], used = rest.map(function (m) { return m.slot; }), A = [];
+    rx.R.forEach(function (f, j) { for (var q = 0; q < rx.k[nl + j] * u; q++) {
+      var cen = take[Math.min(take.length - 1, prods.length)], s0 = S0[cen.slot], best = -1, bd = 1e9;
+      S0.forEach(function (s, i) { if (used.indexOf(i) >= 0) return; var dd = Math.hypot(s.x - s0.x, s.y - s0.y); if (dd < bd) { bd = dd; best = i; } });
+      used.push(best); prods.push({ f: f, slot: best, a: 0 });
+    } });
+    prods.forEach(function (pm) { var sl = S0[pm.slot]; R().molPts(pm.f, sl.x, sl.y, SC, 0).forEach(function (p) {
+      var bi = -1, bd = 1e9; pool.forEach(function (q, i) { if (q.el !== p.el || q.used) return; var dd = Math.hypot(q.mx - p.x, q.my - p.y); if (dd < bd) { bd = dd; bi = i; } });
+      var q = pool[bi]; q.used = true; q.ex = p.x; q.ey = p.y; A.push(q); }); });
+    S.at = A; S.mols = rest; S.prods = prods; S.ph = 1; S.pt = 0;
+  }
+  function finish() {
+    S.mols = S.mols.concat(S.prods); S.at = null; S.ph = 2;
+    var b = S.before, aA = atoms(S.mols), mol = S.mols.length, rx = S.rx, nl = rx.L.length;
+    var tr = mol > b.mol ? '늘어났어요' : mol < b.mol ? '줄어들었어요' : '그대로예요';
+    S.res = { mol: mol, at: aA, tr: tr };
+    done[rx.key] = { b: b.mol, a: mol, tr: tr };
+    var es = Object.keys(b.at);
+    queue.push(R().eqHTML(rx.L, rx.R, rx.k) + ' · 분자 수 ' + b.mol + '개 → ' + mol + '개 (' + tr + ') · 원자 수 ' + es.map(function (e) { return e + ' ' + b.at[e] + '→' + aA[e]; }).join(', '));
+    say('분자 수는 ' + tr + '. 원자 수는 어떤가요?', 5);
+  }
+  function step(dt) { t += dt; if (S.msgT > 0) S.msgT -= dt; if (S.ph === 1) { S.pt += dt; if (S.pt > 4.2) finish(); } }
+  function bannerText() {
+    if (S.msgT > 0) return S.msg;
+    if (S.ph === 1) return S.pt < 1.6 ? '반응한 분자 속 원자 사이의 결합이 끊어져요' : '원자가 다시 결합해 새로운 분자가 돼요';
+    if (S.ph === 2) return '반응하지 않은 분자는 그대로 남아요. 오른쪽에서 비교해요';
+    return S.mols.length ? '분자를 더 넣거나 [반응시키기]를 눌러요' : '아래 반응물 분자를 끌거나 눌러 판에 넣어요';
+  }
+  function draw(c) {
+    bg(c); banner(c, bannerText());
+    var x = 20; chips = [];
+    RXR.forEach(function (rx) { c.font = '700 22px ' + F; var w = c.measureText(rx.chip).width + 64; chips.push({ rx: rx, r: [x, 84, w, 46] }); x += w + 12; });
+    chips.forEach(function (ch) { var on = ch.rx === S.rx, ok = !!done[ch.rx.key];
+      box(c, ch.r[0], ch.r[1], ch.r[2], ch.r[3], 22, on ? '#2997ff' : 'rgba(255,255,255,.08)', on ? '#bfe0ff' : 'rgba(255,255,255,.25)', 2);
+      txt(c, (ok ? '✓ ' : '') + ch.rx.chip, ch.r[0] + ch.r[2] / 2, ch.r[1] + 31, '#fff', 22, 'center', 700); });
+    var rx = S.rx, S0 = slots();
+    box(c, BX, BY, BW, BH, 26, 'rgba(160,200,240,.07)', 'rgba(210,235,255,.75)', 4);
+    txt(c, '반응 판', BX + 20, BY + 32, '#9fb3c8', 20, 'left', 700);
+    S.mols.forEach(function (m) { var sl = S0[m.slot]; R().drawMol(c, m.f, sl.x, sl.y + Math.sin(t * 1.6 + m.slot) * 2, SC, 0); });
+    if (S.at) {
+      var p = S.pt;
+      S.at.forEach(function (q, i) {
+        if (p < .8) { q.x = q.sx + Math.sin(t * 40 + i) * 3 * p; q.y = q.sy + Math.cos(t * 37 + i) * 3 * p; }
+        else if (p < 1.8) { var u = ease(p - .8); q.x = lerp(q.sx, q.mx, u); q.y = lerp(q.sy, q.my, u); }
+        else { var u2 = ease((p - 1.8) / 1.6); q.x = lerp(q.mx, q.ex, u2); q.y = lerp(q.my, q.ey, u2); }
+      });
+      ['O', 'Cl', 'N', 'H'].forEach(function (e) { S.at.forEach(function (q) { if (q.el === e) R().atom(c, q.x, q.y, e, SC); }); });
+    }
+    txt(c, '원자는 크게, 반응은 느리게 그린 모형', BX + BW - 18, BY + BH - 14, '#7f93a8', 17, 'right', 600);
+    /* 오른쪽: 반응 전과 후 (반응한 뒤에만) + 반응마다 기록 */
+    var PX = 726, PY = 150, PW = 374;
+    box(c, PX, PY, PW, BH, 22, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.14)', 2);
+    var ew = R().eqW(c, rx.L, rx.R, rx.k, 22); R().drawEq(c, rx.L, rx.R, rx.k, PX + PW / 2 - ew / 2, PY + 38, 22, '#cfe0f1');
+    if (S.res) txt(c, '반응 전 → 반응 후', PX + PW - 30, PY + 68, '#7f93a8', 15, 'right', 600);
+    if (!S.res) { dashed(c, PX + 22, PY + 54, PW - 44, 196, 16); txt(c, S.ph ? '반응하는 중…' : '반응시킨 뒤에', PX + PW / 2, PY + 144, '#9fb3c8', 22, 'center', 700); if (!S.ph) txt(c, '볼 수 있어요', PX + PW / 2, PY + 178, '#9fb3c8', 22, 'center', 700); }
+    else {
+      var b = S.before, es = Object.keys(b.at), list = [['분자 수', b.mol, S.res.mol]].concat(es.map(function (e) { return [e + ' 원자', b.at[e], S.res.at[e]]; }));
+      list.forEach(function (q, i) { var yy = PY + 78 + i * 54; box(c, PX + 16, yy, PW - 32, 48, 12, i ? 'rgba(255,255,255,.05)' : 'rgba(41,151,255,.14)'); txt(c, q[0], PX + 30, yy + 32, '#cfe0f1', 19, 'left', 700); txt(c, q[1] + '개 → ' + q[2] + '개', PX + PW - 30, yy + 33, '#f5f5f7', 22, 'right', 800); });
+    }
+    var TY = PY + 292; txt(c, '반응마다 분자 수', PX + 20, TY, '#9fb3c8', 20, 'left', 700);
+    RXR.forEach(function (q, i) { var d = done[q.key], yy = TY + 34 + i * 36; txt(c, q.chip, PX + 20, yy, '#cfe0f1', 18, 'left', 700); txt(c, d ? d.b + '→' + d.a + ' ' + d.tr.replace('났어요', '남').replace('들었어요', '듦').replace('그대로예요', '같음') : '-', PX + PW - 20, yy, d ? '#ffd60a' : '#5f7388', 19, 'right', 800); });
+    /* 아래: 반응물 꺼내는 곳 + 버튼 */
+    src = rx.L.map(function (f, i) { return { f: f, r: [20 + i * 190, 606, 176, 144] }; });
+    src.forEach(function (s) { srcBox(c, s.r, s.f, S.ph ? 0 : n(s.f), S.ph > 0); });
+    txt(c, '반응물만 넣어요 · 판 밖으로 끌면 빼기', rx.L.length > 1 ? 400 : 210, 740, '#9fb3c8', 17, 'left', 600);
+    bigBtn(c, BTN, S.ph === 2 ? '다시 하기' : S.ph ? '반응하는 중…' : '반응시키기', S.ph !== 1);
+    if (drag) { c.save(); c.globalAlpha = .9; R().drawMol(c, drag.f, drag.x, drag.y, SC, 0); c.restore(); if (inBoard(drag.x, drag.y)) box(c, BX, BY, BW, BH, 26, null, 'rgba(255,214,10,.8)', 4); }
+  }
+  function down(x, y) {
+    for (var q = 0; q < chips.length; q++) if (hit(x, y, chips[q].r)) { if (S.ph !== 1 && chips[q].rx !== S.rx) { S.rx = chips[q].rx; reset(); say(chips[q].rx.chip + ' · 반응물 분자를 넣어 봐요'); } return true; }
+    if (hit(x, y, BTN)) { go(); return true; }
+    if (S.ph) { if (src.some(function (s) { return hit(x, y, s.r); })) { if (S.ph === 2) say('다시 하려면 [다시 하기]를 눌러요'); return true; } return false; }
+    for (var i = 0; i < src.length; i++) if (hit(x, y, src[i].r)) { drag = { f: src[i].f, x: x, y: y, sx: x, sy: y }; return true; }
+    var S0 = slots(), best = null, bd = 56; S.mols.forEach(function (m) { var d = Math.hypot(S0[m.slot].x - x, S0[m.slot].y - y); if (d < bd) { bd = d; best = m; } });
+    if (best) { S.mols.splice(S.mols.indexOf(best), 1); drag = { f: best.f, x: x, y: y, old: true }; return true; }
+    return false;
+  }
+  function move(x, y) { if (drag) { drag.x = x; drag.y = y; } }
+  function up() {
+    var d = drag; if (!d) return; drag = null;
+    if (!d.old && Math.hypot(d.x - d.sx, d.y - d.sy) < 12) { d.x = BX + 40; d.y = BY + 40; }
+    if (!inBoard(d.x, d.y)) { if (d.old) say(R().NAME[d.f] + ' 분자 하나를 뺐어요'); return; }
+    var cap = S.rx.cap[d.f];
+    if (!d.old && n(d.f) >= cap) { say(R().NAME[d.f] + ' 분자는 ' + cap + '개까지 넣을 수 있어요'); return; }
+    var s = nearFree(S.mols, d.x, d.y); if (s < 0) { say('판이 꽉 찼어요'); return; }
+    S.mols.push({ f: d.f, slot: s, a: 0 });
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: Object.keys(done).length }; }, take: function () { return queue.splice(0); } };
+}
+
+window.RX4 = { createModel: createModel, createRatio: createRatio };
+})();
+
+/* 화학 반응 4차시 「화학 반응식으로 알 수 있는 것」 · 장면 그림과 실험 연결
+   실험: 반응식 만들기는 react3-core.js 의 RX3.createAmm, 모형 만들기·다르게 해 보기는 react4-core.js 의 RX4 */
+try{
+/* 실험 3가지: 캔버스 1120×760 에 같은 core 를 올리고, 기록을 오른쪽에 쌓는다 */
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 (pt 로 쓴 첨자는 그대로) */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  /* 처음으로: 실험만 처음 상태로. 기록은 남겨서 앞 시도와 비교한다 (지우기는 [기록 지우기]만) */
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+}
+bindLab('sc-amm','#ammCv','#ammLog','#ammRe',function(){return RX3.createAmm()});
+bindLab('sc-model','#modelCv','#modelLog','#modelRe',function(){return RX4.createModel()});
+bindLab('sc-ratio','#ratioCv','#ratioLog','#ratioRe',function(){return RX4.createRatio()});
+}catch(e){console.error(e)}
+
+try{
+/* ---------- 작은 그림들 ---------- */
+function hsh(i,k){var h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h)}
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 밀밭 (x0~x1, 땅 높이 gy). 이삭이 바람에 살짝 흔들린다 */
+function wheat(c,x0,x1,gy,t,s){
+  s=s||1;var g=c.createLinearGradient(0,gy-40*s,0,gy+200);g.addColorStop(0,'#8a6a1e');g.addColorStop(1,'#4a3a12');c.fillStyle=g;c.fillRect(x0,gy,x1-x0,400);
+  for(var row=0;row<3;row++){var yb=gy+row*34*s,k=1-row*.18;
+    for(var x=x0+((row*17)%30);x<x1;x+=22*s*k){var sway=Math.sin(t*1.4+x*.02+row)*6*s*k,h=(70+hsh(x,row)*26)*s*k;
+      c.strokeStyle='rgba(214,176,74,'+(.7+row*.1)+')';c.lineWidth=2.4*s*k;c.beginPath();c.moveTo(x,yb);c.quadraticCurveTo(x+sway*.4,yb-h*.6,x+sway,yb-h);c.stroke();
+      c.fillStyle=row===2?'#f2c94c':'#e0b441';for(var q=0;q<5;q++){c.beginPath();c.ellipse(x+sway+(q%2?3:-3)*s*k,yb-h-q*6*s*k,3.2*s*k,5.2*s*k,(q%2?.5:-.5),0,6.2832);c.fill()}}}
+}
+/* 비료 공장: x = 왼쪽 아래, gy = 땅. 둥근 탱크와 굴뚝, 관 */
+function factory(c,x,gy,s,t,lab){
+  c.save();c.translate(x,gy);c.scale(s,s);
+  rr(c,0,-170,220,170,10,'#5b6676');for(var w=0;w<3;w++)rr(c,22+w*66,-140,44,40,6,'rgba(255,214,120,.35)');rr(c,80,-60,60,60,6,'#3d4552');
+  rr(c,150,-250,34,90,6,'#6d7888');for(var k=0;k<3;k++){var p=(t*.25+k/3)%1;c.globalAlpha=(1-p)*.35;dot(c,167+p*30,-262-p*70,12+p*18,'#cfd6de')}c.globalAlpha=1;
+  rr(c,240,-112,170,112,56,'#c9d3de');rr(c,240,-112,170,30,28,'rgba(255,255,255,.35)');rr(c,220,-60,24,12,4,'#8e9aa8');
+  c.restore();
+  if(lab)tag(c,'암모니아 탱크',x+325*s,gy-128*s,'#cfe6ff',22);
+}
+function sky(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14304e');g.addColorStop(.7,'#2c4f6e');g.addColorStop(1,'#46607a');c.fillStyle=g;c.fillRect(0,0,W,H)}
+
+/* 도입 · 밀밭과 비료 공장 */
+(function(){
+  var cv=$('#farmCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0;
+  function draw(t){
+    sky(c,W,H);dot(c,1040,110,46,'rgba(255,224,150,.85)');
+    factory(c,660,520,1.15,t,true);
+    wheat(c,0,W,560,t,1.1);
+    /* 공장 위 공기 속 질소 분자, 따로 만든 수소 분자 (원료) */
+    for(var i=0;i<7;i++){var a=t*.3+i,ox=600+(i%4)*130+Math.sin(a)*16,oy=110+Math.floor(i/4)*90+hsh(i,3)*30+Math.cos(a*1.3)*8;RX3.drawMol(c,i<4?'N2':'H2',ox,oy,1.15,Math.sin(a)*.6)}
+    tag(c,'질소 분자 · 수소 분자 (원료)',800,64,'#f5f5f7',22);
+    tag(c,'밀밭',140,600,'#ffe08a',24);
+    label(c,'입자는 크게 그린 모형',W-24,740,'#e8e0c8',22,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(1);reg('sc-farm',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 개념 · 반응식 아래 모형: 질소 분자 1개, 수소 분자 3개, 암모니아 분자 2개 + 계수의 비 = 입자 수의 비 */
+(function(){
+  var cv=$('#readCv');if(!cv)return;var W=1640,H=330,c=cv.getContext('2d'),d=Math.min(2,window.devicePixelRatio||1)*1.25;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  var X=[300,640,1180],rf=0,t0=0;
+  function draw(t){
+    c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');
+    var ew=RX3.eqW(c,['N2','H2'],['NH3'],[1,3,2],56);RX3.drawEq(c,['N2','H2'],['NH3'],[1,3,2],W/2-ew/2,70,56,'#f5f5f7');
+    label(c,'반응물',470,120,'#9fb3c8',26);label(c,'생성물',X[2],120,'#9fb3c8',26);
+    c.strokeStyle='rgba(255,255,255,.18)';c.setLineDash([8,8]);c.lineWidth=2;c.beginPath();c.moveTo(900,96);c.lineTo(900,230);c.stroke();c.setLineDash([]);
+    RX3.drawMol(c,'N2',X[0],178,1.3,0);
+    for(var i=0;i<3;i++)RX3.drawMol(c,'H2',X[1]-110+i*110,178,1.3,0);
+    for(var j=0;j<2;j++)RX3.drawMol(c,'NH3',X[2]-90+j*180,176,1.3,0);
+    label(c,'분자 1개',X[0],250,'#cfe0f1',26);label(c,'분자 3개',X[1],250,'#cfe0f1',26);label(c,'분자 2개',X[2],250,'#cfe0f1',26);
+    label(c,'계수의 비   1  :  3  :  2   =   입자 수의 비   1  :  3  :  2',W/2-40,298,'#ffd60a',34);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-read',{enter:function(){cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 표지 모션: 저녁 노을 아래 밀밭과 비료 공장, 떠다니는 질소·수소 분자 (재배열 장면은 넣지 않는다) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1a30');g.addColorStop(.55,'#3a3550');g.addColorStop(.8,'#8a5a3a');g.addColorStop(1,'#3a2a18');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var gl=c.createRadialGradient(1500,640,40,1500,640,700);gl.addColorStop(0,'rgba(255,190,110,.35)');gl.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=gl;c.fillRect(700,0,1220,1080);
+  factory(c,1180,760,1.6,t,false);
+  wheat(c,0,W,790,t,1.7);
+  for(var i=0;i<10;i++){var a=t*.25+i*1.7,mx=1000+(i%5)*175+Math.sin(a)*30,my=140+Math.floor(i/5)*120+hsh(i,4)*60+Math.cos(a*1.2)*16;RX3.drawMol(c,i%3===0?'H2':'N2',mx,my,1.5,Math.sin(a)*.7)}
+  sparkles(c,W,H,t,30,'#ffe9c0',.3);
+};
+
+/* 정리 카드 */
+END=[
+  /* ① 반응식으로 아는 것: 반응물·생성물 종류, 분자 1·3·2 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var p=t%9;
+    var ew=RX3.eqW(c,['N2','H2'],['NH3'],[1,3,2],34);RX3.drawEq(c,['N2','H2'],['NH3'],[1,3,2],w/2-ew/2,64,34,'#f5f5f7');
+    c.globalAlpha=sm(p/.8);label(c,'반응물',150,112,'#9fb3c8',22);label(c,'생성물',400,112,'#9fb3c8',22);
+    c.globalAlpha=sm((p-1.5)/.8);RX3.drawMol(c,'N2',64,170,.9,0);
+    c.globalAlpha=sm((p-2.5)/.8);for(var i=0;i<3;i++)RX3.drawMol(c,'H2',150+i*58,170,.9,0);
+    c.globalAlpha=sm((p-3.5)/.8);RX3.drawMol(c,'NH3',352,172,.9,0);RX3.drawMol(c,'NH3',446,172,.9,0);
+    c.globalAlpha=sm((p-4.5)/.8);label(c,'1  :  3  :  2',w/2,258,'#ffd60a',40);
+    c.globalAlpha=1},
+  /* ② 계수의 비 = 입자 수의 비: 1:3:2 → 2:6:4 → 3:9:6 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
+    var cx=[110,248,386];['N2','H2','NH3'].forEach(function(f,i){RX3.fml(c,f,cx[i],62,34,'#cfe0f1')});
+    label(c,':',179,62,'#cfe0f1',34);label(c,':',317,62,'#cfe0f1',34);
+    for(var r=0;r<3;r++){var u=sm((t%9-r*2)/.7),y=124+r*60;c.globalAlpha=u;var k=r+1;
+      [k,3*k,2*k].forEach(function(v,i){label(c,String(v),cx[i],y,r?'#f5f5f7':'#ffd60a',40)});label(c,':',179,y,'#9fb3c8',34);label(c,':',317,y,'#9fb3c8',34);
+      label(c,'×'+k,452,y-4,'#7f93a8',24)}
+    c.globalAlpha=1;label(c,'몇 배로 늘려도 분자 수의 비는 1 : 3 : 2',w/2,284,'#cfe0f1',22)},
+  /* ③ 원자 수는 그대로, 분자 수는 4 → 2 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var after=(t%8)>4,u=sm(((t%4))/.6);
+    c.globalAlpha=u;
+    if(!after){RX3.drawMol(c,'N2',90,120,1,0);for(var i=0;i<3;i++)RX3.drawMol(c,'H2',200+i*90,120,1,0);label(c,'반응 전',w/2,48,'#9fb3c8',24)}
+    else{RX3.drawMol(c,'NH3',180,124,1.05,0);RX3.drawMol(c,'NH3',316,124,1.05,0);label(c,'반응 후',w/2,48,'#9fb3c8',24)}
+    c.globalAlpha=1;
+    label(c,after?'원자 8개 → 8개 (그대로)':'원자 8개',w/2,214,'#f5f5f7',26);
+    label(c,'분자 '+(after?'4개 → 2개':'4개'),w/2,262,'#ffd60a',28)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="reaction-games.js?v=20261212a"></script>
+<script src="../../coverfx.js?v=20261212a"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261212a"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
