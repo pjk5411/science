@@ -12,8 +12,8 @@ function mkSprite(w,h,fn){var cv2=document.createElement('canvas'),c2=hiDPI(cv2,
 
 try{coverAnim(function(c,t,u){var S=window.SA;S.stars(c,1920,1080,t,300,91,0);
   S.body(c,'sa',1500,400,130+50*u,t,-2.2,{tilt:-.32});
-  var jx=1780,jy=840,jr=64;S.body(c,'ju',jx,jy,jr,t,-2.2);[[-190,-3],[-110,2],[160,-5],[250,3]].forEach(function(m,i){var a=m[0]*Math.cos(t*(.5+i*.15)+i)*.18+m[0]*.82;c.fillStyle='#fff';c.beginPath();c.arc(jx+a,jy+m[1],4,0,6.2832);c.fill()});
-  S.moon(c,1230,800,78,Math.PI*.64)})}catch(e){console.warn(e)}
+  var jx=1760,jy=665,jr=56;S.body(c,'ju',jx,jy,jr,t,-2.2);[[-190,-3],[-110,2],[160,-5],[250,3]].forEach(function(m,i){var a=m[0]*Math.cos(t*(.5+i*.15)+i)*.18+m[0]*.82;c.fillStyle='#fff';c.beginPath();c.arc(jx+a,jy+m[1],4,0,6.2832);c.fill()});
+  S.moon(c,1150,655,70,Math.PI*.64)})}catch(e){console.warn(e)}
 
 try{
 /* 9. 망원경 부품: 눌러서 알아보기 */

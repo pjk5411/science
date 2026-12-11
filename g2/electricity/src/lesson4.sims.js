@@ -48,7 +48,7 @@ function pill(c,s,x,y,col,px,fillc){
 var PUR='#BF5AF2',GRN='#30D158',YEL='#FFD60A',PNK='#FF6FA8',GRY='#C9D3DE',CYN='#64D2FF';
 
 /* ---------- 전지 n개 직렬 + 전구 (로컬 1120×760) ---------- */
-function bulbFig(c,n,ph){
+function bulbFig(c,n,ph,noE){
   var X0=200,X1=880,Y0=220,Y1=560,YC=390,CH=80,GP=14,tot=n*CH+(n-1)*GP,bt=YC-tot/2,bb=YC+tot/2;
   c.save();c.lineJoin='round';c.lineCap='round';
   function loop(){c.beginPath();c.moveTo(X0,bt);c.lineTo(X0,Y0);c.lineTo(X1,Y0);c.lineTo(X1,YC-60);c.moveTo(X1,YC+60);c.lineTo(X1,Y1);c.lineTo(X0,Y1);c.lineTo(X0,bb)}
@@ -76,7 +76,7 @@ function bulbFig(c,n,ph){
   var pts=[[X1,Y0],[X0,Y0],[X0,Y1],[X1,Y1],[X1,Y0]],lens=[],L=0,k;
   for(k=0;k<4;k++){var l=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);lens.push(l);L+=l}
   var sp=38,cnt=Math.floor(L/sp);
-  for(var e=0;e<cnt;e++){
+  for(var e=0;e<cnt&&!noE;e++){
     var u=(e*sp+ph)%L,s=0;while(u>lens[s]){u-=lens[s];s++}
     var f=u/lens[s],x=pts[s][0]+(pts[s+1][0]-pts[s][0])*f,y=pts[s][1]+(pts[s+1][1]-pts[s][1])*f;
     if(Math.abs(x-X0)<66&&y>bt-12&&y<bb+12)continue;
@@ -276,7 +276,7 @@ COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05090f');g.addColorStop(1,'#0b1624');c.fillStyle=g;c.fillRect(0,0,W,H);
   sparkles(c,W,H,t,40,'#8fd0ff',9);
   var T=t%9,n=T<3?1:T<6?2:3;
-  c.save();c.translate(800,-30);c.scale(.95,.95);bulbFig(c,n,t*30*n);c.restore();
+  c.save();c.translate(800,-30);c.scale(.95,.95);bulbFig(c,n,t*30*n,true);c.restore();
 };
 
 /* ---------- 정리 카드 안의 모션 (496×300) ---------- */

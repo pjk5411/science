@@ -306,12 +306,13 @@ try{
 
 /* ---------- 표지: 밤의 모닥불 (불꽃·불티·연기) · 열의 이동 방식은 보여 주지 않음 ---------- */
 COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#04050a');g.addColorStop(1,'#1a0f0a');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.translate(0,-130);
   var gl=c.createRadialGradient(1440,620,20,1440,620,520);gl.addColorStop(0,'rgba(255,140,40,'+(.35+.08*Math.sin(t*7))+')');gl.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=gl;c.fillRect(800,100,1120,900);
   c.fillStyle='#1a120c';c.fillRect(800,740,1120,40);
   for(var k=0;k<7;k++){var a=k/7*6.2832;c.save();c.translate(1440+Math.cos(a)*170,735);rr(c,-40,-26,80,30,12,'#5f6064');c.restore()}
   rr(c,1290,700,300,34,16,'#5a3d22');c.save();c.translate(1440,712);c.rotate(.25);rr(c,-150,-14,300,30,15,'#6b4a2b');c.restore();
   flame(c,1380,705,1.1,t,1);flame(c,1500,705,1,t,2);flame(c,1440,700,1.45,t,0);
-  for(var i=0;i<40;i++){var ph=(t*.35+i/40)%1,x=1440+(Math.sin(i*7.1)*120)*ph+20*Math.sin(t*2+i),y=640-ph*560;c.globalAlpha=1-ph;dot(c,x,y,2+3*(1-ph),i%3?'#FFB347':'#FFD60A')}c.globalAlpha=1;
+  for(var i=0;i<40;i++){var ph=(t*.35+i/40)%1,x=1440+(Math.sin(i*7.1)*120)*ph+20*Math.sin(t*2+i),y=640-ph*560;c.globalAlpha=1-ph;dot(c,x,y,2+3*(1-ph),i%3?'#FFB347':'#FFD60A')}c.globalAlpha=1;c.restore();
   sparkles(c,W,H*.6,t,40,'#c8d8ff',9)};
 END=[
  function(c,w,h,t){var n=12,f=(t%5)/5;for(var r=0;r<3;r++)for(var i=0;i<n;i++){var T=Math.max(0,1-(i/n)/Math.max(.05,f*1.4)),a=1+7*T;dot(c,40+i*36+a*Math.sin(t*14+i+r),90+r*55+a*Math.cos(t*12+i*2+r),12,tCol2(T,0,1))}flame(c,20,280,.3,t)},

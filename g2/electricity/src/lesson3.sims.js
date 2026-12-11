@@ -297,9 +297,9 @@ try{
 })();
 }catch(e){console.warn(e)}
 
-/* ---------- 표지 모션: 스위치를 닫으면 전자가 흐르고 전구가 켜진다 ---------- */
+/* ---------- 표지 모션: 스위치를 닫으면 전구가 켜진다 (전하는 그리지 않음) ---------- */
 (function(){
-  var cc=mkCore({hud:false,bg:false,labels:false}),lt=0;
+  var cc=mkCore({hud:false,bg:false,labels:false}),lt=0;cc.setAtoms(0);
   COVER=function(c,W,H,t){
     var dt=Math.min(.05,Math.max(0,t-lt));lt=t;
     var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05090f');g.addColorStop(1,'#0b1624');c.fillStyle=g;c.fillRect(0,0,W,H);

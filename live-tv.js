@@ -7,7 +7,8 @@
 import './bigtext.js?v=20261210d';
 import './feedback.js?v=20261210d';
 import './ui-fix.js?v=20261210d';
-import './endfx.js?v=20261211r5';
+import './endfx.js?v=20261211r6';
+import './coverfx.js?v=20261211r6';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
