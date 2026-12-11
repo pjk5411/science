@@ -282,7 +282,7 @@ function createView() {
     grains.forEach(function (g) { g.s = Math.min(1, g.s + dt * .8); g.y += dt * 6; if (g.y > 150) g.y -= 300; });
     if (dwell[0] > 1.3 && !said[0]) { said[0] = 1; queue.push('<b>플라스크 기포 속</b> 탄소 원자 1개와 산소 원자 2개가 붙은 <b>이산화 탄소</b> 분자가 가득해요. 처음 넣은 물질에는 없던 기체예요.'); }
     if (dwell[1] > 1.3 && !said[1]) { said[1] = 1; queue.push('<b>고무관 속</b> 같은 분자가 집기병 쪽으로 옮겨 가요. 원자의 종류와 수, 크기는 그대로예요.'); }
-    if (dwell[2] > 1.3 && !said[2]) { said[2] = 1; queue.push('<b>석회수 속</b> 물에 녹지 않는 하얀 알갱이(<b>탄산 칼슘</b>)가 생겨 뿌옇게 보여요. 이것도 새 물질이에요.'); }
+    if (dwell[2] > 1.3 && !said[2]) { said[2] = 1; queue.push('<b>석회수 속</b> 물에 녹지 않는 하얀 알갱이(<b>탄산 칼슘</b>)가 생겨 뿌옇게 보여요. 이것도 새로운 물질이에요.'); }
   }
   function view(c) {
     var z = zone();

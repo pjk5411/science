@@ -1,5 +1,5 @@
 // 화학 반응 1차시 「물질의 변화」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261211s4';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261211s5';
 
 export const LESSON_ID = 'reaction-1';
 export const LESSON_TITLE = '화학 반응의 규칙성 1차시 · 물질의 변화';
@@ -14,7 +14,7 @@ export const ITEMS = {
   "q-sort": {"type": "choice", "title": "확인 문제 · 화학 변화 찾기", "guide": "다음 중 화학 변화는 어느 것일까?", "choices": ["① 유리컵이 깨진다.", "② 설탕이 물에 녹는다.", "③ 쇠못이 녹슨다.", "④ 물이 끓는다."], "a": 2},
   "q-bubble": {"type": "choice", "title": "확인 문제 · 끓는 물의 기포", "guide": "물이 끓을 때 속에서 올라오는 기포에 대한 설명으로 옳은 것은?", "choices": ["① 기포가 생기므로 화학 변화이다.", "② 물이 수증기로 상태만 변한 것이다.", "③ 물이 수소와 산소로 나뉜 것이다.", "④ 물과 다른 새로운 기체가 생긴 것이다."], "a": 1},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
-  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 물리 변화는 물질의 종류가 그대로이고, 화학 변화는 새 물질이 생긴다."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 처음엔 모습이 많이 바뀌면 화학 변화라고 생각했는데, 새 물질인지 따져야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 눈으로 보이지 않는 새 물질은 어떻게 확인할까?"}]},
+  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 물리 변화는 물질의 종류가 그대로이고, 화학 변화는 새로운 물질이 생긴다."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 처음엔 모습이 많이 바뀌면 화학 변화라고 생각했는데, 새로운 물질인지 따져야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 눈으로 보이지 않는 새로운 물질은 어떻게 확인할까?"}]},
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

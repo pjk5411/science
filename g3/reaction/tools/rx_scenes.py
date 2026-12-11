@@ -10,9 +10,10 @@ COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserv
 GRADE = '과학 3학년 · Ⅰ. 화학 반응의 규칙성'
 
 
-def card_row(k, text, ans, lv):
+def card_row(k, text, ans, lv, fs=None):
     a = f'<span class="qa acc" style="font-size:{40 if len(ans) < 3 else 34}px">{ans}</span>' if ans is not None else ''
-    return (f'<div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
+    f = f'font-size:{fs}px;' if fs else ''
+    return (f'<div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="{f}display:flex;gap:18px;align-items:baseline">'
             f'<b style="color:var(--acc)">{k}</b><span style="flex:1">{text}</span>{a}</div><div class="lv" {lv}></div></div>')
 
 
@@ -68,7 +69,8 @@ def head_scenes(m):
 
 def ox_scene(m, when):
     pre = when == 'pre'
-    rows = ''.join(card_row(i + 1, s[0], None if pre else ('O' if s[1] else 'X'), f'data-i="{i}"') for i, s in enumerate(m['ox']))
+    # big: 뒷자리에서도 보이게 글자를 키운 차시 (meta.json "big": true, 지금은 2차시만)
+    rows = ''.join(card_row(i + 1, s[0], None if pre else ('O' if s[1] else 'X'), f'data-i="{i}"', 38 if m.get('big') else None) for i, s in enumerate(m['ox']))
     ans = ', '.join(f"{i + 1}번 {'O' if s[1] else 'X'}" for i, s in enumerate(m['ox']))
     return f'''
 <!-- ============ 내 생각 점검 (수업 {'전' if pre else '후'}) ============ -->
@@ -101,7 +103,8 @@ def q_scene(m, qid, last):
     n, q = m['n'], m['q'][qid]
     sv = q.get('svg')
     top = 236 + (60 if len(q['q']) > 44 else 0)
-    qsize = q.get('qsize', 42 if len(q['q']) <= 32 else 34)
+    big = m.get('big')
+    qsize = q.get('qsize', 42 if len(q['q']) <= 32 else (40 if big else 34))
     if sv:
         w, h = sv
         sy = top + (120 if len(q['q']) > 44 else 80)
@@ -110,11 +113,11 @@ def q_scene(m, qid, last):
     else:
         body, otop = '', top + 150
     grid = q.get('grid', bool(sv))
-    opts = ''
+    opts, ost = '', ' style="font-size:36px"' if big else ''
     for i, o in enumerate(q['opts']):
         ok = i == q['a']
         mark = '<span class="hl qa"></span><span class="mark qa">정답</span>' if ok else ''
-        opts += f'<div class="opt sm">{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
+        opts += f'<div class="opt sm"{ost}>{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
     lay = 'display:grid;grid-template-columns:1fr 1fr;gap:16px' if grid else 'display:flex;flex-direction:column;gap:14px'
     return f'''
 <!-- ============ 확인 문제 · {qid} ============ -->
@@ -124,7 +127,7 @@ def q_scene(m, qid, last):
   {body}
   <div class="abs" style="left:120px;top:{otop}px;width:1680px;{lay}">{opts}</div>
   <div class="abs card qa" style="transition-delay:.4s;left:190px;top:{otop + (2 if grid else 4) * 84 + (1 if grid else 3) * 14 + 18}px;width:1390px;padding:16px 40px">
-    <div style="font-size:27px;line-height:1.45">{q['exp']}</div>
+    <div style="font-size:{32 if big else 27}px;line-height:{1.4 if big else 1.45}">{q['exp']}</div>
   </div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
   {COPY}
@@ -139,7 +142,7 @@ def game_scene(m, g):
 <!-- ============ 게임 · {g['title']} ============ -->
 <section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}">
   <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']}</h1></div>
-  <div class="abs nonav gm" data-game="{g['id']}" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs nonav gm" data-game="{g['id']}"{' data-big="1"' if m.get('big') else ''} style="left:120px;top:228px;width:1680px;height:760px"></div>
   <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
   {COPY}
   <div class="script">{g['script']} (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
@@ -152,18 +155,26 @@ def tail_scenes(m):
     out = ''
     if g:
         out += game_scene(m, g)
-    out += f'''
-<!-- ============ 서술 · 도전 ============ -->
-<section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
-  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
-  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    if m.get('big'):   # 글자 34px, 여백을 줄이고 상자를 키움 (오른쪽 상자 아래 끝 850: 쪽수·도구 버튼 위)
+        box = 'top:236px;width:820px;height:614px;padding:28px 30px'
+        lab, txt = '<div class="mute" style="font-size:28px;line-height:1.3">{}</div>', 'font-size:34px;line-height:1.45'
+        wcard = lambda k, t, x: (f'<div class="abs card" style="left:{x}px;{box}">' + lab.format(k) +
+                                 f'<div style="{txt};margin-top:8px">{t[0]}</div><div class="qa" style="{txt};margin-top:20px;color:var(--acc)">{t[1]}</div></div>')
+        wbody = wcard('서술', w['s'], 120) + '\n  ' + wcard('도전', w['c'], 980)
+    else:
+        wbody = f'''<div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
     <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">{w['s'][0]}</div>
     <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['s'][1]}</div>
   </div>
   <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
     <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">{w['c'][0]}</div>
     <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['c'][1]}</div>
-  </div>
+  </div>'''
+    out += f'''
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  {wbody}
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
   {COPY}
   <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
@@ -180,7 +191,7 @@ def tail_scenes(m):
     out += f'''
 <!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>{END_BIG if m.get('big') else ''}
   <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
   <div class="abs card st" data-s="{len(e['cards']) + 1}" style="left:190px;top:848px;width:1390px;padding:14px 44px">
     <div class="mute mid">{e.get('nextlabel', '다음 시간 궁금증')}</div>
@@ -191,6 +202,17 @@ def tail_scenes(m):
 </section>
 '''
     return out
+
+
+# 정리 카드 개조식 (big 차시): 카드 설명에 <div class="bl">• …</div>, 반응식은 <div class="bl eq">• …</div> 한 줄에 하나.
+# endfx.js 의 !important 크기보다 뒤에 오고 더 구체적인 선택자로 덮는다. bigtext 가 키우지 않도록 크기는 !important.
+END_BIG = ('''
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>''')
 
 
 def build_scenes(m, body):

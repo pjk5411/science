@@ -1,12 +1,14 @@
-/* 화학 반응 2차시 「새 물질의 생성」 · 장면 그림과 실험 연결 (실험 계산·그림은 react2-core.js 의 RX2) */
+/* 화학 반응 2차시 「새로운 물질의 생성」 · 장면 그림과 실험 연결 (실험 계산·그림은 react2-core.js 의 RX2) */
 try{
 /* 실험 3가지: 캔버스 1120×760 에 같은 core 를 올리고, 관찰 기록을 아래로 쌓는다 */
 function bindLab(scId,cvId,logId,reId,make){
   var cv=$(cvId);if(!cv)return;
   var c=hiDPI(cv,1120,760),core=RX2[make](),rf=0,lt=0,drag=false,log=$(logId);
   c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .84로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 (다른 그림은 ×1.2) */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
   function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
-    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:23px;line-height:1.45;margin-top:10px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);e.scrollIntoView({block:'nearest'})});
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.4;margin-top:8px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);e.scrollIntoView({block:'nearest'})});
     rf=requestAnimationFrame(lp)}
   function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
   cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
@@ -14,7 +16,7 @@ function bindLab(scId,cvId,logId,reId,make){
   function end(){if(!drag)return;drag=false;core.up()}
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   /* 처음으로: 실험만 처음 상태로. 관찰 기록은 남겨서 앞 실험과 비교한다 (지우기는 [기록 지우기]만) */
-  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:12px;font-size:20px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);e.scrollIntoView&&e.scrollIntoView({block:'nearest'})}});
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:12px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);e.scrollIntoView&&e.scrollIntoView({block:'nearest'})}});
   var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
   core.draw(c);
   reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
@@ -89,9 +91,9 @@ function blueFlame(c,x,y,s,t){for(var i=0;i<7;i++){var a=-.9+i*.3,fx=x+Math.cos(
     rr(c,110,430,30,170,6,'#5a3d2a');rr(c,700,430,30,170,6,'#5a3d2a');rr(c,90,440,660,34,10,'#6b4a33');
     tube(260,0,t,false);tube(580,cl,t,cyc<21);
     rr(c,90,578,660,26,10,'#7a5638');
-    label(c,'그대로 둔 석회수',260,650,'#f5f5f7',27);label(c,'숨을 불어 넣은 석회수',580,650,'#f5f5f7',27);
-    tag(c,'맑아요',260,700,'#cfe6ff',23);tag(c,cl<.15?'맑아요':cl<.6?'흐려지는 중':'뿌옇게 흐려졌어요',580,700,'#ffd60a',23);
-    label(c,'석회수',W/2,70,'#9fb3c8',26);
+    label(c,'그대로 둔 석회수',260,650,'#f5f5f7',32);label(c,'숨을 불어 넣은 석회수',580,650,'#f5f5f7',32);
+    tag(c,'맑아요',260,702,'#cfe6ff',26);tag(c,cl<.15?'맑아요':cl<.6?'흐려지는 중':'뿌옇게 흐려졌어요',580,702,'#ffd60a',26);
+    label(c,'석회수',W/2,70,'#9fb3c8',30);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-lime',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
@@ -99,7 +101,7 @@ function blueFlame(c,x,y,s,t){for(var i=0;i<7;i++){var a=-.9+i*.3,fx=x+Math.cos(
 
 /* 개념 · 주변의 예 4가지 ([다음 단계]마다 하나씩 나타남, 새로 생기는 물질을 글로 함께 쓴다) */
 (function(){
-  var cv=$('#exCv');if(!cv)return;var W=1680,H=380,c=hiDPI(cv,W,H),rf=0,t0=0,rev=[0,0,0,0];
+  var cv=$('#exCv');if(!cv)return;var W=1680,H=350,c=hiDPI(cv,W,H),rf=0,t0=0,rev=[0,0,0,0];
   var NM=[['도시가스가 탄다','이산화 탄소와 물이 생겨요'],['김치가 익는다','신맛을 내는 물질이 생겨요'],['바나나 껍질이 검게 변한다','검은 물질이 생겨요'],['철이 녹슨다','녹이 생겨요']];
   function icon(i,x,y,t){
     var u=.5-.5*Math.cos(t*.5);c.save();c.translate(x,y);
@@ -119,9 +121,9 @@ function blueFlame(c,x,y,s,t){for(var i=0;i<7;i++){var a=-.9+i*.3,fx=x+Math.cos(
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,18,'#fff1ec');
     var now=performance.now();
     for(var k=0;k<4;k++){var x=210+k*420;
-      if(!rev[k]){c.save();c.setLineDash([10,10]);c.strokeStyle='rgba(196,57,27,.22)';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-190,20,380,340,16):c.rect(x-190,20,380,340);c.stroke();c.restore();continue}
+      if(!rev[k]){c.save();c.setLineDash([10,10]);c.strokeStyle='rgba(196,57,27,.22)';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-195,14,390,322,16):c.rect(x-195,14,390,322);c.stroke();c.restore();continue}
       var a=rev[k]<0?1:Math.min(1,(now-rev[k])/600);c.save();c.globalAlpha=a;c.translate(0,(1-a)*18);
-      icon(k,x,130,t);label(c,NM[k][0],x,280,'#1d1d1f',30);label(c,NM[k][1],x,330,'#C4391B',26);c.restore()}
+      icon(k,x,118,t);label(c,NM[k][0],x,268,'#1d1d1f',40);label(c,NM[k][1],x,320,'#C4391B',34);c.restore()}
   }
   function setN(s,instant){var n=s>=3?Math.min(4,s-2):0,now=performance.now();
     for(var k=0;k<4;k++){if(k<n){if(!rev[k])rev[k]=instant?-1:now}else rev[k]=0}
@@ -151,14 +153,14 @@ END=[
     RX2.co2(c,130,140,Math.sin(t)*.3,1);label(c,'이산화 탄소',130,225,'#f5f5f7',22);
     arrow(c,215,140,285,140,'#ffd60a',6);
     for(var i=0;i<9;i++)dot(c,330+(i%3)*42+hsh(i,1)*12,100+Math.floor(i/3)*36+hsh(i,2)*10,7+hsh(i,3)*4,'rgba(255,255,255,'+(.25+u*.75)+')');
-    label(c,'하얀 알갱이',375,225,'#f5f5f7',22);label(c,'새 물질이 이어서 생겨요',w/2,286,'#ffd60a',24)},
+    label(c,'하얀 알갱이',375,225,'#f5f5f7',22);label(c,'새로운 물질이 이어서 생겨요',w/2,286,'#ffd60a',24)},
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
     rr(c,40,40,190,170,14,'rgba(255,255,255,.06)');rr(c,266,40,190,170,14,'rgba(255,214,10,.1)');
     label(c,'상태만 변함',135,82,'#9fd0ff',24);label(c,'성질이 변함',361,82,'#ffd60a',24);
     var p=(t*.6)%1;for(var k=0;k<4;k++){var q=(p+k*.25)%1;c.strokeStyle='rgba(255,255,255,'+(.9-q*.6)+')';c.lineWidth=2;c.beginPath();c.arc(100+k*24,195-q*90,6,0,6.2832);c.stroke()}
     label(c,'물이 끓음',135,245,'#cfe6ff',22);
-    RX2.co2(c,361,145,Math.sin(t*.8)*.4,.9);label(c,'새 물질 생성',361,245,'#ffd60a',22);
-    label(c,'기준은 새 물질',w/2,285,'#f5f5f7',22)}
+    RX2.co2(c,361,145,Math.sin(t*.8)*.4,.9);label(c,'새로운 물질 생성',361,245,'#ffd60a',22);
+    label(c,'기준은 새로운 물질',w/2,285,'#f5f5f7',22)}
 ];
 }catch(e){console.error(e)}
 runScenes();

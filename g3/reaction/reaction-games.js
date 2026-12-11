@@ -19,6 +19,13 @@ css.textContent = ".gm{display:flex;gap:24px;color:#fff;align-items:flex-start}.
   ".gm .chipb{background:#FFD60A;color:#000;border-radius:12px;padding:8px 14px;font-weight:800;font-size:24px}.gm .qtx{font-size:26px;font-weight:600;line-height:1.45;margin:0 0 12px}" +
   ".gm .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gm .opts .gb{background:#2c2c2e;border:2px solid #48484a}.gm .new{background:#FFD60A;color:#000;border-radius:8px;padding:0 8px;margin-left:8px;font-weight:800}" +
   ".gm .grow{display:flex;gap:10px;align-items:center;width:100%}.gm .mute{color:#a1a1a8}.gm .small{font-size:19px}";
+// data-big="1" (글자를 키운 차시): 무대를 줄이고(960×540) 옆 칸 글자를 키움. 글자 크기는 !important 로 고정해 bigtext 가 다시 키우지 않게.
+// 게임이 시작되면 게임 방법(.ghow)은 접어 두고, 시작 전 화면에서만 보임.
+var BIG = root.dataset.big === '1';
+if (BIG) css.textContent += ".gm .gst{width:960px;height:540px}.gm .ghud,.gm .ghud *{font-size:30px!important}.gm .ghud b{font-size:34px!important}" +
+  ".gm .gside,.gm .gside *{font-size:30px!important}.gm .gside .gnote{font-size:26px!important}.gm .gside .small{font-size:24px!important}" +
+  ".gm .gside .gres b{font-size:32px!important}.gm .gside textarea{font-size:26px!important}.gm .gside .val{font-size:34px!important}" +
+  ".gm .gb{min-height:72px;padding:10px 24px}.gm .gside{gap:16px}.gm.playing .ghow{display:none}";
 document.head.appendChild(css);
 root.innerHTML = '<div class="gst"><canvas></canvas><div class="ghud"><span class="hl"></span><span class="hr"></span></div></div>' +
   '<div class="gside"><div class="ghow"></div><div class="gctl"></div><div class="gmsg"></div><div class="gres"></div><div class="gnote"></div></div>';
@@ -65,14 +72,14 @@ const CHG_Q = [
   ['물이 끓으며 기포가 생긴다', 0, '기포는 상태만 변한 물(수증기)이라서', '기포가 생겼으므로 새 기체라서'],
   ['설탕이 물에 녹았다', 0, '섞였을 뿐 설탕은 설탕이라서', '설탕이 보이지 않아 없어졌으므로'],
   ['아이스크림이 녹았다', 0, '고체가 액체로 상태만 변해서', '흐물흐물해져 다른 물질이라서'],
-  ['향수 냄새가 방에 퍼졌다', 0, '같은 입자가 퍼져 나가서', '냄새는 새 물질이라는 증거라서'],
+  ['향수 냄새가 방에 퍼졌다', 0, '같은 입자가 퍼져 나가서', '냄새는 새로운 물질이라는 증거라서'],
   ['쇠못이 녹슬었다', 1, '철과 성질이 다른 물질이 생겨서', '겉모습이 조금이라도 변해서'],
-  ['김치가 시큼하게 익었다', 1, '맛과 냄새가 다른 새 물질이 생겨서', '시간이 오래 지나서'],
+  ['김치가 시큼하게 익었다', 1, '맛과 냄새가 다른 새로운 물질이 생겨서', '시간이 오래 지나서'],
   ['종이가 타서 재가 되었다', 1, '재는 종이와 성질이 다른 물질이라서', '크기가 작아져서'],
   ['발포 바이타민이 물속에서 기포를 낸다', 1, '반응해 새 기체가 생겨서', '물이 끓어서'],
-  ['깎은 사과가 갈색이 되었다', 1, '산소와 반응해 새 물질이 생겨서', '물이 말라 상태가 변해서'],
-  ['촛불이 켜진 채 양초가 흘러내린다', 2, '녹는 변화와 타는 변화가 함께 있어서', '빛이 나므로 전부 새 물질이라서'],
-  ['설탕을 가열하니 녹다가 갈색이 된다', 2, '상태 변화와 새 물질 생성이 모두 있어서', '가열하면 무엇이든 화학 변화라서'],
+  ['깎은 사과가 갈색이 되었다', 1, '산소와 반응해 새로운 물질이 생겨서', '물이 말라 상태가 변해서'],
+  ['촛불이 켜진 채 양초가 흘러내린다', 2, '녹는 변화와 타는 변화가 함께 있어서', '빛이 나므로 전부 새로운 물질이라서'],
+  ['설탕을 가열하니 녹다가 갈색이 된다', 2, '상태 변화와 새로운 물질 생성이 모두 있어서', '가열하면 무엇이든 화학 변화라서'],
 ];
 const RXG = { gate: true, id: 'chg', n: 1, title: '변화 감식반', link: '1차시 물질의 변화',
   how: '사건 카드를 아래 세 칸 중 하나로 끌어 놓고, 그렇게 판단한 근거를 골라요. 60초 동안 계속돼요.',
@@ -113,16 +120,16 @@ const RXG = { gate: true, id: 'chg', n: 1, title: '변화 감식반', link: '1�
    ① 그 기포를 석회수에 통과시키면 흐려질까?  ② 기포 속 기체는 새로 생긴 물질일까?
    둘 다 맞으면 +1, 하나라도 틀리면 −1 · 60초 · 해설은 고른 뒤에만 */
 const LIME_Q = [
-  // [장면, 석회수 흐림?, 새 물질?, 해설, 그림 종류]
+  // [장면, 석회수 흐림?, 새로운 물질?, 해설, 그림 종류]
   ['탄산수소 나트륨에 식초를 떨어뜨렸다', 1, 1, '반응해 이산화 탄소가 새로 생겨요. 석회수가 흐려져요.', 'flask'],
   ['발포 바이타민을 물에 넣었다', 1, 1, '알약 속 물질이 물속에서 반응해 이산화 탄소가 새로 생겨요.', 'cup'],
   ['달걀 껍데기에 식초를 부었다', 1, 1, '껍데기 성분이 식초와 반응해 이산화 탄소가 새로 생겨요.', 'cup'],
   ['사이다 병을 열자 기포가 올라온다', 1, 0, '녹아 있던 이산화 탄소가 빠져나온 것이라 새로 생긴 물질은 아니에요. 석회수는 흐려져요.', 'bottle'],
   ['마그네슘 리본에 묽은 염산을 떨어뜨렸다', 0, 1, '수소 기체가 새로 생겨요. 이산화 탄소가 아니라 석회수는 그대로예요.', 'tube'],
   ['감자 조각에 과산화 수소수를 떨어뜨렸다', 0, 1, '산소 기체가 새로 생겨요. 석회수는 그대로예요.', 'tube'],
-  ['냄비 속 물이 끓으며 기포가 생긴다', 0, 0, '기포는 수증기예요. 물의 상태만 변해서 새 물질이 아니고, 석회수도 그대로예요.', 'pot'],
+  ['냄비 속 물이 끓으며 기포가 생긴다', 0, 0, '기포는 수증기예요. 물의 상태만 변해서 새로운 물질이 아니고, 석회수도 그대로예요.', 'pot'],
 ];
-const LIMEG = { gate: true, id: 'lime', n: 2, title: '석회수 탐정', link: '2차시 새 물질의 생성',
+const LIMEG = { gate: true, id: 'lime', n: 2, title: '석회수 탐정', link: '2차시 새로운 물질의 생성',
   how: '기포가 생기는 장면이 나와요. 그 기포를 석회수에 통과시키면 흐려질지, 기포 속 기체가 새로 생긴 물질인지 두 가지를 모두 골라요. 60초 동안 계속돼요.',
   note: '기록 기준: 두 가지를 모두 맞히면 +1, 하나라도 틀리면 −1이에요. 높을수록 위예요.',
   better: 'high', fmt: (v) => v + '점', ph: '예) 사이다처럼 녹아 있던 기체가 나오는 경우를 더 잘 구분해 볼래요.',
@@ -144,7 +151,7 @@ const LIMEG = { gate: true, id: 'lime', n: 2, title: '석회수 탐정', link: '
     if (this.a[0] != null && this.a[1] != null) this.judge(); },
   judge() { const q = this.q, good = (this.a[0] === 0) === !!q[1] && (this.a[1] === 0) === !!q[2];
     good ? this.ok++ : this.no++; this.good = good;
-    this.fb = (good ? '정답! ' : '아쉬워요. ') + '「' + q[0] + '」 석회수 ' + (q[1] ? '흐려짐' : '그대로') + ' · ' + (q[2] ? '새 물질' : '새 물질 아님') + ' · ' + q[3]; this.next(); },
+    this.fb = (good ? '정답! ' : '아쉬워요. ') + '「' + q[0] + '」 석회수 ' + (q[1] ? '흐려짐' : '그대로') + ' · ' + (q[2] ? '새로운 물질' : '새로운 물질 아님') + ' · ' + q[3]; this.next(); },
   bub(x, y, w, h, n) { for (let i = 0; i < n; i++) { const s = Math.sin(i * 127.1) * 43758.5, r1 = s - Math.floor(s), p = (this.t * (.4 + r1 * .5) + r1 * 3) % 1;
     cx.strokeStyle = 'rgba(255,255,255,' + (.9 - p * .5) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x + r1 * w + Math.sin(this.t * 3 + i) * 5 * p, y - p * h, 3 + r1 * 4, 0, 6.2832); cx.stroke(); } },
   pic(kind, x, y) {
@@ -161,25 +168,29 @@ const LIMEG = { gate: true, id: 'lime', n: 2, title: '석회수 탐정', link: '
     cx.restore(); },
   draw() {
     cx.clearRect(0, 0, W, H); if (!this.q) return;
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(40, 60, W - 80, 460, 24); cx.fill();
-    this.pic(this.q[4], 260, 300);
+    // 그림은 1100×619 좌표로 그리고 무대 크기(글자 키운 차시는 960×540)에 맞춰 줄인다. 글자는 화면에서 40px·32px 이 되게.
+    const k = W / 1100, BW = 1100, f1 = Math.round(40 / k), f2 = Math.round(32 / k);
+    cx.save(); cx.scale(k, H / 619);
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(40, 60, BW - 80, 460, 24); cx.fill();
+    this.pic(this.q[4], 250, 300);
     const t = this.q[0], sp = t.indexOf(' ', Math.floor(t.length / 2) - 2);
-    if (t.length > 12 && sp > 0) { text(t.slice(0, sp), 690, 260, '#fff', 34, 'center'); text(t.slice(sp + 1), 690, 306, '#fff', 34, 'center'); }
-    else text(t, 690, 284, '#fff', 34, 'center');
-    text('기포를 석회수에 통과시킨다면?', 690, 380, '#FFD60A', 24, 'center');
-    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 560, W - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 560, (W - 120) * this.left / 60, 16);
+    if (t.length > 12 && sp > 0) { text(t.slice(0, sp), 710, 244, '#fff', f1, 'center'); text(t.slice(sp + 1), 710, 244 + f1 * 1.3, '#fff', f1, 'center'); }
+    else text(t, 710, 274, '#fff', f1, 'center');
+    text('기포를 석회수에 통과시킨다면?', 710, 410, '#FFD60A', f2, 'center');
+    cx.fillStyle = '#3a3a3c'; cx.fillRect(60, 560, BW - 120, 16); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, 560, (BW - 120) * this.left / 60, 16);
+    cx.restore();
     hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
   } };
 
 const GAMES = { chg: RXG, lime: LIMEG }; let G = GAMES[root.dataset.game]; if (!G) return;
 const draw0 = G.draw; G.draw = function () { ensureFit(); draw0.apply(G, arguments); };
 function start() {
-  cancelAnimationFrame(raf); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;
+  cancelAnimationFrame(raf); root.classList.remove('playing'); G.done = false; G.dr = false; G.drag = null; G.end = false; G.q = null;
   $('.ghow').textContent = G.how; $('.gnote').textContent = G.note; $('.gres').innerHTML = ''; msg('');
-  if (LIM && used >= T) { CTL.innerHTML = ''; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text('기회를 다 썼어요', W / 2, H / 2 - 10, '#fff', 34, 'center'); text('선생님이 다시 보내면 새로 할 수 있어요', W / 2, H / 2 + 34, '#a1a1a8', 20, 'center'); hud(''); return; }
-  if (G.gate && !G._go) { CTL.innerHTML = '<button class="gb" data-r="go" style="min-width:220px">시작하기' + (LIM ? ' (기회 ' + (T - used) + '번)' : '') + '</button>'; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text(G.title, W / 2, H / 2, '#fff', 40, 'center'); text('시작하기를 누르면 시간이 흘러요', W / 2, H / 2 + 44, '#a1a1a8', 20, 'center'); hud('');
+  if (LIM && used >= T) { CTL.innerHTML = ''; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text('기회를 다 썼어요', W / 2, H / 2 - 10, '#fff', BIG ? 42 : 34, 'center'); text('선생님이 다시 보내면 새로 할 수 있어요', W / 2, H / 2 + (BIG ? 44 : 34), '#a1a1a8', BIG ? 28 : 20, 'center'); hud(''); return; }
+  if (G.gate && !G._go) { CTL.innerHTML = '<button class="gb" data-r="go" style="min-width:220px">시작하기' + (LIM ? ' (기회 ' + (T - used) + '번)' : '') + '</button>'; G.ready = false; fit(); cx.clearRect(0, 0, W, H); text(G.title, W / 2, H / 2, '#fff', BIG ? 50 : 40, 'center'); text('시작하기를 누르면 시간이 흘러요', W / 2, H / 2 + (BIG ? 54 : 44), '#a1a1a8', BIG ? 28 : 20, 'center'); hud('');
     CTL.querySelector('[data-r=go]').onclick = () => { G._go = true; start(); }; return; }
-  G._go = false; CTL.innerHTML = G.ui ? G.ui() : ''; G.ready = false; fit(); G.init(); G.ready = true; if (G.bind) G.bind(); G.draw();
+  root.classList.add('playing'); G._go = false; CTL.innerHTML = G.ui ? G.ui() : ''; G.ready = false; fit(); G.init(); G.ready = true; if (G.bind) G.bind(); G.draw();
 }
 cv.addEventListener('pointerdown', (e) => { if (!G.ready) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); G.down && G.down(e); });
 cv.addEventListener('pointermove', (e) => G.ready && G.move && G.move(e));
