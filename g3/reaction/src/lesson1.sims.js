@@ -108,21 +108,14 @@ END=[
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cyc=(t%5)/5,u=Math.max(0,Math.min(1,(cyc-.25)/.4));u=u*u*(3-2*u);
     /* 수소 분자 2 + 산소 분자 1 → 물 분자 2 (원자 수 그대로) */
     function L(p,q){return p+(q-p)*u}
-    var H0=[[300,80],[344,80],[300,190],[344,190]],H1=[[108,168],[176,168],[308,168],[376,168]];
+    var H0=[[310,80],[334,80],[310,190],[334,190]],H1=[[118,159],[166,159],[318,159],[366,159]];
     for(var i=0;i<4;i++)RX1.atom(c,L(H0[i][0],H1[i][0]),L(H0[i][1],H1[i][1]),'H',16);
-    var O0=[[120,135],[170,135]],O1=[[142,135],[342,135]];
+    var O0=[[125,135],[165,135]],O1=[[142,135],[342,135]];
     for(var k=0;k<2;k++)RX1.atom(c,L(O0[k][0],O1[k][0]),L(O0[k][1],O1[k][1]),'O',26);
     label(c,'원자가 다시 짝지어 새 분자',w/2,272,'#ffd60a',24)},
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');rr(c,206,170,84,100,10,'#efe6c8');c.fillStyle='#e9d58e';c.beginPath();c.ellipse(248,172,30,7,0,0,6.2832);c.fill();
     c.strokeStyle='#4a3a2a';c.lineWidth=5;c.beginPath();c.moveTo(248,172);c.lineTo(250,140);c.stroke();RX1.flame(c,250,142,.72,t);
-    label(c,'타기',100,80,'#ff9a6b',28);label(c,'(화학)',100,114,'#ff9a6b',22);label(c,'녹기·기화',396,196,'#9fd0ff',28);label(c,'(물리)',396,230,'#9fd0ff',22)}
+    label(c,'타기',100,80,'#ff9a6b',28);label(c,'(화학)',100,114,'#ff9a6b',22);label(c,'융해·기화',396,196,'#9fd0ff',28);label(c,'(물리)',396,230,'#9fd0ff',22)}
 ];
 }catch(e){console.error(e)}
-/* ---------- 정리 카드: 누를 때마다 하나씩 펼치기 ---------- */
-try{(function(){
-  var box=$('#endCards');if(!box)return;var cards=$$('.ec',box),n=0;
-  function reveal(k){n=k;cards.forEach(function(cd,i){var on=i<k;if(on&&!cd.classList.contains('on')){var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0}cd.classList.toggle('on',on)})}
-  cards.forEach(function(cd){cd.addEventListener('click',function(){reveal(Math.min(cards.length,n+1))})});
-  window.END_ENTER=function(){reveal(0)};reveal(0);
-})()}catch(e){console.error(e)}
 runScenes();

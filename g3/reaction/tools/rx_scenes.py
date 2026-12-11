@@ -186,7 +186,10 @@ def tail_scenes(m):
 <!-- ============ 정리 · 카드를 하나씩 펼치는 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <style>
-  #sc-end .ec{{transition:background .3s,box-shadow .4s}}
+  #sc-end .ec{{transition:opacity .4s,background .3s,box-shadow .4s}}
+  #sc-end .ec.lock{{opacity:.42}}
+  #sc-end .ec.nxt{{animation:ecPulse 1.6s ease-in-out infinite}}
+  @keyframes ecPulse{{0%,100%{{box-shadow:inset 0 0 0 2px rgba(255,214,10,.2)}}50%{{box-shadow:inset 0 0 0 4px rgba(255,214,10,.9)}}}}
   #sc-end .ec:hover{{background:rgba(255,255,255,.09)}}
   #sc-end .ec .echv{{transition:transform .45s cubic-bezier(.2,.8,.2,1),color .3s;display:inline-block}}
   #sc-end .ec .ecb{{max-height:0;opacity:0;overflow:hidden;transition:max-height .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}}
@@ -197,7 +200,7 @@ def tail_scenes(m):
   #sc-end .ec.on .ecn{{display:none}}
   </style>
   <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
-  {'<div id="endHint" class="abs mid mute nonav" style="left:120px;top:204px;font-size:24px"></div>' if e.get('seq') else ''}
+  <div id="endHint" class="abs mid mute nonav" style="left:120px;top:204px;font-size:24px"></div>
   <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:22px;align-items:start">{cards}</div>
   <div class="abs" style="left:120px;top:800px;width:1680px">
     <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:34px">{e['next']}</span>

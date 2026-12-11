@@ -22,7 +22,20 @@ function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed|
    - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
    ============================================================ */
 var COVER=null,END=[];
+/* 정리 카드(모든 차시 공통): 처음엔 모두 닫힘 · 다음에 누를 카드는 노란 테두리가 깜박 · 뒤 카드는 흐리게 · 누를 때마다 하나씩 */
+function endCards(){
+  var box=$('#endCards');if(!box)return;var cards=$$('.ec',box),shown=0;
+  function paint(){
+    cards.forEach(function(cd,i){var on=i<shown;
+      if(on&&!cd.classList.contains('on')){var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0}
+      cd.classList.toggle('on',on);cd.classList.toggle('nxt',i===shown);cd.classList.toggle('lock',i>shown)});
+    var h=$('#endHint');if(h)h.textContent=shown>=cards.length?'모두 열었어요':'노란 카드를 눌러요 ('+shown+' / '+cards.length+')';
+  }
+  box.addEventListener('click',function(e){if(e.target.closest('.ec')&&shown<cards.length){shown++;paint()}});
+  window.END_ENTER=function(){shown=0;paint()};paint();
+}
 function runScenes(){
+  endCards();
   var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
     function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
     reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}

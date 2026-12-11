@@ -459,7 +459,7 @@ body.stu .stu-only{display:block}
   #sc-end .ec.on .ecn{display:none}
   </style>
   <div class="head"><div class="tag">정리 · 카드를 하나씩 누르면 펼쳐져요</div><h1>오늘 배운 것</h1></div>
-  
+  <div id="endHint" class="abs mid mute nonav" style="left:120px;top:204px;font-size:24px"></div>
   <div id="endCards" class="abs nonav" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="ec card" data-i="0" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">① 마찰</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">문지르면 전기가 생긴다</div><div style="height:22px"></div></div></div><div class="ec card" data-i="1" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">② 전자 이동</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">(−)전자만 이동한다</div><div style="height:22px"></div></div></div><div class="ec card" data-i="2" style="padding:0;overflow:hidden;cursor:pointer"><div class="ech" style="padding:22px 26px;display:flex;align-items:center;gap:14px"><span class="big" style="font-size:30px;line-height:1.26;flex:1">③ 전기력</span><span class="echv" style="font-size:28px;color:var(--mute);flex:none">＋</span></div><div class="ecb" style="padding:0 24px"><canvas class="endc" data-w="496" data-h="300" style="display:block;width:496px;height:300px"></canvas><div class="mid" style="font-size:26px;line-height:1.45;margin-top:12px">다른 전기 인력 · 같은 전기 척력</div><div style="height:22px"></div></div></div></div>
   <div class="abs" style="left:120px;top:800px;width:1680px">
     <span class="mtag">다음 시간 궁금증</span><span class="big" style="color:#FFD60A;font-size:34px">문지르지 않아도 전기를 띠게 할 수 있을까? → 정전기 유도</span>
@@ -1719,25 +1719,27 @@ COVER=function(c,W,H,t){
 
 })();
 
-/* ---------- 정리 카드: 눌러서 하나씩 펼치기 ---------- */
+/* ---------- 정리 카드: 누를 때마다 하나씩 순서대로 열기 ---------- */
 (function(){
   var box=$('#endCards');if(!box)return;
-  var cards=$$('.ec',box);
-  function reveal(n){
+  var cards=$$('.ec',box),shown=0;
+  var st=document.createElement('style');
+  st.textContent='#sc-end .ec.lock{opacity:.42}#sc-end .ec.nxt{opacity:1;animation:ecPulse 1.6s ease-in-out infinite}'+
+    '@keyframes ecPulse{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,214,10,.15)}50%{box-shadow:inset 0 0 0 3px rgba(255,214,10,.75)}}'+
+    '#sc-end .ec{transition:opacity .4s,background .3s,box-shadow .4s}';
+  document.head.appendChild(st);
+  function paint(){
     cards.forEach(function(cd,i){
-      var on=i<=n;
-      if(on&&!cd.classList.contains('on')){
-        cd.classList.add('on');
-        var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0;
-      }else if(!on&&cd.classList.contains('on'))cd.classList.remove('on');
+      var on=i<shown;
+      if(on&&!cd.classList.contains('on')){cd.classList.add('on');var cv=cd.querySelector('canvas.endc');if(cv)cv.__t0=0}
+      if(!on&&cd.classList.contains('on'))cd.classList.remove('on');
+      cd.classList.toggle('nxt',i===shown);cd.classList.toggle('lock',i>shown);
     });
+    var h=$('#endHint');if(h)h.textContent=shown>=cards.length?'세 장 모두 열었어요':'카드를 누르면 순서대로 열려요 ('+shown+' / '+cards.length+')';
   }
-  cards.forEach(function(cd,i){
-    cd.addEventListener('click',function(){reveal(Math.max(i,current()));});
-  });
-  function current(){var n=-1;cards.forEach(function(cd,i){if(cd.classList.contains('on'))n=i});return n}
-  window.END_ENTER=function(){reveal(0)};
-  reveal(0);
+  box.addEventListener('click',function(e){if(!e.target.closest('.ec'))return;if(shown<cards.length){shown++;paint()}});
+  window.END_ENTER=function(){shown=0;paint()};
+  paint();
 })();
 
 runScenes();
@@ -1749,7 +1751,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="electricity-games.js?v=20261211g"></script>
-<script type="module" src="../../live-tv.js?v=20261211g"></script>
+<script src="electricity-games.js?v=20261211r4"></script>
+<script type="module" src="../../live-tv.js?v=20261211r4"></script>
 </body>
 </html>

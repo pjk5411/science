@@ -192,7 +192,7 @@ function createLens() {
       [[A, h1, k], [B, h2, k]].forEach(function (m, mi) {
         var w = m[0], tgt = m[1];
         var Ha = { x: w.x + Math.cos(w.a - .91) * 27, y: w.y + Math.sin(w.a - .91) * 27 }, Hb = { x: w.x + Math.cos(w.a + .91) * 27, y: w.y + Math.sin(w.a + .91) * 27 };
-        atom(c, lerp(Ha.x, tgt.x - 12, u), lerp(Ha.y, tgt.y, u), 'H', 13); atom(c, lerp(Hb.x, tgt.x + 12, u), lerp(Hb.y, tgt.y, u), 'H', 13);
+        atom(c, lerp(Ha.x, tgt.x - 10, u), lerp(Ha.y, tgt.y, u), 'H', 13); atom(c, lerp(Hb.x, tgt.x + 10, u), lerp(Hb.y, tgt.y, u), 'H', 13);
         atom(c, lerp(w.x, o.x + (mi ? 19 : -19), u), lerp(w.y, o.y, u), 'O', 22);
       });
     }
@@ -235,17 +235,17 @@ function createLens() {
 
 /* ================= 3. 양초 ================= */
 function createCandle() {
-  var ZONE = [{ x: 290, y: 466, r: 62, name: '양초 윗부분을' }, { x: 290, y: 392, r: 52, name: '심지 끝을' }, { x: 290, y: 262, r: 76, name: '불꽃을' }];
+  var ZONE = [{ x: 290, y: 466, r: 62, name: '양초 윗부분을' }, { x: 290, y: 392, r: 52, name: '심지 끝을' }, { x: 290, y: 262, r: 76, name: '불꽃을' }, { x: 196, y: 566, r: 56, name: '흘러내린 촛농을' }];
   var t = 0, lens, drag, queue, said, dwell, zi;
   function reset() { lens = { x: 490, y: 610 }; drag = null; queue = []; said = {}; dwell = 0; zi = -1; }
-  var MSG = ['<b>양초 윗부분</b> 단단한 고체가 액체 촛농이 돼요. 분자 모양은 그대로예요.', '<b>심지 끝</b> 올라온 액체가 기체가 돼요. 분자 모양은 그대로예요.', '<b>불꽃</b> 산소와 만나 원자가 다시 짝지어져 이산화 탄소와 물이 생겨요. 빛과 열이 나요.'];
+  var MSG = ['<b>양초 윗부분</b> 단단한 고체가 액체 촛농이 돼요(융해). 분자 모양은 그대로예요.', '<b>심지 끝</b> 올라온 액체가 기체가 돼요(기화). 분자 모양은 그대로예요.', '<b>불꽃</b> 산소와 만나 원자가 다시 짝지어져 이산화 탄소와 물이 생겨요. 빛과 열이 나요.', '<b>흘러내린 촛농</b> 액체가 식어 다시 고체가 돼요(응고). 분자 모양은 그대로예요.'];
   function zoneAt() { var best = -1, bd = 1e9; ZONE.forEach(function (z, i) { var d = Math.hypot(lens.x - z.x, lens.y - z.y); if (d < z.r && d < bd) { bd = d; best = i; } }); return best; }
   function step(dt) { t += dt; var z = zoneAt(); if (z !== zi) { zi = z; dwell = 0; } else if (z >= 0) { dwell += dt; if (dwell > (z === 2 ? 3 : 2) && !said[z]) { said[z] = 1; queue.push(MSG[z]); } } }
   /* 파라핀 분자의 한 도막 */
   function chain(c, x, y, a) {
     c.save(); c.translate(x, y); c.scale(1.3, 1.3); x = 0; y = 0;
     var dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
-    for (var i = -1; i <= 1; i++) { var cx = x + dx * i * 30 + nx * (i ? -5 : 5), cy = y + dy * i * 30 + ny * (i ? -5 : 5); atom(c, cx + nx * 19, cy + ny * 19, 'H', 9); atom(c, cx - nx * 19, cy - ny * 19, 'H', 9); atom(c, cx, cy, 'C', 15); }
+    for (var i = -1; i <= 1; i++) { var cx = x + dx * i * 26 + nx * (i ? -4 : 4), cy = y + dy * i * 26 + ny * (i ? -4 : 4); atom(c, cx + nx * 19, cy + ny * 19, 'H', 9); atom(c, cx - nx * 19, cy - ny * 19, 'H', 9); atom(c, cx, cy, 'C', 15); }
     c.restore();
   }
   function candle(c) {
@@ -255,7 +255,10 @@ function createCandle() {
     c.fillStyle = '#efe6c8'; c.beginPath(); c.ellipse(290, 462, 94, 22, 0, 0, TAU); c.fill();
     c.fillStyle = '#e9d58e'; c.beginPath(); c.ellipse(290, 464, 66, 13, 0, 0, TAU); c.fill();
     c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(268, 460, 22, 4, 0, 0, TAU); c.fill();
-    var dr = (t * .16) % 1; c.fillStyle = '#f3e8c4'; c.beginPath(); c.ellipse(204, 468 + dr * 90, 8, 12, 0, 0, TAU); c.fill();
+    /* 옆면을 타고 흘러내리다가 식어 굳은 촛농 */
+    c.fillStyle = '#f6ecca'; c.strokeStyle = '#c8bb90'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(212, 466); c.bezierCurveTo(194, 474, 192, 512, 198, 540); c.bezierCurveTo(180, 556, 176, 590, 196, 596); c.bezierCurveTo(218, 600, 220, 566, 210, 548); c.bezierCurveTo(208, 522, 208, 490, 226, 472); c.closePath(); c.fill(); c.stroke();
+    var dr = (t * .16) % 1; c.fillStyle = '#e9d58e'; c.beginPath(); c.ellipse(204, 472 + dr * 76, 6, 10, 0, 0, TAU); c.fill();
     c.strokeStyle = '#4a3a2a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(290, 464); c.quadraticCurveTo(286, 420, 296, 388); c.stroke();
     var gl = c.createRadialGradient(290, 280, 10, 290, 280, 190); gl.addColorStop(0, 'rgba(255,190,60,.32)'); gl.addColorStop(1, 'rgba(255,190,60,0)'); disc(c, 290, 280, 190, gl);
     flameShape(c, 292, 384, 1.35, t);
@@ -263,17 +266,20 @@ function createCandle() {
   function view(c) {
     var X = 810, Y = 330, R = 270;
     c.save(); c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fillStyle = '#0d1a27'; c.fill(); c.clip();
-    if (zi === 0) {
-      for (var i = 0; i < 6; i++) { var col = i % 2, row = Math.floor(i / 2), u = ease(((t * .22) % 1.5) - (col ? 0 : .35)); var sx = X - 90 + col * 180, sy = Y - 110 + row * 100; chain(c, lerp(sx, sx + 40 * Math.sin(t + i * 2), u), lerp(sy, sy + 40 + 22 * Math.cos(t * 1.3 + i), u), lerp(0, (hash(i) - .5) * 1.8, u)); }
+    if (zi === 0 || zi === 3) {
+      for (var i = 0; i < 6; i++) { var col = i % 2, row = Math.floor(i / 2), u = ease(((t * .22) % 1.5) - (col ? 0 : .35)); if (zi === 3) u = 1 - u; var sx = X - 90 + col * 180, sy = Y - 110 + row * 100; chain(c, lerp(sx, sx + 40 * Math.sin(t + i * 2), u), lerp(sy, sy + 40 + 22 * Math.cos(t * 1.3 + i), u), lerp(0, (hash(i) - .5) * 1.8, u)); }
     } else if (zi === 1) {
       for (var j = 0; j < 5; j++) { var ph = (t * .13 + j / 5) % 1; chain(c, X + (hash(j) - .5) * 220 * (0.3 + ph) + 14 * Math.sin(t * 2 + j), Y + 220 - ph * 440, (hash(j + 4) - .5) * 3 + t * (hash(j) - .5)); }
     } else if (zi === 2) {
       /* C 2 · H 4 + 산소 분자 3 → 이산화 탄소 2 + 물 2 (원자 수 같음) */
       var cyc = (t % 7) / 7, u2 = ease((cyc - .3) / .35);
-      var from = { C: [[-26, 0], [26, 0]], H: [[-48, -30], [-48, 30], [48, -30], [48, 30]], O: [[-170, -120], [-130, -138], [130, -138], [170, -120], [-20, 160], [20, 160]] };
-      var to = { C: [[-100, -80], [100, -80]], O: [[-148, -80], [-52, -80], [52, -80], [148, -80], [-90, 90], [90, 90]], H: [[-120, 118], [-60, 118], [60, 118], [120, 118]] };
-      var near = ease(cyc / .3) * .45;
-      ['C', 'H', 'O'].forEach(function (el) { from[el].forEach(function (f, k) { var g = to[el][k], k0 = el === 'O' ? 1 - near : 1; atom(c, X + lerp(f[0] * k0, g[0], u2), Y + lerp(f[1] * k0, g[1], u2), el, el === 'H' ? 14 : el === 'O' ? 21 : 19); }); });
+      /* 같은 분자의 원자는 서로 겹쳐 붙여 그리고, 결합이 끊어져 다시 짝지을 때만 떨어져 움직인다 */
+      var from = { H: [[-33, -21], [-33, 21], [33, -21], [33, 21]], C: [[-16, 0], [16, 0]], O: [[-167, -120], [-137, -136], [137, -136], [167, -120], [-17, 160], [17, 160]] };
+      var to = { H: [[-112, 107], [-68, 107], [68, 107], [112, 107]], C: [[-100, -80], [100, -80]], O: [[-133, -80], [-67, -80], [67, -80], [133, -80], [-90, 90], [90, 90]] };
+      var MID = [[-152, -128], [152, -128], [0, 160]], near = ease(cyc / .3) * .4;
+      ['H', 'C', 'O'].forEach(function (el) { from[el].forEach(function (f, k) { var g = to[el][k], fx = f[0], fy = f[1];
+        if (el === 'O') { var m = MID[Math.floor(k / 2)]; fx -= m[0] * near; fy -= m[1] * near; }
+        atom(c, X + lerp(fx, g[0], u2), Y + lerp(fy, g[1], u2), el, el === 'H' ? 14 : el === 'O' ? 21 : 19); }); });
       txt(c, u2 < .5 ? '파라핀의 한 도막 + 산소' : '이산화 탄소 + 물', X, Y + 205, '#ffd60a', 27);
     } else {
       txt(c, '돋보기를 양초의', X, Y - 8, '#8ea2b8', 30); txt(c, '여러 곳에 대 보세요', X, Y + 36, '#8ea2b8', 30);

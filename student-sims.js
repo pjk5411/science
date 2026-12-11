@@ -1015,7 +1015,7 @@ function loadRx1() {
   if (!RX1_LOAD) {
     RX1_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react1-core.js?v=20261211r2';
+      sc.src = './g3/reaction/react1-core.js?v=20261211r3';
       sc.onload = res; sc.onerror = () => { RX1_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
