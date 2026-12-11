@@ -1,6 +1,7 @@
 // 정리(오늘 배운 것) 화면 공통 모양 · 모든 학년·단원이 이 파일 하나를 쓴다.
 // 닫힌 카드 「① 제목 ＋」 3장 → 다음에 열 카드는 노란 테두리가 깜박, 그 뒤 카드는 흐리게 → 누르면 그림과 큰 글자 설명이 펼쳐짐
 // → 세 장을 다 연 뒤 한 번 더 누르면 「다음 시간 궁금증」. 리모컨·키보드의 「다음」으로도 같은 순서.
+// 화면 왼쪽 절반(닫힌 카드 말고)을 누르면 이전 단계: 마지막에 연 카드부터 닫히고, 다 닫히면 앞 화면.
 // 장면 틀: #sc-end > div(가로 묶음) > .card.st[data-s] , 궁금증 상자는 #sc-end > .card.st[data-s]
 // 카드 안은 (.mute 제목 + canvas·설명) 이거나 (.ech 제목줄 + .ecb 내용) 둘 다 받는다. live-tv.js 와 단원 틀이 불러온다.
 (function () {
@@ -74,16 +75,22 @@
       if (cd.classList.contains('lock') !== l) cd.classList.toggle('lock', l);
     });
   }
-  function left() { return cards.some(function (cd) { return !cd.classList.contains('on'); }) || !!(nextBox && !nextBox.classList.contains('on')); }
-  // 열 카드가 남아 있는 동안은 화면 어디를 눌러도(왼쪽 절반·빈 곳 포함) 위에서부터 한 장씩 열린다.
-  // 다 연 뒤에는 다른 화면처럼 왼쪽 절반 = 이전, 오른쪽 절반 = 다음.
-  function lockNav() { var l = left(); if (sc.classList.contains('nonav') !== l) sc.classList.toggle('nonav', l); }
-  var mo = new MutationObserver(function () { paint(); lockNav(); });
-  cards.concat(nextBox ? [nextBox] : []).forEach(function (cd) { mo.observe(cd, { attributes: true, attributeFilter: ['class'] }); });
+  // 카드 묶음은 수업 틀의 화면 넘기기에서 빼고(nonav) 여기서 처리한다.
+  // 닫힌 카드를 누르면 다음 카드가 위에서부터 한 장씩 열리고,
+  // 열린 카드·빈 곳은 다른 화면처럼 왼쪽 절반 = 이전(마지막에 연 카드부터 닫힘, 다 닫히면 앞 화면), 오른쪽 절반 = 다음.
+  // 묶음 밖(궁금증 상자·빈 곳)은 수업 틀이 똑같이 왼쪽·오른쪽으로 처리한다.
+  box.classList.add('nonav');
+  sc.classList.remove('nonav');
+  var mo = new MutationObserver(paint);
+  cards.forEach(function (cd) { mo.observe(cd, { attributes: true, attributeFilter: ['class'] }); });
   sc.addEventListener('click', function (e) {
-    if (!window.LESSON || !left()) return;
-    if (e.target.closest('button,a,input,iframe,.ui')) return;
-    window.LESSON.next();
+    var t = e.target;
+    if (!window.LESSON || !t.closest || !box.contains(t)) return;
+    if (t.closest('button,a,input,iframe,.ui')) return;
+    var cd = t.closest('.card.st');
+    if (cd && !cd.classList.contains('on')) { window.LESSON.next(); return; }
+    var st = document.getElementById('stage'), r = (st || sc).getBoundingClientRect();
+    if (e.clientX < r.left + r.width / 2) window.LESSON.prev(); else window.LESSON.next();
   });
-  paint(); lockNav();
+  paint();
 })();
