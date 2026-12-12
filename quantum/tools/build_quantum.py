@@ -1,0 +1,120 @@
+"""양자역학 1장 화면 만들기 · jaeverse 과학 박재국
+사용: python3 quantum/tools/build_quantum.py <버전>
+틀(장면 넘기기 · 타이머 · 화면 밖 UI)은 g1/heat/lesson1.html 에서 그대로 가져온다.
+장면은 이 파일의 SCENES, 그림·시뮬레이션은 quantum/src/lesson1.js.
+"""
+import re, sys, json, pathlib
+R = pathlib.Path(__file__).resolve().parents[2]
+V = sys.argv[1]
+BASE = (R / 'g1/heat/lesson1.html').read_text(encoding='utf-8')
+COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+
+def lab(n, short, h1, guess, btns, say, easy, script):
+    g = ''.join(f'<button class="gbtn" data-g="{i}">{t}</button>' for i, t in enumerate(guess))
+    b = ''.join(f'<button class="abtn" data-a="{a}">{t}</button>' for a, t in btns)
+    return f'''
+<section class="scene s-dark qlab" id="sc-q{n}" data-title="1 · {short}" data-sec="1">
+  <div class="head"><div class="tag">1 양자역학이 왜 나왔나 · {n-1}/7</div><h1>{h1}</h1></div>
+  <canvas id="cv{n}" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">{say}</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">{easy}</div></div>
+  </div>
+  {COPY}
+  <div class="script">{script}</div>
+</section>'''
+
+SCENES = f'''
+<section class="scene s-black" id="sc-cover" data-title="표지 · 1장 양자역학이 왜 나왔나">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
+    <div class="mid mute">양자역학 · 1장</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.12;margin-top:30px">양자역학은<br>왜 나왔을까?</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:8px;font-size:48px;color:#FFD60A">빛은 알갱이일까, 물결일까?</div>
+  </div>
+  {COPY}
+  <div class="script">빛은 작은 알갱이일까요, 물결일까요? 오늘은 틈 두 개만 가지고 알아봐요.</div>
+</section>''' + lab(2, '구슬을 두 틈으로', '구슬을 두 틈으로 던지면?',
+    ['두 줄로 쌓인다', '줄이 여러 개 생긴다', '가운데 한 줄'],
+    [('one', '1개 던지기'), ('many', '50개 던지기')],
+    '구슬은 <b>틈 뒤 두 곳</b>에 쌓여요.',
+    '구슬 하나는 틈 하나만 지나 곧게 날아가요. 그래서 틈 뒤에만 자국이 남아요. 「1개 던지기」를 몇 번 눌러 길을 따라가 보세요.',
+    '먼저 눈에 보이는 구슬이에요. 위에서 내려다본 그림이에요. 어디에 자국이 남을지 예상하고 던져 보세요.'
+  ) + lab(3, '물결을 두 틈으로', '물결이 두 틈을 지나면?',
+    ['두 줄만 세게 친다', '센 곳과 잔잔한 곳이 번갈아', '어디나 똑같이'],
+    [('w2', '틈 2개로 보내기'), ('w1', '틈 1개로 보내기')],
+    '틈이 2개면 <b>센 곳과 잔잔한 곳이 번갈아</b> 생겨요.',
+    '두 물결이 만나는 곳을 보세요. 마루와 마루가 만나면 더 세게, 마루와 골이 만나면 서로 지워져 잔잔해요.',
+    '이번에는 물결이에요. 틈 2개와 1개를 모두 해 보고 오른쪽 끝 띠를 비교해요. 띠가 밝을수록 물결이 센 곳이에요.'
+  ) + lab(4, '빛을 두 틈에', '빛을 두 틈에 비추면?',
+    ['구슬처럼 두 줄', '물결처럼 여러 줄', '고르게 환하다'],
+    [('l2', '틈 2개에 비추기'), ('l1', '틈 1개에 비추기')],
+    '틈이 2개면 <b>밝고 어두운 줄</b>이 여러 개 생겨요. 빛이 <b>물결처럼</b> 행동했어요.',
+    '물결 화면에서 본 「센 곳·잔잔한 곳」이 빛에서는 「밝은 줄·어두운 줄」이에요.',
+    '실제로 레이저와 아주 좁은 두 틈으로 할 수 있는 실험이에요. 레이저는 절대 눈에 비추지 않아요. 그림의 틈과 거리는 크게 과장했어요.'
+  ) + lab(5, '빛을 아주 약하게', '빛을 아주 아주 약하게 하면?',
+    ['흐린 줄무늬가 통째로', '점이 하나씩', '아무것도 안 남는다'],
+    [('hi', '밝게'), ('mid', '약하게'), ('lo', '아주 약하게')],
+    '아주 약한 빛은 <b>점으로 하나씩</b> 찍혀요. 이 빛 알갱이가 <b>광자</b>예요.',
+    '흐려지기만 하는 게 아니에요. 빛을 줄이면 「톡, 톡」 하고 한 점씩 도착해요. 반쪽짜리 점은 없어요.',
+    '빛 검출기로 받는 상황이에요. 눈으로는 보이지 않을 만큼 약한 빛이에요. 점이 찍히는 빠르기는 보기 좋게 느리게 했어요.'
+  ) + lab(6, '점을 계속 쌓으면', '점을 계속 쌓으면?',
+    ['아무렇게나 흩어진다', '두 줄로 모인다', '여러 줄무늬가 나타난다'],
+    [('n1', '광자 1개'), ('n10', '10개'), ('n100', '100개'), ('n1000', '1000개')],
+    '하나씩 보냈는데도 <b>모이면 줄무늬</b>예요.',
+    '점 하나는 어디에 찍힐지 알 수 없어요. 하지만 많이 모으면 잘 찍히는 곳과 거의 안 찍히는 곳이 드러나요.',
+    '광자를 한 번에 하나씩만 보내요. 점 하나의 위치는 무작위이지만 확률에는 무늬가 있어요. 양자역학 예측대로 만든 모의실험이에요.'
+  ) + lab(7, '전자로 해도 같을까', '알갱이인 전자로 해 보면?',
+    ['구슬처럼 두 줄', '빛처럼 줄무늬', '한 곳에 모인다'],
+    [('n1', '전자 1개'), ('n10', '10개'), ('n100', '100개'), ('n1000', '1000개')],
+    '<b>전자도 모이면 줄무늬</b>예요. 빛만의 일이 아니에요.',
+    '전자는 점 하나로 도착해요. 그런데 점이 모인 모양은 물결에서 본 줄무늬예요. 둘 다 맞는 관찰이에요.',
+    '1989년 일본 히타치의 도노무라 연구팀 등이 전자를 하나씩 보내 줄무늬가 쌓이는 것을 보였어요. 이 화면은 모의실험이고, 실제 장치는 틈 대신 가는 전선으로 전자의 길을 둘로 나눠요.'
+  ) + lab(8, '어느 틈으로 갔을까', '어느 틈으로 갔는지 알아내면?',
+    ['줄무늬 그대로', '줄무늬가 사라진다', '아무것도 안 온다'],
+    [('off', '검출기 끄고 보내기'), ('on', '검출기 켜고 보내기')],
+    '어느 틈인지 <b>알 수 있는 흔적이 남으면 줄무늬가 사라져요.</b>',
+    '사람이 쳐다봐서가 아니에요. 검출기에 「어느 틈」인지 기록이 남는 것만으로 줄무늬가 없어져요. 아무도 기록을 안 읽어도 마찬가지예요.',
+    '끈 것과 켠 것을 모두 해 보고 위아래를 비교해요. 켰을 때는 구슬 같은 두 줄이 아니라 넓게 퍼진 한 덩어리예요. 틈이 아주 좁아 각 틈에서 넓게 퍼지기 때문이에요.'
+  )
+
+def card(i, mute, big):
+    return f'<div class="card st" data-s="{i}" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">{mute}</div><div class="big" style="margin-top:6px;font-size:36px">{big}</div></div>'
+
+SCENES += f'''
+<section class="scene s-black" id="sc-end" data-title="정리 · 1장">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{card(1,'구슬과 물결','구슬은 두 곳,<br>물결은 여러 줄')}{card(2,'빛과 전자','하나씩 점,<br>모이면 줄무늬')}{card(3,'어느 틈인지 흔적','흔적이 남으면<br>줄무늬가 사라져요')}</div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">광자 하나가 편광 필터를 만나면, 반만 지나갈 수 있을까?</div>
+  </div>
+  {COPY}
+  <div class="script">구슬과 물결은 다른 자국을 남겨요. 빛과 전자는 점으로 도착하지만 모이면 줄무늬예요. 예전 물리의 「알갱이」나 「물결」 하나만으로는 설명이 안 돼서 새 이론, 양자역학이 필요했어요.</div>
+</section>
+'''
+
+i0 = BASE.index('<!-- ============ 표지 ============ -->'); i1 = BASE.index('<div id="kw"></div>')
+head = BASE[:i0]; tail = BASE[i1:]
+head = re.sub(r'<title>.*?</title>', '<title>양자역학 1장 · 왜 나왔나</title>', head)
+head = head.replace('content="heat-1"', 'content="quantum-1"')
+head = re.sub(r'<style id="cvwait">.*?</style>', '', head, flags=re.S)
+head = re.sub(r'<!--\n 열 단원.*?-->', '<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->', head, flags=re.S)
+head = head.replace('</head>', '<style>\n' + (R / 'quantum/src/lesson1.css').read_text(encoding='utf-8') + '</style></head>')
+assert 'var SECT={"1": "온도와 입자 운동"};' in tail
+tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT={"1": "양자역학이 왜 나왔나"};')
+a = tail.index('try{\n/* ============================================================\n   열 단원 공통')
+em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
+b = tail.index(em) + len(em)
+js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
+tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]
+tail = re.sub(r'<script[^>]*src="(?:heat-games\.js|\.\./\.\./(?:coverfx|ink|live-tv|endfx)\.js)[^"]*"></script>\n?', '', tail)
+tail = tail.replace('</body>', ''.join(f'<script type="module" src="../{m}.js?v={V}"></script>\n' for m in ('ink', 'ui-fix', 'endfx')) + '</body>')
+(R / 'quantum/lesson1.html').write_text(head + SCENES + tail, encoding='utf-8')
+print('quantum/lesson1.html', len((head + SCENES + tail).encode()) // 1024, 'KB')
