@@ -4,14 +4,14 @@ SCENES = f'''
   <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
   <div class="abs" style="left:120px;top:140px;width:1000px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
     <div class="mid mute">양자역학 · 2장</div>
-    <div style="font-size:104px;font-weight:700;letter-spacing:-.03em;line-height:1.18;margin-top:30px">선글라스를 끼고<br>폰을 돌렸더니<br>까매졌다?</div>
+    <div style="font-size:92px;font-weight:700;letter-spacing:-.03em;line-height:1.18;margin-top:30px">선글라스를 끼고<br>폰을 돌렸더니<br>어떤 각도에서<br>어두워졌다?</div>
   </div>
   <div class="abs card" style="left:120px;top:770px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
     <div class="mid mute">생각 열기</div>
     <div class="big" style="margin-top:8px;font-size:48px;color:#FFD60A">선글라스는 그대로인데, 왜 돌리면 달라질까?</div>
   </div>
   {COPY}
-  <div class="script">편광 선글라스를 끼고 휴대전화 화면을 보며 돌리면 어떤 각도에서 어두워지는 경우가 많아요. 화면 종류에 따라 안 그런 폰도 있어요.</div>
+  <div class="script">편광 선글라스를 끼고 휴대전화 화면을 보며 돌리면 어떤 각도에서 어두워지는 경우가 많아요. 어두워지는 각도는 기기마다 다르고, 거의 안 변하는 것도 있어요.</div>
 </section>''' + lab(2, '본 적 있나요', '이런 것, 본 적 있나요?',
     ['색이 진한 안경이라서', '빛의 무언가를 골라내서', '유리가 두꺼워서'],
     [('phone', '폰 화면'), ('water', '낚시 선글라스'), ('movie', '3D 안경')],
@@ -42,6 +42,12 @@ SCENES = f'''
     '두 판의 방향이 <b>직각이면 깜깜</b>해져요.',
     '첫 판이 만든 세로 흔들림이, 가로로 놓인 둘째 판은 조금도 지나가지 못해요.',
     '둘째 판을 손으로 끌어 돌리게 해요. 표지의 폰과 선글라스가 바로 이 두 장이에요.'
+  ) + lab('s', '내 선글라스는?', '내 선글라스는 왜 다르게 보일까?',
+    ['선글라스는 다 똑같이 변한다', '선글라스와 화면에 따라 다르다', '휴대폰 화면만 변한다'],
+    [('ta', '편광 + 태블릿'), ('ph', '편광 + 휴대폰'), ('tint', '색안경 + 태블릿')],
+    '<b>편광</b> 선글라스여야 변하고, 어두워지는 각도는 <b>화면마다 달라요</b>.',
+    '화면이 첫째 판, 선글라스가 둘째 판이에요. 색만 입힌 안경은 둘째 판이 없어요. 필름 때문에 조금만 변하는 기기도 있어요.',
+    '집에 있는 선글라스로 태블릿과 휴대전화를 천천히 돌려 비교해 보게 해요. 해는 보지 않아요.'
   ) + lab(7, '각도별 밝기', '얼마나 돌리면 얼마나 어두워질까?',
     ['45°에서 그대로', '45°에서 절반', '45°에서 깜깜'],
     [('a0', '0°'), ('a30', '30°'), ('a45', '45°'), ('a60', '60°'), ('a90', '90°')],

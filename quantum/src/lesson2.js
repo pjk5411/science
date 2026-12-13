@@ -25,7 +25,7 @@ function mixed(c,x,y,t,len,col){for(var i=0;i<6;i++){var a=i*30+((Math.floor(t*6
 /* 휴대전화 + 편광 렌즈: a = 렌즈를 돌린 각 */
 function phone(c,x,y,w,h){box(c,x,y,w,h,'#3a3a3c',w*.13);var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#64D2FF');g.addColorStop(.5,'#BF5AF2');g.addColorStop(1,'#FF9F0A');
   box(c,x+w*.06,y+h*.05,w*.88,h*.9,g,w*.08);box(c,x+w*.38,y+h*.065,w*.24,h*.022,'#1c1c1e',8)}
-function lens(c,x,y,r,a){var I=Math.pow(Math.cos(a*RAD),2);c.save();c.translate(x,y);c.rotate(a*RAD);
+function lens(c,x,y,r,a){var I=Math.pow(Math.cos((a-35)*RAD),2);c.save();c.translate(x,y);c.rotate(a*RAD);
   c.beginPath();c.ellipse(0,0,r*1.15,r*.85,0,0,TAU);c.fillStyle='rgba(8,10,16,'+(.18+.8*(1-I))+')';c.fill();c.lineWidth=r*.12;c.strokeStyle='#d8dee9';c.stroke();
   ln(c,r*1.15,0,r*1.55,-r*.12,'#d8dee9',r*.1);c.restore()}
 
@@ -36,7 +36,7 @@ lab('sc-q2',{init:function(){return {got:{},T:{}}},
     [['phone','폰 화면 + 선글라스'],['water','낚시용 선글라스'],['movie','3D 영화 안경']].forEach(function(k,i){
       var x=30+i*360,w=340,cx=x+w/2;box(c,x,40,w,660,'#111a26',14);tx(c,k[1],cx,88,28);
       if(!S.got[k[0]]){tx(c,'?',cx,400,90,'#48484a');return}
-      if(k[0]==='phone'){phone(c,cx-95,150,190,400);var a=(Math.sin(t*.9-1.57)+1)*45;lens(c,cx,330,78,a);tx(c,'돌리면 어두워져요',cx,620,26,'#FFD60A');tx(c,'(안 그런 폰도 있어요)',cx,660,21,'#8e8e93')}
+      if(k[0]==='phone'){phone(c,cx-95,150,190,400);var a=(Math.sin(t*.9-1.57)+1)*65;lens(c,cx,330,78,a);tx(c,'어떤 각도에선 어두워져요',cx,620,26,'#FFD60A');tx(c,'(안 그런 폰도 있어요)',cx,660,21,'#8e8e93')}
       else if(k[0]==='water'){var on=(t%4)>2;box(c,x+20,130,w-40,450,'#123a5c',12);
         for(var r=0;r<6;r++){ln(c,x+40,330+r*42,x+w-40,330+r*42,'rgba(100,170,220,.45)',4)}
         c.fillStyle='#FF9F0A';c.beginPath();c.ellipse(cx+Math.sin(t)*30,460,52,22,0,0,TAU);c.fill();c.beginPath();var fx=cx+Math.sin(t)*30-48;c.moveTo(fx,460);c.lineTo(fx-30,438);c.lineTo(fx-30,482);c.fill();dot(c,cx+Math.sin(t)*30+28,453,5,'#111');
@@ -101,21 +101,46 @@ lab('sc-q5',{init:function(){return {deg:null,T:0,got:{}}},
     note(c,'굵은 줄 = 통과시키는 방향 · 가로(화면 안쪽)는 비스듬히 그려요')},
   done:function(S){return !!(S.got.v||S.got.h)}});
 
-/* 6 · 두 장 돌리기 */
-lab('sc-q6',{init:function(){return {deg:0,seen:false,moved:false}},
-  act:function(a,S){S.deg=+a.slice(1);S.moved=true},
-  drag:function(S,x,y){var dx=(x-640)/KX,dy=y-330-KY*dx;if(Math.hypot(dx,dy)>290)return;var d=((Math.atan2(dx,-dy)/RAD)+360)%180;S.deg=Math.round(d>90?180-d:d);S.moved=true},
+/* 6 · 두 장 돌리기: 아래의 둥근 손잡이를 잡고 돌린다 (a = 손잡이 각 0~360, 판의 축은 180°마다 같다) */
+var DX=560,DY=585,DR=105;
+lab('sc-q6',{init:function(){return {a:0,seen:false}},
+  act:function(a,S){S.a=+a.slice(1)},
+  grab:function(S,x,y){var d=Math.hypot(x-DX,y-DY);return d>30&&d<DR+75},
+  drag:function(S,x,y){S.a=(Math.atan2(x-DX,-(y-DY))/RAD+360)%360},
   draw:function(c,S,t,dt){
-    var Y=330,I=Math.pow(Math.cos(S.deg*RAD),2);if(S.deg>=85)S.seen=true;
+    var Y=235,m=S.a%180,deg=Math.round(m>90?180-m:m),I=Math.pow(Math.cos(m*RAD),2);if(deg>=85)S.seen=true;
     box(c,30,Y-55,110,110,'#3a3a3c',16);tx(c,'전등',85,Y+10,28);
     ln(c,140,Y,330,Y,'rgba(255,214,10,.8)',10);mixedS(c,200,Y,t,100);
-    plate(c,330,Y,150,0);ln(c,330,Y,640,Y,'rgba(255,214,10,.5)',10);oscS(c,480,Y,0,110,'#FFD60A',5);
-    plate(c,640,Y,150,S.deg,'#64D2FF');if(I>.004){c.globalAlpha=I;ln(c,640,Y,850,Y,'rgba(255,214,10,.7)',10);oscS(c,750,Y,S.deg,100*Math.sqrt(I),'#64D2FF',5);c.globalAlpha=1}
-    spot(c,960,Y,80,I);tx(c,'흰 화면',960,Y+140,26);
-    tx(c,'첫째 판 (고정)',330,Y+200,26);tx(c,'둘째 판 ↻ 끌어서 돌리기',660,Y+200,26,'#64D2FF');
-    tx(c,'둘째 판을 돌린 각도: '+S.deg+'°',560,640,34);
-    note(c,'이상적인 편광판 · 판을 비스듬히 본 모형')},
+    plate(c,330,Y,140,0);ln(c,330,Y,640,Y,'rgba(255,214,10,.5)',10);oscS(c,480,Y,0,110,'#FFD60A',5);
+    plate(c,640,Y,140,m,'#64D2FF');if(I>.004){c.globalAlpha=I;ln(c,640,Y,850,Y,'rgba(255,214,10,.7)',10);oscS(c,750,Y,m,100*Math.sqrt(I),'#64D2FF',5);c.globalAlpha=1}
+    spot(c,960,Y,80,I);tx(c,'흰 화면',960,Y+135,26);
+    tx(c,'첫째 판 (고정)',330,Y+190,26);tx(c,'둘째 판 (돌리는 판)',660,Y+190,26,'#64D2FF');
+    plate(c,DX,DY,DR,m,'#64D2FF',true);
+    var kx=DX+Math.sin(S.a*RAD)*DR,ky=DY-Math.cos(S.a*RAD)*DR;
+    dot(c,kx,ky,30,'#64D2FF');c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(kx,ky,30,0,TAU);c.stroke();tx(c,'↻',kx,ky+11,32,'#000');
+    tx(c,'둘째 판 손잡이',230,570,30,'#64D2FF');tx(c,'파란 점을 잡고 돌려요',230,612,24,'#d2d9e4');
+    tx(c,'두 판 사이 각',900,560,28,'#d2d9e4');tx(c,deg+'°',900,625,58);
+    note(c,'이상적인 편광판 · 위의 판은 비스듬히, 손잡이의 판은 정면에서 본 모습')},
   done:function(S){return S.seen}});
+
+/* 내 선글라스는? 기기를 돌린 모습 4가지를 줄로 쌓아 비교. th = 화면 빛의 흔들림 방향(0 = 위아래), 편광 선글라스는 위아래만 통과 */
+var SG=[{k:'ta',n:'편광 선글라스',d:'태블릿의 예',th:0,pol:true},{k:'ph',n:'편광 선글라스',d:'휴대폰의 예',th:45,pol:true},{k:'tint',n:'색만 입힌 안경',d:'태블릿의 예',th:0,pol:false}];
+var ROT=[[0,'바로'],[45,'45° 돌림'],[90,'90° 돌림'],[-45,'반대로 45°']];
+lab('sc-qs',{init:function(){return {got:{}}},
+  act:function(a,S){S.got[a]=1},
+  draw:function(c,S,t,dt){
+    tx(c,'기기를 돌린 모습',702,56,26,'#d2d9e4');
+    ROT.forEach(function(r,i){tx(c,r[1],450+i*168,100,28)});
+    SG.forEach(function(g,j){var y=130+j*196,on=S.got[g.k];box(c,20,y,1080,180,'#111a26',14);
+      tx(c,g.n,44,y+52,28,'#fff','left');tx(c,g.d,44,y+90,24,'#8e8e93','left');
+      if(!on){tx(c,'눌러 보기 전',702,y+100,28,'#48484a');return}
+      tx(c,'화면 빛',62,y+140,22,'#8e8e93','left');osc(c,196,y+132,g.th,56,'#FFD60A',4);
+      ROT.forEach(function(r,i){var x=450+i*168,I=g.pol?Math.pow(Math.cos((g.th+r[0])*RAD),2):.5,v=Math.round(I*100);
+        c.save();c.translate(x,y+72);c.rotate(r[0]*RAD);box(c,-34,-52,68,104,'#3a3a3c',10);box(c,-28,-44,56,88,'#05070a',4);
+        c.globalAlpha=I;box(c,-28,-44,56,88,'#FFE9A8',4);c.globalAlpha=1;box(c,-10,-50,20,4,'#1c1c1e',2);c.restore();
+        tx(c,g.pol?String(v):'그대로',x,y+164,28,g.pol?'#FFD60A':'#d2d9e4')})});
+    note(c,'밝기 숫자는 이상적인 편광판으로 계산한 예 (가장 밝을 때 100) · 기기마다 방향이 달라요')},
+  done:function(S){return !!(S.got.ta&&S.got.ph&&S.got.tint)}});
 
 /* 7 · 각도별 밝기 */
 lab('sc-q7',{init:function(){return {got:{},at:{}}},
@@ -188,7 +213,7 @@ lab('sc-q10',{init:function(){return {mode:'',T:0,got:{}}},
 
 /* 표지: 폰 화면 앞에서 선글라스 렌즈가 돈다 */
 function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
-  phone(c,1340,80,330,650);lens(c,1505,370,170,(Math.sin(t*.8-1.57)+1)*45)}
+  phone(c,1340,80,330,650);lens(c,1505,370,170,(Math.sin(t*.8-1.57)+1)*65)}
 /* 정리 카드 */
 var END=[
  function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);mixedS(c,80,150,t,120);plate(c,236,140,90,0);ln(c,270,150,450,150,'rgba(255,214,10,.4)',8);oscS(c,370,150,0,130+Math.sin(t*5)*10,'#FFD60A',6)},

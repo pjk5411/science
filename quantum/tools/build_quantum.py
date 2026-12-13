@@ -8,7 +8,20 @@ R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
 CH = sys.argv[2] if len(sys.argv) > 2 else '1'
 CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광'}[CH]
-TOTAL = {'1': 7, '2': 9}[CH]
+TOTAL = {'1': 9, '2': 10}[CH]
+# 「② 눌러 보기」 옆 안내: 결과가 열리려면 무엇을 눌러야 하는지
+CAPS = {'1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '둘 다'},
+        '2': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다'}}
+# 「왜 이 실험을 또 하지?」 를 화면 글자로 잇는 한 줄 (1장)
+WHY = {'1': {2: '빛은 알갱이일까, 물결일까? 먼저 확실한 알갱이부터!',
+             3: '구슬(알갱이)은 두 곳에 쌓였어요. 물결도 그럴까?',
+             'w': '빛과 비교하기 전에, 방금 본 것의 이름을 알아 둬요.',
+             4: '알갱이는 두 줄, 물결은 여러 줄. 그럼 빛은 어느 쪽?',
+             5: '빛이 물결이라면, 아주 약하게 해도 흐린 줄무늬겠죠?',
+             6: '이상해요! 물결 같던 빛이 점으로 왔어요. 모으면?',
+             'e': '빛만 이상할까? 진짜 알갱이인 「전자」로 확인해요.',
+             7: '전자는 알갱이니까, 구슬처럼 두 줄이겠죠?',
+             8: '하나씩 보냈는데 줄무늬라니! 대체 어느 틈으로 갔을까?'}}.get(CH, {})
 BASE = (R / 'g1/heat/lesson1.html').read_text(encoding='utf-8')
 COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 
@@ -16,13 +29,15 @@ def lab(n, short, h1, guess, btns, say, easy, script):
     g = ''.join(f'<button class="gbtn" data-g="{i}">{t}</button>' for i, t in enumerate(guess))
     b = ''.join(f'<button class="abtn" data-a="{a}">{t}</button>' for a, t in btns)
     three = ' three' if len(btns) >= 4 else ''
+    why = WHY.get(n)
+    tag = f'@@N@@/{TOTAL} · <b style="color:#FFD60A">{why}</b>' if why else f'{CH} {CHNAME} · @@N@@/{TOTAL}'
     return f'''
 <section class="scene s-dark qlab" id="sc-q{n}" data-title="{CH} · {short}" data-sec="{CH}">
-  <div class="head"><div class="tag">{CH} {CHNAME} · {n-1}/{TOTAL}</div><h1>{h1}</h1></div>
+  <div class="head"><div class="tag">{tag}</div><h1>{h1}</h1></div>
   <canvas id="cv{n}" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
     <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>
-    <div class="box"><div class="cap">② 눌러 보기</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · {CAPS[CH].get(n, "")}</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
     <div class="box res"><div class="say">{say}</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
       <div class="easy">{easy}</div></div>
@@ -54,8 +69,14 @@ SCENES = f'''
     ['두 줄만 세게 친다', '센 곳과 잔잔한 곳이 번갈아', '어디나 똑같이'],
     [('w1', '틈 1개로 보내기'), ('w2', '틈 2개로 보내기')],
     '1개는 한 덩어리, 2개는 <b>센 곳·잔잔한 곳이 번갈아</b>.',
-    '마루와 마루가 만나면 더 세지고, 마루와 골이 만나면 지워져요.',
+    '높은 곳끼리 만나면 더 세지고, 높은 곳과 낮은 곳이 만나면 서로 지워져 잔잔해요.',
     '이번에는 물결이에요. 틈 1개를 먼저, 그다음 2개를 해 보고 오른쪽 끝 띠를 비교해요. 띠가 밝을수록 물결이 센 곳이에요.'
+  ) + lab('w', '물결의 이름', '물결끼리 만나면 어떻게 될까?',
+    ['언제나 더 세진다', '지워질 때도 있다', '아무 일 없다'],
+    [('name', '물결 이름'), ('cc', '마루+마루'), ('ct', '마루+골')],
+    '더 세지거나 지워지는 일이 <b>간섭</b>이에요.',
+    '보강 간섭은 더 세지는 것, 상쇄 간섭은 서로 지우는 것. 틈을 지나 퍼지는 건 「회절」이라고 해요.',
+    '마루·골·파장·간섭은 중고등학교 파동 단원에서 계속 만나는 말이에요. 물은 제자리에서 오르내리고 모양이 옆으로 퍼져 나가요.'
   ) + lab(4, '빛을 두 틈에', '빛을 두 틈에 비추면?',
     ['구슬처럼 두 줄', '물결처럼 여러 줄', '고르게 환하다'],
     [('l1', '틈 1개에 비추기'), ('l2', '틈 2개에 비추기')],
@@ -71,20 +92,26 @@ SCENES = f'''
   ) + lab(6, '점을 계속 쌓으면', '점을 계속 쌓으면?',
     ['아무렇게나 흩어진다', '두 줄로 모인다', '여러 줄무늬가 나타난다'],
     [('n1', '광자 1개'), ('n10', '10개까지'), ('n100', '100개까지'), ('n1000', '1000개까지')],
-    '하나씩 보내도 <b>모이면 줄무늬</b>예요.',
-    '점 하나는 어디 찍힐지 몰라요. 많이 모으면 잘 찍히는 곳이 보여요.',
+    '광자를 <b>1개씩만</b> 보냈는데, 두 틈을 <b>함께 지난 것처럼</b> 줄무늬!',
+    '상식으론 틈 하나만 지나니 두 줄이어야 해요. 「함께」는 비유예요. 광자(빛 알갱이)가 쪼개지진 않아요.',
     '광자를 한 번에 하나씩만 보내요. 점 하나의 위치는 무작위이지만 확률에는 무늬가 있어요. 양자역학 예측대로 만든 모의실험이에요.'
+  ) + lab('e', '전자가 뭐예요', '「전자」가 뭐예요?',
+    ['전선 속에만 있다', '모든 물질 속에 있다', '번개에만 있다'],
+    [('rub', '풍선 문지르기'), ('atom', '속을 확대'), ('gun', '전자 꺼내기')],
+    '<b>전자</b>는 전기(−)를 띤 아주 작은 알갱이. 모든 물질 속에 있어요.',
+    '풍선을 문지르면 털옷의 전자가 풍선으로 옮겨 가요. 전깃줄에 전기가 흐를 때도 전자가 움직여요.',
+    '전자를 처음 듣는 학생을 위한 화면이에요. 원자 그림은 모형이고, 전자는 행성처럼 도는 것이 아니에요.'
   ) + lab(7, '전자로 해도 같을까', '알갱이인 전자로 해 보면?',
     ['구슬처럼 두 줄', '빛처럼 줄무늬', '한 곳에 모인다'],
     [('n1', '전자 1개'), ('n10', '10개까지'), ('n100', '100개까지'), ('n1000', '1000개까지')],
     '<b>전자도 모이면 줄무늬</b>예요.',
-    '전자는 점 하나로 도착해요. 그런데 모이면 물결처럼 줄무늬가 돼요.',
+    '전자(전기를 띤 아주 작은 알갱이)도 점으로 오는데, 모이면 물결 같은 줄무늬예요.',
     '1989년 일본 히타치의 도노무라 연구팀 등이 전자를 하나씩 보내 줄무늬가 쌓이는 것을 보였어요. 이 화면은 모의실험이고, 실제 장치는 틈 대신 가는 전선으로 전자의 길을 둘로 나눠요.'
   ) + lab(8, '어느 틈으로 갔을까', '어느 틈으로 갔는지 알아내면?',
     ['줄무늬 그대로', '줄무늬가 사라진다', '아무것도 안 온다'],
     [('off', '검출기 끄고'), ('on', '검출기 켜고')],
     '<b>흔적이 남으면 줄무늬가 사라져요.</b>',
-    '사람이 봐서가 아니에요. 「어느 틈」 기록이 남으면, 안 읽어도 사라져요.',
+    '사람이 봐서가 아니에요. 검출기(알아채는 장치)에 기록만 남아도 사라져요.',
     '끈 것과 켠 것을 모두 해 보고 위아래를 비교해요. 켰을 때는 구슬 같은 두 줄이 아니라 넓게 퍼진 한 덩어리예요. 틈이 아주 좁아 각 틈에서 넓게 퍼지기 때문이에요.'
   )
 
@@ -94,6 +121,7 @@ def card(i, mute, big):
 SCENES += f'''
 <section class="scene s-black" id="sc-end" data-title="정리 · 1장">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs" style="left:660px;top:112px;width:1140px;font-size:32px;line-height:1.4;font-weight:700;color:#FFD60A">알갱이나 물결 하나만으로는 설명이 안 돼서<br>나온 새 규칙 → 양자역학!</div>
   <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{card(1,'구슬과 물결','구슬은 두 곳,<br>물결은 여러 줄')}{card(2,'빛과 전자','하나씩 점,<br>모이면 줄무늬')}{card(3,'어느 틈인지 흔적','흔적이 남으면<br>줄무늬가 사라져요')}</div>
   <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
@@ -106,6 +134,9 @@ SCENES += f'''
 
 if CH != '1':
     exec((R / f'quantum/src/lesson{CH}.scenes.py').read_text(encoding='utf-8'))
+
+_no = iter(range(1, TOTAL + 1))
+SCENES = re.sub('@@N@@', lambda m: str(next(_no)), SCENES)
 
 i0 = BASE.index('<!-- ============ 표지 ============ -->'); i1 = BASE.index('<div id="kw"></div>')
 head = BASE[:i0]; tail = BASE[i1:]

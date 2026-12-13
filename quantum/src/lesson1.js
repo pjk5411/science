@@ -30,8 +30,9 @@ function lab(id,o){
     else if(b.dataset.ok){[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n')}
     b.blur()});
   if(o.drag){var cv=sc.querySelector('canvas'),down=false;cv.style.touchAction='none';cv.style.cursor='grab';
-    var at=function(e){var r=cv.getBoundingClientRect();o.drag(S,(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)};
-    cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);at(e)});
+    var xy=function(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]},
+      at=function(e){var p=xy(e);o.drag(S,p[0],p[1])};
+    cv.addEventListener('pointerdown',function(e){var p=xy(e);if(o.grab&&!o.grab(S,p[0],p[1]))return;down=true;cv.setPointerCapture(e.pointerId);at(e)});
     cv.addEventListener('pointermove',function(e){if(down)at(e)});
     cv.addEventListener('pointerup',function(){down=false});cv.addEventListener('pointercancel',function(){down=false})}
   reset();
@@ -79,6 +80,53 @@ lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
     note(c,'오른쪽 띠 = 끝에 닿은 물결의 세기 (밝을수록 셈) · 위에서 본 모형')},
   done:function(S){return !!(S.got[1]&&S.got[2])}});
 
+/* 물결의 이름 · 간섭 */
+function sine(c,x0,x1,y,A,ph,col,w){c.strokeStyle=col;c.lineWidth=w||5;c.beginPath();for(var x=x0;x<=x1;x+=4){var v=y-A*Math.sin((x-x0)/150*TAU-ph);x===x0?c.moveTo(x,v):c.lineTo(x,v)}c.stroke()}
+lab('sc-qw',{init:function(){return {got:{}}},
+  act:function(a,S){S.got[a]=1},
+  draw:function(c,S,t,dt){
+    var ph=t*2.2;tx(c,'옆에서 본 물결',40,52,26,'#d2d9e4','left');
+    c.strokeStyle='#48484a';c.lineWidth=2;c.beginPath();c.moveTo(60,190);c.lineTo(1060,190);c.stroke();
+    sine(c,60,1060,190,75,ph,'#64D2FF',7);
+    if(S.got.name){var k=(ph+TAU/4)%TAU,x1=60+k/TAU*150+150,x2=x1+150,xg=x1+75;
+      dot(c,x1,115,11,'#FFD60A');tx(c,'마루 (높은 곳)',x1,90,26,'#FFD60A');dot(c,xg,265,11,'#FF9F0A');tx(c,'골 (낮은 곳)',xg,310,26,'#FF9F0A');
+      c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(x1+300,100);c.lineTo(x1+450,100);c.stroke();[x1+300,x1+450].forEach(function(x){c.beginPath();c.moveTo(x,86);c.lineTo(x,114);c.stroke()});tx(c,'파장 (마루에서 다음 마루)',x1+375,70,24)}
+    [['cc','마루 + 마루',350],['ct','마루 + 골',560]].forEach(function(k){var y=k[2],on=S.got[k[0]],opp=k[0]==='ct';box(c,30,y,1060,190,'#111a26',14);
+      tx(c,k[1],60,y+40,30,'#f5f5f7','left');
+      if(!on){tx(c,'눌러 보기 전',560,y+115,26,'#636366');return}
+      var mid=y+118;sine(c,60,360,mid-28,24,ph,'#64D2FF',4);sine(c,60,360,mid+38,24,ph+(opp?Math.PI:0),'#BF5AF2',4);
+      tx(c,'→',405,mid+12,44);sine(c,450,750,mid,opp?0:48,ph,'#FFD60A',7);
+      tx(c,opp?'상쇄 간섭':'보강 간섭',920,mid-6,34,'#FFD60A');tx(c,opp?'서로 지워져 잔잔':'더 높아지고 세짐',920,mid+36,24,'#d2d9e4')});
+    note(c,'두 물결의 높이를 더한 모형 · 물은 제자리에서 오르내려요')},
+  done:function(S){return !!(S.got.name&&S.got.cc&&S.got.ct)}});
+
+/* 전자가 뭐예요 */
+function sign(c,x,y,s,col){c.fillStyle=col||'#000';c.fillRect(x-s,y-2,s*2,4)}
+function elec(c,x,y,r){dot(c,x,y,r,'#64D2FF');sign(c,x,y,r*.55)}
+lab('sc-qe',{init:function(){return {got:{},T:{}}},
+  act:function(a,S){S.got[a]=1;S.T[a]=0},
+  draw:function(c,S,t,dt){
+    [['rub','풍선을 털옷에'],['atom','종이 속을 확대하면'],['gun','전자를 꺼내면']].forEach(function(k,i){
+      var x=30+i*360,cx=x+170;box(c,x,40,340,660,'#111a26',14);tx(c,k[1],cx,88,28);
+      if(!S.got[k[0]]){tx(c,'?',cx,400,90,'#48484a');return}
+      var T=(S.T[k[0]]+=dt);
+      if(k[0]==='rub'){var rubbing=T<2,bx=cx+(rubbing?Math.sin(T*11)*40:0),by=rubbing?400:270;
+        c.fillStyle='#7d5a44';c.beginPath();c.moveTo(x+30,500);c.bezierCurveTo(x+90,440,x+250,440,x+310,500);c.lineTo(x+310,560);c.lineTo(x+30,560);c.fill();tx(c,'털옷',cx,540,24);
+        c.fillStyle='#ff6b81';c.beginPath();c.ellipse(bx,by,82,100,0,0,TAU);c.fill();c.beginPath();c.moveTo(bx-10,by+98);c.lineTo(bx+10,by+98);c.lineTo(bx,by+114);c.fill();
+        var n=Math.min(8,Math.floor(T*4));for(var m=0;m<n;m++)elec(c,bx-45+(m%4)*30,by+30+Math.floor(m/4)*34,11);
+        if(!rubbing){var up=Math.min(1,(T-2)*1.2);[-60,-10,45].forEach(function(dx,q){box(c,cx+dx,420-up*(30+q*7),22,12,'#f5f5f7',2)})}
+        tx(c,rubbing?'문질문질…':'종잇조각이 끌려와요',cx,620,25,'#FFD60A');tx(c,'전자가 풍선으로 옮겨 갔어요',cx,662,21,'#d2d9e4')}
+      else if(k[0]==='atom'){for(var q=0;q<260;q++){var r=130*Math.sqrt((q*.618)%1),a=q*2.39996;c.globalAlpha=.55*(1-r/150);dot(c,cx+Math.cos(a)*r,360+Math.sin(a)*r,7,'#64D2FF')}c.globalAlpha=1;
+        dot(c,cx,360,26,'#FF9F0A');sign(c,cx,360,13);c.fillStyle='#000';c.fillRect(cx-2,347,4,26);tx(c,'원자핵 (+)',cx,410,23,'#FF9F0A');
+        [0,1,2].forEach(function(m){var a=m*2.1+Math.floor(t*3+m)*1.7,r=60+((Math.floor(t*3)+m)*37%50);elec(c,cx+Math.cos(a)*r,360+Math.sin(a)*r,12)});
+        tx(c,'원자 속의 전자 (−)',cx,620,25,'#FFD60A');tx(c,'모든 물질은 원자로 돼요',cx,662,21,'#d2d9e4')}
+      else{box(c,x+40,300,60,120,'#3a3a3c',10);c.strokeStyle='#FF9F0A';c.lineWidth=5;c.beginPath();for(var z=0;z<8;z++)c.lineTo(x+62+(z%2)*18,315+z*13);c.stroke();tx(c,'뜨거운 선',x+80,460,21);
+        box(c,x+175,260,18,85,'#8e8e93',3);box(c,x+175,375,18,85,'#8e8e93',3);tx(c,'+판',x+184,490,21);
+        var u=(T*.8)%1;elec(c,x+100+210*u,360,13);
+        tx(c,'전자를 하나씩 쏴요',cx,620,25,'#FFD60A');tx(c,'(전자총)',cx,662,21,'#d2d9e4')}});
+    note(c,'모형 · 실제 크기 비율이 아니에요 · 전자는 행성처럼 돌지 않아요')},
+  done:function(S){return !!(S.got.rub&&S.got.atom&&S.got.gun)}});
+
 /* 4 · 빛 */
 lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
   act:function(a,S){S.now=a==='l2'?2:1;S.T=0},
@@ -106,12 +154,13 @@ lab('sc-q5',{init:function(){return {m:'',d:[],acc:0,low:0}},
   act:function(a,S){S.m=a;S.d=[];S.acc=0},
   draw:function(c,S,t,dt){
     tx(c,'빛 검출기 화면 (틈 2개)',60,90,28,'#d2d9e4','left');
-    if(S.m==='hi')strip(c,SX0,130,SW,580,I2,'#ff453a');
-    else if(S.m==='mid'){S.acc+=dt*900;while(S.acc>=1){S.acc--;S.d.push([sample(I2),Math.random()]);if(S.d.length>1800)S.d.shift()}dots(c,S.d,130,580,'#ff6b60',2.2)}
+    if(S.m==='hi')strip(c,SX0,130,SW,550,I2,'#ff453a');
+    else if(S.m==='mid'){S.acc+=dt*900;while(S.acc>=1){S.acc--;S.d.push([sample(I2),Math.random()]);if(S.d.length>1800)S.d.shift()}dots(c,S.d,130,550,'#ff6b60',2.2)}
     else if(S.m==='lo'){S.acc+=dt;if(S.acc>.9&&S.d.length<14){S.acc=0;S.d.push([sample(I2),Math.random()]);S.low++}
-      dots(c,S.d,130,580,'#ff6b60',7);var p=S.d[S.d.length-1];if(p&&S.acc<.5&&S.d.length<14){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(SX0+(p[0]+1)/2*SW,136+p[1]*568,10+S.acc*50,0,TAU);c.stroke()}
+      dots(c,S.d,130,550,'#ff6b60',7);var p=S.d[S.d.length-1];if(p&&S.acc<.5&&S.d.length<14){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(SX0+(p[0]+1)/2*SW,136+p[1]*538,10+S.acc*50,0,TAU);c.stroke()}
       tx(c,'도착한 점: '+S.d.length+'개',W-60,90,26,'#f5f5f7','right')}
-    else{box(c,SX0,130,SW,580,'#05070a');tx(c,'빛의 세기를 골라 보세요',560,430,26,'#8e8e93')}
+    else{box(c,SX0,130,SW,550,'#05070a');tx(c,'빛의 세기를 골라 보세요',560,390,28,'#d2d9e4');tx(c,'꼭 「아주 약하게」를 눌러 점 5개가 찍힐 때까지!',560,450,28,'#FFD60A')}
+    if(S.m&&S.low<5)tx(c,S.m==='lo'?'점 5개까지 기다려요 (지금 '+S.low+'개)':'이제 「아주 약하게」도 눌러 점 5개를 기다려 보세요',560,H-58,26,'#FFD60A');
     note(c,'점이 찍히는 빠르기는 보기 좋게 느리게 했어요')},
   done:function(S){return S.low>=5}});
 
@@ -138,7 +187,7 @@ lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0,T:0}},
   act:function(a,S){S.now=a;S[a]=[];S.q=2500;S.T=0},
   draw:function(c,S,t,dt){
     var y=110,WX=470;
-    box(c,60,y-30,170,60,'#3a3a3c',14);tx(c,'전자총',145,y+9,26);
+    tx(c,'위에서 본 장치',60,44,24,'#d2d9e4','left');box(c,60,y-30,170,60,'#3a3a3c',14);tx(c,'전자총',145,y+9,26);tx(c,'(전자를 쏘는 장치)',145,y+58,19,'#8e8e93');
     wall(c,WX,40,190,[y-30,y+30],18);tx(c,'틈',WX,30,22);
     var det=S.now==='on';box(c,WX+22,y-66,170,44,det?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':'검출기 꺼짐',WX+107,y-37,22,det?'#000':'#8e8e93');
     if(S.q){S.T+=dt;var cyc=S.T%.8,side=((Math.floor(S.T/.8)*7+3)%5)%2,sy=y+(side?30:-30);
@@ -146,7 +195,7 @@ lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0,T:0}},
       else if(det){c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.arc(WX,sy,10+(cyc-.5)*40,0,TAU);c.stroke();tx(c,side?'아래 틈!':'위 틈!',WX+107,y+22,26,'#30D158')}
       else tx(c,'어느 틈? 모름',WX+107,y+10,26,'#d2d9e4');
       if(S.T>.6){var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}}
-    [['off','검출기 끔',242],['on','검출기 켬',502]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
+    [['off','검출기 끔 (도착 화면 정면)',242],['on','검출기 켬 (도착 화면 정면)',502]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
     note(c,'양자역학 예측대로 만든 모의실험 · 거리와 크기는 과장')},
   done:function(S){return S.on.length>=2500&&S.off.length>=2500}});
 
