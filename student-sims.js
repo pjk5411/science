@@ -1011,6 +1011,7 @@ const eeMotor10 = (make, hint, tools) => (it, el, prev) => {
 /* 3학년 화학 반응 : 1차시 마그네슘 리본 · 입자 돋보기 · 촛불 (react1-core.js → window.RX1)
    2차시 석회수 장치 · 입자 돋보기 · 지시약 (react2-core.js → window.RX2)
    3차시 반응 상자 · 반응식 만들기 · 다른 반응식 (react3-core.js → window.RX3)
+   5차시 앙금 생성 · 닫힌 병/열린 병 기체 · 중화 색 변화 질량 (react5-core.js → window.RX5)
    4차시 암모니아 반응식(RX3) · 원자로 암모니아 모형 · 다른 반응의 분자 수 (react4-core.js → window.RX4, RX3 을 먼저 불러옴) · 교사 화면과 같은 core 를 씀 */
 const RX_LOAD = {};
 function loadRx(k) {
@@ -1018,7 +1019,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = (k === 4 ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261212a';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261213a';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     })).catch((e) => { RX_LOAD[k] = null; throw e; });
@@ -1046,7 +1047,7 @@ const rxSim = (k, make, hint) => (it, el, prev) => {
     .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
-const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint);
+const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint), rx5Sim = (make, hint) => rxSim(5, make, hint);
 
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
@@ -1059,5 +1060,6 @@ export const SIMS = {
   'sim-rx-gas': rx2Sim('createGas', '병을 끌어 깔때기에 붓고, 파란 손잡이로 핀치 집게를 열어요. 고무관 끝은 석회수 속으로 끌어요.'), 'sim-rx-view': rx2Sim('createView', '돋보기를 끌어 기포, 고무관, 석회수에 대고 잠시 기다려요.'), 'sim-rx-ind': rx2Sim('createInd', '스포이트를 끌어 플라스크 위에 대고 있으면 한 방울씩 떨어져요.'),
   'sim-rx-box': rx3Sim('createBox', '수소와 산소 분자를 끌어 상자에 넣고 [반응시키기]를 눌러요.'), 'sim-rx-eq': rx3Sim('createEq', '말 카드를 칸에 끌어 넣고, 카드를 눌러 화학식으로 바꾼 뒤 계수를 맞춰요.'), 'sim-rx-more': rx3Sim('createMore', '위에서 반응을 고르고 계수를 맞춰요. 첨자는 바꿀 수 없어요.'),
   'sim-rx-amm': rx3Sim('createAmm', '말 카드를 칸에 끌어 넣고, 카드를 눌러 화학식으로 바꾼 뒤 계수를 맞춰요.'), 'sim-rx-model': rx4Sim('createModel', '질소·수소 분자를 판에 끌어 넣고 [결합 끊기]를 누른 뒤, 수소 원자를 질소 원자에 붙여요.'), 'sim-rx-ratio': rx4Sim('createRatio', '위에서 반응을 고르고, 반응물 분자를 판에 끌어 넣은 뒤 [반응시키기]를 눌러요.'),
+  'sim-rx-ppt': rx5Sim('createPpt', '병 옆 ↕ 손잡이로 양을 고르고, 두 병을 저울에 올린 뒤 한 병을 들어 다른 병에 부어요. 빈 병도 다시 저울에 올려요.'), 'sim-rx-egg': rx5Sim('createEgg', '뚜껑을 끌어 병에 닫거나 저울 위에 두고, 병을 옆으로 끌어 기울여요. 닫고 한 번, 열고 한 번 해 봐요.'), 'sim-rx-neut': rx5Sim('createNeut', '병을 옆으로 끌어 기울여 두 용액을 섞고, 색과 저울 숫자를 봐요.'),
   ...GAS_SIMS,
 };
