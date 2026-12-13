@@ -675,15 +675,15 @@ lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
   draw:function(c,S,t,dt){
     var WX=300,EX=760,cy=390,y0=60,y1=720,on=S.two!==null;if(on)S.T+=dt;
     var ss=S.two===false?[cy-70]:[cy-70,cy+70];
-    if(on){var d=img.data,front=S.T*220;
+    if(on){var d=img.data,V=220,t0=(WX-40)/V,in_=V*S.T,out=V*(S.T-t0);
       for(var j=0;j<GH;j++)for(var i=0;i<GW;i++){var x=40+i*(EX-40)/GW,y=y0+j*(y1-y0)/GH,v=0,k=TAU/46,w=TAU*2;
-        if(x<WX){if(x-40<front*1.6)v=Math.sin(k*x-w*S.T)}
-        else for(var q=0;q<ss.length;q++){var r=Math.hypot(x-WX,y-ss[q]);if(r<front)v+=Math.sin(k*(r+WX)-w*S.T)*Math.min(1,Math.sqrt(60/(r+1)))*.85}
+        if(x<WX){if(x-40<in_)v=Math.sin(k*x-w*S.T)}
+        else for(var q=0;q<ss.length;q++){var r=Math.hypot(x-WX,y-ss[q]);if(r<out)v+=Math.sin(k*(r+WX)-w*S.T)*Math.min(1,Math.sqrt(60/(r+1)))*.85}
         var p=(j*GW+i)*4,u=Math.max(-1,Math.min(1,v));d[p]=18+40*Math.max(0,u);d[p+1]=60+150*u*(u>0?1:.25);d[p+2]=105+140*u*(u>0?1:.45);d[p+3]=255}
       octx.putImageData(img,0,0);c.drawImage(off,40,y0,EX-40,y1-y0)}
     else{box(c,40,y0,EX-40,y1-y0,'#12304f');tx(c,'잔잔한 물',160,cy,24,'#9fb8d0')}
     wall(c,WX,y0,y1,ss,30);tx(c,'틈',WX,44,22);
-    if(on&&S.T>3)S.got[S.two?2:1]=1;
+    if(on&&S.T>(WX-40)/220+2.8)S.got[S.two?2:1]=1;
     [[1,830],[2,980]].forEach(function(k){tx(c,'틈 '+k[0]+'개',k[1]+45,44,24);box(c,k[1],y0,90,y1-y0,'#05070a');
       if(S.got[k[0]]){for(var y=y0;y<y1;y+=3){c.globalAlpha=Math.min(1,waveI(y-cy,k[0]===2));c.fillStyle='#64D2FF';c.fillRect(k[1],y,90,3)}c.globalAlpha=1}
       c.strokeStyle='#48484a';c.strokeRect(k[1],y0,90,y1-y0)});
@@ -698,9 +698,10 @@ lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
     box(c,60,y-34,190,68,'#3a3a3c',14);tx(c,'레이저',155,y+9,26);
     var ss=S.now===1?[y-28]:[y-28,y+28];wall(c,WX,50,260,ss,14);box(c,EX,50,18,220,'#d2d9e4',3);
     tx(c,'틈',WX,40,22);tx(c,'흰 화면',EX+10,40,22);
-    if(S.now){c.strokeStyle='#ff453a';c.lineCap='round';c.globalAlpha=.9;c.lineWidth=10;c.beginPath();c.moveTo(250,y);c.lineTo(WX-12,y);c.stroke();
-      c.globalAlpha=.2;ss.forEach(function(s){c.fillStyle='#ff453a';c.beginPath();c.moveTo(WX+10,s);c.lineTo(EX,y-95);c.lineTo(EX,y+95);c.fill()});c.globalAlpha=1;
-      if(S.T>.6)S.got[S.now]=1}
+    if(S.now){var p1=Math.min(1,S.T/.5),p2=Math.max(0,Math.min(1,(S.T-.5)/.8)),x0=WX+9,x1=x0+(EX-x0)*p2;c.fillStyle='#ff453a';
+      c.globalAlpha=.55;c.fillRect(250,y-36,(WX-9-250)*p1,72);
+      if(p2>0){c.globalAlpha=.22;ss.forEach(function(q){c.beginPath();c.moveTo(x0,q-7);c.lineTo(x1,q+(y-95-q)*p2);c.lineTo(x1,q+(y+95-q)*p2);c.lineTo(x0,q+7);c.fill()})}
+      c.globalAlpha=1;if(S.T>1.4)S.got[S.now]=1}
     tx(c,'흰 화면을 정면에서 본 모습',60,336,24,'#d2d9e4','left');
     [[1,370,I1],[2,570,I2]].forEach(function(k){tx(c,'틈 '+k[0]+'개',60,k[1]+90,26,'#f5f5f7','left');
       if(S.got[k[0]])strip(c,200,k[1],860,160,k[2],'#ff453a');else{box(c,200,k[1],860,160,'#05070a');tx(c,'아직 안 비춤',630,k[1]+88,22,'#636366')}});
@@ -709,7 +710,7 @@ lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
 
 /* 점 화면 */
 var SX0=60,SW=1000;
-function dots(c,list,y,h,col,r){box(c,SX0,y,SW,h,'#05070a');c.strokeStyle='#48484a';c.strokeRect(SX0,y,SW,h);for(var i=0;i<list.length;i++){var p=list[i];dot(c,SX0+(p[0]+1)/2*SW,y+6+p[1]*(h-12),r||2.4,col)}}
+function dots(c,list,y,h,col,r){box(c,SX0,y,SW,h,'#05070a');c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(SX0,y,SW,h);for(var i=0;i<list.length;i++){var p=list[i];dot(c,SX0+(p[0]+1)/2*SW,y+6+p[1]*(h-12),r||2.4,col)}}
 
 /* 5 · 약한 빛 */
 lab('sc-q5',{init:function(){return {m:'',d:[],acc:0,low:0}},
@@ -744,16 +745,19 @@ pile('sc-q6','#ff6b60','광자');
 pile('sc-q7','#64D2FF','전자');
 
 /* 8 · 어느 틈 */
-lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0}},
-  act:function(a,S){S.now=a;S[a]=[];S.q=2500},
+lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0,T:0}},
+  act:function(a,S){S.now=a;S[a]=[];S.q=2500;S.T=0},
   draw:function(c,S,t,dt){
     var y=110,WX=470;
     box(c,60,y-30,170,60,'#3a3a3c',14);tx(c,'전자총',145,y+9,26);
     wall(c,WX,40,190,[y-30,y+30],18);tx(c,'틈',WX,30,22);
     var det=S.now==='on';box(c,WX+22,y-66,170,44,det?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':'검출기 꺼짐',WX+107,y-37,22,det?'#000':'#8e8e93');
-    if(S.q){var x=240+(t*900%660);dot(c,x,y+(x>WX?((t*7|0)%2?30:-30):0),7,'#64D2FF');
-      var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}
-    [['off','검출기 끔',250],['on','검출기 켬',520]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
+    if(S.q){S.T+=dt;var cyc=S.T%.8,side=((Math.floor(S.T/.8)*7+3)%5)%2,sy=y+(side?30:-30);
+      if(cyc<.5)dot(c,240+(WX-9-10-240)*cyc/.5,y+(side?1:-1)*30*cyc/.5,7,'#64D2FF');
+      else if(det){c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.arc(WX,sy,10+(cyc-.5)*40,0,TAU);c.stroke();tx(c,side?'아래 틈!':'위 틈!',WX+107,y+22,26,'#30D158')}
+      else tx(c,'어느 틈? 모름',WX+107,y+10,26,'#d2d9e4');
+      if(S.T>.6){var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}}
+    [['off','검출기 끔',242],['on','검출기 켬',502]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
     note(c,'양자역학 예측대로 만든 모의실험 · 거리와 크기는 과장')},
   done:function(S){return S.on.length>=2500&&S.off.length>=2500}});
 
@@ -788,8 +792,8 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../ink.js?v=20261213d"></script>
-<script type="module" src="../ui-fix.js?v=20261213d"></script>
-<script type="module" src="../endfx.js?v=20261213d"></script>
+<script type="module" src="../ink.js?v=20261213g"></script>
+<script type="module" src="../ui-fix.js?v=20261213g"></script>
+<script type="module" src="../endfx.js?v=20261213g"></script>
 </body>
 </html>
