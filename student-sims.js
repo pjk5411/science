@@ -1020,7 +1020,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = ((k === 4 || k === 6) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261214a';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261214b';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     })).catch((e) => { RX_LOAD[k] = null; throw e; });

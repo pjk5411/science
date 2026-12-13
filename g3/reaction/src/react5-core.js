@@ -67,7 +67,22 @@ function createPpt() {
   function grip(b) { var lv = b.y - 6 - vol(b) / CAP * 128; return { x: b.x + BW / 2 + 22, y: lv }; }
   /* 다른 병 쪽으로 가져가면: 붓는 자세 → 다 붓고 → 빈 병은 실험대에 내려놓음 */
   function startPour(b) { var o = S.B[1 - b.i]; b.at = 'air'; S.auto = { from: b, to: o, dir: b.x < o.x ? 1 : -1, back: null }; drag = null; }
+  /* 큰 버튼: 다음 할 일을 한 번 누르면 실행 (병을 끌기 어려울 때) */
+  var BTN = { x: 740, y: 210, w: 350, h: 120 };
+  function freePan() { return spots().filter(function (s) { return s[0].charAt(0) === 'p' && !S.B.some(function (b) { return b.at === s[0] || (b.go && b.go[0] === s[0]); }); })[0]; }
+  function toPan(b) { if (onPan(b) || b.go) return; var s = freePan(); if (!s) return; b.go = s; b.at = 'air'; }
+  function busy() { return !!(S.auto || drag || S.B.some(function (b) { return b.go; })); }
+  function action() {
+    if (S.ph === 0 && S.B.some(function (b) { return !onPan(b); })) return { label: '두 병 저울에 올리기', run: function () { S.B.forEach(toPan); } };
+    if (S.ph === 1) return { label: '▶ 붓기', run: function () { var a = S.B.filter(function (b) { return vol(b) > 0.01; })[0]; if (a) startPour(a); } };
+    if (S.ph === 2 && !S.B.every(onPan)) return { label: '빈 병 저울에 올리기', run: function () { S.B.forEach(toPan); } };
+    return null;
+  }
   function autoStep(dt) {
+    S.B.forEach(function (b) {
+      if (!b.go) return; var k = Math.min(1, dt * 7); b.x += (b.go[1] - b.x) * k; b.y += (b.go[2] - b.y) * k;
+      if (Math.hypot(b.go[1] - b.x, b.go[2] - b.y) < 4) { b.at = b.go[0]; b.x = b.go[1]; b.y = b.go[2]; b.go = null; }
+    });
     var u = S.auto; if (!u) return; var A = u.from, T = u.to, k = Math.min(1, dt * 7);
     if (!u.back && S.ph === 2) { S.pour = null; u.back = spots().filter(function (s) { return s[0].charAt(0) === 'd' && free(s[0], A); })[0]; }
     var tx = u.back ? u.back[1] : T.x - u.dir * 82, ty = u.back ? u.back[2] : T.y - 170;
@@ -107,7 +122,7 @@ function createPpt() {
     if (S.ph === 0) {
       S.before = r; S.ph = 1; S.vols = [S.B[0].comp.ki, S.B[1].comp.ag];
       queue.push('<b>① 반응 전</b> 아이오딘화 칼륨 ' + Math.round(S.vols[0]) + ' mL · 질산 은 ' + Math.round(S.vols[1]) + ' mL → 전체 <b>' + r + ' g</b>');
-      say('반응 전 질량을 기록했어요. 한 병을 들어 다른 병 쪽으로 가져가요', 6);
+      say('반응 전 질량을 기록했어요. 이제 [붓기]를 눌러요', 6);
     } else {
       S.after = r; S.ph = 3; runs++;
       queue.push('<b>② 반응 후</b> 노란색 앙금 · 전체 <b>' + r + ' g</b> (반응 전 ' + S.before + ' g)');
@@ -117,7 +132,7 @@ function createPpt() {
   function bannerText() {
     if (S.msgT > 0) return S.msg;
     if (S.ph === 0) return '병 옆 손잡이로 양(5~10 mL)을 정하고, 두 병을 끌어 저울 위에 올려요';
-    if (S.ph === 1) return '한 병을 들어 다른 병 쪽으로 가져가면 저절로 부어져요';
+    if (S.ph === 1) return '[붓기]를 누르거나, 병을 눌러요';
     if (S.ph === 2) return '빈 병도 저울 위에 다시 올려요';
     return '반응 전 ' + S.before + ' g · 반응 후 ' + S.after + ' g · [처음으로]로 양을 바꿔 또 해요';
   }
@@ -169,22 +184,26 @@ function createPpt() {
     });
     if (S.flow && S.pour) { var m0 = mouth(S.pour.from), m1 = { x: S.pour.to.x, y: S.pour.to.y - BH + 30 }; c.strokeStyle = 'rgba(190,220,255,.7)'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(m0.x, m0.y); c.quadraticCurveTo(m0.x + (m1.x - m0.x) * .7, m0.y, m1.x, m1.y); c.stroke(); }
     S.B.forEach(function (b) { if (b.mixT && b.cloud > .5 && !(drag && drag.b === b)) { var tx = b.x + BW / 2 + 62; c.strokeStyle = '#ffe08a'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.x + 30, b.y - 14); c.lineTo(tx - 50, b.y - 40); c.stroke(); tag(c, '노란색 앙금', tx, b.y - 34, '#ffe08a', 20); } });
+    var act = !busy() && action();
+    if (act) { box(c, BTN.x, BTN.y, BTN.w, BTN.h, 24, '#2997ff', 'rgba(255,255,255,.55)', 3); txt(c, act.label, BTN.x + BTN.w / 2, BTN.y + BTN.h / 2 + 13, '#fff', 34, 'center', 800); }
     txt(c, '병을 끌어 옮겨요', (DESK[0] + DESK[1]) / 2, BY0 + 40, '#9fb3c8', 20, 'center', 700);
     txt(c, '완성 ' + runs + '번', (DESK[0] + DESK[1]) / 2, BY0 + 72, '#9fb3c8', 20, 'center', 700);
   }
   function hitB(b, x, y) { return Math.abs(x - b.x) < BW / 2 + 6 && y < b.y + 4 && y > b.y - BH - 6; }
   function down(x, y) {
-    if (S.auto) return false;
+    if (S.auto || S.B.some(function (b) { return b.go; })) return false;
+    var act = action(); if (act && x > BTN.x && x < BTN.x + BTN.w && y > BTN.y && y < BTN.y + BTN.h) { act.run(); return false; }
     if (S.ph === 0) for (var i = 0; i < 2; i++) { var b = S.B[i]; if (onPan(b)) continue; var gp = grip(b); if (Math.abs(x - gp.x) < 30 && Math.abs(y - gp.y) < 34) { drag = { b: b, grip: true }; return true; } }
-    for (var j = 1; j >= 0; j--) { var bb = S.B[j]; if (hitB(bb, x, y)) { drag = { b: bb, dx: bb.x - x, dy: bb.y - y }; return true; } }
+    for (var j = 1; j >= 0; j--) { var bb = S.B[j]; if (hitB(bb, x, y)) { drag = { b: bb, dx: bb.x - x, dy: bb.y - y, x0: x, y0: y, moved: false }; return true; } }
     return false;
   }
   function move(x, y) {
     if (!drag) return; var b = drag.b;
     if (drag.grip) { var v = clamp(Math.round((b.y - 6 - y) / 128 * CAP), 5, 10); b.comp[b.k] = v; b.m = v * DEN[b.k]; return; }
+    if (Math.hypot(x - drag.x0, y - drag.y0) > 14) drag.moved = true;
     b.x = clamp(x + drag.dx, 70, W - 70); b.y = clamp(y + drag.dy, BH + 90, BY0);
     var o = S.B[1 - b.i];
-    if (vol(b) > 0.01 && Math.abs(b.x - o.x) < 200 && b.y < o.y - 50) {
+    if (vol(b) > 0.01 && Math.abs(b.x - o.x) < 210 && Math.abs(b.y - o.y) < 300) {
       if (S.ph === 0) { if (S.msgT <= 0) say('먼저 두 병을 저울에 올려 반응 전 질량을 재요', 3); }
       else if (S.ph === 1) startPour(b);
     }
@@ -192,7 +211,10 @@ function createPpt() {
   function up() {
     if (!drag) return; var b = drag.b; S.pour = null;
     if (drag.grip) { drag = null; return; }
-    if (S.ph === 1 && vol(b) > 0.01 && Math.abs(b.x - S.B[1 - b.i].x) < 150) { startPour(b); return; }
+    if (!drag.moved) {                       // 끌지 않고 누르기만 함
+      if (S.ph === 1 && vol(b) > 0.01) { startPour(b); return; }
+      if ((S.ph === 0 || S.ph === 2) && !onPan(b)) { drag = null; toPan(b); return; }
+    }
     var best = null, bd = 140; spots().forEach(function (s) { if (!free(s[0], b)) return; var d = Math.hypot(s[1] - b.x, s[2] - b.y); if (d < bd) { bd = d; best = s; } });
     if (!best) best = spots().filter(function (s) { return s[0] === b.at; })[0];
     b.at = best[0]; b.x = best[1]; b.y = best[2];
