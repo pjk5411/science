@@ -40,7 +40,7 @@ def lab(n, short, h1, guess, btns, say, easy, script):
   <canvas id="cv{n}" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
     {f'<div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>' if g else ''}
-    <div class="box"><div class="cap">② 눌러 보기 · {CAPS.get(CH, {}).get(n, "")}</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box"><div class="cap">② {"눌러 보기" if btns else "직접 해 보기"} · {CAPS.get(CH, {}).get(n, "")}</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
     <div class="box res"><div class="say">{say}</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
       <div class="easy">{easy}</div></div>
