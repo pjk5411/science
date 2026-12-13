@@ -34,7 +34,7 @@ function lab(id,o){
       at=function(e){var p=xy(e);o.drag(S,p[0],p[1])};
     cv.addEventListener('pointerdown',function(e){var p=xy(e);if(o.grab&&!o.grab(S,p[0],p[1]))return;down=true;cv.setPointerCapture(e.pointerId);at(e)});
     cv.addEventListener('pointermove',function(e){if(down)at(e)});
-    cv.addEventListener('pointerup',function(){down=false});cv.addEventListener('pointercancel',function(){down=false})}
+    cv.addEventListener('pointerup',function(){var was=down;down=false;if(was&&o.drop)o.drop(S)});cv.addEventListener('pointercancel',function(){down=false})}
   reset();
   reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
 }
@@ -200,6 +200,89 @@ lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0,T:0}},
   done:function(S){return S.on.length>=2500&&S.off.length>=2500}});
 
 /* 표지: 벽 앞까지만 그린다 (뒤쪽 무늬는 답이므로 그리지 않음) */
+/* b · 달군 쇠의 색: 실제 = 플랑크 곡선, 옛 이론 = 레일리-진스 (파장 0~8㎛). 높이 비율만 줄여 그린다 */
+var BX0=90,BX1=1080,BY0=280,BY1=650;
+function planck(l,T){return 1/(Math.pow(l,5)*(Math.exp(14388/(l*T))-1))}
+function rayleigh(l,T){return T/(14388*Math.pow(l,4))}
+function glow(C){var k=[[600,[110,18,6]],[800,[205,45,10]],[1000,[255,105,20]],[1200,[255,165,55]],[1500,[255,232,190]]],i=1;while(i<k.length-1&&C>k[i][0])i++;
+  var a=k[i-1],b=k[i],u=(C-a[0])/(b[0]-a[0]);return 'rgb('+a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*u)}).join(',')+')'}
+lab('sc-qb',{init:function(){return {C:900,got:{}}},
+  act:function(a,S){S.got[a]=1},
+  grab:function(S,x,y){return x>530&&x<1100&&y>55&&y<190},
+  drag:function(S,x,y){S.C=Math.round((600+Math.max(0,Math.min(1,(x-570)/480))*900)/10)*10},
+  draw:function(c,S,t,dt){
+    var col=glow(S.C),T=S.C+273;
+    c.save();c.shadowColor=col;c.shadowBlur=20+(S.C-600)/900*70;box(c,70,62,380,80,col,20);c.restore();box(c,450,77,70,50,'#48484a',10);
+    tx(c,'달군 쇠 '+S.C+'℃',260,190,32);
+    tx(c,'온도 손잡이를 끌어요',810,68,26,'#64D2FF');box(c,570,112,480,12,'#2c2c2e',6);
+    var kx=570+(S.C-600)/900*480;box(c,570,112,kx-570,12,'#64D2FF',6);dot(c,kx,118,30,'#64D2FF');tx(c,'↔',kx,128,30,'#000');
+    tx(c,'600℃',570,184,22,'#8e8e93');tx(c,'1500℃',1050,184,22,'#8e8e93');
+    var X=function(l){return BX0+(BX1-BX0)*l/8};
+    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(X(.38),BY0,X(.75)-X(.38),BY1-BY0);tx(c,'눈에 보이는 빛',X(.75)+8,BY0+24,20,'#8e8e93','left');
+    ln0(c,BX0,BY1,BX1,BY1);ln0(c,BX0,BY0,BX0,BY1);
+    tx(c,'나오는 빛의 양',BX0-20,BY0-18,22,'#d2d9e4','left');tx(c,'← 짧은 파장',BX0,BY1+34,22,'#d2d9e4','left');tx(c,'긴 파장 →',BX1,BY1+34,22,'#d2d9e4','right');
+    var pk=planck(2898/T,T),H0=(BY1-BY0-30)*(.3+.7*(S.C-600)/900);
+    function curve(f,color,w,dash){var over=false;c.save();c.beginPath();c.rect(BX0,BY0,BX1-BX0,BY1-BY0+4);c.clip();c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();
+      for(var i=1;i<=400;i++){var l=i*.02,y=BY1-H0*f(l,T)/pk;if(y<BY0){over=true;y=BY0-20}i>1?c.lineTo(X(l),y):c.moveTo(X(l),y)}c.stroke();c.restore();return over}
+    if(S.got.meas)curve(planck,'#FF9F0A',9);
+    if(S.got.old&&curve(rayleigh,'#ff453a',6))tx(c,'↑ 옛 이론은 끝없이 커져요',620,BY0+60,28,'#ff6b60');
+    if(S.got['new'])curve(planck,'#fff',4,[14,12]);
+    if(!S.got.meas&&!S.got.old&&!S.got['new'])tx(c,'버튼을 눌러 그래프를 그려 보세요',590,450,28,'#8e8e93');
+    var lx=110;[['meas','주황: 실제로 잰 값','#FF9F0A'],['old','빨강: 옛 이론','#ff6b60'],['new','흰 점선: 덩어리 생각','#fff']].forEach(function(k,i){if(S.got[k[0]])tx(c,k[1],lx+i*340,722,24,k[2],'left')});
+    note(c,'색과 그래프는 대략의 모형 · 높이 비율은 줄여서 그렸어요')},
+  done:function(S){return !!(S.got.meas&&S.got.old&&S.got['new'])}});
+function ln0(c,x1,y1,x2,y2){c.strokeStyle='#8e8e93';c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+
+/* p · 빛으로 전자 꺼내기: 빨강은 세게 해도 0, 자외선은 약해도 나온다 */
+var PE=[['rw','빨간빛 · 약하게',0,0],['rs','빨간빛 · 세게',0,1],['uw','자외선 · 약하게',1,0],['us','자외선 · 세게',1,1]];
+lab('sc-qp',{init:function(){return {now:null,T:0,e:[],acc:0,n:0,got:{}}},
+  act:function(a,S){S.now=a;S.T=0;S.e=[];S.acc=0;S.n=0},
+  draw:function(c,S,t,dt){
+    var k=PE.filter(function(p){return p[0]===S.now})[0],LX=150,LY=80,HX=520,HY=300;
+    box(c,330,HY,420,34,'#8e8e93',6);tx(c,'금속판',800,HY+26,24,'#d2d9e4');
+    box(c,LX-60,LY-40,120,70,'#48484a',16);tx(c,'빛',LX,LY+6,26);
+    if(k){S.T+=dt;var uv=k[2],hard=k[3],p=Math.min(1,S.T/.6),col=uv?'166,120,255':'255,69,58';
+      c.fillStyle='rgba('+col+','+(hard?.6:.22)+')';c.beginPath();c.moveTo(LX+30,LY+20);c.lineTo(LX+30+(HX+80-LX-30)*p,LY+20+(HY-LY-20)*p);c.lineTo(LX+30+(HX-80-LX-30)*p,LY+20+(HY-LY-20)*p);c.closePath();c.fill();
+      tx(c,k[1],LX+40,LY+100,26,uv?'#b79cff':'#ff6b60');
+      if(uv&&S.T>.6){S.acc+=dt*(hard?9:2);while(S.acc>=1){S.acc--;S.n++;S.e.push({x:HX-50+Math.random()*100,y:HY-12,vx:80+Math.random()*180,vy:-(120+Math.random()*90)})}}
+      for(var i=S.e.length-1;i>=0;i--){var e=S.e[i];e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.y<20||e.x>830){S.e.splice(i,1);continue}dot(c,e.x,e.y,13,'#64D2FF');tx(c,'−',e.x,e.y+8,24,'#000')}
+      tx(c,'튀어나온 전자',980,200,26,'#d2d9e4');tx(c,S.n+'개',980,265,56,'#64D2FF');
+      if(S.T>2)S.got[S.now]=1}
+    else tx(c,'빛을 골라 비춰 보세요',760,150,30,'#d2d9e4');
+    var all=PE.every(function(p){return S.got[p[0]]});
+    PE.forEach(function(p,i){var y=370+i*86;box(c,20,y,1080,76,'#111a26',12);tx(c,p[1],44,y+48,28,p[2]?'#b79cff':'#ff6b60','left');
+      if(!S.got[p[0]]){tx(c,'눌러 보기 전',480,y+48,26,'#48484a');return}
+      tx(c,p[2]?(p[3]?'전자 많이 나옴':'전자 조금 나옴'):'전자 0개',480,y+48,28,p[2]?'#64D2FF':'#8e8e93');
+      if(all){tx(c,'광자',690,y+48,24,'#8e8e93');var n=p[3]?8:3;for(var j=0;j<n;j++)dot(c,750+j*42,y+38,p[2]?15:7,p[2]?'#a678ff':'#ff453a')}});
+    note(c,'자외선은 눈에 안 보여 보라색으로 그렸어요 · 금속의 한 예')},
+  done:function(S){return PE.every(function(p){return S.got[p[0]]})}});
+
+/* a · 수소의 선 색: 칸 높이는 실제 에너지 비율 */
+var LV={2:640,3:330,4:221,5:170},EX0={3:190,4:310,5:430},LINE={3:[656,'#ff3b30','빨강'],4:[486,'#28d4e8','청록'],5:[434,'#7d5cff','보라']};
+lab('sc-qa',{init:function(){return {fall:{},hold:0,hy:0}},
+  act:function(a,S){var n=+a.slice(1);if(S.fall[n]===undefined)S.fall[n]=0},
+  grab:function(S,x,y){S.hold=0;[3,4,5].forEach(function(n){if(S.fall[n]===undefined&&Math.hypot(x-EX0[n],y-LV[n])<48)S.hold=n});if(S.hold)S.hy=LV[S.hold];return !!S.hold},
+  drag:function(S,x,y){if(S.hold)S.hy=Math.max(LV[S.hold],Math.min(LV[2],y))},
+  drop:function(S){var n=S.hold;S.hold=0;if(n&&S.hy>LV[2]-90)document.querySelector('#sc-qa [data-a="n'+n+'"]').click()},
+  draw:function(c,S,t,dt){
+    tx(c,'수소 원자 속 전자의 에너지 칸',290,60,28,'#d2d9e4');
+    [2,3,4,5].forEach(function(n){ln0(c,90,LV[n],500,LV[n]);tx(c,n+'칸',520,LV[n]+9,26,'#d2d9e4','left')});
+    tx(c,'↑ 에너지가 높다',90,120,22,'#8e8e93','left');tx(c,'전자를 끌어 2칸에 놓아요',290,700,26,'#64D2FF');
+    box(c,620,70,460,140,'#05070a',16);c.save();c.font='700 104'+FONT;c.textAlign='center';c.shadowColor='#ff5a1f';c.shadowBlur=30;c.lineJoin='round';c.strokeStyle='#ff7a45';c.lineWidth=7;c.strokeText('OPEN',850,178);c.shadowBlur=8;c.lineWidth=2;c.strokeStyle='#ffd9c2';c.strokeText('OPEN',850,178);c.restore();tx(c,'네온사인',850,240,24,'#d2d9e4');
+    var SX=600,SW0=480,SXf=function(l){return SX+SW0*(l-400)/300};
+    tx(c,'전구 빛을 색으로 나누면',SX,330,24,'#d2d9e4','left');
+    var g=c.createLinearGradient(SX,0,SX+SW0,0);[['0','#5b2bd6'],['0.25','#1f7bff'],['0.45','#20d070'],['0.6','#ffe23a'],['0.72','#ff9a1f'],['0.85','#ff3b30'],['1','#a31008']].forEach(function(s){g.addColorStop(+s[0],s[1])});box(c,SX,350,SW0,80,g,8);
+    tx(c,'수소 빛을 색으로 나누면',SX,500,24,'#d2d9e4','left');box(c,SX,520,SW0,120,'#05070a',8);c.strokeStyle='#48484a';c.lineWidth=2;c.strokeRect(SX,520,SW0,120);
+    var seen=0;[3,4,5].forEach(function(n){var f=S.fall[n],L=LINE[n];
+      if(f!==undefined){f=S.fall[n]=Math.min(2,f+dt);
+        if(f>.4&&f<1.3){var u=(f-.4)/.9,px=EX0[n]+(SXf(L[0])-EX0[n])*u,py=LV[2]+(580-LV[2])*u;c.strokeStyle=L[1];c.lineWidth=6;c.beginPath();for(var i=0;i<=60;i++){var a=px-60+i,b=py+Math.sin(i/(L[0]/45)+t*14)*12;i?c.lineTo(a,b):c.moveTo(a,b)}c.stroke()}
+        if(f>=1.3){seen++;c.fillStyle=L[1];c.fillRect(SXf(L[0])-4,522,8,116);tx(c,L[2],SXf(L[0]),674,24,L[1]);tx(c,n+'→2칸',SXf(L[0]),704,20,'#8e8e93')}}
+      var y=f===undefined?(S.hold===n?S.hy:LV[n]):LV[n]+(LV[2]-LV[n])*Math.min(1,f/.4);
+      dot(c,EX0[n],y,24,'#64D2FF');tx(c,'−',EX0[n],y+11,36,'#000')});
+    if(!seen)tx(c,'아직 아무 색도 안 나왔어요',SX+SW0/2,588,24,'#636366');
+    note(c,'에너지 칸 모형 · 수소는 다른 선도 더 있어요')},
+  done:function(S){return [3,4,5].every(function(n){return S.fall[n]>=1.3})}});
+
 function cover(c,t){
   var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
   var wx=1500;c.save();c.beginPath();c.rect(1020,80,wx-1020,640);c.clip();c.lineWidth=5;
