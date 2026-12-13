@@ -18,7 +18,7 @@ function wall(c,x,y0,y1,slits,gap){var y=y0;slits.forEach(function(s){box(c,x-9,
 function lab(id,o){
   var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
   var res=sc.querySelector('.res'),easy=sc.querySelector('.easy');
-  function reset(){S=o.init();t=0;res.classList.remove('on');easy.classList.remove('on');sc.classList.remove('hard');
+  function reset(){S=o.init();t=0;res.classList.remove('on');easy.classList.remove('on');
     [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
     [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
   function loop(ts){if(!run)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;
@@ -27,7 +27,7 @@ function lab(id,o){
   sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.g!=null){[].forEach.call(sc.querySelectorAll('.gbtn'),function(x){x.classList.toggle('sel',x===b)})}
     else if(b.dataset.a){if(b.dataset.a==='reset')reset();else{o.act(b.dataset.a,S,t);b.classList.add('used')}}
-    else if(b.dataset.ok){[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n');sc.classList.toggle('hard',b.dataset.ok==='n')}
+    else if(b.dataset.ok){[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n')}
     b.blur()});
   reset();
   reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
