@@ -6,7 +6,7 @@ if(window.RX6)RX6.ensure();
 function bindLab(scId,cvId,logId,reId,make){
   var cv=$(cvId);if(!cv)return;
   var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
-  c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
   /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
   Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
   function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
@@ -70,7 +70,7 @@ function drawPairs(c,pr,u,s){var o=pr.map(function(q){return {el:q.el,x:lerp(q.x
 
 /* 개념 · 라부아지에: 산화 수은 = 수은 + 산소 (양팔 저울 수평) */
 (function(){
-  var cv=$('#lavCv');if(!cv)return;var W=820,H=330,c=cv.getContext('2d'),d=Math.min(2,window.devicePixelRatio||1)*1.25;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  var cv=$('#lavCv');if(!cv)return;var W=820,H=330,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
   var rf=0,t0=0;
   function draw(t){
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');
@@ -93,7 +93,7 @@ function drawPairs(c,pr,u,s){var o=pr.map(function(q){return {el:q.el,x:lerp(q.x
 
 /* 개념 · 메테인 연소: 반응 전 분자 → 원자가 자리를 옮겨 → 반응 후 분자 (8초마다 되풀이) */
 (function(){
-  var cv=$('#eqCv');if(!cv)return;var W=1640,H=200,c=cv.getContext('2d'),d=Math.min(2,window.devicePixelRatio||1)*1.25;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  var cv=$('#eqCv');if(!cv)return;var W=1640,H=200,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
   var s=1.25,y=96;
   var R0=[['CH4',170,y],['O2',400,y-36],['O2',400,y+36]],R1=[['CO2',1100,y],['H2O',1340,y-30],['H2O',1490,y+30]];
   var pr=rearr(R0,R1,s),rf=0,t0=0;
@@ -126,16 +126,16 @@ function drawPairs(c,pr,u,s){var o=pr.map(function(q){return {el:q.el,x:lerp(q.x
 /* 표지 모션: 불꽃 둘레를 도는 메테인·산소 분자, 아래에 저울 실루엣 (숫자 없음) */
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1220');g.addColorStop(.7,'#1a2032');g.addColorStop(1,'#241c16');c.fillStyle=g;c.fillRect(0,0,W,H);
-  var cx0=1440,cy0=470;
+  var cx0=1440,cy0=380;
   var gl=c.createRadialGradient(cx0,cy0+40,30,cx0,cy0+40,560);gl.addColorStop(0,'rgba(255,170,80,.30)');gl.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=gl;c.fillRect(700,0,1220,1080);
   /* 저울 실루엣 */
-  c.globalAlpha=.35;c.fillStyle='#8e9aa8';c.beginPath();c.moveTo(cx0-30,880);c.lineTo(cx0+30,880);c.lineTo(cx0+10,690);c.lineTo(cx0-10,690);c.closePath();c.fill();
-  rr(c,cx0-360,684,720,16,8,'#cfd6de');rr(c,cx0-200,878,400,18,9,'#8e9aa8');c.globalAlpha=1;
+  c.globalAlpha=.35;c.fillStyle='#8e9aa8';c.beginPath();c.moveTo(cx0-30,706);c.lineTo(cx0+30,706);c.lineTo(cx0+10,556);c.lineTo(cx0-10,556);c.closePath();c.fill();
+  rr(c,cx0-360,550,720,16,8,'#cfd6de');rr(c,cx0-200,704,400,18,9,'#8e9aa8');c.globalAlpha=1;
   /* 불꽃 */
-  rr(c,cx0-40,610,80,60,10,'#3c4652');flame(c,cx0,612,1.25,t,1.3);
+  rr(c,cx0-40,478,80,58,10,'#3c4652');flame(c,cx0,480,1.25,t,1.3);
   /* 분자: 반응물(메테인·산소)이 불꽃 둘레를 돈다 */
   var M=['CH4','O2','O2','CH4','O2','O2'];
-  M.forEach(function(f,i){var a=t*.3+i*Math.PI/3,x=cx0+Math.cos(a)*400,y=cy0-50+Math.sin(a)*240,fd=Math.max(0,Math.min(1,(600-y)/50));if(fd<=0)return;c.globalAlpha=fd;RX3.drawMol(c,f,x,y,1.7,t*.4+i);c.globalAlpha=1});
+  M.forEach(function(f,i){var a=t*.3+i*Math.PI/3,x=cx0+Math.cos(a)*400,y=cy0-40+Math.sin(a)*200,fd=Math.max(0,Math.min(1,(480-y)/50));if(fd<=0)return;c.globalAlpha=fd;RX3.drawMol(c,f,x,y,1.7,t*.4+i);c.globalAlpha=1});
   sparkles(c,W,H,t,26,'#ffe9c0',.3);
 };
 

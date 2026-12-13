@@ -1,7 +1,7 @@
 /* 화학 반응 5차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 3가지 (원본: g3/reaction/src/react5-core.js)
    RX5.createPpt()   탐구 1 · 아이오딘화 칼륨 + 질산 은 (앙금 생성)
                      병 옆 손잡이를 끌어 두 수용액의 양을 5~10 mL 사이에서 고르고, 두 병을 끌어 전자저울에 올린다 → 반응 전 질량 기록
-                     한 병을 들어 다른 병 위로 가져가면 기울어져 부어진다 → 노란색 앙금 → 빈 병도 저울에 다시 올리면 반응 후 질량 기록
+                     한 병을 들어 다른 병 쪽으로 가져가면 저절로 부어지고 빈 병은 실험대에 놓인다 → 노란색 앙금 → 빈 병도 저울에 다시 올리면 반응 후 질량 기록
    RX5.createEgg()   탐구 2 · 달걀 껍데기 + 묽은 염산 (기체 발생), 단단한 플라스틱병
                      뚜껑을 끌어 병 입구에 닫거나 저울 위 빈자리에 둔다 → 병을 옆으로 끌어 기울이면 유리병 속 염산이 쏟아져 반응
                      생긴 이산화 탄소 입자가 닫힌 병에서는 갇히고, 열린 병에서는 빠져나간다 → 저울 숫자와 질량-시간 그래프가 함께 변한다
@@ -55,7 +55,7 @@ function createPpt() {
   var DEN = { ki: 1.036, ag: 1.042 }, GLASS = [23.05, 23.08];
   var S, queue = [], runs = 0, drag = null, t = 0;
   function bottle(i) { var k = i ? 'ag' : 'ki', v = 5, o = { i: i, k: k, g: GLASS[i], v: v, comp: {}, m: v * DEN[k], x: DESK[i], y: BY0, at: 'd' + i, tilt: 0, cloud: 0, sed: 0, mixT: 0 }; o.comp[k] = v; return o; }
-  function reset() { S = { B: [bottle(0), bottle(1)], ph: 0, hold: 0, before: null, after: null, msg: '', msgT: 0, pour: null, src: null }; drag = null; }
+  function reset() { S = { B: [bottle(0), bottle(1)], ph: 0, hold: 0, before: null, after: null, msg: '', msgT: 0, pour: null, auto: null, src: null }; drag = null; }
   function say(m, d) { S.msg = m; S.msgT = d || 3.6; }
   function onPan(b) { return b.at === 'p0' || b.at === 'p1'; }
   function reading() { var s = 0, n = 0; S.B.forEach(function (b) { if (onPan(b) && !(drag && drag.b === b)) { s += b.g + b.m; n++; } }); return { v: s, n: n }; }
@@ -65,11 +65,24 @@ function createPpt() {
   function free(id, me) { return !S.B.some(function (b) { return b !== me && b.at === id; }); }
   function mouth(b) { var a = b.tilt * DEG, cx = b.x, cy = b.y - BH / 2, dx = 0, dy = -BH / 2 - 4; return { x: cx + dx * Math.cos(a) - dy * Math.sin(a), y: cy + dx * Math.sin(a) + dy * Math.cos(a) }; }
   function grip(b) { var lv = b.y - 6 - vol(b) / CAP * 128; return { x: b.x + BW / 2 + 22, y: lv }; }
+  /* 다른 병 쪽으로 가져가면: 붓는 자세 → 다 붓고 → 빈 병은 실험대에 내려놓음 */
+  function startPour(b) { var o = S.B[1 - b.i]; b.at = 'air'; S.auto = { from: b, to: o, dir: b.x < o.x ? 1 : -1, back: null }; drag = null; }
+  function autoStep(dt) {
+    var u = S.auto; if (!u) return; var A = u.from, T = u.to, k = Math.min(1, dt * 7);
+    if (!u.back && S.ph === 2) { S.pour = null; u.back = spots().filter(function (s) { return s[0].charAt(0) === 'd' && free(s[0], A); })[0]; }
+    var tx = u.back ? u.back[1] : T.x - u.dir * 82, ty = u.back ? u.back[2] : T.y - 170;
+    A.x += (tx - A.x) * k; A.y += (ty - A.y) * k;
+    if (Math.hypot(tx - A.x, ty - A.y) < 4) {
+      if (u.back) { A.at = u.back[0]; A.x = tx; A.y = ty; S.auto = null; }
+      else S.pour = { from: A, to: T, dir: u.dir };
+    }
+  }
   function step(dt) {
     t += dt; if (S.msgT > 0) S.msgT -= dt;
+    autoStep(dt);
     S.B.forEach(function (b) {
       var want = 0;
-      if (drag && drag.b === b && S.pour && S.pour.from === b) want = S.pour.dir * 112;
+      if (S.pour && S.pour.from === b) want = S.pour.dir * 112;
       b.tilt += (want - b.tilt) * Math.min(1, dt * 7);
       if (b.mixT > 0) { b.mixT += dt; b.cloud = Math.min(1, b.cloud + dt * 1.2); if (b.mixT > 3) b.sed = Math.min(1, b.sed + dt * .25); }
     });
@@ -94,7 +107,7 @@ function createPpt() {
     if (S.ph === 0) {
       S.before = r; S.ph = 1; S.vols = [S.B[0].comp.ki, S.B[1].comp.ag];
       queue.push('<b>① 반응 전</b> 아이오딘화 칼륨 ' + Math.round(S.vols[0]) + ' mL · 질산 은 ' + Math.round(S.vols[1]) + ' mL → 전체 <b>' + r + ' g</b>');
-      say('반응 전 전체 질량을 기록했어요. 한 병을 들어 다른 병 위에서 부어요', 6);
+      say('반응 전 질량을 기록했어요. 한 병을 들어 다른 병 쪽으로 가져가요', 6);
     } else {
       S.after = r; S.ph = 3; runs++;
       queue.push('<b>② 반응 후</b> 노란색 앙금 · 전체 <b>' + r + ' g</b> (반응 전 ' + S.before + ' g)');
@@ -104,7 +117,7 @@ function createPpt() {
   function bannerText() {
     if (S.msgT > 0) return S.msg;
     if (S.ph === 0) return '병 옆 손잡이로 양(5~10 mL)을 정하고, 두 병을 끌어 저울 위에 올려요';
-    if (S.ph === 1) return '한 병을 들어 다른 병 위로 가져가 부어요';
+    if (S.ph === 1) return '한 병을 들어 다른 병 쪽으로 가져가면 저절로 부어져요';
     if (S.ph === 2) return '빈 병도 저울 위에 다시 올려요';
     return '반응 전 ' + S.before + ' g · 반응 후 ' + S.after + ' g · [처음으로]로 양을 바꿔 또 해요';
   }
@@ -143,10 +156,10 @@ function createPpt() {
     balance(c, BX0, BX1, PY, BY0, r.n ? g1(r.v) : '0.0', true);
     /* 실험대 자리 표시 */
     DESK.forEach(function (x, i) { if (free('d' + i)) { c.save(); c.setLineDash([8, 8]); box(c, x - BW / 2 - 6, BY0 - BH - 6, BW + 12, BH + 10, 14, null, 'rgba(255,255,255,.18)', 2); c.restore(); } });
-    var order = S.B.slice().sort(function (p, q) { return (drag && drag.b === p) ? 1 : (drag && drag.b === q) ? -1 : 0; });
+    var held = drag ? drag.b : S.auto ? S.auto.from : null, order = S.B.slice().sort(function (p, q) { return held === p ? 1 : held === q ? -1 : 0; });
     order.forEach(function (b) {
       drawBottle(c, b);
-      var lift = drag && drag.b === b;
+      var lift = (drag && drag.b === b) || (S.auto && S.auto.from === b);
       if (!lift || Math.abs(b.tilt) < 30) {
         var lab = b.mixT ? '섞인 용액' : vol(b) < 0.05 ? '빈 병' : name(b.k);
         tag(c, lab, b.x, b.y - BH - 40, b.mixT ? '#ffe08a' : '#f5f5f7', 20);
@@ -161,6 +174,7 @@ function createPpt() {
   }
   function hitB(b, x, y) { return Math.abs(x - b.x) < BW / 2 + 6 && y < b.y + 4 && y > b.y - BH - 6; }
   function down(x, y) {
+    if (S.auto) return false;
     if (S.ph === 0) for (var i = 0; i < 2; i++) { var b = S.B[i]; if (onPan(b)) continue; var gp = grip(b); if (Math.abs(x - gp.x) < 30 && Math.abs(y - gp.y) < 34) { drag = { b: b, grip: true }; return true; } }
     for (var j = 1; j >= 0; j--) { var bb = S.B[j]; if (hitB(bb, x, y)) { drag = { b: bb, dx: bb.x - x, dy: bb.y - y }; return true; } }
     return false;
@@ -169,16 +183,16 @@ function createPpt() {
     if (!drag) return; var b = drag.b;
     if (drag.grip) { var v = clamp(Math.round((b.y - 6 - y) / 128 * CAP), 5, 10); b.comp[b.k] = v; b.m = v * DEN[b.k]; return; }
     b.x = clamp(x + drag.dx, 70, W - 70); b.y = clamp(y + drag.dy, BH + 90, BY0);
-    var o = S.B[1 - b.i], top = o.y - BH;
-    S.pour = null;
-    if (vol(b) > 0.01 && Math.abs(b.x - o.x) < 150 && Math.abs(b.x - o.x) > 30 && b.y < top + 10) {
+    var o = S.B[1 - b.i];
+    if (vol(b) > 0.01 && Math.abs(b.x - o.x) < 200 && b.y < o.y - 50) {
       if (S.ph === 0) { if (S.msgT <= 0) say('먼저 두 병을 저울에 올려 반응 전 질량을 재요', 3); }
-      else S.pour = { from: b, to: o, dir: b.x < o.x ? 1 : -1 };
+      else if (S.ph === 1) startPour(b);
     }
   }
   function up() {
     if (!drag) return; var b = drag.b; S.pour = null;
     if (drag.grip) { drag = null; return; }
+    if (S.ph === 1 && vol(b) > 0.01 && Math.abs(b.x - S.B[1 - b.i].x) < 150) { startPour(b); return; }
     var best = null, bd = 140; spots().forEach(function (s) { if (!free(s[0], b)) return; var d = Math.hypot(s[1] - b.x, s[2] - b.y); if (d < bd) { bd = d; best = s; } });
     if (!best) best = spots().filter(function (s) { return s[0] === b.at; })[0];
     b.at = best[0]; b.x = best[1]; b.y = best[2];

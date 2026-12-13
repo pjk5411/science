@@ -4,7 +4,7 @@ try{
 function bindLab(scId,cvId,logId,reId,make){
   var cv=$(cvId);if(!cv)return;
   var c=hiDPI(cv,1120,760),core=RX1[make](),rf=0,lt=0,drag=false,log=$(logId);
-  c=cv.getContext('2d');var d=Math.min(2,window.devicePixelRatio||1)*1.25;c.setTransform(d,0,0,d,0,0);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
   function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
     core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:23px;line-height:1.45;margin-top:10px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);e.scrollIntoView({block:'nearest'})});
     rf=requestAnimationFrame(lp)}
