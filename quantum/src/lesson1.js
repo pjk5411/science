@@ -1,6 +1,6 @@
 /* 양자역학 1장 · 그림과 모의실험 · jaeverse 과학 박재국
    틈·거리·파장·빠르기는 모두 보기 좋게 과장한 모형이다. */
-var W=1120,H=720,TAU=6.2832,FONT='px Pretendard Variable, Pretendard, system-ui, sans-serif';
+var W=1120,H=780,TAU=6.2832,FONT='px Pretendard Variable, Pretendard, system-ui, sans-serif';
 function hi(cv,w,h){var d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
 function tx(c,s,x,y,px,col,al){c.fillStyle=col||'#f5f5f7';c.font='600 '+(px||24)+FONT;c.textAlign=al||'center';c.fillText(s,x,y)}
 function box(c,x,y,w,h,f,r){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
@@ -11,7 +11,7 @@ function env(u){var a=2.2*u;return a?Math.pow(Math.sin(a)/a,2):1}
 function I2(u){return env(u)*Math.pow(Math.cos(u*11),2)}
 function I1(u){return env(u)}
 function sample(f){for(;;){var u=Math.random()*2-1;if(Math.random()<f(u))return u}}
-function strip(c,x,y,w,h,f,col){box(c,x,y,w,h,'#05070a');for(var i=0;i<w;i+=2){c.globalAlpha=f(i/w*2-1);c.fillStyle=col;c.fillRect(x+i,y,2,h)}c.globalAlpha=1;c.strokeStyle='#48484a';c.strokeRect(x,y,w,h)}
+function strip(c,x,y,w,h,f,col){box(c,x,y,w,h,'#05070a');for(var i=0;i<w;i+=2){c.globalAlpha=f(i/w*2-1);c.fillStyle=col;c.fillRect(x+i,y,2,h)}c.globalAlpha=1;c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(x,y,w,h)}
 function wall(c,x,y0,y1,slits,gap){var y=y0;slits.forEach(function(s){box(c,x-9,y,18,s-gap/2-y,'#8e8e93',3);y=s+gap/2});box(c,x-9,y,18,y1-y,'#8e8e93',3)}
 
 /* 한 장면 = {S:처음 상태, act(name,S), draw(c,S,t,dt), done(S)} */
@@ -19,13 +19,14 @@ function lab(id,o){
   var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
   var res=sc.querySelector('.res'),easy=sc.querySelector('.easy');
   function reset(){S=o.init();t=0;res.classList.remove('on');easy.classList.remove('on');sc.classList.remove('hard');
-    [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')})}
+    [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
+    [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
   function loop(ts){if(!run)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;
     c.clearRect(0,0,W,H);box(c,0,0,W,H,'#0b1119',16);o.draw(c,S,t,dt);
     if(o.done(S))res.classList.add('on');rf=requestAnimationFrame(loop)}
   sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.g!=null){[].forEach.call(sc.querySelectorAll('.gbtn'),function(x){x.classList.toggle('sel',x===b)})}
-    else if(b.dataset.a){if(b.dataset.a==='reset')reset();else o.act(b.dataset.a,S,t)}
+    else if(b.dataset.a){if(b.dataset.a==='reset')reset();else{o.act(b.dataset.a,S,t);b.classList.add('used')}}
     else if(b.dataset.ok){[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n');sc.classList.toggle('hard',b.dataset.ok==='n')}
     b.blur()});
   reset();
@@ -33,13 +34,13 @@ function lab(id,o){
 }
 
 /* 2 · 구슬 */
-lab('sc-q2',{init:function(){return {fly:[],marks:[],n:0,q:0,acc:0}},
+lab('sc-q2',{init:function(){return {fly:[],marks:[],n:0,q:0,acc:.04}},
   act:function(a,S){S.q+=a==='one'?1:50},
   draw:function(c,S,t,dt){
-    var SX=60,SY=360,WX=520,EX=960,slits=[270,450],gap=60;
-    S.acc+=dt;while(S.q>0&&(S.q===1||S.acc>.04)){S.acc=Math.max(0,S.acc-.04);S.q--;
-      var yw=Math.random()<.65?slits[Math.random()*2|0]+(Math.random()-.5)*(gap-22):150+Math.random()*420;S.fly.push({p:0,yw:yw})}
-    wall(c,WX,70,650,slits,gap);box(c,EX,70,26,580,'#2c2c2e',4);
+    var SX=60,SY=390,WX=520,EX=960,slits=[300,480],gap=60;
+    if(S.q)S.acc+=dt;else S.acc=.04;while(S.q>0&&S.acc>=.04){S.acc-=.04;S.q--;
+      var yw=Math.random()<.65?slits[Math.random()*2|0]+(Math.random()-.5)*(gap-22):180+Math.random()*420;S.fly.push({p:0,yw:yw})}
+    wall(c,WX,70,710,slits,gap);box(c,EX,70,26,640,'#2c2c2e',4);
     box(c,SX-30,SY-34,60,68,'#48484a',12);tx(c,'구슬 발사기',SX+20,SY+74,22);tx(c,'틈 두 개',WX,52,22);tx(c,'자국 판',EX+13,52,22);
     for(var i=S.fly.length-1;i>=0;i--){var b=S.fly[i];b.p+=dt*1.5;
       var pass=slits.some(function(s){return Math.abs(b.yw-s)<gap/2-9}),x=SX+(EX-SX)*b.p,y=SY+(b.yw-SY)*(x-SX)/(WX-SX);
@@ -56,7 +57,7 @@ function waveI(y,two){var ss=two?[-70,70]:[-70],re=0,im=0,L=460;ss.forEach(funct
 lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
   act:function(a,S){S.two=a==='w2';S.T=0},
   draw:function(c,S,t,dt){
-    var WX=300,EX=760,cy=360,y0=60,y1=660,on=S.two!==null;if(on)S.T+=dt;
+    var WX=300,EX=760,cy=390,y0=60,y1=720,on=S.two!==null;if(on)S.T+=dt;
     var ss=S.two===false?[cy-70]:[cy-70,cy+70];
     if(on){var d=img.data,front=S.T*220;
       for(var j=0;j<GH;j++)for(var i=0;i<GW;i++){var x=40+i*(EX-40)/GW,y=y0+j*(y1-y0)/GH,v=0,k=TAU/46,w=TAU*2;
@@ -67,11 +68,11 @@ lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
     else{box(c,40,y0,EX-40,y1-y0,'#12304f');tx(c,'잔잔한 물',160,cy,24,'#9fb8d0')}
     wall(c,WX,y0,y1,ss,30);tx(c,'틈',WX,44,22);
     if(on&&S.T>3)S.got[S.two?2:1]=1;
-    [[2,830],[1,980]].forEach(function(k){tx(c,'틈 '+k[0]+'개',k[1]+45,44,24);box(c,k[1],y0,90,y1-y0,'#05070a');
+    [[1,830],[2,980]].forEach(function(k){tx(c,'틈 '+k[0]+'개',k[1]+45,44,24);box(c,k[1],y0,90,y1-y0,'#05070a');
       if(S.got[k[0]]){for(var y=y0;y<y1;y+=3){c.globalAlpha=Math.min(1,waveI(y-cy,k[0]===2));c.fillStyle='#64D2FF';c.fillRect(k[1],y,90,3)}c.globalAlpha=1}
       c.strokeStyle='#48484a';c.strokeRect(k[1],y0,90,y1-y0)});
     note(c,'오른쪽 띠 = 끝에 닿은 물결의 세기 (밝을수록 셈) · 위에서 본 모형')},
-  done:function(S){return !!S.got[2]}});
+  done:function(S){return !!(S.got[1]&&S.got[2])}});
 
 /* 4 · 빛 */
 lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
@@ -85,10 +86,10 @@ lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
       c.globalAlpha=.2;ss.forEach(function(s){c.fillStyle='#ff453a';c.beginPath();c.moveTo(WX+10,s);c.lineTo(EX,y-95);c.lineTo(EX,y+95);c.fill()});c.globalAlpha=1;
       if(S.T>.6)S.got[S.now]=1}
     tx(c,'흰 화면을 정면에서 본 모습',60,336,24,'#d2d9e4','left');
-    [[2,370,I2],[1,540,I1]].forEach(function(k){tx(c,'틈 '+k[0]+'개',60,k[1]+68,26,'#f5f5f7','left');
-      if(S.got[k[0]])strip(c,200,k[1],860,115,k[2],'#ff453a');else{box(c,200,k[1],860,115,'#05070a');tx(c,'아직 안 비춤',630,k[1]+66,22,'#636366')}});
+    [[1,370,I1],[2,570,I2]].forEach(function(k){tx(c,'틈 '+k[0]+'개',60,k[1]+90,26,'#f5f5f7','left');
+      if(S.got[k[0]])strip(c,200,k[1],860,160,k[2],'#ff453a');else{box(c,200,k[1],860,160,'#05070a');tx(c,'아직 안 비춤',630,k[1]+88,22,'#636366')}});
     note(c,'틈·거리·무늬 간격은 크게 과장 · 레이저는 눈에 비추지 않아요')},
-  done:function(S){return !!S.got[2]}});
+  done:function(S){return !!(S.got[1]&&S.got[2])}});
 
 /* 점 화면 */
 var SX0=60,SW=1000;
@@ -99,29 +100,29 @@ lab('sc-q5',{init:function(){return {m:'',d:[],acc:0,low:0}},
   act:function(a,S){S.m=a;S.d=[];S.acc=0},
   draw:function(c,S,t,dt){
     tx(c,'빛 검출기 화면 (틈 2개)',60,90,28,'#d2d9e4','left');
-    if(S.m==='hi')strip(c,SX0,130,SW,460,I2,'#ff453a');
-    else if(S.m==='mid'){S.acc+=dt*900;while(S.acc>=1){S.acc--;S.d.push([sample(I2),Math.random()]);if(S.d.length>1800)S.d.shift()}dots(c,S.d,130,460,'#ff6b60',2.2)}
+    if(S.m==='hi')strip(c,SX0,130,SW,580,I2,'#ff453a');
+    else if(S.m==='mid'){S.acc+=dt*900;while(S.acc>=1){S.acc--;S.d.push([sample(I2),Math.random()]);if(S.d.length>1800)S.d.shift()}dots(c,S.d,130,580,'#ff6b60',2.2)}
     else if(S.m==='lo'){S.acc+=dt;if(S.acc>.9&&S.d.length<14){S.acc=0;S.d.push([sample(I2),Math.random()]);S.low++}
-      dots(c,S.d,130,460,'#ff6b60',7);var p=S.d[S.d.length-1];if(p&&S.acc<.5&&S.d.length<14){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(SX0+(p[0]+1)/2*SW,136+p[1]*448,10+S.acc*50,0,TAU);c.stroke()}
+      dots(c,S.d,130,580,'#ff6b60',7);var p=S.d[S.d.length-1];if(p&&S.acc<.5&&S.d.length<14){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(SX0+(p[0]+1)/2*SW,136+p[1]*568,10+S.acc*50,0,TAU);c.stroke()}
       tx(c,'도착한 점: '+S.d.length+'개',W-60,90,26,'#f5f5f7','right')}
-    else{box(c,SX0,130,SW,460,'#05070a');tx(c,'빛의 세기를 골라 보세요',560,370,26,'#8e8e93')}
+    else{box(c,SX0,130,SW,580,'#05070a');tx(c,'빛의 세기를 골라 보세요',560,430,26,'#8e8e93')}
     note(c,'점이 찍히는 빠르기는 보기 좋게 느리게 했어요')},
   done:function(S){return S.low>=5}});
 
 /* 6·7 · 하나씩 쌓기 */
 function pile(id,col,name){
-  lab(id,{init:function(){return {d:[],q:0,snap:[]}},
-    act:function(a,S){if(S.d.length+S.q<6000)S.q+=+a.slice(1)},
+  lab(id,{init:function(){return {d:[],q:0}},
+    act:function(a,S){var n=+a.slice(1),have=S.d.length+S.q;if(n===1){if(have<6000)S.q++}else if(n>have)S.q+=n-have},
     draw:function(c,S,t,dt){
-      if(S.q){var n=Math.min(S.q,Math.max(1,Math.round(S.q*dt*3)));for(var i=0;i<n;i++)S.d.push([sample(I2),Math.random()]);S.q-=n;
-        if(!S.q&&(!S.snap.length||S.d.length>S.snap[S.snap.length-1].length*3)){S.snap.push(S.d.slice());if(S.snap.length>3)S.snap.shift()}}
-      tx(c,'도착한 '+name+': '+S.d.length+'개',60,64,30,'#f5f5f7','left');
-      dots(c,S.d,90,330,col,S.d.length<40?6:S.d.length<400?3.6:2);
-      tx(c,'지나온 기록',60,462,24,'#d2d9e4','left');
-      var y=478;S.snap.forEach(function(s){box(c,SX0,y,SW,56,'#05070a');for(var i=0;i<s.length;i++)dot(c,SX0+(s[i][0]+1)/2*SW,y+4+s[i][1]*48,s.length<60?3:1.3,col);
-        tx(c,s.length+'개',W-40,y+36,22,'#d2d9e4','right');y+=64});
+      if(S.q){var n=Math.min(S.q,Math.max(1,Math.round(S.q*dt*3)));for(var i=0;i<n;i++)S.d.push([sample(I2),Math.random()]);S.q-=n}
+      tx(c,'도착한 '+name+': '+S.d.length+'개',60,52,30,'#f5f5f7','left');
+      dots(c,S.d,74,300,col,S.d.length<40?6:S.d.length<400?3.6:2);
+      tx(c,'개수별 비교',60,414,26,'#d2d9e4','left');
+      [1,10,100,1000].forEach(function(n,k){var y=430+k*78;tx(c,n+'개',60,y+44,26,'#f5f5f7','left');box(c,170,y,890,70,'#05070a');
+        c.strokeStyle='#48484a';c.strokeRect(170,y,890,70);
+        if(S.d.length>=n)for(var i=0;i<n;i++)dot(c,170+(S.d[i][0]+1)/2*890,y+5+S.d[i][1]*60,n<60?3.2:n<500?2.2:1.4,col)});
       note(c,'양자역학 예측대로 만든 모의실험')},
-    done:function(S){return S.d.length>=800&&!S.q}});
+    done:function(S){return S.d.length>=1000&&!S.q}});
 }
 pile('sc-q6','#ff6b60','광자');
 pile('sc-q7','#64D2FF','전자');
@@ -136,7 +137,7 @@ lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0}},
     var det=S.now==='on';box(c,WX+22,y-66,170,44,det?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':'검출기 꺼짐',WX+107,y-37,22,det?'#000':'#8e8e93');
     if(S.q){var x=240+(t*900%660);dot(c,x,y+(x>WX?((t*7|0)%2?30:-30):0),7,'#64D2FF');
       var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}
-    [['off','검출기 끔',230],['on','검출기 켬',470]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,190,'#64D2FF',1.8)});
+    [['off','검출기 끔',250],['on','검출기 켬',520]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
     note(c,'양자역학 예측대로 만든 모의실험 · 거리와 크기는 과장')},
   done:function(S){return S.on.length>=2500&&S.off.length>=2500}});
 
