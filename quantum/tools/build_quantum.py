@@ -7,8 +7,8 @@ import re, sys, json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
 CH = sys.argv[2] if len(sys.argv) > 2 else '1'
-CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광'}[CH]
-TOTAL = {'1': 12, '2': 10}[CH]
+CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광', '3': '중첩'}[CH]
+TOTAL = {'1': 12, '2': 10, '3': 9}[CH]
 # 「② 눌러 보기」 옆 안내: 결과가 열리려면 무엇을 눌러야 하는지
 CAPS = {'1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '둘 다', 'b': '버튼 세 개 모두', 'p': '네 가지 모두', 'a': '전자 세 개 모두'},
         '2': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다'}}
@@ -39,8 +39,8 @@ def lab(n, short, h1, guess, btns, say, easy, script):
   <div class="head"><div class="tag">{tag}</div><h1>{h1}</h1></div>
   <canvas id="cv{n}" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
-    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>
-    <div class="box"><div class="cap">② 눌러 보기 · {CAPS[CH].get(n, "")}</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    {f'<div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>' if g else ''}
+    <div class="box"><div class="cap">② 눌러 보기 · {CAPS.get(CH, {}).get(n, "")}</div><div class="as{three}">{b}<button class="abtn rst" data-a="reset">처음으로</button></div></div>
     <div class="box res"><div class="say">{say}</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
       <div class="easy">{easy}</div></div>
@@ -165,7 +165,7 @@ head = re.sub(r'<title>.*?</title>', f'<title>양자역학 {CH}장 · {"왜 나�
 head = head.replace('content="heat-1"', f'content="quantum-{CH}"')
 head = re.sub(r'<style id="cvwait">.*?</style>', '', head, flags=re.S)
 head = re.sub(r'<!--\n 열 단원.*?-->', '<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->', head, flags=re.S)
-head = head.replace('</head>', '<style>\n' + (R / 'quantum/src/lesson1.css').read_text(encoding='utf-8') + '</style></head>')
+head = head.replace('</head>', '<style>\n' + (R / 'quantum/src/lesson1.css').read_text(encoding='utf-8') + (lambda x: x.read_text(encoding='utf-8') if x.exists() else '')(R / f'quantum/src/lesson{CH}.css') + '</style></head>')
 assert 'var SECT={"1": "온도와 입자 운동"};' in tail
 tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT={"' + CH + '": "' + CHNAME + '"};')
 a = tail.index('try{\n/* ============================================================\n   열 단원 공통')
