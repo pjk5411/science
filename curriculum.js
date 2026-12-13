@@ -143,6 +143,7 @@ export const UNITS = [
       { id: 'reaction-3', n: 3, title: '화학 반응을 표현하는 화학 반응식', std: ['9과16-02'], page: 'lesson3.html' },
       { id: 'reaction-4', n: 4, title: '화학 반응식으로 알 수 있는 것', std: ['9과16-02'], page: 'lesson4.html' },
       { id: 'reaction-5', n: 5, title: '화학 반응에서 보존되는 질량', std: ['9과16-03'], page: 'lesson5.html' },
+      { id: 'reaction-6', n: 6, title: '화학 반응에서 보존되는 질량 (2)', std: ['9과16-03'], page: 'lesson6.html' },
     ],
   },
 ];
