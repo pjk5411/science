@@ -148,23 +148,23 @@ function createBench() {
 function createLens() {
   var N = 12, t = 0, p, q, drag, queue, said;
   var BX = [30, 590], BY = 76, BW = 500, BH = 420;
-  var HEAT = { x: 130, y: 664, hx: 270, hy: 570 }, PLUG = { x: 690, y: 664, hx: 830, hy: 570 };
+  var HEAT = { x: 130, y: 700, hx: 270, hy: 626 }, PLUG = { x: 636, y: 700, hx: 830, hy: 626 };
   var heatOn, plugOn, hp, pp;
   function reset() { p = 0; q = 0; drag = null; queue = []; said = {}; heatOn = false; plugOn = false; hp = { x: HEAT.x, y: HEAT.y }; pp = { x: PLUG.x, y: PLUG.y }; }
-  function water(c, x, y, a) { atom(c, x + Math.cos(a - .91) * 27, y + Math.sin(a - .91) * 27, 'H', 13); atom(c, x + Math.cos(a + .91) * 27, y + Math.sin(a + .91) * 27, 'H', 13); atom(c, x, y, 'O', 22); }
-  function solid(i) { var col = i % 4, row = Math.floor(i / 4); return { x: BX[0] + 80 + col * 112 + (row % 2) * 30 - 15, y: BY + 178 + row * 100, a: 1.571 + (row % 2) * .5 }; }
+  function water(c, x, y, a) { atom(c, x + Math.cos(a - .91) * 30, y + Math.sin(a - .91) * 30, 'H', 16); atom(c, x + Math.cos(a + .91) * 30, y + Math.sin(a + .91) * 30, 'H', 16); atom(c, x, y, 'O', 26); }
+  function solid(i) { var col = i % 4, row = Math.floor(i / 4); return { x: BX[0] + 80 + col * 112 + (row % 2) * 30 - 15, y: BY + 170 + row * 96, a: 1.571 + (row % 2) * .5 }; }
   function liquid(x0, i, sp) {
     var col = i % 4, row = Math.floor(i / 4);
-    return { x: x0 + 74 + col * 118 + 26 * Math.sin(t * sp * (1 + hash(i)) + i * 2) + (row % 2) * 22 - 10, y: BY + 215 + row * 76 + 18 * Math.cos(t * sp * (1.2 + hash(i + 3)) + i), a: t * sp * (hash(i + 9) - .5) * 2 + i };
+    return { x: x0 + 84 + col * 108 + 18 * Math.sin(t * sp * (1 + hash(i)) + i * 2) + (row % 2) * 18 - 10, y: BY + 186 + row * 82 + 14 * Math.cos(t * sp * (1.2 + hash(i + 3)) + i), a: t * sp * (hash(i + 9) - .5) * 2 + i };
   }
   function step(dt) {
     t += dt;
-    if (heatOn && p < 1) { p = Math.min(1, p + dt / 7); if (p >= 1 && !said.p) { said.p = 1; queue.push('<b>얼음 → 물</b> 물 분자 ' + N + '개가 그대로예요. 배열과 움직임만 달라졌어요.'); } }
-    if (plugOn && q < 1) { q = Math.min(1, q + dt / 10); if (q >= 1 && !said.q) { said.q = 1; queue.push('<b>물 전기 분해</b> 물 분자 0개 · 수소 분자 12개 · 산소 분자 6개. 원자는 H 24개, O 12개 그대로예요.'); } }
+    if (heatOn && p < 1) { p = Math.min(1, p + dt / 7); if (p >= 1 && !said.p) { said.p = 1; queue.push('<b>얼음 → 물</b> 물 분자 ' + N + '개 그대로'); } }
+    if (plugOn && q < 1) { q = Math.min(1, q + dt / 10); if (q >= 1 && !said.q) { said.q = 1; queue.push('<b>전기 분해</b> 수소 12 · 산소 6개'); } }
   }
   function frame(c, i, title) {
     box(c, BX[i], BY, BW, BH, 22, 'rgba(140,190,240,.07)', 'rgba(190,225,255,.45)', 3);
-    txt(c, title, BX[i] + BW / 2, 52, '#f5f5f7', 32);
+    txt(c, title, BX[i] + BW / 2, 52, '#f5f5f7', 40);
   }
   function drawIce(c) {
     frame(c, 0, '얼음을 가열하기');
@@ -180,24 +180,24 @@ function createLens() {
     var x0 = BX[1];
     if (plugOn || q > 0) {
       box(c, x0 + 12, BY + 14, 22, BH - 40, 8, '#6f7b88'); box(c, x0 + BW - 34, BY + 14, 22, BH - 40, 8, '#6f7b88');
-      txt(c, '(−)극', x0 + 80, BY + 36, '#9fd0ff', 26); txt(c, '(+)극', x0 + BW - 80, BY + 36, '#ffb199', 26);
+      txt(c, '(−)극', x0 + 80, BY + 36, '#9fd0ff', 34); txt(c, '(+)극', x0 + BW - 80, BY + 36, '#ffb199', 34);
     }
     for (var k = 0; k < 6; k++) {
       var u = ease(q * 7.2 - k - .2);
       var A = liquid(x0, k * 2, 1.1), B = liquid(x0, k * 2 + 1, 1.1);
       var wob = Math.sin(t * 2 + k) * 6;
-      var h1 = { x: x0 + 74 + (k % 3) * 62, y: BY + 76 + Math.floor(k / 3) * 100 + wob }, h2 = { x: h1.x, y: h1.y + 46 - wob * .5 };
-      var o = { x: x0 + BW - 90 - (k % 2) * 104, y: BY + 82 + Math.floor(k / 2) * 74 - wob };
+      var h1 = { x: x0 + 76 + (k % 3) * 70, y: BY + 92 + Math.floor(k / 3) * 110 + wob }, h2 = { x: h1.x, y: h1.y + 52 - wob * .5 };
+      var o = { x: x0 + BW - 90 - (k % 2) * 108, y: BY + 100 + Math.floor(k / 2) * 92 - wob };
       if (u <= 0) { water(c, A.x, A.y, A.a); water(c, B.x, B.y, B.a); continue; }
       [[A, h1, k], [B, h2, k]].forEach(function (m, mi) {
         var w = m[0], tgt = m[1];
-        var Ha = { x: w.x + Math.cos(w.a - .91) * 27, y: w.y + Math.sin(w.a - .91) * 27 }, Hb = { x: w.x + Math.cos(w.a + .91) * 27, y: w.y + Math.sin(w.a + .91) * 27 };
-        atom(c, lerp(Ha.x, tgt.x - 10, u), lerp(Ha.y, tgt.y, u), 'H', 13); atom(c, lerp(Hb.x, tgt.x + 10, u), lerp(Hb.y, tgt.y, u), 'H', 13);
-        atom(c, lerp(w.x, o.x + (mi ? 19 : -19), u), lerp(w.y, o.y, u), 'O', 22);
+        var Ha = { x: w.x + Math.cos(w.a - .91) * 30, y: w.y + Math.sin(w.a - .91) * 30 }, Hb = { x: w.x + Math.cos(w.a + .91) * 30, y: w.y + Math.sin(w.a + .91) * 30 };
+        atom(c, lerp(Ha.x, tgt.x - 13, u), lerp(Ha.y, tgt.y, u), 'H', 16); atom(c, lerp(Hb.x, tgt.x + 13, u), lerp(Hb.y, tgt.y, u), 'H', 16);
+        atom(c, lerp(w.x, o.x + (mi ? 23 : -23), u), lerp(w.y, o.y, u), 'O', 26);
       });
     }
   }
-  function counts(c, i, lines) { lines.forEach(function (s, k) { txt(c, s, BX[i] + BW / 2, 524 + k * 0, '#ffd60a', 25); }); }
+  function counts(c, i, lines) { lines.forEach(function (s, k) { txt(c, s, BX[i] + BW / 2, 532 + k * 38, '#ffd60a', 32); }); }
   function heater(c, x, y, on) {
     box(c, x - 74, y - 14, 148, 46, 12, '#3b4550', '#97a6b6', 3);
     box(c, x - 58, y - 24, 116, 12, 6, on ? '#ff6a3d' : '#69737e');
@@ -211,12 +211,12 @@ function createLens() {
     bg(c); drawIce(c); drawSplit(c);
     /* 꽂는 자리 */
     c.setLineDash([9, 9]); box(c, HEAT.hx - 86, HEAT.hy - 34, 172, 76, 16, null, 'rgba(255,214,10,.55)', 3); box(c, PLUG.hx - 66, PLUG.hy - 40, 132, 80, 16, null, 'rgba(255,214,10,.55)', 3); c.setLineDash([]);
-    txt(c, '← 가열 장치 자리', HEAT.hx + 104, HEAT.hy + 12, '#8ea2b8', 22, 'left', 600); txt(c, '← 전원 자리', PLUG.hx + 86, PLUG.hy + 12, '#8ea2b8', 22, 'left', 600);
+    txt(c, '← 가열 장치 자리', HEAT.hx + 104, HEAT.hy + 12, '#a9bbcf', 30, 'left', 600); txt(c, '← 전원 자리', PLUG.hx + 86, PLUG.hy + 12, '#a9bbcf', 30, 'left', 600);
     heater(c, hp.x, hp.y, heatOn); plug(c, pp.x, pp.y, plugOn);
-    txt(c, '끌어서 자리에', HEAT.x, 726, '#f5f5f7', 24); txt(c, '끌어서 자리에', PLUG.x, 726, '#f5f5f7', 24);
-    if (p > 0) counts(c, 0, ['물 분자 ' + N + '개 · H ' + N * 2 + '개 · O ' + N + '개']);
-    if (q > 0) { var n = 0; for (var k = 0; k < 6; k++) if (q * 7.2 - k - .2 >= 1) n++; txt(c, '물 ' + (N - n * 2) + ' · 수소 ' + n * 2 + ' · 산소 ' + n + ' | H 24 · O 12', BX[1] + BW / 2, 524, '#ffd60a', 25); }
-    txt(c, '입자 모형 · 색과 크기는 실제와 달라요', 1105, 754, '#7f93a8', 19, 'right', 600);
+    if (!heatOn && drag !== 'h') txt(c, '끌어서 자리에', HEAT.x + 90, HEAT.y + 14, '#f5f5f7', 30, 'left'); if (!plugOn && drag !== 'p') txt(c, '끌어서 자리에', PLUG.x + 130, PLUG.y + 14, '#f5f5f7', 30, 'left');
+    if (p > 0) counts(c, 0, ['물 분자 ' + N + '개', 'H ' + N * 2 + '개 · O ' + N + '개']);
+    if (q > 0) { var n = 0; for (var k = 0; k < 6; k++) if (q * 7.2 - k - .2 >= 1) n++; counts(c, 1, ['물 ' + (N - n * 2) + ' · 수소 ' + n * 2 + ' · 산소 ' + n, 'H 24개 · O 12개']); }
+    txt(c, '입자 모형 · 색과 크기는 실제와 달라요', 1110, 754, '#93a6ba', 19, 'right', 600);
   }
   function down(x, y) {
     if (Math.hypot(x - hp.x, y - hp.y) < 100) { drag = 'h'; heatOn = false; return true; }
