@@ -280,13 +280,13 @@ body.stu .stu-only{display:block}
   <canvas id="cvc" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
     <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">이미 정해져 있다</button><button class="gbtn" data-g="1">열 때 정해진다</button><button class="gbtn" data-g="2">앞과 뒤가 섞여 있다</button></div></div>
-    <div class="box"><div class="cap">② 눌러 보기 · 흔들기 → 밑에서 → 열기</div><div class="as"><button class="abtn" data-a="shake">흔들기</button><button class="abtn" data-a="peek">밑에서 보기</button><button class="abtn" data-a="open">컵 열기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 흔들기 → 카메라 → 열기</div><div class="as"><button class="abtn" data-a="shake">흔들기</button><button class="abtn" data-a="peek">카메라 보기</button><button class="abtn" data-a="open">컵 열기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
     <div class="box res"><div class="say">동전은 <b>보기 전에도</b> 정해져 있어요. <b>모를 뿐</b>이에요.</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
-      <div class="easy">밑에서 먼저 본 것과 열어 본 것이 늘 같아요.</div></div>
+      <div class="easy">컵 속 카메라로 먼저 본 것과 열어 본 것이 늘 같아요.</div></div>
   </div>
   <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">투명한 탁자라고 생각해요. 흔들고, 밑에서 몰래 보고, 컵을 열어 같은지 확인해요.</div>
+  <div class="script">컵 안에 작은 카메라가 있다고 해요. 흔들고, 카메라로 먼저 보고, 컵을 열어 같은지 확인해요.</div>
 </section>
 <section class="scene s-dark qlab" id="sc-qw" data-title="3 · 북동쪽 걷기" data-sec="3">
   <div class="head"><div class="tag">2/9 · <b style="color:#FFD60A">45°를 이해하려면 「비스듬한 방향」부터! (비유)</b></div><h1>북동쪽은 어떤 방향일까?</h1></div>
@@ -715,25 +715,45 @@ function pass(a,b){var v=Math.cos((a-b)*RAD);return v*v}
 function bar(c,x,y,w,v,max,col){box(c,x,y,w,40,'#05070a',8);if(v>0)box(c,x,y,Math.max(8,w*v/max),40,col||'#FFD60A',8)}
 function wrap(c,lines,x,y,px,col,al){lines.forEach(function(s,i){tx(c,s,x,y+i*px*1.35,px,col,al)})}
 
-/* c · 컵 속 동전 */
-function coin(c,x,y,f){dot(c,x,y,74,'#E8B93A');ring(c,x,y,62,'#8a6a10',5);tx(c,f?'앞':'뒤',x,y+24,66,'#3a2a00')}
+/* c · 컵 속 동전 : 동전은 탁자에 눕혀 두고, 컵 안 카메라가 위에서 찍는다 */
+function coin(c,x,y,f,r){r=r||74;dot(c,x,y,r,'#E8B93A');ring(c,x,y,r*.84,'#8a6a10',5);tx(c,f?'앞':'뒤',x,y+r*.33,r*.9,'#3a2a00')}
+function oval(c,x,y,rx,ry,col,a0,a1){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,a0||0,a1===undefined?TAU:a1);c.fill()}
+/* 누워 있는 동전: 납작한 타원 + 두께 */
+function flat(c,x,y,rx,f){var ry=rx*.4,th=rx*.17;
+  oval(c,x,y+th+4,rx*1.04,ry,'rgba(0,0,0,.35)');oval(c,x,y+th,rx,ry,'#8a6a10');c.fillStyle='#8a6a10';c.fillRect(x-rx,y,rx*2,th);
+  oval(c,x,y,rx,ry,'#E8B93A');c.strokeStyle='#9c7712';c.lineWidth=Math.max(2,rx*.05);c.beginPath();c.ellipse(x,y,rx*.82,ry*.82,0,0,TAU);c.stroke();
+  c.save();c.translate(x,y);c.scale(1,.6);tx(c,f?'앞':'뒤',0,rx*.28,rx*.78,'#3a2a00');c.restore()}
+/* 비스듬히 위에서 본 탁자 (x,y = 윗면 한가운데, s = 크기) */
+function table(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);
+  [[-262,62],[238,62],[-214,-10],[190,-10]].forEach(function(l){box(c,l[0],l[1],24,l[1]>0?82:100,'#5e3f24',5)});
+  c.fillStyle='#b98552';c.beginPath();c.moveTo(-235,-62);c.lineTo(235,-62);c.lineTo(292,62);c.lineTo(-292,62);c.closePath();c.fill();
+  box(c,-292,60,584,24,'#8a5c33',6);c.restore()}
+/* 뒤집어 놓은 종이컵 (x,y = 입구 한가운데) */
+function cup(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);
+  var g=c.createLinearGradient(-135,0,135,0);g.addColorStop(0,'#8d3522');g.addColorStop(.38,'#d2603f');g.addColorStop(1,'#83301f');
+  c.fillStyle=g;c.beginPath();c.moveTo(-135,0);c.lineTo(-90,-222);c.lineTo(90,-222);c.lineTo(135,0);c.ellipse(0,0,135,42,0,0,Math.PI);c.closePath();c.fill();
+  oval(c,0,-222,90,27,'#e07a58');
+  c.strokeStyle='#f0a184';c.lineWidth=9;c.beginPath();c.ellipse(0,0,135,42,0,0,Math.PI);c.stroke();c.restore()}
+function lens(c,x,y){box(c,x-34,y-22,68,42,'#1c1c1e',10);dot(c,x,y-1,14,'#64D2FF');dot(c,x-4,y-6,4,'#fff')}
 lab('sc-qc',{init:function(){return {f:null,sh:9,peek:false,open:0,isOpen:false,log:[]}},
   act:function(a,S){
     if(a==='shake'){S.f=Math.random()<.5;S.sh=0;S.peek=false;S.isOpen=false}
     else if(S.f!==null&&S.sh>.9){if(a==='peek')S.peek=true;else if(!S.isOpen){S.isOpen=true;if(S.peek){S.log.push(S.f);if(S.log.length>4)S.log.shift()}}}},
   draw:function(c,S,t,dt){
     S.sh+=dt;S.open+=((S.isOpen?1:0)-S.open)*Math.min(1,dt*7);
-    var X=300,Y=330,wob=S.sh<.9?Math.sin(S.sh*38)*34*(1-S.sh/.9):0,up=S.open*190;
-    box(c,60,Y+74,480,20,'rgba(190,215,255,.35)',8);tx(c,'투명한 탁자',X,Y+135,30,'#8e8e93');
-    if(S.isOpen&&S.f!==null)coin(c,X,Y,S.f);
-    c.save();c.translate(X+wob,Y+74-up);c.fillStyle='#b0472f';c.beginPath();c.moveTo(-120,0);c.lineTo(-80,-190);c.lineTo(80,-190);c.lineTo(120,0);c.closePath();c.fill();box(c,-128,-14,256,20,'#8c3624',8);c.restore();
-    if(S.f===null)tx(c,'「흔들기」부터 눌러요',X,70,36,'#d2d9e4');
-    box(c,640,50,440,330,'#111a26',18);tx(c,'탁자 밑에서 본 모습',860,104,34,'#d2d9e4');
-    if(S.peek)coin(c,860,250,S.f);else tx(c,'아직 안 봄',860,265,36,'#636366');
-    tx(c,'밑에서 본 것 → 열어 본 것',560,520,34,'#d2d9e4');
-    if(!S.log.length)tx(c,'밑에서 보고, 그다음 컵을 열어 비교해요',560,610,34,'#636366');
-    S.log.forEach(function(f,i){var x=40+i*262;box(c,x,550,250,150,'#1d4a2a',16);tx(c,(f?'앞':'뒤')+' → '+(f?'앞':'뒤'),x+125,620,44);tx(c,'같아요',x+125,675,32,'#30D158')});
-    note(c,'동전은 앞뒤를 글자로 나타냈어요')},
+    var X=320,Y=455,wob=S.sh<.9?Math.sin(S.sh*38)*30*(1-S.sh/.9):0,up=S.open*180;
+    table(c,X,Y,1);if(S.isOpen&&S.f!==null)flat(c,X,Y-4,88,S.f);
+    cup(c,X+wob,Y-up,1);lens(c,X+wob,Y-222-up);tx(c,'작은 카메라',X+wob-192,Y-222-up+10,30,'#64D2FF');
+    if(S.f===null)tx(c,'「흔들기」부터 눌러요',830,640-40,36,'#d2d9e4');
+    else if(S.isOpen)tx(c,'동전이 탁자에 누워 있어요',830,600,34,'#d2d9e4');
+    if(S.peek){c.setLineDash([10,10]);ln(c,X+44,Y-222-up,660,200,'#64D2FF',4);c.setLineDash([])}
+    box(c,660,40,420,500,'#3a3a3c',44);box(c,678,68,384,444,'#0b1119',24);
+    tx(c,'카메라 화면',870,128,38,'#d2d9e4');tx(c,'(컵 안에서 내려다봄)',870,172,28,'#8e8e93');
+    if(S.peek)coin(c,870,345,S.f,120);else tx(c,'아직 안 봄',870,360,38,'#636366');
+    tx(c,'카메라로 본 것 → 컵 열고 본 것',40,652,32,'#d2d9e4','left');
+    if(!S.log.length)tx(c,'카메라로 먼저 보고, 컵을 열어 비교해요',40,712,32,'#636366','left');
+    S.log.forEach(function(f,i){var x=40+i*262;box(c,x,668,250,66,'#1d4a2a',14);tx(c,(f?'앞':'뒤')+' → '+(f?'앞':'뒤')+' 같아요',x+125,713,31)});
+    note(c,'동전의 두 면은 「앞」「뒤」 글자로 나타냈어요')},
   done:function(S){return S.log.length>0}});
 
 /* w · 북동쪽 걷기 (비유) */
@@ -874,13 +894,12 @@ lab('sc-qe',{init:function(){return {p:[-1,-1]}},
 
 /* 표지: 컵 속 동전과 날아가는 45° 광자 */
 function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
-  var wob=Math.sin(t*9)*14*(Math.sin(t*1.3)>0?1:0);box(c,1190,500,340,18,'rgba(190,215,255,.3)',8);
-  c.save();c.translate(1360+wob,500);c.fillStyle='#b0472f';c.beginPath();c.moveTo(-140,0);c.lineTo(-95,-230);c.lineTo(95,-230);c.lineTo(140,0);c.closePath();c.fill();box(c,-148,-16,296,22,'#8c3624',8);c.restore();
-  tx(c,'?',1360,420,120,'#ffd9c2');
-  var x=1600+Math.sin(t*.9)*70,y=420+Math.sin(t*1.7)*40;for(var i=1;i<6;i++)dot(c,x-i*40,y+i*14,12-i*2,'rgba(255,214,10,.3)');photon(c,x,y,45,92)}
+  var wob=Math.sin(t*9)*14*(Math.sin(t*1.3)>0?1:0);table(c,1360,500,1.05);cup(c,1360+wob,500,1.05);
+  tx(c,'?',1360+wob,420,120,'#ffe3d6');
+  var x=1780+Math.sin(t*.9)*24,y=330+Math.sin(t*1.7)*40;for(var i=1;i<6;i++)dot(c,x-i*40,y+i*14,12-i*2,'rgba(255,214,10,.3)');photon(c,x,y,45,92)}
 /* 정리 카드 */
 var END=[
- function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var up=(t%3)>1.5;if(up)coin(c,236,190,true);c.save();c.translate(236,265-(up?150:0));c.fillStyle='#b0472f';c.beginPath();c.moveTo(-100,0);c.lineTo(-68,-150);c.lineTo(68,-150);c.lineTo(100,0);c.closePath();c.fill();c.restore()},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var up=(t%3)>1.5;table(c,236,222,.6);if(up)flat(c,236,219,54,true);cup(c,236,222-(up?98:0),.6)},
  function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=Math.min(1,(t%2.4)/1.4);tx(c,'45° 광자',90,95,32);bar(c,185,62,260,p*1000,1000);tx(c,'섞은 것',90,215,32);bar(c,185,182,260,p*500,1000,'#d2d9e4')},
  function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);plate(c,236,150,80,0);var u=(t%2)/2,x=40+392*u;photon(c,x,150,x<236?45:0,38)}];
 
@@ -899,8 +918,8 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../ink.js?v=20261213w"></script>
-<script type="module" src="../ui-fix.js?v=20261213w"></script>
-<script type="module" src="../endfx.js?v=20261213w"></script>
+<script type="module" src="../ink.js?v=20261214c"></script>
+<script type="module" src="../ui-fix.js?v=20261214c"></script>
+<script type="module" src="../endfx.js?v=20261214c"></script>
 </body>
 </html>
