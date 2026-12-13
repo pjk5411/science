@@ -1,0 +1,205 @@
+/* 양자역학 2장 · 빛과 편광 · jaeverse 과학 박재국
+   화살표는 흔들림(전기장) 방향을 나타낸 모형. 숫자는 이상적인 편광판 기준. */
+var RAD=Math.PI/180;
+function ln(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+/* 양쪽 화살표: deg 0 = 위아래, 90 = 좌우 */
+function osc(c,x,y,deg,len,col,w){var dx=Math.sin(deg*RAD)*len/2,dy=-Math.cos(deg*RAD)*len/2;ln(c,x-dx,y-dy,x+dx,y+dy,col,w||4);
+  [1,-1].forEach(function(s){var ex=x+dx*s,ey=y+dy*s,a=Math.atan2(dy*s,dx*s),h=Math.min(18,Math.max(7,len*.14));
+    ln(c,ex,ey,ex-Math.cos(a-.5)*h,ey-Math.sin(a-.5)*h,col,w||4);ln(c,ex,ey,ex-Math.cos(a+.5)*h,ey-Math.sin(a+.5)*h,col,w||4)})}
+/* 옆에서 비스듬히 본 투영: 가로 흔들림은 화면 안쪽 방향이라 비스듬히 그린다(진행 방향과 겹치면 안 됨) */
+var KX=.5,KY=.4;
+function oscS(c,x,y,deg,len,col,w){var h=Math.sin(deg*RAD)*len/2,v=Math.cos(deg*RAD)*len/2,dx=h*KX,dy=h*KY-v,a=Math.atan2(dy,dx),hd=Math.min(18,Math.max(7,len*.14));
+  ln(c,x-dx,y-dy,x+dx,y+dy,col,w||4);[1,-1].forEach(function(s){var ex=x+dx*s,ey=y+dy*s,b=a+(s<0?Math.PI:0);
+    ln(c,ex,ey,ex-Math.cos(b-.5)*hd,ey-Math.sin(b-.5)*hd,col,w||4);ln(c,ex,ey,ex-Math.cos(b+.5)*hd,ey-Math.sin(b+.5)*hd,col,w||4)})}
+function mixedS(c,x,y,t,len,col){for(var i=0;i<6;i++){var a=i*30+((Math.floor(t*6)*37+i*11)%17);oscS(c,x,y,a,len,col||'#FFD60A',3)}}
+/* 편광판: 둥근 판 + 통과축(줄무늬 방향). front=true 는 정면에서 본 모습 */
+function plate(c,x,y,r,deg,col,front){c.save();c.translate(x,y);if(!front)c.transform(KX,KY,0,1,0,0);
+  c.fillStyle='rgba(150,170,200,.20)';c.beginPath();c.arc(0,0,r,0,TAU);c.fill();c.save();c.clip();c.rotate(deg*RAD);
+  for(var i=-r;i<=r;i+=r/4)ln(c,i,-r,i,r,'rgba(210,225,245,.45)',3);ln(c,0,-r,0,r,col||'#FFD60A',8);c.restore();
+  c.strokeStyle='#c7d0dd';c.lineWidth=5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.restore()}
+function spot(c,x,y,r,I,col){box(c,x-r-10,y-r-10,2*r+20,2*r+20,'#05070a',12);if(I>.004){c.globalAlpha=Math.min(1,I);dot(c,x,y,r,col||'#FFE9A8');c.globalAlpha=1}
+  c.strokeStyle='#48484a';c.lineWidth=2;c.strokeRect(x-r-10,y-r-10,2*r+20,2*r+20)}
+/* 여러 방향이 섞인 빛 */
+function mixed(c,x,y,t,len,col){for(var i=0;i<6;i++){var a=i*30+((Math.floor(t*6)*37+i*11)%17);osc(c,x,y,a,len,col||'#FFD60A',3)}}
+
+/* 휴대전화 + 편광 렌즈: a = 렌즈를 돌린 각 */
+function phone(c,x,y,w,h){box(c,x,y,w,h,'#3a3a3c',w*.13);var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#64D2FF');g.addColorStop(.5,'#BF5AF2');g.addColorStop(1,'#FF9F0A');
+  box(c,x+w*.06,y+h*.05,w*.88,h*.9,g,w*.08);box(c,x+w*.38,y+h*.065,w*.24,h*.022,'#1c1c1e',8)}
+function lens(c,x,y,r,a){var I=Math.pow(Math.cos(a*RAD),2);c.save();c.translate(x,y);c.rotate(a*RAD);
+  c.beginPath();c.ellipse(0,0,r*1.15,r*.85,0,0,TAU);c.fillStyle='rgba(8,10,16,'+(.18+.8*(1-I))+')';c.fill();c.lineWidth=r*.12;c.strokeStyle='#d8dee9';c.stroke();
+  ln(c,r*1.15,0,r*1.55,-r*.12,'#d8dee9',r*.1);c.restore()}
+
+/* 2 · 익숙한 경험 */
+lab('sc-q2',{init:function(){return {got:{},T:{}}},
+  act:function(a,S){S.got[a]=1;S.T[a]=S.T[a]||0},
+  draw:function(c,S,t,dt){
+    [['phone','폰 화면 + 선글라스'],['water','낚시용 선글라스'],['movie','3D 영화 안경']].forEach(function(k,i){
+      var x=30+i*360,w=340,cx=x+w/2;box(c,x,40,w,660,'#111a26',14);tx(c,k[1],cx,88,28);
+      if(!S.got[k[0]]){tx(c,'?',cx,400,90,'#48484a');return}
+      if(k[0]==='phone'){phone(c,cx-95,150,190,400);var a=(Math.sin(t*.9-1.57)+1)*45;lens(c,cx,330,78,a);tx(c,'돌리면 어두워져요',cx,620,26,'#FFD60A');tx(c,'(안 그런 폰도 있어요)',cx,660,21,'#8e8e93')}
+      else if(k[0]==='water'){var on=(t%4)>2;box(c,x+20,130,w-40,450,'#123a5c',12);
+        for(var r=0;r<6;r++){ln(c,x+40,330+r*42,x+w-40,330+r*42,'rgba(100,170,220,.45)',4)}
+        c.fillStyle='#FF9F0A';c.beginPath();c.ellipse(cx+Math.sin(t)*30,460,52,22,0,0,TAU);c.fill();c.beginPath();var fx=cx+Math.sin(t)*30-48;c.moveTo(fx,460);c.lineTo(fx-30,438);c.lineTo(fx-30,482);c.fill();dot(c,cx+Math.sin(t)*30+28,453,5,'#111');
+        c.globalAlpha=on?.08:.85;for(var g=0;g<14;g++){c.fillStyle='#fff';c.beginPath();c.ellipse(x+60+(g*67%230),360+(g*53%200),30,4,0,0,TAU);c.fill()}c.globalAlpha=1;
+        tx(c,on?'선글라스를 쓰면':'맨눈으로 보면',cx,180,28,on?'#FFD60A':'#fff');tx(c,on?'물 번쩍임이 줄어요':'물이 번쩍거려요',cx,620,26,'#FFD60A')}
+      else{box(c,x+20,130,w-40,200,'#05070a',8);tx(c,'영화 화면',cx,160,22,'#8e8e93');
+        dot(c,cx-24+Math.sin(t*2)*4,240,42,'rgba(255,90,90,.75)');dot(c,cx+24-Math.sin(t*2)*4,240,42,'rgba(90,180,255,.75)');
+        [[-1,'왼눈 그림','#ff6b6b'],[1,'오른눈 그림','#5ac8fa']].forEach(function(e){var ex=cx+e[0]*72;
+          box(c,ex-64,420,128,92,'rgba(150,170,200,.25)',30);c.strokeStyle='#d8dee9';c.lineWidth=6;c.beginPath();c.roundRect(ex-64,420,128,92,30);c.stroke();tx(c,e[1],ex,560,22,e[2]);
+          ln(c,cx+e[0]*24,290,ex,405,e[2],3)});ln(c,cx-8,450,cx+8,450,'#d8dee9',6);
+        tx(c,'두 눈에 다른 빛이 와요',cx,620,26,'#FFD60A');tx(c,'(편광을 쓰는 방식)',cx,660,21,'#8e8e93')}});
+    note(c,'그림으로 나타낸 모형이에요')},
+  done:function(S){return !!(S.got.phone&&S.got.water&&S.got.movie)}});
+
+/* 3 · 줄 흔들기 */
+lab('sc-q3',{init:function(){return {deg:null,T:0,got:{}}},
+  act:function(a,S){S.deg=a==='v'?0:a==='h'?90:45;S.T=0;S.got[a]=1},
+  drag:function(S,x,y){var dx=x-930,dy=y-390;if(Math.hypot(dx,dy)>190)return;if(S.deg===null)S.T=0;S.deg=Math.round(((Math.atan2(dx,-dy)/RAD)+180)%180)},
+  draw:function(c,S,t,dt){
+    var X0=90,Y=390,L=560,on=S.deg!==null;if(on)S.T+=dt;
+    tx(c,'옆에서 비스듬히 본 줄',380,70,28,'#d2d9e4');tx(c,'줄 끝에서 마주 보면',930,190,26,'#d2d9e4');
+    ln(c,X0,Y,X0+L,Y,'#3a3a3c',2);
+    var front=S.T*260,A=on?110:0,dv=on?Math.cos(S.deg*RAD):0,dh=on?Math.sin(S.deg*RAD):0,end=0;
+    c.strokeStyle='#FF9F0A';c.lineWidth=9;c.lineJoin='round';c.beginPath();
+    for(var s=0;s<=L;s+=6){var u=s<front?A*Math.sin((front-s)/260*TAU*.9):0,x=X0+s+dh*u*.22,y=Y-dv*u+dh*u*.45;s?c.lineTo(x,y):c.moveTo(x,y);if(s>=L-6)end=u}
+    c.stroke();
+    var hu=A*Math.sin(front/260*TAU*.9);box(c,X0-38+dh*hu*.22,Y-dv*hu+dh*hu*.45-24,44,48,'#d8dee9',14);tx(c,'손',X0-16+dh*hu*.22,Y-dv*hu+dh*hu*.45+62,24);
+    box(c,X0+L+4,Y-80,16,160,'#48484a',4);
+    c.strokeStyle='#8e8e93';c.lineWidth=3;c.beginPath();c.arc(930,Y,160,0,TAU);c.stroke();
+    if(on){c.setLineDash([8,10]);ln(c,930-dh*A,Y+dv*A,930+dh*A,Y-dv*A,'#FFD60A',3);c.setLineDash([]);dot(c,930+dh*end,Y-dv*end,18,'#FF9F0A');tx(c,'↻ 끌어서 방향 바꾸기',930,600,23,'#8e8e93')}
+    else dot(c,930,Y,18,'#FF9F0A');
+    note(c,'줄의 흔들림은 크게, 빠르기는 느리게 그렸어요')},
+  done:function(S){return !!(S.got.v&&S.got.h)}});
+
+/* 4 · 빛의 흔들림 방향 */
+lab('sc-q4',{init:function(){return {src:null,T:0}},
+  act:function(a,S){S.src=a;S.T=0},
+  draw:function(c,S,t,dt){
+    var on=!!S.src;if(on)S.T+=dt;var sun=S.src==='sun',X=190,Y=390;
+    if(sun){dot(c,X,Y,70,'#FFD60A');for(var i=0;i<10;i++){var a=i*TAU/10+t*.2;ln(c,X+Math.cos(a)*88,Y+Math.sin(a)*88,X+Math.cos(a)*118,Y+Math.sin(a)*118,'#FFD60A',7)}}
+    else{dot(c,X,Y-20,66,on?'#FFE9A8':'#3a3a3c');box(c,X-32,Y+40,64,62,'#8e8e93',10)}
+    tx(c,sun?'햇빛':'전등',X,Y+170,28);
+    if(on){var p=Math.min(1,S.T/.9);ln(c,X+130,Y,X+130+(620-X-130)*p,Y,'#FFD60A',8);
+      if(p>=1){tx(c,'빛이 오는 쪽을 마주 본 모형',860,140,26,'#d2d9e4');c.strokeStyle='#8e8e93';c.lineWidth=3;c.beginPath();c.arc(860,Y,210,0,TAU);c.stroke();mixed(c,860,Y,S.T,360);tx(c,'↕ 흔들림 방향이 계속 마구 바뀌어요',860,660,24,'#FFD60A')}}
+    else tx(c,'버튼을 눌러 빛을 켜 보세요',700,Y,28,'#8e8e93');
+    note(c,'화살표는 눈에 보이는 것이 아니라 흔들림 방향을 나타낸 것 · 해는 직접 보지 않아요')},
+  done:function(S){return !!S.src&&S.T>1.4}});
+
+/* 5 · 편광판 */
+lab('sc-q5',{init:function(){return {deg:null,T:0,got:{}}},
+  act:function(a,S){S.deg=a==='ver'?0:90;S.T=0},
+  draw:function(c,S,t,dt){
+    var Y=330,on=S.deg!==null;if(on)S.T+=dt;
+    box(c,40,Y-55,120,110,'#3a3a3c',16);tx(c,'전등',100,Y+10,28);
+    var p=on?Math.min(1,S.T/1.6):0,head=160+940*p,col=on?'#FFD60A':'';
+    if(on){ln(c,160,Y,Math.min(head,520),Y,'rgba(255,214,10,.8)',10);if(head>240)mixedS(c,240,Y,S.T,130);if(head>390)mixedS(c,390,Y,S.T+3,130)}
+    plate(c,520,Y,170,on?S.deg:0);tx(c,on?(S.deg?'판: 가로':'판: 세로'):'편광판',520,Y+220,28);
+    if(on&&head>520){ln(c,520,Y,head,Y,'rgba(255,214,10,.4)',10);[640,780,920].forEach(function(x){if(head>x)oscS(c,x,Y,S.deg,130+Math.sin(S.T*8+x)*8,'#FFD60A',5)});}
+    tx(c,'판을 지나기 전',300,90,26,'#d2d9e4');tx(c,'지난 뒤',820,90,26,'#d2d9e4');
+    if(on&&p>=1)S.got[S.deg?'h':'v']=1;
+    [['v',0,'세로 판 지난 빛(정면)'],['h',90,'가로 판 지난 빛(정면)']].forEach(function(k,i){var x=80+i*520;box(c,x,600,440,110,'#05070a',12);tx(c,k[2],x+160,666,26,'#f5f5f7');if(S.got[k[0]])osc(c,x+370,655,k[1],80,'#FFD60A',6)});
+    note(c,'굵은 줄 = 통과시키는 방향 · 가로(화면 안쪽)는 비스듬히 그려요')},
+  done:function(S){return !!(S.got.v||S.got.h)}});
+
+/* 6 · 두 장 돌리기 */
+lab('sc-q6',{init:function(){return {deg:0,seen:false,moved:false}},
+  act:function(a,S){S.deg=+a.slice(1);S.moved=true},
+  drag:function(S,x,y){var dx=(x-640)/KX,dy=y-330-KY*dx;if(Math.hypot(dx,dy)>290)return;var d=((Math.atan2(dx,-dy)/RAD)+360)%180;S.deg=Math.round(d>90?180-d:d);S.moved=true},
+  draw:function(c,S,t,dt){
+    var Y=330,I=Math.pow(Math.cos(S.deg*RAD),2);if(S.deg>=85)S.seen=true;
+    box(c,30,Y-55,110,110,'#3a3a3c',16);tx(c,'전등',85,Y+10,28);
+    ln(c,140,Y,330,Y,'rgba(255,214,10,.8)',10);mixedS(c,200,Y,t,100);
+    plate(c,330,Y,150,0);ln(c,330,Y,640,Y,'rgba(255,214,10,.5)',10);oscS(c,480,Y,0,110,'#FFD60A',5);
+    plate(c,640,Y,150,S.deg,'#64D2FF');if(I>.004){c.globalAlpha=I;ln(c,640,Y,850,Y,'rgba(255,214,10,.7)',10);oscS(c,750,Y,S.deg,100*Math.sqrt(I),'#64D2FF',5);c.globalAlpha=1}
+    spot(c,960,Y,80,I);tx(c,'흰 화면',960,Y+140,26);
+    tx(c,'첫째 판 (고정)',330,Y+200,26);tx(c,'둘째 판 ↻ 끌어서 돌리기',660,Y+200,26,'#64D2FF');
+    tx(c,'둘째 판을 돌린 각도: '+S.deg+'°',560,640,34);
+    note(c,'이상적인 편광판 · 판을 비스듬히 본 모형')},
+  done:function(S){return S.seen}});
+
+/* 7 · 각도별 밝기 */
+lab('sc-q7',{init:function(){return {got:{},at:{}}},
+  act:function(a,S){S.got[a.slice(1)]=1},
+  draw:function(c,S,t,dt){
+    tx(c,'둘째 판 각도',40,70,26,'#d2d9e4','left');tx(c,'흰 화면',330,70,26,'#d2d9e4');tx(c,'밝기 (첫 판을 지난 빛 = 100)',740,70,26,'#d2d9e4');
+    [0,30,45,60,90].forEach(function(d,i){var y=100+i*125,I=Math.pow(Math.cos(d*RAD),2);box(c,30,y,1060,112,'#111a26',12);
+      tx(c,d+'°',90,y+70,34);plate(c,200,y+56,48,d,'#64D2FF',true);
+      if(S.got[d]){box(c,270,y+10,120,92,'#05070a',8);if(I>.004){c.globalAlpha=I;dot(c,330,y+56,38,'#FFE9A8');c.globalAlpha=1}
+        box(c,450,y+38,500,36,'#05070a',6);if(I>.004)box(c,450,y+38,500*I,36,'#FFD60A',6);tx(c,String(Math.round(I*100)),1020,y+68,34)}
+      else tx(c,'눌러 보기 전',640,y+66,24,'#636366')});
+    note(c,'이상적인 편광판 기준')},
+  done:function(S){return Object.keys(S.got).length===5}});
+
+/* 8 · 광자 하나 */
+lab('sc-q8',{init:function(){return {q:0,p:-1,pass:false,log:[]}},
+  act:function(a,S){if(S.q+S.log.length<20)S.q++},
+  draw:function(c,S,t,dt){
+    var Y=280,SX=190,PX=600,EX=960;
+    if(S.p<0&&S.q){S.q--;S.p=0;S.pass=Math.random()<.5}
+    box(c,30,Y-55,160,110,'#3a3a3c',16);tx(c,'광자 발사기',110,Y+100,24);osc(c,110,Y,0,80,'#FFD60A',5);tx(c,'세로 흔들림',110,Y-80,24,'#d2d9e4');
+    plate(c,PX,Y,150,45,'#64D2FF');tx(c,'45° 판',PX,Y+200,28);
+    box(c,EX-40,Y-60,110,120,'#2c2c2e',14);tx(c,'검출기',EX+15,Y+100,24);
+    var lit=false;
+    if(S.p>=0){S.p+=dt;var a=S.p/.7;
+      if(a<1){var x=SX+(PX-SX)*a;dot(c,x,Y,16,'#FFD60A');oscS(c,x,Y,0,70,'#FFD60A',4)}
+      else if(S.pass){var b=(S.p-.7)/.55;if(b<1){var x2=PX+(EX-PX)*b;dot(c,x2,Y,16,'#FFD60A');oscS(c,x2,Y,45,90,'#FFD60A',4)}else lit=true}
+      else{tx(c,'막힘!',PX+110,Y-90,32,'#ff6b60');c.strokeStyle='#ff6b60';c.lineWidth=4;c.beginPath();c.arc(PX,Y,18+(S.p-.7)*60,0,TAU);c.stroke()}
+      if(S.p>1.55){S.log.push(S.pass);S.p=-1}}
+    if(lit){dot(c,EX+15,Y,34,'#30D158');tx(c,'통과!',EX+15,Y-90,32,'#30D158')}
+    var n=S.log.filter(Boolean).length;tx(c,'기록',40,540,28,'#d2d9e4','left');if(S.log.length)tx(c,'통과 '+n+' · 막힘 '+(S.log.length-n),1080,540,28,'#f5f5f7','right');
+    S.log.forEach(function(v,i){var x=40+(i%10)*106,y=560+Math.floor(i/10)*72;box(c,x,y,96,62,v?'#1d4a2a':'#4a2222',10);tx(c,v?'통과':'막힘',x+48,y+40,26)});
+    note(c,'양자역학 예측대로 만든 모의실험 · 빠르기는 느리게')},
+  done:function(S){return S.log.length>=5}});
+
+/* 9 · 광자 1000개 */
+lab('sc-q9',{init:function(){return {r:{}}},
+  act:function(a,S){var d=+a.slice(1),p=Math.pow(Math.cos(d*RAD),2),l=[];for(var i=0;i<1000;i++)l.push(Math.random()<p);S.r[d]={l:l,n:0,k:0}},
+  draw:function(c,S,t,dt){
+    tx(c,'광자 1000개를 보낸 결과',40,70,30,'#f5f5f7','left');
+    [30,45,60].forEach(function(d,i){var y=110+i*200,o=S.r[d];box(c,30,y,1060,180,'#111a26',14);tx(c,d+'° 판',130,y+60,34);plate(c,130,y+122,44,d,'#64D2FF',true);
+      if(!o){tx(c,'눌러 보기 전',640,y+100,26,'#636366');return}
+      var add=Math.min(1000-o.n,Math.max(1,Math.round(dt*600)));for(var j=0;j<add;j++){o.k+=o.l[o.n]?1:0;o.n++}
+      tx(c,'보낸 수 '+o.n,260,y+50,26,'#d2d9e4','left');tx(c,'통과 '+o.k+'개',1060,y+50,34,'#FFD60A','right');
+      box(c,260,y+80,800,56,'#05070a',8);box(c,260,y+80,Math.max(1,800*o.k/1000),56,'#FFD60A',8);
+      for(var g=1;g<4;g++){ln(c,260+200*g,y+80,260+200*g,y+136,'#8e8e93',2);tx(c,String(g*250),260+200*g,y+165,20,'#8e8e93')}});
+    note(c,'양자역학 예측대로 만든 모의실험')},
+  done:function(S){return [30,45,60].every(function(d){return S.r[d]&&S.r[d].n>=1000})}});
+
+/* 10 · 세 장 */
+lab('sc-q10',{init:function(){return {mode:'',T:0,got:{}}},
+  act:function(a,S){S.mode=a;S.T=0},
+  draw:function(c,S,t,dt){
+    var Y=270,three=S.mode==='three',on=!!S.mode;if(on)S.T+=dt;var head=on?150+S.T*520:0;
+    box(c,20,Y-50,100,100,'#3a3a3c',16);tx(c,'전등',70,Y+10,26);
+    function beam(x0,x1,I,deg){if(head<=x0||I<=0)return;var e=Math.min(head,x1);c.globalAlpha=.25+.75*I;ln(c,x0,Y,e,Y,'#FFD60A',10);if(deg!==null&&e>(x0+x1)/2)oscS(c,(x0+x1)/2,Y,deg,50+50*Math.sqrt(I),'#FFD60A',5);c.globalAlpha=1}
+    if(on&&head>120){ln(c,120,Y,Math.min(head,260),Y,'#FFD60A',10);mixedS(c,180,Y,S.T,76)}
+    plate(c,260,Y,120,0);
+    if(three){beam(260,540,1,0);plate(c,540,Y,120,45,'#64D2FF');beam(540,820,.5,45)}else beam(260,820,1,0);
+    plate(c,820,Y,120,90,'#BF5AF2');
+    if(three)beam(820,970,.25,90);
+    var arrived=on&&head>=1000;spot(c,1040,Y,48,arrived&&three?.25:0);tx(c,'흰 화면',1040,Y+100,24);
+    tx(c,'0°',260,Y+165,28);if(three)tx(c,'45°',540,Y+165,28,'#64D2FF');tx(c,'90°',820,Y+165,28,'#BF5AF2');
+    if(arrived)S.got[S.mode]=1;
+    tx(c,'밝기 비교 (첫 판을 지난 빛 = 100)',40,520,26,'#d2d9e4','left');
+    [['two','두 장 (0°, 90°)',0],['three','세 장 (0°, 45°, 90°)',.25]].forEach(function(k,i){var y=540+i*96;box(c,30,y,1060,82,'#111a26',12);tx(c,k[1],60,y+52,28,'#f5f5f7','left');
+      if(S.got[k[0]]){box(c,420,y+22,520,38,'#05070a',6);if(k[2])box(c,420,y+22,520*k[2],38,'#FFD60A',6);tx(c,String(k[2]*100),1040,y+53,34)}else tx(c,'눌러 보기 전',680,y+52,24,'#636366')});
+    note(c,'이상적인 편광판 기준')},
+  done:function(S){return !!(S.got.two&&S.got.three)}});
+
+/* 표지: 폰 화면 앞에서 선글라스 렌즈가 돈다 */
+function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
+  phone(c,1340,80,330,650);lens(c,1505,370,170,(Math.sin(t*.8-1.57)+1)*45)}
+/* 정리 카드 */
+var END=[
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);mixedS(c,80,150,t,120);plate(c,236,140,90,0);ln(c,270,150,450,150,'rgba(255,214,10,.4)',8);oscS(c,370,150,0,130+Math.sin(t*5)*10,'#FFD60A',6)},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=(t%1.6)/1.6,ok=Math.floor(t/1.6)%2;plate(c,236,140,88,45,'#64D2FF');
+   var x=40+(ok?400:196)*Math.min(1,p*(ok?1:2));dot(c,x,150,18,'#FFD60A');tx(c,ok?'통과':'막힘',236,285,30,ok?'#30D158':'#ff6b60')},
+ function(c,w,h){box(c,0,0,w,h,'#0b1119',12);[[30,.75],[45,.5],[60,.25]].forEach(function(k,i){var y=55+i*80;tx(c,k[0]+'°',50,y+28,28);box(c,100,y,340,40,'#05070a',6);box(c,100,y,340*k[1],40,'#FFD60A',6)})}];
+
+(function(){
+  function anim(id,fn){var rf=0,t0=0;function lp(ts){if(!t0)t0=ts;fn((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var cc=hi(document.getElementById('coverCv'),1920,1080);anim('sc-cover',function(t){cover(cc,t)});
+  var cs=$$('#sc-end canvas.endc').map(function(e){return hi(e,472,300)});
+  anim('sc-end',function(t){cs.forEach(function(c,i){END[i](c,472,300,t)})});
+})();

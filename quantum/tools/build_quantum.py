@@ -1,21 +1,24 @@
 """양자역학 1장 화면 만들기 · jaeverse 과학 박재국
-사용: python3 quantum/tools/build_quantum.py <버전>
+사용: python3 quantum/tools/build_quantum.py <버전> [장 번호]
 틀(장면 넘기기 · 타이머 · 화면 밖 UI)은 g1/heat/lesson1.html 에서 그대로 가져온다.
 장면은 이 파일의 SCENES, 그림·시뮬레이션은 quantum/src/lesson1.js.
 """
 import re, sys, json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
+CH = sys.argv[2] if len(sys.argv) > 2 else '1'
+CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광'}[CH]
+TOTAL = {'1': 7, '2': 9}[CH]
 BASE = (R / 'g1/heat/lesson1.html').read_text(encoding='utf-8')
 COPY = '<div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 
 def lab(n, short, h1, guess, btns, say, easy, script):
     g = ''.join(f'<button class="gbtn" data-g="{i}">{t}</button>' for i, t in enumerate(guess))
     b = ''.join(f'<button class="abtn" data-a="{a}">{t}</button>' for a, t in btns)
-    three = ' three' if len(btns) == 4 else ''
+    three = ' three' if len(btns) >= 4 else ''
     return f'''
-<section class="scene s-dark qlab" id="sc-q{n}" data-title="1 · {short}" data-sec="1">
-  <div class="head"><div class="tag">1 양자역학이 왜 나왔나 · {n-1}/7</div><h1>{h1}</h1></div>
+<section class="scene s-dark qlab" id="sc-q{n}" data-title="{CH} · {short}" data-sec="{CH}">
+  <div class="head"><div class="tag">{CH} {CHNAME} · {n-1}/{TOTAL}</div><h1>{h1}</h1></div>
   <canvas id="cv{n}" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
     <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs">{g}</div></div>
@@ -101,21 +104,26 @@ SCENES += f'''
 </section>
 '''
 
+if CH != '1':
+    exec((R / f'quantum/src/lesson{CH}.scenes.py').read_text(encoding='utf-8'))
+
 i0 = BASE.index('<!-- ============ 표지 ============ -->'); i1 = BASE.index('<div id="kw"></div>')
 head = BASE[:i0]; tail = BASE[i1:]
-head = re.sub(r'<title>.*?</title>', '<title>양자역학 1장 · 왜 나왔나</title>', head)
-head = head.replace('content="heat-1"', 'content="quantum-1"')
+head = re.sub(r'<title>.*?</title>', f'<title>양자역학 {CH}장 · {"왜 나왔나" if CH == "1" else CHNAME}</title>', head)
+head = head.replace('content="heat-1"', f'content="quantum-{CH}"')
 head = re.sub(r'<style id="cvwait">.*?</style>', '', head, flags=re.S)
 head = re.sub(r'<!--\n 열 단원.*?-->', '<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->', head, flags=re.S)
 head = head.replace('</head>', '<style>\n' + (R / 'quantum/src/lesson1.css').read_text(encoding='utf-8') + '</style></head>')
 assert 'var SECT={"1": "온도와 입자 운동"};' in tail
-tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT={"1": "양자역학이 왜 나왔나"};')
+tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT={"' + CH + '": "' + CHNAME + '"};')
 a = tail.index('try{\n/* ============================================================\n   열 단원 공통')
 em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
+if CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
+    js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
 tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]
 tail = re.sub(r'<script[^>]*src="(?:heat-games\.js|\.\./\.\./(?:coverfx|ink|live-tv|endfx)\.js)[^"]*"></script>\n?', '', tail)
 tail = tail.replace('</body>', ''.join(f'<script type="module" src="../{m}.js?v={V}"></script>\n' for m in ('ink', 'ui-fix', 'endfx')) + '</body>')
-(R / 'quantum/lesson1.html').write_text(head + SCENES + tail, encoding='utf-8')
-print('quantum/lesson1.html', len((head + SCENES + tail).encode()) // 1024, 'KB')
+(R / f'quantum/lesson{CH}.html').write_text(head + SCENES + tail, encoding='utf-8')
+print(f'quantum/lesson{CH}.html', len((head + SCENES + tail).encode()) // 1024, 'KB')

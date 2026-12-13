@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>양자역학 2장 · 빛과 편광</title>
+<meta name="lesson" content="quantum-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style>
+.side{left:1280px;top:140px;width:520px;display:flex;flex-direction:column;gap:10px}
+.side .box{background:var(--card);border-radius:18px;padding:12px 22px}
+.side .cap{font-size:22px;color:var(--mute);margin-bottom:6px}
+.side button{font:inherit;cursor:pointer;border:2px solid #48484a;background:transparent;color:#f5f5f7;border-radius:14px}
+.gs{display:flex;flex-direction:column;gap:6px}
+.side .gbtn{font-size:24px;padding:5px 16px 5px 44px;text-align:left;position:relative}
+.side .gbtn.sel{border-color:#FFD60A;background:rgba(255,214,10,.16)}
+.side .gbtn.sel:before{content:'✓';position:absolute;left:16px}
+.as{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side .abtn{font-size:24px;font-weight:700;height:52px;padding:0 8px;white-space:nowrap;position:relative;background:transparent;border-color:#2997ff;color:#2997ff}
+.side .abtn.used{background:#2997ff;color:#000}
+.side .abtn.used:before{content:'✓';position:absolute;left:14px}
+.side .abtn.rst{background:transparent;color:#f5f5f7;border-color:#48484a;font-weight:500}
+.side .res{visibility:hidden}
+.side .res.on{visibility:visible}
+.say{font-size:26px;line-height:1.4}
+.as.three{grid-template-columns:1fr 1fr 1fr}
+.say b{color:#FFD60A}
+.ok{display:flex;gap:8px;margin-top:8px}
+.side .ok button{font-size:22px;padding:8px 16px}
+.side .ok button.sel{background:#f5f5f7;color:#000}
+.easy{display:none;font-size:22px;line-height:1.4;margin-top:10px;color:#d2d9e4}
+.easy.on{display:block}
+.side .as.three .abtn{font-size:20px;padding-left:14px}
+.side .as.three .abtn.used:before{left:5px;font-size:15px}
+</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<section class="scene s-black" id="sc-cover" data-title="표지 · 2장 빛과 편광">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:140px;width:1000px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
+    <div class="mid mute">양자역학 · 2장</div>
+    <div style="font-size:104px;font-weight:700;letter-spacing:-.03em;line-height:1.18;margin-top:30px">선글라스를 끼고<br>폰을 돌렸더니<br>까매졌다?</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:8px;font-size:48px;color:#FFD60A">선글라스는 그대로인데, 왜 돌리면 달라질까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">편광 선글라스를 끼고 휴대전화 화면을 보며 돌리면 어떤 각도에서 어두워지는 경우가 많아요. 화면 종류에 따라 안 그런 폰도 있어요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q2" data-title="2 · 본 적 있나요" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 1/9</div><h1>이런 것, 본 적 있나요?</h1></div>
+  <canvas id="cv2" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">색이 진한 안경이라서</button><button class="gbtn" data-g="1">빛의 무언가를 골라내서</button><button class="gbtn" data-g="2">유리가 두꺼워서</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="phone">폰 화면</button><button class="abtn" data-a="water">낚시 선글라스</button><button class="abtn" data-a="movie">3D 안경</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">셋 다 <b>특별한 필터</b>가 빛을 골라 통과시켜요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">그냥 색안경이라면 돌려도 똑같아야 해요. 돌리면 달라지니 빛의 「방향」이 관계있어요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 하나씩 눌러 보고 공통점을 찾아요. 3D 영화관은 편광을 쓰는 곳도 있고 다른 방식도 있어요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q3" data-title="2 · 줄 흔들기" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 2/9</div><h1>줄은 어느 쪽으로 흔들 수 있을까?</h1></div>
+  <canvas id="cv3" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">위아래로만</button><button class="gbtn" data-g="1">좌우로만</button><button class="gbtn" data-g="2">여러 방향으로</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="v">위아래</button><button class="abtn" data-a="h">좌우</button><button class="abtn" data-a="d">비스듬히</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">줄은 <b>여러 방향</b>으로 흔들 수 있어요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">줄 끝에서 마주 보면 흔드는 방향이 선 하나로 보여요. 오른쪽 동그라미를 손으로 끌어 돌려 보세요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">줄넘기 줄이나 긴 끈을 흔드는 장면을 떠올리게 해요. 앞으로 나아가는 방향과 흔들리는 방향은 서로 직각이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q4" data-title="2 · 빛의 흔들림 방향" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 3/9</div><h1>빛은 어느 쪽으로 흔들릴까?</h1></div>
+  <canvas id="cv4" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">위아래로만</button><button class="gbtn" data-g="1">여러 방향이 섞여서</button><button class="gbtn" data-g="2">흔들리지 않는다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="lamp">전등 빛</button><button class="abtn" data-a="sun">햇빛</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">전등 빛·햇빛은 <b>여러 방향 흔들림이 섞여</b> 있어요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">빛은 줄 같은 물질이 흔들리는 게 아니라 전기장이 흔들려요. 그 방향을 화살표로 그린 모형이에요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">해를 직접 보지 않아요. 그림의 화살표는 눈에 보이는 것이 아니라 흔들림 방향을 나타낸 모형이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q5" data-title="2 · 편광과 편광판" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 4/9</div><h1>이 판을 지나면 빛은 어떻게 될까?</h1></div>
+  <canvas id="cv5" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">그대로 지나간다</button><button class="gbtn" data-g="1">한 방향만 남는다</button><button class="gbtn" data-g="2">모두 막힌다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="ver">판 세로</button><button class="abtn" data-a="hor">판 가로</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">한 방향으로만 흔들리는 빛이 <b>편광</b>, 그렇게 만드는 판이 <b>편광판</b>이에요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">한자로 편(偏)은 치우치다, 광(光)은 빛, 판(板)은 널빤지. 비스듬한 빛도 일부가 판 방향이 되어 지나가요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">통과해 나온 빛의 흔들림 방향은 모두 판의 축 방향이에요. 이상적인 판이면 밝기는 절반이 돼요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q6" data-title="2 · 두 장 돌리기" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 5/9</div><h1>편광판 두 장, 하나를 돌리면?</h1></div>
+  <canvas id="cv6" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">밝기가 그대로</button><button class="gbtn" data-g="1">점점 어두워진다</button><button class="gbtn" data-g="2">색이 바뀐다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="a0">0°</button><button class="abtn" data-a="a90">90°</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">두 판의 방향이 <b>직각이면 깜깜</b>해져요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">첫 판이 만든 세로 흔들림이, 가로로 놓인 둘째 판은 조금도 지나가지 못해요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">둘째 판을 손으로 끌어 돌리게 해요. 표지의 폰과 선글라스가 바로 이 두 장이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q7" data-title="2 · 각도별 밝기" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 6/9</div><h1>얼마나 돌리면 얼마나 어두워질까?</h1></div>
+  <canvas id="cv7" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">45°에서 그대로</button><button class="gbtn" data-g="1">45°에서 절반</button><button class="gbtn" data-g="2">45°에서 깜깜</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as three"><button class="abtn" data-a="a0">0°</button><button class="abtn" data-a="a30">30°</button><button class="abtn" data-a="a45">45°</button><button class="abtn" data-a="a60">60°</button><button class="abtn" data-a="a90">90°</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">많이 돌릴수록 어두워지고, <b>45°에서는 절반</b>이에요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">각도는 30°씩 같게 늘려도 밝기는 같은 만큼씩 줄지 않아요. 100, 75, 25, 0을 비교해 보세요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">첫 판을 지난 빛의 밝기를 100으로 봐요. 이상적인 판의 값이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q8" data-title="2 · 광자 하나" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 7/9</div><h1>광자 하나를 45° 판에 보내면?</h1></div>
+  <canvas id="cv8" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">반쪽이 지나간다</button><button class="gbtn" data-g="1">통째로 지나거나 막힌다</button><button class="gbtn" data-g="2">항상 막힌다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="one">광자 1개</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">광자는 <b>반쪽이 없어요.</b> 통과 아니면 막힘이에요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">줄의 흔들림은 약해져서 지날 수 있지만, 광자 하나는 쪼개지지 않아요. 여기서 줄 비유가 깨져요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">여러 번 눌러 기록을 보게 해요. 다음 것이 통과할지는 알 수 없고, 양자역학은 확률만 알려 줘요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q9" data-title="2 · 광자 1000개" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 8/9</div><h1>1000개씩 보내면 몇 개가 지나갈까?</h1></div>
+  <canvas id="cv9" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">30°에서 약 750개</button><button class="gbtn" data-g="1">30°에서 약 500개</button><button class="gbtn" data-g="2">30°에서 0개</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="a30">30°</button><button class="abtn" data-a="a45">45°</button><button class="abtn" data-a="a60">60°</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">하나는 몰라도 <b>많이 모이면 비율이 정해져요.</b></div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">30°는 약 750개, 45°는 약 500개, 60°는 약 250개. 앞 화면의 밝기와 같은 비율이에요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">밝기는 지나간 광자의 수예요. 누를 때마다 숫자가 조금씩 다른 것도 보여 주세요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-q10" data-title="2 · 한 장 더 끼우기" data-sec="2">
+  <div class="head"><div class="tag">2 빛과 편광 · 9/9</div><h1>직각인 두 장 사이에 한 장 더?</h1></div>
+  <canvas id="cv10" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">더 어두워진다</button><button class="gbtn" data-g="1">그대로 깜깜</button><button class="gbtn" data-g="2">빛이 다시 나온다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기</div><div class="as"><button class="abtn" data-a="two">두 장만</button><button class="abtn" data-a="three">45° 끼우기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">판을 <b>더 끼웠는데 빛이 다시 나와요!</b></div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">가운데 판이 흔들림 방향을 45°로 바꿔 놓아서, 마지막 판을 다시 절반이 지나가요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">편광판은 방해물이 아니라 빛의 상태를 바꾸는 장치예요. 숫자는 첫 판을 지난 빛을 100으로 본 이상적인 값이에요.</div>
+</section>
+<section class="scene s-black" id="sc-end" data-title="정리 · 2장">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">편광</div><div class="big" style="margin-top:6px;font-size:36px">한 방향으로만<br>흔들리는 빛</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">광자 하나</div><div class="big" style="margin-top:6px;font-size:36px">통과 아니면 막힘,<br>반쪽은 없어요</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">광자 여럿</div><div class="big" style="margin-top:6px;font-size:36px">각도에 따라<br>비율이 정해져요</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">통과할지 막힐지는, 광자 안에 미리 정해져 있었을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">편광은 흔들림 방향이 한쪽으로 치우친 빛이에요. 광자 하나는 통과하거나 막히고, 많이 보내면 각도에 따른 비율이 나타나요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"2": "빛과 편광"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* 양자역학 1장 · 그림과 모의실험 · jaeverse 과학 박재국
+   틈·거리·파장·빠르기는 모두 보기 좋게 과장한 모형이다. */
+var W=1120,H=780,TAU=6.2832,FONT='px Pretendard Variable, Pretendard, system-ui, sans-serif';
+function hi(cv,w,h){var d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
+function tx(c,s,x,y,px,col,al){c.fillStyle=col||'#f5f5f7';c.font='600 '+(px||24)+FONT;c.textAlign=al||'center';c.fillText(s,x,y)}
+function box(c,x,y,w,h,f,r){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function dot(c,x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function note(c,s){tx(c,s,W/2,H-18,21,'#8e8e93')}
+/* 두 틈 무늬: u 는 화면 위 위치(-1~1). 간섭 cos² × 한 틈 퍼짐(sinc²) */
+function env(u){var a=2.2*u;return a?Math.pow(Math.sin(a)/a,2):1}
+function I2(u){return env(u)*Math.pow(Math.cos(u*11),2)}
+function I1(u){return env(u)}
+function sample(f){for(;;){var u=Math.random()*2-1;if(Math.random()<f(u))return u}}
+function strip(c,x,y,w,h,f,col){box(c,x,y,w,h,'#05070a');for(var i=0;i<w;i+=2){c.globalAlpha=f(i/w*2-1);c.fillStyle=col;c.fillRect(x+i,y,2,h)}c.globalAlpha=1;c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(x,y,w,h)}
+function wall(c,x,y0,y1,slits,gap){var y=y0;slits.forEach(function(s){box(c,x-9,y,18,s-gap/2-y,'#8e8e93',3);y=s+gap/2});box(c,x-9,y,18,y1-y,'#8e8e93',3)}
+
+/* 한 장면 = {S:처음 상태, act(name,S), draw(c,S,t,dt), done(S)} */
+function lab(id,o){
+  var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
+  var res=sc.querySelector('.res'),easy=sc.querySelector('.easy');
+  function reset(){S=o.init();t=0;res.classList.remove('on');easy.classList.remove('on');
+    [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
+    [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
+  function loop(ts){if(!run)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;
+    c.clearRect(0,0,W,H);box(c,0,0,W,H,'#0b1119',16);o.draw(c,S,t,dt);
+    if(o.done(S))res.classList.add('on');rf=requestAnimationFrame(loop)}
+  sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.g!=null){[].forEach.call(sc.querySelectorAll('.gbtn'),function(x){x.classList.toggle('sel',x===b)})}
+    else if(b.dataset.a){if(b.dataset.a==='reset')reset();else{o.act(b.dataset.a,S,t);b.classList.add('used')}}
+    else if(b.dataset.ok){[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n')}
+    b.blur()});
+  if(o.drag){var cv=sc.querySelector('canvas'),down=false;cv.style.touchAction='none';cv.style.cursor='grab';
+    var at=function(e){var r=cv.getBoundingClientRect();o.drag(S,(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)};
+    cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);at(e)});
+    cv.addEventListener('pointermove',function(e){if(down)at(e)});
+    cv.addEventListener('pointerup',function(){down=false});cv.addEventListener('pointercancel',function(){down=false})}
+  reset();
+  reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
+}
+
+/* 양자역학 2장 · 빛과 편광 · jaeverse 과학 박재국
+   화살표는 흔들림(전기장) 방향을 나타낸 모형. 숫자는 이상적인 편광판 기준. */
+var RAD=Math.PI/180;
+function ln(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+/* 양쪽 화살표: deg 0 = 위아래, 90 = 좌우 */
+function osc(c,x,y,deg,len,col,w){var dx=Math.sin(deg*RAD)*len/2,dy=-Math.cos(deg*RAD)*len/2;ln(c,x-dx,y-dy,x+dx,y+dy,col,w||4);
+  [1,-1].forEach(function(s){var ex=x+dx*s,ey=y+dy*s,a=Math.atan2(dy*s,dx*s),h=Math.min(18,Math.max(7,len*.14));
+    ln(c,ex,ey,ex-Math.cos(a-.5)*h,ey-Math.sin(a-.5)*h,col,w||4);ln(c,ex,ey,ex-Math.cos(a+.5)*h,ey-Math.sin(a+.5)*h,col,w||4)})}
+/* 옆에서 비스듬히 본 투영: 가로 흔들림은 화면 안쪽 방향이라 비스듬히 그린다(진행 방향과 겹치면 안 됨) */
+var KX=.5,KY=.4;
+function oscS(c,x,y,deg,len,col,w){var h=Math.sin(deg*RAD)*len/2,v=Math.cos(deg*RAD)*len/2,dx=h*KX,dy=h*KY-v,a=Math.atan2(dy,dx),hd=Math.min(18,Math.max(7,len*.14));
+  ln(c,x-dx,y-dy,x+dx,y+dy,col,w||4);[1,-1].forEach(function(s){var ex=x+dx*s,ey=y+dy*s,b=a+(s<0?Math.PI:0);
+    ln(c,ex,ey,ex-Math.cos(b-.5)*hd,ey-Math.sin(b-.5)*hd,col,w||4);ln(c,ex,ey,ex-Math.cos(b+.5)*hd,ey-Math.sin(b+.5)*hd,col,w||4)})}
+function mixedS(c,x,y,t,len,col){for(var i=0;i<6;i++){var a=i*30+((Math.floor(t*6)*37+i*11)%17);oscS(c,x,y,a,len,col||'#FFD60A',3)}}
+/* 편광판: 둥근 판 + 통과축(줄무늬 방향). front=true 는 정면에서 본 모습 */
+function plate(c,x,y,r,deg,col,front){c.save();c.translate(x,y);if(!front)c.transform(KX,KY,0,1,0,0);
+  c.fillStyle='rgba(150,170,200,.20)';c.beginPath();c.arc(0,0,r,0,TAU);c.fill();c.save();c.clip();c.rotate(deg*RAD);
+  for(var i=-r;i<=r;i+=r/4)ln(c,i,-r,i,r,'rgba(210,225,245,.45)',3);ln(c,0,-r,0,r,col||'#FFD60A',8);c.restore();
+  c.strokeStyle='#c7d0dd';c.lineWidth=5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.restore()}
+function spot(c,x,y,r,I,col){box(c,x-r-10,y-r-10,2*r+20,2*r+20,'#05070a',12);if(I>.004){c.globalAlpha=Math.min(1,I);dot(c,x,y,r,col||'#FFE9A8');c.globalAlpha=1}
+  c.strokeStyle='#48484a';c.lineWidth=2;c.strokeRect(x-r-10,y-r-10,2*r+20,2*r+20)}
+/* 여러 방향이 섞인 빛 */
+function mixed(c,x,y,t,len,col){for(var i=0;i<6;i++){var a=i*30+((Math.floor(t*6)*37+i*11)%17);osc(c,x,y,a,len,col||'#FFD60A',3)}}
+
+/* 휴대전화 + 편광 렌즈: a = 렌즈를 돌린 각 */
+function phone(c,x,y,w,h){box(c,x,y,w,h,'#3a3a3c',w*.13);var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#64D2FF');g.addColorStop(.5,'#BF5AF2');g.addColorStop(1,'#FF9F0A');
+  box(c,x+w*.06,y+h*.05,w*.88,h*.9,g,w*.08);box(c,x+w*.38,y+h*.065,w*.24,h*.022,'#1c1c1e',8)}
+function lens(c,x,y,r,a){var I=Math.pow(Math.cos(a*RAD),2);c.save();c.translate(x,y);c.rotate(a*RAD);
+  c.beginPath();c.ellipse(0,0,r*1.15,r*.85,0,0,TAU);c.fillStyle='rgba(8,10,16,'+(.18+.8*(1-I))+')';c.fill();c.lineWidth=r*.12;c.strokeStyle='#d8dee9';c.stroke();
+  ln(c,r*1.15,0,r*1.55,-r*.12,'#d8dee9',r*.1);c.restore()}
+
+/* 2 · 익숙한 경험 */
+lab('sc-q2',{init:function(){return {got:{},T:{}}},
+  act:function(a,S){S.got[a]=1;S.T[a]=S.T[a]||0},
+  draw:function(c,S,t,dt){
+    [['phone','폰 화면 + 선글라스'],['water','낚시용 선글라스'],['movie','3D 영화 안경']].forEach(function(k,i){
+      var x=30+i*360,w=340,cx=x+w/2;box(c,x,40,w,660,'#111a26',14);tx(c,k[1],cx,88,28);
+      if(!S.got[k[0]]){tx(c,'?',cx,400,90,'#48484a');return}
+      if(k[0]==='phone'){phone(c,cx-95,150,190,400);var a=(Math.sin(t*.9-1.57)+1)*45;lens(c,cx,330,78,a);tx(c,'돌리면 어두워져요',cx,620,26,'#FFD60A');tx(c,'(안 그런 폰도 있어요)',cx,660,21,'#8e8e93')}
+      else if(k[0]==='water'){var on=(t%4)>2;box(c,x+20,130,w-40,450,'#123a5c',12);
+        for(var r=0;r<6;r++){ln(c,x+40,330+r*42,x+w-40,330+r*42,'rgba(100,170,220,.45)',4)}
+        c.fillStyle='#FF9F0A';c.beginPath();c.ellipse(cx+Math.sin(t)*30,460,52,22,0,0,TAU);c.fill();c.beginPath();var fx=cx+Math.sin(t)*30-48;c.moveTo(fx,460);c.lineTo(fx-30,438);c.lineTo(fx-30,482);c.fill();dot(c,cx+Math.sin(t)*30+28,453,5,'#111');
+        c.globalAlpha=on?.08:.85;for(var g=0;g<14;g++){c.fillStyle='#fff';c.beginPath();c.ellipse(x+60+(g*67%230),360+(g*53%200),30,4,0,0,TAU);c.fill()}c.globalAlpha=1;
+        tx(c,on?'선글라스를 쓰면':'맨눈으로 보면',cx,180,28,on?'#FFD60A':'#fff');tx(c,on?'물 번쩍임이 줄어요':'물이 번쩍거려요',cx,620,26,'#FFD60A')}
+      else{box(c,x+20,130,w-40,200,'#05070a',8);tx(c,'영화 화면',cx,160,22,'#8e8e93');
+        dot(c,cx-24+Math.sin(t*2)*4,240,42,'rgba(255,90,90,.75)');dot(c,cx+24-Math.sin(t*2)*4,240,42,'rgba(90,180,255,.75)');
+        [[-1,'왼눈 그림','#ff6b6b'],[1,'오른눈 그림','#5ac8fa']].forEach(function(e){var ex=cx+e[0]*72;
+          box(c,ex-64,420,128,92,'rgba(150,170,200,.25)',30);c.strokeStyle='#d8dee9';c.lineWidth=6;c.beginPath();c.roundRect(ex-64,420,128,92,30);c.stroke();tx(c,e[1],ex,560,22,e[2]);
+          ln(c,cx+e[0]*24,290,ex,405,e[2],3)});ln(c,cx-8,450,cx+8,450,'#d8dee9',6);
+        tx(c,'두 눈에 다른 빛이 와요',cx,620,26,'#FFD60A');tx(c,'(편광을 쓰는 방식)',cx,660,21,'#8e8e93')}});
+    note(c,'그림으로 나타낸 모형이에요')},
+  done:function(S){return !!(S.got.phone&&S.got.water&&S.got.movie)}});
+
+/* 3 · 줄 흔들기 */
+lab('sc-q3',{init:function(){return {deg:null,T:0,got:{}}},
+  act:function(a,S){S.deg=a==='v'?0:a==='h'?90:45;S.T=0;S.got[a]=1},
+  drag:function(S,x,y){var dx=x-930,dy=y-390;if(Math.hypot(dx,dy)>190)return;if(S.deg===null)S.T=0;S.deg=Math.round(((Math.atan2(dx,-dy)/RAD)+180)%180)},
+  draw:function(c,S,t,dt){
+    var X0=90,Y=390,L=560,on=S.deg!==null;if(on)S.T+=dt;
+    tx(c,'옆에서 비스듬히 본 줄',380,70,28,'#d2d9e4');tx(c,'줄 끝에서 마주 보면',930,190,26,'#d2d9e4');
+    ln(c,X0,Y,X0+L,Y,'#3a3a3c',2);
+    var front=S.T*260,A=on?110:0,dv=on?Math.cos(S.deg*RAD):0,dh=on?Math.sin(S.deg*RAD):0,end=0;
+    c.strokeStyle='#FF9F0A';c.lineWidth=9;c.lineJoin='round';c.beginPath();
+    for(var s=0;s<=L;s+=6){var u=s<front?A*Math.sin((front-s)/260*TAU*.9):0,x=X0+s+dh*u*.22,y=Y-dv*u+dh*u*.45;s?c.lineTo(x,y):c.moveTo(x,y);if(s>=L-6)end=u}
+    c.stroke();
+    var hu=A*Math.sin(front/260*TAU*.9);box(c,X0-38+dh*hu*.22,Y-dv*hu+dh*hu*.45-24,44,48,'#d8dee9',14);tx(c,'손',X0-16+dh*hu*.22,Y-dv*hu+dh*hu*.45+62,24);
+    box(c,X0+L+4,Y-80,16,160,'#48484a',4);
+    c.strokeStyle='#8e8e93';c.lineWidth=3;c.beginPath();c.arc(930,Y,160,0,TAU);c.stroke();
+    if(on){c.setLineDash([8,10]);ln(c,930-dh*A,Y+dv*A,930+dh*A,Y-dv*A,'#FFD60A',3);c.setLineDash([]);dot(c,930+dh*end,Y-dv*end,18,'#FF9F0A');tx(c,'↻ 끌어서 방향 바꾸기',930,600,23,'#8e8e93')}
+    else dot(c,930,Y,18,'#FF9F0A');
+    note(c,'줄의 흔들림은 크게, 빠르기는 느리게 그렸어요')},
+  done:function(S){return !!(S.got.v&&S.got.h)}});
+
+/* 4 · 빛의 흔들림 방향 */
+lab('sc-q4',{init:function(){return {src:null,T:0}},
+  act:function(a,S){S.src=a;S.T=0},
+  draw:function(c,S,t,dt){
+    var on=!!S.src;if(on)S.T+=dt;var sun=S.src==='sun',X=190,Y=390;
+    if(sun){dot(c,X,Y,70,'#FFD60A');for(var i=0;i<10;i++){var a=i*TAU/10+t*.2;ln(c,X+Math.cos(a)*88,Y+Math.sin(a)*88,X+Math.cos(a)*118,Y+Math.sin(a)*118,'#FFD60A',7)}}
+    else{dot(c,X,Y-20,66,on?'#FFE9A8':'#3a3a3c');box(c,X-32,Y+40,64,62,'#8e8e93',10)}
+    tx(c,sun?'햇빛':'전등',X,Y+170,28);
+    if(on){var p=Math.min(1,S.T/.9);ln(c,X+130,Y,X+130+(620-X-130)*p,Y,'#FFD60A',8);
+      if(p>=1){tx(c,'빛이 오는 쪽을 마주 본 모형',860,140,26,'#d2d9e4');c.strokeStyle='#8e8e93';c.lineWidth=3;c.beginPath();c.arc(860,Y,210,0,TAU);c.stroke();mixed(c,860,Y,S.T,360);tx(c,'↕ 흔들림 방향이 계속 마구 바뀌어요',860,660,24,'#FFD60A')}}
+    else tx(c,'버튼을 눌러 빛을 켜 보세요',700,Y,28,'#8e8e93');
+    note(c,'화살표는 눈에 보이는 것이 아니라 흔들림 방향을 나타낸 것 · 해는 직접 보지 않아요')},
+  done:function(S){return !!S.src&&S.T>1.4}});
+
+/* 5 · 편광판 */
+lab('sc-q5',{init:function(){return {deg:null,T:0,got:{}}},
+  act:function(a,S){S.deg=a==='ver'?0:90;S.T=0},
+  draw:function(c,S,t,dt){
+    var Y=330,on=S.deg!==null;if(on)S.T+=dt;
+    box(c,40,Y-55,120,110,'#3a3a3c',16);tx(c,'전등',100,Y+10,28);
+    var p=on?Math.min(1,S.T/1.6):0,head=160+940*p,col=on?'#FFD60A':'';
+    if(on){ln(c,160,Y,Math.min(head,520),Y,'rgba(255,214,10,.8)',10);if(head>240)mixedS(c,240,Y,S.T,130);if(head>390)mixedS(c,390,Y,S.T+3,130)}
+    plate(c,520,Y,170,on?S.deg:0);tx(c,on?(S.deg?'판: 가로':'판: 세로'):'편광판',520,Y+220,28);
+    if(on&&head>520){ln(c,520,Y,head,Y,'rgba(255,214,10,.4)',10);[640,780,920].forEach(function(x){if(head>x)oscS(c,x,Y,S.deg,130+Math.sin(S.T*8+x)*8,'#FFD60A',5)});}
+    tx(c,'판을 지나기 전',300,90,26,'#d2d9e4');tx(c,'지난 뒤',820,90,26,'#d2d9e4');
+    if(on&&p>=1)S.got[S.deg?'h':'v']=1;
+    [['v',0,'세로 판 지난 빛(정면)'],['h',90,'가로 판 지난 빛(정면)']].forEach(function(k,i){var x=80+i*520;box(c,x,600,440,110,'#05070a',12);tx(c,k[2],x+160,666,26,'#f5f5f7');if(S.got[k[0]])osc(c,x+370,655,k[1],80,'#FFD60A',6)});
+    note(c,'굵은 줄 = 통과시키는 방향 · 가로(화면 안쪽)는 비스듬히 그려요')},
+  done:function(S){return !!(S.got.v||S.got.h)}});
+
+/* 6 · 두 장 돌리기 */
+lab('sc-q6',{init:function(){return {deg:0,seen:false,moved:false}},
+  act:function(a,S){S.deg=+a.slice(1);S.moved=true},
+  drag:function(S,x,y){var dx=(x-640)/KX,dy=y-330-KY*dx;if(Math.hypot(dx,dy)>290)return;var d=((Math.atan2(dx,-dy)/RAD)+360)%180;S.deg=Math.round(d>90?180-d:d);S.moved=true},
+  draw:function(c,S,t,dt){
+    var Y=330,I=Math.pow(Math.cos(S.deg*RAD),2);if(S.deg>=85)S.seen=true;
+    box(c,30,Y-55,110,110,'#3a3a3c',16);tx(c,'전등',85,Y+10,28);
+    ln(c,140,Y,330,Y,'rgba(255,214,10,.8)',10);mixedS(c,200,Y,t,100);
+    plate(c,330,Y,150,0);ln(c,330,Y,640,Y,'rgba(255,214,10,.5)',10);oscS(c,480,Y,0,110,'#FFD60A',5);
+    plate(c,640,Y,150,S.deg,'#64D2FF');if(I>.004){c.globalAlpha=I;ln(c,640,Y,850,Y,'rgba(255,214,10,.7)',10);oscS(c,750,Y,S.deg,100*Math.sqrt(I),'#64D2FF',5);c.globalAlpha=1}
+    spot(c,960,Y,80,I);tx(c,'흰 화면',960,Y+140,26);
+    tx(c,'첫째 판 (고정)',330,Y+200,26);tx(c,'둘째 판 ↻ 끌어서 돌리기',660,Y+200,26,'#64D2FF');
+    tx(c,'둘째 판을 돌린 각도: '+S.deg+'°',560,640,34);
+    note(c,'이상적인 편광판 · 판을 비스듬히 본 모형')},
+  done:function(S){return S.seen}});
+
+/* 7 · 각도별 밝기 */
+lab('sc-q7',{init:function(){return {got:{},at:{}}},
+  act:function(a,S){S.got[a.slice(1)]=1},
+  draw:function(c,S,t,dt){
+    tx(c,'둘째 판 각도',40,70,26,'#d2d9e4','left');tx(c,'흰 화면',330,70,26,'#d2d9e4');tx(c,'밝기 (첫 판을 지난 빛 = 100)',740,70,26,'#d2d9e4');
+    [0,30,45,60,90].forEach(function(d,i){var y=100+i*125,I=Math.pow(Math.cos(d*RAD),2);box(c,30,y,1060,112,'#111a26',12);
+      tx(c,d+'°',90,y+70,34);plate(c,200,y+56,48,d,'#64D2FF',true);
+      if(S.got[d]){box(c,270,y+10,120,92,'#05070a',8);if(I>.004){c.globalAlpha=I;dot(c,330,y+56,38,'#FFE9A8');c.globalAlpha=1}
+        box(c,450,y+38,500,36,'#05070a',6);if(I>.004)box(c,450,y+38,500*I,36,'#FFD60A',6);tx(c,String(Math.round(I*100)),1020,y+68,34)}
+      else tx(c,'눌러 보기 전',640,y+66,24,'#636366')});
+    note(c,'이상적인 편광판 기준')},
+  done:function(S){return Object.keys(S.got).length===5}});
+
+/* 8 · 광자 하나 */
+lab('sc-q8',{init:function(){return {q:0,p:-1,pass:false,log:[]}},
+  act:function(a,S){if(S.q+S.log.length<20)S.q++},
+  draw:function(c,S,t,dt){
+    var Y=280,SX=190,PX=600,EX=960;
+    if(S.p<0&&S.q){S.q--;S.p=0;S.pass=Math.random()<.5}
+    box(c,30,Y-55,160,110,'#3a3a3c',16);tx(c,'광자 발사기',110,Y+100,24);osc(c,110,Y,0,80,'#FFD60A',5);tx(c,'세로 흔들림',110,Y-80,24,'#d2d9e4');
+    plate(c,PX,Y,150,45,'#64D2FF');tx(c,'45° 판',PX,Y+200,28);
+    box(c,EX-40,Y-60,110,120,'#2c2c2e',14);tx(c,'검출기',EX+15,Y+100,24);
+    var lit=false;
+    if(S.p>=0){S.p+=dt;var a=S.p/.7;
+      if(a<1){var x=SX+(PX-SX)*a;dot(c,x,Y,16,'#FFD60A');oscS(c,x,Y,0,70,'#FFD60A',4)}
+      else if(S.pass){var b=(S.p-.7)/.55;if(b<1){var x2=PX+(EX-PX)*b;dot(c,x2,Y,16,'#FFD60A');oscS(c,x2,Y,45,90,'#FFD60A',4)}else lit=true}
+      else{tx(c,'막힘!',PX+110,Y-90,32,'#ff6b60');c.strokeStyle='#ff6b60';c.lineWidth=4;c.beginPath();c.arc(PX,Y,18+(S.p-.7)*60,0,TAU);c.stroke()}
+      if(S.p>1.55){S.log.push(S.pass);S.p=-1}}
+    if(lit){dot(c,EX+15,Y,34,'#30D158');tx(c,'통과!',EX+15,Y-90,32,'#30D158')}
+    var n=S.log.filter(Boolean).length;tx(c,'기록',40,540,28,'#d2d9e4','left');if(S.log.length)tx(c,'통과 '+n+' · 막힘 '+(S.log.length-n),1080,540,28,'#f5f5f7','right');
+    S.log.forEach(function(v,i){var x=40+(i%10)*106,y=560+Math.floor(i/10)*72;box(c,x,y,96,62,v?'#1d4a2a':'#4a2222',10);tx(c,v?'통과':'막힘',x+48,y+40,26)});
+    note(c,'양자역학 예측대로 만든 모의실험 · 빠르기는 느리게')},
+  done:function(S){return S.log.length>=5}});
+
+/* 9 · 광자 1000개 */
+lab('sc-q9',{init:function(){return {r:{}}},
+  act:function(a,S){var d=+a.slice(1),p=Math.pow(Math.cos(d*RAD),2),l=[];for(var i=0;i<1000;i++)l.push(Math.random()<p);S.r[d]={l:l,n:0,k:0}},
+  draw:function(c,S,t,dt){
+    tx(c,'광자 1000개를 보낸 결과',40,70,30,'#f5f5f7','left');
+    [30,45,60].forEach(function(d,i){var y=110+i*200,o=S.r[d];box(c,30,y,1060,180,'#111a26',14);tx(c,d+'° 판',130,y+60,34);plate(c,130,y+122,44,d,'#64D2FF',true);
+      if(!o){tx(c,'눌러 보기 전',640,y+100,26,'#636366');return}
+      var add=Math.min(1000-o.n,Math.max(1,Math.round(dt*600)));for(var j=0;j<add;j++){o.k+=o.l[o.n]?1:0;o.n++}
+      tx(c,'보낸 수 '+o.n,260,y+50,26,'#d2d9e4','left');tx(c,'통과 '+o.k+'개',1060,y+50,34,'#FFD60A','right');
+      box(c,260,y+80,800,56,'#05070a',8);box(c,260,y+80,Math.max(1,800*o.k/1000),56,'#FFD60A',8);
+      for(var g=1;g<4;g++){ln(c,260+200*g,y+80,260+200*g,y+136,'#8e8e93',2);tx(c,String(g*250),260+200*g,y+165,20,'#8e8e93')}});
+    note(c,'양자역학 예측대로 만든 모의실험')},
+  done:function(S){return [30,45,60].every(function(d){return S.r[d]&&S.r[d].n>=1000})}});
+
+/* 10 · 세 장 */
+lab('sc-q10',{init:function(){return {mode:'',T:0,got:{}}},
+  act:function(a,S){S.mode=a;S.T=0},
+  draw:function(c,S,t,dt){
+    var Y=270,three=S.mode==='three',on=!!S.mode;if(on)S.T+=dt;var head=on?150+S.T*520:0;
+    box(c,20,Y-50,100,100,'#3a3a3c',16);tx(c,'전등',70,Y+10,26);
+    function beam(x0,x1,I,deg){if(head<=x0||I<=0)return;var e=Math.min(head,x1);c.globalAlpha=.25+.75*I;ln(c,x0,Y,e,Y,'#FFD60A',10);if(deg!==null&&e>(x0+x1)/2)oscS(c,(x0+x1)/2,Y,deg,50+50*Math.sqrt(I),'#FFD60A',5);c.globalAlpha=1}
+    if(on&&head>120){ln(c,120,Y,Math.min(head,260),Y,'#FFD60A',10);mixedS(c,180,Y,S.T,76)}
+    plate(c,260,Y,120,0);
+    if(three){beam(260,540,1,0);plate(c,540,Y,120,45,'#64D2FF');beam(540,820,.5,45)}else beam(260,820,1,0);
+    plate(c,820,Y,120,90,'#BF5AF2');
+    if(three)beam(820,970,.25,90);
+    var arrived=on&&head>=1000;spot(c,1040,Y,48,arrived&&three?.25:0);tx(c,'흰 화면',1040,Y+100,24);
+    tx(c,'0°',260,Y+165,28);if(three)tx(c,'45°',540,Y+165,28,'#64D2FF');tx(c,'90°',820,Y+165,28,'#BF5AF2');
+    if(arrived)S.got[S.mode]=1;
+    tx(c,'밝기 비교 (첫 판을 지난 빛 = 100)',40,520,26,'#d2d9e4','left');
+    [['two','두 장 (0°, 90°)',0],['three','세 장 (0°, 45°, 90°)',.25]].forEach(function(k,i){var y=540+i*96;box(c,30,y,1060,82,'#111a26',12);tx(c,k[1],60,y+52,28,'#f5f5f7','left');
+      if(S.got[k[0]]){box(c,420,y+22,520,38,'#05070a',6);if(k[2])box(c,420,y+22,520*k[2],38,'#FFD60A',6);tx(c,String(k[2]*100),1040,y+53,34)}else tx(c,'눌러 보기 전',680,y+52,24,'#636366')});
+    note(c,'이상적인 편광판 기준')},
+  done:function(S){return !!(S.got.two&&S.got.three)}});
+
+/* 표지: 폰 화면 앞에서 선글라스 렌즈가 돈다 */
+function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
+  phone(c,1340,80,330,650);lens(c,1505,370,170,(Math.sin(t*.8-1.57)+1)*45)}
+/* 정리 카드 */
+var END=[
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);mixedS(c,80,150,t,120);plate(c,236,140,90,0);ln(c,270,150,450,150,'rgba(255,214,10,.4)',8);oscS(c,370,150,0,130+Math.sin(t*5)*10,'#FFD60A',6)},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=(t%1.6)/1.6,ok=Math.floor(t/1.6)%2;plate(c,236,140,88,45,'#64D2FF');
+   var x=40+(ok?400:196)*Math.min(1,p*(ok?1:2));dot(c,x,150,18,'#FFD60A');tx(c,ok?'통과':'막힘',236,285,30,ok?'#30D158':'#ff6b60')},
+ function(c,w,h){box(c,0,0,w,h,'#0b1119',12);[[30,.75],[45,.5],[60,.25]].forEach(function(k,i){var y=55+i*80;tx(c,k[0]+'°',50,y+28,28);box(c,100,y,340,40,'#05070a',6);box(c,100,y,340*k[1],40,'#FFD60A',6)})}];
+
+(function(){
+  function anim(id,fn){var rf=0,t0=0;function lp(ts){if(!t0)t0=ts;fn((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var cc=hi(document.getElementById('coverCv'),1920,1080);anim('sc-cover',function(t){cover(cc,t)});
+  var cs=$$('#sc-end canvas.endc').map(function(e){return hi(e,472,300)});
+  anim('sc-end',function(t){cs.forEach(function(c,i){END[i](c,472,300,t)})});
+})();
+
+}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script type="module" src="../ink.js?v=20261213o"></script>
+<script type="module" src="../ui-fix.js?v=20261213o"></script>
+<script type="module" src="../endfx.js?v=20261213o"></script>
+</body>
+</html>
