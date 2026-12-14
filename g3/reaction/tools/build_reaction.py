@@ -95,9 +95,10 @@ DESC = {1: '마그네슘 리본을 구부리고 태워 염산 대 보기, 입자
         5: '저울 위 종이와 강철 솜, 앙금이 생기는 반응, 닫힌 병·열린 병의 기체, 색이 변하는 반응의 질량 · 게임 저울은 어떻게 될까? · 정리 카드',
         6: '닫힌 상자 속 메테인 연소를 원자로, 원자 수 비교, 강철 솜 연소를 돋보기로, 설탕 녹이기 · 게임 원자 저울 · 정리 카드',
         7: '로켓에 실을 산소, 구리 가열해 질량 재기(표·그래프), 마그네슘 그래프 바꾸기, 화합물마다 다른 질량비 · 게임 산소 추 맞추기 · 정리 카드',
-        8: '원자 저울(생각 실험), 물 만들기 가상 실험, 산화 구리(Ⅱ)·산화 마그네슘 알갱이 채우기, 소금물 비교 · 게임 성분비 같을까? · 정리 카드'}
+        8: '원자 저울(생각 실험), 물 만들기 가상 실험, 산화 구리(Ⅱ)·산화 마그네슘 알갱이 채우기, 소금물 비교 · 게임 성분비 같을까? · 정리 카드',
+        10: '손난로와 냉각 팩, 물질 4가지 넣고 흔들어 온도·열 화살표 보기, 손 대 보기 · 게임 열은 어느 쪽으로? · 정리 카드'}
 cards = ''
-for f in sorted((R / 'g3' / 'reaction' / 'src').glob('lesson*.meta.json')):
+for f in sorted((R / 'g3' / 'reaction' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
     cards += ('    <a class="c" href="lesson%d.html"><div class="n">%d차시</div><div class="t">%s</div><div class="p">%s</div></a>\n'
               % (mm['n'], mm['n'], mm['short'], DESC.get(mm['n'], '')))
