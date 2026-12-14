@@ -60,15 +60,15 @@ function tank(c,x,y,w,h,f,n,t,seed,lab){
 /* 개념 · 실험마다 반응한 부피를 막대로: 산소 1칸이면 수소·수증기 2칸 */
 (function(){
   var cv=$('#lawCv');if(!cv)return;var W=1640,H=250,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
-  var R=[['수소 20 + 산소 20',20,10,20],['수소 40 + 산소 20',40,20,40],['수소 40 + 산소 10',20,10,20]],K=9,rf=0,t0=0;
+  var R=[['수소 20 + 산소 20',20,10,20],['수소 40 + 산소 20',40,20,40],['수소 40 + 산소 10',20,10,20]],K=8,rf=0,t0=0;
   function draw(t){
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');
-    label(c,'넣은 양',190,34,'#9fb3c8',22,'center',700);label(c,'반응한 수소',520,34,'#9fb3c8',22,'center',700);label(c,'반응한 산소',900,34,'#9fb3c8',22,'center',700);label(c,'생긴 수증기',1270,34,'#9fb3c8',22,'center',700);
-    R.forEach(function(r,i){var y=54+i*64,u=sm((t-.5-i*.5)/1.2),v=sm((t-3.2-i*.3)/1);
-      label(c,r[0],190,y+34,'#f5f5f7',26,'center',800);
-      [[370,r[1],'#e8eef5'],[750,r[2],'#ff8a80'],[1120,r[3],'#9fd8ff']].forEach(function(b){var w=b[1]*K*u;rr(c,b[0],y+6,w,40,8,b[2]);
-        if(v>0){c.strokeStyle='rgba(12,24,36,'+(.9*v)+')';c.lineWidth=3;for(var k=1;k<b[1]/10;k++){var xx=b[0]+k*10*K;c.beginPath();c.moveTo(xx,y+6);c.lineTo(xx,y+46);c.stroke()}}
-        if(u>.98)label(c,b[1]+' mL',b[0]+w+12,y+34,'#f5f5f7',24,'left',800)})});
+    label(c,'넣은 양',160,30,'#9fb3c8',22,'center',700);label(c,'반응한 수소',490,30,'#9fb3c8',22,'center',700);label(c,'반응한 산소',870,30,'#9fb3c8',22,'center',700);label(c,'생긴 수증기',1340,30,'#9fb3c8',22,'center',700);
+    R.forEach(function(r,i){var y=40+i*58,u=sm((t-.5-i*.5)/1.2),v=sm((t-3.2-i*.3)/1);
+      label(c,r[0],160,y+33,'#f5f5f7',26,'center',800);
+      [[330,r[1],'#e8eef5'],[790,r[2],'#ff8a80'],[1180,r[3],'#9fd8ff']].forEach(function(b){var w=b[1]*K*u;rr(c,b[0],y+6,w,38,8,b[2]);
+        if(v>0){c.strokeStyle='rgba(12,24,36,'+(.9*v)+')';c.lineWidth=3;for(var k=1;k<b[1]/10;k++){var xx=b[0]+k*10*K;c.beginPath();c.moveTo(xx,y+6);c.lineTo(xx,y+44);c.stroke()}}
+        if(u>.98)label(c,b[1]+' mL',b[0]+w+12,y+33,'#f5f5f7',24,'left',800)})});
     if(t>4.4)label(c,'산소 1칸이면 수소 2칸, 수증기 2칸 (한 칸 = 10 mL)',1620,240,'#ffd60a',22,'right',800);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
