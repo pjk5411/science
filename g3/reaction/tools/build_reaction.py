@@ -54,7 +54,7 @@ common = (SRC / 'rx-common.js').read_text(encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 # 실험 core(src/reactN-core.js, 전역 RXN)는 sims 에서 그 이름을 쓸 때만 넣는다
 core = ''.join((SRC / f'react{k}-core.js').read_text(encoding='utf-8') + '\n'
-               for k in range(1, 10) if (SRC / f'react{k}-core.js').exists() and f'RX{k}' in sims)
+               for k in range(1, 20) if (SRC / f'react{k}-core.js').exists() and re.search(rf'\bRX{k}\b', sims))
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (화학 반응 단원 게임 모음 reaction-games.js)

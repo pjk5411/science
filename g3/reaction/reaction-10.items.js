@@ -1,5 +1,5 @@
 // 화학 반응 10차시 「화학 반응과 열에너지」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson10.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261214u';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261215a';
 
 export const LESSON_ID = 'reaction-10';
 export const LESSON_TITLE = '화학 반응의 규칙성 10차시 · 화학 반응에서의 열에너지 출입';

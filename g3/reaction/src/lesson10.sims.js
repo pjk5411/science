@@ -90,8 +90,10 @@ function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'
       if(exo)arrow(c,cx+ax*r1,cy+ay*r1,cx+ax*r2,cy+ay*r2,HEAT,6);else arrow(c,cx+ax*r2,cy+ay*r2,cx+ax*r1,cy+ay*r1,HEAT,6);c.globalAlpha=1}
     label(c,'열',cx+120,cy-100,HEAT,28,'center',900);
     thermo(c,x0+720,250,170,exo?.4+.5*u:.6-.45*u,'주변 온도');
-    label(c,exo?'발열 반응':'흡열 반응',x0+40,44,'#ffd60a',32,'left',900);
-    label(c,exo?'열을 방출 → 주변이 따뜻해져요':'열을 흡수 → 주변이 차가워져요',x0+40,322,'#f5f5f7',24,'left',800);
+    /* 빈칸 정답이 미리 보이지 않게: 이름은 빈칸 ①·③, 주변 온도 문장은 ②·④ 을 연 뒤에만 */
+    var sn=(typeof step==='number')?step:0;
+    if(sn>=(exo?1:3))label(c,exo?'발열 반응':'흡열 반응',x0+40,44,'#ffd60a',32,'left',900);else label(c,exo?'반응 ㉠':'반응 ㉡',x0+40,44,'#c8d2dc',32,'left',900);
+    if(sn>=(exo?2:4))label(c,exo?'열을 방출 → 주변이 따뜻해져요':'열을 흡수 → 주변이 차가워져요',x0+40,322,'#f5f5f7',24,'left',800);else label(c,'열 화살표와 주변 온도계를 봐요',x0+40,322,'#c8d2dc',24,'left',800);
   }
   function draw(t){c.clearRect(0,0,W,H);panel(0,true,t);panel(840,false,t)}
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
