@@ -109,10 +109,12 @@ Cyl.prototype.react = function (R, done) {
 Cyl.prototype.draw = function (c, opt) {
   var C = this, x = C.x, w = C.w, bot = C.bot, top = C.top(), py = C.py();
   opt = opt || {};
-  /* 히터 (아래쪽 띠) */
+  /* 히터 (아래쪽 띠) · 물(수증기)이 나오는 반응에서만 */
+  if (opt.heat !== false) {
   box(c, x - 14, bot + 8, w + 28, 26, 8, '#5a3a2a', '#b06040', 2);
   for (var k = 0; k < 7; k++) { var hx = x - 4 + k * (w + 8) / 6; c.strokeStyle = '#ff8a4c'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx - 8, bot + 21); c.quadraticCurveTo(hx, bot + 12, hx + 8, bot + 21); c.stroke(); }
   txt(c, '히터 · 100 ℃보다 높게', x + w / 2, bot + 58, '#ffb38a', 18, 'center', 700);
+  }
   /* 유리관 */
   box(c, x, top, w, bot - top, 10, 'rgba(160,200,230,.06)', 'rgba(200,225,245,.75)', 3);
   if (C.vol > .5) box(c, x + 3, py, w - 6, bot - py - 3, 6, 'rgba(127,209,255,.10)');
@@ -139,16 +141,17 @@ function syringe(c, f, name, y, x1, k, cap, v, hot) {
   var x0 = x1 - cap * k, head = x1 - v * k;
   box(c, x0 - 8, y - 36, x1 - x0 + 8, 72, 10, 'rgba(160,200,230,.08)', 'rgba(200,225,245,.75)', 3);
   box(c, x1, y - 9, 34, 18, 4, 'rgba(200,225,245,.75)');
-  for (var m = 0; m <= cap; m += 10) { var xx = x1 - m * k; c.strokeStyle = 'rgba(220,235,250,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(xx, y - 36); c.lineTo(xx, y - 24); c.stroke(); txt(c, String(m), xx, y - 44, '#dce8f4', 17, 'center', 700); }
+  for (var m = 0; m <= cap; m += 10) { var xx = x1 - m * k; c.strokeStyle = 'rgba(220,235,250,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(xx, y + 36); c.lineTo(xx, y + 24); c.stroke(); txt(c, String(m), xx, y + 58, '#dce8f4', 17, 'center', 700); }
   if (v > 0) box(c, head + 4, y - 31, x1 - head - 6, 62, 6, 'rgba(127,209,255,.10)');
   var n = Math.round(v / ML);
   for (var i = 0; i < n; i++) { var col = Math.floor(i / 2), row = i % 2; mol(c, f, x1 - 24 - col * (k * ML * 2) - (row ? k * ML : 0), y + (row ? 13 : -13), .5, hsh(i, 3) * 3); }
   /* 밀대 */
   box(c, head - 6, y - 32, 12, 64, 3, '#8e98a3');
-  box(c, head - 150, y - 7, 146, 14, 4, '#b5bec8');
-  box(c, head - 168, y - 40, 20, 80, 6, hot ? '#ffd60a' : '#d3d9e0', hot ? '#fff3b0' : '#8e98a3', 2);
-  txt(c, '↔', head - 158, y + 60, '#ffd60a', 22, 'center', 900);
-  fml(c, f, x0 - 8, y - 56, 22, '#f5f5f7', 'left'); txt(c, name, x0 + fmlW(c, f, 22) + 2, y - 56, '#c8d4e0', 20, 'left', 700);
+  var L = cap * k + 24;
+  box(c, head - L, y - 7, L - 4, 14, 4, '#b5bec8');
+  box(c, head - L - 20, y - 40, 20, 80, 6, hot ? '#ffd60a' : '#d3d9e0', hot ? '#fff3b0' : '#8e98a3', 2);
+  txt(c, '↔', head - L - 10, y + 62, '#ffd60a', 22, 'center', 900);
+  fml(c, f, x0 - 8, y - 44, 22, '#f5f5f7', 'left'); txt(c, name, x0 + fmlW(c, f, 22) + 2, y - 44, '#c8d4e0', 20, 'left', 700);
   txt(c, v + ' mL', x1 + 46, y + 9, '#f5f5f7', 24, 'left', 800);
 }
 /* 관 */
@@ -161,8 +164,8 @@ function legend(c, x, y, fs) {
    1. 기체 반응 장치 · 수소 + 산소 → 수증기
    ===================================================================== */
 function createGas() {
-  var SX1 = 470, SK = 5.6, SCAP = 50, SY = [{ f: 'H2', n: '수소', y: 150 }, { f: 'O2', n: '산소', y: 286 }];
-  var CY = new Cyl(660, 170, 662, 4.3), BTN = [40, 352, 470, 70]; CY.side = 'R';
+  var SX1 = 560, SK = 5, SCAP = 50, SY = [{ f: 'H2', n: '수소', y: 150 }, { f: 'O2', n: '산소', y: 290 }];
+  var CY = new Cyl(660, 170, 662, 4.3), BTN = [40, 368, 470, 66]; CY.side = 'R';
   var TB = { x: 20, y: 450, cw: [112, 112, 130, 226], hh: 58, rh: 44 };
   var RX = { L: [['H2', 2], ['O2', 1]], P: [['H2O', 2]] };
   var S, queue = [], drag = null, reveals = 0, t = 0;
@@ -237,7 +240,7 @@ function createGas() {
       queue.push('반응한 수소 ' + r.r.h + ' : 산소 ' + r.r.o + ' : 수증기 ' + r.r.w + ' mL · ' + left);
       return true;
     }
-    if (S.ph === 'set') for (i = 0; i < 2; i++) { var head = SX1 - S.v[i] * SK; if (x > head - 180 && x < head + 12 && Math.abs(y - SY[i].y) < 48) { drag = { i: i, off: x - head }; return true; } }
+    if (S.ph === 'set') for (i = 0; i < 2; i++) { var head = SX1 - S.v[i] * SK; if (x > head - SCAP * SK - 60 && x < head + 12 && Math.abs(y - SY[i].y) < 48) { drag = { i: i, off: x - head }; return true; } }
     return false;
   }
   function move(x) { if (!drag) return; var head = clamp(x - drag.off, SX1 - SCAP * SK, SX1); S.v[drag.i] = Math.round((SX1 - head) / SK / 10) * 10; }
@@ -251,7 +254,7 @@ function createGas() {
    2. 같은 부피 상자 · 같은 온도·압력에서 같은 부피 속 분자 수는 같다
    ===================================================================== */
 function createBox() {
-  var BW = 150, BOT = 560, UH = 62, PER = 2;          // 1칸 = 분자 2개 (과장)
+  var BW = 150, BOT = 560, UH = 76, PER = 2;          // 1칸 = 분자 2개 (과장)
   var BX = [{ x: 40, f: 'H2' }, { x: 200, f: 'H2' }, { x: 420, f: 'O2' }, { x: 680, f: 'H2O' }, { x: 840, f: 'H2O' }];
   var BTN = [30, 682, 300, 64];
   var S, queue = [], drag = null, done = 0, seen = {};
@@ -354,7 +357,7 @@ function createSw() {
       txt(c, '넣은 기체', 40, 340, '#c8d4e0', 22, 'left', 700);
       txt(c, NAME[r.R.L[0][0]] + ' ' + S.a + ' mL + ' + NAME[r.R.L[1][0]] + ' ' + S.b + ' mL = ' + (S.a + S.b) + ' mL', 40, 380, '#f5f5f7', 26, 'left', 800);
       legend(c, 30, 440, [r.R.L[0][0], r.R.L[1][0], r.R.P[0][0]]);
-      CY.draw(c, { read: S.ph === 'done' });
+      CY.draw(c, { read: S.ph === 'done', heat: false });
       /* 예상 화살표 */
       var my = S.mark == null ? CY.bot - (S.a + S.b) * CY.px - 30 : markY();
       if (S.mark == null) my = Math.max(CY.top() + 10, my);
