@@ -355,7 +355,7 @@ function createCrystal() {
    ===================================================================== */
 function createSalt() {
   ensure();
-  var BK = [90, 250, 330, 400], JAR = [470, 560, 170, 170], LX = 820, LY = 330, LR = 200, MAX = 5, PER = 5, WATER = 100;
+  var BK = [90, 250, 330, 400], JAR = [470, 536, 170, 170], LX = 820, LY = 330, LR = 200, MAX = 5, PER = 5, WATER = 100;
   var WM = 12, wm = [];
   for (var i = 0; i < WM; i++) wm.push({ x: ((i % 4) - 1.5) * 90 + (hsh(i, 1) - .5) * 20, y: (Math.floor(i / 4) - 1) * 90 + (hsh(i, 2) - .5) * 20, a: hsh(i, 3) * 6, vx: (hsh(i, 4) - .5) * 40, vy: (hsh(i, 5) - .5) * 40, va: (hsh(i, 6) - .5) });
   var S, queue = [], drag = null, t = 0;
