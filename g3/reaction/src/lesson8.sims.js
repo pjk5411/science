@@ -45,15 +45,16 @@ function svM(f,x,y,s){var g=RX3.GEO[f];return g.map(function(p){return svA(p[0],
   function draw(t){
     var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a2230');g.addColorStop(1,'#10151d');c.fillStyle=g;c.fillRect(0,0,W,H);
     label(c,'구리를 가열해 만든 산화 구리(Ⅱ)',W/2,64,'#f5f5f7',34,'center',800);
-    D.forEach(function(r,i){var x=200+i*390,y=330,k=.55+i*.25;
+    D.forEach(function(r,i){var x=200+i*390,y=330,k=.5+i*.32;
       /* 검은 가루 더미 (크기만 다름) */
-      c.fillStyle='#2b2b2e';c.beginPath();c.ellipse(x,y+60,90*k+30,40*k+14,0,Math.PI,0);c.fill();
-      for(var q=0;q<40;q++){var a=q*2.4,rq=Math.sqrt(q/40)*(80*k+24);dot(c,x+Math.cos(a)*rq,y+58-Math.abs(Math.sin(a))*rq*.45,4,'#3e3e42')}
+      var hw=95*k+40,hh=hw*.62;c.fillStyle='#2b2b2e';c.beginPath();c.ellipse(x,y+70,hw,hh,0,Math.PI,0);c.fill();
+      for(var q=0;q<70;q++){var a=q*2.4,rq=Math.sqrt(q/70)*(hw-10);dot(c,x+Math.cos(a)*rq,y+66-Math.abs(Math.sin(a))*rq*.58,4.5,'#46464b')}
+      rr(c,x-hw-16,y+70,2*hw+32,10,5,'#8e9aa8');
       rr(c,x-150,y+110,300,170,16,'rgba(255,255,255,.07)');
-      label(c,'구리 '+r[0].toFixed(1)+' g',x,y+156,'#f6c39c',30,'center',700);
-      label(c,'산소 '+r[1].toFixed(1)+' g',x,y+200,'#ff9f96',30,'center',700);
+      label(c,'구리 '+r[0].toFixed(1)+' g',x,y+158,'#f6c39c',34,'center',700);
+      label(c,'산소 '+r[1].toFixed(1)+' g',x,y+204,'#ff9f96',34,'center',700);
       var on=Math.sin(t*1.6-i*.7)>-.2;
-      label(c,'4 : 1',x,y+254,on?'#ffd60a':'rgba(255,214,10,.55)',38,'center',900)});
+      label(c,'4 : 1',x,y+258,on?'#ffd60a':'rgba(255,214,10,.55)',44,'center',900)});
     label(c,'?',W/2,660,'#ffd60a',90,'center',900);
     label(c,'예로 든 값',W-24,740,'#c8c0b0',20,'right',600);
   }
@@ -86,8 +87,12 @@ function svM(f,x,y,s){var g=RX3.GEO[f];return g.map(function(p){return svA(p[0],
 
 /* 표지 모션: 떠다니는 물 분자와 산화 구리(Ⅱ) 조각 (숫자 없음) */
 COVER=function(c,W,H,t){
-  for(var i=0;i<9;i++){var a=t*.18+i*.7,x=W*.12+((i*213+t*30)%(W*.8)),y=H*.25+Math.sin(a*1.3+i)*H*.22+((i*97)%120);RX3.drawMol(c,'H2O',x,y,1.6+(i%3)*.3,Math.sin(t*.5+i)*.6)}
-  lat(c,W*.82,H*.62,4,'Cu',1.1+.05*Math.sin(t),false);
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1422');g.addColorStop(.7,'#14202f');g.addColorStop(1,'#1c1a20');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var gl=c.createRadialGradient(1300,360,30,1300,360,620);gl.addColorStop(0,'rgba(110,170,240,.22)');gl.addColorStop(1,'rgba(110,170,240,0)');c.fillStyle=gl;c.fillRect(700,0,1220,1080);
+  /* 물 분자: 오른쪽 위에서 천천히 돈다 (제목과 질문 칸을 가리지 않게) */
+  for(var i=0;i<7;i++){var a=t*.22+i*2*Math.PI/7,x=1200+Math.cos(a)*300,y=330+Math.sin(a)*190;RX3.drawMol(c,'H2O',x,y,1.5,Math.sin(t*.5+i)*.5)}
+  /* 산화 구리(Ⅱ) 알갱이: 규칙 배열 */
+  lat(c,1660,560,4,'Cu',1.0,false);
   sparkles(c,W,H,t,22,'#ffe9c0',.3);
 };
 
@@ -112,9 +117,9 @@ END=[
   /* ③ 화합물은 화학식으로, 혼합물은 아님 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
     lat(c,w*.27,140,4,'Cu',.75,false);label(c,'CuO',w*.27,262,'#ffd60a',30,'center',800);
-    var x=w*.73;rr(c,x-90,70,180,140,14,'rgba(120,180,240,.18)');
-    for(var i=0;i<5;i++)RX3.drawMol(c,'H2O',x-55+(i%3)*55,105+Math.floor(i/3)*55+Math.sin(t+i)*4,.75,t*.3+i);
-    var ns=1+Math.floor((t/1.4)%3);for(var j=0;j<ns;j++){var sx=x+50-j*36,sy=180-(j%2)*30;rr(c,sx-11,sy-11,22,22,4,'#f4f6f8')}
+    var x=w*.73;rr(c,x-112,66,224,150,14,'rgba(120,180,240,.18)');
+    var SL=[[-70,105],[0,105],[70,105],[-70,175],[0,175],[70,175]],ns=1+Math.floor((t/1.4)%2),salt=ns===1?[5]:[2,5];
+    SL.forEach(function(p,i){if(salt.indexOf(i)>=0)rr(c,x+p[0]-12,p[1]-12,24,24,4,'#f4f6f8');else if(i<6)RX3.drawMol(c,'H2O',x+p[0],p[1]+Math.sin(t+i)*3,.62,Math.sin(t*.6+i)*.4)});
     label(c,'소금물: 화학식 없음',x,262,'#cfe0f1',24,'center',700)}
 ];
 }catch(e){console.error(e)}

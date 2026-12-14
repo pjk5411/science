@@ -71,7 +71,7 @@ function createScale() {
     { left: ['Mg', 'Mg'], el: 'O', max: 7, s: 1.1, chip: '마그네슘 ↔ 산소', ask: '산소 원자를 하나씩 올려 마그네슘 원자 2개와 맞춰 봐요' }
   ];
   var CH = [[40, 90, 330, 58], [395, 90, 330, 58], [750, 90, 330, 58]];
-  var PX = 560, PY = 470, L = 300, AMAX = .16, TRAY = [300, 640, 520, 104], PANW = 300;
+  var PX = 560, PY = 430, L = 300, AMAX = .16, TRAY = [300, 600, 520, 104], PANW = 300;
   var S, queue = [], drag = null, t = 0, done = {};
   function reset(keepMode) { var m = S ? S.m : 0; S = { m: keepMode ? m : 0, n: 0, a: 0, va: 0, msg: '', msgT: 0, still: 0, logged: false }; drag = null; }
   function say(m, d) { S.msg = m; S.msgT = d || 3; }
@@ -111,8 +111,8 @@ function createScale() {
     if (!msgBox(c, S)) banner(c, M().ask);
     CH.forEach(function (r, i) { chip(c, r, MODES[i].chip, i === S.m); });
     // 받침대
-    c.fillStyle = '#5a6470'; c.beginPath(); c.moveTo(PX - 34, 612); c.lineTo(PX + 34, 612); c.lineTo(PX + 10, PY); c.lineTo(PX - 10, PY); c.closePath(); c.fill();
-    box(c, PX - 180, 608, 360, 16, 8, '#5a6470');
+    c.fillStyle = '#5a6470'; c.beginPath(); c.moveTo(PX - 34, PY + 142); c.lineTo(PX + 34, PY + 142); c.lineTo(PX + 10, PY); c.lineTo(PX - 10, PY); c.closePath(); c.fill();
+    box(c, PX - 180, PY + 138, 360, 16, 8, '#5a6470');
     // 팔
     c.save(); c.translate(PX, PY); c.rotate(S.a); box(c, -L - 24, -8, 2 * L + 48, 16, 8, '#cfd6de'); c.restore();
     var e = ends(), el = M().el, s = M().s;
@@ -166,7 +166,7 @@ function createScale() {
    ===================================================================== */
 function createWater() {
   ensure();
-  var SC = 1.25, BOX = [250, 96, 620, 360], LT = [26, 96, 200, 360], RT = [894, 96, 200, 360], BTN = [395, 470, 330, 66], PAN = [26, 552, 1068, 196];
+  var SC = 1.25, BOX = [250, 96, 620, 360], LT = [26, 96, 200, 360], RT = [894, 96, 200, 360], BTN = [395, 470, 330, 66], PAN = [26, 548, 1068, 184];
   var MAXH = 8, MAXO = 6;
   var S, queue = [], drag = null, t = 0, runs = {};
   function reset() { S = { ph: 'load', mols: [], at: [], u: 0, res: null, msg: '', msgT: 0 }; drag = null; }
@@ -357,7 +357,7 @@ function createSalt() {
   ensure();
   var BK = [90, 250, 330, 400], JAR = [470, 560, 170, 170], LX = 820, LY = 330, LR = 200, MAX = 5, PER = 5, WATER = 100;
   var WM = 12, wm = [];
-  for (var i = 0; i < WM; i++) wm.push({ x: (hsh(i, 1) - .5) * 300, y: (hsh(i, 2) - .5) * 300, a: hsh(i, 3) * 6, vx: (hsh(i, 4) - .5) * 40, vy: (hsh(i, 5) - .5) * 40, va: (hsh(i, 6) - .5) });
+  for (var i = 0; i < WM; i++) wm.push({ x: ((i % 4) - 1.5) * 90 + (hsh(i, 1) - .5) * 20, y: (Math.floor(i / 4) - 1) * 90 + (hsh(i, 2) - .5) * 20, a: hsh(i, 3) * 6, vx: (hsh(i, 4) - .5) * 40, vy: (hsh(i, 5) - .5) * 40, va: (hsh(i, 6) - .5) });
   var S, queue = [], drag = null, t = 0;
   function reset() { S = { n: 0, salt: [], fall: 0, msg: '', msgT: 0 }; drag = null; }
   function say(m, d) { S.msg = m; S.msgT = d || 3; }
@@ -365,6 +365,7 @@ function createSalt() {
   function step(dt) {
     t += dt; if (S.msgT > 0) S.msgT -= dt; if (S.fall > 0) S.fall = Math.max(0, S.fall - dt * .9);
     var all = wm.concat(S.salt);
+    for (var i = 0; i < all.length; i++) for (var j = i + 1; j < all.length; j++) { var A = all[i], B = all[j], dx = B.x - A.x, dy = B.y - A.y, dd = Math.hypot(dx, dy) || 1; if (dd < 58) { var push = (58 - dd) / 2 / dd; A.x -= dx * push; A.y -= dy * push; B.x += dx * push; B.y += dy * push; } }
     all.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.a += (p.va || 0) * dt; var d = Math.hypot(p.x, p.y); if (d > LR - 34) { var k = (LR - 34) / d; p.x *= k; p.y *= k; p.vx *= -1; p.vy *= -1; } });
   }
   function saltP(c, x, y, s) { box(c, x - 15 * s, y - 15 * s, 30 * s, 30 * s, 5 * s, '#f4f6f8', '#9aa3ad', 2); c.fillStyle = '#3a4048'; c.font = '800 ' + Math.round(12 * s) + 'px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('소금', x, y + 1); c.textBaseline = 'alphabetic'; }
@@ -382,7 +383,7 @@ function createSalt() {
     for (var q = 0; q < 18; q++) disc(c, JAR[0] + 20 + (q * 37) % (JAR[2] - 40), JAR[1] + 72 + (q * 23) % 50, 5, '#f4f6f8');
     txt(c, '소금 (한 숟가락 ' + PER + ' g)', JAR[0] + JAR[2] / 2, JAR[1] + JAR[3] - 12, '#d6dde6', 19);
     var sp = drag ? drag : spoonHome();
-    c.strokeStyle = '#b9c2cc'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(sp.x + 26, sp.y - 6); c.lineTo(sp.x + 120, sp.y - 70); c.stroke(); c.lineCap = 'butt';
+    c.strokeStyle = '#b9c2cc'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(sp.x + 24, sp.y - 10); c.lineTo(sp.x + 66, sp.y - 84); c.stroke(); c.lineCap = 'butt';
     c.fillStyle = '#cfd6de'; c.beginPath(); c.ellipse(sp.x, sp.y, 34, 18, -.3, 0, TAU); c.fill(); if (S.n < MAX) { disc(c, sp.x - 6, sp.y - 6, 9, '#f4f6f8'); disc(c, sp.x + 8, sp.y - 4, 8, '#f4f6f8'); }
     // 돋보기
     c.save(); c.beginPath(); c.arc(LX, LY, LR, 0, TAU); c.clip(); c.fillStyle = 'rgba(70,130,190,.35)'; c.fillRect(LX - LR, LY - LR, 2 * LR, 2 * LR);
@@ -407,7 +408,7 @@ function createSalt() {
   function up() {
     if (!drag) return; var d = drag; drag = null;
     if (d.x > BK[0] - 20 && d.x < BK[0] + BK[2] + 20 && d.y > BK[1] - 140 && d.y < BK[1] + BK[3]) {
-      S.n++; S.fall = 1; for (var i = 0; i < 3; i++) { var k = S.salt.length; S.salt.push({ x: (hsh(k, 8) - .5) * 260, y: (hsh(k, 9) - .5) * 260, vx: (hsh(k, 10) - .5) * 50, vy: (hsh(k, 11) - .5) * 50 }); }
+      S.n++; S.fall = 1; for (var i = 0; i < 2; i++) { var k = S.salt.length; S.salt.push({ x: (hsh(k, 8) - .5) * 260, y: (hsh(k, 9) - .5) * 260, vx: (hsh(k, 10) - .5) * 50, vy: (hsh(k, 11) - .5) * 50 }); }
       queue.push('소금 <b>' + S.n + '숟가락</b> · 소금 : 물 = ' + S.n * PER + ' : ' + WATER + ' = <b>' + rat(S.n * PER, WATER) + '</b> · 물 분자 속 수소 : 산소 = <b>1 : 8</b> 그대로');
       return;
     }
