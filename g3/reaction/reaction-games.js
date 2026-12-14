@@ -165,22 +165,22 @@ const FLOWG = { gate: true, id: 'flow', n: 10, title: '열은 어느 쪽으로?'
     cx.clearRect(0, 0, W, H); if (!this.q) return;
     const g = this.geo(), k = g.k, A = g.A, B = g.B, HC = '#ff9f43';
     // 관찰 카드
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .04, H * .09, W * .92, H * .22, 14); cx.fill();
-    text('관찰', W * .07, H * .09 + 34 * k, '#a1a1a8', Math.round(20 * k), 'left');
-    this.wrap(this.q[0], W / 2, H * .09 + 74 * k, W * .84, Math.round(28 * k), '#fff');
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .04, H * .11, W * .92, H * .24, 14); cx.fill();
+    text('관찰', W * .07, H * .11 + 36 * k, '#a1a1a8', Math.round(24 * k), 'left');
+    this.wrap(this.q[0], W / 2, H * .11 + 84 * k, W * .84, Math.round(34 * k), '#fff');
     // 두 상자
     [[A, '반응하는 물질', this.q[1], '#2c3a4a'], [B, '주변', this.q[2], '#2c3a2f']].forEach(([r, h, s, col]) => {
       cx.fillStyle = col; cx.beginPath(); cx.roundRect(r[0], r[1], r[2], r[3], 16); cx.fill();
       cx.strokeStyle = 'rgba(255,255,255,.3)'; cx.lineWidth = 2; cx.stroke();
-      text(h, r[0] + r[2] / 2, r[1] + 34 * k, '#a8b4c0', Math.round(20 * k), 'center');
-      this.wrap(s, r[0] + r[2] / 2, r[1] + r[3] / 2 + 14 * k, r[2] - 30 * k, Math.round(26 * k), '#fff'); });
+      text(h, r[0] + r[2] / 2, r[1] + 38 * k, '#a8b4c0', Math.round(25 * k), 'center');
+      this.wrap(s, r[0] + r[2] / 2, r[1] + r[3] / 2 + 14 * k, r[2] - 30 * k, Math.round(31 * k), '#fff'); });
     // 열 화살표 (그린 것 / 끄는 중)
     const ay = A[1] + A[3] / 2, ax1 = A[0] + A[2] + 10 * k, ax2 = B[0] - 10 * k;
-    const drawArr = (x1, x2, col) => { arrow(x1, ay, x2, ay, col, 7); cx.fillStyle = 'rgba(12,24,36,.92)'; cx.beginPath(); cx.roundRect((x1 + x2) / 2 - 22 * k, ay - 52 * k, 44 * k, 32 * k, 8); cx.fill(); text('열', (x1 + x2) / 2, ay - 28 * k, col, Math.round(22 * k), 'center'); };
+    const drawArr = (x1, x2, col) => { arrow(x1, ay, x2, ay, col, 7); cx.fillStyle = 'rgba(12,24,36,.92)'; cx.beginPath(); cx.roundRect((x1 + x2) / 2 - 26 * k, ay - 58 * k, 52 * k, 38 * k, 8); cx.fill(); text('열', (x1 + x2) / 2, ay - 30 * k, col, Math.round(27 * k), 'center'); };
     if (this.dr) { cx.globalAlpha = .7; arrow(this.dr.from === 1 ? ax1 : ax2, ay, this.dr.x, this.dr.y, HC, 6); cx.globalAlpha = 1; }
     else if (this.dir) drawArr(this.dir === 1 ? ax1 : ax2, this.dir === 1 ? ax2 : ax1, HC);
-    else { cx.setLineDash([8, 8]); cx.strokeStyle = 'rgba(255,255,255,.3)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(ax1, ay); cx.lineTo(ax2, ay); cx.stroke(); cx.setLineDash([]); text('끌어서', W / 2, ay + 36 * k, '#a1a1a8', Math.round(17 * k), 'center'); text('화살표 그리기', W / 2, ay + 58 * k, '#a1a1a8', Math.round(17 * k), 'center'); }
-    if (this.res) { const a = this.q[3]; text(this.res.good ? '정답' : '정답: ' + (a ? '발열' : '흡열') + ' · ' + (a ? '물질 → 주변' : '주변 → 물질'), W / 2, H * .86, this.res.good ? '#30d158' : '#ff6b6b', Math.round(28 * k), 'center'); }
+    else { cx.setLineDash([8, 8]); cx.strokeStyle = 'rgba(255,255,255,.3)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(ax1, ay); cx.lineTo(ax2, ay); cx.stroke(); cx.setLineDash([]); text('끌어서', W / 2, ay + 38 * k, '#a1a1a8', Math.round(20 * k), 'center'); text('화살표 그리기', W / 2, ay + 64 * k, '#a1a1a8', Math.round(20 * k), 'center'); }
+    if (this.res) { const a = this.q[3]; text(this.res.good ? '정답' : '정답: ' + (a ? '발열' : '흡열') + ' · ' + (a ? '물질 → 주변' : '주변 → 물질'), W / 2, H * .87, this.res.good ? '#30d158' : '#ff6b6b', Math.round(32 * k), 'center'); }
     cx.fillStyle = '#3a3a3c'; cx.fillRect(60, H - 10, W - 120, 7); cx.fillStyle = this.left < 10 ? '#FF453A' : '#0A84FF'; cx.fillRect(60, H - 10, (W - 120) * this.left / 60, 7);
     hud('<b>남은 시간 ' + Math.ceil(this.left) + '초</b>', '맞힘 <b>' + this.ok + '</b> · 틀림 <b>' + this.no + '</b>');
   } };
