@@ -1,5 +1,5 @@
 // 화학 반응 9차시 「기체 반응 법칙」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson9.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261215b';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261215c';
 
 export const LESSON_ID = 'reaction-9';
 export const LESSON_TITLE = '화학 반응의 규칙성 9차시 · 기체 반응 법칙';
