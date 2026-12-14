@@ -32,9 +32,9 @@ const BAGG = { gate: true, id: 'bag', n: 11, title: '냉장 가방 만들기', l
     this.res = null; msg('');
   },
   geo() { const k = W / 1100, cxm = W * .5, cy = H * .40;
-    const S = [[cxm - 210 * k, cy, 1], [cxm + 210 * k, cy, 1], [cxm - 400 * k, cy - 60 * k, 0], [cxm + 400 * k, cy - 60 * k, 0]];
-    const T = this.tray.map((_, i) => [W * (.14 + i * .18), H * .80]);
-    return { k, cxm, cy, S, T, pw: 150 * k, ph: 96 * k }; },
+    const S = [[cxm - 190 * k, cy - 5 * k, 1], [cxm + 190 * k, cy - 5 * k, 1], [cxm - 400 * k, cy - 50 * k, 0], [cxm + 400 * k, cy - 50 * k, 0]];
+    const T = this.tray.map((_, i) => [W * (.14 + i * .18), H * .82]);
+    return { k, cxm, cy, S, T, pw: 176 * k, ph: 108 * k }; },
   posOf(i, g) { const t = this.tray[i]; return t.at == null ? g.T[i] : g.S[t.at]; },
   hitPack(p, g) { for (let i = this.tray.length - 1; i >= 0; i--) { const q = this.posOf(i, g); if (Math.abs(p.x - q[0]) < g.pw / 2 && Math.abs(p.y - q[1]) < g.ph / 2) return i; } return -1; },
   down(e) { if (this.res || this.done) return; const p = pt(e), g = this.geo(), i = this.hitPack(p, g); if (i >= 0) this.dr = { i, x: p.x, y: p.y }; },
@@ -63,8 +63,8 @@ const BAGG = { gate: true, id: 'bag', n: 11, title: '냉장 가방 만들기', l
     cx.save(); if (lift) { cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 16; }
     cx.fillStyle = '#d9dee4'; cx.beginPath(); cx.roundRect(x - g.pw / 2, y - g.ph / 2, g.pw, g.ph, 14); cx.fill(); cx.restore();
     cx.strokeStyle = '#8e98a3'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(x - g.pw / 2, y - g.ph / 2, g.pw, g.ph, 14); cx.stroke();
-    text(P[0], x, y - 8 * k, '#1d1d1f', Math.round(25 * k), 'center');
-    text(P[1], x, y + 26 * k, '#3a3a3c', Math.round(19 * k), 'center'); },
+    text(P[0], x, y - 8 * k, '#1d1d1f', Math.round(30 * k), 'center');
+    text(P[1], x, y + 32 * k, '#3a3a3c', Math.round(23 * k), 'center'); },
   wrap(s, x, y, maxW, size, col) { cx.font = '600 ' + size + 'px system-ui'; const ws = s.split(' '); let line = '', out = [];
     ws.forEach((w) => { const tt = line ? line + ' ' + w : w; if (cx.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; }); out.push(line);
     out.forEach((l, i) => text(l, x, y + i * size * 1.2, col, size, 'center')); },
@@ -72,11 +72,11 @@ const BAGG = { gate: true, id: 'bag', n: 11, title: '냉장 가방 만들기', l
     cx.clearRect(0, 0, W, H); if (!this.tray) return;
     const g = this.geo(), k = g.k, HC = '#ff9f43';
     // 가방: 바깥 주머니(위 양쪽) + 안쪽 칸
-    cx.fillStyle = '#2b3440'; cx.beginPath(); cx.roundRect(g.cxm - 480 * k, g.cy - 130 * k, 960 * k, 230 * k, 26); cx.fill();
+    cx.fillStyle = '#2b3440'; cx.beginPath(); cx.roundRect(g.cxm - 500 * k, g.cy - 130 * k, 1000 * k, 230 * k, 26); cx.fill();
     cx.fillStyle = '#1d2630'; cx.beginPath(); cx.roundRect(g.cxm - 300 * k, g.cy - 100 * k, 600 * k, 190 * k, 20); cx.fill();
     cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 3; cx.setLineDash([10, 8]); cx.beginPath(); cx.moveTo(g.cxm - 300 * k, g.cy - 130 * k); cx.lineTo(g.cxm - 300 * k, g.cy + 100 * k); cx.moveTo(g.cxm + 300 * k, g.cy - 130 * k); cx.lineTo(g.cxm + 300 * k, g.cy + 100 * k); cx.stroke(); cx.setLineDash([]);
-    text('바깥 주머니', g.cxm - 400 * k, g.cy + 50 * k, '#a8b4c0', Math.round(20 * k), 'center'); text('바깥 주머니', g.cxm + 400 * k, g.cy + 50 * k, '#a8b4c0', Math.round(20 * k), 'center');
-    text('안쪽 칸 (음료에 닿음)', g.cxm, g.cy + 80 * k, '#a8b4c0', Math.round(20 * k), 'center');
+    text('바깥 주머니', g.cxm - 400 * k, g.cy + 50 * k, '#c8d2dc', Math.round(26 * k), 'center'); text('바깥 주머니', g.cxm + 400 * k, g.cy + 50 * k, '#c8d2dc', Math.round(26 * k), 'center');
+    text('안쪽 칸 · 음료에 닿아요', g.cxm, g.cy + 132 * k, '#c8d2dc', Math.round(26 * k), 'center');
     // 빈 칸
     g.S.forEach((s) => { cx.strokeStyle = 'rgba(255,255,255,.28)'; cx.lineWidth = 2; cx.setLineDash([6, 6]); cx.beginPath(); cx.roundRect(s[0] - g.pw / 2, s[1] - g.ph / 2, g.pw, g.ph, 14); cx.stroke(); cx.setLineDash([]); });
     // 음료 캔
@@ -86,7 +86,7 @@ const BAGG = { gate: true, id: 'bag', n: 11, title: '냉장 가방 만들기', l
     // 팩
     this.tray.forEach((t, i) => { if (this.dr && this.dr.i === i) return; const q = this.posOf(i, g); this.pack(q[0], q[1], i, g); });
     if (this.dr) this.pack(this.dr.x, this.dr.y, this.dr.i, g, true);
-    text('팩 판 · 끌어서 가방 칸에 넣어요', W * .5, H * .655, '#a1a1a8', Math.round(20 * k), 'center');
+    text('팩 판 · 끌어서 가방 칸에 넣어요', W * .5, H * .69, '#a1a1a8', Math.round(22 * k), 'center');
     // 결과: 열 화살표 + 음료 온도 곡선
     if (this.res) {
       const R = this.res;
