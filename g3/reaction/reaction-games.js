@@ -789,14 +789,14 @@ function SY_syr(x1, y, k, v, name, lock, hot, solid) {  // 가로 주사기, 끝
   cx.fillStyle = 'rgba(160,200,230,.10)'; cx.strokeStyle = 'rgba(200,225,245,.8)'; cx.lineWidth = 2;
   cx.beginPath(); cx.roundRect(x0 - 6 * k, y - 26 * k, L + 6 * k, 52 * k, 8 * k); cx.fill(); cx.stroke();
   cx.fillStyle = 'rgba(200,225,245,.8)'; cx.fillRect(x1, y - 6 * k, 26 * k, 12 * k);
-  for (let m = 0; m <= 100; m += 10) { const xx = x1 - m * S; cx.fillStyle = 'rgba(220,235,250,.8)'; cx.fillRect(xx - 1, y - 26 * k, 2, (m % 20 ? 8 : 14) * k); if (m % 20 === 0) text(String(m), xx, y - 32 * k, '#c8d4e0', Math.round(18 * k), 'center'); }
+  for (let m = 0; m <= 100; m += 10) { const xx = x1 - m * S; cx.fillStyle = 'rgba(220,235,250,.8)'; cx.fillRect(xx - 1, y - 26 * k, 2, (m % 20 ? 8 : 14) * k); if (m % 20 === 0) text(String(m), xx, y - 32 * k, '#c8d4e0', Math.round(21 * k), 'center'); }
   if (v > 0) { cx.fillStyle = solid ? 'rgba(230,220,200,.35)' : 'rgba(127,209,255,.22)'; cx.fillRect(head + 4 * k, y - 22 * k, x1 - head - 6 * k, 44 * k); }
   cx.fillStyle = '#8e98a3'; cx.fillRect(head - 5 * k, y - 24 * k, 10 * k, 48 * k);
   cx.fillStyle = '#b5bec8'; cx.fillRect(head - R, y - 5 * k, R - 4 * k, 10 * k);
   cx.fillStyle = lock ? '#6b7480' : hot ? '#FFD60A' : '#d3d9e0'; cx.beginPath(); cx.roundRect(head - R - 16 * k, y - 32 * k, 16 * k, 64 * k, 5 * k); cx.fill();
-  text(lock ? '고정' : '↔ 끌기', head - R - 8 * k, y + 56 * k, lock ? '#a1a1a8' : '#FFD60A', Math.round(20 * k), 'center');
-  text(name, x0 - 6 * k, y - 58 * k, '#fff', Math.round(24 * k), 'left');
-  text(v + ' mL', x1 + 12 * k, y + 58 * k, '#fff', Math.round(28 * k), 'center');
+  text(lock ? '고정' : '↔ 끌기', head - R - 8 * k, y + 58 * k, lock ? '#a1a1a8' : '#FFD60A', Math.round(25 * k), 'center');
+  text(name, x0 - 6 * k, y - 62 * k, '#fff', Math.round(27 * k), 'left');
+  text(v + ' mL', x1 + 12 * k, y + 62 * k, '#fff', Math.round(32 * k), 'center');
 }
 const SYRG = { gate: true, id: 'syr', n: 9, title: '주사기 딱 맞추기', link: '9차시 기체 반응 법칙',
   how: '반응식과 고정된 주사기 하나가 나와요. 남는 것 없이 반응하도록 아래 주사기의 밀대(↔)를 끌어 부피를 맞추고 [완성]을 눌러요. 반응식에 기체가 아닌 물질이 있으면 [부피 규칙 없음]을 눌러요. 60초 동안 계속돼요.',
@@ -846,12 +846,12 @@ const SYRG = { gate: true, id: 'syr', n: 9, title: '주사기 딱 맞추기', li
         cx.beginPath(); cx.roundRect(m - 32 * k, ey + 12 * k, 64 * k, 26 * k, 6 * k); cx.fill(); cx.stroke(); text(p[2], m, ey + 31 * k, '#fff', Math.round(16 * k), 'center'); }
       x += ww; });
     const G = q[0][q[1]], A = q[0][q[3]];
-    text(SY_NM[G[1]] + ' ' + q[2] + ' mL가 남김없이 반응하려면 ' + SY_NM[A[1]] + '는 몇 mL?', W / 2, H * .08 + 126 * k, '#FFD60A', Math.round(22 * k), 'center');
-    text('온도·압력 일정' + (q[0].some((t) => t[1] === 'H2O') ? ' · 물은 100 ℃보다 높아 수증기' : ''), W / 2, H * .08 + 152 * k, '#a1a1a8', Math.round(17 * k), 'center');
+    text(SY_NM[G[1]] + ' ' + q[2] + ' mL가 남김없이 반응하려면 ' + SY_NM[A[1]] + '는 몇 mL?', W / 2, H * .08 + 126 * k, '#FFD60A', Math.round(25 * k), 'center');
+    text('온도·압력 일정' + (q[0].some((t) => t[1] === 'H2O') ? ' · 물은 100 ℃보다 높아 수증기' : ''), W / 2, H * .08 + 152 * k, '#a1a1a8', Math.round(20 * k), 'center');
     // 반응 용기와 관
     cx.strokeStyle = 'rgba(200,225,245,.55)'; cx.lineWidth = 6 * k; cx.beginPath(); cx.moveTo(g.x1 + 26 * k, g.y1); cx.lineTo(g.fx - 75 * k, g.y1); cx.lineTo(g.fx - 75 * k, g.fy); cx.moveTo(g.x1 + 26 * k, g.y2); cx.lineTo(g.fx - 75 * k, g.y2); cx.lineTo(g.fx - 75 * k, g.fy); cx.lineTo(g.fx - 54 * k, g.fy); cx.stroke();
     cx.fillStyle = 'rgba(160,200,230,.08)'; cx.strokeStyle = 'rgba(200,225,245,.8)'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(g.fx - 75 * k, g.fy - 70 * k, 150 * k, 140 * k, 14 * k); cx.fill(); cx.stroke();
-    text('반응 용기', g.fx, g.fy + 98 * k, '#a1a1a8', Math.round(18 * k), 'center');
+    text('반응 용기', g.fx, g.fy + 98 * k, '#a1a1a8', Math.round(22 * k), 'center');
     if (this.pick) { const a = this.ft; cx.globalAlpha = a; cx.fillStyle = this.pick > 0 ? 'rgba(48,209,88,.25)' : 'rgba(255,69,58,.25)'; cx.beginPath(); cx.roundRect(g.fx - 71 * k, g.fy - 66 * k, 142 * k, 132 * k, 12 * k); cx.fill();
       text(this.pick > 0 ? '✓' : '✗', g.fx, g.fy - 4 * k, this.pick > 0 ? '#30d158' : '#FF453A', Math.round(48 * k), 'center');
       const rs = this.res, cut = rs.indexOf(' ', 4) > 0 && rs.length > 7 ? rs.lastIndexOf(' ') : -1;
