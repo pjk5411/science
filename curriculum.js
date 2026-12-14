@@ -145,6 +145,7 @@ export const UNITS = [
       { id: 'reaction-5', n: 5, title: '화학 반응에서 보존되는 질량', std: ['9과16-03'], page: 'lesson5.html' },
       { id: 'reaction-6', n: 6, title: '화학 반응에서 보존되는 질량 (2)', std: ['9과16-03'], page: 'lesson6.html' },
       { id: 'reaction-7', n: 7, title: '일정 성분비 법칙', std: ['9과16-04'], page: 'lesson7.html' },
+      { id: 'reaction-8', n: 8, title: '일정 성분비 법칙이 성립하는 까닭', std: ['9과16-04'], page: 'lesson8.html' },
     ],
   },
 ];

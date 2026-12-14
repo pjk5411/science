@@ -1014,12 +1014,13 @@ const eeMotor10 = (make, hint, tools) => (it, el, prev) => {
    5차시 앙금 생성 · 닫힌 병/열린 병 기체 · 중화 색 변화 질량 (react5-core.js → window.RX5)
    6차시 원자로 본 메테인 연소 상자 · 강철 솜 연소 · 설탕 녹이기 (react6-core.js → window.RX6, RX3 을 먼저 불러옴)
    7차시 구리 가열 질량 재기 · 마그네슘 그래프 바꾸기 (react7-core.js → window.RX7)
+   8차시 원자 저울 · 물 만들기 가상 실험 · 산화 구리(Ⅱ) 알갱이 · 소금물 (react8-core.js → window.RX8, RX3 을 먼저 불러옴)
    4차시 암모니아 반응식(RX3) · 원자로 암모니아 모형 · 다른 반응의 분자 수 (react4-core.js → window.RX4, RX3 을 먼저 불러옴) · 교사 화면과 같은 core 를 씀 */
 const RX_LOAD = {};
 function loadRx(k) {
   if (window['RX' + k]) return Promise.resolve();
   if (!RX_LOAD[k]) {
-    RX_LOAD[k] = ((k === 4 || k === 6) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
+    RX_LOAD[k] = ((k === 4 || k === 6 || k === 8) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
       sc.src = './g3/reaction/react' + k + '-core.js?v=20261214b';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
@@ -1049,7 +1050,7 @@ const rxSim = (k, make, hint) => (it, el, prev) => {
     .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
-const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint), rx5Sim = (make, hint) => rxSim(5, make, hint), rx6Sim = (make, hint) => rxSim(6, make, hint), rx7Sim = (make, hint) => rxSim(7, make, hint);
+const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint), rx5Sim = (make, hint) => rxSim(5, make, hint), rx6Sim = (make, hint) => rxSim(6, make, hint), rx7Sim = (make, hint) => rxSim(7, make, hint), rx8Sim = (make, hint) => rxSim(8, make, hint);
 
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
@@ -1065,5 +1066,6 @@ export const SIMS = {
   'sim-rx-ppt': rx5Sim('createPpt', '병 옆 ↕ 손잡이로 양을 고르고, 두 병을 저울에 올린 뒤 한 병을 들어 다른 병에 부어요. 빈 병도 다시 저울에 올려요.'), 'sim-rx-egg': rx5Sim('createEgg', '뚜껑을 끌어 병에 닫거나 저울 위에 두고, 병을 옆으로 끌어 기울여요. 닫고 한 번, 열고 한 번 해 봐요.'), 'sim-rx-neut': rx5Sim('createNeut', '병을 옆으로 끌어 기울여 두 용액을 섞고, 색과 저울 숫자를 봐요.'),
   'sim-rx-box6': rx6Sim('createBox', '메테인 1개와 산소 2개를 상자에 넣고 뚜껑을 닫아요. [결합 끊기]를 누르고 원자를 같은 원소 자리에 붙인 뒤 뚜껑을 열어 봐요.'), 'sim-rx-wool': rx6Sim('createWool', '위에서 「강철 솜만」과 「닫힌 병째」 중 골라요. 토치나 볼록 렌즈를 끌어 강철 솜에 대요. 두 가지 모두 해 봐요.'), 'sim-rx-sugar': rx6Sim('createSugar', '저울 위 각설탕을 끌어 비커 물에 넣고, 설탕 입자 수와 저울 숫자를 봐요.'),
   'sim-rx-cu7': rx7Sim('createCu', '약숟가락을 병에 잠시 넣어 구리를 뜨고 접시에 담아요. 접시를 삼발이로, 가열 장치를 아래로 끌어요. 재고, 다시 가열해 또 재요. 표의 ?를 눌러요.'), 'sim-rx-mg7': rx7Sim('createMg', '왼쪽 점을 눌러 값을 읽고, 산소 질량만큼 오른쪽 ↕ 점을 끌어 올린 뒤 [확인하기]를 눌러요.'),
+  'sim-rx-scale8': rx8Sim('createScale', '위에서 저울을 고르고, 원자 통의 원자를 끌어 오른쪽 접시에 하나씩 올려요. 세 가지 모두 해 봐요.'), 'sim-rx-water8': rx8Sim('createWater', '수소·산소 분자를 원하는 만큼 상자에 넣고 [반응시키기]를 눌러요. [비우고 다시]로 수를 바꿔 여러 번 해 봐요.'), 'sim-rx-crystal8': rx8Sim('createCrystal', '구리·산소 입자를 끌어 점선 자리에 채우고 [더 크게]를 눌러요. 산화 마그네슘과 [전하 보기]도 해 봐요.'), 'sim-rx-salt8': rx8Sim('createSalt', '숟가락을 끌어 비커에 소금을 한 숟가락씩 넣어요. 두 비를 비교해요.'),
   ...GAS_SIMS,
 };
