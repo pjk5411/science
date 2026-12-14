@@ -77,10 +77,10 @@ function tank(c,x,y,w,h,f,n,t,seed,lab){
 
 /* 개념 · 부피는 줄어도 원자 수와 질량은 그대로 (윗접시 저울은 수평) */
 (function(){
-  var cv=$('#keepCv');if(!cv)return;var W=1640,H=300,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,t0=0;
+  var cv=$('#keepCv');if(!cv)return;var W=1640,H=300,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,lt=0,st=0,p=0;
   function draw(t){
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');
-    var u=sm(((t%9)-1.5)/1.5);
+    var u=sm(p);
     /* 반응 전 */
     label(c,'반응 전',300,40,'#9fb3c8',24,'center',800);
     rr(c,90,60,420,150,14,'rgba(127,209,255,.08)');
@@ -95,11 +95,12 @@ function tank(c,x,y,w,h,f,n,t,seed,lab){
     /* 원자 수와 저울 */
     rr(c,1180,60,420,190,14,'rgba(255,255,255,.04)');
     label(c,'원자 수',1390,98,'#9fb3c8',22,'center',800);
-    label(c,'수소 4개 → 4개',1390,140,'#f5f5f7',26,'center',800);label(c,'산소 2개 → 2개',1390,180,'#f5f5f7',26,'center',800);
-    label(c,'질량은 그대로',1390,228,'#30d158',26,'center',800);
+    var sh=st>=2;
+    label(c,'수소 4개 → '+(sh?'4개':'?'),1390,140,'#f5f5f7',26,'center',800);label(c,'산소 2개 → '+(sh?'2개':'?'),1390,180,'#f5f5f7',26,'center',800);
+    if(sh)label(c,'질량은 그대로',1390,228,'#30d158',26,'center',800);
   }
-  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
-  draw(0);reg('sc-keep',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+  function lp(ts){var dt=lt?Math.min(.05,(ts-lt)/1000):0;lt=ts;var g=st>=1?1:0;p=g>p?Math.min(g,p+dt/1.5):Math.max(g,p-dt*3);draw();rf=requestAnimationFrame(lp)}
+  draw();reg('sc-keep',{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){st=s;if(instant)p=s>=1?1:0;draw()}});
 })();
 
 /* 표지 모션: 투명한 기체 통 세 개 (수소·산소·빈 통), 숫자 없음 */
