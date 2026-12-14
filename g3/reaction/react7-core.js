@@ -125,13 +125,14 @@ function createCu() {
     if (S.rows.some(function (r) { return !r.shown; })) return '표의 산소 칸 ? 를 눌러 구리와 결합한 산소의 질량을 구해요';
     if (S.cu === 0) return shown >= 3 ? '구리 양을 바꿔 더 해 봐도 좋아요 · 그래프의 점들을 살펴봐요' : '① 약숟가락을 끌어 구리 가루를 떠서 저울 위 접시에 담아요 (한 숟가락 0.4 g)';
     if (!S.heated) return '② 접시를 끌어 삼발이 위에 올리고, 가열 장치를 끌어 아래에 놓아요';
+    if (heating() && S.u >= .999 && S.heatSince >= 1.5) return '색이 더 변하지 않아요 · 접시를 끌어 저울에 올려 질량을 재요';
     if (heating()) return '가열하는 중 · 구리 가루의 색을 봐요 (시간을 빠르게 했어요)';
     if (S.dish.at !== 'pan') return '③ 접시를 끌어 저울에 올려 질량을 재요';
     return '④ 다시 가열하고 재어요 · 질량이 더 늘지 않으면 표에 적혀요';
   }
   function drawBench(c) {
     /* 탁자 */
-    box(c, 16, 726, 620, 18, 6, '#3a3128');
+    box(c, 16, 710, 620, 16, 6, '#3a3128');
     /* 구리 가루 병 */
     var jx = JAR[0], jy = JAR[1], jw = JAR[2], jh = JAR[3];
     box(c, jx, jy + 20, jw, jh - 20, 16, 'rgba(220,235,250,.12)', 'rgba(220,235,250,.55)', 2);
