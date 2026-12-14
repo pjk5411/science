@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>화학 반응의 규칙성 7차시 · 일정 성분비 법칙</title>
+<meta name="lesson" content="reaction-7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 화학 반응 단원 7차시 · g3/reaction/tools/build_reaction.py 가 만든 파일이에요. 고칠 때는 g3/reaction/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 7차시 일정 성분비 법칙">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅰ. 화학 반응의 규칙성 · 7차시</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">산소는<br>얼마나?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">화합물을 이루는 원소의 질량비는 일정할까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">발사대 위에 로켓이 서 있어요. 로켓은 연료와 함께 연료를 태울 산소도 싣고 날아가요. 산소를 얼마나 실어야 할까요? 많이 실으면 무겁고, 적게 실으면 연료가 남아요. 오늘은 구리와 산소가 결합할 때의 질량을 재어 보며, 화합물을 이루는 원소의 질량비에 규칙이 있는지 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">구리의 질량을 2배로 하면 구리와 결합하는 산소의 질량도 2배가 된다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">구리를 많이 넣고 가열하면 산화 구리(Ⅱ)를 이루는 구리와 산소의 질량비가 달라진다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">산화 구리(Ⅱ)에서 구리와 산소의 질량비가 4 : 1이므로 구리 원자와 산소 원자의 개수비도 4 : 1이다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화합물마다 성분 원소 사이의 질량비가 정해져 있다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">화합물을 이루는 성분 원소의 질량비는 일정할까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">실험 자료를 표와 그래프로 나타내어 구리와 결합하는 산소의 질량 관계를 해석할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">일정 성분비 법칙의 뜻을 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 화합물을 이루는 성분 원소의 질량비는 일정할까? (1단계) 첫째, 실험 자료를 표와 그래프로 나타내어 구리와 결합하는 산소의 질량 관계를 해석할 수 있다. (2단계) 둘째, 일정 성분비 법칙의 뜻을 설명할 수 있다.</div>
+</section>
+<!-- ============ 7. 도입 · 로켓에 실을 산소 ============ -->
+<section class="scene s-dark" id="sc-rocket" data-title="7 · 도입 · 로켓에 실을 산소" data-sec="7">
+  <div class="head"><div class="tag">7 일정 성분비 법칙 · 생각 열기</div><h1>로켓에 산소를 얼마나 실어야 할까?</h1></div>
+  <canvas id="rocketCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1140px;top:230px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">로켓은 연료를 태울 <b>산소</b>를 탱크에 싣고 날아가요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1140px;top:430px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">산소를 너무 많이 실으면 <b>무거워지고</b>, 너무 적게 실으면 연료가 <b>남아요</b>.</div></div>
+  <div class="abs card st" data-s="3" style="left:1140px;top:630px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">연료와 결합하는 산소의 질량에 <b>규칙</b>이 있을까요?</div></div>
+  <div class="abs mute" style="left:190px;top:850px;width:880px;font-size:26px;line-height:1.35">로켓과 탱크의 크기는 실제 비율과 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">로켓이 우주로 날아가요. 로켓은 무게를 최대한 줄여야 해요. 그런데 우주에는 공기가 거의 없어서, 연료를 태울 산소도 탱크에 싣고 가요. (1단계) 로켓은 연료를 태울 산소를 탱크에 싣고 날아가요. (2단계) 산소를 너무 많이 실으면 로켓이 무거워지고, 너무 적게 실으면 연료가 다 타지 못하고 남아요. (3단계) 그러면 산소를 딱 필요한 만큼 실으려면 어떻게 해야 할까요? 연료와 결합하는 산소의 질량에 규칙이 있을까요? 오늘은 구리와 산소로 그 규칙을 찾아봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="7 · 예상하기 · 구리를 가열하면 어떻게 될까" data-sec="7" data-push="predict-ratio">
+  <div class="head"><div class="tag">7 일정 성분비 법칙 · 예상하기</div><h1>구리를 가열하면 어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">구리 가루를 공기 중에서 충분히 가열했다. 가열한 뒤 접시 속 물질의 질량은?</span><span class="qa acc" style="font-size:34px">늘어난다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">구리의 질량을 2배로 하여 충분히 가열했다. 구리와 결합한 산소의 질량은?</span><span class="qa acc" style="font-size:40px">2배</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">구리를 아주 많이 넣고 충분히 가열했다. 생긴 물질 속 구리와 산소의 질량비는?</span><span class="qa acc" style="font-size:40px">같다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">먼저 예상해 봐요. 첫째, 구리 가루를 공기 중에서 충분히 가열하면 질량은 늘어날까요, 같을까요, 줄어들까요? 둘째, 구리의 질량을 2배로 하면 구리와 결합한 산소의 질량은 몇 배가 될까요? 셋째, 구리를 아주 많이 넣고 가열하면 생긴 물질 속 구리와 산소의 질량비는 달라질까요? 태블릿으로 골라 주세요. 정답은 실험으로 확인한 뒤에 봐요.</div>
+</section>
+
+
+<!-- ============ 7. 실험 · 구리 가열 ============ -->
+<section class="scene s-dark" id="sc-cu" data-title="7 · 실험 · 구리를 가열하면" data-sec="7" data-push="sim-cu">
+  <div class="head"><div class="tag">7 일정 성분비 법칙 · 실험</div><h1>구리와 결합하는 산소의 질량은?</h1></div>
+  <canvas id="cuCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:28px;line-height:1.35">① 약숟가락으로 구리 가루를 떠 접시에 담아요.<br>② 접시를 삼발이에 올리고 가열 장치를 아래에 놓아요.<br>③ 저울에 재고, 다시 가열하고 또 재요.<br>④ 표의 <b>?</b>를 눌러 산소 질량을 구해요. 구리 양을 바꿔 3번 이상!</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">측정 기록</div><button class="btn ghost" id="cuRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="cuClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="cuLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">구리 가루는 알갱이로 크게 그렸어요. 가열 시간은 빠르게 했고, 숫자는 예로 든 값이에요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 구리가 2배가 되면 결합한 산소는 몇 배가 되었나요? 구리 ÷ 산소를 해 봐요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">구리가 늘면 산소도 같은 비율로 늘어요. 늘 <b>구리 : 산소 = 4 : 1</b>이에요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험해 봐요. 구리를 가열하면 공기 중의 산소와 결합해 검은색 산화 구리(Ⅱ)가 생겨요. 먼저 약숟가락을 끌어 병 속에 잠시 넣었다가, 저울 위 접시로 옮겨 구리 가루를 담아요. 한 숟가락은 0.4 그램이에요. 구리 양을 정했으면 접시를 끌어 삼발이 위에 올리고, 가열 장치를 끌어 아래에 놓아요. 구리 가루의 색이 어떻게 변하는지 보세요. 가열한 뒤 접시를 저울에 올려 재고, 다시 가열해서 또 재요. 질량이 더 늘지 않으면 구리가 모두 반응한 거예요. 그러면 표에 적혀요. 표의 물음표를 눌러 구리와 결합한 산소의 질량을 구해요. 구리 양을 바꿔 세 번 이상 해 봐요. (1단계) 구리의 질량이 2배가 되면 결합한 산소의 질량은 몇 배가 되었나요? 구리 질량을 산소 질량으로 나눠 봐요. (2단계) 구리의 질량이 늘면 결합한 산소의 질량도 같은 비율로 늘어요. 구리와 산소는 늘 4 대 1의 질량비로 결합해요. 그래프의 점들도 원점을 지나는 직선 위에 있어요.</div>
+</section>
+
+<!-- ============ 7. 개념 · 일정 성분비 법칙 ============ -->
+<section class="scene s-light" id="sc-law" data-title="7 · 일정 성분비 법칙" data-sec="7">
+  <div class="head"><div class="tag">7 일정 성분비 법칙</div><h1>구리와 산소는 늘 어떤 비로 결합할까?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:8px 20px"><canvas id="lawCv" style="display:block;width:1640px;height:250px"></canvas></div>
+  <div class="abs card" style="left:120px;top:520px;width:1680px;padding:18px 44px">
+    <div class="line" style="font-size:36px;line-height:1.8">산화 구리(Ⅱ)를 이루는 구리와 산소의 질량비는 항상<span class="blank" data-s="1" style="min-width:150px"><i class="no">1</i><b class="ans">4 : 1</b></span>이다.</div>
+    <div class="line" style="font-size:36px;line-height:1.8">화합물을 이루는 성분 원소 사이에는<span class="blank" data-s="2" style="min-width:250px"><i class="no">2</i><b class="ans">일정한 질량비</b></span>가 성립한다. 이를<span class="blank" data-s="2" style="min-width:300px"><i class="no">3</i><b class="ans">일정 성분비 법칙</b></span>이라고 한다.</div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:120px;top:770px;width:820px;padding:16px 30px"><div style="font-size:30px;line-height:1.4"><b>원소</b>는 물질을 이루는 기본 성분으로, 원자의 <b>종류</b>를 말해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:970px;top:770px;width:610px;padding:16px 30px"><div style="font-size:30px;line-height:1.4"><b>프루스트</b>가 1799년에 발표했어요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험 결과를 정리해요. 위 그림은 구리의 질량을 달리했을 때 결합한 산소의 질량을 막대로 나타낸 거예요. 구리 막대를 똑같이 네 칸으로 나누면, 산소 막대는 늘 그 한 칸과 길이가 같아요. (1단계) 산화 구리(Ⅱ)를 이루는 구리와 산소의 질량비는 구리의 양과 관계없이 항상 4 대 1이에요. (2단계) 이처럼 화합물을 이루는 성분 원소 사이에는 일정한 질량비가 성립해요. 이것을 일정 성분비 법칙이라고 해요. (3단계) 원소는 물질을 이루는 기본 성분이에요. 원자의 종류를 말해요. 산화 구리(Ⅱ)의 성분 원소는 구리와 산소예요. (4단계) 이 법칙은 프랑스의 과학자 프루스트가 1799년에 발표했어요. 로켓도 연료와 산소가 결합하는 질량비를 알면 필요한 산소의 양을 정할 수 있어요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-oxy ============ -->
+<section class="scene s-dark" id="sc-q-oxy" data-title="7 · 문제로 확인하기 · 구리와 결합한 산소" data-sec="7" data-push="q-oxy">
+  <div class="head"><div class="tag">확인 문제</div><h1>결합한 산소의 질량은?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">구리 2.0 g을 충분히 가열했더니 산화 구리(Ⅱ) 2.5 g이 생겼다. 구리와 결합한 산소의 질량은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 0.5 g<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 2.0 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 2.5 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 4.5 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">늘어난 질량만큼 공기 중의 산소가 결합했어요. 산소의 질량 = 산화 구리(Ⅱ)의 질량 − 구리의 질량 = 2.5 g − 2.0 g = 0.5 g이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험에서 표의 물음표를 눌렀을 때 산소의 질량을 어떻게 구했는지 떠올려 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-need ============ -->
+<section class="scene s-dark" id="sc-q-need" data-title="7 · 문제로 확인하기 · 필요한 산소의 양" data-sec="7" data-push="q-need">
+  <div class="head"><div class="tag">확인 문제</div><h1>산소가 얼마나 필요할까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">구리 8 g을 남김없이 산화 구리(Ⅱ)로 만들려고 한다. 필요한 산소의 질량은? (구리 : 산소 = 4 : 1)</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 1 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 2 g<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 4 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 8 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">구리와 산소는 4 : 1의 질량비로 결합해요. 구리 8 g은 4의 2배이므로 산소도 1의 2배인 2 g이 필요해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">구리와 산소의 질량비 4 대 1을 떠올려 보세요. 구리 8그램은 4의 몇 배일까요?</div>
+</section>
+
+
+<!-- ============ 7. 다르게 해 보기 · 마그네슘 ============ -->
+<section class="scene s-dark" id="sc-mg" data-title="7 · 다르게 해 보기 · 마그네슘과 산소" data-sec="7" data-push="sim-mg">
+  <div class="head"><div class="tag">7 일정 성분비 법칙 · 다르게 해 보기</div><h1>마그네슘과 산소의 질량 관계는?</h1></div>
+  <canvas id="mgCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:28px;line-height:1.35">마그네슘을 태워 산화 마그네슘을 만든 자료예요.<br>① 왼쪽 점을 눌러 값을 읽어요.<br>② 산소의 질량을 구해 오른쪽 ↕ 점을 끌어 올려요.<br>③ 5개를 다 옮기면 [확인하기]!</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">확인 기록</div><button class="btn ghost" id="mgRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="mgClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="mgLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:26px;line-height:1.35">숫자는 교과서 자료처럼 예로 든 값이에요.</div>
+  <div class="abs nonav" style="left:190px;top:902px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 산소의 질량 = 산화 마그네슘의 질량 − 마그네슘의 질량</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">0.6 g에 0.4 g, 1.2 g에 0.8 g … 늘 <b>마그네슘 : 산소 = 3 : 2</b>예요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">다르게 해 보기예요. 왼쪽 그래프는 마그네슘의 질량을 달리하며 태웠을 때 생긴 산화 마그네슘의 질량이에요. 왼쪽 점을 누르면 값을 읽을 수 있어요. 마그네슘과 결합한 산소의 질량을 구해서, 오른쪽 그래프의 점을 그만큼 끌어 올려요. 다섯 개를 모두 옮기면 확인하기를 눌러요. (1단계) 산소의 질량은 산화 마그네슘의 질량에서 마그네슘의 질량을 빼면 돼요. (2단계) 마그네슘 0.6그램에는 산소 0.4그램, 1.2그램에는 0.8그램이 결합했어요. 마그네슘과 산소는 늘 3 대 2의 질량비로 결합해요. 산화 마그네슘에서도 일정 성분비 법칙이 성립해요.</div>
+</section>
+
+<!-- ============ 7. 화합물마다 다른 질량비 ============ -->
+<section class="scene s-light" id="sc-cmp" data-title="7 · 화합물마다 정해진 질량비" data-sec="7">
+  <div class="head"><div class="tag">7 일정 성분비 법칙</div><h1>화합물마다 질량비가 같을까?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:18px 44px">
+    <div style="display:grid;grid-template-columns:1.2fr 1.3fr .9fr;font-size:38px;line-height:1.5">
+      <div class="mute" style="padding:8px 0">화합물</div><div class="mute" style="padding:8px 0;text-align:center">성분 원소</div><div class="mute" style="padding:8px 0;text-align:center">질량비</div>
+      <div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12)">산화 구리(Ⅱ)</div><div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">구리 : 산소</div><div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block"><b>4 : 1</b></span></div>
+      <div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12)">산화 마그네슘</div><div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center">마그네슘 : 산소</div><div style="padding:12px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="2" style="display:block"><b>3 : 2</b></span></div>
+    </div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:120px;top:560px;width:1680px;padding:20px 44px"><div style="font-size:34px;line-height:1.45">반응하는 양을 바꿔도 비는 그대로예요. 하지만 화합물이 다르면 성분 원소와 질량비가 <b>달라요</b>.</div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:720px;width:1460px;padding:20px 44px"><div style="font-size:32px;line-height:1.45">4 : 1은 <b>질량</b>의 비예요. 구리 원자 4개와 산소 원자 1개라는 뜻이 <b>아니에요</b>. 질량비가 왜 일정한지는 다음 시간에 원자로 알아봐요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">두 실험을 비교해요. (1단계) 산화 구리(Ⅱ)에서 구리와 산소의 질량비는 4 대 1이었어요. (2단계) 산화 마그네슘에서 마그네슘과 산소의 질량비는 3 대 2였어요. (3단계) 반응하는 양을 바꿔도 비는 그대로예요. 하지만 화합물이 다르면 성분 원소와 질량비도 달라요. 화합물마다 정해진 질량비가 있어요. (4단계) 조심할 점이 있어요. 4 대 1은 질량의 비예요. 구리 원자 4개와 산소 원자 1개가 결합한다는 뜻이 아니에요. 원자마다 질량이 다르기 때문이에요. 질량비가 왜 일정한지는 다음 시간에 원자로 알아봐요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-mg ============ -->
+<section class="scene s-dark" id="sc-q-mg" data-title="7 · 문제로 확인하기 · 산화 마그네슘의 질량" data-sec="7" data-push="q-mg">
+  <div class="head"><div class="tag">확인 문제</div><h1>산화 마그네슘은 몇 g 생길까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">마그네슘 3 g이 산소와 남김없이 반응했다. 생긴 산화 마그네슘의 질량은? (마그네슘 : 산소 = 3 : 2)</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 2 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 3 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 5 g<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 6 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">마그네슘 3 g에는 산소 2 g이 결합해요. 질량 보존 법칙에 따라 산화 마그네슘의 질량은 3 g + 2 g = 5 g이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">먼저 마그네슘 3그램과 결합하는 산소의 질량을 구하고, 두 질량을 더해 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-cuo ============ -->
+<section class="scene s-dark" id="sc-q-cuo" data-title="7 · 문제로 확인하기 · 산화 구리(Ⅱ) 속 구리" data-sec="7" data-push="q-cuo" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>산화 구리(Ⅱ) 속 구리는 몇 g?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">산화 구리(Ⅱ) 5 g 속에 들어 있는 구리의 질량은? (구리 : 산소 = 4 : 1)</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 1 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 4 g<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 5 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 20 g<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">구리 : 산소 = 4 : 1이면 구리 4 g과 산소 1 g이 결합해 산화 구리(Ⅱ) 5 g이 돼요. 그래서 산화 구리(Ⅱ) 5 g 속에는 구리 4 g, 산소 1 g이 들어 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">구리 4그램과 산소 1그램이 결합하면 산화 구리(Ⅱ)는 몇 그램일까요?</div>
+</section>
+
+
+<!-- ============ 게임 · 산소 추 맞추기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="7 · 게임 산소 추 맞추기" data-sec="7" data-tries="1,2,3" data-game="ratio">
+  <div class="head"><div class="tag">7 일정 성분비 법칙 · 게임</div><h1><span class="mtag">GAME</span>산소 추 맞추기</h1></div>
+  <div class="abs nonav gm" data-game="ratio" data-big="1" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 문제 카드에 구리나 마그네슘의 질량이 나와요. 질량비를 이용해 결합하는 산소의 질량을 구하고, 1그램과 0.5그램 추를 끌어 오른쪽 접시에 올려요. 다 올렸으면 완성을 눌러요. 그때 저울이 기울어요. 수평이면 1점, 기울면 1점이 깎여요. 산소의 질량과 생긴 화합물의 질량을 헷갈리지 마세요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="7 · 서술 · 도전" data-sec="7">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">민수는 「구리를 많이 넣고 가열하면 산화 구리(Ⅱ) 속 구리의 비율이 커진다.」고 말했다. 실험 결과를 근거로 민수의 생각이 옳은지 설명해 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">옳지 않아요. 구리의 질량을 늘리면 결합하는 산소의 질량도 같은 비율로 늘어나서, 구리와 산소의 질량비는 구리의 양과 관계없이 늘 4 : 1이에요. 화합물을 이루는 성분 원소 사이에는 일정한 질량비가 성립하기 때문이에요(일정 성분비 법칙).</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">구리를 산소와 반응시키면 조건에 따라 검은색 산화 구리(Ⅱ)뿐 아니라 붉은색 산화 구리(Ⅰ)도 생긴다. 산화 구리(Ⅰ)에서 구리 : 산소 = 8 : 1이다. 구리 8 g이 각각의 물질이 될 때 결합하는 산소의 질량을 구하고, 질량비가 서로 다른 것이 일정 성분비 법칙에 어긋나는지 설명해 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">산화 구리(Ⅱ)는 4 : 1이라 산소 2 g, 산화 구리(Ⅰ)는 8 : 1이라 산소 1 g이 결합해요. 질량비가 다른 것은 두 물질이 서로 다른 화합물이기 때문이에요. 각 화합물 안에서는 구리와 산소의 질량비가 늘 일정하므로 일정 성분비 법칙에 어긋나지 않아요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">구리의 질량을 2배로 하면 구리와 결합하는 산소의 질량도 2배가 된다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">구리를 많이 넣고 가열하면 산화 구리(Ⅱ)를 이루는 구리와 산소의 질량비가 달라진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">산화 구리(Ⅱ)에서 구리와 산소의 질량비가 4 : 1이므로 구리 원자와 산소 원자의 개수비도 4 : 1이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">화합물마다 성분 원소 사이의 질량비가 정해져 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 구리가 늘면 산소도 늘어난다</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 구리의 질량이 2배, 3배가 되면 결합하는 산소의 질량도 2배, 3배</div><div class="bl">• 그래프는 원점을 지나는 직선</div></div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 일정 성분비 법칙</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 화합물을 이루는 성분 원소 사이에는 일정한 질량비가 성립한다</div><div class="bl">• 산화 구리(Ⅱ)에서 구리 : 산소 = 4 : 1</div></div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 화합물마다 정해진 비</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 양을 바꿔도 질량비는 그대로</div><div class="bl">• 화합물이 다르면 질량비도 다르다 (산화 마그네슘 3 : 2)</div></div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">질량비는 왜 늘 일정할까? 원자로 보면 어떨까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 구리의 질량이 2배, 3배가 되면 결합하는 산소의 질량도 2배, 3배가 돼요. 그래서 그래프는 원점을 지나는 직선이에요. (2단계) 화합물을 이루는 성분 원소 사이에는 일정한 질량비가 성립해요. 이것이 일정 성분비 법칙이에요. 산화 구리(Ⅱ)에서 구리와 산소의 질량비는 4 대 1이에요. (3단계) 반응하는 양을 바꿔도 질량비는 그대로예요. 하지만 화합물이 다르면 질량비도 달라요. 산화 마그네슘은 3 대 2였어요. (4단계) 다음 시간에는 질량비가 왜 늘 일정한지 원자로 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"7": "일정 성분비 법칙"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   화학 반응 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 입자 모형: 산소 원자 O = 빨강, 수소 원자 H = 흰색, 탄소 원자 C = 회색. 항상 글자를 함께 쓴다.
+   - 조작해도 원자의 종류와 수는 변하지 않는다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 화학 반응 7차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 2가지 (원본: g3/reaction/src/react7-core.js)
+   RX7.createCu()  구리 가열: 약숟가락을 끌어 구리 가루를 떠서(한 숟가락 0.4 g) 저울 위 접시에 담는다.
+                   접시를 삼발이 위로 옮기고 가열 장치를 끌어 아래에 놓으면 구리가 검게 변하며 산소와 결합한다.
+                   접시를 저울에 올려 재고, 다시 가열해 재어 질량이 더 늘지 않으면 표에 한 줄이 적힌다.
+                   표의 산소 칸(?)을 누르면 산소 질량(산화 구리(Ⅱ) − 구리)이 나오고 오른쪽 그래프에 점이 찍힌다.
+   RX7.createMg()  다르게 해 보기: 마그네슘–산화 마그네슘 그래프에서 값을 읽어, 마그네슘–산소 그래프에 산소 점 5개를 끌어 올린다.
+                   [확인하기]를 누른 뒤에만 맞는 점과 직선이 보인다.
+   공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
+   과학 약속: 구리 : 산소 = 4 : 1, 마그네슘 : 산소 = 3 : 2 (질량비). 구리는 분자가 아니므로 가루 알갱이로만 그린다.
+              원자 모형·원자량은 이 차시에서 쓰지 않는다(8차시). 숫자는 예로 든 값이고, 가열 시간은 빠르게 했다.
+   이 차시에서 다루지 않는 것: 원자로 본 까닭, 물·하이드라진의 질량비, 반응하고 남는 양(과량), 혼합물 */
+(function () {
+var W = 1120, H = 760, TAU = 6.2832;
+var F = 'Pretendard Variable, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function hit(x, y, r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function hsh(i, k) { var h = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return h - Math.floor(h); }
+function bg(c) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101d2b'); g.addColorStop(1, '#0a131d'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function banner(c, s) { box(c, 20, 16, 1080, 58, 14, 'rgba(255,214,10,.12)', 'rgba(255,214,10,.4)', 2); var px = 26; c.font = '700 ' + px + 'px ' + F; while (px > 15 && c.measureText(s).width > 1040) { px--; c.font = '700 ' + px + 'px ' + F; } txt(c, s, 560, 55, '#ffd60a', px); }
+function bigBtn(c, r, lab, on) { box(c, r[0], r[1], r[2], r[3], 16, on ? '#ffd60a' : 'rgba(255,214,10,.25)'); txt(c, lab, r[0] + r[2] / 2, r[1] + r[3] / 2 + 10, '#1d1d1f', 26, 'center', 800); }
+function g1(v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }
+function note(c, s) { txt(c, s, W - 20, H - 12, 'rgba(200,210,222,.7)', 17, 'right', 600); }
+function toast(c, s, x, y) { c.font = '700 24px ' + F; var w = Math.min(1000, c.measureText(s).width + 40); box(c, x - w / 2, y - 34, w, 50, 14, 'rgba(12,24,36,.94)', 'rgba(255,214,10,.6)', 2); txt(c, s, x, y, '#fff', 24); }
+var CU = '#c8783e', CUD = '#8a4a20', CUO = '#2a2523';
+function grainCol(u) { /* 구리 → 산화 구리(Ⅱ): 적갈색에서 검은색으로 */ var a = [200, 120, 62], b = [42, 37, 35]; return 'rgb(' + a.map(function (v, i) { return Math.round(lerp(v, b[i], u)); }).join(',') + ')'; }
+
+/* 전자저울 (0.1 g 까지, 접시 무게는 뺀 값을 보여 줌) */
+function scale(c, x0, x1, py, by, val) {
+  box(c, x0 + 16, py + 6, x1 - x0 - 32, by - py - 6, 14, '#d9dde2', '#9aa3ad', 2);
+  box(c, x0 + 16, by - 24, x1 - x0 - 32, 24, 10, '#c3c9d0');
+  box(c, x0 + 20, py - 10, x1 - x0 - 40, 14, 7, '#eef1f4', '#aab3bd', 2);
+  var cx = (x0 + x1) / 2, dw = 200, dy = py + 22;
+  box(c, cx - dw / 2, dy, dw, 62, 10, '#1f2a1f', '#5a6a5a', 3);
+  c.save(); c.font = '800 44px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'right'; c.fillStyle = '#c8ffb0'; c.fillText(val, cx + 50, dy + 48); c.restore();
+  txt(c, 'g', cx + 74, dy + 46, '#c8ffb0', 26, 'center', 800);
+  txt(c, '전자저울', cx, by - 34, '#4a535c', 17, 'center', 800);
+}
+/* 증발 접시 (가운데 x, 테두리 높이 y) + 담긴 가루 */
+function dish(c, x, y, n, u, seed, hot) {
+  var w = 78;
+  c.fillStyle = hot ? '#f2e2d6' : '#eef0f2'; c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x, y + 62, x + w, y); c.closePath(); c.fill();
+  c.strokeStyle = '#a7b0ba'; c.lineWidth = 2; c.stroke();
+  for (var i = 0; i < n; i++) {
+    var a = hsh(i, seed), b = hsh(i, seed + 7), gx = x + (a - .5) * 112 * (1 - b * .35), gy = y + 6 + b * 18 + Math.abs(a - .5) * -8;
+    var th = hsh(i, 3) * .8;                         // 알갱이마다 검게 바뀌는 때가 조금씩 다름
+    disc(c, gx, gy, 6.5, grainCol(clamp((u - th) / .25, 0, 1)));
+  }
+  box(c, x - w - 4, y - 4, 2 * w + 8, 8, 4, hot ? '#f5ddc9' : '#f7f8fa', '#a7b0ba', 1.5);
+}
+/* 약숟가락 (끝 = 숟가락 오목한 곳) */
+function spoon(c, x, y, load) {
+  c.save(); c.translate(x, y); c.rotate(-.18);
+  box(c, 14, -6, 150, 12, 6, '#d8dde3', '#8e98a3', 1.5);
+  c.fillStyle = '#e8ecf0'; c.beginPath(); c.ellipse(0, 0, 22, 14, 0, 0, TAU); c.fill(); c.strokeStyle = '#8e98a3'; c.lineWidth = 1.5; c.stroke();
+  if (load) for (var i = 0; i < 9; i++) disc(c, (hsh(i, 2) - .5) * 26, (hsh(i, 5) - .5) * 12 - 2, 5, CU);
+  c.restore();
+}
+
+/* =====================================================================
+   1. 구리 가열 · 구리 + 산소 → 산화 구리(Ⅱ)
+   ===================================================================== */
+function createCu() {
+  var JAR = [44, 104, 132, 150], SP0 = { x: 220, y: 236 };
+  var BX0 = 30, BX1 = 330, BPY = 566, BBY = 706, PAN = { x: 180, y: BPY - 12 };
+  var TX = 476, GZ = 456, GAUZE = { x: TX, y: GZ - 6 };
+  var BU0 = { x: 588, y: 704 }, BUU = { x: TX, y: 704 };
+  var TB = { x: 646, y: 92, cw: [130, 200, 130], rh: 40, hh: 56 };
+  var GR = { ox: 714, oy: 676, lx: 360, ly: 220, xm: 5, ym: 1.5 };
+  var S, queue = [], drag = null, t = 0, total = 0;
+  function reset() {
+    S = { cu: 0, u: 0, dish: { at: 'pan', x: PAN.x, y: PAN.y }, sp: { at: 'rest', x: SP0.x, y: SP0.y, load: 0, inJar: 0 },
+      bu: { at: 'rest', x: BU0.x, y: BU0.y }, heatSince: 0, heated: false, settle: 0, weighed: false, prevW: null, needAgain: false,
+      rows: [], seed: 1 + Math.floor(Math.random() * 50), msg: '', msgT: 0, newT: 0, logCu: -1 };
+    drag = null;
+  }
+  function say(m, d) { S.msg = m; S.msgT = d || 3.2; }
+  function log(s) { queue.push(s); }
+  function mass() { return S.cu * (1 + .25 * S.u); }
+  function heating() { return S.dish.at === 'gauze' && S.bu.at === 'under'; }
+  function grains() { return Math.round(S.cu / .4) * 9; }
+  function cellO(i) { var y = TB.y + TB.hh + i * TB.rh, x = TB.x + TB.cw[0] + TB.cw[1]; return [x + 6, y + 4, TB.cw[2] - 12, TB.rh - 8]; }
+  function gx(v) { return GR.ox + v / GR.xm * GR.lx; }
+  function gy(v) { return GR.oy - v / GR.ym * GR.ly; }
+
+  function weigh() {   // 접시가 저울에 놓이고 숫자가 멈췄을 때
+    var w = g1(mass());
+    if (S.cu <= 0) return;
+    if (!S.heated) return;
+    if (S.heatSince < .8) { if (S.prevW !== null) say('조금 더 가열한 뒤 다시 재어 봐요', 2.6); return; }
+    log('가열한 뒤 <b>' + w + ' g</b>');
+    if (S.prevW !== null && S.prevW === w) {
+      S.u = Math.max(S.u, .999);
+      log('<b>질량이 더 늘지 않아요</b> → 표에 적었어요');
+      S.rows.push({ cu: g1(S.cu), cuo: w, o: g1(+w - S.cu), shown: false });
+      if (S.rows.length > 5) S.rows.shift();
+      S.newT = 2.4; say('표에 적었어요. 산소 칸의 ? 를 눌러 봐요', 3);
+      S.prevW = null;
+    } else {
+      if (S.prevW !== null) say('질량이 또 늘었어요. 한 번 더 가열해 봐요', 3);
+      else say('한 번 더 가열한 뒤 다시 재어 봐요', 3);
+      S.prevW = w;
+    }
+    S.heatSince = 0;
+  }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt;
+    if (heating() && S.cu > 0) {
+      var T = 2.6 + S.cu * .9;
+      S.u = Math.min(1, S.u + dt * (1.25 - S.u) / (T * .7));
+      S.heatSince += dt; S.heated = true;
+    }
+    if (S.dish.at === 'pan' && S.settle > 0) { S.settle -= dt; if (S.settle <= 0) weigh(); }
+    if (S.newT > 0) { S.newT -= dt; if (S.newT <= 0) { S.cu = 0; S.u = 0; S.heated = false; S.heatSince = 0; S.seed++; S.logCu = -1; S.dish = { at: 'pan', x: PAN.x, y: PAN.y }; S.settle = 0;
+      log('새 접시를 저울에 올렸어요'); say('구리 양을 바꿔 다시 해 봐요', 2.8); } }
+    if (drag && drag.k === 'sp') {
+      if (hit(S.sp.x, S.sp.y, JAR) && !S.sp.load) { S.sp.inJar += dt; if (S.sp.inJar > .35) { S.sp.load = 1; } } else S.sp.inJar = 0;
+    }
+  }
+  function phase() {
+    var shown = S.rows.filter(function (r) { return r.shown; }).length;
+    if (S.rows.some(function (r) { return !r.shown; })) return '표의 산소 칸 ? 를 눌러 구리와 결합한 산소의 질량을 구해요';
+    if (S.cu === 0) return shown >= 3 ? '구리 양을 바꿔 더 해 봐도 좋아요 · 그래프의 점들을 살펴봐요' : '① 약숟가락을 끌어 구리 가루를 떠서 저울 위 접시에 담아요 (한 숟가락 0.4 g)';
+    if (!S.heated) return '② 접시를 끌어 삼발이 위에 올리고, 가열 장치를 끌어 아래에 놓아요';
+    if (heating()) return '가열하는 중 · 구리 가루의 색을 봐요 (시간을 빠르게 했어요)';
+    if (S.dish.at !== 'pan') return '③ 접시를 끌어 저울에 올려 질량을 재요';
+    return '④ 다시 가열하고 재어요 · 질량이 더 늘지 않으면 표에 적혀요';
+  }
+  function drawBench(c) {
+    /* 탁자 */
+    box(c, 16, 726, 620, 18, 6, '#3a3128');
+    /* 구리 가루 병 */
+    var jx = JAR[0], jy = JAR[1], jw = JAR[2], jh = JAR[3];
+    box(c, jx, jy + 20, jw, jh - 20, 16, 'rgba(220,235,250,.12)', 'rgba(220,235,250,.55)', 2);
+    box(c, jx + 6, jy + 70, jw - 12, jh - 76, 10, CUD);
+    for (var i = 0; i < 40; i++) disc(c, jx + 12 + hsh(i, 9) * (jw - 24), jy + 76 + hsh(i, 4) * (jh - 90), 5, CU);
+    box(c, jx - 4, jy + 8, jw + 8, 16, 6, '#5b6670');
+    txt(c, '구리 가루', jx + jw / 2, jy - 4, '#f5f5f7', 22);
+    /* 저울 */
+    scale(c, BX0, BX1, BPY, BBY, S.dish.at === 'pan' && S.settle <= 0 ? g1(mass()) : S.dish.at === 'pan' ? '- -' : '0.0');
+    txt(c, '접시 무게는 뺀 값', (BX0 + BX1) / 2, BBY - 6 + 0, '#4a535c', 15, 'center', 700);
+    /* 삼발이 + 쇠그물 */
+    c.strokeStyle = '#6d7782'; c.lineWidth = 7; c.beginPath(); c.moveTo(TX - 86, 720); c.lineTo(TX - 66, GZ + 4); c.moveTo(TX + 86, 720); c.lineTo(TX + 66, GZ + 4); c.moveTo(TX, 716); c.lineTo(TX, GZ + 4); c.stroke();
+    box(c, TX - 96, GZ - 2, 192, 12, 4, '#8c96a1');
+    c.strokeStyle = 'rgba(40,46,52,.7)'; c.lineWidth = 1; for (var k = -88; k <= 88; k += 10) { c.beginPath(); c.moveTo(TX + k, GZ - 1); c.lineTo(TX + k, GZ + 9); c.stroke(); }
+    box(c, TX - 34, GZ - 1, 68, 10, 3, 'rgba(210,214,220,.55)');
+    txt(c, '삼발이', TX + 132, GZ + 62, 'rgba(200,210,222,.8)', 18, 'center', 700);
+    /* 가열 장치 (알코올램프 모양) */
+    var b = S.bu; burner(c, b.x, b.y, S.bu.at === 'under');
+    if (S.bu.at === 'rest' && !drag) txt(c, '가열 장치', b.x, b.y + 22, 'rgba(200,210,222,.8)', 16, 'center', 700);
+    /* 약숟가락 */
+    if (!(drag && drag.k === 'sp')) spoon(c, S.sp.x, S.sp.y, S.sp.load);
+  }
+  function burner(c, x, y, lit) {
+    box(c, x - 34, y - 70, 68, 70, 16, 'rgba(220,235,250,.22)', 'rgba(220,235,250,.7)', 2);
+    box(c, x - 28, y - 36, 56, 32, 10, 'rgba(120,170,255,.35)');
+    box(c, x - 10, y - 88, 20, 20, 4, '#9aa3ad'); c.fillStyle = '#f3efe6'; c.fillRect(x - 3, y - 98, 6, 12);
+    if (lit) { for (var i = 0; i < 3; i++) { var h = (150 - i * 40), w = (20 - i * 6), sw = Math.sin(t * 9 + i * 2) * 4; c.fillStyle = ['rgba(120,170,255,.55)', 'rgba(255,190,90,.8)', 'rgba(255,240,200,.9)'][i];
+      c.beginPath(); c.moveTo(x - w, y - 98); c.quadraticCurveTo(x - w * .8 + sw, y - 98 - h * .6, x + sw, y - 98 - h * .9); c.quadraticCurveTo(x + w * .8 + sw, y - 98 - h * .6, x + w, y - 98); c.closePath(); c.fill(); } }
+  }
+  function drawDish(c) {
+    var d = S.dish, hot = S.dish.at === 'gauze' && heating();
+    var y = d.at === 'pan' ? BPY - 44 : d.at === 'gauze' ? GZ - 34 : d.y - 30;
+    var x = d.at === 'pan' ? PAN.x : d.at === 'gauze' ? GAUZE.x : d.x;
+    if (hot) { var gl = c.createRadialGradient(x, y + 30, 10, x, y + 30, 120); gl.addColorStop(0, 'rgba(255,150,70,.35)'); gl.addColorStop(1, 'rgba(255,150,70,0)'); c.fillStyle = gl; c.fillRect(x - 130, y - 90, 260, 220); }
+    dish(c, x, y, grains(), S.u, S.seed, hot);
+    if (hot && S.u < .99) for (var i = 0; i < 4; i++) { var q = (t * .7 + i / 4) % 1; c.globalAlpha = .35 * (1 - q); disc(c, x - 40 + i * 26 + Math.sin(t * 2 + i) * 6, y - 20 - q * 90, 8 + q * 10, '#c9d3de'); } c.globalAlpha = 1;
+    return { x: x, y: y };
+  }
+  function drawTable(c) {
+    var x = TB.x, y = TB.y, cw = TB.cw, w = cw[0] + cw[1] + cw[2], n = 5;
+    box(c, x, y, w, TB.hh + n * TB.rh + 6, 14, 'rgba(255,255,255,.06)', 'rgba(255,255,255,.2)', 2);
+    var hx = [x + cw[0] / 2, x + cw[0] + cw[1] / 2, x + cw[0] + cw[1] + cw[2] / 2];
+    ['구리', '산화 구리(Ⅱ)', '산소'].forEach(function (s, i) { txt(c, s, hx[i], y + 28, '#f5f5f7', 20, 'center', 800); txt(c, '(g)', hx[i], y + 50, 'rgba(200,210,222,.8)', 16, 'center', 600); });
+    c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 8, y + TB.hh); c.lineTo(x + w - 8, y + TB.hh); c.stroke();
+    for (var i = 0; i < n; i++) {
+      var ry = y + TB.hh + i * TB.rh, r = S.rows[i];
+      if (i) { c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 8, ry); c.lineTo(x + w - 8, ry); c.stroke(); }
+      if (!r) continue;
+      txt(c, r.cu, hx[0], ry + 29, '#f5f5f7', 24, 'center', 800); txt(c, r.cuo, hx[1], ry + 29, '#f5f5f7', 24, 'center', 800);
+      if (r.shown) txt(c, r.o, hx[2], ry + 29, '#ffd60a', 24, 'center', 800);
+      else { var q = cellO(i); box(c, q[0], q[1], q[2], q[3], 10, 'rgba(255,214,10,' + (.25 + .15 * Math.sin(t * 4)) + ')', '#ffd60a', 2); txt(c, '?', hx[2], ry + 29, '#ffd60a', 26, 'center', 900); }
+    }
+    if (!S.rows.length) txt(c, '질량이 더 늘지 않으면 여기에 적혀요', x + w / 2, y + TB.hh + 2.6 * TB.rh, 'rgba(200,210,222,.6)', 19, 'center', 600);
+  }
+  function drawGraph(c) {
+    var ox = GR.ox, oy = GR.oy;
+    box(c, 646, 372, 460, 380, 14, 'rgba(255,255,255,.04)');
+    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1;
+    for (var v = 1; v <= GR.xm; v++) { c.beginPath(); c.moveTo(gx(v), oy); c.lineTo(gx(v), oy - GR.ly); c.stroke(); }
+    for (var q = .5; q <= GR.ym + 1e-6; q += .5) { c.beginPath(); c.moveTo(ox, gy(q)); c.lineTo(ox + GR.lx, gy(q)); c.stroke(); }
+    c.strokeStyle = '#cfd6de'; c.lineWidth = 3; c.beginPath(); c.moveTo(ox, oy - GR.ly - 10); c.lineTo(ox, oy); c.lineTo(ox + GR.lx + 10, oy); c.stroke();
+    for (v = 0; v <= GR.xm; v++) txt(c, String(v), gx(v), oy + 24, 'rgba(220,228,236,.85)', 18, 'center', 600);
+    for (q = .5; q <= GR.ym + 1e-6; q += .5) txt(c, q.toFixed(1), ox - 8, gy(q) + 6, 'rgba(220,228,236,.85)', 18, 'right', 600);
+    txt(c, '0', ox - 8, oy + 6, 'rgba(220,228,236,.85)', 18, 'right', 600);
+    txt(c, '구리의 질량 (g)', ox + GR.lx + 8, oy + 52, '#f5f5f7', 18, 'right', 700);
+    txt(c, '산소의 질량 (g)', ox + 4, oy - GR.ly - 18, '#f5f5f7', 18, 'left', 700);
+    var pts = S.rows.filter(function (r) { return r.shown; });
+    if (pts.length >= 3) { c.save(); c.setLineDash([10, 8]); c.strokeStyle = 'rgba(255,214,10,.75)'; c.lineWidth = 3; c.beginPath(); c.moveTo(ox, oy); c.lineTo(gx(5.2), gy(1.3)); c.stroke(); c.restore();
+      txt(c, '점들이 원점을 지나는 직선 위에 있어요', ox + 10, oy - GR.ly + 22, '#ffd60a', 18, 'left', 700); }
+    pts.forEach(function (r) { var x = gx(+r.cu), y = gy(+r.o); disc(c, x, y, 10, '#1d2a38'); disc(c, x, y, 7.5, '#ffd60a'); });
+    if (!pts.length) txt(c, '산소 질량을 구하면 점이 찍혀요', ox + GR.lx / 2, oy - GR.ly / 2, 'rgba(200,210,222,.55)', 19, 'center', 600);
+  }
+  function draw(c) {
+    bg(c); banner(c, phase());
+    drawBench(c); var dp = drawDish(c); drawTable(c); drawGraph(c);
+    if (drag && drag.k === 'sp') spoon(c, S.sp.x, S.sp.y, S.sp.load);
+    if (S.sp.inJar > 0 && !S.sp.load && drag) txt(c, '뜨는 중…', S.sp.x, S.sp.y - 30, '#ffd60a', 20, 'center', 800);
+    if (S.cu > 0) tag2(c, '구리 ' + g1(S.cu) + ' g 넣음', dp.x, dp.y - 34);
+    if (S.msgT > 0) toast(c, S.msg, 330, 330);
+    txt(c, '한 숟가락 = 0.4 g · 가열한 접시는 식힌 뒤 잰다고 생각해요', 20, 752, 'rgba(200,210,222,.7)', 16, 'left', 600);
+  }
+  function tag2(c, s, x, y) { c.font = '700 18px ' + F; var w = c.measureText(s).width + 20; box(c, x - w / 2, y - 22, w, 30, 9, 'rgba(12,24,36,.85)', 'rgba(255,255,255,.25)', 1.5); txt(c, s, x, y, '#f5f5f7', 18); }
+  function dishPos() { var d = S.dish; return d.at === 'pan' ? PAN : d.at === 'gauze' ? GAUZE : d; }
+  function down(x, y) {
+    for (var i = 0; i < S.rows.length; i++) if (!S.rows[i].shown && hit(x, y, cellO(i))) {
+      var r = S.rows[i]; r.shown = true; total++;
+      log('산소 = ' + r.cuo + ' − ' + r.cu + ' = <b>' + r.o + ' g</b> (구리 ' + r.cu + ' g)'); return true; }
+    if (Math.hypot(x - S.sp.x - 40, y - S.sp.y) < 80 && S.newT <= 0) { drag = { k: 'sp', dx: S.sp.x - x, dy: S.sp.y - y }; S.sp.at = 'hand'; return true; }
+    var p = dishPos();
+    if (Math.abs(x - p.x) < 95 && y > p.y - 80 && y < p.y + 30 && S.newT <= 0) { drag = { k: 'dish', from: S.dish.at, dx: p.x - x, dy: p.y - y }; S.dish = { at: 'hand', x: p.x, y: p.y }; S.settle = 0; return true; }
+    if (Math.abs(x - S.bu.x) < 50 && y > S.bu.y - 110 && y < S.bu.y + 10) { drag = { k: 'bu', dx: S.bu.x - x, dy: S.bu.y - y }; S.bu.at = 'hand'; return true; }
+    return false;
+  }
+  function move(x, y) {
+    if (!drag) return;
+    var nx = clamp(x + drag.dx, 30, 1090), ny = clamp(y + drag.dy, 100, 740);
+    if (drag.k === 'sp') { S.sp.x = nx; S.sp.y = ny; }
+    else if (drag.k === 'dish') { S.dish.x = nx; S.dish.y = ny; }
+    else { S.bu.x = clamp(nx, 40, 620); S.bu.y = clamp(ny, 400, 740); }
+  }
+  function up() {
+    if (!drag) return; var k = drag.k, from = drag.from; drag = null;
+    if (k === 'sp') {
+      var nearDish = Math.hypot(S.sp.x - dishPos().x, S.sp.y - (dishPos().y - 30)) < 110;
+      if (S.sp.load && nearDish) {
+        if (S.dish.at !== 'pan') say('접시를 저울에 올린 채로 구리를 담아요', 2.8);
+        else if (S.heated) say('가열한 접시예요. 표에 적히면 새 접시가 나와요', 3);
+        else if (S.cu >= 4.8 - 1e-6) say('접시가 가득 찼어요 (4.8 g까지)', 2.6);
+        else { S.cu = Math.round((S.cu + .4) * 10) / 10; S.settle = .7; }
+      } else if (S.sp.load && !hit(S.sp.x, S.sp.y, JAR)) say('구리 가루를 접시 위에서 놓아야 담겨요', 2.4);
+      else if (!S.sp.load && !hit(S.sp.x, S.sp.y, JAR)) say('약숟가락을 병 속에 잠시 넣어 구리 가루를 떠요', 2.6);
+      S.sp = { at: 'rest', x: SP0.x, y: SP0.y, load: 0, inJar: 0 };
+      return;
+    }
+    if (k === 'dish') {
+      var d = S.dish;
+      if (Math.abs(d.x - PAN.x) < 120 && Math.abs(d.y - PAN.y) < 120) { S.dish = { at: 'pan', x: PAN.x, y: PAN.y }; S.settle = 1.0; return; }
+      if (Math.abs(d.x - GAUZE.x) < 120 && Math.abs(d.y - GAUZE.y) < 120) {
+        if (S.cu <= 0) { say('먼저 구리 가루를 담아요', 2.4); S.dish = { at: 'pan', x: PAN.x, y: PAN.y }; return; }
+        if (!S.heated && S.logCu !== S.cu) { S.logCu = S.cu; log('가열 전 구리 <b>' + g1(S.cu) + ' g</b>'); }
+        S.dish = { at: 'gauze', x: GAUZE.x, y: GAUZE.y }; if (S.bu.at !== 'under') say('가열 장치를 끌어 삼발이 아래에 놓아요', 2.6); return; }
+      S.dish = { at: from, x: 0, y: 0 }; if (from === 'pan') S.settle = 1.0;
+      return;
+    }
+    if (Math.abs(S.bu.x - BUU.x) < 100 && S.bu.y > 560) { S.bu = { at: 'under', x: BUU.x, y: BUU.y }; if (S.dish.at !== 'gauze') say('접시를 삼발이 위에 올려야 가열돼요', 2.6); }
+    else S.bu = { at: 'rest', x: BU0.x, y: BU0.y };
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    info: function () { return { n: total }; }, take: function () { return queue.splice(0); } };
+}
+
+/* =====================================================================
+   2. 다르게 해 보기 · 마그네슘 – 산화 마그네슘 그래프 → 마그네슘 – 산소 그래프
+   ===================================================================== */
+function createMg() {
+  var MG = [.6, 1.2, 1.8, 2.4, 3.0], MGO = [1, 2, 3, 4, 5], OX = MGO.map(function (v, i) { return Math.round((v - MG[i]) * 10) / 10; });
+  var L = { ox: 96, oy: 620, lx: 400, ly: 420, xm: 3.0, ym: 5 };
+  var R = { ox: 650, oy: 620, lx: 400, ly: 420, xm: 3.0, ym: 2.5 };
+  var BTN = [860, 690, 236, 56];
+  var S, queue = [], drag = null, t = 0, checks = 0;
+  function reset() { S = { v: MG.map(function () { return 0; }), moved: MG.map(function () { return false; }), pick: -1, checked: false, okN: 0, msg: '', msgT: 0 }; drag = null; }
+  function say(m, d) { S.msg = m; S.msgT = d || 3; }
+  function lx(v) { return L.ox + v / L.xm * L.lx; } function ly(v) { return L.oy - v / L.ym * L.ly; }
+  function rx(v) { return R.ox + v / R.xm * R.lx; } function ry(v) { return R.oy - v / R.ym * R.ly; }
+  function axes(c, G, X, Y, xs, ys, xl, yl, yt) {
+    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1;
+    xs.forEach(function (v) { c.beginPath(); c.moveTo(X(v), G.oy); c.lineTo(X(v), G.oy - G.ly); c.stroke(); });
+    ys.forEach(function (v) { c.beginPath(); c.moveTo(G.ox, Y(v)); c.lineTo(G.ox + G.lx, Y(v)); c.stroke(); });
+    c.strokeStyle = '#cfd6de'; c.lineWidth = 3; c.beginPath(); c.moveTo(G.ox, G.oy - G.ly - 10); c.lineTo(G.ox, G.oy); c.lineTo(G.ox + G.lx + 10, G.oy); c.stroke();
+    xs.forEach(function (v) { txt(c, v.toFixed(1), X(v), G.oy + 26, 'rgba(220,228,236,.85)', 19, 'center', 600); });
+    ys.forEach(function (v) { txt(c, yt(v), G.ox - 10, Y(v) + 7, 'rgba(220,228,236,.85)', 19, 'right', 600); });
+    txt(c, '0', G.ox - 10, G.oy + 7, 'rgba(220,228,236,.85)', 19, 'right', 600);
+    txt(c, xl, G.ox + G.lx - 90, G.oy + 56, '#f5f5f7', 19, 'center', 700);
+    txt(c, yl, G.ox - 40, G.oy - G.ly - 26, '#f5f5f7', 19, 'left', 700);
+  }
+  function step(dt) { t += dt; if (S.msgT > 0) S.msgT -= dt; }
+  function draw(c) {
+    bg(c);
+    banner(c, S.checked ? (S.okN === 5 ? '모두 맞았어요! 마그네슘과 결합한 산소의 질량을 그래프로 나타냈어요' : '빨간 ✗ 점을 다시 끌어 맞춰 보고 [확인하기]를 눌러요')
+      : '왼쪽 점을 눌러 값을 읽고, 산소의 질량만큼 오른쪽 ↕ 점을 끌어 올려요');
+    /* 왼쪽: 마그네슘 – 산화 마그네슘 (주어진 자료) */
+    box(c, 16, 90, 534, 664, 16, 'rgba(255,255,255,.04)');
+    txt(c, '주어진 자료', 36, 130, '#9fb3c8', 22, 'left', 800); txt(c, '숫자는 예로 든 값', 530, 130, 'rgba(200,210,222,.7)', 17, 'right', 600);
+    axes(c, L, lx, ly, MG, [1, 2, 3, 4, 5], '마그네슘의 질량 (g)', '산화 마그네슘의 질량 (g)', function (v) { return String(v); });
+    c.strokeStyle = 'rgba(207,214,222,.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(L.ox, L.oy); c.lineTo(lx(3.0), ly(5)); c.stroke();
+    MG.forEach(function (m, i) { var x = lx(m), y = ly(MGO[i]), on = S.pick === i;
+      if (on) { c.save(); c.setLineDash([8, 7]); c.strokeStyle = '#7fd1ff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, L.oy); c.lineTo(x, y); c.lineTo(L.ox, y); c.stroke(); c.restore(); }
+      disc(c, x, y, on ? 13 : 10, '#1d2a38'); disc(c, x, y, on ? 10 : 7.5, '#f5f5f7'); });
+    if (S.pick >= 0) { var p = S.pick, s = '마그네슘 ' + MG[p].toFixed(1) + ' g → 산화 마그네슘 ' + MGO[p].toFixed(1) + ' g';
+      c.font = '700 21px ' + F; var w = c.measureText(s).width + 24, bx = 283 - w / 2;
+      box(c, bx, 694, w, 40, 10, 'rgba(12,24,36,.92)', '#7fd1ff', 2); txt(c, s, bx + w / 2, 722, '#e8f6ff', 21, 'center', 700); }
+    /* 오른쪽: 마그네슘 – 산소 (학생이 만드는 그래프) */
+    box(c, 570, 90, 534, 664, 16, 'rgba(255,255,255,.04)');
+    txt(c, '내가 만드는 그래프', 590, 130, '#ffd60a', 22, 'left', 800);
+    axes(c, R, rx, ry, MG, [.5, 1.0, 1.5, 2.0, 2.5], '마그네슘의 질량 (g)', '산소의 질량 (g)', function (v) { return v.toFixed(1); });
+    if (S.checked) { c.save(); c.setLineDash([10, 8]); c.strokeStyle = 'rgba(255,214,10,.8)'; c.lineWidth = 3; c.beginPath(); c.moveTo(R.ox, R.oy); c.lineTo(rx(3.0), ry(2.0)); c.stroke(); c.restore();
+      OX.forEach(function (o, i) { disc(c, rx(MG[i]), ry(o), 7, 'rgba(255,214,10,.9)'); }); }
+    MG.forEach(function (m, i) {
+      var x = rx(m), y = ry(S.v[i]), good = S.checked && Math.abs(S.v[i] - OX[i]) < .05;
+      c.strokeStyle = 'rgba(127,209,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, R.oy); c.lineTo(x, y); c.stroke();
+      if (!S.moved[i]) { c.strokeStyle = '#7fd1ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.stroke(); txt(c, '↕', x, y - 22, '#7fd1ff', 22, 'center', 900); }
+      else { disc(c, x, y, 13, '#0c1824'); disc(c, x, y, 10, '#7fd1ff');
+        txt(c, S.v[i].toFixed(1), x + 18, y - 12, '#e8f6ff', 19, 'left', 800);
+        if (S.checked) txt(c, good ? '✓' : '✗', x - 22, y - 10, good ? '#30d158' : '#ff6b6b', 26, 'center', 900); }
+    });
+    if (S.checked && S.okN === 5) txt(c, '마그네슘이 늘면 산소도 일정하게 늘어요', 668, 236, '#ffd60a', 19, 'left', 700);
+    bigBtn(c, BTN, '확인하기', S.moved.every(Boolean));
+    if (S.msgT > 0) toast(c, S.msg, 560, 400);
+    
+  }
+  function down(x, y) {
+    if (hit(x, y, BTN)) {
+      if (!S.moved.every(Boolean)) { say('산소 점 5개를 모두 옮긴 뒤에 눌러요', 2.6); return true; }
+      S.checked = true; checks++; S.okN = 0;
+      var parts = MG.map(function (m, i) { var ok = Math.abs(S.v[i] - OX[i]) < .05; if (ok) S.okN++; return m.toFixed(1) + '→' + S.v[i].toFixed(1) + (ok ? '✓' : '✗'); });
+      queue.push('확인: 5개 중 <b>' + S.okN + '개</b> 맞음 · ' + parts.join(' '));
+      if (S.okN === 5) queue.push('마그네슘 ' + MG.map(function (m) { return m.toFixed(1); }).join(', ') + ' g → 산소 <b>' + OX.map(function (o) { return o.toFixed(1); }).join(', ') + ' g</b>');
+      return true;
+    }
+    for (var i = 0; i < 5; i++) { if (Math.abs(x - rx(MG[i])) < 26 && Math.abs(y - ry(S.v[i])) < 34) { drag = i; S.checked = false; return true; } }
+    for (i = 0; i < 5; i++) { if (Math.hypot(x - lx(MG[i]), y - ly(MGO[i])) < 30) { S.pick = S.pick === i ? -1 : i; return true; } }
+    return false;
+  }
+  function move(x, y) { if (drag === null) return; var v = (R.oy - clamp(y, R.oy - R.ly, R.oy)) / R.ly * R.ym; S.v[drag] = Math.round(v * 10) / 10; S.moved[drag] = true; }
+  function up() { drag = null; }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    info: function () { return { n: checks, ok: S.okN }; }, take: function () { return queue.splice(0); } };
+}
+
+window.RX7 = { createCu: createCu, createMg: createMg, scale: scale, dish: dish, spoon: spoon, grainCol: grainCol };
+})();
+
+/* 화학 반응 7차시 「일정 성분비 법칙」 · 장면 그림과 실험 연결
+   실험: react7-core.js 의 RX7.createCu / createMg (구리는 가루 알갱이로만 그림, 원자 모형은 8차시) */
+try{
+/* 실험 2가지: 캔버스 1120×760 에 core 를 올리고, 기록을 오른쪽에 쌓는다 */
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  /* 처음으로: 실험만 처음 상태로. 기록은 남겨서 앞 시도와 비교한다 (지우기는 [기록 지우기]만) */
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+}
+bindLab('sc-cu','#cuCv','#cuLog','#cuRe',function(){return RX7.createCu()});
+bindLab('sc-mg','#mgCv','#mgLog','#mgRe',function(){return RX7.createMg()});
+}catch(e){console.error(e)}
+
+try{
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 로켓 (가운데 x, 아래 y, 크기 k, 연료·산소 탱크 눈금 f·o: 0~1) */
+function rocket(c,x,y,k,f,o,fire,t){
+  c.save();c.translate(x,y);c.scale(k,k);
+  if(fire){for(var i=0;i<3;i++){var h=150-i*40,w=34-i*10,sw=Math.sin(t*14+i)*6;c.fillStyle=['rgba(255,120,40,.8)','rgba(255,200,80,.9)','rgba(255,250,220,.95)'][i];
+    c.beginPath();c.moveTo(-w,0);c.quadraticCurveTo(-w*.6+sw,h*.6,sw,h);c.quadraticCurveTo(w*.6+sw,h*.6,w,0);c.closePath();c.fill()}}
+  /* 몸통 */
+  rr(c,-60,-520,120,520,24,'#e9edf2');
+  c.fillStyle='#e9edf2';c.beginPath();c.moveTo(-60,-500);c.quadraticCurveTo(0,-660,60,-500);c.closePath();c.fill();
+  c.fillStyle='#c7564a';c.beginPath();c.moveTo(-60,-60);c.lineTo(-110,10);c.lineTo(-60,0);c.closePath();c.fill();c.beginPath();c.moveTo(60,-60);c.lineTo(110,10);c.lineTo(60,0);c.closePath();c.fill();
+  rr(c,-30,8,60,18,6,'#5b6670');
+  /* 탱크 두 칸: 위 산소, 아래 연료 (속이 보이게 그림) */
+  [['산소',-470,o,'#7fd1ff'],['연료',-250,f,'#ffb35c']].forEach(function(p){
+    rr(c,-44,p[1],88,190,14,'#1d2a38');var hh=180*p[2];rr(c,-40,p[1]+5+(180-hh),80,hh,10,p[3]);
+    rr(c,-42,p[1]+82,84,40,10,'rgba(12,24,36,.85)');label(c,p[0],0,p[1]+112,'#f5f5f7',28,'center',900)});
+  c.restore();
+}
+/* 도입 · 연료와 산소 탱크를 함께 쓰며 날아오르는 로켓 (되풀이) */
+(function(){
+  var cv=$('#rocketCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0;
+  function draw(t){
+    var p=t%9,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#081022');g.addColorStop(1,'#1c2a40');c.fillStyle=g;c.fillRect(0,0,W,H);
+    sparkles(c,W,H,t,40,'#dfe8ff',.2);
+    var go=sm((p-2)/5),use=sm((p-2)/6),y=700-go*go*900;
+    rr(c,380,700,420,60,8,'#3a3f48');
+    rocket(c,590,y,.82,1-use*.92,1-use*.92,p>1.6&&p<8.6,t);
+    label(c,p<2?'발사 준비':'연료와 산소를 함께 써요',W/2,60,'#9fb3c8',28);
+    label(c,'탱크 속을 보이게 그렸어요',W-24,740,'#c8c0b0',20,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-rocket',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 개념 · 구리 막대를 4칸으로 나누면 산소 막대는 늘 한 칸과 같다 */
+(function(){
+  var cv=$('#lawCv');if(!cv)return;var W=1640,H=250,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  var R=[[2.0,0.5],[2.8,0.7],[4.0,1.0]],K=230,rf=0,t0=0;
+  function draw(t){
+    c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');
+    R.forEach(function(r,i){var y=30+i*72,x0=250,cw=r[0]*K,ow=r[1]*K,u=sm((t-.6-i*.5)/1.2),v=sm((t-3-i*.4)/1);
+      label(c,'구리 '+r[0].toFixed(1)+' g',x0-20,y+38,'#f5f5f7',28,'right',800);
+      rr(c,x0,y+6,cw*u,46,8,'#c8783e');
+      if(v>0){c.strokeStyle='rgba(255,255,255,'+(.8*v)+')';c.lineWidth=3;for(var k=1;k<4;k++){var xx=x0+cw*k/4;c.beginPath();c.moveTo(xx,y+6);c.lineTo(xx,y+52);c.stroke()}}
+      var ox=x0+cw+30;rr(c,ox,y+6,ow*u,46,8,'#7fd1ff');
+      if(v>0){c.save();c.globalAlpha=v;c.setLineDash([6,6]);c.strokeStyle='#ffd60a';c.lineWidth=2;c.beginPath();c.rect(x0+cw-cw/4,y+2,cw/4,54);c.rect(ox,y+2,ow,54);c.stroke();c.restore()}
+      if(u>.98)label(c,'산소 '+r[1].toFixed(1)+' g',ox+ow+20,y+38,'#f5f5f7',28,'left',800)});
+    if(t>4.5)label(c,'구리를 4칸으로 나누면 산소는 늘 1칸만큼',1620,70,'#ffd60a',26,'right',800);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-law',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 표지 모션: 발사대 위 로켓, 탱크 눈금에 물음표 (숫자 없음) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060b1a');g.addColorStop(.7,'#14203a');g.addColorStop(1,'#241c16');c.fillStyle=g;c.fillRect(0,0,W,H);
+  sparkles(c,W,H,t,60,'#dfe8ff',.4);
+  var gl=c.createRadialGradient(1420,640,40,1420,640,520);gl.addColorStop(0,'rgba(127,209,255,.18)');gl.addColorStop(1,'rgba(127,209,255,0)');c.fillStyle=gl;c.fillRect(800,0,1120,1080);
+  rr(c,1200,720,440,40,8,'#3a3f48');c.fillStyle='#4a525c';c.fillRect(1560,220,24,500);
+  var k=.5+.5*Math.sin(t*2.2);
+  rocket(c,1420,720,.95,.25+.1*k,.25+.1*Math.sin(t*2.2+1.6),false,t);
+  label(c,'?',1290,400,'#ffd60a',90,'center',900);
+  for(var i=0;i<4;i++){var q=(t*.4+i/4)%1;c.globalAlpha=.4*(1-q);dot(c,1380+i*26,730-q*60,14+q*16,'#c9d3de')}c.globalAlpha=1;
+};
+
+/* 정리 카드 */
+END=[
+  /* ① 구리가 늘면 산소도 비례: 원점을 지나는 직선 위에 점이 하나씩 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var ox=70,oy=240,lx=380,ly=180;
+    c.strokeStyle='#cfd6de';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy-ly-6);c.lineTo(ox,oy);c.lineTo(ox+lx+6,oy);c.stroke();
+    label(c,'구리 (g)',ox+lx-30,oy+34,'#9fb3c8',20);label(c,'산소 (g)',ox+12,oy-ly+16,'#9fb3c8',20,'left');
+    var n=Math.min(5,Math.floor((t%8)/1)+1),P=[[1.2,.3],[2,.5],[2.8,.7],[3.6,.9],[4.4,1.1]];
+    if(n>=3){c.save();c.setLineDash([8,6]);c.strokeStyle='rgba(255,214,10,.7)';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+lx,oy-ly);c.stroke();c.restore()}
+    for(var i=0;i<n;i++)dot(c,ox+P[i][0]/5*lx,oy-P[i][1]/1.25*ly,8,'#ffd60a');
+    label(c,'원점을 지나는 직선',w/2,32,'#f5f5f7',22,'center',800)},
+  /* ② 일정 성분비 법칙: 구리 4칸 : 산소 1칸 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var u=sm(((t%7)-.5)/1.5);
+    [[1,60],[1.6,150]].forEach(function(r,i){var y=r[1],cw=200*r[0]*u,x0=40;rr(c,x0,y,cw,40,6,'#c8783e');
+      c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;for(var k=1;k<4;k++){c.beginPath();c.moveTo(x0+cw*k/4,y);c.lineTo(x0+cw*k/4,y+40);c.stroke()}
+      rr(c,x0+cw+16,y,cw/4,40,6,'#7fd1ff');if(i===0&&u>.9){label(c,'구리',x0+cw/2,y+60,'#c8c0b0',18,'center',700);label(c,'산소',x0+cw+16+cw/8,y+60,'#c8c0b0',18,'center',700)}});
+    label(c,'구리 : 산소 = 4 : 1',w/2,262,'#ffd60a',26,'center',800);
+    label(c,'양이 달라도 같은 비',w/2,36,'#f5f5f7',22,'center',800)},
+  /* ③ 화합물마다 고유한 질량비: 산화 구리(Ⅱ) 4:1, 산화 마그네슘 3:2 (막대 길이 = 질량, 원자 개수 아님) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var u=sm(((t%7)-.5)/1.5),U=56*u,x0=40;
+    [['산화 구리(Ⅱ)','구리',4,1,'#c8783e',52,'4 : 1'],['산화 마그네슘','마그네슘',3,2,'#d9dde2',160,'3 : 2']].forEach(function(r){var y=r[5];
+      label(c,r[0]+' 속 질량',x0,y,'#f5f5f7',22,'left',800);
+      rr(c,x0,y+14,U*r[2],40,6,r[4]);rr(c,x0+U*r[2]+8,y+14,U*r[3],40,6,'#7fd1ff');
+      if(u>.9){label(c,r[1],x0+U*r[2]/2,y+42,'#1d2a38',18,'center',800);label(c,'산소',x0+U*r[2]+8+U*r[3]/2,y+42,'#1d2a38',18,'center',800)}
+      label(c,r[6],w-50,y+42,'#ffd60a',24,'center',800)});
+    label(c,'화합물마다 정해진 질량비',w/2,272,'#9fb3c8',20,'center',700)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="reaction-games.js?v=20261214g7"></script>
+<script src="../../coverfx.js?v=20261214g7"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261214g7"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
