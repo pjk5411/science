@@ -123,7 +123,7 @@ END=[
   /* ② 같은 부피 = 같은 분자 수 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
     [['H2',40],['O2',150],['H2O',260]].forEach(function(r,i){var x=r[1]-10;rr(c,x,70,96,150,10,'rgba(127,209,255,.08)');c.strokeStyle='rgba(200,225,245,.7)';c.lineWidth=2;c.beginPath();c.roundRect(x,70,96,150,10);c.stroke();
-      for(var k=0;k<3;k++)M(c,r[0],x+48+Math.sin(t*1.2+k*2+i)*14,100+k*44,.62,t*.5+k)});
+      for(var k=0;k<3;k++)M(c,r[0],x+48+Math.sin(t*1.2+k*2+i)*8,102+k*44,.5,Math.sin(t*.6+k)*.5)});
     label(c,'같은 부피 → 같은 분자 수',w/2,36,'#f5f5f7',22,'center',800);label(c,'분자 크기와 관계없어요',w/2,262,'#ffd60a',22,'center',800)},
   /* ③ 기체일 때만, 질량은 보존 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
