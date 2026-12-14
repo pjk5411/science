@@ -246,6 +246,8 @@ def build_items(m, V):
     for s in sims:
         items.append('  ' + J(s['id']) + ': {"type": ' + J(s['type']) + ', "title": ' + J(s['title']) +
                      ', "guide": ' + J(s['guide']) + ', "target": {"text": ' + J(s['target']) + '}, "ok": ' + s['ok'] + '},')
+    for iid, it in m.get('items_extra', {}).items():
+        items.append('  ' + J(iid) + ': ' + J(it) + ',')
     for qid, q in m.get('q', {}).items():
         items.append(f"  {J(qid)}: {J({'type': 'choice', 'title': '확인 문제 · ' + q['name'], 'guide': q.get('guide', q['q']), 'choices': q['opts'], 'a': q['a']})},")
     ph = m.get('exit_ph', ['', '', ''])

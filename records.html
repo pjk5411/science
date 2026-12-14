@@ -231,6 +231,7 @@ function compactA(x) {
   if (sc) o.sc = sc;
   if (x.extra) { const e = {}; ['conf', 'why', 'missWhy'].forEach((k) => { if (x.extra[k]) e[k] = x.extra[k]; }); if (Object.keys(e).length) o.extra = e; }
   if (it && it.type === 'exit') o.value = { learn: v.learn || '', change: v.change || '', wonder: v.wonder || '' };
+  else if (it && it.type === 'share') o.value = { exo: v.exo || '', exoWhy: v.exoWhy || '', endo: v.endo || '', endoWhy: v.endoWhy || '' };
   else if (Array.isArray(v.recs)) { o.value = { recs: v.recs, ...(typeof v.best === 'number' ? { best: v.best } : {}) }; ['game', 'low', 'bestTxt', 'refl'].forEach((k) => { if (v[k] != null) o.value[k] = v[k]; }); }
   else if (v.done) o.value = { done: true };
   return o;
@@ -310,7 +311,7 @@ function cellText(x) {
   if (v && Array.isArray(v.recs) && v.game) return (typeof v.best === 'number' ? '최고 ' + (v.bestTxt || v.best) : '기록 없음') + ' · ' + v.recs.length + '판';
   if (v && Array.isArray(v.recs)) { const f = v.recs.filter((r) => r == null).length; return (typeof v.best === 'number' ? '최고 ' + v.best.toFixed(1) + ' cm' : '기록 없음') + ' · ' + v.recs.length + '회' + (f ? ' (반칙 ' + f + ')' : ''); }
   if (v && v.done) return '해 봄';
-  if (it && it.type === 'exit') return '작성함';
+  if (it && (it.type === 'exit' || it.type === 'share')) return '작성함';
   if (sc) return sc.ok + '/' + sc.total;
   if (it && it.type === 'choice') return (x.correct ? '○' : '✗') + (typeof v === 'number' ? ' ' + (v + 1) + '번' : '');
   if (x.correct === true) return '성공'; if (x.correct === false) return '다시';

@@ -148,6 +148,7 @@ export const UNITS = [
       { id: 'reaction-8', n: 8, title: '일정 성분비 법칙이 성립하는 까닭', std: ['9과16-04'], page: 'lesson8.html' },
       { id: 'reaction-9', n: 9, title: '기체 반응 법칙', std: ['9과16-05'], page: 'lesson9.html' },
       { id: 'reaction-10', n: 10, title: '화학 반응에서의 열에너지 출입', std: ['9과16-06'], page: 'lesson10.html' },
+      { id: 'reaction-11', n: 11, title: '열에너지가 출입하는 화학 반응 이용', std: ['9과16-06'], page: 'lesson11.html' },
     ],
   },
 ];

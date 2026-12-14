@@ -294,7 +294,7 @@ async function renderActivity(id) {
   const it = ITEMS[id], box = $('#vAct');
   let prev = null, prevX = null;
   try { const a = await getDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid)); if (a.exists()) { prev = a.data().value; prevX = a.data().extra || null; } } catch (e) {}
-  const R = { ox: rOX, predict: rPredict, choice: rChoice, numbers: rNumbers, exit: rExit }[it.type] || SIMS[it.type];
+  const R = { ox: rOX, predict: rPredict, choice: rChoice, numbers: rNumbers, exit: rExit, share: rExit }[it.type] || SIMS[it.type];
   if (it.type === 'ox') it._post = id === 'ox-post';
   if (!R) { view('vWait'); return; }
   box.innerHTML = '<div class="card"><h1>' + esc(it.title) + '</h1><p class="mute" style="margin-top:6px">' + esc(it.guide) + '</p><div id="aBody"></div>' +
@@ -303,7 +303,7 @@ async function renderActivity(id) {
   if (prev != null) $('#aOk').classList.remove('hide');
   $('#aSend').addEventListener('click', async () => {
     const v = get();
-    if (v === undefined) { $('#eA').textContent = it.type === 'exit' ? '한 칸 이상 써 주세요.' : '아직 고르지 않은 것이 있어요.'; return; }
+    if (v === undefined) { $('#eA').textContent = (it.type === 'exit' || it.type === 'share') ? '한 칸 이상 써 주세요.' : '아직 고르지 않은 것이 있어요.'; return; }
     $('#eA').textContent = ''; $('#aSend').disabled = true;
     try {
       await setDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid), { uid: me.uid, sid, pushId: aKey(id), item: id, lesson: lessonOf(), title: it.title, value: v, correct: grade(id, v), extra: get.extra ? get.extra() : null, at: serverTimestamp() });

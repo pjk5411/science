@@ -126,6 +126,14 @@ body.live .pushbox{display:flex}
 .pushbox .pbmenu button span{font-size:19px;color:#a1a1a6;font-weight:400}
 .pushbox .pbmenu button:hover{background:rgba(41,151,255,.3)}
 .lv{display:none}
+body.live .scene.lvshow .shnolive{display:none}
+.shrow{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;max-height:270px;overflow-y:auto}
+.shcard{position:relative;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 40px 10px 16px;font-size:26px;line-height:1.3;color:var(--fg);cursor:pointer;max-width:520px}
+.shcard small{display:block;font-size:21px;color:var(--mute)}
+.shcard .shx{position:absolute;right:8px;top:6px;font-size:24px;color:var(--mute);background:none;border:0;cursor:pointer}
+.shcard.big{max-width:none;width:100%;font-size:40px;background:rgba(255,159,67,.22)}
+.shcard.big small{font-size:32px}
+.shlab{font-size:26px;font-weight:800;color:var(--fg);margin:8px 0 6px}
 body.live .scene.lvshow .lv{display:block}
 body.live .scene.lvshow span.lv{display:inline-block}
 .lvrow{display:flex;align-items:center;gap:14px;font-size:24px;color:var(--mute);margin-top:8px}
@@ -185,6 +193,7 @@ if (!SOLO) addEventListener('keydown', (e) => {
 let live = null; // { code, ref }
 let sess = null, members = [], answers = [], questions = [];
 let unsubs = [], lastCmd = null, pubT = 0, toastT = 0;
+let SHARE_HIDE = new Set(), SHARE_BIG = null; // 조사 공유판: 숨긴 카드, 크게 본 카드
 
 function init() {
   // 보내기 단추를 장면에 붙이기
@@ -477,7 +486,7 @@ function paintScene(sc) {
   } else if (pb) {
     const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on);
     $('.pb-res', pb).textContent = sc.classList.contains('lvshow') ? '결과 숨기기' : '결과 보기';
-    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' || it.type === 'exit' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';
+    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' || it.type === 'exit' || it.type === 'share' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';
   }
   if (it.type === 'ox') {
     const pre = id === 'ox-post' ? stats('ox-pre') : null;
@@ -514,6 +523,31 @@ function paintScene(sc) {
     $$('.lv[data-k="exit"]', sc).forEach((el) => {
       const w = S.a.map((x) => x.value && x.value.wonder).filter((t) => t && t.length >= 4).slice(-8);
       el.innerHTML = w.length ? '<div class="lvrow" style="flex-wrap:wrap;gap:10px;font-size:24px">' + w.map((t) => '<span style="background:rgba(255,255,255,.1);border-radius:12px;padding:6px 14px;color:var(--fg)">' + esc(t) + '</span>').join('') + '</div>' : '';
+    });
+  } else if (it.type === 'share') {
+    // 조사 공유판: 이름 없이 두 줄(방출·흡수)로 카드를 모음 · 누르면 크게, ×는 숨기기
+    $$('.lv[data-k="share"]', sc).forEach((el) => {
+      if (!el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.addEventListener('click', (e) => {
+          const card = e.target.closest('.shcard'); if (!card) return;
+          e.stopPropagation(); e.preventDefault();
+          const key = card.dataset.key;
+          if (e.target.closest('.shx')) { SHARE_HIDE.add(key); if (SHARE_BIG === key) SHARE_BIG = null; }
+          else SHARE_BIG = SHARE_BIG === key ? null : key;
+          paintScene(sc);
+        });
+      }
+      el.innerHTML = it.rows.map((r) => {
+        const cards = [];
+        S.a.forEach((x, i) => {
+          const v = x.value || {}, t = (v[r.k] || '').trim(); if (t.length < 2) return;
+          const key = (x.sid || x.uid || i) + '|' + r.k; if (SHARE_HIDE.has(key)) return;
+          const why = (v[r.why] || '').trim();
+          cards.push('<div class="shcard' + (SHARE_BIG === key ? ' big' : '') + '" data-key="' + esc(key) + '">' + esc(t) + (why ? '<small>' + esc(why) + '</small>' : '') + '<button class="shx" aria-label="숨기기">×</button></div>');
+        });
+        return '<div class="shlab">' + esc(r.label) + ' · ' + cards.length + '</div><div class="shrow">' + (cards.join('') || '<span class="lvrow">아직 없어요</span>') + '</div>';
+      }).join('');
     });
   } else if (it.type === 'numbers') {
     $$('.lv[data-i]', sc).forEach((el) => {

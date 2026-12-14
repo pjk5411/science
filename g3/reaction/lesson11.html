@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>화학 반응의 규칙성 11차시 · 열에너지가 출입하는 화학 반응 이용</title>
+<meta name="lesson" content="reaction-11">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 화학 반응 단원 11차시 · g3/reaction/tools/build_reaction.py 가 만든 파일이에요. 고칠 때는 g3/reaction/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 11차시 화학 반응과 열에너지 이용">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅰ. 화학 반응의 규칙성 · 11차시</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">얼음 없이<br>시원하게</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">전기도 얼음도 없는 한여름 캠핑장, 음료를 시원하게 할 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">한여름 캠핑장이에요. 전기도 없고 얼음도 다 녹았어요. 음료는 미지근해요. 지난 시간에 배운 열의 출입을 이용하면 음료를 시원하게 할 수 있을까요? 오늘은 열에너지가 드나드는 현상을 생활에서 어떻게 이용하는지 알아보고, 직접 냉각 장치를 만들어 봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">질산 암모늄 가루는 물에 녹이기 전에도 주변보다 차갑다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">냉각 팩은 물질이 주변의 열을 흡수하는 현상을 이용한다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">가스레인지는 메테인이 탈 때 방출하는 열을 이용한다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">발열 반응은 생활에 이용하지만, 열을 흡수하는 현상은 생활에 이용하지 않는다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">열에너지가 드나드는 현상을 생활에서 어떻게 이용할까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">열에너지의 출입을 이용한 냉각 장치를 만들고 원리를 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">생활 속에서 열에너지의 출입을 이용하는 예를 찾아 열의 방출과 흡수로 나눌 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 열에너지가 드나드는 현상을 생활에서 어떻게 이용할까? (1단계) 첫째, 열에너지의 출입을 이용한 냉각 장치를 만들고 원리를 설명할 수 있다. (2단계) 둘째, 생활 속에서 열에너지의 출입을 이용하는 예를 찾아 열의 방출과 흡수로 나눌 수 있다.</div>
+</section>
+<!-- ============ 11. 도입 · 한여름 캠핑장 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="11 · 도입 · 얼음 없는 캠핑장" data-sec="11">
+  <div class="head"><div class="tag">11 열에너지 출입 이용 · 생각 열기</div><h1>얼음 없이 음료를 시원하게 할 수 있을까?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1140px;top:230px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">한여름 캠핑장, <b>전기</b>도 <b>얼음</b>도 없어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1140px;top:430px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">음료는 미지근해요. 가방엔 <b>질산 암모늄</b>과 물이 있어요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1140px;top:630px;width:660px;padding:24px 32px"><div class="mid" style="font-size:34px;line-height:1.4">지난 시간에 배운 <b>열의 출입</b>을 이용해 볼까요?</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 한여름 캠핑장이에요. 전기도 없고 얼음도 다 녹았어요. (2단계) 음료가 미지근해요. 가방을 뒤져 보니 질산 암모늄 가루와 물이 있어요. (3단계) 지난 시간에 물질이 변할 때 열이 드나드는 것을 배웠어요. 이것을 이용하면 음료를 시원하게 할 수 있을까요?</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="11 · 예상하기 · 어떻게 될까" data-sec="11" data-push="predict-use">
+  <div class="head"><div class="tag">11 화학 반응과 열에너지 이용 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">물에 넣기 전, 병 속 질산 암모늄 가루를 만지면 온도는?</span><span class="qa acc" style="font-size:34px">주변과 같다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">물의 양은 그대로 두고 질산 암모늄을 더 많이 녹이면?</span><span class="qa acc" style="font-size:34px">더 차가워진다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">오븐 속 빵 반죽에서 제빵 소다가 분해되어 기포가 생기고 있다. 가열 장치를 끄면?</span><span class="qa acc" style="font-size:34px">기포가 곧 멈춘다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">먼저 예상해 봐요. 첫째, 냉각 팩에 쓰는 질산 암모늄 가루를 물에 넣기 전에 만지면 차가울까요? 둘째, 물은 그대로 두고 질산 암모늄을 더 많이 녹이면 어떻게 될까요? 셋째, 빵 반죽 속 제빵 소다가 분해되며 기포가 생기는데, 가열 장치를 끄면 어떻게 될까요? 태블릿으로 골라 주세요. 정답은 실험으로 확인해요.</div>
+</section>
+
+
+<!-- ============ 11. 실험 1 · 냉각 장치 ============ -->
+<section class="scene s-dark" id="sc-lab1" data-title="11 · 실험 1 · 냉각 장치 만들기" data-sec="11" data-push="sim-pack">
+  <div class="head"><div class="tag">11 열에너지 출입 이용 · 실험 1</div><h1>냉각 장치를 만들어요</h1></div>
+  <canvas id="packCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.35">① 숟가락으로 가루를 떠서 입구에 대요.<br>② 물이 든 작은 지퍼 백을 큰 백에 넣어요.<br>③ 큰 지퍼 백을 누르고 있어요.<br>④ 팔을 끌어 대 봐요. 양을 바꿔 다시!</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="packRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="packClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="packLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:24px;line-height:1.35">온도는 예로 든 값이고 시간은 빠르게 했어요. 질산 암모늄은 먹거나 맛보지 않고, 실험 뒤에는 정해진 곳에 버려요.</div>
+  <div class="abs nonav" style="left:190px;top:900px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 가루만 있을 때 온도계는 몇 ℃였나요? 녹인 양에 따라 막대는 어떻게 달라졌나요?</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">질산 암모늄이 물에 녹을 때 열을 <b>흡수</b>해요. 많이 녹일수록 더 차가워져요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">냉각 장치를 만들어 봐요. 약숟가락을 끌어 병 속에 넣었다 꺼내면 질산 암모늄 가루가 떠져요. 큰 지퍼 백 입구의 점선에 대고 있으면 가루가 들어가요. 이때 온도계를 보세요. 다음에 물이 든 작은 지퍼 백을 끌어 큰 지퍼 백 안에 넣어요. 큰 지퍼 백을 누르고 있으면 작은 백에서 물이 새어 나와 가루가 녹아요. 온도계, 붙임딱지, 그래프를 보세요. 팔을 끌어 지퍼 백에 대면 열이 어느 쪽으로 가는지 화살표가 보여요. 처음으로를 누르고 넣는 양을 바꿔 다시 해 봐요. 위에서 염화 칼슘으로 바꿔 비교해도 좋아요. (1단계) 가루만 있을 때 온도계는 몇 도였나요? 녹인 양에 따라 오른쪽 아래 막대는 어떻게 달라졌나요? (2단계) 질산 암모늄은 원래 차가운 물질이 아니에요. 물에 녹을 때 주변의 열을 흡수해서 차가워져요. 물의 양이 같으면 많이 녹일수록 더 차가워져요. 팔을 대면 열이 팔에서 지퍼 백으로 이동하니까 팔이 시원해요. 염화 칼슘은 반대로 녹을 때 열을 방출해서 따뜻해졌어요.</div>
+</section>
+
+<!-- ============ 11. 정리 · 냉각 장치의 원리 ============ -->
+<section class="scene s-light" id="sc-pack-sum" data-title="11 · 냉각 장치의 원리" data-sec="11">
+  <div class="head"><div class="tag">11 열에너지 출입 이용</div><h1>냉각 장치는 어떻게 차가워질까?</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:1680px;padding:8px 20px"><canvas id="packSumCv" style="display:block;width:1640px;height:330px"></canvas></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:610px;width:820px;padding:20px 32px"><div style="font-size:33px;line-height:1.45">질산 암모늄 가루는 녹기 전에는 <b>주변과 온도가 같아요</b>. 원래 차가운 물질이 아니에요.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:610px;width:820px;padding:20px 32px"><div style="font-size:33px;line-height:1.45">물에 녹을 때 주변의 열을 <b>흡수</b>해요. 물이 같으면 많이 녹일수록 더 차가워져요.</div></div>
+  <div class="abs card st" data-s="3" style="left:120px;top:790px;width:1680px;padding:18px 32px"><div style="font-size:32px;line-height:1.45">팔을 대면 열이 <b>팔 → 지퍼 백</b>으로 이동해요. 그래서 팔이 시원해요. 냉기가 나오는 것이 아니에요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험 1을 정리해요. 그림은 왼쪽부터 가루만 넣었을 때, 물이 나와 녹을 때, 팔을 댔을 때예요. (1단계) 질산 암모늄 가루만 넣었을 때 온도계는 처음 온도 그대로였어요. 질산 암모늄은 원래 차가운 물질이 아니에요. (2단계) 물이 나와서 녹기 시작하자 온도가 내려갔어요. 질산 암모늄이 물에 녹을 때 주변의 열을 흡수하기 때문이에요. 물의 양이 같으면 많이 녹일수록 온도가 더 많이 내려갔어요. (3단계) 차가워진 지퍼 백에 팔을 대면 열은 온도가 높은 팔에서 온도가 낮은 지퍼 백으로 이동해요. 팔이 열을 잃으니까 시원하게 느껴져요. 냉기가 나오는 것이 아니에요. 냉각 팩이 바로 이 원리예요.</div>
+</section>
+
+<!-- ============ 11. 실험 2 · 생활 속 예 ============ -->
+<section class="scene s-dark" id="sc-life" data-title="11 · 실험 2 · 가스레인지와 빵 반죽" data-sec="11" data-push="sim-life">
+  <div class="head"><div class="tag">11 열에너지 출입 이용 · 실험 2</div><h1>가스레인지와 빵 반죽, 열은 어떻게 드나들까?</h1></div>
+  <canvas id="lifeCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:230px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.35">가스레인지: 손잡이를 끌어 불을 켜요.<br>빵 반죽: 가열 장치를 끌어 반죽 아래에 댄 뒤, 기포가 생기면 멀리 떼 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="lifeRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="lifeClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="lifeLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:850px;width:1390px;font-size:24px;line-height:1.35">온도는 예로 든 값이고 시간은 빠르게 했어요. 돋보기 속 입자의 크기와 빠르기는 과장했어요.</div>
+  <div class="abs nonav" style="left:190px;top:900px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:12px 16px"><div style="font-size:28px;line-height:1.35">힌트: 가열 장치를 뗐을 때 기포는 어떻게 되었나요? 가스레인지는 불을 켜 두기만 하면 되었나요?</div></div>
+    <div class="card st" data-s="2" style="padding:12px 16px"><div style="font-size:28px;line-height:1.4">메테인은 타면서 열을 <b>방출</b>, 제빵 소다는 열을 <b>흡수</b>하며 분해해요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">생활 속 예 두 가지를 해 봐요. 가스레인지 칸에서는 손잡이를 오른쪽으로 끌어 불을 켜요. 불꽃에서 냄비로 열이 가는 화살표와 물의 온도를 보세요. 빵 반죽 칸에서는 가열 장치를 끌어 반죽 바로 아래에 대요. 반죽이 뜨거워지면 제빵 소다가 분해되며 기포가 생겨요. 기포가 생기면 가열 장치를 멀리 떼 봐요. (1단계) 가열 장치를 뗐을 때 기포는 어떻게 되었나요? (2단계) 메테인은 타면서 열을 방출하는 발열 반응이에요. 그 열로 음식을 익혀요. 제빵 소다, 곧 탄산수소 나트륨은 열을 흡수하며 분해되어 이산화 탄소가 생겨요. 열을 받는 동안만 분해되기 때문에 가열을 멈추니 기포도 멈췄어요. 이 이산화 탄소 때문에 빵이 부풀어요. 다만 모든 흡열 반응이 계속 가열해야 하는 것은 아니에요. 지난 시간 수산화 바륨과 염화 암모늄은 섞기만 해도 열을 흡수했지요.</div>
+</section>
+
+<!-- ============ 11. 정리 · 생활 속 이용 ============ -->
+<section class="scene s-light" id="sc-life-sum" data-title="11 · 생활 속 열의 출입 정리" data-sec="11">
+  <div class="head"><div class="tag">11 열에너지 출입 이용</div><h1>생활 속에서 열의 출입을 이렇게 이용해요</h1></div>
+  <div class="abs card" style="left:120px;top:226px;width:1680px;padding:12px 40px">
+    <div style="display:grid;grid-template-columns:1.1fr 1.6fr .9fr 1.3fr;font-size:32px;line-height:1.4;align-items:center">
+      <div class="mute" style="padding:6px 0">이용하는 곳</div><div class="mute" style="padding:6px 0">무엇이 일어나나</div><div class="mute" style="padding:6px 0;text-align:center">열</div><div class="mute" style="padding:6px 0;text-align:center">쓰임</div>
+      <div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">손난로</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">철 가루 + 산소</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block"><b>방출</b></span></div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block">손을 따뜻하게</span></div>
+      <div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">발열 도시락</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">산화 칼슘 + 물</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block"><b>방출</b></span></div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block">음식을 데우기</span></div>
+      <div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">가스레인지</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">메테인의 연소</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block"><b>방출</b></span></div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="1" style="display:block">음식을 익히기</span></div>
+      <div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">냉각 팩</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">질산 암모늄이 물에 녹을 때</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="2" style="display:block"><b>흡수</b></span></div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="2" style="display:block">다친 곳을 차갑게</span></div>
+      <div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">빵 굽기</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12)">제빵 소다의 분해</div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="2" style="display:block"><b>흡수</b></span></div><div style="padding:10px 0;border-top:2px solid rgba(0,0,0,.12);text-align:center"><span class="st" data-s="2" style="display:block">빵을 부풀리기</span></div>
+    </div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:120px;top:742px;width:1680px;padding:18px 30px"><div style="font-size:31px;line-height:1.42">열을 <b>방출</b>하는 것은 따뜻하게 할 때, 열을 <b>흡수</b>하는 것은 차갑게 하거나 빵을 부풀릴 때 이용해요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">생활 속 예를 정리해요. (1단계) 손난로는 철 가루와 산소, 발열 도시락은 산화 칼슘과 물, 가스레인지는 메테인이 탈 때 열을 방출해요. 이 열로 손을 따뜻하게 하고 음식을 데우거나 익혀요. (2단계) 냉각 팩은 질산 암모늄이 물에 녹을 때 열을 흡수해서 다친 곳을 차갑게 해요. 빵을 구울 때 제빵 소다는 열을 흡수하며 분해되어 이산화 탄소가 생기고, 그래서 빵이 부풀어요. (3단계) 정리하면 열을 방출하는 것은 따뜻하게 할 때, 열을 흡수하는 것은 차갑게 하거나 빵을 부풀릴 때 이용해요.</div>
+</section>
+
+<!-- ============ 11. 조사 공유판 ============ -->
+<section class="scene s-dark" id="sc-share" data-title="11 · 조사 공유판 · 생활 속 열의 출입" data-sec="11" data-push="share-heat">
+  <div class="head"><div class="tag">11 열에너지 출입 이용 · 조사</div><h1>생활 속 예를 더 찾아 모아요</h1></div>
+  <div class="abs card" style="left:120px;top:226px;width:540px;padding:22px 30px"><div style="font-size:30px;line-height:1.5">① 기기로 찾아봐요.<br>② 열을 <b>방출</b>하는 예 하나, 열을 <b>흡수</b>하는 예 하나를 써요.<br>③ 까닭도 한 줄 써요.<br>④ 제출하면 TV에 이름 없이 모여요.</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:560px;width:540px;padding:20px 28px"><div style="font-size:28px;line-height:1.45"><b>따져 볼 점</b><br>얼음이 녹는 것은 상태 변화예요. 화학 반응인지, 물에 녹는 것인지, 상태 변화인지 나눠 봐요.</div></div>
+  <div class="abs card st" data-s="2" style="left:120px;top:800px;width:540px;padding:18px 28px"><div style="font-size:27px;line-height:1.45">광합성은 열이 아니라 <b>빛에너지</b>를 흡수해요. 오늘은 열만 다뤄요.</div></div>
+  <div class="abs card nonav" style="left:700px;top:226px;width:1100px;height:740px;padding:18px 24px;overflow:hidden">
+    <div class="mute" style="font-size:26px">모인 예 · 카드를 누르면 크게, ×를 누르면 숨겨요</div>
+    <div class="mute shnolive" style="font-size:28px;line-height:1.5;margin-top:40px">학생에게 보내고 [결과 보기]를 누르면 학생이 쓴 예가 이름 없이 여기에 모여요.<br>위 줄은 열을 방출하는 예, 아래 줄은 열을 흡수하는 예예요.</div>
+    <div class="lv" data-k="share" style="height:680px"></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">교과서에 나온 것 말고도 생활 속에서 열의 출입을 이용하는 예가 많아요. 태블릿으로 찾아보고 열을 방출하는 예 하나, 열을 흡수하는 예 하나를 써 주세요. 그렇게 생각한 까닭도 한 줄 써요. 제출하면 이름 없이 이 판에 모여요. 다 모이면 함께 살펴봐요. (1단계) 따져 볼 점이 있어요. 얼음이 녹을 때도 열을 흡수하지만, 그것은 상태 변화예요. 화학 반응인지, 물에 녹는 것인지, 상태 변화인지 나눠 봐요. (2단계) 광합성을 쓴 친구도 있을 거예요. 광합성은 열이 아니라 빛에너지를 흡수해요. 오늘은 열의 출입만 다뤄요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-glue ============ -->
+<section class="scene s-dark" id="sc-q-glue" data-title="11 · 문제로 확인하기 · 순간접착제와 면장갑" data-sec="11" data-push="q-glue">
+  <div class="head"><div class="tag">확인 문제</div><h1>면장갑을 끼면 왜 위험할까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">순간접착제를 쓸 때 면장갑을 끼면 위험하다. 순간접착제가 면장갑의 섬유에 묻어 빠르게 반응할 때 일어나는 일로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 주변의 열을 흡수해 손이 얼 만큼 차가워진다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 열을 방출해 장갑이 뜨거워지고 화상을 입을 수 있다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 냉기가 나와 손으로 이동한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 열이 출입하지 않아 아무 일도 일어나지 않는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">순간접착제가 면 섬유와 빠르게 반응하면 열을 많이 방출하는 발열 반응이 일어나요. 열이 장갑에서 손으로 이동해 화상을 입을 수 있어요. 그래서 순간접착제를 쓸 때는 면장갑 대신 고무장갑 같은 것을 껴요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">순간접착제가 면장갑에 묻으면 장갑이 뜨거워진대요. 열은 어디에서 어디로 갈까요?</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-two ============ -->
+<section class="scene s-dark" id="sc-q-two" data-title="11 · 문제로 확인하기 · 메테인과 제빵 소다" data-sec="11" data-push="q-two">
+  <div class="head"><div class="tag">확인 문제</div><h1>두 현상은 무엇이 다를까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">가스레인지에서 메테인이 탈 때와, 오븐에서 제빵 소다(탄산수소 나트륨)가 분해될 때를 옳게 짝지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 메테인이 탈 때: 열을 방출 / 제빵 소다가 분해될 때: 열을 흡수<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 메테인이 탈 때: 열을 흡수 / 제빵 소다가 분해될 때: 열을 방출<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 둘 다 열을 방출<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 둘 다 열을 흡수<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">메테인이 탈 때는 열을 방출해서 냄비 속 물을 데워요(발열 반응). 제빵 소다는 열을 흡수하며 분해되어 이산화 탄소가 생기고, 그래서 빵이 부풀어요. 실험에서 가열 장치를 떼니 분해가 멈췄지요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험 2에서 가스레인지와 빵 반죽은 무엇이 달랐나요? 가열 장치를 뗐을 때를 떠올려 보세요.</div>
+</section>
+
+
+
+<!-- ============ 확인 문제 · q-use ============ -->
+<section class="scene s-dark" id="sc-q-use" data-title="11 · 문제로 확인하기 · 나머지와 다른 하나" data-sec="11" data-push="q-use" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>하나만 다른 것은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">열에너지의 출입을 이용한 예 중 나머지 셋과 다른 하나는?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 손난로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 발열 도시락<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 가스레인지<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 냉각 팩<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">냉각 팩은 질산 암모늄이 물에 녹으면서 주변의 열을 흡수하는 것을 이용해요. 손난로(철 가루와 산소), 발열 도시락(산화 칼슘과 물), 가스레인지(메테인의 연소)는 모두 열을 방출하는 반응을 이용해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">넷 중 주변을 차갑게 하는 것은 무엇일까요?</div>
+</section>
+
+
+<!-- ============ 게임 · 냉장 가방 만들기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="11 · 게임 냉장 가방 만들기" data-sec="11" data-tries="1,2,3" data-game="bag">
+  <div class="head"><div class="tag">11 화학 반응과 열에너지 이용 · 게임</div><h1><span class="mtag">GAME</span>냉장 가방 만들기</h1></div>
+  <div class="abs nonav gm" data-game="bag" data-big="1" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 한여름 캠핑장에서 음료를 차갑게 지켜 줄 가방을 만들어요. 아래 판의 팩을 끌어 가방 칸에 넣고 가방 닫기를 눌러요. 팩에는 무엇이 들어 있고 무엇이 일어나는지만 적혀 있어요. 어떤 팩이 음료의 열을 흡수할지, 어느 칸에 넣어야 열이 음료에서 팩으로 잘 이동할지 생각해요. 음료가 10도 아래로 지켜진 시간이 쌓여요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="11 · 서술 · 도전" data-sec="11">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">발열 도시락의 발열 팩에 물을 부으면 음식이 데워진다. 발열 팩 속 산화 칼슘과 물 사이에서 열이 어떻게 출입하는지, 열은 어디에서 어디로 이동하는지 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">산화 칼슘과 물이 반응하면서 열을 방출해요(발열 반응). 방출한 열은 온도가 높은 발열 팩에서 온도가 낮은 음식으로 이동해 음식이 데워져요. 부은 물 자체가 열을 내는 것이 아니라, 산화 칼슘과 물이 반응할 때 열이 나와요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">얼음 없이 스스로 시원해지는 음료 캔을 설계해 보자. 캔 안에 질산 암모늄과 물을 어디에 어떻게 두어야 음료와 섞이지 않으면서 음료가 차가워질까? 열이 이동하는 방향과 함께 설명해 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">음료 칸과 막힌 칸을 따로 만들고, 막힌 칸 안에 질산 암모늄과 물을 칸막이로 나눠 둬요. 마시기 전에 칸막이를 터뜨리면 질산 암모늄이 물에 녹으며 주변의 열을 흡수해요. 그러면 열이 온도가 높은 음료에서 벽을 지나 차가워진 칸으로 이동해 음료가 차가워져요. 질산 암모늄은 먹으면 안 되므로 음료와 섞이지 않게 막고, 두 칸 사이 벽은 열이 잘 통하는 금속으로 해요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">질산 암모늄 가루는 물에 녹이기 전에도 주변보다 차갑다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">냉각 팩은 물질이 주변의 열을 흡수하는 현상을 이용한다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">가스레인지는 메테인이 탈 때 방출하는 열을 이용한다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">발열 반응은 생활에 이용하지만, 열을 흡수하는 현상은 생활에 이용하지 않는다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 열을 방출하는 반응 이용</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 손난로: 철 가루 + 산소</div><div class="bl">• 발열 도시락: 산화 칼슘 + 물</div><div class="bl">• 가스레인지: 메테인의 연소</div></div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 열을 흡수하는 현상 이용</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 냉각 팩: 질산 암모늄이 물에 녹을 때</div><div class="bl">• 스스로 시원해지는 캔</div><div class="bl">• 냉기가 아니라 열이 이동한다</div></div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 열을 받아야 일어나는 반응</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 제빵 소다(탄산수소 나트륨)는 열을 흡수하며 분해</div><div class="bl">• 열을 받는 동안만 분해되어 이산화 탄소가 생김</div><div class="bl">• 그래서 빵이 부푼다</div></div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">단원을 돌아보며</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">질량 보존 · 일정 성분비 · 기체 반응 · 열의 출입, 네 가지 규칙을 떠올려 봐요</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 열을 방출하는 반응은 무언가를 따뜻하게 할 때 이용해요. 손난로는 철 가루와 산소, 발열 도시락은 산화 칼슘과 물, 가스레인지는 메테인이 탈 때 나오는 열을 이용해요. (2단계) 열을 흡수하는 현상은 차갑게 할 때 이용해요. 냉각 팩은 질산 암모늄이 물에 녹으며 주변의 열을 흡수해요. 냉기가 나오는 것이 아니라 주변의 열이 팩으로 이동하는 거예요. (3단계) 제빵 소다는 열을 흡수하며 분해되는데, 열을 받는 동안만 분해돼요. 이때 나온 이산화 탄소 때문에 빵이 부풀어요. 모든 흡열 반응이 계속 가열해야 하는 것은 아니에요. 수산화 바륨과 염화 암모늄은 섞기만 해도 열을 흡수했지요. (4단계) 이것으로 화학 반응의 규칙성 단원을 마쳐요. 질량 보존, 일정 성분비, 기체 반응, 열의 출입, 네 가지 규칙을 떠올려 봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"11": "열에너지 출입 이용"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   화학 반응 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 입자 모형: 산소 원자 O = 빨강, 수소 원자 H = 흰색, 탄소 원자 C = 회색. 항상 글자를 함께 쓴다.
+   - 조작해도 원자의 종류와 수는 변하지 않는다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 화학 반응 11차시 · 교사 화면과 학생 태블릿이 함께 쓰는 실험 (원본: g3/reaction/src/react11-core.js)
+   RX11.createPack()  냉각 장치 만들기: 위에서 가루를 고른다(질산 암모늄 · 비교용 염화 칼슘).
+                      ① 약숟가락을 끌어 병에서 가루를 떠서 큰 지퍼 백 입구(점선)에 대고 있으면 가루가 조금씩 들어간다.
+                      ② 물이 든 작은 지퍼 백을 끌어 큰 지퍼 백 안에 넣는다.
+                      ③ 큰 지퍼 백을 누르고 있으면 누르는 동안 작은 백에서 물이 조금씩 새어 나와 가루가 녹는다.
+                      ④ 팔을 끌어 지퍼 백에 대면 팔과 지퍼 백 사이에서 열이 어느 쪽으로 가는지 화살표가 보인다.
+                      다 녹고 온도가 가장 많이 변하면 기록에 한 줄, 오른쪽 아래 「넣은 양 – 가장 낮은(높은) 온도」 막대에 하나씩 쌓인다.
+   RX11.createLife()  생활 속 예: 가스레인지(메테인이 탈 때) · 오븐 속 빵 반죽(제빵 소다를 가열할 때)
+                      가스레인지: 손잡이를 끌어 불 세기를 정한다 → 불꽃에서 냄비로 열이 가서 물의 온도가 올라간다.
+                      빵 반죽: 가열 장치를 끌어 반죽에 가까이 · 멀리 → 가까이 있는 동안만 제빵 소다가 분해되어 이산화 탄소 기포가 생긴다.
+   공통: step(dt) draw(c) down(x,y) move(x,y) up() reset() info() take()   ·  캔버스 좌표 1120×760
+   과학 약속: 열은 늘 온도가 높은 쪽에서 낮은 쪽으로 이동한다. 「냉기」는 이동하지 않는다. 열량(J, kcal)은 쓰지 않는다.
+              온도 숫자는 예로 든 값이고 시간은 빠르게 했다. 질산 암모늄·염화 칼슘은 「물에 녹을 때」로 부른다.
+              「흡열 반응은 모두 계속 가열해야 한다」로 일반화하지 않는다: 제빵 소다(탄산수소 나트륨)의 분해에 한정해 말한다.
+   이 차시에서 다루지 않는 것: 열량 계산, 반응식, 결합 에너지, 광합성·전지 */
+(function () {
+var W = 1120, H = 760, TAU = 6.2832;
+var F = 'Pretendard Variable, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function hit(x, y, r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function hsh(i, k) { var h = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return h - Math.floor(h); }
+function bg(c) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101d2b'); g.addColorStop(1, '#0a131d'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function banner(c, s) { box(c, 20, 16, 1080, 58, 14, 'rgba(255,214,10,.12)', 'rgba(255,214,10,.4)', 2); var px = 26; c.font = '700 ' + px + 'px ' + F; while (px > 15 && c.measureText(s).width > 1040) { px--; c.font = '700 ' + px + 'px ' + F; } txt(c, s, 560, 55, '#ffd60a', px); }
+function toast(c, s, x, y) { c.font = '700 24px ' + F; var w = Math.min(1000, c.measureText(s).width + 40); x = clamp(x, w / 2 + 6, W - w / 2 - 6); box(c, x - w / 2, y - 34, w, 50, 14, 'rgba(12,24,36,.94)', 'rgba(255,214,10,.6)', 2); txt(c, s, x, y, '#fff', 24); }
+function arrow(c, x1, y1, x2, y2, col, w) { w = w || 5; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.closePath(); c.fill(); }
+function heatTag(c, x, y) { box(c, x - 22, y - 24, 44, 32, 8, 'rgba(12,24,36,.92)'); txt(c, '열', x, y, HEAT, 22, 'center', 900); }
+function g1(v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }
+var HEAT = '#ff9f43';
+var ROOM = 25, SKIN = 33;   // 한여름 캠핑장 공기, 팔 피부 온도 (℃, 예로 든 값)
+
+/* 디지털 온도계 */
+function meter(c, x, y, T, lab) {
+  box(c, x, y, 150, 66, 12, '#1f2a1f', '#5a6a5a', 3);
+  c.save(); c.font = '800 34px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'right'; c.fillStyle = '#c8ffb0'; c.fillText(g1(T), x + 112, y + 46); c.restore();
+  txt(c, '℃', x + 132, y + 44, '#c8ffb0', 22, 'center', 800); txt(c, lab || '온도계', x + 75, y - 10, '#9fb3c8', 17, 'center', 700);
+}
+/* 시간–온도 그래프 */
+function graph(c, Gr, hist, title, ref, refLab) {
+  box(c, 640, 92, 464, 360, 16, 'rgba(255,255,255,.04)');
+  txt(c, title || '시간에 따른 온도', 660, 128, '#9fb3c8', 22, 'left', 800);
+  var X = function (s) { return Gr.x0 + s / Gr.tm * Gr.w; }, Y = function (v) { return Gr.y0 + Gr.h - (v - Gr.tmin) / (Gr.tmax - Gr.tmin) * Gr.h; };
+  c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1;
+  for (var v = Gr.tmin; v <= Gr.tmax; v += Gr.step) { c.beginPath(); c.moveTo(Gr.x0, Y(v)); c.lineTo(Gr.x0 + Gr.w, Y(v)); c.stroke(); txt(c, String(v), Gr.x0 - 8, Y(v) + 6, 'rgba(220,228,236,.85)', 16, 'right', 600); }
+  c.strokeStyle = '#cfd6de'; c.lineWidth = 3; c.beginPath(); c.moveTo(Gr.x0, Gr.y0 - 6); c.lineTo(Gr.x0, Gr.y0 + Gr.h); c.lineTo(Gr.x0 + Gr.w + 8, Gr.y0 + Gr.h); c.stroke();
+  txt(c, '온도(℃)', Gr.x0 + 8, Gr.y0 - 10, '#f5f5f7', 17, 'left', 700); txt(c, '시간 → (빠르게)', Gr.x0 + Gr.w, Gr.y0 + Gr.h + 30, '#f5f5f7', 17, 'right', 700);
+  c.save(); c.setLineDash([7, 6]); c.strokeStyle = 'rgba(200,210,222,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(Gr.x0, Y(ref)); c.lineTo(Gr.x0 + Gr.w, Y(ref)); c.stroke(); c.restore();
+  txt(c, refLab || '처음 온도', Gr.x0 + Gr.w - 4, Y(ref) - 8, 'rgba(200,210,222,.8)', 15, 'right', 700);
+  if (hist.length > 1) { c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); hist.forEach(function (p, i) { var px = X(p[0]), py = Y(clamp(p[1], Gr.tmin, Gr.tmax)); if (i) c.lineTo(px, py); else c.moveTo(px, py); }); c.stroke();
+    var l = hist[hist.length - 1]; disc(c, X(l[0]), Y(clamp(l[1], Gr.tmin, Gr.tmax)), 7, '#ffd60a'); }
+}
+function spoon(c, s, col, t, pourT) {
+  c.save(); c.translate(s.x, s.y); c.rotate(-.2);
+  box(c, 12, -6, 140, 12, 6, '#d8dde3', '#8e98a3', 1.5);
+  c.fillStyle = '#e8ecf0'; c.beginPath(); c.ellipse(0, 0, 22, 14, 0, 0, TAU); c.fill(); c.strokeStyle = '#8e98a3'; c.lineWidth = 1.5; c.stroke();
+  var n = Math.ceil(s.load * 2); for (var i = 0; i < n; i++) disc(c, (hsh(i, 2) - .5) * 26, (hsh(i, 5) - .5) * 12 - 2, 4.5, col);
+  c.restore();
+  if (pourT > 0) for (i = 0; i < 6; i++) { var q = (t * 3 + i / 6) % 1; disc(c, s.x - 4 + (hsh(i, 7) - .5) * 10, s.y + 10 + q * 90, 3.5, col); }
+}
+function jar(c, x, y, name, col) {
+  box(c, x - 52, y - 40, 104, 150, 16, 'rgba(220,232,244,.16)', 'rgba(220,232,244,.6)', 3);
+  box(c, x - 40, y - 56, 80, 20, 6, '#6b7682');
+  for (var i = 0; i < 34; i++) disc(c, x - 40 + hsh(i, 4) * 80, y + 50 + hsh(i, 5) * 52, 5, col);
+  box(c, x - 48, y + 2, 96, 34, 8, 'rgba(12,24,36,.85)');
+  txt(c, name, x, y + 26, '#f5f5f7', name.length > 4 ? 17 : 20, 'center', 800);
+}
+
+/* ================= 냉각 장치 ================= */
+/* q: 다 녹았을 때 물 50 mL 쪽 온도 변화 = q × 녹은 양 / (50 + 녹은 양) (℃, 예로 든 값)
+   질산 암모늄은 물에 녹을 때 열을 흡수, 염화 칼슘은 물에 녹을 때 열을 방출 */
+var PMATS = [
+  { key: 'nh4no3', name: '질산 암모늄', sub: '냉각 장치 만들기', q: -77, max: 20, k: .9, pc: '#f4f4f0' },
+  { key: 'cacl2', name: '염화 칼슘', sub: '비교해 보기', q: 120, max: 12, k: 1.1, pc: '#e9edf2' }
+];
+function createPack() {
+  var TABS = [[24, 86, 300, 62], [334, 86, 300, 62]];
+  var JAR = { x: 96, y: 300 }, BAG = { x: 380, y: 470, w: 300, h: 250 }, MOUTH = { x: 380, y: 334 };
+  var SP0 = { x: 150, y: 222 }, WB0 = { x: 100, y: 480 }, ARM0 = { x: 160, y: 690 }, ARMON = { x: 156, y: 575 };
+  var Gr = { x0: 690, y0: 180, w: 400, h: 220, tm: 120, tmin: -10, tmax: 70, step: 10 };
+  var S, queue = [], drag = null, t = 0, trials = [], mi = 0;
+  function reset() {
+    S = { amt: 0, D: 0, Wt: 0, T: ROOM, tt: 0, hist: [], started: false, sp: { x: SP0.x, y: SP0.y, load: 0 }, wb: { x: WB0.x, y: WB0.y, inBag: false },
+      arm: { x: ARM0.x, y: ARM0.y, on: false }, press: 0, pressY: 0, ext: ROOM, logged: false, armLogged: 0, rate: 0, msg: '', msgT: 0, pourT: 0 };
+    drag = null;
+  }
+  function say(m, d) { S.msg = m; S.msgT = d || 3; }
+  function M() { return PMATS[mi]; }
+  function f(D) { return M().q * D / (50 + D); }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt; if (S.pourT > 0) S.pourT -= dt;
+    var m = M(), sim = dt * 4;
+    /* ① 숟가락을 입구에 대고 있으면 가루가 조금씩 들어감 (물이 나오기 전에만) */
+    if (drag === 'sp' && S.sp.load > 0 && Math.hypot(S.sp.x - MOUTH.x, S.sp.y - MOUTH.y) < 70) {
+      if (S.Wt > 0) say('물이 나온 뒤에는 넣지 않아요. [처음으로]를 눌러 다시 해요', 2.6);
+      else { var d = Math.min(S.sp.load, dt * 3, m.max - S.amt); if (d > 0) { S.amt += d; S.sp.load -= d; S.pourT = .3; } else say('이 지퍼 백에는 ' + m.max + ' g까지만 넣어요', 2.4); }
+    }
+    /* ③ 누르는 동안 작은 백에서 물이 새어 나옴 (누르는 깊이만큼 빠르게) */
+    if (drag === 'press' && S.wb.inBag && S.Wt < 50) { S.Wt = Math.min(50, S.Wt + dt * 30 * S.press); if (S.Wt > 0) S.started = true; }
+    /* 나온 물에 닿은 가루만 녹음 → 녹은 만큼 열 출입 */
+    var target = S.amt * (S.Wt / 50), d0 = S.D, dD = Math.max(0, target - S.D) * (1 - Math.exp(-m.k * sim * .25));
+    S.D += dD; S.rate = dt > 0 ? dD / dt : 0;
+    S.T += f(S.D) - f(d0);
+    S.T += (ROOM - S.T) * (1 - Math.exp(-.004 * sim));
+    if (S.arm.on) S.T += (SKIN - S.T) * (1 - Math.exp(-.006 * sim));
+    if (S.started) { S.tt += sim; if (S.tt <= Gr.tm && (!S.hist.length || S.tt - S.hist[S.hist.length - 1][0] > .4)) S.hist.push([S.tt, S.T]); }
+    if (Math.abs(S.T - ROOM) > Math.abs(S.ext - ROOM)) S.ext = S.T;
+    /* 다 녹고 온도가 되돌아가기 시작하면 한 줄 기록 */
+    if (!S.logged && S.amt > .5 && S.Wt >= 49.5 && S.D > S.amt * .97 && Math.abs(S.ext - ROOM) > 1 && Math.abs(S.T - S.ext) > .3) {
+      S.logged = true; var up = S.ext > ROOM;
+      queue.push('<b>' + m.name + '</b> ' + g1(S.amt) + ' g + 물 50 mL → ' + ROOM + ' ℃에서 <b>' + Math.round(S.ext) + ' ℃</b>까지 ' + (up ? '올라감 (열 방출)' : '내려감 (열 흡수)'));
+      trials.push({ mi: mi, amt: S.amt, ext: S.ext }); if (trials.length > 6) trials.shift();
+    }
+  }
+  function phase() {
+    if (S.arm.on && Math.abs(S.T - SKIN) >= 1) return S.T > SKIN ? '지퍼 백이 팔보다 뜨거워요 → 열이 지퍼 백에서 팔로 이동해요' : '지퍼 백이 팔보다 차가워요 → 열이 팔에서 지퍼 백으로 이동해요';
+    if (S.arm.on) return '팔과 지퍼 백의 온도가 비슷해요';
+    if (S.amt <= 0) return S.sp.load > 0 ? '숟가락을 큰 지퍼 백 입구(점선)에 대고 있으면 가루가 들어가요' : '약숟가락을 끌어 병 속에 넣었다가 꺼내요 (가루 뜨기)';
+    if (!S.wb.inBag) return '물이 든 작은 지퍼 백을 끌어 큰 지퍼 백 안에 넣어요';
+    if (S.Wt < 50) return '큰 지퍼 백을 누르고 있어요. 아래로 더 누를수록 물이 빨리 나와요';
+    if (!S.arm.on && S.tt > 20 && S.Wt >= 50) return '팔을 끌어 지퍼 백에 대 봐요. 열은 어느 쪽으로 갈까요?';
+    return S.logged ? '넣는 양을 바꾸거나 다른 가루로 다시 해 봐요 ([처음으로])' : '가루가 녹는 동안 온도계와 그래프를 봐요';
+  }
+  function drawBag(c) {
+    var b = BAG, m = M(), sq = S.press * 16, x0 = b.x - b.w / 2, y0 = b.y - b.h / 2 + sq * .5;
+    /* 큰 지퍼 백 */
+    box(c, x0, y0, b.w, b.h - sq * .5, 26, 'rgba(210,228,245,.14)', 'rgba(220,232,244,.75)', 3);
+    box(c, x0 + 6, y0 + 8, b.w - 12, 12, 4, 'rgba(220,232,244,.55)');
+    txt(c, '큰 지퍼 백', b.x, y0 + 40, '#c8d2dc', 18, 'center', 700);
+    /* 새어 나온 물 */
+    if (S.Wt > 0) { var wh = 20 + S.Wt * 1.5; box(c, x0 + 10, b.y + b.h / 2 - wh - 6, b.w - 20, wh, 16, 'rgba(127,190,255,.32)'); }
+    /* 가루 (녹지 않은 만큼) */
+    var left = Math.round((S.amt - S.D) * 3);
+    for (var i = 0; i < Math.min(left, 70); i++) disc(c, x0 + 26 + hsh(i, 11) * (b.w - 52), b.y + b.h / 2 - 16 - hsh(i, 12) * 26, 4.5, m.pc);
+    /* 작은 지퍼 백 (물) */
+    if (S.wb.inBag) drawWB(c, b.x + 45, b.y + 10 + sq * .4, 1 - S.Wt / 50);
+    txt(c, '넣은 ' + m.name + ' ' + g1(S.amt) + ' g', b.x, b.y + b.h / 2 + 40, S.amt > 0 ? '#ffd60a' : '#7d8b99', 22, 'center', 800);
+    if (S.wb.inBag && S.Wt < 50 && drag !== 'press') txt(c, '↓ 눌러서 물 터뜨리기', b.x, y0 + 76, '#7fd1ff', 20, 'center', 800);
+    /* 붙임딱지 + 온도계 */
+    /* 열 변색 붙임딱지: 바뀐 칸은 색과 함께 굵은 흰 테두리 */
+    var hot = S.T >= 30, cold = S.T <= 10, sx = x0 + 12, sy = y0 + 100;
+    box(c, sx, sy, 112, 84, 8, '#f4efe6', '#9a8f7c', 2);
+    box(c, sx + 5, sy + 6, 102, 32, 5, hot ? '#e0533d' : '#bdb5a6', hot ? '#fff' : null, 4); txt(c, '30 ℃ 이상', sx + 56, sy + 28, hot ? '#fff' : '#5a5348', 15, 'center', 800);
+    box(c, sx + 5, sy + 45, 102, 32, 5, cold ? '#2f7fd8' : '#bdb5a6', cold ? '#fff' : null, 4); txt(c, '10 ℃ 이하', sx + 56, sy + 67, cold ? '#fff' : '#5a5348', 15, 'center', 800);
+    meter(c, 460, 186, S.T, '지퍼 백 속 온도');
+    c.strokeStyle = '#9aa3ad'; c.lineWidth = 3; c.beginPath(); c.moveTo(535, 252); c.lineTo(510, y0 + 14); c.lineTo(505, b.y + 80); c.stroke();
+  }
+  function drawWB(c, x, y, full) {
+    box(c, x - 70, y - 50, 140, 100, 18, 'rgba(210,228,245,.22)', 'rgba(220,232,244,.8)', 2.5);
+    if (full > .02) box(c, x - 62, y + 42 - 84 * full, 124, 84 * full, 12, 'rgba(127,190,255,.55)');
+    txt(c, full > .02 ? '물 50 mL' : '빈 작은 백', x, y + 8, '#f5f5f7', 18, 'center', 800);
+  }
+  function drawArm(c) {
+    var a = S.arm; c.save(); c.translate(a.x, a.y);
+    c.fillStyle = '#e8b796'; c.beginPath(); c.roundRect(-130, -26, 150, 52, 26); c.fill();
+    c.beginPath(); c.ellipse(30, 0, 34, 30, 0, 0, TAU); c.fill();
+    for (var i = 0; i < 4; i++) { c.beginPath(); c.roundRect(50, -26 + i * 14, 34, 11, 5.5); c.fill(); }
+    c.restore(); txt(c, '팔', a.x - 60, a.y + 50, '#f5f5f7', 20, 'center', 800);
+  }
+  function drawArmHeat(c) {
+    if (!S.arm.on) return;
+    var dTh = S.T - SKIN, w = clamp(Math.abs(dTh) / 2.6, 4, 10), y = S.arm.y, ax = S.arm.x + 88, bx = BAG.x - 40;
+    if (Math.abs(dTh) < 1) return;
+    if (dTh > 0) arrow(c, bx, y, ax, y, HEAT, w); else arrow(c, ax, y, bx, y, HEAT, w);
+    heatTag(c, (ax + bx) / 2, y - 18);
+  }
+  function drawTrials(c) {
+    box(c, 640, 466, 464, 282, 16, 'rgba(255,255,255,.04)');
+    txt(c, '녹인 양에 따른 온도 변화', 660, 500, '#9fb3c8', 21, 'left', 800);
+    var x0 = 700, y0 = 530, h = 170, Y = function (v) { return y0 + h - (v + 10) / 80 * h; };
+    c.strokeStyle = '#cfd6de'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y0 + h); c.lineTo(1090, y0 + h); c.stroke();
+    [0, 25, 50].forEach(function (v) { txt(c, String(v), x0 - 8, Y(v) + 6, 'rgba(220,228,236,.85)', 15, 'right', 600); });
+    c.save(); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(200,210,222,.5)'; c.beginPath(); c.moveTo(x0, Y(ROOM)); c.lineTo(1090, Y(ROOM)); c.stroke(); c.restore();
+    txt(c, '처음 ' + ROOM + ' ℃', 1088, Y(ROOM) - 6, 'rgba(200,210,222,.8)', 14, 'right', 700);
+    if (!trials.length) { txt(c, '다 녹으면 여기에 하나씩 쌓여요', 895, y0 + 50, 'rgba(200,210,222,.7)', 18, 'center', 700); return; }
+    var bw = 44;
+    trials.forEach(function (r, i) { var x = x0 + 16 + i * 62, yR = Y(ROOM), yE = Y(clamp(r.ext, -10, 70)), col = r.ext < ROOM ? '#5aa9ff' : '#ff6b5a';
+      box(c, x, Math.min(yR, yE), bw - 6, Math.max(3, Math.abs(yE - yR)), 6, col);
+      txt(c, Math.round(r.ext) + '℃', x + (bw - 6) / 2, r.ext < ROOM ? yE + 18 : yE - 6, '#fff', 14, 'center', 800);
+      txt(c, (r.mi ? '염' : '질') + ' ' + Math.round(r.amt) + 'g', x + (bw - 6) / 2, y0 + h + 20, '#d6dde4', 14, 'center', 700); });
+    txt(c, '질: 질산 암모늄 · 염: 염화 칼슘', 1090, y0 + h + 44, 'rgba(200,210,222,.75)', 14, 'right', 600);
+  }
+  function draw(c) {
+    bg(c); banner(c, phase());
+    TABS.forEach(function (r, i) { var on = i === mi, m = PMATS[i]; box(c, r[0], r[1], r[2], r[3], 14, on ? '#ffd60a' : 'rgba(255,255,255,.08)', on ? null : 'rgba(255,255,255,.2)', 2);
+      txt(c, m.name, r[0] + r[2] / 2, r[1] + 28, on ? '#1d1d1f' : '#f5f5f7', 21, 'center', 800); txt(c, m.sub, r[0] + r[2] / 2, r[1] + 52, on ? '#3a3a3c' : '#a8b4c0', 16, 'center', 700); });
+    box(c, 20, 158, 600, 594, 16, 'rgba(255,255,255,.03)');
+    jar(c, JAR.x, JAR.y, M().name, M().pc);
+    drawBag(c);
+    if (!S.wb.inBag) drawWB(c, S.wb.x, S.wb.y, 1);
+    c.save(); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,214,10,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(MOUTH.x, MOUTH.y, 40, 0, TAU); c.stroke(); c.restore();
+    drawArmHeat(c); drawArm(c); spoon(c, S.sp, M().pc, t, S.pourT);
+    graph(c, Gr, S.hist, '지퍼 백 속 온도', ROOM, '처음 온도');
+    drawTrials(c);
+    if (S.msgT > 0) toast(c, S.msg, 330, 236);
+  }
+  function inBag(x, y) { return Math.abs(x - BAG.x) < BAG.w / 2 && Math.abs(y - BAG.y) < BAG.h / 2; }
+  function down(x, y) {
+    for (var i = 0; i < 2; i++) if (hit(x, y, TABS[i])) { if (i !== mi) { mi = i; reset(); } return true; }
+    var s = S.sp; if (Math.hypot(x - s.x, y - s.y) < 46 || (x > s.x && x < s.x + 150 && Math.abs(y - (s.y - (x - s.x) * .2)) < 24)) { drag = 'sp'; return true; }
+    if (x > S.arm.x - 130 && x < S.arm.x + 90 && Math.abs(y - S.arm.y) < 40) { drag = 'arm'; S.arm.on = false; return true; }
+    if (!S.wb.inBag && Math.abs(x - S.wb.x) < 75 && Math.abs(y - S.wb.y) < 55) { drag = 'wb'; return true; }
+    if (inBag(x, y)) {
+      if (S.amt <= 0) { say('먼저 숟가락으로 가루를 넣어요', 2.2); return true; }
+      if (!S.wb.inBag) { say('물이 든 작은 지퍼 백을 먼저 넣어요', 2.2); return true; }
+      drag = 'press'; S.pressY = y; S.press = .25; return true; }
+    return false;
+  }
+  function move(x, y) {
+    if (drag === 'sp') { S.sp.x = clamp(x, 40, 600); S.sp.y = clamp(y, 170, 720); if (S.sp.load <= 0 && Math.abs(x - JAR.x) < 50 && y > JAR.y + 20 && y < JAR.y + 110) S.sp.load = 4; }
+    else if (drag === 'wb') { S.wb.x = clamp(x, 80, 560); S.wb.y = clamp(y, 200, 700); }
+    else if (drag === 'arm') { S.arm.x = clamp(x, 140, 500); S.arm.y = clamp(y, 420, 716); }
+    else if (drag === 'press') S.press = clamp(.25 + (y - S.pressY) / 120, .25, 1);
+  }
+  function up() {
+    if (drag === 'wb') { if (inBag(S.wb.x, S.wb.y)) { S.wb.inBag = true; } else { S.wb.x = WB0.x; S.wb.y = WB0.y; } }
+    else if (drag === 'arm') { var on = S.arm.x + 84 > BAG.x - BAG.w / 2 - 50 && S.arm.x + 84 < BAG.x + 40 && S.arm.y > BAG.y - 80 && S.arm.y < BAG.y + BAG.h / 2 + 40;
+      if (on) { S.arm.x = ARMON.x; S.arm.y = ARMON.y; S.arm.on = true;
+        var sg = S.T > SKIN ? 1 : -1; if (S.started && S.armLogged !== sg && Math.abs(S.T - SKIN) > 3 && Math.abs(S.T - ROOM) > 3) { S.armLogged = sg; queue.push(M().name + ': 팔에 대니 ' + (S.T > SKIN ? '<b>뜨거워요</b> · 열은 지퍼 백 → 팔' : '<b>차가워요</b> · 열은 팔 → 지퍼 백')); } }
+      else { S.arm.x = ARM0.x; S.arm.y = ARM0.y; S.arm.on = false; } }
+    else if (drag === 'sp') { if (S.sp.load <= 0 || Math.hypot(S.sp.x - MOUTH.x, S.sp.y - MOUTH.y) >= 70) { S.sp.x = SP0.x; S.sp.y = SP0.y; } }
+    else if (drag === 'press') S.press = 0;
+    drag = null;
+  }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    info: function () { return { n: trials.length }; }, take: function () { return queue.splice(0); } };
+}
+
+/* ================= 생활 속 예 ================= */
+function createLife() {
+  var TABS = [[24, 86, 300, 62], [334, 86, 300, 62]];
+  var GrA = { x0: 690, y0: 180, w: 400, h: 220, tm: 120, tmin: 0, tmax: 100, step: 20 };
+  var GrB = { x0: 690, y0: 180, w: 400, h: 220, tm: 120, tmin: 0, tmax: 250, step: 50 };
+  var POT = { x: 300, y: 380 }, BURN = { x: 300, y: 560 }, KNOB = { x: 300, y: 690 };
+  var DOUGH = { x: 280, y: 380 }, HT0 = { x: 500, y: 680 };
+  var S, queue = [], drag = null, t = 0, mi = 0, done = [false, false];
+  var P = []; for (var i = 0; i < 26; i++) P.push({ x: (hsh(i, 1) - .5) * 180, y: (hsh(i, 2) - .5) * 180, a: hsh(i, 3) * TAU });
+  function reset() {
+    S = { gas: 0, Tw: 20, tt: 0, hist: [], started: false, logA: false,
+      ht: { x: HT0.x, y: HT0.y }, Td: 25, dec: 0, rate: 0, bub: [], logB1: false, logB2: false, wasHot: false, msg: '', msgT: 0 };
+    drag = null;
+  }
+  function say(m, d) { S.msg = m; S.msgT = d || 3; }
+  /* 가열 장치가 반죽에 얼마나 가까운가 (0~1) */
+  function near() { var d = Math.hypot(S.ht.x - DOUGH.x, S.ht.y - (DOUGH.y + 150)); return clamp(1 - (d - 30) / 180, 0, 1); }
+  function step(dt) {
+    t += dt; if (S.msgT > 0) S.msgT -= dt;
+    var sim = dt * 4;
+    if (mi === 0) {
+      /* 메테인이 타며 열 방출 → 냄비의 물로 (불 세기만큼) · 공기로 조금씩 식음 */
+      S.Tw += S.gas * .9 * sim * (S.Tw < 100 ? 1 : 0); S.Tw += (20 - S.Tw) * (1 - Math.exp(-.002 * sim)); S.Tw = Math.min(S.Tw, 100);
+      if (S.gas > .05) S.started = true;
+      if (S.started) { S.tt += sim; if (S.tt <= GrA.tm && (!S.hist.length || S.tt - S.hist[S.hist.length - 1][0] > .4)) S.hist.push([S.tt, S.Tw]); }
+      if (!S.logA && S.Tw > 60) { S.logA = true; queue.push('<b>가스레인지</b>: 메테인이 타면서 열을 <b>방출</b> → 냄비의 물이 20 ℃에서 60 ℃ 넘게 올라감 (발열 반응)'); if (!done[0]) done[0] = true; }
+    } else {
+      /* 가열 장치가 가까울수록 반죽으로 열이 많이 감 · 멀면 공기로 식음 */
+      var n = near(), heatIn = n * n * 6;
+      S.Td += heatIn * sim; S.Td += (25 - S.Td) * (1 - Math.exp(-.03 * sim));
+      /* 제빵 소다(탄산수소 나트륨)는 뜨거울 때만 분해 · 분해하면서 열을 흡수(반죽 온도를 조금 낮춤) */
+      var r = S.Td > 80 && S.dec < 1 ? Math.min(1 - S.dec, (S.Td - 80) / 120 * .02 * sim) : 0;
+      S.dec += r; S.Td -= r * 40; S.rate = dt > 0 ? r / dt : 0;
+      if (n > .05) S.started = true;
+      if (S.started) { S.tt += sim; if (S.tt <= GrB.tm && (!S.hist.length || S.tt - S.hist[S.hist.length - 1][0] > .4)) S.hist.push([S.tt, S.Td]); }
+      if (S.rate > .002 && Math.random() < S.rate * 4) S.bub.push({ x: DOUGH.x + (Math.random() - .5) * 220, y: DOUGH.y + 40 + Math.random() * 30, r: 3, life: 0 });
+      S.bub.forEach(function (b) { b.life += dt; b.r = Math.min(10, b.r + dt * 6); b.y -= dt * 14; }); S.bub = S.bub.filter(function (b) { return b.life < 2.2; });
+      if (S.rate > .002) S.wasHot = true;
+      if (!S.logB1 && S.dec > .08) { S.logB1 = true; queue.push('<b>빵 반죽</b>: 열을 받으니 제빵 소다가 분해되며 <b>이산화 탄소 기포</b>가 생김'); }
+      if (S.logB1 && !S.logB2 && !S.logB3 && S.dec >= .98) { S.logB3 = true; queue.push('제빵 소다가 다 분해됐어요. [처음으로]를 누르고 이번에는 중간에 가열 장치를 떼 봐요'); }
+      if (S.logB1 && !S.logB2 && S.wasHot && S.rate < .0005 && n < .1 && S.dec < .98) { S.logB2 = true; queue.push('<b>빵 반죽</b>: 가열 장치를 멀리 떼니 <b>기포가 멈춤</b> → 제빵 소다의 분해는 열을 <b>흡수</b>하는 반응이라 열을 받는 동안만 일어나요'); if (!done[1]) done[1] = true; }
+    }
+  }
+  function phase() {
+    if (mi === 0) {
+      if (S.gas <= .05) return '손잡이를 오른쪽으로 끌어 불을 켜요. 많이 돌릴수록 불이 세져요';
+      return S.logA ? '불을 줄이거나 끄면 어떻게 될까요? 빵 반죽도 해 봐요' : '불꽃과 냄비 사이 화살표, 온도계, 그래프를 봐요';
+    }
+    var n = near();
+    if (!S.logB1) return n < .3 ? '가열 장치를 끌어 반죽 바로 아래에 가까이 대요' : '반죽이 뜨거워지기를 기다려요. 기포를 봐요';
+    if (!S.logB2) return '이제 가열 장치를 끌어 멀리 떼 봐요. 기포는 어떻게 될까요?';
+    return '다시 가까이 대면 어떻게 될까요? 가스레인지와 비교해요';
+  }
+  function drawGas(c) {
+    /* 냄비 */
+    var x = POT.x, y = POT.y;
+    box(c, x - 150, y - 90, 300, 170, 14, '#5d6772', '#8a96a3', 3); box(c, x - 180, y - 100, 30, 16, 6, '#3b434c'); box(c, x + 150, y - 100, 30, 16, 6, '#3b434c');
+    c.save(); c.beginPath(); c.roundRect(x - 140, y - 60, 280, 130, 10); c.clip(); c.fillStyle = 'rgba(127,190,255,.4)'; c.fillRect(x - 140, y - 60, 280, 130);
+    if (S.Tw >= 99) for (var i = 0; i < 10; i++) { var q = (t * 1.5 + i / 10) % 1; disc(c, x - 120 + hsh(i, 3) * 240, y + 60 - q * 110, 5 + q * 4, 'rgba(255,255,255,.5)'); }
+    c.restore(); txt(c, '냄비 속 물', x, y + 8, '#f5f5f7', 22, 'center', 800); if (S.Tw >= 99) txt(c, '끓어요', x, y + 40, '#fff', 20, 'center', 800);
+    /* 화구와 불꽃 */
+    box(c, x - 120, BURN.y - 10, 240, 26, 10, '#2b2f35'); box(c, x - 200, BURN.y + 16, 400, 50, 12, '#1d2127', '#3a414a', 2);
+    if (S.gas > .05) for (i = 0; i < 9; i++) { var fx = x - 96 + i * 24, fh = 20 + S.gas * 50 + Math.sin(t * 18 + i * 1.7) * 6;
+      c.fillStyle = 'rgba(90,150,255,.85)'; c.beginPath(); c.moveTo(fx - 9, BURN.y - 8); c.quadraticCurveTo(fx, BURN.y - 8 - fh * 1.2, fx + 9, BURN.y - 8); c.fill();
+      c.fillStyle = 'rgba(200,225,255,.9)'; c.beginPath(); c.moveTo(fx - 4, BURN.y - 8); c.quadraticCurveTo(fx, BURN.y - 8 - fh * .5, fx + 4, BURN.y - 8); c.fill(); }
+    /* 열 화살표: 불꽃 → 냄비 */
+    if (S.gas > .05) { var w = 4 + S.gas * 6; for (i = 0; i < 3; i++) arrow(c, x - 80 + i * 80, BURN.y - 14, x - 80 + i * 80, y + 40, HEAT, w); heatTag(c, x + 124, y + 106); }
+    txt(c, '메테인 + 산소', x - 120, BURN.y + 48, '#c8d2dc', 18, 'left', 700); txt(c, '(도시가스)', x + 50, BURN.y + 48, '#9fb3c8', 16, 'left', 600);
+    /* 손잡이: 왼쪽 끝 꺼짐, 오른쪽으로 끌수록 세게 */
+    var kx = KNOB.x - 150 + S.gas * 300;
+    box(c, KNOB.x - 160, KNOB.y - 8, 320, 16, 8, '#2c3742'); box(c, KNOB.x - 160, KNOB.y - 8, (kx - KNOB.x + 160), 16, 8, '#4c7fd0');
+    disc(c, kx, KNOB.y, 26, '#e9edf2'); disc(c, kx, KNOB.y, 18, '#c7cdd4');
+    txt(c, '꺼짐', KNOB.x - 182, KNOB.y + 8, '#a8b4c0', 18, 'right', 700); txt(c, '세게', KNOB.x + 182, KNOB.y + 8, '#a8b4c0', 18, 'left', 700);
+    txt(c, '불 세기 손잡이 ↔', KNOB.x, KNOB.y + 52, '#7fd1ff', 20, 'center', 800);
+    meter(c, 460, 186, S.Tw, '물 온도');
+  }
+  function drawBake(c) {
+    var x = DOUGH.x, y = DOUGH.y, n = near(), rise = S.dec * 70;
+    /* 오븐 틀 */
+    box(c, x - 200, y - 130, 400, 340, 20, 'rgba(255,255,255,.03)', 'rgba(220,232,244,.35)', 2);
+    txt(c, '오븐 속 (옆에서 본 모습)', x, y - 100, '#9fb3c8', 18, 'center', 700);
+    /* 틀과 반죽 */
+    box(c, x - 150, y + 20, 300, 70, 10, '#6b5d52', '#8f7f72', 2);
+    c.fillStyle = '#e8c98f'; c.beginPath(); c.moveTo(x - 140, y + 22); c.quadraticCurveTo(x, y - 40 - rise, x + 140, y + 22); c.closePath(); c.fill();
+    c.fillStyle = '#e8c98f'; c.fillRect(x - 140, y + 20, 280, 66);
+    /* 제빵 소다 알갱이 (남은 만큼) */
+    for (var i = 0; i < 24; i++) if (hsh(i, 9) > S.dec) disc(c, x - 120 + hsh(i, 7) * 240, y + 30 + hsh(i, 8) * 50, 4, '#ffffff');
+    /* 기포(이산화 탄소) */
+    S.bub.forEach(function (b) { c.strokeStyle = 'rgba(120,80,40,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.stroke(); });
+    txt(c, '빵 반죽 + 제빵 소다', x, y - 64, '#c8d2dc', 20, 'center', 800);
+    /* 가열 장치 (끌어서 움직임) */
+    var hx = S.ht.x, hy = S.ht.y; box(c, hx - 90, hy - 18, 180, 36, 12, '#3a3f46', '#5b636d', 2);
+    for (i = 0; i < 5; i++) box(c, hx - 80 + i * 34, hy - 26, 24, 8, 3, n > .05 ? '#ff6b3d' : '#7a4a3a');
+    txt(c, '가열 장치 (끌기)', hx, hy + 44, '#7fd1ff', 18, 'center', 800);
+    /* 열 화살표: 가열 장치 → 반죽 (가까울 때만) */
+    if (n > .05) { var w = 4 + n * 6; arrow(c, hx, hy - 34, x, y + 96, HEAT, w); heatTag(c, (hx + x) / 2 + 30, (hy - 34 + y + 96) / 2); }
+    meter(c, 460, 186, S.Td, '반죽 온도');
+    /* 분해된 정도 막대 (숫자 없음) */
+    box(c, 40, 700, 260, 22, 10, '#2c3742'); box(c, 40, 700, 260 * S.dec, 22, 10, '#e8c98f'); txt(c, '분해된 제빵 소다', 40, 690, '#c8d2dc', 17, 'left', 700);
+  }
+  function drawZoom(c) {
+    box(c, 640, 466, 464, 282, 16, 'rgba(255,255,255,.04)');
+    var x = 750, y = 604, r = 100;
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#0c1824'; c.fill(); c.clip();
+    if (mi === 0) { var sp = clamp(.3 + S.Tw / 60, .3, 2.2); P.forEach(function (p, i) { var a = p.a + t * 3 * sp + i, j = 9 * sp; disc(c, x + p.x + Math.cos(a * 1.7) * j, y + p.y + Math.sin(a * 2.3) * j, 6, '#8fc4ff'); }); }
+    else { var on = S.rate > .002; disc(c, x, y, 26, '#ffffff'); txt(c, '소다', x, y + 7, '#1d2a38', 17, 'center', 900);
+      if (on) { for (var k = 0; k < 6; k++) { var an = k / 6 * TAU + t * .3, ax = Math.cos(an), ay = Math.sin(an); arrow(c, x + ax * 88, y + ay * 88, x + ax * 34, y + ay * 34, HEAT, 5); }
+        for (k = 0; k < 4; k++) { var q = (t * .8 + k / 4) % 1; c.strokeStyle = '#d6dde4'; c.lineWidth = 2; c.beginPath(); c.arc(x - 60 + k * 40, y - 20 - q * 60, 8, 0, TAU); c.stroke(); } } }
+    c.restore(); c.strokeStyle = '#7fd1ff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+    txt(c, '돋보기', 866, 512, '#7fd1ff', 22, 'left', 800);
+    if (mi === 0) { txt(c, '물 입자가 빨라지면', 866, 552, '#d6dde4', 19, 'left', 700); txt(c, '온도가 높아요', 866, 582, '#d6dde4', 19, 'left', 700); }
+    else { txt(c, '열을 받는 동안', 866, 552, '#d6dde4', 19, 'left', 700); txt(c, '분해되며 기체가', 866, 582, '#d6dde4', 19, 'left', 700); txt(c, '생겨요', 866, 612, '#d6dde4', 19, 'left', 700);
+      txt(c, S.rate > .002 ? '열을 흡수하는 중' : '분해 멈춤', 866, 656, S.rate > .002 ? HEAT : '#a8b4c0', 20, 'left', 800); }
+    txt(c, '입자 크기·빠르기는 과장했어요', 1090, 736, 'rgba(200,210,222,.75)', 15, 'right', 600);
+  }
+  function draw(c) {
+    bg(c); banner(c, phase());
+    var names = [['가스레인지', '메테인이 탈 때'], ['빵 반죽', '제빵 소다를 가열할 때']];
+    TABS.forEach(function (r, i) { var on = i === mi; box(c, r[0], r[1], r[2], r[3], 14, on ? '#ffd60a' : 'rgba(255,255,255,.08)', on ? null : 'rgba(255,255,255,.2)', 2);
+      txt(c, names[i][0], r[0] + r[2] / 2, r[1] + 28, on ? '#1d1d1f' : '#f5f5f7', 21, 'center', 800); txt(c, names[i][1], r[0] + r[2] / 2, r[1] + 52, on ? '#3a3a3c' : '#a8b4c0', 16, 'center', 700); });
+    box(c, 20, 158, 600, 594, 16, 'rgba(255,255,255,.03)');
+    if (mi === 0) { drawGas(c); graph(c, GrA, S.hist, '냄비 속 물의 온도', 20, '처음 온도'); }
+    else { drawBake(c); graph(c, GrB, S.hist, '반죽의 온도', 25, '처음 온도'); }
+    drawZoom(c);
+    if (S.msgT > 0) toast(c, S.msg, 330, 236);
+  }
+  function down(x, y) {
+    for (var i = 0; i < 2; i++) if (hit(x, y, TABS[i])) { if (i !== mi) { mi = i; reset(); } return true; }
+    if (mi === 0) { var kx = KNOB.x - 150 + S.gas * 300; if (Math.abs(y - KNOB.y) < 40 && x > KNOB.x - 180 && x < KNOB.x + 180) { drag = 'knob'; S.gas = clamp((x - KNOB.x + 150) / 300, 0, 1); return true; } return false; }
+    if (Math.abs(x - S.ht.x) < 100 && Math.abs(y - S.ht.y) < 50) { drag = 'ht'; return true; }
+    return false;
+  }
+  function move(x, y) {
+    if (drag === 'knob') S.gas = clamp((x - KNOB.x + 150) / 300, 0, 1);
+    else if (drag === 'ht') { S.ht.x = clamp(x, 110, 520); S.ht.y = clamp(y, 560, 700); }
+  }
+  function up() { if (drag === 'ht' && near() > .6) { S.ht.x = DOUGH.x; S.ht.y = DOUGH.y + 170; } drag = null; }
+  reset();
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    info: function () { return { n: (done[0] ? 1 : 0) + (done[1] ? 1 : 0) }; }, take: function () { return queue.splice(0); } };
+}
+
+window.RX11 = { createPack: createPack, createLife: createLife, arrow: arrow };
+})();
+
+/* 화학 반응 11차시 「열에너지가 출입하는 화학 반응 이용」 · 장면 그림과 실험 연결
+   실험: react11-core.js 의 RX11.createPack (냉각 장치) · RX11.createLife (가스레인지 · 빵 반죽)
+   과학 약속: 열 화살표(주황, 글자 「열」)는 늘 온도가 높은 쪽 → 낮은 쪽. 「냉기」는 이동하지 않는다. 열량은 쓰지 않는다.
+   「흡열 반응은 계속 가열해야 한다」로 넓히지 않는다(제빵 소다에만). */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+}
+bindLab('sc-lab1','#packCv','#packLog','#packRe',function(){return RX11.createPack()});
+bindLab('sc-life','#lifeCv','#lifeLog','#lifeRe',function(){return RX11.createLife()});
+}catch(e){console.error(e)}
+
+try{
+var HEAT='#ff9f43';
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 캔 */
+function can(c,x,y,k,lab){c.save();c.translate(x,y);c.scale(k,k);rr(c,-38,-70,76,140,14,'#c9d3de');rr(c,-38,-50,76,84,4,'#3d7fbf');label(c,lab||'음료',0,0,'#f5f5f7',20,'center',800);rr(c,-30,-80,60,14,6,'#aab6c2');c.restore()}
+/* 텐트 */
+function tent(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='#d96c3f';c.beginPath();c.moveTo(-170,0);c.lineTo(0,-200);c.lineTo(170,0);c.closePath();c.fill();c.fillStyle='#7a3a22';c.beginPath();c.moveTo(-50,0);c.lineTo(0,-120);c.lineTo(50,0);c.closePath();c.fill();c.restore()}
+/* 병(가루), 물 주머니 */
+function jarP(c,x,y,lab){rr(c,x-46,y-70,92,130,16,'rgba(220,232,244,.25)');rr(c,x-40,y-10,80,64,10,'#f1f1ea');rr(c,x-30,y-88,60,22,6,'#8a98a8');label(c,lab,x,y+92,'#f5f5f7',22,'center',800)}
+function pouch(c,x,y,lab){rr(c,x-56,y-46,112,92,26,'rgba(127,190,255,.55)');c.strokeStyle='rgba(220,232,244,.8)';c.lineWidth=3;c.beginPath();c.moveTo(x-50,y-30);c.lineTo(x+50,y-30);c.stroke();label(c,lab,x,y+80,'#f5f5f7',22,'center',800)}
+function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'#d0533e');rr(c,x-5,y-h*u,10,h*u,5,'#d0533e');if(lab)label(c,lab,x,y+46,'#c8d2dc',20,'center',700)}
+function arm(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);rr(c,-170,-34,200,68,34,'#e2ad8c');c.fillStyle='#e8b796';c.beginPath();c.ellipse(40,0,42,36,0,0,6.283);c.fill();c.restore()}
+function sun(c,x,y,t){for(var i=0;i<12;i++){var a=i/12*6.283+t*.2;c.strokeStyle='rgba(255,214,10,.55)';c.lineWidth=6;c.beginPath();c.moveTo(x+Math.cos(a)*70,y+Math.sin(a)*70);c.lineTo(x+Math.cos(a)*98,y+Math.sin(a)*98);c.stroke()}dot(c,x,y,56,'#ffd60a')}
+
+/* 도입 · 한여름 캠핑장, 미지근한 음료, 가방 속 가루와 물 (온도 숫자·열 화살표 없음) */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0;
+  function draw(t){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2f7fc4');g.addColorStop(.62,'#9fd0f0');g.addColorStop(.62,'#5b8a3a');g.addColorStop(1,'#3f6a28');c.fillStyle=g;c.fillRect(0,0,W,H);
+    sun(c,1020,130,t);tent(c,260,470,1.25);
+    /* 아지랑이 */
+    for(var i=0;i<5;i++){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;c.beginPath();for(var x=0;x<220;x+=10){var yy=540+i*14+Math.sin(x*.06+t*3+i)*6;if(x)c.lineTo(560+x,yy);else c.moveTo(560+x,yy)}c.stroke()}
+    rr(c,560,600,560,140,22,'rgba(0,0,0,.25)');
+    can(c,640,640,1,'음료');jarP(c,800,650,'질산 암모늄');pouch(c,960,650,'물');
+    label(c,'얼음 없음',1060,560,'#f5f5f7',26,'center',800);
+    label(c,'?',700,520,'#ffd60a',70,'center',900);
+    label(c,'그림 속 물건의 크기는 실제 비율과 달라요',W-24,746,'rgba(255,255,255,.8)',20,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 정리 · 냉각 장치 세 장면: 가루만 → 녹을 때 → 팔을 댔을 때 */
+(function(){
+  var cv=$('#packSumCv');if(!cv)return;var W=1640,H=330,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,t0=0;
+  function bag(x,y,dark){rr(c,x-110,y-80,220,170,22,dark?'rgba(127,190,255,.45)':'rgba(220,232,244,.25)');c.strokeStyle='rgba(220,232,244,.8)';c.lineWidth=3;c.beginPath();c.moveTo(x-100,y-60);c.lineTo(x+100,y-60);c.stroke()}
+  function grains(x,y,n,t,drop){for(var i=0;i<n;i++){var a=(i*37.3)%1,b=(i*71.9)%1;dot(c,x-80+a*160,y+40+b*36+(drop?Math.sin(t*3+i)*2:0),5,'#f1f1ea')}}
+  function draw(t){
+    c.clearRect(0,0,W,H);
+    for(var p=0;p<3;p++){rr(c,p*550,0,530,H,16,p===0?'#0c1824':p===1?'#0f1e2e':'#122336')}
+    /* ① 가루만 */
+    label(c,'① 가루만 넣었을 때',265,40,'#f5f5f7',26,'center',800);bag(220,170,false);grains(220,170,22,t,false);thermo(c,430,250,170,.55,'처음 그대로');
+    /* ② 물이 나와 녹을 때 */
+    var u=sm((t%6)/4);label(c,'② 물에 녹을 때',815,40,'#f5f5f7',26,'center',800);bag(770,170,true);grains(770,170,Math.round(22*(1-u)),t,true);
+    for(var k=0;k<4;k++){var y=110+k*40;c.globalAlpha=.5+.5*Math.sin(t*3+k);arrow(c,600,y,650,y,HEAT,5);c.globalAlpha=1}
+    label(c,'열',598,92,HEAT,24,'center',900);thermo(c,980,250,170,.55-.4*u,'내려감');
+    /* ③ 팔을 댔을 때 */
+    label(c,'③ 팔을 댔을 때',1365,40,'#f5f5f7',26,'center',800);bag(1420,170,true);arm(c,1230,170,.9);
+    for(k=0;k<3;k++){var yy=140+k*30;c.globalAlpha=.5+.5*Math.sin(t*3+k);arrow(c,1262,yy,1312,yy,HEAT,5);c.globalAlpha=1}
+    label(c,'열: 팔 → 지퍼 백',1365,300,HEAT,24,'center',900);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-pack-sum',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+})();
+
+/* 표지 모션: 한여름 캠핑장, 미지근한 캔 (열 화살표·답 단서 없음) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1e5f99');g.addColorStop(.7,'#86c3ea');g.addColorStop(.7,'#4c7a30');g.addColorStop(1,'#33571f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  sun(c,1700,170,t);tent(c,1240,760,1.6);
+  for(var i=0;i<4;i++){c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=5;c.beginPath();for(var x=0;x<300;x+=10){var yy=820+i*16+Math.sin(x*.05+t*3+i)*7;if(x)c.lineTo(1450+x,yy);else c.moveTo(1450+x,yy)}c.stroke()}
+  can(c,1580,900,1.4,'음료');
+  label(c,'?',1680,760,'#ffd60a',90,'center',900);
+};
+
+/* 정리 카드 */
+END=[
+  /* ① 발열 이용: 열이 물질 → 손 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cx=w/2,cy=150;rr(c,cx-60,cy-70,120,140,18,'#f1ece2');label(c,'손난로',cx,cy+8,'#2a2a2a',22,'center',800);
+    for(var k=0;k<6;k++){var a=k/6*6.283,ax=Math.cos(a),ay=Math.sin(a)*.75;c.globalAlpha=.5+.5*Math.sin(t*3+k);arrow(c,cx+ax*80,cy+ay*80,cx+ax*130,cy+ay*130,HEAT,5);c.globalAlpha=1}
+    label(c,'열 방출 → 따뜻하게',w/2,284,HEAT,22,'center',900)},
+  /* ② 흡수 이용: 열이 팔 → 냉각 팩 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');arm(c,170,150,.8);rr(c,250,90,170,120,22,'rgba(127,190,255,.55)');label(c,'냉각 팩',335,156,'#f5f5f7',22,'center',800);
+    for(var k=0;k<3;k++){var y=118+k*32;c.globalAlpha=.5+.5*Math.sin(t*3+k);arrow(c,196,y,244,y,HEAT,5);c.globalAlpha=1}
+    label(c,'열: 팔 → 냉각 팩',w/2,284,HEAT,22,'center',900)},
+  /* ③ 제빵 소다: 열을 받는 동안 기포 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var on=Math.floor(t/3)%2===0,cx=w/2;c.fillStyle='#e7c48f';c.beginPath();c.ellipse(cx,140,130,on?62:54,0,0,6.283);c.fill();
+    if(on){for(var i=0;i<10;i++){var v=(t*.6+i/10)%1;c.globalAlpha=1-v;dot(c,cx-100+i*22,150-v*60,6,'#fff6e0');c.globalAlpha=1}
+      for(var k=0;k<4;k++)arrow(c,cx-90+k*60,250,cx-90+k*60,206,HEAT,5)}
+    label(c,on?'가열 중: 기포가 생겨요':'가열을 멈추면 기포도 멈춰요',w/2,284,on?HEAT:'#c8d2dc',22,'center',900)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="reaction-games.js?v=20261215c"></script>
+<script src="../../coverfx.js?v=20261215c"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261215c"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
