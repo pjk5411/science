@@ -1031,7 +1031,7 @@ function loadRx(k) {
   }
   return RX_LOAD[k];
 }
-const rxSim = (k, make, hint) => (it, el, prev) => {
+const rxSim = (k, make, hint, lib) => (it, el, prev) => {
   const past = (prev && prev.n) || 0;
   el.innerHTML = mission(it) +
     '<div class="sim" style="margin-top:12px"><canvas id="rxCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
@@ -1048,11 +1048,28 @@ const rxSim = (k, make, hint) => (it, el, prev) => {
   // 처음으로: 실험만 처음으로, 관찰 기록은 남겨서 비교한다. 지우기는 [기록 지우기]만
   el.querySelector('#rxRe').addEventListener('click', () => { if (!core) return; core.reset(); const l = log.lastElementChild; if (l && !l.classList.contains('lgsep')) { const d = document.createElement('div'); d.className = 'lgsep small'; d.style.cssText = 'text-align:center;opacity:.6;border-top:2px dashed currentColor;padding-top:4px'; d.textContent = '다시 시작'; log.appendChild(d); } });
   el.querySelector('#rxClr').addEventListener('click', () => { log.innerHTML = ''; });
-  loadRx(k).then(() => { core = window['RX' + k][make](); loopObj.start(); })
+  (lib ? lib() : loadRx(k).then(() => window['RX' + k])).then((L) => { core = L[make](); loopObj.start(); })
     .catch(() => { el.querySelector('#rxMsg').textContent = '실험 도구를 불러오지 못했어요. 새로고침 해 주세요.'; });
   return () => ({ n: Math.max(best, core ? core.info().n : 0) });
 };
 const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint), rx5Sim = (make, hint) => rxSim(5, make, hint), rx6Sim = (make, hint) => rxSim(6, make, hint), rx7Sim = (make, hint) => rxSim(7, make, hint), rx8Sim = (make, hint) => rxSim(8, make, hint), rx10Sim = (make, hint) => rxSim(10, make, hint), rx9Sim = (make, hint) => rxSim(9, make, hint), rx11Sim = (make, hint) => rxSim(11, make, hint);
+
+/* 3학년 날씨와 기후 변화 : 1차시 풍선·관측 로켓 기온 재기 · 현상 카드 놓기 (wx1-core.js → window.WX1) · 교사 화면과 같은 core 를 씀
+   rxSim 의 화면·기록 틀을 그대로 쓰고, 불러오는 core 만 다름(lib) */
+const WX_LOAD = {};
+function loadWx(k) {
+  if (window['WX' + k]) return Promise.resolve();
+  if (!WX_LOAD[k]) {
+    WX_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261215f';
+      sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return WX_LOAD[k];
+}
+const wxSim = (k, make, hint) => rxSim(k, make, hint, () => loadWx(k).then(() => window['WX' + k]));
 
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
@@ -1072,6 +1089,7 @@ export const SIMS = {
   'sim-rx-life11': rx11Sim('createLife', '가스레인지: 손잡이를 끌어 불을 켜요. 빵 반죽: 가열 장치를 반죽 아래에 대고, 기포가 생기면 멀리 떼 봐요.'),
   'sim-rx-cu7': rx7Sim('createCu', '약숟가락을 병에 잠시 넣어 구리를 뜨고 접시에 담아요. 접시를 삼발이로, 가열 장치를 아래로 끌어요. 재고, 다시 가열해 또 재요. 표의 ?를 눌러요.'), 'sim-rx-mg7': rx7Sim('createMg', '왼쪽 점을 눌러 값을 읽고, 산소 질량만큼 오른쪽 ↕ 점을 끌어 올린 뒤 [확인하기]를 눌러요.'),
   'sim-rx-scale8': rx8Sim('createScale', '위에서 저울을 고르고, 원자 통의 원자를 끌어 오른쪽 접시에 하나씩 올려요. 세 가지 모두 해 봐요.'), 'sim-rx-water8': rx8Sim('createWater', '수소·산소 분자를 원하는 만큼 상자에 넣고 [반응시키기]를 눌러요. [비우고 다시]로 수를 바꿔 여러 번 해 봐요.'), 'sim-rx-crystal8': rx8Sim('createCrystal', '구리·산소 입자를 끌어 점선 자리에 채우고 [더 크게]를 눌러요. 산화 마그네슘과 [전하 보기]도 해 봐요.'), 'sim-rx-salt8': rx8Sim('createSalt', '숟가락을 끌어 비커에 소금을 한 숟가락씩 넣어요. 두 비를 비교해요.'),
+  'sim-wx-probe': wxSim(1, 'createProbe', '그래프에 예상 선을 그려도 좋아요. 풍선을 위로 끌어 올리고, 터지면 로켓을 끌어 올려요. 다 재면 그래프가 꺾이는 곳 3곳을 눌러요.'), 'sim-wx-layer': wxSim(1, 'createLayers', '현상 카드를 끌어 알맞은 층에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-rx-gas9': rx9Sim('createGas', '주사기 밀대를 끌어 수소·산소 부피를 정하고 [기체 넣기], [점화하기]. 피스톤 눈금을 읽고 표의 ?를 눌러요.'), 'sim-rx-box9': rx9Sim('createBox', '맨 앞 상자 위 ↕ 손잡이로 상자 크기를 바꾸고 [반응시키기]. 상자마다 분자 수를 비교해요.'), 'sim-rx-sw9': rx9Sim('createSw', '위에서 반응을 고르고, 노란 화살표를 끌어 반응 후 부피를 예상한 뒤 [점화하기]를 눌러요.'),
   ...GAS_SIMS,
 };
