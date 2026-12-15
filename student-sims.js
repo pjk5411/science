@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216a';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216c3';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1094,6 +1094,7 @@ export const SIMS = {
   'sim-wx-cup': wxSim(2, 'createCup', '등을 좌우로 끌어 거리를 정하고 [등 켜기]를 눌러요. 온도가 더 오르지 않을 때까지 지켜본 뒤 [새 실험]으로 거리를 바꿔 다시 해요.'), 'sim-wx-mark': wxSim(2, 'createMark', '노란 손잡이를 끌어 온도가 일정해지기 시작하는 때에 맞추고 [확인하기]를 눌러요.'),
   'sim-wx-trend': wxSim(4, 'createTrend', '위 단추로 자료를 고르고, 그래프 위에서 끌어 자로 추세선을 그어요. 세 자료 모두 해 봐요.'), 'sim-wx-gh': wxSim(4, 'createGreenhouse', '공장이나 자동차에서 온실 기체를 끌어 대기에 넣어요. 숲으로 끌면 빠져요. 들어옴·나감과 온도를 봐요.'), 'sim-wx-dis': wxSim(4, 'createDisaster', '가운데 「지구 평균 기온 상승」에서 끌어 재난 카드로 선을 이어요. 관계없는 카드도 있어요.'),
   'sim-wx-sail': wxSim(5, 'createSail', '배를 위아래(남북)로 끌어 위도를 골라요. 바람이 배를 동서로 밀어요. 아메리카에 갔다가 출발한 항구 쪽으로 돌아와요.'), 'sim-wx-cell': wxSim(5, 'createCell', '오른쪽 대기 속을 눌러 연기를 놓아요. 어디서 올라가고 내려오는지, 땅 가까이에서는 어느 쪽으로 가는지 봐요.'),
+  'sim-wx-green': wxSim(3, 'createGreen', '보관함의 대기를 끌어 씌우고 지표 온도가 멈출 때까지 기다려요. 그다음 대기를 끌어 보관함으로 걷어요.'), 'sim-wx-budget': wxSim(3, 'createBudget', '숫자 카드 30·20·50·70을 끌어 알맞은 칸에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-rx-gas9': rx9Sim('createGas', '주사기 밀대를 끌어 수소·산소 부피를 정하고 [기체 넣기], [점화하기]. 피스톤 눈금을 읽고 표의 ?를 눌러요.'), 'sim-rx-box9': rx9Sim('createBox', '맨 앞 상자 위 ↕ 손잡이로 상자 크기를 바꾸고 [반응시키기]. 상자마다 분자 수를 비교해요.'), 'sim-rx-sw9': rx9Sim('createSw', '위에서 반응을 고르고, 노란 화살표를 끌어 반응 후 부피를 예상한 뒤 [점화하기]를 눌러요.'),
   ...GAS_SIMS,
 };

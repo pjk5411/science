@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>날씨와 기후 변화 3차시 · 지구와 달의 온도 차이와 온실 효과</title>
+<meta name="lesson" content="weather-3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 날씨와 기후 변화 단원 3차시 · g3/weather/tools/build_weather.py 가 만든 파일이에요. 고칠 때는 g3/weather/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 3차시 온실 효과">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅱ. 날씨와 기후 변화 · 3차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">지구는 왜<br>달보다 따뜻할까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">태양에서 거리가 비슷한 지구와 달, 왜 평균 온도가 다를까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지구와 달은 태양에서 거의 같은 거리에 있어요. 그런데 지구는 평균 기온이 약 15도로 따뜻하고, 달은 훨씬 차가워요. 같은 햇빛을 받는데 왜 이렇게 다를까요? 오늘은 대기를 직접 씌웠다 걷었다 하면서 그 까닭을 찾아볼 거예요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">지구와 달은 태양으로부터의 거리가 거의 같다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">온실 효과는 해로운 현상이므로 없을수록 좋다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">대기는 지표에서 나온 에너지를 가두어 우주로 전혀 내보내지 않는다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">복사 평형 상태인 지구는 흡수한 만큼 에너지를 방출한다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">지구와 달의 평균 온도는 왜 다를까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">대기의 유무로 지구와 달의 평균 온도 차이를 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">온실 효과를 복사 평형과 관련지어 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 지구와 달의 평균 온도는 왜 다를까? (1단계) 첫째, 대기의 유무로 지구와 달의 평균 온도 차이를 설명할 수 있다. (2단계) 둘째, 온실 효과를 복사 평형과 관련지어 설명할 수 있다.</div>
+</section>
+<!-- ============ 3. 도입 · 복사 평형을 이루는 지구와 달 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="3 · 도입 · 지구와 달도 복사 평형" data-sec="3">
+  <div class="head"><div class="tag">3 온실 효과 · 생각 열기</div><h1>지구와 달, 왜 온도가 다를까?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1140px;top:230px;width:660px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">지난 시간 컵 실험: 흡수하는 에너지 = 방출하는 에너지가 되면 온도가 일정해요. <b>복사 평형</b>!</div></div>
+  <div class="abs card st" data-s="2" style="left:1140px;top:450px;width:660px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">지구와 달도 햇빛을 받고 에너지를 내보내며 <b>복사 평형</b>을 이뤄요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1140px;top:620px;width:660px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">그런데 지구는 평균 약 15 ℃, 달은 <b>훨씬 차가워요</b>. 왜 다를까요?</div></div>
+  <div class="abs mute" style="left:190px;top:830px;width:900px;font-size:24px">그림 속 크기와 거리는 실제 비율이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 지난 시간 컵 실험을 떠올려요. 컵이 흡수하는 에너지와 방출하는 에너지가 같아지자 온도가 더 오르지 않고 일정해졌어요. 이것이 복사 평형이에요. (2단계) 지구와 달도 똑같아요. 태양 에너지를 흡수하고, 그만큼 에너지를 우주로 내보내며 복사 평형을 이뤄요. (3단계) 그런데 복사 평형을 이룬 온도가 달라요. 지구의 평균 기온은 약 15도인데, 달의 평균 온도는 훨씬 차가워요. 무엇이 이런 차이를 만들까요? 예상해 봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="3 · 예상하기 · 지구와 달, 무엇이 다를까" data-sec="3" data-push="predict-moon">
+  <div class="head"><div class="tag">3 온실 효과 · 예상하기</div><h1>지구와 달, 무엇이 다를까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">지구와 달은 태양으로부터의 거리가 거의 같다</span><span class="qa acc" style="font-size:34px">그렇다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">지구와 달의 평균 온도가 다른 까닭은 태양까지의 거리 때문이다</span><span class="qa acc" style="font-size:34px">아니다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">대기가 있는 쪽의 평균 온도가</span><span class="qa acc" style="font-size:34px">더 높다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 문장을 읽고 지금 생각대로 골라 주세요. 정답은 아직 보지 않을게요. 자료를 보고, 대기를 직접 씌워 본 뒤에 돌아와서 확인해요.</div>
+</section>
+
+
+<!-- ============ 3. 자료 · 지구와 달 비교 ============ -->
+<section class="scene s-dark" id="sc-data" data-title="3 · 자료 · 지구와 달 비교하기" data-sec="3">
+  <div class="head"><div class="tag">3 온실 효과 · 자료 해석</div><h1>지구와 달을 비교해요</h1></div>
+  <canvas id="dataCv" class="abs" data-sc=".62" style="left:190px;top:240px;border-radius:22px"></canvas>
+  <div class="abs card" style="left:930px;top:240px;width:870px;padding:22px 34px">
+    <table class="tb" style="width:100%;font-size:34px">
+      <tr><th style="text-align:left"></th><th>지구</th><th>달</th></tr>
+      <tr class="st" data-s="1"><td style="text-align:left;color:var(--mute)">태양까지 거리</td><td>약 1억 5천만 km</td><td>약 1억 5천만 km</td></tr>
+      <tr class="st" data-s="2"><td style="text-align:left;color:var(--mute)">평균 온도</td><td>약 15 ℃</td><td>훨씬 차가움</td></tr>
+      <tr class="st" data-s="3"><td style="text-align:left;color:var(--mute)">대기</td><td><b style="color:#64d2ff">있음 ○</b></td><td><b style="color:#ff9f0a">거의 없음 ×</b></td></tr>
+    </table>
+  </div>
+  <div class="abs card st" data-s="4" style="left:930px;top:650px;width:870px;padding:20px 34px"><div class="mid" style="font-size:33px;line-height:1.4">거리는 거의 같아요. 크게 다른 것은 <b>대기</b>예요. 대기는 어떤 일을 할까요?</div></div>
+  <div class="abs mute" style="left:190px;top:830px;width:700px;font-size:24px">그림 속 크기와 거리는 실제 비율이 아니에요. 달의 온도는 낮과 밤의 차이가 매우 커요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">표를 하나씩 열어 볼게요. (1단계) 태양까지의 거리예요. 달은 지구 둘레를 돌기 때문에 지구와 달은 태양에서 거의 같은 거리, 약 1억 5천만 킬로미터에 있어요. 그러니 받는 햇빛의 세기도 거의 같아요. (2단계) 평균 온도예요. 지구는 약 15도인데, 달은 훨씬 차가워요. (3단계) 대기예요. 지구는 대기로 둘러싸여 있지만, 달에는 대기가 거의 없어요. (4단계) 거리는 거의 같았어요. 크게 다른 것은 대기예요. 대기가 어떤 일을 하길래 온도가 이렇게 달라질까요? 직접 실험해 봐요.</div>
+</section>
+
+<!-- ============ 3. 실험 · 대기 씌우기 ============ -->
+<section class="scene s-dark" id="sc-green" data-title="3 · 실험 · 대기를 씌웠다 걷었다" data-sec="3" data-push="sim-green">
+  <div class="head"><div class="tag">3 온실 효과 · 실험</div><h1>대기를 씌우면 무엇이 달라질까?</h1></div>
+  <canvas id="greenCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 보관함의 <b>대기</b>를 끌어 씌워요.<br>② 지표 온도가 멈출 때까지 기다려요.<br>③ 대기를 끌어 보관함으로 걷어요.<br>④ 두 평형 온도를 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="greenRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="greenClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="greenLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">모형이에요. 시간은 빠르게 했고, 점과 물결은 에너지의 흐름을 나타내요. 반사하는 양은 대기가 있을 때와 없을 때 같다고 두었어요. (실제 달은 지구보다 햇빛을 덜 반사해요)</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 대기를 씌우면 물결(적외선)은 어디로 가나요? 땅으로 돌아오는 것도 있나요?</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">대기가 흡수한 에너지를 <b>땅으로도</b> 내보내 지표가 더 따뜻한 상태에서 평형을 이뤄요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">처음 화면은 대기가 없는 땅이에요. 달처럼요. 노란 점은 햇빛, 빨간 물결은 땅이 내보내는 에너지, 적외선이에요. 오른쪽 위 보관함에 있는 대기를 끌어 땅 위에 씌워 보세요. 그리고 오른쪽 그래프에서 지표 온도가 어떻게 변하는지, 더 이상 변하지 않을 때까지 지켜봐요. 그다음 대기를 다시 끌어 보관함으로 걷어 보세요. (1단계) 힌트예요. 대기를 씌웠을 때 빨간 물결이 어디로 가는지 보세요. 땅으로 돌아오는 물결도 있나요? (2단계) 정답이에요. 대기는 땅에서 나온 에너지를 흡수했다가 위와 아래로 다시 내보내요. 아래로 내보낸 에너지가 땅으로 돌아오기 때문에, 지표는 대기가 없을 때보다 더 따뜻한 온도에서 복사 평형을 이뤄요. 우주로 나가는 에너지는 흡수한 햇빛과 같아요.</div>
+</section>
+
+<!-- ============ 3. 개념 · 온실 효과가 일어나는 과정 ============ -->
+<section class="scene s-dark" id="sc-concept" data-title="3 · 개념 · 온실 효과가 일어나는 과정" data-sec="3">
+  <div class="head"><div class="tag">3 온실 효과 · 개념</div><h1>온실 효과는 이렇게 일어나요</h1></div>
+  <canvas id="conceptCv" class="abs" data-sc=".80" style="left:190px;top:226px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:226px;width:690px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">① 햇빛</b> 대기를 대부분 통과해 지표가 흡수해요. 지표가 데워져요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:344px;width:690px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ff8a70">② 지표 복사</b> 데워진 지표는 눈에 보이지 않는 <b>적외선</b>으로 에너지를 내보내요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:462px;width:690px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#64d2ff">③ 흡수</b> 대기 속 <b>온실 기체</b>(수증기, 이산화 탄소, 메테인 등)가 적외선을 흡수해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:580px;width:690px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#64d2ff">④ 다시 방출</b> 대기는 흡수한 에너지를 <b>위(우주)와 아래(지표)</b>로 다시 내보내요.</div></div>
+  <div class="abs card st" data-s="5" style="left:1110px;top:698px;width:690px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#30d158">⑤ 평형</b> 지표는 더 높은 온도에서 복사 평형을 이뤄요. 우주로는 흡수한 만큼 나가요.</div></div>
+  <div class="abs mute" style="left:190px;top:858px;width:880px;font-size:23px">크기·두께 비율 아님 · 화살표 두께는 에너지의 양을 대강 나타내요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험에서 본 것을 차례로 정리해요. (1단계) 햇빛은 대기를 대부분 그대로 통과해서 지표에 흡수돼요. 그래서 지표가 데워져요. (2단계) 데워진 지표는 에너지를 내보내요. 이 에너지는 눈에 보이지 않는 적외선이에요. (3단계) 대기 속에는 적외선을 잘 흡수하는 기체가 있어요. 수증기, 이산화 탄소, 메테인 같은 기체로, 온실 기체라고 해요. (4단계) 대기는 흡수한 에너지를 가두어 두는 것이 아니라 다시 내보내요. 위쪽 우주로도, 아래쪽 지표로도요. (5단계) 지표는 햇빛에 더해 대기가 내보낸 에너지까지 받으니, 대기가 없을 때보다 더 높은 온도에서 복사 평형을 이뤄요. 그래도 지구 전체로 보면 우주로 나가는 에너지는 흡수한 햇빛과 같아요.</div>
+</section>
+
+<!-- ============ 3. 정리 · 온실 효과 ============ -->
+<section class="scene s-light" id="sc-def" data-title="3 · 정리 · 온실 효과란?" data-sec="3">
+  <div class="head"><div class="tag">3 온실 효과 · 개념 정리</div><h1>온실 효과란?</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:1680px;padding:34px 48px">
+    <div class="line" style="font-size:42px;line-height:1.9">대기가 지표에서 방출되는 에너지를 흡수했다가 지표로 다시 방출하여, 지표의 온도가 대기가 없을 때보다 높게 유지되는 현상 →<span class="blank" data-s="1" style="min-width:260px"><i class="no">1</i><b class="ans">온실 효과</b></span></div>
+  </div>
+  <div class="abs card" style="left:120px;top:540px;width:820px;padding:28px 40px">
+    <div class="mid" style="font-size:36px;line-height:1.6">적외선을 흡수하는 기체 :<span class="blank" data-s="2" style="min-width:220px"><i class="no">2</i><b class="ans">온실 기체</b></span><br><span class="mute" style="font-size:30px">수증기, 이산화 탄소, 메테인 등</span></div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:980px;top:540px;width:820px;padding:28px 40px">
+    <div class="mid" style="font-size:34px;line-height:1.5">온실 효과는 <b>나쁜 현상이 아니에요</b>. 없으면 지구는 훨씬 추워져 생물이 살기 어려워요.</div>
+  </div>
+  <div class="abs card st" data-s="4" style="left:120px;top:780px;width:1680px;padding:20px 40px">
+    <div class="mid" style="font-size:32px;line-height:1.5">대기는 유리 뚜껑처럼 에너지를 가두지 않아요. 흡수한 만큼 다시 내보내고, 지구는 흡수한 만큼 우주로 방출해요.</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">빈칸을 채워 볼까요? (1단계) 대기가 지표에서 나온 에너지를 흡수했다가 지표로 다시 방출해서, 지표 온도가 대기가 없을 때보다 높게 유지되는 현상, 온실 효과예요. (2단계) 적외선을 흡수해 온실 효과를 일으키는 기체를 온실 기체라고 해요. 수증기, 이산화 탄소, 메테인이 대표적이에요. (3단계) 온실 효과는 나쁜 현상이 아니에요. 온실 효과가 없다면 지구는 지금보다 훨씬 추워서 생물이 살기 어려워요. (4단계) 그리고 대기가 유리 뚜껑처럼 에너지를 가두는 것은 아니에요. 흡수한 만큼 다시 내보내고, 지구는 흡수한 태양 에너지만큼 우주로 방출해서 복사 평형을 이뤄요.</div>
+</section>
+
+<!-- ============ 3. 활동 · 복사 평형 숫자 카드 ============ -->
+<section class="scene s-dark" id="sc-budget" data-title="3 · 활동 · 지구의 복사 평형 숫자 카드" data-sec="3" data-push="sim-budget">
+  <div class="head"><div class="tag">3 온실 효과 · 활동</div><h1>지구의 복사 평형, 숫자로 확인해요</h1></div>
+  <canvas id="budgetCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">태양 복사 에너지를 <b>100</b>이라고 할 때, 숫자 카드 30·20·50·70을 끌어 알맞은 칸에 놓아요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="budgetRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="budgetClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="budgetLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">지표와 대기가 주고받는 화살표는 숫자 대신 두께로만 나타냈어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지구에 들어오는 태양 복사 에너지를 100이라고 해요. 숫자 카드 30, 20, 50, 70을 끌어서 반사, 대기가 흡수, 지표가 흡수, 우주로 방출 칸에 놓아 보세요. 틀리면 카드가 돌아오고 힌트가 나와요. 다 놓으면 흡수한 양과 방출한 양을 비교해 봐요. 흡수 20 더하기 50은 70, 우주로 방출하는 것도 70. 흡수와 방출이 같으니 지구는 복사 평형이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-why ============ -->
+<section class="scene s-dark" id="sc-q-why" data-title="3 · 문제로 확인하기 · 온도 차이의 까닭" data-sec="3" data-push="q-why">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">지구와 달의 평균 온도가 크게 다른 가장 중요한 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 태양까지의 거리<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 대기의 유무<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 크기의 차이<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 자전 속도<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">지구와 달은 태양까지의 거리가 거의 같아요. 지구는 대기가 있어 지표에서 나온 에너지의 일부를 대기가 흡수했다가 다시 지표로 내보내요. 달은 대기가 거의 없어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지구와 달은 태양에서 거리가 거의 같았어요. 그럼 평균 온도가 크게 다른 가장 중요한 까닭은 무엇일까요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-ge ============ -->
+<section class="scene s-dark" id="sc-q-ge" data-title="3 · 문제로 확인하기 · 온실 효과의 뜻" data-sec="3" data-push="q-ge">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">온실 효과에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 대기가 지표에서 나온 에너지를 흡수했다가 일부를 다시 지표로 내보내 지표 온도를 높인다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 대기가 햇빛을 모두 막아 지표 온도를 낮춘다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 대기가 유리 뚜껑처럼 에너지를 가두어 우주로 전혀 내보내지 않는다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 온실 효과가 있으면 지구는 복사 평형을 이루지 못한다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">대기(온실 기체)는 지표에서 나온 에너지를 흡수하고 위와 아래로 다시 내보내요. 그래서 지구는 대기가 없을 때보다 더 높은 온도에서 복사 평형을 이뤄요. 우주로도 흡수한 만큼 방출해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">온실 효과를 바르게 설명한 것을 골라 보세요. 대기를 씌웠을 때 물결 모양 에너지가 어떻게 움직였는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-far ============ -->
+<section class="scene s-dark" id="sc-q-far" data-title="3 · 문제로 확인하기 · 태양에서 멀어지면" data-sec="3" data-push="q-far" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>태양에서 더 멀어진다면?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">지구 대기의 온실 기체 양은 그대로인데, 지구가 지금보다 태양에서 멀어진다면 지구의 평균 온도는?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 흡수하는 태양 에너지가 줄어 더 낮은 온도에서 복사 평형을 이룬다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 온실 기체 양이 같으므로 평균 온도도 그대로이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 온실 효과가 더 강해져 평균 온도가 높아진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 복사 평형이 깨져 계속 차가워지기만 한다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">태양에서 멀어지면 받는 태양 에너지가 줄어요. 흡수가 줄면 방출도 줄어야 하므로, 지구는 더 낮은 온도에서 다시 복사 평형을 이뤄요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">온실 기체의 양은 그대로이고, 지구가 태양에서 더 멀어진다면 평균 온도는 어떻게 될까요?</div>
+</section>
+
+
+<!-- ============ 게임 · 더 따뜻한 세계는? ============ -->
+<section class="scene s-black" id="sc-game" data-title="3 · 게임 더 따뜻한 세계는?" data-sec="3" data-tries="1,2,3" data-game="warm">
+  <div class="head"><div class="tag">3 온실 효과 · 게임</div><h1><span class="mtag">GAME</span>더 따뜻한 세계는?</h1></div>
+  <div class="abs nonav gm" data-game="warm" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 두 세계를 보고 평균 온도가 더 높은 쪽을 눌러요. 똑같다면 「같아요」를 눌러요. 맞으면 1점, 틀리면 1점이 깎여요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="3 · 서술 · 도전" data-sec="3">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">달이 지구에게 「너는 나랑 태양에서 거리가 비슷한데 왜 그렇게 따뜻하니?」라고 물었다. 지구가 할 대답을 대기와 관련지어 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">나는 대기로 둘러싸여 있어. 땅에서 나온 에너지를 대기가 흡수했다가 일부를 다시 땅으로 내보내 줘. 그래서 대기가 없을 때보다 더 높은 온도에서 복사 평형을 이뤄. 너는 대기가 거의 없어서 땅에서 나온 에너지가 바로 우주로 나가.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 (제안) · 달의 복사 평형을 화살표로 나타낸다면, 지구의 그림과 어떤 점이 다를지 두 가지 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">① 달에는 대기가 거의 없어서 대기가 흡수하는 화살표와 대기가 지표로 내보내는 화살표가 없어요. ② 달 표면에서 나온 에너지가 대기에 흡수되지 않고 바로 우주로 나가요. (실제 달은 지구보다 햇빛을 덜 반사해요)</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">지구와 달은 태양으로부터의 거리가 거의 같다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">온실 효과는 해로운 현상이므로 없을수록 좋다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">대기는 지표에서 나온 에너지를 가두어 우주로 전혀 내보내지 않는다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">복사 평형 상태인 지구는 흡수한 만큼 에너지를 방출한다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 지구와 달</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>태양까지 거리는 비슷 · 다른 것은 대기의 유무</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 온실 효과</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>대기가 지표의 에너지를 흡수했다가 지표로도 다시 내보냄</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 복사 평형</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>흡수 70 = 방출 70 · 대기가 있으면 더 높은 온도에서 평형</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">온실 기체가 많아지면 지구의 평균 기온은 어떻게 될까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 지구와 달은 태양까지의 거리가 비슷해요. 평균 온도가 다른 까닭은 대기의 유무예요. (2단계) 지구의 대기는 지표에서 나온 에너지를 흡수했다가 위와 아래로 다시 내보내요. 지표로 돌아오는 에너지 때문에 지표 온도가 높아지는 것을 온실 효과라고 해요. 온실 효과 덕분에 지구는 생물이 살기 알맞은 온도를 유지해요. (3단계) 지구는 흡수한 태양 에너지 70만큼 우주로 방출해 복사 평형을 이뤄요. 대기가 있으면 더 높은 온도에서 평형을 이뤄요. (4단계) 다음 시간에는 온실 기체가 많아지면 어떻게 되는지 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"3": "온실 효과"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   날씨와 기후 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 날씨와 기후 변화 3차시 실험 core (교사 화면과 학생 태블릿이 함께 씀) · 전역 WX3
+   - createGreen : 대기를 끌어 씌우거나 걷어 내며 지표 온도와 복사 평형을 비교 (지구처럼 / 달처럼)
+   - createBudget: 지구의 복사 평형 그림에 숫자 카드(30·20·50·70) 놓기
+   모형: 햇빛 100 가운데 30은 반사(대기 유무와 관계없이 같다고 둠). 대기가 있으면 20은 대기, 50은 지표가 흡수.
+         대기는 지표에서 나온 적외선의 대부분(ε≈0.95)을 흡수하고 위(우주)와 아래(지표)로 똑같이 다시 내보냄.
+         평형에서 지표 온도: 대기 있음 약 288 K(약 15 ℃), 대기 없음 약 255 K. 화면에는 숫자 대신 「훨씬 낮다」로만 보여 줌.
+   과학 약속: 대기는 유리 뚜껑처럼 에너지를 가두지 않는다. 흡수한 만큼 다시 내보내고, 평형에서 흡수 = 방출(둘 다 0 아님).
+   시간은 빠르게, 에너지 점·물결은 모형(화면에 밝힘). 실제 달은 지구보다 햇빛을 덜 반사함(이 모형은 반사를 같게 둠).
+   공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · 캔버스 1120×760
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
+function tagBox(c, s, x, y, col, px, bg) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x, y, col, px); }
+/* 물결(적외선) 한 조각: (x,y)에서 방향 dir(위 -1, 아래 +1)으로 길이 len */
+function wave(c, x, y, dir, len, col, a) { c.globalAlpha = a == null ? 1 : a; c.strokeStyle = col; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (var q = 0; q <= len; q += 3) { var xx = x + Math.sin(q * .45) * 6, yy = y - dir * q; if (q) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke(); c.globalAlpha = 1; }
+var SUN = '#ffd60a', IRC = '#ff6b4a', REF = '#e8eef5', AIRC = 'rgba(100,190,255,';
+
+/* ---------- 에너지 수지 모형 (햇빛 100 단위) ---------- */
+var EPS = 0.946, S_EQ = 60 / (1 - EPS / 2), SIG = S_EQ / Math.pow(288, 4);
+var CS = 4.75, CA = 1.5; /* 열용량(그림용): 평형까지 약 몇 초 */
+function eqT(on) { return on ? 288 : Math.pow(70 / SIG, .25); }
+
+/* ============================================================
+   1. 대기 씌우기 : 지구처럼(대기 있음) ↔ 달처럼(대기 없음)
+   ============================================================ */
+function createGreen() {
+  var W = 1120, H = 760;
+  var SX0 = 0, SX1 = 690;                 /* 장면 */
+  var GY = 640;                           /* 지표 윗면 */
+  var AY0 = 300, AY1 = 410;               /* 대기 띠 */
+  var TRAY = { x: 500, y: 112, w: 176, h: 64 }; /* 대기 보관함 */
+  var GX0 = 730, GX1 = 1096, GY0 = 70, GY1 = 330; /* 그래프 */
+  var S, out = [], t = 0;
+  function reset() {
+    S = { on: false, Ts: eqT(false), Ta: 250, drag: null, dx: 0, dy: 0, ax: 0, ay: 0, started: false,
+      hist: [], ht: 0, calm: 0, eq: false, eqOn: false, eqOff: false, ever: false, showRef: false, sun: [], ir: [], acc: { s: 0, g: 0, a: 0 }, n: 0, hint: 0 };
+  }
+  reset();
+  function say(s) { out.push(s); }
+  /* 지금 흐름(햇빛 100 단위) */
+  function flux() {
+    var g = SIG * Math.pow(S.Ts, 4), a = SIG * Math.pow(S.Ta, 4);
+    if (S.on) return { gUp: g, aAbs: EPS * g, aUp: EPS * a, aDown: EPS * a, space: (1 - EPS) * g + EPS * a, gIn: 50 + EPS * a, sunG: 50, sunA: 20, netG: 50 + EPS * a - g, netA: 20 + EPS * g - 2 * EPS * a };
+    return { gUp: g, aAbs: 0, aUp: 0, aDown: 0, space: g, gIn: 70, sunG: 70, sunA: 0, netG: 70 - g, netA: 0 };
+  }
+  function physics(dt) {
+    var n = Math.max(1, Math.round(dt / .01)), h = dt / n;
+    for (var i = 0; i < n; i++) { var f = flux(); S.Ts += f.netG / CS * h; if (S.on) S.Ta += f.netA / CA * h; }
+  }
+  function setOn(v) {
+    if (v === S.on) return;
+    S.on = v; S.calm = 0; S.eq = false;
+    if (v) { S.Ta = Math.pow((20 + EPS * SIG * Math.pow(S.Ts, 4)) / (2 * EPS * SIG), .25); } /* 대기는 처음 들어올 때 그 자리 평형 온도로 */
+    if (!S.started) { S.started = true; S.hist = [[0, S.Ts]]; S.ht = 0; }
+    if (v) { S.ever = true; if (S.n < 1) S.n = 1; say('대기를 씌웠어요. 햇빛은 대기를 거의 그대로 통과해요. 땅에서 나온 에너지(적외선)는 대기가 <b>흡수</b>했다가 <b>위와 아래로</b> 다시 내보내요.'); }
+    else say('대기를 걷었어요. 땅에서 나온 에너지가 <b>바로 우주로</b> 나가요.');
+  }
+  /* 에너지 점과 물결 만들기 */
+  var K = .075; /* 1 단위당 1초에 만드는 점 수(그림용) */
+  function spawn(dt) {
+    var f = flux();
+    S.acc.s += 100 * K * dt; while (S.acc.s >= 1) { S.acc.s--; var r = Math.random(), kind = r < .3 ? 'ref' : (S.on && r < .5 ? 'air' : 'gnd'); S.sun.push({ x: 120 + Math.random() * 340, y: 96, k: kind, up: false }); }
+    S.acc.g += f.gUp * K * dt; while (S.acc.g >= 1) { S.acc.g--; S.ir.push({ x: 40 + Math.random() * 620, y: GY - 4, d: -1, k: S.on && Math.random() < EPS ? 'abs' : 'out' }); }
+    if (S.on) { S.acc.a += f.aUp * 2 * K * dt; while (S.acc.a >= 1) { S.acc.a--; var dn = Math.random() < .5; S.ir.push({ x: 40 + Math.random() * 620, y: dn ? AY1 - 6 : AY0 + 6, d: dn ? 1 : -1, k: dn ? 'down' : 'out', fromA: true }); } }
+  }
+  function move(dt) {
+    var v = 230;
+    S.sun = S.sun.filter(function (p) {
+      if (!p.up) { p.y += v * dt; p.x += v * .18 * dt;
+        if (p.k === 'ref' && p.y >= (S.on ? AY0 + 10 : GY - 6)) p.up = true;
+        else if (p.k === 'air' && p.y >= (AY0 + AY1) / 2) { if (!S.on) p.k = 'gnd'; else return false; }
+        else if (p.k === 'gnd' && p.y >= GY - 2) return false;
+      } else { p.y -= v * dt; p.x += v * .18 * dt; if (p.y < 70) return false; }
+      return p.x < SX1 - 8;
+    });
+    S.ir = S.ir.filter(function (p) {
+      p.y += p.d * 150 * dt;
+      if (p.d < 0 && p.k === 'abs') { if (!S.on) p.k = 'out'; else if (p.y <= (AY0 + AY1) / 2) return false; }
+      if (p.d > 0 && p.y >= GY - 2) return false;
+      return p.y > 60;
+    });
+  }
+  function graph(c) {
+    rr(c, GX0 - 10, GY0 - 44, GX1 - GX0 + 20, GY1 - GY0 + 96, 16, 'rgba(255,255,255,.06)');
+    txt(c, '지표 온도', GX0 + 4, GY0 - 14, '#f5f5f7', 22, 'left', 800);
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(GX0 + 40, GY0); c.lineTo(GX0 + 40, GY1); c.lineTo(GX1, GY1); c.stroke();
+    txt(c, '따뜻함', GX0 + 32, GY0 + 18, '#ffb067', 17, 'right', 700); txt(c, '차가움', GX0 + 32, GY1 - 4, '#64d2ff', 17, 'right', 700);
+    txt(c, '시간 → (빠르게)', GX1, GY1 + 28, 'rgba(255,255,255,.7)', 17, 'right', 600);
+    function Y(T) { return GY1 - (T - 236) / (300 - 236) * (GY1 - GY0); }
+    var span = 30, t1 = Math.max(span, S.ht), t0 = t1 - span, X = function (tt) { return GX0 + 40 + (tt - t0) / span * (GX1 - GX0 - 40); };
+    if (S.showRef) { c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,214,10,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(GX0 + 40, Y(288)); c.lineTo(GX1, Y(288)); c.stroke(); c.setLineDash([]); tagBox(c, '지구 평균 약 15 ℃', GX1 - 100, Y(288) - 10, '#ffd60a', 16); }
+    if (!S.started) { txt(c, '대기를 옮기면 그려져요', (GX0 + GX1) / 2 + 20, (GY0 + GY1) / 2 + 8, 'rgba(255,255,255,.55)', 20, 'center', 700); return; }
+    c.strokeStyle = '#ff9f0a'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); var first = true;
+    S.hist.forEach(function (p) { if (p[0] < t0) return; var x = X(p[0]), y = Y(p[1]); if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); });
+    c.stroke();
+    var last = S.hist[S.hist.length - 1]; if (last) dot(c, X(last[0]), Y(last[1]), 7, '#ff9f0a');
+  }
+  function bars(c) {
+    var x0 = GX0, y0 = 430, f = flux(), MX = 120, L = GX1 - x0 - 4;
+    rr(c, x0 - 10, y0 - 46, GX1 - x0 + 20, 262, 16, 'rgba(255,255,255,.06)');
+    txt(c, '에너지 비교 (모형)', x0 + 4, y0 - 16, '#f5f5f7', 22, 'left', 800);
+    if (!S.started) { txt(c, '대기를 옮기면 보여요', (x0 + GX1) / 2, y0 + 90, 'rgba(255,255,255,.55)', 20, 'center', 700); return; }
+    var rows = [['흡수한 햇빛', 70, SUN], ['우주로 나간 에너지', f.space, IRC], ['지표가 받는 에너지', f.gIn, '#ffb067']];
+    rows.forEach(function (r, i) { var y = y0 + 14 + i * 62; txt(c, r[0], x0, y + 4, '#e5e5ea', 19, 'left', 700); rr(c, x0, y + 14, L, 22, 8, 'rgba(255,255,255,.1)'); rr(c, x0, y + 14, Math.max(4, L * Math.min(r[1], MX) / MX), 22, 8, r[2]); });
+    var same = Math.abs(f.space - 70) < 1.2;
+    txt(c, same ? '흡수 = 방출 → 복사 평형' : (f.space < 70 ? '흡수 > 방출 → 온도가 올라가요' : '흡수 < 방출 → 온도가 내려가요'), x0, y0 + 196, same ? '#30d158' : '#ffd60a', 19, 'left', 800);
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H);
+    var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#02040b'); g.addColorStop(1, S.on ? '#123a63' : '#0b1220'); c.fillStyle = g; c.fillRect(SX0, 0, SX1 - SX0, GY);
+    for (var i = 0; i < 30; i++) { var a = (i * 97.13) % 1, b = (i * 61.7) % 1; c.globalAlpha = .25 + .5 * Math.abs(Math.sin(t + i)); dot(c, 20 + a * 640, 20 + b * 240, 1.6, '#fff'); } c.globalAlpha = 1;
+    /* 태양 */
+    var sg = c.createRadialGradient(54, 52, 6, 54, 52, 90); sg.addColorStop(0, '#fff6c0'); sg.addColorStop(.4, '#ffd60a'); sg.addColorStop(1, 'rgba(255,214,10,0)'); c.fillStyle = sg; c.fillRect(0, 0, 150, 150);
+    txt(c, '태양', 110, 40, '#ffd60a', 20, 'left', 800);
+    txt(c, '우주', 640, 40, '#c8d2dc', 22, 'right', 800);
+    /* 대기 띠 */
+    if (S.on && !S.drag) { var ag = c.createLinearGradient(0, AY0, 0, AY1); ag.addColorStop(0, AIRC + '.10)'); ag.addColorStop(.5, AIRC + '.32)'); ag.addColorStop(1, AIRC + '.14)'); rr(c, SX0 + 10, AY0, SX1 - 20, AY1 - AY0, 18, ag); c.strokeStyle = AIRC + '.6)'; c.lineWidth = 2; c.stroke();
+      txt(c, '대기 (온실 기체 포함)', 26, AY0 + 30, '#bfe3ff', 20, 'left', 800); }
+    else if (!S.drag) { c.setLineDash([10, 8]); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.roundRect(SX0 + 10, AY0, SX1 - 20, AY1 - AY0, 18); c.stroke(); c.setLineDash([]); txt(c, '대기를 놓는 곳', 26, AY0 + 30, 'rgba(255,255,255,.55)', 20, 'left', 700); }
+    /* 지표 */
+    var gg = c.createLinearGradient(0, GY, 0, H); gg.addColorStop(0, S.on ? '#4f7a3a' : '#6f7378'); gg.addColorStop(1, S.on ? '#2f4f22' : '#45484c'); c.fillStyle = gg; c.fillRect(SX0, GY, SX1 - SX0, H - GY);
+    txt(c, S.on ? '지표 · 대기 있음 (지구처럼)' : '지표 · 대기 없음 (달처럼)', 22, GY + 40, '#fff', 22, 'left', 800);
+    /* 온도계 (숫자 없음) */
+    var tx = 640, ty0 = 470, ty1 = 620, fr = Math.max(0, Math.min(1, (S.Ts - 236) / (300 - 236)));
+    rr(c, tx - 12, ty0, 24, ty1 - ty0, 12, 'rgba(255,255,255,.85)'); rr(c, tx - 7, ty1 - (ty1 - ty0 - 10) * fr - 4, 14, (ty1 - ty0 - 10) * fr + 4, 7, '#ff453a'); dot(c, tx, ty1 + 8, 16, '#ff453a');
+    txt(c, '지표 온도', tx, ty0 - 12, '#f5f5f7', 17, 'center', 700);
+    /* 햇빛 점 */
+    S.sun.forEach(function (p) { var col = p.up ? REF : SUN; c.strokeStyle = col; c.globalAlpha = .45; c.lineWidth = 3; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - (p.up ? -1 : 1) * 4, p.y + (p.up ? 18 : -18)); c.stroke(); c.globalAlpha = 1; dot(c, p.x, p.y, 6, col); });
+    /* 적외선 물결 */
+    S.ir.forEach(function (p) { wave(c, p.x, p.y, -p.d, 30, IRC, p.fromA ? .9 : 1); });
+    /* 보관함 · 대기 조각 */
+    if (!S.on || S.drag) { rr(c, TRAY.x, TRAY.y, TRAY.w, TRAY.h, 14, 'rgba(255,255,255,.08)'); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.beginPath(); c.roundRect(TRAY.x, TRAY.y, TRAY.w, TRAY.h, 14); c.stroke(); c.setLineDash([]); txt(c, '보관함', TRAY.x + TRAY.w / 2, TRAY.y - 8, 'rgba(255,255,255,.6)', 16, 'center', 700); }
+    if (S.drag) { var w = 300, h = 70; var dg = c.createLinearGradient(0, S.ay - h / 2, 0, S.ay + h / 2); dg.addColorStop(0, AIRC + '.25)'); dg.addColorStop(.5, AIRC + '.55)'); dg.addColorStop(1, AIRC + '.25)'); rr(c, S.ax - w / 2, S.ay - h / 2, w, h, 16, dg); txt(c, '대기', S.ax, S.ay + 8, '#fff', 24, 'center', 800); }
+    else if (!S.on) { var cxm = TRAY.x + TRAY.w / 2, cym = TRAY.y + TRAY.h / 2, dg2 = c.createLinearGradient(0, TRAY.y, 0, TRAY.y + TRAY.h); dg2.addColorStop(0, AIRC + '.25)'); dg2.addColorStop(.5, AIRC + '.6)'); dg2.addColorStop(1, AIRC + '.25)'); rr(c, TRAY.x + 6, TRAY.y + 6, TRAY.w - 12, TRAY.h - 12, 12, dg2); txt(c, '대기', cxm, cym + 8, '#fff', 24, 'center', 800);
+      if (!S.ever) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); arrow(c, cxm, TRAY.y + TRAY.h + 12, cxm - 40, AY0 - 14, '#ffd60a', 6); c.globalAlpha = 1; tagBox(c, '끌어서 씌워요', cxm - 70, AY0 - 40, '#ffd60a', 20); } }
+    else if (S.on && S.n >= 2 && !S.eqOff) { tagBox(c, '대기를 끌어 보관함으로 걷어 봐요', 470, AY1 + 44, '#ffd60a', 19); }
+    /* 범례 */
+    var ly = 712; dot(c, 470, ly - 6, 6, SUN); txt(c, '햇빛', 484, ly, '#ffe680', 18, 'left', 700); dot(c, 540, ly - 6, 6, REF); txt(c, '반사', 554, ly, REF, 18, 'left', 700);
+    wave(c, 618, ly + 8, 1, 22, IRC); txt(c, '적외선', 632, ly, '#ffb3a1', 18, 'left', 700);
+    txt(c, '모형 · 시간 빠르게 · 점과 물결은 에너지의 흐름', 22, 748, 'rgba(255,255,255,.65)', 16, 'left', 600);
+    graph(c); bars(c);
+  }
+  function inBand(x, y) { return x > SX0 && x < SX1 && y > AY0 - 50 && y < AY1 + 50; }
+  return {
+    step: function (dt) {
+      t += dt; var sp = 1.4; physics(dt * sp); spawn(dt); move(dt);
+      if (S.started) { S.ht += dt * sp; var lh = S.hist[S.hist.length - 1]; if (!lh || S.ht - lh[0] > .2) S.hist.push([S.ht, S.Ts]); if (S.hist.length > 400) S.hist.shift(); }
+      var f = flux(), calm = Math.abs(f.netG) < .6 && Math.abs(f.netA) < .6;
+      S.calm = calm ? S.calm + dt : 0;
+      if (S.started && !S.drag && S.calm > 1 && !S.eq) {
+        S.eq = true;
+        if (S.on) { S.showRef = true; if (!S.eqOn) { S.eqOn = true; S.n = Math.max(S.n, 2); } say('지표 온도가 더 오르지 않아요. 흡수한 햇빛 = 우주로 나간 에너지 → <b>복사 평형</b>. 대기가 없을 때보다 <b>더 높은 온도</b>에서 평형이에요. (지구 평균 약 15 ℃)'); }
+        else if (S.ever) { if (!S.eqOff && S.eqOn) { S.eqOff = true; S.n = Math.max(S.n, 3); } say('다시 <b>복사 평형</b>이에요. 대기가 있을 때보다 지표 온도가 <b>훨씬 낮아요</b>. (달처럼)'); }
+      }
+    },
+    draw: draw,
+    down: function (x, y) {
+      if (!S.on && x > TRAY.x - 20 && x < TRAY.x + TRAY.w + 20 && y > TRAY.y - 20 && y < TRAY.y + TRAY.h + 20) { S.drag = { from: 'tray' }; S.ax = x; S.ay = y; return true; }
+      if (S.on && inBand(x, y)) { S.drag = { from: 'band' }; S.ax = x; S.ay = y; return true; }
+      return false;
+    },
+    move: function (x, y) { if (!S.drag) return; S.ax = Math.max(160, Math.min(W - 160, x)); S.ay = Math.max(40, Math.min(H - 40, y)); },
+    up: function () {
+      if (!S.drag) return; var put = S.ax < SX1 + 40 && S.ay > AY0 - 90 && S.ay < AY1 + 120;
+      S.drag = null; setOn(put);
+      if (!put && !S.ever) { S.hint++; }
+    },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: function () { reset(); }
+  };
+}
+
+/* ============================================================
+   2. 지구의 복사 평형 그림에 숫자 카드 놓기
+   ============================================================ */
+var SLOTS = [
+  { key: 'ref', name: '반사', v: 30, x: 250, y: 150, hint: '햇빛 100 가운데 대기와 지표에서 그대로 튕겨 나가는 양이에요. 반사는 흡수가 아니에요.' },
+  { key: 'air', name: '대기가 흡수', v: 20, x: 140, y: 330, hint: '대기가 흡수하는 햇빛은 지표가 흡수하는 햇빛보다 적어요. 햇빛은 대기를 대부분 통과하니까요.' },
+  { key: 'gnd', name: '지표가 흡수', v: 50, x: 140, y: 560, hint: '흡수하는 햇빛은 지표가 가장 많아요.' },
+  { key: 'out', name: '우주로 방출', v: 70, x: 590, y: 150, hint: '복사 평형이면 흡수한 만큼 방출해요. 흡수한 양은 100에서 반사한 양을 뺀 만큼이에요.' }
+];
+function createBudget() {
+  var W = 1120, H = 760, CARD = [30, 20, 50, 70], TX = 880;
+  var S, out = [], t = 0;
+  function home(i) { return [TX, 200 + i * 120]; }
+  function reset() { S = { cards: CARD.map(function (v, i) { var h = home(i); return { v: v, x: h[0], y: h[1], at: -1, sh: 0 }; }), drag: -1, dx: 0, dy: 0, n: 0, tries: 0, done: false }; }
+  reset();
+  function filled(k) { for (var i = 0; i < S.cards.length; i++) if (S.cards[i].at === k) return S.cards[i]; return null; }
+  function draw(c) {
+    c.clearRect(0, 0, W, H); c.fillStyle = '#0a1320'; c.fillRect(0, 0, W, H);
+    /* 우주·대기·지표 */
+    var sp = c.createLinearGradient(0, 0, 0, 260); sp.addColorStop(0, '#02040b'); sp.addColorStop(1, '#0d1b30'); c.fillStyle = sp; c.fillRect(0, 0, 760, 260);
+    var ag = c.createLinearGradient(0, 260, 0, 460); ag.addColorStop(0, 'rgba(100,190,255,.14)'); ag.addColorStop(.5, 'rgba(100,190,255,.3)'); ag.addColorStop(1, 'rgba(100,190,255,.16)'); c.fillStyle = ag; c.fillRect(0, 260, 760, 200);
+    c.fillStyle = '#4f7a3a'; c.fillRect(0, 620, 760, 140); c.fillStyle = '#1a2a3a'; c.fillRect(0, 460, 760, 160);
+    txt(c, '우주', 740, 36, '#c8d2dc', 22, 'right', 800); txt(c, '대기', 740, 292, '#bfe3ff', 22, 'right', 800); txt(c, '지표', 740, 660, '#fff', 22, 'right', 800);
+    /* 태양 복사 100 */
+    arrow(c, 70, 60, 70, 600, SUN, 14); tagBox(c, '태양 복사 100', 150, 70, SUN, 22);
+    /* 반사 (대기·지표에서) */
+    arrow(c, 90, 300, 200, 104, REF, 8); arrow(c, 110, 600, 270, 190, REF, 5);
+    /* 대기 흡수 · 지표 흡수 지점 */
+    dot(c, 70, 360, 10, SUN); dot(c, 70, 600, 12, SUN);
+    /* 우주로 방출: 지표 일부 + 대기 */
+    wave(c, 520, 600, 1, 500, IRC, .9); wave(c, 600, 300, 1, 220, IRC, .9); arrow(c, 600, 90, 600, 60, IRC, 6);
+    /* 지표 ↔ 대기 (두께로만 · 숫자 없음) */
+    c.globalAlpha = .9; arrow(c, 380, 612, 380, 440, IRC, 16); arrow(c, 470, 440, 470, 608, '#ffb067', 13); c.globalAlpha = 1;
+    tagBox(c, '지표 → 대기', 380, 540, '#ffb3a1', 17); tagBox(c, '대기 → 지표', 470, 500, '#ffd2a8', 17);
+    txt(c, '화살표 두께 = 에너지의 양(대강)', 740, 748, 'rgba(255,255,255,.6)', 16, 'right', 600);
+    /* 빈칸 */
+    SLOTS.forEach(function (s, k) {
+      var f = filled(k), hl = S.drag >= 0 && Math.hypot(S.cards[S.drag].x - s.x, S.cards[S.drag].y - s.y) < 90;
+      rr(c, s.x - 60, s.y - 34, 120, 68, 14, f ? 'rgba(48,209,88,.9)' : (hl ? 'rgba(255,214,10,.3)' : 'rgba(255,255,255,.12)'));
+      if (!f) { c.setLineDash([6, 5]); c.strokeStyle = hl ? '#ffd60a' : 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.roundRect(s.x - 60, s.y - 34, 120, 68, 14); c.stroke(); c.setLineDash([]); txt(c, '?', s.x, s.y + 12, 'rgba(255,255,255,.75)', 34, 'center', 800); }
+      tagBox(c, s.name, s.x, s.y - 50, '#f5f5f7', 18);
+    });
+    /* 카드 */
+    txt(c, '숫자 카드', TX, 120, '#c8d2dc', 22, 'center', 800);
+    S.cards.forEach(function (cd, i) {
+      if (i === S.drag) return; var x = cd.x + (cd.sh > 0 ? Math.sin(t * 60) * 9 * cd.sh : 0), y = cd.y;
+      if (cd.at >= 0) { txt(c, String(cd.v), x, y + 14, '#04210d', 38, 'center', 900); return; }
+      c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 14; rr(c, x - 64, y - 40, 128, 80, 16, '#f5f5f7'); c.restore(); txt(c, String(cd.v), x, y + 14, '#1d1d1f', 42, 'center', 900);
+    });
+    if (S.drag >= 0) { var d = S.cards[S.drag]; c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 20; rr(c, d.x - 64, d.y - 40, 128, 80, 16, '#fff6c0'); c.restore(); txt(c, String(d.v), d.x, d.y + 14, '#1d1d1f', 42, 'center', 900); }
+    if (S.n === 0 && S.drag < 0) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); arrow(c, TX - 90, 200, 680, 170, '#ffd60a', 6); c.globalAlpha = 1; }
+    if (S.done) { rr(c, 790, 600, 320, 140, 16, 'rgba(48,209,88,.18)'); txt(c, '흡수 20 + 50 = 70', 950, 642, '#f5f5f7', 24, 'center', 800); txt(c, '방출 70', 950, 676, '#f5f5f7', 24, 'center', 800); txt(c, '→ 복사 평형', 950, 714, '#30d158', 26, 'center', 900); }
+  }
+  return {
+    step: function (dt) { t += dt; S.cards.forEach(function (cd) { if (cd.sh > 0) cd.sh = Math.max(0, cd.sh - dt * 2); }); },
+    draw: draw,
+    down: function (x, y) { for (var i = S.cards.length - 1; i >= 0; i--) { var cd = S.cards[i]; if (cd.at < 0 && Math.abs(x - cd.x) < 74 && Math.abs(y - cd.y) < 50) { S.drag = i; S.dx = cd.x - x; S.dy = cd.y - y; return true; } } return false; },
+    move: function (x, y) { if (S.drag < 0) return; var cd = S.cards[S.drag]; cd.x = Math.max(60, Math.min(W - 60, x + S.dx)); cd.y = Math.max(40, Math.min(H - 40, y + S.dy)); },
+    up: function () {
+      if (S.drag < 0) return; var i = S.drag, cd = S.cards[i]; S.drag = -1;
+      var k = -1; SLOTS.forEach(function (s, j) { if (!filled(j) && Math.hypot(cd.x - s.x, cd.y - s.y) < 90) k = j; });
+      var h = home(i);
+      if (k < 0) { cd.x = h[0]; cd.y = h[1]; return; }
+      S.tries++;
+      if (SLOTS[k].v === cd.v) { cd.at = k; cd.x = SLOTS[k].x; cd.y = SLOTS[k].y; S.n++; out.push('✓ <b>' + SLOTS[k].name + ' ' + cd.v + '</b>');
+        if (S.n >= 4 && !S.done) { S.done = true; out.push('모두 놓았어요. 흡수한 햇빛 20 + 50 = <b>70</b>, 우주로 방출 <b>70</b> → 흡수 = 방출, <b>복사 평형</b>이에요. (시도 ' + S.tries + '번)'); } }
+      else { cd.x = h[0]; cd.y = h[1]; cd.sh = 1; out.push('다시 · ' + cd.v + '은 「' + SLOTS[k].name + '」 칸의 값이 아니에요. 힌트: ' + SLOTS[k].hint); }
+    },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+window.WX3 = { createGreen: createGreen, createBudget: createBudget, eqT: eqT };
+})();
+
+/* 날씨와 기후 변화 3차시 「지구와 달의 온도 차이와 온실 효과」 · 장면 그림과 실험 연결
+   실험: wx3-core.js 의 WX3.createGreen (대기 씌우기) · WX3.createBudget (복사 평형 숫자 카드)
+   과학 약속: 지구와 달은 태양까지 거리가 거의 같고, 평균 온도 차이는 대기의 유무 때문이다.
+   대기(온실 기체)는 지표 복사(적외선)를 흡수했다가 위·아래로 다시 방출한다 → 지표는 더 높은 온도에서 복사 평형.
+   유리 뚜껑처럼 가두는 그림은 쓰지 않는다. 지구 전체로는 흡수 70 = 방출 70.
+   달 온도는 숫자 없이 「훨씬 차가움」. 크기·거리 비율 아님(화면에 밝힘).
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-green','#greenCv','#greenLog','#greenRe',function(){return WX3.createGreen()});
+bindLab('sc-budget','#budgetCv','#budgetLog','#budgetRe',function(){return WX3.createBudget()});
+}catch(e){console.error(e)}
+
+try{
+var SUNC='#ffd60a',IRC='#ff6b4a',AIR='rgba(100,190,255,';
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 물결(적외선): (x,y)에서 (dx,dy) 방향으로 길이 len */
+function irWave(c,x,y,dx,dy,len,col,w){var L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;c.strokeStyle=col||IRC;c.lineWidth=w||4;c.lineCap='round';c.beginPath();for(var q=0;q<=len;q+=3){var s=Math.sin(q*.45)*6,xx=x+ux*q-uy*s,yy=y+uy*q+ux*s;if(q)c.lineTo(xx,yy);else c.moveTo(xx,yy)}c.stroke()}
+/* 행성: 지구(대기 있음) · 달(대기 없음) */
+function earth(c,x,y,r,glow){if(glow){var g=c.createRadialGradient(x,y,r*.9,x,y,r*1.28);g.addColorStop(0,AIR+'.55)');g.addColorStop(1,AIR+'0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.3,0,6.283);c.fill()}
+  var e=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);e.addColorStop(0,'#5fb0ff');e.addColorStop(1,'#1a4f8a');c.fillStyle=e;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
+  c.save();c.beginPath();c.arc(x,y,r,0,6.283);c.clip();c.fillStyle='#4f8a3a';c.beginPath();c.ellipse(x-r*.25,y-r*.1,r*.35,r*.5,.4,0,6.283);c.fill();c.beginPath();c.ellipse(x+r*.4,y+r*.3,r*.3,r*.22,-.3,0,6.283);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(x+r*.1,y-r*.55,r*.45,r*.1,.1,0,6.283);c.fill();c.restore()}
+function moon(c,x,y,r){var m=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);m.addColorStop(0,'#d9d9de');m.addColorStop(1,'#6e6e76');c.fillStyle=m;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
+  [[-.3,-.2,.18],[.3,.25,.14],[.1,-.45,.1],[-.2,.45,.12]].forEach(function(k){dot(c,x+k[0]*r,y+k[1]*r,k[2]*r,'rgba(90,90,100,.45)')})}
+function thermo(c,x,y,h,fr,col){rr(c,x-10,y,20,h,10,'rgba(255,255,255,.85)');rr(c,x-6,y+h-(h-8)*fr-4,12,(h-8)*fr+4,6,col||'#ff453a');dot(c,x,y+h+8,14,col||'#ff453a')}
+
+/* 도입 · 컵 실험 → 지구와 달도 복사 평형 → 온도 차이 (달 온도 숫자 없음) */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function draw(t){
+    c.fillStyle='#05080f';c.fillRect(0,0,W,H);sparkles(c,W,H,t*.2,40,'#fff');
+    if(st<=1){
+      /* 컵 실험 다시 보기: 전등 → 컵, 컵 → 주변 */
+      dot(c,250,170,46,'#fff3b0');label(c,'전등',250,100,'#ffe680',24,'center',800);
+      c.fillStyle='#c9ced6';c.beginPath();c.moveTo(500,380);c.lineTo(660,380);c.lineTo(640,600);c.lineTo(520,600);c.closePath();c.fill();
+      label(c,'검은 컵',580,640,'#f5f5f7',22,'center',800);
+      for(var k=0;k<3;k++){var p=(t*.8+k/3)%1;c.globalAlpha=.4+.6*(1-p);arrow(c,290+p*40,200+p*30,290+(p+.25)*200,200+(p+.25)*180,SUNC,6);c.globalAlpha=1}
+      label(c,'흡수',420,250,SUNC,24,'center',800);
+      for(k=0;k<3;k++){var q=(t*.8+k/3)%1;c.globalAlpha=1-q;irWave(c,680,420+k*50,1,0,60+q*120,IRC,4);c.globalAlpha=1}
+      label(c,'방출',820,400,'#ffb3a1',24,'center',800);
+      if(st===1){tag(c,'흡수 = 방출 → 온도 일정',580,720,'#30d158',28)}
+      return;
+    }
+    /* 2·3단계: 지구와 달 */
+    var sg=c.createRadialGradient(-40,380,20,-40,380,300);sg.addColorStop(0,'#fff6c0');sg.addColorStop(.35,'#ffd60a');sg.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=sg;c.fillRect(0,0,320,760);
+    label(c,'태양',40,170,SUNC,26,'left',800);
+    earth(c,500,400,110,true);moon(c,900,230,60);
+    label(c,'지구',500,560,'#f5f5f7',28,'center',800);label(c,'달',900,336,'#f5f5f7',28,'center',800);
+    [[500,400,110],[900,230,60]].forEach(function(o,i){
+      for(var k=0;k<2;k++){var p=(t*.7+k/2+i*.3)%1;c.globalAlpha=.4+.6*(1-p);arrow(c,o[0]-o[2]-170+p*60,o[1]-40+k*80,o[0]-o[2]-30+p*20,o[1]-40+k*80,SUNC,6);c.globalAlpha=1}
+      for(k=0;k<2;k++){var q=(t*.7+k/2+i*.3)%1;c.globalAlpha=1-q;irWave(c,o[0]+(k?1:-1)*o[2]*.5,o[1]-o[2]-8,0,-1,40+q*80,IRC,4);c.globalAlpha=1}
+    });
+    tag(c,'흡수 = 방출 · 복사 평형',700,660,'#30d158',24);
+    if(st>=3){
+      thermo(c,690,430,120,.72,'#ff453a');tag(c,'약 15 ℃',690,406,'#ffb067',24);
+      thermo(c,1070,160,120,.2,'#64d2ff');tag(c,'훨씬 차가움',1060,136,'#64d2ff',22);
+      c.globalAlpha=.6+.4*Math.sin(t*3);label(c,'?',700,110,'#ffd60a',80,'center',900);c.globalAlpha=1;
+    }
+    label(c,'크기·거리 비율 아님',W-24,746,'rgba(255,255,255,.75)',20,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 자료 · 태양, 지구, 달 (거리 비율 아님) */
+(function(){
+  var cv=$('#dataCv');if(!cv)return;var W=1120,H=880,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function draw(t){
+    c.fillStyle='#05080f';c.fillRect(0,0,W,H);sparkles(c,W,H,t*.2,30,'#fff');
+    var sg=c.createRadialGradient(-60,440,30,-60,440,340);sg.addColorStop(0,'#fff6c0');sg.addColorStop(.35,'#ffd60a');sg.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=sg;c.fillRect(0,0,360,880);
+    label(c,'태양',40,200,SUNC,30,'left',800);
+    earth(c,760,440,130,st>=3);moon(c,951,331,52);
+    c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.ellipse(760,440,250,170,0,0,6.283);c.stroke();c.setLineDash([]);
+    label(c,'지구',760,640,'#f5f5f7',30,'center',800);label(c,'달',951,412,'#f5f5f7',30,'center',800);
+    if(st>=1){arrow(c,150,760,650,760,'#f5f5f7',5);arrow(c,650,760,150,760,'#f5f5f7',5);tag(c,'약 1억 5천만 km (둘 다)',420,740,'#f5f5f7',26)}
+    if(st>=2){thermo(c,560,330,140,.72,'#ff453a');thermo(c,1070,370,110,.2,'#64d2ff')}
+    if(st>=3){c.globalAlpha=.6+.4*Math.sin(t*3);tag(c,'대기',760,280,'#64d2ff',28);c.globalAlpha=1;tag(c,'대기 거의 없음',951,250,'#ff9f0a',22)}
+    label(c,'크기·거리 비율 아님',W-20,866,'rgba(255,255,255,.75)',22,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-data',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 개념 · 온실 효과 과정 (단계마다 화살표가 하나씩 생김, 두께로만 양을 표시) */
+(function(){
+  var cv=$('#conceptCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  var AY0=250,AY1=420,GY=610;
+  function flow(x1,y1,x2,y2,t,col,w,ir){var L=Math.hypot(x2-x1,y2-y1);c.globalAlpha=.35;if(ir){irWave(c,x1,y1,x2-x1,y2-y1,L-14,col,w)}else{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}c.globalAlpha=1;arrow(c,x2-(x2-x1)/L*30,y2-(y2-y1)/L*30,x2,y2,col,w);
+    for(var k=0;k<3;k++){var p=(t*.6+k/3)%1;dot(c,x1+(x2-x1)*p,y1+(y2-y1)*p,w*.7,col)}}
+  function draw(t){
+    var g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0f2a48');c.fillStyle=g;c.fillRect(0,0,W,GY);
+    var ag=c.createLinearGradient(0,AY0,0,AY1);ag.addColorStop(0,AIR+'.12)');ag.addColorStop(.5,AIR+(st>=3?'.4)':'.22)'));ag.addColorStop(1,AIR+'.14)');c.fillStyle=ag;c.fillRect(0,AY0,W,AY1-AY0);
+    label(c,'대기',20,AY0+34,'#bfe3ff',24,'left',800);label(c,'우주',20,40,'#c8d2dc',24,'left',800);
+    c.fillStyle='#4f7a3a';c.fillRect(0,GY,W,H-GY);label(c,'지표',20,GY+44,'#fff',24,'left',800);
+    var sg=c.createRadialGradient(120,0,10,120,0,160);sg.addColorStop(0,'#fff6c0');sg.addColorStop(.4,'#ffd60a');sg.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=sg;c.fillRect(0,0,300,170);label(c,'태양',190,40,SUNC,22,'left',800);
+    if(st>=1){flow(150,90,250,GY-8,t,SUNC,12);if(st===1){c.globalAlpha=.4+.4*Math.sin(t*4);c.fillStyle='#ff9f43';c.fillRect(150,GY,240,18);c.globalAlpha=1;tag(c,'지표가 데워져요',300,GY+80,'#ffb067',22)}}
+    if(st>=2){flow(420,GY-6,420,st>=3?(AY0+AY1)/2:60,t,IRC,12,true);tag(c,'적외선',500,GY-60,'#ffb3a1',22)}
+    if(st>=3){for(var k=0;k<7;k++){c.globalAlpha=.35+.6*Math.abs(Math.sin(t*3+k));dot(c,380+k*20-60,(AY0+AY1)/2+Math.sin(k)*20,7,'#64d2ff');c.globalAlpha=1}tag(c,'온실 기체가 흡수',420,AY0-22,'#64d2ff',22)}
+    if(st>=4){flow(700,AY0+10,700,60,t,IRC,10,true);flow(820,AY1-10,820,GY-6,t,'#ffb067',10,true);tag(c,'위(우주)로',780,110,'#ffb3a1',20);tag(c,'아래(지표)로',920,GY-70,'#ffd2a8',20)}
+    if(st>=4){flow(520,GY-6,560,60,t,IRC,4,true);}
+    if(st>=5){thermo(c,1040,GY-170,140,.75,'#ff453a');tag(c,'더 높은 온도에서 평형',900,GY+80,'#30d158',22);tag(c,'우주로: 흡수한 만큼',900,40,'#30d158',20)}
+    label(c,'크기·두께 비율 아님',W-16,H-14,'rgba(255,255,255,.75)',18,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-concept',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 표지 모션: 햇빛을 받는 지구(옅은 대기)와 달 (숫자·화살표 없음) */
+COVER=function(c,W,H,t){
+  c.fillStyle='#02040a';c.fillRect(0,0,W,H);
+  for(var i=0;i<80;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.2+i));dot(c,a*W,b*H*.75,1.4+((i*13)%3)/2,'#fff')}c.globalAlpha=1;
+  var sg=c.createRadialGradient(W*.55,-200,40,W*.55,-200,900);sg.addColorStop(0,'rgba(255,230,140,.35)');sg.addColorStop(1,'rgba(255,230,140,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
+  var r=210+6*Math.sin(t*.6);earth(c,1380,440,r,true);
+  moon(c,1740,250+10*Math.sin(t*.4),70);
+  label(c,'?',1560,700,'#ffd60a',90,'center',900);
+};
+
+/* 정리 카드 */
+END=[
+  /* ① 거리는 비슷 · 대기 유무 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');earth(c,w*.3,h*.5,60,true);moon(c,w*.72,h*.5,40);
+    label(c,'대기 ○',w*.3,h*.5+104,'#64d2ff',20,'center',800);label(c,'대기 ×',w*.72,h*.5+80,'#ff9f0a',20,'center',800);
+    c.globalAlpha=.5+.5*Math.sin(t*3);arrow(c,w*.3-90,40,w*.3-50,h*.5-50,SUNC,5);arrow(c,w*.72-80,40,w*.72-40,h*.5-36,SUNC,5);c.globalAlpha=1},
+  /* ② 대기가 흡수 → 위·아래로 다시 방출 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');c.fillStyle=AIR+'.3)';c.fillRect(16,h*.32,w-32,h*.22);c.fillStyle='#4f7a3a';c.fillRect(16,h*.78,w-32,h*.18);
+    var p=(t*.6)%1;irWave(c,w*.3,h*.78,0,-1,h*.78-h*.43-10,IRC,4);irWave(c,w*.6,h*.43,0,-1,h*.43-30,IRC,4);irWave(c,w*.75,h*.5,0,1,h*.78-h*.5-6,'#ffb067',4);
+    dot(c,w*.3,h*.78-(h*.78-h*.43)*p,6,IRC);label(c,'위로',w*.6,24,'#ffb3a1',18,'center',800);label(c,'아래로',w*.86,h*.7,'#ffd2a8',18,'center',800);label(c,'대기',30,h*.32+26,'#bfe3ff',18,'left',800)},
+  /* ③ 흡수 70 = 방출 70 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var b=.5+.5*Math.sin(t*2);
+    rr(c,w*.18,h*.3,w*.22,h*.5,10,'rgba(255,214,10,.85)');rr(c,w*.6,h*.3,w*.22,h*.5,10,'rgba(255,107,74,.85)');
+    label(c,'흡수 70',w*.29,h*.25,SUNC,22,'center',800);label(c,'방출 70',w*.71,h*.25,'#ffb3a1',22,'center',800);
+    c.globalAlpha=.6+.4*b;label(c,'=',w*.5,h*.6,'#30d158',48,'center',900);c.globalAlpha=1}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="weather-games.js?v=20261216c3"></script>
+<script src="../../coverfx.js?v=20261216c3"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261216c3"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
