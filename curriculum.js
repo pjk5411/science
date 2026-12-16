@@ -134,6 +134,7 @@ export const UNITS = [
       { id: 'electricity-3', n: 3, title: '전류와 전압', std: ['9과14-02'], page: 'lesson3.html' },
       { id: 'electricity-4', n: 4, title: '전류, 전압, 저항 사이의 관계', std: ['9과14-02'], page: 'lesson4.html' },
       { id: 'electricity-5', n: 5, title: '옴의 법칙과 도체·부도체·반도체', std: ['9과14-02'], page: 'lesson5.html' },
+      { id: 'weather-6', n: 6, title: '위도별 에너지와 대기 대순환의 역할', std: ['9과17-02'], page: 'lesson6.html' },
       { id: 'electricity-6', n: 6, title: '저항의 직렬연결과 병렬연결', std: ['9과14-03'], page: 'lesson6.html' },
       { id: 'electricity-7', n: 7, title: '전기 에너지의 전환과 소비 전력', std: ['9과14-03'], page: 'lesson7.html' },
       { id: 'electricity-8', n: 8, title: '코일 주위의 자기장', std: ['9과14-04'], page: 'lesson8.html' },

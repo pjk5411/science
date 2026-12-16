@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216d1';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216e1';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1093,6 +1093,7 @@ export const SIMS = {
   'sim-wx-probe': wxSim(1, 'createProbe', '그래프에 예상 선을 그려도 좋아요. 풍선을 위로 끌어 올리고, 터지면 로켓을 끌어 올려요. 다 재면 그래프가 꺾이는 곳 3곳을 눌러요.'), 'sim-wx-layer': wxSim(1, 'createLayers', '현상 카드를 끌어 알맞은 층에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-wx-cup': wxSim(2, 'createCup', '등을 좌우로 끌어 거리를 정하고 [등 켜기]를 눌러요. 온도가 더 오르지 않을 때까지 지켜본 뒤 [새 실험]으로 거리를 바꿔 다시 해요.'), 'sim-wx-mark': wxSim(2, 'createMark', '노란 손잡이를 끌어 온도가 일정해지기 시작하는 때에 맞추고 [확인하기]를 눌러요.'),
   'sim-wx-trend': wxSim(4, 'createTrend', '위 단추로 자료를 고르고, 그래프 위에서 끌어 자로 추세선을 그어요. 세 자료 모두 해 봐요.'), 'sim-wx-gh': wxSim(4, 'createGreenhouse', '공장이나 자동차에서 온실 기체를 끌어 대기에 넣어요. 숲으로 끌면 빠져요. 들어옴·나감과 온도를 봐요.'), 'sim-wx-dis': wxSim(4, 'createDisaster', '가운데 「지구 평균 기온 상승」에서 끌어 재난 카드로 선을 이어요. 관계없는 카드도 있어요.'),
+  'sim-wx-beam': wxSim(6, 'createBeam', '노란 손잡이로 햇빛 다발을 위아래로 끌어요. 같은 햇빛이 비추는 땅 넓이와 땅 한 칸이 받는 에너지를 적도와 비교해요.'), 'sim-wx-lat': wxSim(6, 'createLat', '빨간 핀을 적도에서 북극까지 끌어 옮겨요. 점이 모이면 초록 경계선을 끌어 흡수 = 방출인 곳에 놓아요.'), 'sim-wx-carry': wxSim(6, 'createCarry', '왼쪽 위 대순환 스위치를 눌러 껐다 켜요. 저위도·고위도 온도와 온도 차가 어떻게 변하다 멈추는지 지켜봐요.'),
   'sim-wx-sail': wxSim(5, 'createSail', '배를 위아래(남북)로 끌어 위도를 골라요. 바람이 배를 동서로 밀어요. 아메리카에 갔다가 출발한 항구 쪽으로 돌아와요.'), 'sim-wx-cell': wxSim(5, 'createCell', '오른쪽 대기 속을 눌러 연기를 놓아요. 어디서 올라가고 내려오는지, 땅 가까이에서는 어느 쪽으로 가는지 봐요.'),
   'sim-wx-green': wxSim(3, 'createGreen', '보관함의 대기를 끌어 씌우고 지표 온도가 멈출 때까지 기다려요. 그다음 대기를 끌어 보관함으로 걷어요.'), 'sim-wx-budget': wxSim(3, 'createBudget', '숫자 카드 30·20·50·70을 끌어 알맞은 칸에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-rx-gas9': rx9Sim('createGas', '주사기 밀대를 끌어 수소·산소 부피를 정하고 [기체 넣기], [점화하기]. 피스톤 눈금을 읽고 표의 ?를 눌러요.'), 'sim-rx-box9': rx9Sim('createBox', '맨 앞 상자 위 ↕ 손잡이로 상자 크기를 바꾸고 [반응시키기]. 상자마다 분자 수를 비교해요.'), 'sim-rx-sw9': rx9Sim('createSw', '위에서 반응을 고르고, 노란 화살표를 끌어 반응 후 부피를 예상한 뒤 [점화하기]를 눌러요.'),
