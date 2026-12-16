@@ -6,6 +6,7 @@ const CN = { xl: 200, xr: 900, yb: 400, ys: 190 };
 const E6 = { gate: true, id: 'conn', n: 6, title: '직렬·병렬 스피드', link: '6차시 저항의 직렬연결과 병렬연결',
   how: '같은 전구를 연결한 회로가 나와요. 그림에서 전류가 흐르는 길을 보고 알맞은 답을 눌러요. 40초 동안 계속돼요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 전구는 모두 같고, 도선의 저항은 무시해요.',
+  ph: '예) 직렬은 전류가 지나는 길이 하나예요. 다음에는 길이 갈라지는지부터 확인하고 답할래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return [0, 1, 2].map((i) => '<button class="gb" data-r="s' + i + '" style="width:100%">·</button>').join(''); },
   bind() { [0, 1, 2].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); this.labels(); },

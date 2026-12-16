@@ -19,6 +19,7 @@ const CHG_Q = [
 const RXG = { gate: true, id: 'chg', n: 1, title: '변화 감식반', link: '1차시 물질의 변화',
   how: '사건 카드를 아래 세 칸 중 하나로 끌어 놓고, 그렇게 판단한 근거를 골라요. 60초 동안 계속돼요.',
   note: '기록 기준: 분류와 근거를 모두 맞히면 +1, 하나라도 틀리면 −1이에요. 높을수록 위예요.',
+  ph: '예) 새로운 물질이 생기면 화학 변화로 나눴어요. 다음에는 모양만 변하는지 성질이 변하는지 먼저 살펴볼래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ''; },
   init() { this.ok = 0; this.no = 0; this.left = 60; this.fb = ''; this.good = true; this.pool = CHG_Q.slice().sort(() => Math.random() - .5); this.k = 0; this.next(); let last = performance.now();

@@ -7,6 +7,7 @@ const RAIL_R = [[25, 20], [25, 35], [40, 10]];
 const H7 = { gate: true, id: 'rail', n: 7, title: '철로 틈 설계', link: '7차시 열팽창',
   how: '레일을 까는 날의 온도와 레일 길이를 보고, 레일 사이의 틈(mm)을 정해요. 한여름(레일 60 ℃)에 틈이 0보다 작아지면 레일이 휘어 버려요. 한겨울(영하 20 ℃)에는 틈이 넓어져 덜컹거려요. 휘지 않는 범위에서 가장 좁게!',
   note: '기록 기준: 세 구간의 겨울 틈을 더한 값(mm)이에요. 작을수록 위예요. 레일이 휘면 30 mm가 더해져요. 철의 실제 열팽창 정도로 계산해요.',
+  ph: '예) 한여름에는 레일이 늘어나니까 틈을 남겨야 해요. 다음에는 겨울 틈이 너무 크지 않게 줄여 볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + ' mm',
   ui() { return '<div class="grow"><span>틈</span><input type="range" min="0" max="30" step="0.5" value="10" data-r="g"><span class="val" data-r="gv">10.0 mm</span></div><button class="gb" data-r="lay">깔기</button>'; },
   bind() { const g = CTL.querySelector('[data-r=g]'); g.oninput = () => { this.gap = +g.value; CTL.querySelector('[data-r=gv]').textContent = this.gap.toFixed(1) + ' mm'; this.draw(); };

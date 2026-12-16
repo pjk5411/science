@@ -65,6 +65,7 @@ const randn = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283
 const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차시 온도와 입자 운동',
   how: '세 상자에 같은 기체가 들어 있고 온도만 달라요. 입자의 움직임을 보고 온도가 가장 높은 상자부터 차례로 눌러요. 「자취 보기」를 켜면 노란 입자가 지나간 길이 보여요. 같은 시간에 더 먼 길을 가면 더 빠른 거예요.',
   note: '기록 기준: 5단계를 모두 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 입자의 빠르기는 실제 비율 그대로예요.',
+  ph: '예) 입자가 빠르게 움직이는 상자가 온도가 높다고 생각하고 골랐어요. 다음에는 자취의 길이도 같이 비교해 볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + '초',
   rounds: [[-170, 30, 400], [-100, 50, 300], [-50, 60, 220], [-20, 70, 200], [0, 80, 180]],
   ui() { return '<button class="gb gh" data-r="trail">자취 보기</button><button class="gb gh" data-r="undo">다시 고르기</button><button class="gb" data-r="next" style="display:none">다음 단계 → <span data-r=nexttxt></span></button>'; },
@@ -74,7 +75,7 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
     CTL.querySelector('[data-r=next]').onclick = () => this.advance();
   },
   init() { this.r = 0; this.t = 0; this.pen = 0; this.trail = this.trail || false; this.lock = false; this.newRound(); this.timer(); },
-  geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 70, w: w, h: H - 160 }; },
+  geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 100, w: w, h: H - 190 }; },
   newRound() {
     const T = this.rounds[this.r].slice(); for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T[i], T[j]] = [T[j], T[i]]; }
     this.pick = []; this.reveal = false; this.lock = false;
@@ -130,6 +131,7 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
 const H2 = { gate: true, id: 'mix', n: 2, title: '최종 온도 맞히기', link: '2차시 열평형',
   how: '두 비커의 물을 큰 통에 부어 섞어요. 섞은 뒤 몇 ℃에서 열평형이 될지 막대를 움직여 고르고 「섞기」를 눌러요. 질량이 큰 쪽의 온도에 더 가까워져요.',
   note: '기록 기준: 다섯 판에서 예상 온도와 실제 열평형 온도의 차이를 모두 더한 값이에요. 작을수록 위예요. 열은 밖으로 빠져나가지 않아요.',
+  ph: '예) 질량이 큰 물 쪽의 온도에 가깝게 섞인다고 생각했어요. 다음에는 두 물의 질량 차이를 더 따져 볼래요.',
   better: 'low', fmt: (v) => '오차 ' + v.toFixed(1) + ' ℃',
   ui() { return '<div class="grow"><span>예상</span><input type="range" min="0" max="100" step="1" value="50" data-r="g"><span class="val" data-r="gv">50 ℃</span></div><button class="gb" data-r="mix">섞기</button>'; },
   bind() {
@@ -193,6 +195,7 @@ const feelTc = (e, T) => (1000 * 33 + e * T) / (1000 + e);
 const H3 = { gate: true, id: 'feel', n: 3, title: '어느 쪽이 더 차가울까?', link: '3차시 전도',
   how: '두 물체를 손으로 만진다고 생각해요. 재질과 온도를 보고 더 차갑게 느껴질 쪽을 눌러요. 온도가 같으면 열을 잘 전도하는 쪽이 더 차갑게 느껴져요. 온도가 다르면 잘 생각해 보세요!',
   note: '기록 기준: 8문제를 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 느끼는 온도는 실제 피부와 물질의 열 성질로 계산해요.',
+  ph: '예) 온도가 같으면 열이 잘 전해지는 물체가 더 차갑게 느껴져요. 다음에는 재질부터 먼저 살펴볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + '초',
   ui() { return ''; }, bind() {},
   init() { this.r = 0; this.t = 0; this.pen = 0; this.lock = false; this.newRound(); let last = performance.now();
@@ -239,6 +242,7 @@ const SORT_Q = [
 const H4 = { gate: true, id: 'sort', n: 4, title: '열 이동 분류왕', link: '4차시 대류와 복사',
   how: '생활 속 상황이 하나씩 나와요. 열이 주로 어떤 방식으로 이동하는지 전도·대류·복사 중 하나를 빠르게 눌러요. 40초 동안 계속돼요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요.',
+  ph: '예) 공기나 물이 움직이며 열을 옮기면 대류로 골랐어요. 헷갈리면 물질이 직접 움직이는지부터 확인할래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ['전도', '대류', '복사'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:120px">' + n + '</button>').join(''); },
   bind() { [0, 1, 2].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.pick(i); }); },
@@ -274,6 +278,7 @@ const WON = (n) => n.toLocaleString('ko-KR') + '원', BUDGET = 15000;
 const H5 = { gate: true, id: 'cup', n: 5, title: '보온 컵 설계', link: '5차시 단열',
   how: '85 ℃ 코코아를 담을 컵을 설계해요. 줄마다 하나씩 골라요. 예산은 15,000원이에요. 가장 비싼 것만 고른다고 가장 따뜻하지는 않아요. 다 고르면 「10분 기다리기」를 눌러요. 은색 코팅은 이중벽일 때 벽 사이의 복사를 막아요. 슬리브는 한 겹 벽일 때 손으로 가는 전도를 줄여요.',
   note: '기록 기준: 10분 뒤 코코아의 온도예요. 높을수록 위예요. 식는 빠르기는 실제 컵들과 비슷하게 맞췄어요.',
+  ph: '예) 벽 사이를 진공으로 하면 열이 덜 전해져요. 다음에는 예산을 어디에 쓰면 가장 따뜻할지 다시 나눠 볼래요.',
   better: 'high', fmt: (v) => v.toFixed(1) + ' ℃',
   ui() { return '<button class="gb" data-r="run">10분 기다리기</button>'; },
   bind() { CTL.querySelector('[data-r=run]').onclick = () => this.run(); },
@@ -297,7 +302,7 @@ const H5 = { gate: true, id: 'cup', n: 5, title: '보온 컵 설계', link: '5�
         text(o[0], x + (bw - 10) / 2, y + 36, on ? '#fff' : '#d1d1d6', 19, 'center'); text(WON(o[1]), x + (bw - 10) / 2, y + 64, on ? '#fff' : '#8e8e93', 17, 'center'); }); });
     const c$ = this.cost(); text('쓴 돈 ' + WON(c$) + ' / ' + WON(BUDGET), 20, 540, c$ > BUDGET ? '#FF453A' : '#FFD60A', 24, 'left');
     // 오른쪽: 온도계와 그래프
-    const gx = W * .68, gy = 80, gw = W * .29, gh = 380; cx.strokeStyle = '#8e8e93'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(gx, gy); cx.lineTo(gx, gy + gh); cx.lineTo(gx + gw, gy + gh); cx.stroke();
+    const gx = W * .68, gy = 115, gw = W * .29, gh = 350; cx.strokeStyle = '#8e8e93'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(gx, gy); cx.lineTo(gx, gy + gh); cx.lineTo(gx + gw, gy + gh); cx.stroke();
     const Y = (T) => gy + gh - (T - 20) / 70 * gh; [20, 40, 60, 80].forEach((T) => text(String(T), gx - 6, Y(T) + 5, '#6e6e73', 14, 'right'));
     text('0', gx, gy + gh + 18, '#6e6e73', 14, 'center'); text('10분', gx + gw, gy + gh + 18, '#6e6e73', 14, 'center');
     if (this.anim >= 0) { cx.strokeStyle = '#FF6A3D'; cx.lineWidth = 4; cx.beginPath(); const N = 60, up = Math.round(N * this.anim);
@@ -316,6 +321,7 @@ const PACK_M = [['물', 1.0, 4186, '#64D2FF'], ['모래', 1.6, 830, '#E3B04B'], 
 const H6 = { gate: true, id: 'pack', n: 6, title: '찜질팩 만들기', link: '6차시 비열',
   how: '찜질팩에 넣을 재료를 누르고, 아래 막대로 얼마나 채울지 정해요. 「데우고 재기」를 누르면 전자레인지로 똑같은 열을 준 뒤 식는 모습을 보여 줘요. 60 ℃가 넘으면 화상 위험이라 실패예요. 40 ℃ 이상을 오래 지킬수록 좋아요.',
   note: '기록 기준: 찜질팩이 40 ℃ 이상을 유지한 시간(분)이에요. 높을수록 위예요. 재료의 실제 비열과 밀도로 계산해요.',
+  ph: '예) 비열이 큰 재료는 열을 더 많이 품어요. 다음에는 채우는 양을 바꿔서 40 ℃ 유지 시간을 비교해 볼래요.',
   better: 'high', fmt: (v) => v.toFixed(1) + '분',
   ui() { return '<div class="grow"><span>채우기</span><input type="range" min="20" max="100" step="2" value="60" data-r="f"><span class="val" data-r="fv">60 %</span></div><button class="gb" data-r="run">데우고 재기</button>'; },
   bind() { const f = CTL.querySelector('[data-r=f]'); f.oninput = () => { this.fill = +f.value; CTL.querySelector('[data-r=fv]').textContent = f.value + ' %'; this.draw(); };
@@ -354,6 +360,7 @@ const RAIL_R = [[25, 20], [25, 35], [40, 10]];
 const H7 = { gate: true, id: 'rail', n: 7, title: '철로 틈 설계', link: '7차시 열팽창',
   how: '레일을 까는 날의 온도와 레일 길이를 보고, 레일 사이의 틈(mm)을 정해요. 한여름(레일 60 ℃)에 틈이 0보다 작아지면 레일이 휘어 버려요. 한겨울(영하 20 ℃)에는 틈이 넓어져 덜컹거려요. 휘지 않는 범위에서 가장 좁게!',
   note: '기록 기준: 세 구간의 겨울 틈을 더한 값(mm)이에요. 작을수록 위예요. 레일이 휘면 30 mm가 더해져요. 철의 실제 열팽창 정도로 계산해요.',
+  ph: '예) 한여름에는 레일이 늘어나니까 틈을 남겨야 해요. 다음에는 겨울 틈이 너무 크지 않게 줄여 볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + ' mm',
   ui() { return '<div class="grow"><span>틈</span><input type="range" min="0" max="30" step="0.5" value="10" data-r="g"><span class="val" data-r="gv">10.0 mm</span></div><button class="gb" data-r="lay">깔기</button>'; },
   bind() { const g = CTL.querySelector('[data-r=g]'); g.oninput = () => { this.gap = +g.value; CTL.querySelector('[data-r=gv]').textContent = this.gap.toFixed(1) + ' mm'; this.draw(); };
@@ -408,6 +415,7 @@ const SURV_Q = [
 const H8 = { gate: true, id: 'surv', n: 8, title: '열 단원 서바이벌', link: '8차시 단원 정리',
   how: '문제가 나오면 10초 안에 답을 눌러요. 틀리거나 시간이 지나면 하트가 하나 줄어요. 하트 세 개가 다 없어질 때까지, 또는 모든 문제를 풀 때까지 계속돼요.',
   note: '기록 기준: 맞힌 개수예요. 높을수록 위예요.',
+  ph: '예) 열이 이동하는 방식을 헷갈려서 틀렸어요. 다음에는 전도·대류·복사의 차이를 먼저 떠올리고 누를래요.',
   better: 'high', fmt: (v) => v + '문제',
   ui() { return ''; }, bind() {},
   init() { this.ok = 0; this.life = 3; this.deck = SURV_Q.slice().sort(() => Math.random() - .5); this.lock = false; this.next();

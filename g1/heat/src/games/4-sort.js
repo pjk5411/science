@@ -11,6 +11,7 @@ const SORT_Q = [
 const H4 = { gate: true, id: 'sort', n: 4, title: '열 이동 분류왕', link: '4차시 대류와 복사',
   how: '생활 속 상황이 하나씩 나와요. 열이 주로 어떤 방식으로 이동하는지 전도·대류·복사 중 하나를 빠르게 눌러요. 40초 동안 계속돼요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요.',
+  ph: '예) 공기나 물이 움직이며 열을 옮기면 대류로 골랐어요. 헷갈리면 물질이 직접 움직이는지부터 확인할래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ['전도', '대류', '복사'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:120px">' + n + '</button>').join(''); },
   bind() { [0, 1, 2].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.pick(i); }); },

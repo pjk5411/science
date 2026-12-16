@@ -29,6 +29,7 @@ const SURV_Q = [
 const H8 = { gate: true, id: 'surv', n: 8, title: '열 단원 서바이벌', link: '8차시 단원 정리',
   how: '문제가 나오면 10초 안에 답을 눌러요. 틀리거나 시간이 지나면 하트가 하나 줄어요. 하트 세 개가 다 없어질 때까지, 또는 모든 문제를 풀 때까지 계속돼요.',
   note: '기록 기준: 맞힌 개수예요. 높을수록 위예요.',
+  ph: '예) 열이 이동하는 방식을 헷갈려서 틀렸어요. 다음에는 전도·대류·복사의 차이를 먼저 떠올리고 누를래요.',
   better: 'high', fmt: (v) => v + '문제',
   ui() { return ''; }, bind() {},
   init() { this.ok = 0; this.life = 3; this.deck = SURV_Q.slice().sort(() => Math.random() - .5); this.lock = false; this.next();

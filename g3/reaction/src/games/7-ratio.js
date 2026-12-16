@@ -60,9 +60,9 @@ const RATIOG = { gate: true, id: 'ratio', n: 7, title: '산소 추 맞추기', l
     cx.clearRect(0, 0, W, H); if (!this.q) return;
     const g = this.geo(), k = g.k, px = g.px, py = g.py, L = g.L;
     // 문제 카드
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .05, H * .09, W * .9, H * .17, 14); cx.fill();
-    text(this.q[0], W / 2, H * .09 + 40 * k, '#fff', Math.round(28 * k), 'center');
-    text(this.q[1], W / 2, H * .09 + 78 * k, '#FFD60A', Math.round(26 * k), 'center');
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .05, H * .125, W * .9, H * .17, 14); cx.fill();
+    text(this.q[0], W / 2, H * .125 + 40 * k, '#fff', Math.round(28 * k), 'center');
+    text(this.q[1], W / 2, H * .125 + 78 * k, '#FFD60A', Math.round(26 * k), 'center');
     // 받침대 (윗접시 저울)
     cx.fillStyle = '#5a5a5e'; cx.beginPath(); cx.moveTo(px - 26 * k, H * .93); cx.lineTo(px + 26 * k, H * .93); cx.lineTo(px + 8 * k, py); cx.lineTo(px - 8 * k, py); cx.closePath(); cx.fill();
     cx.fillRect(px - 140 * k, H * .93, 280 * k, 12 * k);

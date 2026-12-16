@@ -4,6 +4,7 @@
 const E5 = { gate: true, id: 'ohm', n: 5, title: '옴의 법칙 스피드', link: '5차시 옴의 법칙과 도체·부도체·반도체',
   how: '전압(V), 전류(A), 저항(Ω) 중 두 값이 주어져요. 옴의 법칙으로 나머지 한 값을 구해 보기에서 눌러요. 40초 동안 계속돼요. 종이에 계산해도 좋아요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 도선의 저항은 무시하고 저항 하나만 생각해요.',
+  ph: '예) 전압은 전류와 저항을 곱해서 구해요. 다음에는 구할 값이 무엇인지 먼저 정하고 계산할래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return [0, 1, 2, 3].map((i) => '<button class="gb" data-r="s' + i + '" style="min-width:110px">·</button>').join(''); },
   bind() { [0, 1, 2, 3].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },

@@ -7,6 +7,7 @@ const PACK_M = [['물', 1.0, 4186, '#64D2FF'], ['모래', 1.6, 830, '#E3B04B'], 
 const H6 = { gate: true, id: 'pack', n: 6, title: '찜질팩 만들기', link: '6차시 비열',
   how: '찜질팩에 넣을 재료를 누르고, 아래 막대로 얼마나 채울지 정해요. 「데우고 재기」를 누르면 전자레인지로 똑같은 열을 준 뒤 식는 모습을 보여 줘요. 60 ℃가 넘으면 화상 위험이라 실패예요. 40 ℃ 이상을 오래 지킬수록 좋아요.',
   note: '기록 기준: 찜질팩이 40 ℃ 이상을 유지한 시간(분)이에요. 높을수록 위예요. 재료의 실제 비열과 밀도로 계산해요.',
+  ph: '예) 비열이 큰 재료는 열을 더 많이 품어요. 다음에는 채우는 양을 바꿔서 40 ℃ 유지 시간을 비교해 볼래요.',
   better: 'high', fmt: (v) => v.toFixed(1) + '분',
   ui() { return '<div class="grow"><span>채우기</span><input type="range" min="20" max="100" step="2" value="60" data-r="f"><span class="val" data-r="fv">60 %</span></div><button class="gb" data-r="run">데우고 재기</button>'; },
   bind() { const f = CTL.querySelector('[data-r=f]'); f.oninput = () => { this.fill = +f.value; CTL.querySelector('[data-r=fv]').textContent = f.value + ' %'; this.draw(); };

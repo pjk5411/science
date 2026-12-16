@@ -5,6 +5,7 @@ const CIR = { x0: 250, y0: 150, x1: 850, y1: 400 };
 const E3 = { gate: true, id: 'circuit', n: 3, title: '불이 켜질까?', link: '3차시 전류와 전압',
   how: '전지, 전구, 스위치를 도선으로 이은 회로가 나와요. 전구에 불이 켜질지 안 켜질지 빠르게 눌러요. 40초 동안 계속돼요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요. 전지·전구·도선은 모두 멀쩡하다고 생각해요.',
+  ph: '예) 전지에서 나온 길이 끊기면 불이 안 켜져요. 다음에는 회로가 한 바퀴 이어졌는지부터 확인할래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ['켜져요', '안 켜져요'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:170px">' + n + '</button>').join(''); },
   bind() { [0, 1].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },

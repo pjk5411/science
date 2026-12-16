@@ -84,6 +84,7 @@ const CHG_Q = [
 const RXG = { gate: true, id: 'chg', n: 1, title: '변화 감식반', link: '1차시 물질의 변화',
   how: '사건 카드를 아래 세 칸 중 하나로 끌어 놓고, 그렇게 판단한 근거를 골라요. 60초 동안 계속돼요.',
   note: '기록 기준: 분류와 근거를 모두 맞히면 +1, 하나라도 틀리면 −1이에요. 높을수록 위예요.',
+  ph: '예) 새로운 물질이 생기면 화학 변화로 나눴어요. 다음에는 모양만 변하는지 성질이 변하는지 먼저 살펴볼래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ''; },
   init() { this.ok = 0; this.no = 0; this.left = 60; this.fb = ''; this.good = true; this.pool = CHG_Q.slice().sort(() => Math.random() - .5); this.k = 0; this.next(); let last = performance.now();
@@ -659,8 +660,8 @@ const ASCALEG = { gate: true, id: 'ascale', n: 6, title: '원자 저울', link: 
     cx.clearRect(0, 0, W, H); if (!this.q) return;
     const k = W / 1100, s = 1.15 * k, px = W / 2, py = H * .68, L = W * .3;
     // 상황 카드
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .08, H * .09, W * .84, H * .1, 14); cx.fill();
-    text(this.q[0], W / 2, H * .09 + H * .1 / 2 + 10 * k, '#fff', Math.round(28 * k), 'center');
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .08, H * .125, W * .84, H * .1, 14); cx.fill();
+    text(this.q[0], W / 2, H * .125 + H * .1 / 2 + 10 * k, '#fff', Math.round(28 * k), 'center');
     // 받침대 (윗접시 저울: 막대 끝 기둥 위에 접시)
     cx.fillStyle = '#5a5a5e'; cx.beginPath(); cx.moveTo(px - 26 * k, H * .9); cx.lineTo(px + 26 * k, H * .9); cx.lineTo(px + 8 * k, py); cx.lineTo(px - 8 * k, py); cx.closePath(); cx.fill();
     cx.fillRect(px - 140 * k, H * .9, 280 * k, 12 * k);
@@ -742,9 +743,9 @@ const RATIOG = { gate: true, id: 'ratio', n: 7, title: '산소 추 맞추기', l
     cx.clearRect(0, 0, W, H); if (!this.q) return;
     const g = this.geo(), k = g.k, px = g.px, py = g.py, L = g.L;
     // 문제 카드
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .05, H * .09, W * .9, H * .17, 14); cx.fill();
-    text(this.q[0], W / 2, H * .09 + 40 * k, '#fff', Math.round(28 * k), 'center');
-    text(this.q[1], W / 2, H * .09 + 78 * k, '#FFD60A', Math.round(26 * k), 'center');
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .05, H * .125, W * .9, H * .17, 14); cx.fill();
+    text(this.q[0], W / 2, H * .125 + 40 * k, '#fff', Math.round(28 * k), 'center');
+    text(this.q[1], W / 2, H * .125 + 78 * k, '#FFD60A', Math.round(26 * k), 'center');
     // 받침대 (윗접시 저울)
     cx.fillStyle = '#5a5a5e'; cx.beginPath(); cx.moveTo(px - 26 * k, H * .93); cx.lineTo(px + 26 * k, H * .93); cx.lineTo(px + 8 * k, py); cx.lineTo(px - 8 * k, py); cx.closePath(); cx.fill();
     cx.fillRect(px - 140 * k, H * .93, 280 * k, 12 * k);

@@ -7,6 +7,7 @@ const feelTc = (e, T) => (1000 * 33 + e * T) / (1000 + e);
 const H3 = { gate: true, id: 'feel', n: 3, title: '어느 쪽이 더 차가울까?', link: '3차시 전도',
   how: '두 물체를 손으로 만진다고 생각해요. 재질과 온도를 보고 더 차갑게 느껴질 쪽을 눌러요. 온도가 같으면 열을 잘 전도하는 쪽이 더 차갑게 느껴져요. 온도가 다르면 잘 생각해 보세요!',
   note: '기록 기준: 8문제를 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 느끼는 온도는 실제 피부와 물질의 열 성질로 계산해요.',
+  ph: '예) 온도가 같으면 열이 잘 전해지는 물체가 더 차갑게 느껴져요. 다음에는 재질부터 먼저 살펴볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + '초',
   ui() { return ''; }, bind() {},
   init() { this.r = 0; this.t = 0; this.pen = 0; this.lock = false; this.newRound(); let last = performance.now();

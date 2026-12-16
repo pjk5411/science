@@ -7,6 +7,7 @@ const randn = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283
 const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차시 온도와 입자 운동',
   how: '세 상자에 같은 기체가 들어 있고 온도만 달라요. 입자의 움직임을 보고 온도가 가장 높은 상자부터 차례로 눌러요. 「자취 보기」를 켜면 노란 입자가 지나간 길이 보여요. 같은 시간에 더 먼 길을 가면 더 빠른 거예요.',
   note: '기록 기준: 5단계를 모두 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 입자의 빠르기는 실제 비율 그대로예요.',
+  ph: '예) 입자가 빠르게 움직이는 상자가 온도가 높다고 생각하고 골랐어요. 다음에는 자취의 길이도 같이 비교해 볼래요.',
   better: 'low', fmt: (v) => v.toFixed(1) + '초',
   rounds: [[-170, 30, 400], [-100, 50, 300], [-50, 60, 220], [-20, 70, 200], [0, 80, 180]],
   ui() { return '<button class="gb gh" data-r="trail">자취 보기</button><button class="gb gh" data-r="undo">다시 고르기</button><button class="gb" data-r="next" style="display:none">다음 단계 → <span data-r=nexttxt></span></button>'; },
@@ -16,7 +17,7 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
     CTL.querySelector('[data-r=next]').onclick = () => this.advance();
   },
   init() { this.r = 0; this.t = 0; this.pen = 0; this.trail = this.trail || false; this.lock = false; this.newRound(); this.timer(); },
-  geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 70, w: w, h: H - 160 }; },
+  geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 100, w: w, h: H - 190 }; },
   newRound() {
     const T = this.rounds[this.r].slice(); for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T[i], T[j]] = [T[j], T[i]]; }
     this.pick = []; this.reveal = false; this.lock = false;

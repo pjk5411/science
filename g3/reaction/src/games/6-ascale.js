@@ -68,8 +68,8 @@ const ASCALEG = { gate: true, id: 'ascale', n: 6, title: '원자 저울', link: 
     cx.clearRect(0, 0, W, H); if (!this.q) return;
     const k = W / 1100, s = 1.15 * k, px = W / 2, py = H * .68, L = W * .3;
     // 상황 카드
-    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .08, H * .09, W * .84, H * .1, 14); cx.fill();
-    text(this.q[0], W / 2, H * .09 + H * .1 / 2 + 10 * k, '#fff', Math.round(28 * k), 'center');
+    cx.fillStyle = '#1c1c1f'; cx.beginPath(); cx.roundRect(W * .08, H * .125, W * .84, H * .1, 14); cx.fill();
+    text(this.q[0], W / 2, H * .125 + H * .1 / 2 + 10 * k, '#fff', Math.round(28 * k), 'center');
     // 받침대 (윗접시 저울: 막대 끝 기둥 위에 접시)
     cx.fillStyle = '#5a5a5e'; cx.beginPath(); cx.moveTo(px - 26 * k, H * .9); cx.lineTo(px + 26 * k, H * .9); cx.lineTo(px + 8 * k, py); cx.lineTo(px - 8 * k, py); cx.closePath(); cx.fill();
     cx.fillRect(px - 140 * k, H * .9, 280 * k, 12 * k);

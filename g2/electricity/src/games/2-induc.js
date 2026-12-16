@@ -6,6 +6,7 @@ const IND_T = [18, 34, 10, 44, 26], PLX = 400, PLY = 230, PVY = 330, FLEN = 120;
 const E2 = { gate: true, id: 'induc', n: 2, title: '금속박 각도 맞추기', link: '2차시 정전기 유도',
   how: '대전된 막대를 손가락으로 끌어 금속판 가까이 가져가 보세요. 가까울수록 금속박이 더 벌어져요. 점선처럼 벌어지면 「고정하기」를 눌러요. 막대는 금속판에 닿지 않아요.',
   note: '기록 기준: 5단계에서 목표 각도와 얼마나 달랐는지를 모두 더한 값이에요. 작을수록 위예요. 각도는 거리에 따른 변화를 보여 주는 모형이에요.',
+  ph: '예) 대전체가 가까울수록 금속박이 더 벌어져요. 다음에는 막대를 천천히 움직여 각도를 맞춰 볼래요.',
   better: 'low', fmt: (v) => v + '° 차이',
   ui() { return '<button class="gb" data-r="fix">고정하기</button><button class="gb" data-r="next" style="display:none">다음 단계 →</button>'; },
   bind() { CTL.querySelector('[data-r=fix]').onclick = () => this.fix(); CTL.querySelector('[data-r=next]').onclick = () => this.advance(); },
