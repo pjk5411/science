@@ -1,0 +1,167 @@
+/* 날씨와 기후 변화 7차시 「포화 수증기압과 상대 습도」 · 장면 그림과 실험 연결
+   실험: wx7-core.js 의 WX7.createFlask (플라스크 김 서림·분자 보기) · WX7.createDew (그래프 위 공기 점) · WX7.createDay (하루 기온·습도, 예시 자료)
+   과학 약속: 포화 상태에서도 증발은 계속되고 응결과 같은 빠르기로 일어남. 포화 수증기압은 기온이 높을수록 큼.
+   이슬점은 수증기압(수증기량)으로 정해짐. 상대 습도는 수증기압과 기온 둘 다로 정해짐.
+   공기를 그릇·스펀지로 그리지 않음. 크기·분자 수·시간은 과장(화면에 밝힘). 하루 자료는 예시.
+   이 차시에서 다루지 않음: 공기 덩어리 상승·단열 팽창·구름(8차시), 강수, 절대 습도, 습한 공기의 무게, 식.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-flask','#flaskCv','#flaskLog','#flaskRe',function(){return WX7.createFlask()});
+bindLab('sc-dew','#dewCv','#dewLog','#dewRe',function(){return WX7.createDew()});
+bindLab('sc-day','#dayCv','#dayLog','#dayRe',function(){return WX7.createDay()});
+}catch(e){console.error(e)}
+
+try{
+var VAP='#9fe7ff',CUR='#64d2ff';
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* 찬 음료 컵 (표면 물방울 n개) */
+function coldCup(c,x,y,k,n,t){c.save();c.translate(x,y);c.scale(k,k);
+  c.fillStyle='rgba(200,225,255,.14)';c.beginPath();c.moveTo(-80,-230);c.lineTo(80,-230);c.lineTo(66,0);c.lineTo(-66,0);c.closePath();c.fill();
+  c.fillStyle='rgba(255,140,60,.55)';c.beginPath();c.moveTo(-74,-170);c.lineTo(74,-170);c.lineTo(66,0);c.lineTo(-66,0);c.closePath();c.fill();
+  [[-30,-160,0.2],[22,-150,-.3],[-4,-120,.5]].forEach(function(q){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);rr(c,-24,-22,48,44,8,'rgba(235,248,255,.7)');c.restore()});
+  c.strokeStyle='rgba(230,240,255,.8)';c.lineWidth=4;c.beginPath();c.moveTo(-80,-230);c.lineTo(-66,0);c.lineTo(66,0);c.lineTo(80,-230);c.stroke();
+  for(var i=0;i<n;i++){var a=(i*0.6180339)%1,b=(i*0.4142)%1,yy=-215+b*205,half=80-14*(yy+230)/230,xx=-half+8+a*(2*half-16);var r=2.5+((i*7)%5)*.9,sl=(i>n-6)?0:Math.min(30,((t*6+i*13)%400)/40);dot(c,xx,yy+sl,r,'rgba(255,255,255,.85)');dot(c,xx-r*.3,yy+sl-r*.3,r*.35,'#fff')}
+  c.restore()}
+
+/* 도입 · 물을 붓지 않았는데 생긴 물방울 */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function panel(x,lab,on){rr(c,x,40,350,620,20,on?'rgba(255,255,255,.07)':'rgba(255,255,255,.025)');label(c,lab,x+175,700,on?'#f5f5f7':'rgba(255,255,255,.3)',24,'center',800)}
+  function draw(t){
+    c.fillStyle='#0c1824';c.fillRect(0,0,W,H);
+    panel(15,'냉장고에서 꺼낸 컵',true);panel(385,'추운 밖 → 따뜻한 실내',st>=2);panel(755,'맑은 날 새벽 풀잎',st>=3);
+    /* ① 컵 */
+    rr(c,15,560,350,14,0,'#7a5a3c');coldCup(c,190,560,1.1,Math.min(70,Math.floor(t*5)),t);
+    /* ② 안경 */
+    if(st>=2){var fog=Math.max(0,1-((t*.18)%1.4));c.save();c.translate(560,330);
+      c.fillStyle='#e9c9a8';c.beginPath();c.ellipse(0,40,150,200,0,0,6.283);c.fill();
+      [-62,62].forEach(function(dx){c.fillStyle='rgba(180,210,255,.25)';c.beginPath();c.ellipse(dx,0,52,40,0,0,6.283);c.fill();c.fillStyle='rgba(245,248,255,'+(.85*fog)+')';c.beginPath();c.ellipse(dx,0,52,40,0,0,6.283);c.fill();c.strokeStyle='#222';c.lineWidth=7;c.beginPath();c.ellipse(dx,0,52,40,0,0,6.283);c.stroke()});
+      c.strokeStyle='#222';c.lineWidth=7;c.beginPath();c.moveTo(-12,-4);c.quadraticCurveTo(0,-14,12,-4);c.stroke();c.restore();
+      label(c,'안경알이 뿌옇게',560,620,'#c8d2dc',22,'center',700)}
+    /* ③ 풀잎 */
+    if(st>=3){var g=c.createLinearGradient(0,40,0,660);g.addColorStop(0,'#2a3b6a');g.addColorStop(.6,'#c98a6a');g.addColorStop(1,'#2d4a2a');c.save();rr(c,755,40,350,620,20);c.clip();c.fillStyle=g;c.fillRect(755,40,350,620);
+      for(var k=0;k<9;k++){var bx=780+k*38,top=330+((k*53)%120);c.fillStyle='#3d8a3a';c.beginPath();c.moveTo(bx-10,660);c.quadraticCurveTo(bx+((k%2)?30:-30),top+100,bx+((k%2)?14:-14),top);c.quadraticCurveTo(bx+((k%2)?18:-18),top+100,bx+10,660);c.fill();
+        for(var j=0;j<3;j++){var dy=top+40+j*60,ddx=bx+((k%2)?10:-10)*(1-j*.2);dot(c,ddx,dy,6+((k+j)%3)*2,'rgba(230,245,255,.9)');dot(c,ddx-2,dy-2,2.2,'#fff')}}
+      c.restore()}
+    label(c,'그림은 모형',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 그래프 모음 (개념 장면·정리 카드 공용) */
+function G7(x0,x1,y0,y1,t1,e1){return {x0:x0,x1:x1,y0:y0,y1:y1,t0:0,t1:t1,e1:e1,tg:5,eg:10,tl:10,el:10}}
+function diamond(c,x,y,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11);c.lineTo(x+10,y);c.lineTo(x,y+11);c.lineTo(x-10,y);c.closePath();c.fill()}
+
+/* 개념 ① · 수증기압 · 포화 · 포화 수증기압 곡선 */
+(function(){
+  var cv=$('#vpCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  var PT=[];for(var i=0;i<60;i++)PT.push([Math.random(),Math.random(),Math.random()*6.28]);
+  function box(x,y,w,h,n,t,water){rr(c,x,y,w,h,14,'rgba(255,255,255,.05)');c.strokeStyle='rgba(220,235,255,.7)';c.lineWidth=4;c.beginPath();c.roundRect(x,y,w,h,14);c.stroke();
+    var ih=water?h-70:h;if(water){c.fillStyle='rgba(80,160,255,.55)';c.fillRect(x+3,y+h-66,w-6,63)}
+    for(var i=0;i<n;i++){var p=PT[i],u=(p[0]+Math.cos(p[2])*.06*t)%1,v=(p[1]+Math.sin(p[2])*.06*t)%1;u=Math.abs(u<0?u+1:u);v=Math.abs(v<0?v+1:v);
+      var tu=u*2%2,tv=v*2%2;var px=x+18+(tu<1?tu:2-tu)*(w-36),py=y+18+(tv<1?tv:2-tv)*(ih-36);dot(c,px,py,6,VAP);
+      if((tu<.06||tu>1.94)){c.strokeStyle='rgba(255,214,10,.8)';c.lineWidth=3;c.beginPath();c.arc(tu<1?x+6:x+w-6,py,9,0,6.283);c.stroke()}}}
+  function draw(t){
+    c.fillStyle='#0c1824';c.fillRect(0,0,W,H);
+    if(st<=2){
+      box(40,70,300,300,10,t,false);box(380,70,300,300,40,t,false);
+      label(c,'수증기 적음',190,410,'#c8d2dc',24,'center',800);label(c,'수증기압 작음',190,446,VAP,26,'center',900);
+      label(c,'수증기 많음',530,410,'#c8d2dc',24,'center',800);label(c,'수증기압 큼',530,446,VAP,26,'center',900);
+      label(c,'● 수증기 분자 · ◯ 벽에 부딪힘 (과장)',40,40,'rgba(255,255,255,.75)',19,'left',600);
+      if(st>=2){box(740,70,340,360,30,t,true);
+        for(var j=0;j<3;j++){var ax=800+j*100,ph=(t*1.2+j*.33)%1;c.globalAlpha=1-ph;arrow(c,ax-12,372-ph*40,ax-12,346-ph*40,'#ffd60a',5);arrow(c,ax+14,326+ph*30,ax+14,352+ph*30,CUR,5);c.globalAlpha=1}
+        label(c,'↑ 증발하는 분자 수',760,480,'#ffd60a',24,'left',800);label(c,'= ↓ 응결하는 분자 수',760,516,CUR,24,'left',800);
+        rr(c,740,546,340,60,14,'rgba(48,209,88,.18)');label(c,'포화 · 수증기량 그대로',910,586,'#7cf29a',26,'center',900);
+        label(c,'둘 다 멈추지 않아요',910,640,'#c8d2dc',22,'center',700)}
+    }else{
+      var G=G7(110,1040,660,90,40,80),P=WX7.curvePlot(c,G,{shade:false}),gx=P.gx,gy=P.gy;
+      [[0,'6.1'],[20,'23.4'],[40,'73.8']].forEach(function(q){var x=gx(q[0]),y=gy(WX7.es(q[0]));dot(c,x,y,10,'#fff');tag(c,q[0]+' ℃ · '+q[1]+' hPa',Math.min(G.x1-110,Math.max(G.x0+110,x+(q[0]===40?-120:110))),y-18,'#fff',22)});
+      label(c,'포화 수증기압 곡선',gx(36),gy(WX7.es(36))+50,CUR,24,'right',900);
+      if(st>=4){[10,30].forEach(function(T,i){var x=gx(T),y=gy(WX7.es(T));c.strokeStyle=i?'#ff9f0a':'#bfe6ff';c.lineWidth=10;c.beginPath();c.moveTo(x,G.y0);c.lineTo(x,y);c.stroke();
+          label(c,T+' ℃',x,y-18,i?'#ff9f0a':'#bfe6ff',22,'center',900)});
+        tag(c,'기온이 높을수록 포화 수증기압이 커요',gx(14),gy(56),'#ffd60a',24)}
+    }
+    label(c,st<=2?'분자 크기·수 과장':'눈금 값은 계산값',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-vp',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 개념 ② · 이슬점 · 상대 습도 */
+(function(){
+  var cv=$('#rhCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function draw(t){
+    c.fillStyle='#0c1824';c.fillRect(0,0,W,H);
+    var G=G7(110,1040,660,90,35,50),P=WX7.curvePlot(c,G,{}),gx=P.gx,gy=P.gy,es=WX7.es;
+    label(c,'포화 수증기압 곡선',gx(34),gy(es(34))+46,CUR,22,'right',900);
+    if(st<=1){var e=es(15),u=sm(((t*.35)%1.6)/1.2),T=30-15*u;
+      c.strokeStyle='rgba(255,255,255,.6)';c.setLineDash([8,7]);c.lineWidth=3;c.beginPath();c.moveTo(gx(30),gy(e));c.lineTo(gx(15),gy(e));c.stroke();c.setLineDash([]);
+      dot(c,gx(T),gy(e),13,'#ff9f0a');label(c,'기온 30 ℃ · 수증기압 17.0 hPa',gx(30)+24,gy(e)-28,'#ffb067',22,'right',800);
+      if(u>.98){diamond(c,gx(15),gy(e),'#ffd60a');c.strokeStyle='#ffd60a';c.setLineDash([6,6]);c.beginPath();c.moveTo(gx(15),gy(e));c.lineTo(gx(15),G.y0);c.stroke();c.setLineDash([]);tag(c,'이슬점 15 ℃',gx(15),G.y0-30,'#ffd60a',24)}
+      label(c,'← 식히기',gx(23),gy(e)+40,'#ffd60a',22,'center',800)}
+    if(st>=2){var eA=es(20),eC=es(10);
+      [[30,eA,'A','#ff9f0a'],[24,eA,'B','#d9a5ff'],[30,eC,'C','#7cf29a']].forEach(function(q){c.strokeStyle='rgba(255,255,255,.45)';c.setLineDash([8,7]);c.lineWidth=3;c.beginPath();c.moveTo(gx(q[0]),gy(q[1]));c.lineTo(gx(WX7.td(q[1])),gy(q[1]));c.stroke();c.setLineDash([]);dot(c,gx(q[0]),gy(q[1]),12,q[3]);label(c,q[2],gx(q[0])+16,gy(q[1])-14,q[3],26,'left',900)});
+      diamond(c,gx(20),gy(eA),'#ffd60a');diamond(c,gx(10),gy(eC),'#ffd60a');
+      if(st===2){tag(c,'A·B 수증기압 23.4 hPa → 이슬점 둘 다 20 ℃',gx(20),gy(eA)-40,'#ffd60a',22);tag(c,'C 12.3 hPa → 이슬점 10 ℃',gx(13),gy(eC)+44,'#7cf29a',22)}
+      if(st>=3){var pick=st===3?[30,'A','#ff9f0a']:[24,'B','#d9a5ff'],T=pick[0],ex=gx(T)+(st===3?28:-28);
+        c.lineWidth=12;c.strokeStyle=pick[2];c.beginPath();c.moveTo(ex,G.y0);c.lineTo(ex,gy(eA));c.stroke();c.strokeStyle='rgba(100,210,255,.55)';c.lineWidth=6;c.beginPath();c.moveTo(ex+16,G.y0);c.lineTo(ex+16,gy(es(T)));c.stroke();
+        var r=Math.round(eA/es(T)*100);
+        rr(c,130,110,620,140,16,'rgba(10,14,22,.9)');
+        label(c,pick[1]+' · 기온 '+T+' ℃',150,150,pick[2],26,'left',900);
+        label(c,'23.4 ÷ '+(es(T)).toFixed(1)+' × 100 ≈ '+r+' %',150,200,'#fff',32,'left',900);
+        label(c,'(지금 수증기압 ÷ 그 기온의 포화 수증기압)',150,236,'#c8d2dc',19,'left',700)}}
+    label(c,'눈금 값은 계산값',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-rh',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 표지 모션: 냉장고에서 꺼낸 컵 표면에 물방울이 천천히 맺힘 (화살표·수증기 그림 없음) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1420');g.addColorStop(1,'#14202e');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var g2=c.createRadialGradient(1400,300,40,1400,300,700);g2.addColorStop(0,'rgba(255,200,140,.12)');g2.addColorStop(1,'rgba(255,200,140,0)');c.fillStyle=g2;c.fillRect(0,0,W,H);
+  rr(c,980,700,940,40,0,'#5a4330');rr(c,980,696,940,8,0,'#7a5a3c');
+  coldCup(c,1420,700,1.75,Math.min(120,Math.floor(t*4)),t);
+};
+
+/* 정리 카드 */
+function endCurve(c,w,h){var G=G7(46,w-20,h-34,24,40,80);c.save();var f=c.font;var P=WX7.curvePlot(c,G,{px:14,w:4});c.restore();return {G:G,P:P}}
+END=[
+  /* ① 기온이 높을수록 포화 수증기압이 큼 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),P=o.P,T=40*((t*.12)%1);dot(c,P.gx(T),P.gy(WX7.es(T)),8,'#ffd60a');
+    label(c,'기온 ↑ → 포화 수증기압 ↑',w-16,o.G.y1+30,'#ffd60a',19,'right',900)},
+  /* ② 이슬점은 수증기량(수증기압)으로 정해짐 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),P=o.P,e=WX7.es(20);
+    [[34,'#ff9f0a'],[27,'#d9a5ff']].forEach(function(q){c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.moveTo(P.gx(q[0]),P.gy(e));c.lineTo(P.gx(20),P.gy(e));c.stroke();c.setLineDash([]);dot(c,P.gx(q[0]),P.gy(e),8,q[1])});
+    diamond(c,P.gx(20),P.gy(e),'#ffd60a');label(c,'수증기압 같음 → 이슬점 같음',w-16,o.G.y1+30,'#ffd60a',19,'right',900)},
+  /* ③ 상대 습도는 수증기량과 기온 둘 다로 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var X0=40,X1=w-40,Y0=h-40,Y1=40;
+    c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(X0,Y1);c.lineTo(X0,Y0);c.lineTo(X1,Y0);c.stroke();
+    function ln(fn,col,dash){c.save();c.strokeStyle=col;c.lineWidth=4;if(dash)c.setLineDash(dash);c.beginPath();for(var hh=0;hh<=24;hh+=.25){var x=X0+(X1-X0)*hh/24,y=fn(hh);if(hh)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke();c.restore()}
+    ln(function(hh){return Y0-(Y0-Y1)*WX7.dayT(hh,false)/30},'#ffb067');ln(function(hh){return Y0-(Y0-Y1)*WX7.rh(WX7.dayT(hh,false),12)/100},'#64aaff',[12,7]);
+    label(c,'기온',X1,Y0-(Y0-Y1)*WX7.dayT(24,false)/30-10,'#ffb067',17,'right',800);label(c,'상대 습도',X1,Y0-(Y0-Y1)*WX7.rh(WX7.dayT(24,false),12)/100-10,'#64aaff',17,'right',800);
+    label(c,'수증기량 그대로, 기온 ↑ → 습도 ↓',w/2,26,'#ffd60a',18,'center',900);label(c,'하루(예시)',X1,Y0+26,'#c8d2dc',15,'right',600)}
+];
+}catch(e){console.error(e)}
+runScenes();
