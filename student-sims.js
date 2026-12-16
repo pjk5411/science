@@ -1054,7 +1054,8 @@ const rxSim = (k, make, hint, lib) => (it, el, prev) => {
 };
 const rx1Sim = (make, hint) => rxSim(1, make, hint), rx2Sim = (make, hint) => rxSim(2, make, hint), rx3Sim = (make, hint) => rxSim(3, make, hint), rx4Sim = (make, hint) => rxSim(4, make, hint), rx5Sim = (make, hint) => rxSim(5, make, hint), rx6Sim = (make, hint) => rxSim(6, make, hint), rx7Sim = (make, hint) => rxSim(7, make, hint), rx8Sim = (make, hint) => rxSim(8, make, hint), rx10Sim = (make, hint) => rxSim(10, make, hint), rx9Sim = (make, hint) => rxSim(9, make, hint), rx11Sim = (make, hint) => rxSim(11, make, hint);
 
-/* 3학년 날씨와 기후 변화 : 1차시 풍선·관측 로켓 기온 재기 · 현상 카드 놓기 (wx1-core.js → window.WX1) · 교사 화면과 같은 core 를 씀
+/* 3학년 날씨와 기후 변화 : 1차시 풍선·관측 로켓 기온 재기 · 현상 카드 놓기 (wx1-core.js → window.WX1)
+   2차시 적외선등과 검은 컵 · 그래프에서 복사 평형 찾기 (wx2-core.js → window.WX2) · 교사 화면과 같은 core 를 씀
    rxSim 의 화면·기록 틀을 그대로 쓰고, 불러오는 core 만 다름(lib) */
 const WX_LOAD = {};
 function loadWx(k) {
@@ -1062,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261215g';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216a';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1090,6 +1091,7 @@ export const SIMS = {
   'sim-rx-cu7': rx7Sim('createCu', '약숟가락을 병에 잠시 넣어 구리를 뜨고 접시에 담아요. 접시를 삼발이로, 가열 장치를 아래로 끌어요. 재고, 다시 가열해 또 재요. 표의 ?를 눌러요.'), 'sim-rx-mg7': rx7Sim('createMg', '왼쪽 점을 눌러 값을 읽고, 산소 질량만큼 오른쪽 ↕ 점을 끌어 올린 뒤 [확인하기]를 눌러요.'),
   'sim-rx-scale8': rx8Sim('createScale', '위에서 저울을 고르고, 원자 통의 원자를 끌어 오른쪽 접시에 하나씩 올려요. 세 가지 모두 해 봐요.'), 'sim-rx-water8': rx8Sim('createWater', '수소·산소 분자를 원하는 만큼 상자에 넣고 [반응시키기]를 눌러요. [비우고 다시]로 수를 바꿔 여러 번 해 봐요.'), 'sim-rx-crystal8': rx8Sim('createCrystal', '구리·산소 입자를 끌어 점선 자리에 채우고 [더 크게]를 눌러요. 산화 마그네슘과 [전하 보기]도 해 봐요.'), 'sim-rx-salt8': rx8Sim('createSalt', '숟가락을 끌어 비커에 소금을 한 숟가락씩 넣어요. 두 비를 비교해요.'),
   'sim-wx-probe': wxSim(1, 'createProbe', '그래프에 예상 선을 그려도 좋아요. 풍선을 위로 끌어 올리고, 터지면 로켓을 끌어 올려요. 다 재면 그래프가 꺾이는 곳 3곳을 눌러요.'), 'sim-wx-layer': wxSim(1, 'createLayers', '현상 카드를 끌어 알맞은 층에 놓아요. 틀리면 힌트가 나와요.'),
+  'sim-wx-cup': wxSim(2, 'createCup', '등을 좌우로 끌어 거리를 정하고 [등 켜기]를 눌러요. 온도가 더 오르지 않을 때까지 지켜본 뒤 [새 실험]으로 거리를 바꿔 다시 해요.'), 'sim-wx-mark': wxSim(2, 'createMark', '노란 손잡이를 끌어 온도가 일정해지기 시작하는 때에 맞추고 [확인하기]를 눌러요.'),
   'sim-wx-trend': wxSim(4, 'createTrend', '위 단추로 자료를 고르고, 그래프 위에서 끌어 자로 추세선을 그어요. 세 자료 모두 해 봐요.'), 'sim-wx-gh': wxSim(4, 'createGreenhouse', '공장이나 자동차에서 온실 기체를 끌어 대기에 넣어요. 숲으로 끌면 빠져요. 들어옴·나감과 온도를 봐요.'), 'sim-wx-dis': wxSim(4, 'createDisaster', '가운데 「지구 평균 기온 상승」에서 끌어 재난 카드로 선을 이어요. 관계없는 카드도 있어요.'),
   'sim-rx-gas9': rx9Sim('createGas', '주사기 밀대를 끌어 수소·산소 부피를 정하고 [기체 넣기], [점화하기]. 피스톤 눈금을 읽고 표의 ?를 눌러요.'), 'sim-rx-box9': rx9Sim('createBox', '맨 앞 상자 위 ↕ 손잡이로 상자 크기를 바꾸고 [반응시키기]. 상자마다 분자 수를 비교해요.'), 'sim-rx-sw9': rx9Sim('createSw', '위에서 반응을 고르고, 노란 화살표를 끌어 반응 후 부피를 예상한 뒤 [점화하기]를 눌러요.'),
   ...GAS_SIMS,
