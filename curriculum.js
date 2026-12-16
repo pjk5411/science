@@ -171,6 +171,7 @@ export const UNITS = [
       { id: 'weather-5', n: 5, title: '대기 대순환과 위도별 바람', std: ['9과17-02'], page: 'lesson5.html' },
       { id: 'weather-6', n: 6, title: '위도별 에너지와 대기 대순환의 역할', std: ['9과17-02'], page: 'lesson6.html' },
       { id: 'weather-7', n: 7, title: '포화 수증기압과 상대 습도', std: ['9과17-03'], page: 'lesson7.html' },
+      { id: 'weather-9', n: 9, title: '강수 과정', std: ['9과17-03'], page: 'lesson9.html' },
     ],
   },
 ];

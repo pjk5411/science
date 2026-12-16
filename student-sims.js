@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216f1';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216f9';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1093,6 +1093,8 @@ export const SIMS = {
   'sim-wx-probe': wxSim(1, 'createProbe', '그래프에 예상 선을 그려도 좋아요. 풍선을 위로 끌어 올리고, 터지면 로켓을 끌어 올려요. 다 재면 그래프가 꺾이는 곳 3곳을 눌러요.'), 'sim-wx-layer': wxSim(1, 'createLayers', '현상 카드를 끌어 알맞은 층에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-wx-cup': wxSim(2, 'createCup', '등을 좌우로 끌어 거리를 정하고 [등 켜기]를 눌러요. 온도가 더 오르지 않을 때까지 지켜본 뒤 [새 실험]으로 거리를 바꿔 다시 해요.'), 'sim-wx-mark': wxSim(2, 'createMark', '노란 손잡이를 끌어 온도가 일정해지기 시작하는 때에 맞추고 [확인하기]를 눌러요.'),
   'sim-wx-trend': wxSim(4, 'createTrend', '위 단추로 자료를 고르고, 그래프 위에서 끌어 자로 추세선을 그어요. 세 자료 모두 해 봐요.'), 'sim-wx-gh': wxSim(4, 'createGreenhouse', '공장이나 자동차에서 온실 기체를 끌어 대기에 넣어요. 숲으로 끌면 빠져요. 들어옴·나감과 온도를 봐요.'), 'sim-wx-dis': wxSim(4, 'createDisaster', '가운데 「지구 평균 기온 상승」에서 끌어 재난 카드로 선을 이어요. 관계없는 카드도 있어요.'),
+  'sim-wx-warm': wxSim(9, 'createWarm', '노란 테두리 내 물방울을 끌어 둘레의 작은 물방울과 부딪치게 해요. 손을 떼면 떨어지는지 봐요. 몇 개를 합쳐야 땅까지 떨어지는지 세어요.'), 'sim-wx-cold': wxSim(9, 'createCold', '보관함의 얼음 알갱이를 끌어 구름 속 세 층에 하나씩 놓아 봐요. 어느 층에서 커지는지, 커진 알갱이가 어떻게 되는지 봐요.'),
+  'sim-wx-melt': wxSim(9, 'createMelt', '주황 손잡이로 0 ℃ 높이를 위아래로 끌어요. 떨어지는 얼음 알갱이가 어디서 녹는지, 마을 창밖에 무엇이 내리는지 봐요.'), 'sim-wx-order': wxSim(9, 'createOrder', '카드를 끌어 병합설과 빙정설 칸에 차례대로 놓아요. 틀리면 힌트가 나와요.'), 'sim-wx-hail': wxSim(9, 'createHail', '노란 손잡이로 상승 기류 세기를 정하고 얼음 알갱이를 지켜봐요. 몇 번 오르내리는지, 땅에 무엇이 떨어지는지 봐요.'),
   'sim-wx-beam': wxSim(6, 'createBeam', '노란 손잡이로 햇빛 다발을 위아래로 끌어요. 같은 햇빛이 비추는 땅 넓이와 땅 한 칸이 받는 에너지를 적도와 비교해요.'), 'sim-wx-lat': wxSim(6, 'createLat', '빨간 핀을 적도에서 북극까지 끌어 옮겨요. 점이 모이면 초록 경계선을 끌어 흡수 = 방출인 곳에 놓아요.'), 'sim-wx-carry': wxSim(6, 'createCarry', '왼쪽 위 대순환 스위치를 눌러 껐다 켜요. 저위도·고위도 온도와 온도 차가 어떻게 변하다 멈추는지 지켜봐요.'),
   'sim-wx-sail': wxSim(5, 'createSail', '배를 위아래(남북)로 끌어 위도를 골라요. 바람이 배를 동서로 밀어요. 아메리카에 갔다가 출발한 항구 쪽으로 돌아와요.'), 'sim-wx-cell': wxSim(5, 'createCell', '오른쪽 대기 속을 눌러 연기를 놓아요. 어디서 올라가고 내려오는지, 땅 가까이에서는 어느 쪽으로 가는지 봐요.'),
   'sim-wx-green': wxSim(3, 'createGreen', '보관함의 대기를 끌어 씌우고 지표 온도가 멈출 때까지 기다려요. 그다음 대기를 끌어 보관함으로 걷어요.'), 'sim-wx-budget': wxSim(3, 'createBudget', '숫자 카드 30·20·50·70을 끌어 알맞은 칸에 놓아요. 틀리면 힌트가 나와요.'),

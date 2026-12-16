@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>날씨와 기후 변화 9차시 · 강수</title>
+<meta name="lesson" content="weather-9">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 날씨와 기후 변화 단원 9차시 · g3/weather/tools/build_weather.py 가 만든 파일이에요. 고칠 때는 g3/weather/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 9차시 강수">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅱ. 날씨와 기후 변화 · 9차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">구름 속 물방울은<br>어떻게 비가 될까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">구름에서 비가 내리는 날, 구름 속에서는 무슨 일이 일어날까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">창밖에 비가 내리고 있어요. 이 비는 구름에서 내려와요. 그런데 구름 속 물방울은 아주 작아요. 작은 물방울이 어떻게 땅까지 비로 내려올까요? 오늘은 구름 속을 직접 들여다보며 물방울과 얼음 알갱이를 키워 볼 거예요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">구름은 공기보다 가벼워서 하늘에 떠 있다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">빗방울은 구름 속 작은 물방울보다 훨씬 크다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">꼭대기까지 0 ℃보다 따뜻한 구름에서는 비가 내릴 수 없다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">구름에서 떨어지는 얼음 알갱이가 녹으면 비, 녹지 않으면 눈이 된다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">구름 속 작은 물방울은 어떻게 비나 눈이 되어 내릴까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">따뜻한 구름과 차가운 구름에서 강수가 일어나는 과정을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">강수 과정을 모형으로 나타낼 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 구름 속 작은 물방울은 어떻게 비나 눈이 되어 내릴까? (1단계) 첫째, 따뜻한 구름과 차가운 구름에서 강수가 일어나는 과정을 설명할 수 있다. (2단계) 둘째, 강수 과정을 모형으로 나타낼 수 있다.</div>
+</section>
+<!-- ============ 9. 도입 · 구름 속 물방울 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="9 · 도입 · 구름 속 물방울은 어떻게 내려올까" data-sec="9">
+  <div class="head"><div class="tag">9 강수 · 생각 열기</div><h1>구름 속 물방울이 그대로 떨어질까?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".78" style="left:190px;top:230px;border-radius:22px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:230px;width:690px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">지난 시간: 구름은 아주 작은 <b>물방울</b>과 <b>얼음 알갱이</b>로 이루어져 있어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:450px;width:690px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">구름 속 물방울은 너무 작아서 하나하나는 눈에 보이지 않아요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:640px;width:690px;padding:24px 32px"><div class="mid" style="font-size:33px;line-height:1.4">이 작은 물방울이 <b>그대로</b> 떨어져 비가 되는 걸까요?</div></div>
+  <div class="abs mute" style="left:190px;top:830px;width:900px;font-size:24px">구름 속 그림은 크게 확대했어요. 크기 비율이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 지난 시간에 공기 덩어리가 올라가면서 구름이 생기는 것을 봤어요. 구름은 아주 작은 물방울과 얼음 알갱이로 이루어져 있어요. 돋보기로 구름 속을 크게 들여다볼게요. (2단계) 구름 속 물방울은 너무 작아서 하나하나는 맨눈으로 볼 수 없어요. (3단계) 그럼 비 오는 날 내리는 빗방울은, 구름 속 작은 물방울이 그대로 떨어진 걸까요? 아니면 무슨 일이 일어난 걸까요? 먼저 예상해 봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="9 · 예상하기 · 빗방울은 어떻게 만들어질까" data-sec="9" data-push="predict-rain">
+  <div class="head"><div class="tag">9 강수 · 예상하기</div><h1>빗방울은 어떻게 만들어질까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">빗방울은 구름 속 물방울보다</span><span class="qa acc" style="font-size:34px">훨씬 크다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">구름 속 작은 물방울은</span><span class="qa acc" style="font-size:34px">아주 천천히 떨어진다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">구름 속 물방울이 비가 되어 내리려면</span><span class="qa acc" style="font-size:34px">커져야 한다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 문장을 읽고 지금 생각대로 골라 주세요. 정답은 아직 보지 않을게요. 구름 속을 직접 실험해 본 뒤에 돌아와서 확인해요.</div>
+</section>
+
+
+<!-- ============ 9. 9 · 개념 · 작은 물방울은 왜 구름에 머물까 ============ -->
+<section class="scene s-dark" id="sc-size" data-title="9 · 개념 · 작은 물방울은 왜 구름에 머물까" data-sec="9">
+  <div class="head"><div class="tag">9 강수 · 개념</div><h1>작은 물방울은 왜 바로 떨어지지 않을까?</h1></div>
+  <canvas id="sizeCv" class="abs" data-sc=".80" style="left:190px;top:226px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1110px;top:226px;width:690px;display:flex;flex-direction:column;gap:14px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#bfe3ff">① 구름 물방울</b> 아주 작아서 <b>아주 천천히</b> 떨어져요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffe680">② 상승 기류</b> 올라가는 공기가 받쳐 구름 속에 머물러요. 구름은 공기보다 가벼워서 떠 있는 게 <b>아니에요</b>.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cc8ff">③ 빗방울</b> 구름 물방울보다 <b>훨씬 커서</b> 빨리 떨어져요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#30d158">④ 강수</b> 구름 속 물방울이나 얼음 알갱이가 <b>커져서</b> 비나 눈이 되어 땅으로 떨어지는 것</div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:858px;width:880px;font-size:23px">크기 차이는 실제가 그림보다 훨씬 커요. 빠르기도 그림용이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 구름 속 물방울도 사실은 떨어지고 있어요. 그런데 너무 작아서 아주 아주 천천히 떨어져요. (2단계) 게다가 구름 속에는 위로 올라가는 공기, 상승 기류가 있어요. 상승 기류가 받쳐 주니까 작은 물방울은 구름 속에 머물러요. 구름이 공기보다 가벼워서 떠 있는 게 아니에요. 물은 공기보다 무거워요. (3단계) 빗방울은 구름 물방울보다 훨씬 커요. 그래서 상승 기류를 이기고 빨리 떨어져요. (4단계) 이렇게 구름 속 물방울이나 얼음 알갱이가 커져서 비나 눈이 되어 땅으로 떨어지는 것을 강수라고 해요. 그럼 작은 물방울은 어떻게 커질까요? 두 가지 구름에서 실험해 봐요.</div>
+</section>
+
+<!-- ============ 9. 9 · 실험 · 따뜻한 구름에서 물방울 키우기 ============ -->
+<section class="scene s-dark" id="sc-warm" data-title="9 · 실험 · 따뜻한 구름에서 물방울 키우기" data-sec="9" data-push="sim-warm">
+  <div class="head"><div class="tag">9 강수 · 실험 ①</div><h1>따뜻한 구름: 물방울은 어떻게 커질까?</h1></div>
+  <canvas id="warmCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 노란 테두리 <b>내 물방울</b>을 끌어 작은 물방울에 부딪쳐 봐요.<br>② 손을 떼고 어떻게 되는지 봐요.<br>③ 땅까지 떨어질 때까지 키워 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="warmRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="warmClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="warmLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">구름 꼭대기까지 0 ℃보다 따뜻한 구름이에요. 물방울 크기는 크게, 개수는 적게 그렸어요. 합쳐도 물의 양은 두 물방울을 더한 만큼이에요.</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 작을 때 손을 떼면 물방울은 어디로 가나요? 커진 뒤에는요?</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">크고 작은 물방울이 <b>부딪쳐 합쳐지며</b> 커지고, 무거워지면 떨어져 <b>비</b>가 돼요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">꼭대기까지 0도보다 따뜻한 구름이에요. 노란 테두리가 있는 것이 내 물방울이에요. 끌어서 주변의 작은 물방울과 부딪쳐 보세요. 손을 떼면 어떻게 되는지도 봐요. 오른쪽 위에서 내 물방울 크기가 어떻게 바뀌는지 볼 수 있어요. (1단계) 힌트예요. 작을 때 손을 떼면 물방울이 어디로 가나요? 커진 뒤에는 어떻게 되나요? (2단계) 정답이에요. 크고 작은 물방울이 부딪쳐 합쳐지면서 점점 커져요. 작을 때는 상승 기류에 실려 구름에 머물지만, 커져서 무거워지면 상승 기류보다 빨리 떨어져 비가 돼요.</div>
+</section>
+
+<!-- ============ 9. 9 · 실험 · 차가운 구름에서 얼음 알갱이 키우기 ============ -->
+<section class="scene s-dark" id="sc-cold" data-title="9 · 실험 · 차가운 구름에서 얼음 알갱이 키우기" data-sec="9" data-push="sim-cold">
+  <div class="head"><div class="tag">9 강수 · 실험 ②</div><h1>차가운 구름: 얼음 알갱이는 어디서 커질까?</h1></div>
+  <canvas id="coldCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 보관함의 <b>얼음 알갱이</b>를 끌어 구름 속 한 층에 놓아요.<br>② 둘레의 물방울과 얼음 알갱이를 지켜봐요.<br>③ 다른 층에도 놓아 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="coldRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="coldClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="coldLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">수증기는 눈에 보이지 않지만 흐름이 보이게 점으로 그렸어요. 크기는 크게 그렸어요.</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 얼음 알갱이 둘레의 물방울은 어떻게 변하나요? 맨 위층에서는요?</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">0 ℃보다 차가운 층에서 <b>물방울에서 증발한 수증기</b>가 얼음 알갱이에 달라붙어 커져요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">꼭대기가 아주 차가운 구름이에요. 맨 위층에는 얼음 알갱이만, 가운데 층에는 얼음 알갱이와 물방울이 함께, 아래층에는 물방울이 있어요. 보관함에 있는 얼음 알갱이를 끌어 구름 속 한 층에 놓아 보세요. 놓은 다음 둘레의 물방울과 얼음 알갱이를 지켜봐요. 다른 층에도 놓아 비교해 봐요. (1단계) 힌트예요. 얼음 알갱이 둘레의 물방울은 어떻게 변하나요? 맨 위층에 놓았을 때는 어땠나요? (2단계) 정답이에요. 얼음 알갱이와 물방울이 함께 있는 0도보다 차가운 층에서, 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어요. 그래서 물방울은 작아지고 얼음 알갱이는 커져요. 커져서 무거워지면 떨어져요.</div>
+</section>
+
+<!-- ============ 9. 9 · 실험 · 0 ℃ 높이와 비·눈 ============ -->
+<section class="scene s-dark" id="sc-melt" data-title="9 · 실험 · 0 ℃ 높이와 비·눈" data-sec="9" data-push="sim-melt">
+  <div class="head"><div class="tag">9 강수 · 실험 ③</div><h1>떨어지는 얼음 알갱이, 비가 될까 눈이 될까?</h1></div>
+  <canvas id="meltCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 주황색 <b>0 ℃ 높이선</b>을 위아래로 끌어 정해요.<br>② 떨어지는 얼음 알갱이와 오른쪽 창밖을 봐요.<br>③ 높이를 바꿔 다시 해요. 결과가 기록에 쌓여요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="meltRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="meltClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="meltLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">0 ℃ 높이선 아래는 0 ℃보다 따뜻한 공기예요. 높이와 크기는 실제 비율이 아니에요.</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 0 ℃보다 따뜻한 공기를 지나는 거리가 길면 어떻게 되나요?</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">떨어지다 <b>녹으면 비</b>, <b>녹지 않으면 눈</b>이에요. 덜 녹으면 눈과 비가 섞여 내려요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">차가운 구름에서 커진 얼음 알갱이가 떨어지고 있어요. 주황색 0도 높이선을 위아래로 끌어 정해 보세요. 선 아래는 0도보다 따뜻한 공기예요. 오른쪽 창밖으로 마을에 무엇이 내리는지 봐요. 높이를 바꿔 여러 번 해 봐요. 결과가 기록에 쌓여요. (1단계) 힌트예요. 0도보다 따뜻한 공기를 지나는 거리가 길면 얼음 알갱이는 어떻게 되나요? (2단계) 정답이에요. 떨어지다가 다 녹으면 비, 녹지 않으면 눈이에요. 조금 덜 녹으면 눈과 비가 섞여 내리기도 해요.</div>
+</section>
+
+<!-- ============ 9. 9 · 개념 · 두 가지 강수 과정 ============ -->
+<section class="scene s-dark" id="sc-concept" data-title="9 · 개념 · 두 가지 강수 과정" data-sec="9">
+  <div class="head"><div class="tag">9 강수 · 개념</div><h1>비와 눈은 이렇게 만들어져요</h1></div>
+  <canvas id="conceptCv" class="abs" data-sc=".80" style="left:190px;top:226px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1110px;top:226px;width:690px;display:flex;flex-direction:column;gap:14px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd2a8">① 구름 속</b> 따뜻한 구름은 크고 작은 <b>물방울</b>, 차가운 구름은 <b>얼음 알갱이와 물방울</b>이 함께 있어요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">② 커지기</b> 따뜻한 구름: 물방울끼리 <b>부딪쳐 합쳐져요</b>. 차가운 구름: <b>수증기가 얼음 알갱이에 달라붙어요</b>.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#30d158">③ 떨어지기</b> 커져 무거워지면 떨어져요. 얼음 알갱이가 <b>녹으면 비, 녹지 않으면 눈</b>이에요.</div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:858px;width:880px;font-size:23px">모형 · 크기는 크게 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험한 것을 두 과정으로 정리해요. (1단계) 왼쪽은 꼭대기까지 0도보다 따뜻한 구름, 오른쪽은 꼭대기가 0도보다 차가운 구름이에요. 따뜻한 구름 속에는 크고 작은 물방울이 있고, 차가운 구름 속에는 얼음 알갱이와 물방울이 함께 있는 층이 있어요. (2단계) 따뜻한 구름에서는 물방울끼리 부딪쳐 합쳐지며 커져요. 차가운 구름에서는 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 얼음 알갱이가 커져요. (3단계) 커져서 무거워지면 떨어져요. 차가운 구름에서 떨어진 얼음 알갱이가 녹으면 비, 녹지 않으면 눈이 돼요.</div>
+</section>
+
+<!-- ============ 9. 정리 · 병합설과 빙정설 ============ -->
+<section class="scene s-light" id="sc-def" data-title="9 · 정리 · 강수, 병합설과 빙정설" data-sec="9">
+  <div class="head"><div class="tag">9 강수 · 개념 정리</div><h1>강수 과정을 정리해요</h1></div>
+  <div class="abs card" style="left:120px;top:250px;width:1680px;padding:28px 48px">
+    <div class="line" style="font-size:40px;line-height:1.8">구름 속 물방울이나 얼음 알갱이가 커져서 비나 눈이 되어 땅으로 떨어지는 것 →<span class="blank" data-s="1" style="min-width:200px"><i class="no">1</i><b class="ans">강수</b></span></div>
+  </div>
+  <div class="abs card" style="left:120px;top:470px;width:820px;padding:26px 36px">
+    <div class="mid" style="font-size:34px;line-height:1.55"><b style="color:#c25a1a">따뜻한 구름</b>: 크고 작은 물방울이 부딪쳐 합쳐지며 커짐 →<span class="blank" data-s="2" style="min-width:180px"><i class="no">2</i><b class="ans">병합설</b></span></div>
+  </div>
+  <div class="abs card" style="left:980px;top:470px;width:820px;padding:26px 36px">
+    <div class="mid" style="font-size:34px;line-height:1.55"><b style="color:#1a5fa8">차가운 구름</b>: 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 커짐 →<span class="blank" data-s="3" style="min-width:180px"><i class="no">3</i><b class="ans">빙정설</b></span></div>
+  </div>
+  <div class="abs card st" data-s="4" style="left:120px;top:760px;width:1680px;padding:20px 40px">
+    <div class="mid" style="font-size:32px;line-height:1.5">빙정설에서 떨어지는 얼음 알갱이가 <b>녹으면 비</b>, <b>녹지 않으면 눈</b>이 돼요.</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">빈칸을 채워 볼까요? (1단계) 구름 속 물방울이나 얼음 알갱이가 커져서 비나 눈이 되어 땅으로 떨어지는 것, 강수예요. (2단계) 따뜻한 구름에서 크고 작은 물방울이 부딪쳐 합쳐지며 커져 비가 된다는 설명을 병합설이라고 해요. (3단계) 차가운 구름에서 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 얼음 알갱이가 커진다는 설명을 빙정설이라고 해요. (4단계) 빙정설에서는 떨어지는 얼음 알갱이가 녹으면 비, 녹지 않으면 눈이 돼요.</div>
+</section>
+
+<!-- ============ 9. 활동 · 솜으로 강수 모형 만들기 ============ -->
+<section class="scene s-light" id="sc-model" data-title="9 · 활동 · 솜으로 강수 모형 만들기" data-sec="9">
+  <div class="head"><div class="tag">9 강수 · 모둠 활동</div><h1>솜으로 강수 과정 모형을 만들어요</h1></div>
+  <canvas id="modelCv" class="abs" data-sc=".62" style="left:120px;top:240px;border-radius:18px"></canvas>
+  <div class="abs card" style="left:860px;top:240px;width:940px;padding:22px 34px">
+    <div class="mute" style="font-size:28px">준비물 (예)</div>
+    <div class="mid" style="font-size:30px;line-height:1.45;margin-top:4px">솜, 도화지, 색연필·사인펜, 풀, 작은 스티커나 종이 조각</div>
+  </div>
+  <div class="abs card" style="left:860px;top:430px;width:940px;padding:22px 34px">
+    <div class="mid" style="font-size:30px;line-height:1.5">① 따뜻한 구름과 차가운 구름 가운데 하나를 골라요.<br>② 솜으로 구름을 붙이고, 물방울·얼음 알갱이를 표시해요.<br>③ 커지는 과정을 화살표와 말로 나타내요.<br>④ 차가운 구름이면 0 ℃ 높이를 그리고 비·눈을 나타내요.<br>⑤ 모둠끼리 모형으로 설명해요.</div>
+  </div>
+  <div class="abs mute" style="left:120px;top:735px;width:700px;font-size:23px">그림은 한 가지 예시예요. 재료와 모양은 모둠마다 자유롭게 정해요.</div>
+  <div class="abs card st" data-s="1" style="left:120px;top:800px;width:1680px;padding:16px 34px"><div class="mid" style="font-size:29px;line-height:1.45">설명할 때 <b>무엇이 커지는지</b>, <b>왜 커지는지</b>, <b>언제 떨어지는지</b>를 꼭 넣어요. 다 만들면 태블릿으로 순서 카드를 맞춰 봐요.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이제 모둠별로 강수 과정 모형을 만들어요. 따뜻한 구름과 차가운 구름 가운데 하나를 골라요. 솜으로 구름을 붙이고, 물방울과 얼음 알갱이를 표시해요. 커지는 과정은 화살표와 짧은 말로 나타내요. 차가운 구름을 골랐다면 0도 높이를 그리고 비나 눈이 되는 것도 나타내요. 왼쪽 그림은 한 가지 예시일 뿐이에요. 재료와 모양은 모둠마다 자유롭게 정해요. (1단계) 설명할 때는 무엇이 커지는지, 왜 커지는지, 언제 떨어지는지를 꼭 넣어요. 다 만든 모둠은 태블릿으로 순서 카드를 맞춰 봐요.</div>
+</section>
+
+<!-- ============ 9. 9 · 활동 · 강수 과정 순서 카드 ============ -->
+<section class="scene s-dark" id="sc-order" data-title="9 · 활동 · 강수 과정 순서 카드" data-sec="9" data-push="sim-order">
+  <div class="head"><div class="tag">9 강수 · 활동</div><h1>강수 과정, 순서대로 놓아 봐요</h1></div>
+  <canvas id="orderCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">카드를 끌어 <b>병합설</b> 3칸과 <b>빙정설</b> 4칸에 순서대로 놓아요. 틀리면 카드가 돌아오고 힌트가 나와요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="orderRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="orderClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="orderLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">병합설은 따뜻한 구름, 빙정설은 차가운 구름에서 일어나는 강수 과정이에요.</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 두 과정 모두 「구름 속에 무엇이 있나 → 어떻게 커지나 → 떨어진다」 순서예요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">병합설: 섞여 있다 → 합쳐진다 → 비. 빙정설: 함께 있다 → 수증기가 붙는다 → 커져 떨어진다 → 녹으면 비, 안 녹으면 눈.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">모형을 만든 다음 순서 카드로 정리해요. 카드를 끌어 위의 병합설 세 칸과 빙정설 네 칸에 순서대로 놓아 보세요. 틀리면 카드가 돌아오고 힌트가 나와요. (1단계) 힌트예요. 두 과정 모두 구름 속에 무엇이 있는지, 어떻게 커지는지, 그리고 떨어진다는 순서예요. (2단계) 정답이에요. 병합설은 크고 작은 물방울이 섞여 있다, 부딪쳐 합쳐진다, 커진 물방울이 떨어져 비가 된다. 빙정설은 얼음 알갱이와 물방울이 함께 있다, 물방울에서 증발한 수증기가 얼음 알갱이에 붙는다, 커져 떨어진다, 녹으면 비 녹지 않으면 눈이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-float ============ -->
+<section class="scene s-dark" id="sc-q-float" data-title="9 · 문제로 확인하기 · 구름이 떠 있는 까닭" data-sec="9" data-push="q-float">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">구름 속 작은 물방울이 바로 떨어지지 않고 구름에 머무는 까닭으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 물방울이 공기보다 가벼워서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 아주 작아 아주 천천히 떨어지고, 상승 기류가 받쳐 주어서<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 구름 속에서는 중력이 작용하지 않아서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 물방울이 수증기로 이루어져 있어서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">구름 물방울은 공기보다 무거워요. 다만 아주 작아서 아주 천천히 떨어지고, 올라가는 공기(상승 기류)가 받쳐 주어 구름 속에 머물러요. 커져서 무거워지면 떨어져요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">구름 속 작은 물방울이 바로 떨어지지 않는 까닭은 무엇일까요? 구름이 가벼워서일까요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-warm ============ -->
+<section class="scene s-dark" id="sc-q-warm" data-title="9 · 문제로 확인하기 · 따뜻한 구름의 강수" data-sec="9" data-push="q-warm">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">꼭대기까지 0 ℃보다 따뜻한 구름에서 비가 내리는 과정으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 크고 작은 물방울이 부딪쳐 합쳐지며 커진다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 얼음 알갱이에 수증기가 달라붙어 커진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 구름 전체가 무거워져 한꺼번에 떨어진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 수증기가 곧바로 큰 빗방울이 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">따뜻한 구름에는 얼음 알갱이가 없어요. 크고 작은 물방울이 부딪쳐 합쳐지며 커지고, 무거워지면 떨어져 비가 돼요. 이 설명을 병합설이라고 해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">꼭대기까지 0도보다 따뜻한 구름이에요. 실험 1에서 내 물방울이 어떻게 커졌는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-cold ============ -->
+<section class="scene s-dark" id="sc-q-cold" data-title="9 · 문제로 확인하기 · 얼음 알갱이가 자라는 곳" data-sec="9" data-push="q-cold">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">차가운 구름에서 얼음 알갱이가 가장 잘 커지는 곳과 그 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 맨 위층 · 얼음 알갱이가 많아서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 얼음 알갱이와 물방울이 함께 있는 층 · 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어서<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 0 ℃보다 따뜻한 아래층 · 물방울이 많아서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 구름 밖 · 공기가 많아서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">얼음 알갱이와 물방울이 함께 있는 0 ℃보다 차가운 층에서, 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 얼음 알갱이가 커져요. 맨 위층에는 물방울이 없어 거의 자라지 않고, 0 ℃보다 따뜻한 층에서는 녹아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험 2에서 얼음 알갱이를 여러 층에 놓아 봤어요. 어디서 가장 잘 커졌나요? 왜 그랬을까요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-region ============ -->
+<section class="scene s-dark" id="sc-q-region" data-title="9 · 문제로 확인하기 · 열대의 비와 겨울 눈" data-sec="9" data-push="q-region" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 과정일까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">(가) 열대 바다 위, 꼭대기까지 0 ℃보다 따뜻한 구름에서 내리는 비 (나) 우리나라 겨울, 땅 근처까지 0 ℃보다 차가운 날 내리는 눈. (가)와 (나)의 강수 과정을 바르게 짝 지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① (가) 병합설 · (나) 빙정설<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② (가) 빙정설 · (나) 병합설<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ (가) 병합설 · (나) 병합설<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ (가) 빙정설 · (나) 빙정설<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">(가)는 얼음 알갱이가 없는 따뜻한 구름이라 물방울이 합쳐지는 병합설이에요. (나)는 차가운 구름에서 커진 얼음 알갱이가 0 ℃보다 차가운 공기를 지나 녹지 않고 내리는 빙정설이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">열대 바다 위의 따뜻한 구름과, 우리나라 겨울의 눈이에요. 구름 꼭대기 온도와 얼음 알갱이가 있는지를 먼저 봐요.</div>
+</section>
+
+
+
+<!-- ============ 게임 · 고집 구름 ============ -->
+<section class="scene s-black" id="sc-game" data-title="9 · 게임 고집 구름" data-sec="9" data-tries="1,2,3" data-game="boss">
+  <div class="head"><div class="tag">9 강수 · 게임</div><h1><span class="mtag">GAME</span>고집 구름</h1></div>
+  <div class="abs nonav gm" data-game="boss" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 마을 위에 비를 내리지 않는 고집 구름이 있어요. 구름 속 그림을 보고 물음에 답해요. 맞히면 구름 속 알갱이가 자라 비나 눈이 내리고 구름의 힘이 줄어요. 틀리면 구름이 다시 힘을 얻어요. 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="9 · 서술 · 도전" data-sec="9">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">같은 구름에서 산꼭대기 마을에는 눈이, 아랫마을에는 비가 내렸다. 그 까닭을 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">구름에서 떨어진 얼음 알갱이가 산꼭대기까지는 0 ℃보다 차가운 공기를 지나 녹지 않고 눈으로 내렸어요. 아랫마을까지 내려오는 동안에는 0 ℃보다 따뜻한 공기를 더 지나 녹아서 비가 되었어요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 강한 상승 기류가 있는 구름에서 우박이 크게 자라는 과정을 빙정설과 관련지어 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">얼음 알갱이가 강한 상승 기류를 타고 0 ℃보다 차가운 층을 여러 번 오르내려요. 그때마다 물방울에서 증발한 수증기가 달라붙어 커져요. 상승 기류가 받칠 수 없을 만큼 무거워지면 떨어지고, 커서 다 녹기 전에 땅에 닿아 우박이 돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">구름은 공기보다 가벼워서 하늘에 떠 있다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">빗방울은 구름 속 작은 물방울보다 훨씬 크다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">꼭대기까지 0 ℃보다 따뜻한 구름에서는 비가 내릴 수 없다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">구름에서 떨어지는 얼음 알갱이가 녹으면 비, 녹지 않으면 눈이 된다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{white-space:nowrap}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 강수</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>구름 속 물방울·얼음 알갱이가 커져 무거워지면 떨어짐</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 따뜻한 구름 · 병합설</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>크고 작은 물방울이 부딪쳐 합쳐지며 커짐</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 차가운 구름 · 빙정설</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>수증기가 얼음 알갱이에 달라붙어 커짐 · 녹으면 비, 녹지 않으면 눈</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">공기는 왜 움직일까? 바람은 어떻게 불까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 구름 속 작은 물방울은 상승 기류가 받쳐 구름에 머물러요. 물방울이나 얼음 알갱이가 커져 무거워지면 비나 눈이 되어 떨어져요. 이것이 강수예요. (2단계) 꼭대기까지 따뜻한 구름에서는 크고 작은 물방울이 부딪쳐 합쳐지며 커져요. 병합설이에요. (3단계) 꼭대기가 차가운 구름에서는 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 커져요. 빙정설이에요. 떨어지다 녹으면 비, 녹지 않으면 눈이에요. (4단계) 다음 시간에는 공기가 왜 움직이는지, 바람이 어떻게 부는지 알아봐요.</div>
+</section>
+
+
+<!-- ============ 9. 도전 · 우박은 어떻게 커질까 ============ -->
+<section class="scene s-dark" id="sc-ch-hail" data-title="도전 · 우박은 어떻게 커질까" data-sec="9" data-push="sim-hail">
+  <div class="head"><div class="tag">도전</div><h1>상승 기류가 강하면 무엇이 내릴까?</h1></div>
+  <canvas id="hailCv" class="abs pbx nonav" data-sc=".80" style="left:190px;top:226px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:226px;width:690px;height:624px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 노란 손잡이를 위아래로 끌어 <b>상승 기류 세기</b>를 정해요.<br>② 얼음 알갱이가 구름 속을 몇 번 오르내리는지 봐요.<br>③ 세기를 바꿔 땅에 무엇이 내리는지 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="hailRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="hailClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="hailLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:190px;top:848px;width:1390px;font-size:23px;line-height:1.35">우박은 지도서 사고력 문제예요. 크기·빠르기는 실제 비율이 아니에요.</div>
+  <div class="abs nonav" style="left:190px;top:930px;width:1390px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 상승 기류가 강하면 얼음 알갱이가 차가운 층에 머무는 시간은 어떻게 되나요?</div></div>
+    <div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">강한 상승 기류를 타고 여러 번 오르내리며 <b>수증기가 달라붙어</b> 크게 자라요. 커서 다 녹기 전에 땅에 닿으면 <b>우박</b>이에요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도전이에요. 여름에 아주 큰 얼음덩어리가 내리는 우박을 본 적 있나요? 노란 손잡이를 위아래로 끌어 상승 기류 세기를 정해 보세요. 얼음 알갱이가 구름 속을 몇 번 오르내리는지 세어 봐요. 세기를 바꿔 땅에 무엇이 내리는지도 비교해요. (1단계) 힌트예요. 상승 기류가 강하면 얼음 알갱이가 차가운 층에 머무는 시간은 어떻게 될까요? (2단계) 정답이에요. 강한 상승 기류를 타고 0도보다 차가운 층을 여러 번 오르내리면, 그때마다 수증기가 달라붙어 얼음 알갱이가 크게 자라요. 너무 커서 녹기 전에 땅에 닿으면 우박이에요. 상승 기류가 약하면 작은 채로 떨어져 다 녹아 비가 돼요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"9": "강수"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   날씨와 기후 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 날씨와 기후 변화 9차시 실험 core (교사 화면과 학생 태블릿이 함께 씀) · 전역 WX9
+   - createWarm : 따뜻한 구름 · 내 물방울을 끌어 작은 물방울과 부딪쳐 합치기 (병합)
+   - createCold : 차가운 구름 · 얼음 알갱이를 층에 놓으면 주변 물방울이 줄고 얼음 알갱이가 커짐 (빙정)
+   - createMelt : 0 ℃ 높이선을 끌어 떨어지는 얼음 알갱이가 녹는 정도 → 마을에 비/눈/눈과 비 섞임
+   - createOrder: 병합설·빙정설 순서 카드 놓기 (모형 만들기 뒤 정리)
+   - createHail : 도전 · 상승 기류 세기를 끌어 바꾸면 얼음 알갱이가 구름 속을 오르내리며 커짐 (우박)
+   과학 약속: 구름은 공기보다 가벼워서 뜨는 것이 아니다. 작은 물방울은 아주 천천히 떨어지고 상승 기류가 받쳐 구름에 머문다.
+   커져서 상승 기류보다 빨리 떨어지게 되면 강수. 합쳐도 물의 양(부피)은 그대로 → 반지름 = 세제곱근(r1³ + r2³).
+   빙정: 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙음(부딪쳐 붙는 그림 아님). 얼음만 있는 맨 위층에서는 거의 자라지 않음.
+   0 ℃보다 따뜻한 공기를 지나는 거리만큼 녹음(연속). 빗방울은 눈물 모양으로 그리지 않음(작으면 공, 크면 밑이 조금 납작).
+   크기·빠르기·개수는 모형(화면에 밝힘). 숫자(크기·속도) 없음.
+   공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · 캔버스 1120×760
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(.5, r), 0, 6.2832); c.fill(); }
+function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
+function tagBox(c, s, x, y, col, px, bg) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x, y, col, px); }
+function wrap(c, s, x, y, maxW, px, col, lh, wt) { c.font = (wt || 700) + ' ' + px + 'px ' + F; var lines = [], cur = ''; s.split('').forEach(function (ch) { var t = cur + ch; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = ch.trim() ? ch : ''; } else cur = t; }); if (cur) lines.push(cur);
+  var h = (lh || px * 1.3); lines.forEach(function (l, i) { txt(c, l, x, y + i * h, col, px, 'center', wt); }); return lines.length * h; }
+function cbrt(v) { return Math.pow(Math.max(0, v), 1 / 3); }
+var DROP = '#7cc8ff', DROPD = '#2f86d6', ICE = '#f2f8ff', VAP = 'rgba(170,220,255,';
+/* 물방울: 작으면 공, 크면 밑이 조금 납작 (눈물 모양 아님) */
+function drop(c, x, y, R, col, edge) {
+  var fl = R > 13 ? Math.min(.22, (R - 13) * .025) : 0;
+  c.beginPath(); c.arc(x, y, R, Math.PI, 0); c.ellipse(x, y, R * (1 + fl * .3), R * (1 - fl), 0, 0, Math.PI); c.closePath();
+  var g = c.createRadialGradient(x - R * .35, y - R * .35, R * .1, x, y, R * 1.1); g.addColorStop(0, '#e6f6ff'); g.addColorStop(.45, col || DROP); g.addColorStop(1, DROPD); c.fillStyle = g; c.fill();
+  if (edge) { c.strokeStyle = edge; c.lineWidth = 3; c.stroke(); }
+}
+/* 얼음 알갱이: 여섯 갈래 결정 */
+function flake(c, x, y, R, col, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot || 0); c.strokeStyle = col || ICE; c.lineCap = 'round'; c.lineWidth = Math.max(1.6, R * .16);
+  for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3, ux = Math.cos(a), uy = Math.sin(a); c.beginPath(); c.moveTo(0, 0); c.lineTo(ux * R, uy * R); c.stroke();
+    if (R > 7) { var b = R * .55, s = R * .28; c.beginPath(); c.moveTo(ux * b, uy * b); c.lineTo(ux * b + Math.cos(a + .9) * s, uy * b + Math.sin(a + .9) * s); c.moveTo(ux * b, uy * b); c.lineTo(ux * b + Math.cos(a - .9) * s, uy * b + Math.sin(a - .9) * s); c.stroke(); } }
+  dot(c, 0, 0, Math.max(1.5, R * .18), col || ICE); c.restore();
+}
+function cloudBlob(c, x0, y0, x1, y1, col) {
+  c.fillStyle = col; c.beginPath(); c.roundRect(x0, y0 + 30, x1 - x0, y1 - y0 - 30, 40); c.fill();
+  var n = Math.max(3, Math.round((x1 - x0) / 120)); for (var i = 0; i < n; i++) { var cx = x0 + 60 + i * (x1 - x0 - 120) / (n - 1); c.beginPath(); c.arc(cx, y0 + 50, 56 + (i % 2) * 18, 0, 6.2832); c.fill(); }
+}
+function village(c, y, W0, W1, snow) {
+  c.fillStyle = '#3c5a32'; c.fillRect(W0, y, W1 - W0, 800); if (snow > 0) { c.globalAlpha = Math.min(1, snow); c.fillStyle = '#f2f6fa'; c.fillRect(W0, y, W1 - W0, 8 + 10 * Math.min(1, snow)); c.globalAlpha = 1; }
+  [[W0 + 80, 70], [W0 + 230, 54], [W0 + 400, 66], [W0 + 560, 50]].forEach(function (h) { if (h[0] > W1 - 40) return; c.fillStyle = '#d9c8a8'; c.fillRect(h[0] - 34, y - h[1] + 28, 68, h[1] - 28); c.fillStyle = '#9b4a3a'; c.beginPath(); c.moveTo(h[0] - 44, y - h[1] + 30); c.lineTo(h[0], y - h[1] - 6); c.lineTo(h[0] + 44, y - h[1] + 30); c.closePath(); c.fill();
+    if (snow > 0) { c.globalAlpha = Math.min(1, snow); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(h[0] - 40, y - h[1] + 26); c.lineTo(h[0], y - h[1] - 6); c.lineTo(h[0] + 40, y - h[1] + 26); c.lineTo(h[0], y - h[1] + 4); c.closePath(); c.fill(); c.globalAlpha = 1; }
+    c.fillStyle = '#4a6fa5'; c.fillRect(h[0] - 12, y - h[1] + 40, 24, 18); });
+}
+function updraftArrows(c, x0, x1, y0, y1, t, a) { c.globalAlpha = a == null ? .35 : a; for (var i = 0; i < 4; i++) { var x = x0 + (i + .5) * (x1 - x0) / 4, p = (t * .35 + i * .27) % 1, y = y1 - p * (y1 - y0); arrow(c, x, y + 40, x, y, 'rgba(255,214,10,.9)', 4); } c.globalAlpha = 1; }
+
+/* ============================================================
+   1. 따뜻한 구름 · 병합 : 내 물방울을 끌어 작은 물방울과 합치기
+   ============================================================ */
+function createWarm() {
+  var W = 1120, H = 760, CX0 = 20, CX1 = 760, CY0 = 60, CY1 = 500, GY = 690;
+  var U = 14, K = .12; /* 상승 기류 · 떨어지는 빠르기 = K·R² (그림용) */
+  var S, out = [], t = 0;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function small() { return { x: rnd(CX0 + 30, CX1 - 30), y: rnd(CY0 + 70, CY1 - 20), r: rnd(3.4, 5.6), ph: Math.random() * 6.28 }; }
+  function newMine() { return { x: 390, y: 300, R: 7, held: false, free: false, vy: 0, n: 0, fell: false, land: 0 }; }
+  function reset() { S = { drops: [], me: newMine(), n: 0, said: {}, splash: [], rain: [], wait: 0, cnt: 0 }; for (var i = 0; i < 80; i++) S.drops.push(small()); }
+  reset();
+  function say(k, s) { if (k && S.said[k]) return; if (k) S.said[k] = 1; out.push(s); }
+  function vf(R) { return K * R * R; }
+  function merge(m) {
+    for (var i = S.drops.length - 1; i >= 0; i--) { var d = S.drops[i]; if (Math.hypot(d.x - m.x, d.y - m.y) < m.R + d.r) {
+      m.R = Math.min(26, cbrt(m.R * m.R * m.R + d.r * d.r * d.r)); m.n++; S.drops.splice(i, 1);
+      if (S.n < 1) S.n = 1; say('m1', '작은 물방울과 <b>부딪쳐 합쳐졌어요</b>. 물의 양은 두 물방울을 더한 만큼 · 물방울이 <b>커져요</b>.'); } }
+  }
+  function step(dt) {
+    t += dt; var m = S.me;
+    S.drops.forEach(function (d) { d.ph += dt; d.x += Math.sin(d.ph * .7 + d.r) * 6 * dt; d.y += Math.cos(d.ph * .9) * 5 * dt + (vf(d.r) - U) * .15 * dt; if (d.y < CY0 + 60) d.y += 20 * dt; if (d.y > CY1 - 10) d.y -= 20 * dt; d.x = Math.max(CX0 + 20, Math.min(CX1 - 20, d.x)); });
+    if (S.drops.length < 55 && Math.random() < dt * 3) { var nd = small(); if (Math.hypot(nd.x - m.x, nd.y - m.y) > 120) S.drops.push(nd); }
+    if (m.held) merge(m);
+    else if (m.free) {
+      var v = vf(m.R) - U; m.vy += (v - m.vy) * Math.min(1, dt * 3); m.vy = Math.min(260, m.vy);
+      m.y += m.vy * dt; m.x += Math.sin(t * 1.3) * 4 * dt;
+      if (m.y < CY0 + 50) { m.y = CY0 + 50; }
+      if (m.y < CY1) merge(m);
+      if (v < 0 && m.y < CY1) say('stay', '아직 작아서 <b>상승 기류</b>에 실려 구름 속에 머물러요. 그 사이에도 부딪치면 합쳐져요.');
+      if (v > 0 && !m.fell && m.y > CY1 - 30) { m.fell = true; say('fall', '물방울이 커져 <b>상승 기류보다 빨리</b> 떨어지기 시작했어요.'); }
+      if (m.y >= GY - m.R) { S.splash.push({ x: m.x, t: 0 }); S.cnt++; if (S.n < 2) S.n = 2; out.push('✓ 빗방울이 되어 땅에 떨어졌어요. (합친 작은 물방울 <b>' + m.n + '개</b>)'); S.me = newMine(); S.me.y = -100; S.wait = 1.2; }
+    }
+    if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) { S.me = newMine(); say('again', '구름 속에 새 물방울이 생겼어요. 다시 끌어 합쳐 봐요.'); } }
+    S.splash = S.splash.filter(function (s) { s.t += dt; return s.t < .8; });
+  }
+  function panel(c) {
+    var x0 = 790, m = S.me;
+    rr(c, x0, 60, 310, 360, 16, 'rgba(255,255,255,.06)');
+    txt(c, '크기 비교', x0 + 155, 96, '#f5f5f7', 22, 'center', 800);
+    drop(c, x0 + 70, 220, 5 * 2.2); txt(c, '구름 물방울', x0 + 70, 300, '#c8d2dc', 18, 'center', 700);
+    var R = m && m.y > 0 ? m.R : 7; drop(c, x0 + 210, 220, Math.min(70, R * 2.2), DROP, '#ffd60a'); txt(c, '내 물방울', x0 + 210, 300, '#ffd60a', 18, 'center', 800);
+    txt(c, '(그림 크기 2배로 확대)', x0 + 155, 400, 'rgba(255,255,255,.6)', 15, 'center', 600);
+    rr(c, x0, 440, 310, 240, 16, 'rgba(255,255,255,.06)');
+    txt(c, '내 물방울은?', x0 + 155, 476, '#f5f5f7', 22, 'center', 800);
+    if (!S.n) { txt(c, '물방울을 합치면 보여요', x0 + 155, 570, 'rgba(255,255,255,.55)', 18, 'center', 700); return; }
+    var L = 270, up = U / 36, dn = Math.min(1, vf(R) / 36);
+    txt(c, '상승 기류', x0 + 20, 512, '#ffd60a', 17, 'left', 700); rr(c, x0 + 20, 520, L, 18, 8, 'rgba(255,255,255,.1)'); rr(c, x0 + 20, 520, L * up, 18, 8, '#ffd60a');
+    txt(c, '떨어지는 빠르기', x0 + 20, 568, '#7cc8ff', 17, 'left', 700); rr(c, x0 + 20, 576, L, 18, 8, 'rgba(255,255,255,.1)'); rr(c, x0 + 20, 576, Math.max(4, L * dn), 18, 8, '#7cc8ff');
+    var fall = vf(R) > U; txt(c, fall ? '상승 기류보다 빨라 → 떨어져요' : '상승 기류가 받쳐 → 구름에 머물러요', x0 + 155, 640, fall ? '#30d158' : '#ffd60a', 17, 'center', 800);
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H);
+    var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#1b2433'); g.addColorStop(1, '#3a4656'); c.fillStyle = g; c.fillRect(0, 0, CX1 + 10, GY);
+    cloudBlob(c, CX0, CY0 - 20, CX1, CY1 + 10, 'rgba(200,210,224,.22)');
+    txt(c, '따뜻한 구름 · 꼭대기까지 0 ℃보다 따뜻함', 30, 36, '#ffd2a8', 20, 'left', 800);
+    updraftArrows(c, CX0 + 40, CX1 - 40, CY0 + 80, CY1 - 10, t);
+    S.drops.forEach(function (d) { drop(c, d.x, d.y, d.r); });
+    var m = S.me;
+    if (m.y > 0) { drop(c, m.x, m.y, m.R, DROP, '#ffd60a'); if (!m.held && !m.free) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); c.strokeStyle = '#ffd60a'; c.lineWidth = 3; c.beginPath(); c.arc(m.x, m.y, m.R + 14, 0, 6.2832); c.stroke(); c.globalAlpha = 1; tagBox(c, '내 물방울 · 끌어 움직여요', m.x, m.y - m.R - 26, '#ffd60a', 19); } }
+    village(c, GY, 0, CX1 + 10, 0);
+    S.splash.forEach(function (s) { c.strokeStyle = 'rgba(160,210,255,' + (1 - s.t / .8) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(s.x, GY + 4, 10 + s.t * 50, 4 + s.t * 10, 0, 0, 6.2832); c.stroke(); });
+    if (S.cnt) tagBox(c, '땅에 내린 빗방울 ' + S.cnt + '개', 620, GY + 46, '#bfe3ff', 18);
+    txt(c, '모형 · 물방울 크기는 크게, 개수는 적게 그림', 22, 748, 'rgba(255,255,255,.7)', 16, 'left', 600);
+    txt(c, '노란 화살표: 상승 기류', CX1 - 10, 36, '#ffe680', 17, 'right', 700);
+    panel(c);
+  }
+  return {
+    step: step, draw: draw,
+    down: function (x, y) { var m = S.me; if (m.y > 0 && Math.hypot(x - m.x, y - m.y) < m.R + 34) { m.held = true; m.free = false; m.dx = m.x - x; m.dy = m.y - y; return true; } return false; },
+    move: function (x, y) { var m = S.me; if (!m.held) return; m.x = Math.max(CX0 + 20, Math.min(CX1 - 20, x + m.dx)); m.y = Math.max(CY0 + 40, Math.min(CY1 - 10, y + m.dy)); },
+    up: function () { var m = S.me; if (!m.held) return; m.held = false; m.free = true; m.vy = 0; },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+/* ============================================================
+   2. 차가운 구름 · 빙정 : 얼음 알갱이를 층에 놓기
+   ============================================================ */
+function createCold() {
+  var W = 1120, H = 760, X0 = 30, X1 = 740, Y0 = 70, YA = 200, Y0C = 420, Y1 = 540, GY = 700;
+  var TRAY = { x: 820, y: 120, w: 240, h: 120 };
+  var S, out = [], t = 0;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function layer(y) { return y < YA ? 'top' : (y < Y0C ? 'mid' : (y < Y1 ? 'low' : 'out')); }
+  function reset() {
+    S = { drops: [], ice: [], vap: [], me: { x: TRAY.x + TRAY.w / 2, y: TRAY.y + TRAY.h / 2 + 6, R: 5, iceV: 125, watV: 0, st: 'tray', vy: 0, rot: 0, tm: 0 }, n: 0, f: {}, said: {}, wait: 0 };
+    for (var i = 0; i < 46; i++) S.drops.push({ x: rnd(X0 + 20, X1 - 20), y: rnd(YA + 16, Y0C - 14), r: rnd(3.8, 5.2), ph: Math.random() * 6 });
+    for (i = 0; i < 26; i++) S.drops.push({ x: rnd(X0 + 20, X1 - 20), y: rnd(Y0C + 14, Y1 - 14), r: rnd(3.8, 5.2), ph: Math.random() * 6 });
+    for (i = 0; i < 16; i++) S.ice.push({ x: rnd(X0 + 20, X1 - 20), y: rnd(Y0 + 30, YA - 14), r: rnd(3.5, 5), rot: Math.random() * 3 });
+    for (i = 0; i < 5; i++) S.ice.push({ x: rnd(X0 + 20, X1 - 20), y: rnd(YA + 20, Y0C - 20), r: rnd(3.5, 4.5), rot: Math.random() * 3 });
+  }
+  reset();
+  function say(k, s) { if (k && S.said[k]) return; if (k) S.said[k] = 1; out.push(s); }
+  function flag(k) { if (!S.f[k]) { S.f[k] = 1; S.n = Object.keys(S.f).length; } }
+  function step(dt) {
+    t += dt; var m = S.me;
+    S.drops.forEach(function (d) { d.ph += dt; d.x += Math.sin(d.ph * .8 + d.r) * 5 * dt; d.y += Math.cos(d.ph * .7) * 4 * dt; });
+    S.ice.forEach(function (d) { d.rot += dt * .2; d.x += Math.sin(t * .6 + d.r) * 3 * dt; });
+    m.rot += dt * .3;
+    var V = m.iceV + m.watV; m.R = cbrt(V);
+    if (m.st === 'in' || m.st === 'fall') {
+      var L = layer(m.y);
+      if (L === 'mid' && m.iceV > 0) {
+        /* 주변 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙음 */
+        var near = 0;
+        for (var i = S.drops.length - 1; i >= 0; i--) { var d = S.drops[i]; if (layer(d.y) !== 'mid') continue; var dist = Math.hypot(d.x - m.x, d.y - m.y); if (dist > 170) continue; near++;
+          var dv = Math.min(d.r * d.r * d.r, 22 * dt); d.r = cbrt(d.r * d.r * d.r - dv); m.iceV += dv;
+          if (Math.random() < dt * 5) S.vap.push({ x: d.x, y: d.y, tx: m, p: 0 });
+          if (d.r < 1.3) S.drops.splice(i, 1); }
+        if (near) { flag('mid'); say('mid', '얼음 알갱이 둘레의 <b>물방울이 작아지고</b>, <b>얼음 알갱이가 커져요</b>. 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙기 때문이에요.'); }
+        else say('far', '이 근처에는 물방울이 거의 남지 않았어요. 물방울이 많은 곳으로 옮겨 봐요.');
+      } else if (L === 'top' && m.st === 'in') {
+        m.iceV += 1.5 * dt; m.tm += dt; if (m.tm > 2.5) { flag('top'); say('top', '맨 위층은 <b>얼음 알갱이만</b> 있어요. 둘레에 물방울이 없어 <b>거의 자라지 않아요</b>. 아래층으로 옮겨 봐요.'); }
+      } else if (L === 'low' || L === 'out') {
+        /* 0 ℃보다 따뜻한 곳: 녹음 */
+        if (m.iceV > 0) { var mv = Math.min(m.iceV, (m.st === 'fall' ? Math.max(700, (m.iceV + m.watV) * .9) : 120) * dt); m.iceV -= mv; m.watV += mv; if (m.st === 'in') { flag('low'); say('low', '0 ℃보다 따뜻한 층이라 얼음 알갱이가 <b>녹아요</b>. 녹으면 물방울이 돼요.'); } }
+      }
+      if (m.st === 'in' && L !== 'top') m.tm = 0;
+      /* 커지면 떨어짐 */
+      var vfall = .13 * m.R * m.R, U = 16;
+      if (m.st === 'in' && vfall > U && L !== 'low') { m.st = 'fall'; m.vy = 0; say('fall', '얼음 알갱이가 커져 <b>무거워지자</b> 떨어지기 시작했어요.'); }
+      if (m.st === 'fall') { m.vy += (Math.max(120, Math.min(230, vfall * 6)) - m.vy) * Math.min(1, dt * 2); m.y += m.vy * dt;
+        if (m.y > GY - m.R) { flag('fell'); var r = m.iceV <= 0 ? '<b>비</b>(다 녹은 물방울)' : (m.watV > 1 ? '덜 녹은 얼음 알갱이' : '<b>눈</b>'); out.push('✓ 떨어지며 0 ℃보다 따뜻한 층을 지나 땅에는 ' + r + '로 내렸어요.'); m.st = 'done'; S.wait = 1.4; } }
+      else if (m.st === 'in' && L === 'low' && m.iceV <= 0) { m.st = 'melted'; S.wait = 1.6; }
+    }
+    if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) { S.me = { x: TRAY.x + TRAY.w / 2, y: TRAY.y + TRAY.h / 2 + 6, R: 5, iceV: 125, watV: 0, st: 'tray', vy: 0, rot: 0, tm: 0 }; say('new', '보관함에 새 얼음 알갱이가 있어요. 다른 층에도 놓아 봐요.'); } }
+    S.vap = S.vap.filter(function (v) { v.p += dt * 1.4; return v.p < 1; });
+    if (S.drops.length < 50 && Math.random() < dt * 2) { var y = Math.random() < .6 ? rnd(YA + 16, Y0C - 14) : rnd(Y0C + 14, Y1 - 14), x = rnd(X0 + 20, X1 - 20); if (Math.hypot(x - m.x, y - m.y) > 220) S.drops.push({ x: x, y: y, r: 4.2, ph: 0 }); }
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H); var m = S.me;
+    var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#111a2a'); g.addColorStop(1, '#344052'); c.fillStyle = g; c.fillRect(0, 0, X1 + 20, GY);
+    cloudBlob(c, X0, Y0 - 30, X1, Y1, 'rgba(200,210,224,.18)');
+    c.fillStyle = 'rgba(120,180,255,.10)'; c.fillRect(X0, Y0, X1 - X0, YA - Y0); c.fillStyle = 'rgba(120,180,255,.05)'; c.fillRect(X0, YA, X1 - X0, Y0C - YA); c.fillStyle = 'rgba(255,170,90,.07)'; c.fillRect(X0, Y0C, X1 - X0, Y1 - Y0C);
+    c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0, YA); c.lineTo(X1, YA); c.stroke(); c.strokeStyle = '#ff9f0a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, Y0C); c.lineTo(X1 + 20, Y0C); c.stroke(); c.setLineDash([]);
+    tagBox(c, '0 ℃', X1 - 30, Y0C + 6, '#ff9f0a', 18);
+    tagBox(c, '아주 차가움 · 얼음 알갱이만', X0 + 160, Y0 + 26, '#bfe3ff', 17);
+    tagBox(c, '0 ℃보다 차가움 · 얼음 알갱이 + 물방울', X0 + 210, YA + 28, '#dbeeff', 17);
+    tagBox(c, '0 ℃보다 따뜻함 · 물방울', X0 + 140, Y0C + 34, '#ffd2a8', 17);
+    S.ice.forEach(function (d) { flake(c, d.x, d.y, d.r * 1.6, 'rgba(240,248,255,.9)', d.rot); });
+    S.drops.forEach(function (d) { drop(c, d.x, d.y, d.r); });
+    S.vap.forEach(function (v) { var x = v.x + (v.tx.x - v.x) * v.p, y = v.y + (v.tx.y - v.y) * v.p; dot(c, x, y, 2.2, VAP + (1 - v.p * .5) + ')'); });
+    village(c, GY, 0, X1 + 20, 0);
+    /* 보관함 */
+    rr(c, TRAY.x, TRAY.y, TRAY.w, TRAY.h, 14, 'rgba(255,255,255,.07)'); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.beginPath(); c.roundRect(TRAY.x, TRAY.y, TRAY.w, TRAY.h, 14); c.stroke(); c.setLineDash([]);
+    txt(c, '보관함', TRAY.x + TRAY.w / 2, TRAY.y - 12, 'rgba(255,255,255,.7)', 18, 'center', 700);
+    /* 내 얼음 알갱이 */
+    if (m.st !== 'melted' && m.st !== 'done' || S.wait > 0) {
+      var iceR = cbrt(m.iceV), Rt = m.R * 1.7;
+      if (m.watV > 1) drop(c, m.x, m.y, Math.max(3, m.R * (m.iceV > 0 ? 1.25 : 1)), DROP);
+      if (m.iceV > 0) flake(c, m.x, m.y, iceR * 1.9, '#ffffff', m.rot);
+      c.strokeStyle = '#ffd60a'; c.lineWidth = 2.5; c.beginPath(); c.arc(m.x, m.y, Rt + 10, 0, 6.2832); c.stroke();
+      if (m.st === 'tray') { c.globalAlpha = .55 + .45 * Math.sin(t * 4); tagBox(c, '끌어서 구름 속에 놓아요', TRAY.x + TRAY.w / 2, TRAY.y + TRAY.h + 40, '#ffd60a', 18); c.globalAlpha = 1; }
+    }
+    /* 오른쪽 크기 비교 */
+    rr(c, 800, 300, 300, 300, 16, 'rgba(255,255,255,.06)'); txt(c, '내 얼음 알갱이', 950, 336, '#f5f5f7', 21, 'center', 800);
+    if (m.st === 'tray' && !S.n) txt(c, '구름 속에 놓으면 보여요', 950, 460, 'rgba(255,255,255,.55)', 18, 'center', 700);
+    else { var ir = cbrt(m.iceV); if (m.iceV > 0) flake(c, 950, 460, Math.min(110, ir * 6), '#ffffff', 0); else drop(c, 950, 460, Math.min(80, m.R * 4)); txt(c, m.iceV > 0 ? (m.watV > 1 ? '녹는 중' : '얼음 알갱이') : '물방울(다 녹음)', 950, 584, m.iceV > 0 ? '#dbeeff' : '#7cc8ff', 18, 'center', 800); }
+    txt(c, '모형 · 크기는 크게 그림 · 수증기는 보이지 않지만 점으로 그림', 22, 748, 'rgba(255,255,255,.7)', 16, 'left', 600);
+    dot(c, 820, 650, 3, VAP + '1)'); txt(c, '수증기(보이게 그림)', 832, 656, '#bfe3ff', 16, 'left', 700);
+  }
+  return {
+    step: step, draw: draw,
+    down: function (x, y) { var m = S.me; if ((m.st === 'tray' || m.st === 'in') && Math.hypot(x - m.x, y - m.y) < m.R * 1.7 + 40) { m.prev = m.st; m.st = 'drag'; m.dx = m.x - x; m.dy = m.y - y; return true; } return false; },
+    move: function (x, y) { var m = S.me; if (m.st !== 'drag') return; m.x = Math.max(20, Math.min(W - 20, x + m.dx)); m.y = Math.max(20, Math.min(H - 20, y + m.dy)); },
+    up: function () { var m = S.me; if (m.st !== 'drag') return; if (m.x > X0 && m.x < X1 && m.y > Y0 && m.y < Y1) { m.st = 'in'; m.tm = 0; } else { m.st = 'tray'; m.x = TRAY.x + TRAY.w / 2; m.y = TRAY.y + TRAY.h / 2 + 6; } },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+/* ============================================================
+   3. 0 ℃ 높이선 끌기 : 비? 눈? (마을에서 본 창밖)
+   ============================================================ */
+function createMelt() {
+  var W = 1120, H = 760, SX1 = 740, CB = 190, GY = 660, MELT = 230;
+  var S, out = [], t = 0;
+  function reset() { S = { line: 300, drag: false, on: false, fl: [], acc: 0, hist: [], snow: 0, rel: -1, seen: {}, n: 0, res: '', moved: false }; }
+  reset();
+  function word(d) { return d >= MELT ? '땅에서 높은 곳' : (d > 34 ? '땅에서 조금 위' : '땅과 거의 같거나 더 아래'); }
+  function kind(m) { return m >= 1 ? 'rain' : (m <= .15 ? 'snow' : 'mix'); }
+  var NAME = { rain: '비', snow: '눈', mix: '눈과 비가 섞여' };
+  function step(dt) {
+    t += dt;
+    if (S.on) { S.acc += dt * 5; while (S.acc >= 1) { S.acc--; S.fl.push({ x: 40 + Math.random() * (SX1 - 80), y: CB + 6, m: 0, rot: Math.random() * 3, sw: Math.random() * 6 }); } }
+    S.fl = S.fl.filter(function (f) {
+      var v = 80 + 150 * Math.min(1, f.m); f.y += v * dt; f.rot += dt; f.x += Math.sin(t * 1.5 + f.sw) * (1 - Math.min(1, f.m)) * 20 * dt;
+      if (f.y > S.line) f.m = Math.min(1, f.m + v * dt / MELT);
+      if (f.y >= GY) { var k = kind(f.m); S.hist.push([t, k]); if (k === 'snow') S.snow = Math.min(1, S.snow + .03); else if (k === 'rain') S.snow = Math.max(0, S.snow - .04); return false; }
+      return true;
+    });
+    S.hist = S.hist.filter(function (h) { return t - h[0] < 2.2; });
+    if (S.rel >= 0 && t - S.rel > 3.2 && S.hist.length > 4) {
+      var c = { rain: 0, snow: 0, mix: 0 }; S.hist.forEach(function (h) { c[h[1]]++; }); var best = 'rain'; ['snow', 'mix'].forEach(function (k) { if (c[k] > c[best]) best = k; });
+      S.res = best; S.rel = -1;
+      if (!S.seen[best]) { S.seen[best] = 1; S.n = Object.keys(S.seen).length; }
+      out.push('0 ℃ 높이: <b>' + word(GY - S.line) + '</b> → 마을에는 <b>' + NAME[best] + (best === 'mix' ? ' 내려요</b>' : (best === 'snow' ? '</b>이 내려요' : '</b>가 내려요')));
+    }
+  }
+  function windowView(c) {
+    var x0 = 790, y0 = 120, w = 310, h = 300;
+    txt(c, '마을에서 본 창밖', x0 + w / 2, y0 - 18, '#f5f5f7', 21, 'center', 800);
+    rr(c, x0 - 8, y0 - 8, w + 16, h + 16, 14, '#8a6a4a'); c.save(); c.beginPath(); c.roundRect(x0, y0, w, h, 8); c.clip();
+    var g = c.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#5b6675'); g.addColorStop(1, '#7c8794'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
+    c.fillStyle = '#3c5a32'; c.fillRect(x0, y0 + h - 50, w, 50); if (S.snow > 0) { c.globalAlpha = S.snow; c.fillStyle = '#f4f8fb'; c.fillRect(x0, y0 + h - 50, w, 14); c.globalAlpha = 1; }
+    var c0 = { rain: 0, snow: 0, mix: 0 }; S.hist.forEach(function (hh) { c0[hh[1]]++; }); var tot = S.hist.length || 1;
+    for (var i = 0; i < 40; i++) { var a = (i * 0.618) % 1, b = (i * 0.377) % 1, r = (i % 10) / 10, k = r < c0.rain / tot ? 'rain' : (r < (c0.rain + c0.mix) / tot ? 'mix' : 'snow'); if (!S.hist.length) break;
+      var sp = k === 'rain' ? 1.6 : (k === 'mix' ? 1 : .45), yy = y0 + ((b + t * sp * .5) % 1) * (h - 50), xx = x0 + a * w + (k === 'snow' ? Math.sin(t * 2 + i) * 8 : 0);
+      if (k === 'rain') { c.strokeStyle = 'rgba(190,225,255,.9)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx - 3, yy + 22); c.stroke(); }
+      else if (k === 'snow') flake(c, xx, yy, 7, '#ffffff', t + i);
+      else { dot(c, xx, yy, 5, 'rgba(235,245,255,.95)'); c.strokeStyle = 'rgba(190,225,255,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(xx, yy + 6); c.lineTo(xx - 2, yy + 18); c.stroke(); } }
+    c.restore(); c.strokeStyle = '#8a6a4a'; c.lineWidth = 8; c.beginPath(); c.moveTo(x0 + w / 2, y0); c.lineTo(x0 + w / 2, y0 + h); c.moveTo(x0, y0 + h / 2); c.lineTo(x0 + w, y0 + h / 2); c.stroke();
+    if (S.res && S.rel < 0) tagBox(c, S.res === 'mix' ? '눈과 비가 섞여 내려요' : (S.res === 'rain' ? '비가 내려요' : '눈이 내려요'), x0 + w / 2, y0 + h + 52, S.res === 'rain' ? '#7cc8ff' : '#ffffff', 22);
+    else if (!S.on) txt(c, '0 ℃ 높이선을 끌어 정하면 내려요', x0 + w / 2, y0 + h + 52, 'rgba(255,255,255,.6)', 18, 'center', 700);
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H);
+    var lineY = Math.min(S.line, H - 8);
+    var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#1d2634'); g.addColorStop(1, '#3d4958'); c.fillStyle = g; c.fillRect(0, 0, SX1, GY);
+    if (lineY < GY) { c.fillStyle = 'rgba(255,150,70,.13)'; c.fillRect(0, lineY, SX1, GY - lineY); }
+    cloudBlob(c, 0, 10, SX1, CB + 10, 'rgba(200,210,224,.30)');
+    txt(c, '차가운 구름 · 얼음 알갱이가 커져 떨어져요', 24, 48, '#dbeeff', 20, 'left', 800);
+    S.fl.forEach(function (f) { if (f.m >= 1) { c.strokeStyle = 'rgba(160,210,255,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(f.x, f.y - 10); c.lineTo(f.x, f.y + 6); c.stroke(); dot(c, f.x, f.y + 6, 3.4, '#9fd4ff'); }
+      else if (f.m > 0) { flake(c, f.x, f.y, 8 * (1 - f.m) + 3, 'rgba(255,255,255,.95)', f.rot); dot(c, f.x, f.y + 3, 2 + 3 * f.m, 'rgba(140,200,255,.9)'); }
+      else flake(c, f.x, f.y, 8, '#ffffff', f.rot); });
+    village(c, GY, 0, SX1, S.snow);
+    /* 0 ℃ 높이선 */
+    c.setLineDash([12, 8]); c.strokeStyle = '#ff9f0a'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, lineY); c.lineTo(SX1, lineY); c.stroke(); c.setLineDash([]);
+    rr(c, 12, lineY - 26, 112, 52, 14, '#ff9f0a'); txt(c, '0 ℃ ↕', 68, lineY + 9, '#1d1d1f', 24, 'center', 900);
+    if (!S.moved) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); arrow(c, 160, lineY - 10, 160, lineY - 70, '#ffd60a', 5); arrow(c, 160, lineY + 10, 160, lineY + 70, '#ffd60a', 5); c.globalAlpha = 1; tagBox(c, '끌어서 높이를 정해요', 300, lineY - 40, '#ffd60a', 19); }
+    if (lineY < GY - 30) { txt(c, '0 ℃보다 차가움', SX1 - 16, lineY - 12, '#bfe3ff', 18, 'right', 800); txt(c, '0 ℃보다 따뜻함', SX1 - 16, lineY + 30, '#ffd2a8', 18, 'right', 800); }
+    else txt(c, '땅 근처까지 0 ℃보다 차가움', SX1 - 16, GY - 16, '#bfe3ff', 18, 'right', 800);
+    txt(c, '모형 · 높이·크기는 실제 비율 아님', 22, 748, 'rgba(255,255,255,.7)', 16, 'left', 600);
+    windowView(c);
+  }
+  return {
+    step: step, draw: draw,
+    down: function (x, y) { if (x < SX1 && Math.abs(y - Math.min(S.line, H - 8)) < 44) { S.drag = true; return true; } return false; },
+    move: function (x, y) { if (!S.drag) return; S.line = Math.max(CB + 30, Math.min(GY + 40, y)); S.moved = true; S.res = ''; },
+    up: function () { if (!S.drag) return; S.drag = false; S.on = true; S.rel = t; S.res = ''; },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+/* ============================================================
+   4. 순서 카드 : 병합설 3칸 · 빙정설 4칸
+   ============================================================ */
+var ORD = [
+  { tr: 0, k: 0, s: '크고 작은 물방울이 섞여 있다' },
+  { tr: 0, k: 1, s: '물방울끼리 부딪쳐 합쳐진다' },
+  { tr: 0, k: 2, s: '커진 물방울이 떨어져 비가 된다' },
+  { tr: 1, k: 0, s: '0 ℃보다 차가운 곳에 얼음 알갱이와 물방울이 함께 있다' },
+  { tr: 1, k: 1, s: '물방울에서 증발한 수증기가 얼음 알갱이에 붙는다' },
+  { tr: 1, k: 2, s: '얼음 알갱이가 커져 무거워지면 떨어진다' },
+  { tr: 1, k: 3, s: '떨어지다 녹으면 비, 녹지 않으면 눈' }
+];
+var ORD_HINT = [
+  ['먼저 구름 속에 무엇이 있는지부터 시작해요.', '합쳐지려면 먼저 물방울이 부딪쳐야 해요.', '마지막은 땅으로 떨어지는 장면이에요.'],
+  ['차가운 구름에서는 얼음 알갱이와 물방울이 함께 있는 것부터예요.', '얼음 알갱이가 자라려면 무엇이 달라붙어야 할까요?', '커지는 것이 먼저, 떨어지는 것은 그다음이에요.', '마지막은 땅에 닿을 때 무엇이 되는지예요.']
+];
+function createOrder() {
+  var W = 1120, H = 760, CW = 250, CH = 112;
+  var TR = [{ name: '따뜻한 구름 · 병합설', y: 70, n: 3, x0: 150 }, { name: '차가운 구름 · 빙정설', y: 260, n: 4, x0: 20 }];
+  var S, out = [], t = 0;
+  function slot(tr, k) { var T = TR[tr]; return [T.x0 + CW / 2 + k * (CW + 26), T.y + 40 + CH / 2]; }
+  function home(i) { var r = Math.floor(i / 4), c = i % 4; return [20 + CW / 2 + c * (CW + 26) + (r ? (CW + 26) / 2 : 0), 470 + CH / 2 + r * (CH + 20)]; }
+  function reset() {
+    var idx = ORD.map(function (_, i) { return i; }); for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = idx[i]; idx[i] = idx[j]; idx[j] = x; }
+    if (idx.every(function (v, i) { return v === i; })) idx.reverse();
+    S = { cards: idx.map(function (o, p) { var h = home(p); return { o: o, p: p, x: h[0], y: h[1], at: null, sh: 0 }; }), drag: -1, n: 0, tries: 0, done: false };
+  }
+  reset();
+  function filled(tr, k) { for (var i = 0; i < S.cards.length; i++) { var a = S.cards[i].at; if (a && a[0] === tr && a[1] === k) return true; } return false; }
+  function card(c, x, y, s, st) {
+    c.save(); if (st !== 'set') { c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 12; }
+    rr(c, x - CW / 2, y - CH / 2, CW, CH, 14, st === 'set' ? 'rgba(48,209,88,.9)' : (st === 'drag' ? '#fff6c0' : '#f5f5f7')); c.restore();
+    c.font = '700 19px ' + F; var lines = [], cur = ''; s.split('').forEach(function (ch) { var tt = cur + ch; if (c.measureText(tt).width > CW - 24 && cur) { lines.push(cur); cur = ch === ' ' ? '' : ch; } else cur = tt; }); if (cur) lines.push(cur);
+    var lh = 25, y0 = y - (lines.length - 1) * lh / 2 + 7; lines.forEach(function (l, i) { txt(c, l, x, y0 + i * lh, st === 'set' ? '#04210d' : '#1d1d1f', 19, 'center', 800); });
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H); c.fillStyle = '#0c1522'; c.fillRect(0, 0, W, H);
+    TR.forEach(function (T, tr) {
+      txt(c, T.name, T.x0, T.y + 22, tr ? '#dbeeff' : '#ffd2a8', 22, 'left', 800);
+      for (var k = 0; k < T.n; k++) { var p = slot(tr, k);
+        if (!filled(tr, k)) { var hl = S.drag >= 0 && Math.hypot(S.cards[S.drag].x - p[0], S.cards[S.drag].y - p[1]) < 100; rr(c, p[0] - CW / 2, p[1] - CH / 2, CW, CH, 14, hl ? 'rgba(255,214,10,.25)' : 'rgba(255,255,255,.07)'); c.setLineDash([6, 5]); c.strokeStyle = hl ? '#ffd60a' : 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath(); c.roundRect(p[0] - CW / 2, p[1] - CH / 2, CW, CH, 14); c.stroke(); c.setLineDash([]); txt(c, (k + 1) + '', p[0], p[1] + 14, 'rgba(255,255,255,.45)', 40, 'center', 900); }
+        if (k < T.n - 1) arrow(c, p[0] + CW / 2 + 2, p[1], p[0] + CW / 2 + 24, p[1], 'rgba(255,255,255,.55)', 4); }
+    });
+    txt(c, '카드 (끌어서 순서대로 놓아요)', 20, 452, '#c8d2dc', 19, 'left', 700);
+    S.cards.forEach(function (cd, i) { if (i === S.drag) return; var x = cd.x + (cd.sh > 0 ? Math.sin(t * 60) * 8 * cd.sh : 0); card(c, x, cd.y, ORD[cd.o].s, cd.at ? 'set' : ''); });
+    if (S.drag >= 0) { var d = S.cards[S.drag]; card(c, d.x, d.y, ORD[d.o].s, 'drag'); }
+    if (S.done) tagBox(c, '모두 맞게 놓았어요!', 940, 452, '#30d158', 22);
+  }
+  return {
+    step: function (dt) { t += dt; S.cards.forEach(function (cd) { if (cd.sh > 0) cd.sh = Math.max(0, cd.sh - dt * 2); }); },
+    draw: draw,
+    down: function (x, y) { for (var i = S.cards.length - 1; i >= 0; i--) { var cd = S.cards[i]; if (!cd.at && Math.abs(x - cd.x) < CW / 2 && Math.abs(y - cd.y) < CH / 2) { S.drag = i; S.dx = cd.x - x; S.dy = cd.y - y; return true; } } return false; },
+    move: function (x, y) { if (S.drag < 0) return; var cd = S.cards[S.drag]; cd.x = Math.max(CW / 2, Math.min(W - CW / 2, x + S.dx)); cd.y = Math.max(CH / 2, Math.min(H - CH / 2, y + S.dy)); },
+    up: function () {
+      if (S.drag < 0) return; var i = S.drag, cd = S.cards[i], O = ORD[cd.o]; S.drag = -1;
+      var best = null, bd = 110; TR.forEach(function (T, tr) { for (var k = 0; k < T.n; k++) { var p = slot(tr, k), d = Math.hypot(cd.x - p[0], cd.y - p[1]); if (d < bd && !filled(tr, k)) { bd = d; best = [tr, k]; } } });
+      var h = home(cd.p); if (!best) { cd.x = h[0]; cd.y = h[1]; return; }
+      S.tries++;
+      if (best[0] === O.tr && best[1] === O.k) { cd.at = best; var p = slot(best[0], best[1]); cd.x = p[0]; cd.y = p[1]; S.n++; out.push('✓ ' + TR[best[0]].name.split(' · ')[1] + ' ' + (best[1] + 1) + '번: ' + O.s);
+        if (S.n >= ORD.length && !S.done) { S.done = true; out.push('두 과정을 모두 순서대로 놓았어요. (시도 ' + S.tries + '번)'); } }
+      else { cd.x = h[0]; cd.y = h[1]; cd.sh = 1; out.push('다시 · ' + (best[0] !== O.tr ? '이 카드는 「' + TR[O.tr].name + '」 쪽이에요.' : '힌트: ' + ORD_HINT[best[0]][best[1]])); }
+    },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+/* ============================================================
+   5. 도전 · 우박 : 상승 기류 세기를 끌어 바꾸기
+   ============================================================ */
+function createHail() {
+  var W = 1120, H = 760, X0 = 90, X1 = 690, CT = 60, Z0 = 360, CB = 520, GY = 700, COL0 = 300, COL1 = 480, TOPY = 110, RE = 470;
+  var S, out = [], t = 0;
+  function reset() { S = { s: .5, drag: false, set: false, p: null, wait: 0, n: 0, seen: {}, cnt: 0, trail: [], ground: [] }; }
+  reset();
+  function U() { return 70 + 280 * S.s; }
+  function vf(R) { return 2 * R * R; }
+  function word() { return S.s < .25 ? '약한' : (S.s < .65 ? '보통' : '강한'); }
+  function spawn() { S.p = { x: (COL0 + COL1) / 2, y: CB - 20, iceV: 64, watV: 0, ph: 'up', loops: 0, rings: [], vy: 0 }; S.trail = []; }
+  function step(dt) {
+    t += dt; var p = S.p;
+    if (!p && S.set) { S.wait -= dt; if (S.wait <= 0) spawn(); return; }
+    if (!p) return;
+    var R = cbrt(p.iceV + p.watV), cold = p.y < Z0 && p.y > CT;
+    if (cold && p.ph !== 'out') { var before = p.iceV; p.iceV += 240 * dt; if (Math.floor(before / 400) !== Math.floor(p.iceV / 400)) p.rings.push(cbrt(before)); }
+    if (p.ph === 'up') { var v = Math.max(160, (U() - vf(R)) * 2); p.y -= v * dt; p.x += ((COL0 + COL1) / 2 - p.x) * dt; if (p.y < TOPY) { p.ph = 'side'; } }
+    else if (p.ph === 'side') { p.x += 360 * dt; p.y += 30 * dt; if (p.x > COL1 + 70) p.ph = 'down'; }
+    else if (p.ph === 'down') { p.y += (300 + vf(R) * .6) * dt; if (p.y > RE) { p.ph = 'back'; } }
+    else if (p.ph === 'back') { p.x -= 360 * dt; if (p.x < (COL0 + COL1) / 2 + 40) { if (U() > vf(R) * 1.05) { p.ph = 'up'; p.loops++; } else p.ph = 'out'; } }
+    else if (p.ph === 'out') { p.vy += (150 + vf(R) * .7 - p.vy) * Math.min(1, dt * 2); p.y += p.vy * dt;
+      if (p.y > Z0 && p.iceV > 0) { var mv = Math.min(p.iceV, 900 * dt); p.iceV -= mv; p.watV += mv; }
+      if (p.y > GY - 6) { var hail = p.iceV > 0, k = hail ? 'hail' : 'rain'; if (!S.seen[k]) { S.seen[k] = 1; S.n = Object.keys(S.seen).length; }
+        S.ground.push({ x: p.x, R: R, hail: hail, t: 0 }); if (S.ground.length > 8) S.ground.shift(); S.cnt++;
+        out.push(word() + ' 상승 기류 · 구름 속을 <b>' + (p.loops + 1) + '번</b> 오르내림 → ' + (hail ? '<b>' + (R > 11 ? '큰 ' : '작은 ') + '우박</b> (녹기 전에 땅에 닿음)' : '다 녹아 <b>비</b>'));
+        S.p = null; S.wait = 1.2; return; } }
+    var lt = S.trail[S.trail.length - 1]; if (!lt || Math.hypot(lt[0] - p.x, lt[1] - p.y) > 8) S.trail.push([p.x, p.y]); if (S.trail.length > 200) S.trail.shift();
+  }
+  function draw(c) {
+    c.clearRect(0, 0, W, H);
+    var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#141c2a'); g.addColorStop(1, '#3a4656'); c.fillStyle = g; c.fillRect(0, 0, X1 + 60, GY);
+    c.fillStyle = 'rgba(200,210,224,.2)'; c.beginPath(); c.moveTo(X0, CB); c.lineTo(X0 + 40, CT + 60); c.quadraticCurveTo(X0 + 60, CT - 10, 240, CT); c.lineTo(560, CT); c.quadraticCurveTo(X1 + 10, CT - 10, X1 - 20, CT + 60); c.lineTo(X1, CB); c.closePath(); c.fill();
+    c.setLineDash([10, 7]); c.strokeStyle = '#ff9f0a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, Z0); c.lineTo(X1 + 60, Z0); c.stroke(); c.setLineDash([]); tagBox(c, '0 ℃', X1 + 10, Z0 + 6, '#ff9f0a', 18);
+    txt(c, '0 ℃보다 차가움 · 얼음 알갱이 + 물방울', 100, CT + 90, '#dbeeff', 17, 'left', 700); txt(c, '0 ℃보다 따뜻함', 100, Z0 + 34, '#ffd2a8', 17, 'left', 700);
+    /* 상승 기류 기둥 */
+    c.fillStyle = 'rgba(255,214,10,' + (.05 + .12 * S.s) + ')'; c.fillRect(COL0, TOPY, COL1 - COL0, CB + 60 - TOPY);
+    for (var i = 0; i < 3; i++) { var x = COL0 + (i + .5) * (COL1 - COL0) / 3, pp = (t * (.2 + .6 * S.s) + i * .33) % 1, y = CB + 40 - pp * (CB + 40 - TOPY); c.globalAlpha = .3 + .5 * S.s; arrow(c, x, y + 30 + 30 * S.s, x, y, '#ffd60a', 3 + 4 * S.s); c.globalAlpha = 1; }
+    /* 손잡이: 상승 기류 세기 */
+    var hx = (COL0 + COL1) / 2, hy0 = CB + 150, len = 40 + 130 * S.s;
+    arrow(c, hx, hy0, hx, hy0 - len, '#ffd60a', 10 + 8 * S.s); rr(c, hx - 46, hy0 - len - 20, 92, 40, 12, '#ffd60a'); txt(c, '↕ 세기', hx, hy0 - len + 8, '#1d1d1f', 20, 'center', 900);
+    tagBox(c, '상승 기류: ' + word(), hx + 150, hy0 - 30, '#ffe680', 19);
+    if (!S.set) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); tagBox(c, '노란 손잡이를 위아래로 끌어 세기를 정해요', hx, hy0 - len - 44, '#ffd60a', 18); c.globalAlpha = 1; }
+    /* 길 · 알갱이 */
+    c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.beginPath(); S.trail.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke();
+    var p = S.p; if (p) { var R = cbrt(p.iceV + p.watV), ir = cbrt(p.iceV), k = 1.6;
+      if (p.watV > 1) dot(c, p.x, p.y, R * k, 'rgba(124,200,255,.95)'); if (p.iceV > 0) { dot(c, p.x, p.y, ir * k, '#eef6ff'); p.rings.forEach(function (rg) { c.strokeStyle = 'rgba(150,180,210,.8)'; c.lineWidth = 1.5; c.beginPath(); c.arc(p.x, p.y, rg * k, 0, 6.2832); c.stroke(); }); }
+    }
+    village(c, GY, 0, X1 + 60, 0);
+    S.ground.forEach(function (q, i) { var x = 40 + i * 78; if (q.hail) { dot(c, x, GY + 22, Math.min(22, q.R * 1.6), '#eef6ff'); txt(c, '우박', x, GY + 48, '#fff', 14, 'center', 800); } else { dot(c, x, GY + 22, 6, '#7cc8ff'); txt(c, '비', x, GY + 48, '#bfe3ff', 14, 'center', 800); } });
+    rr(c, 790, 80, 310, 300, 16, 'rgba(255,255,255,.06)'); txt(c, '도전 · 우박', 945, 118, '#f5f5f7', 22, 'center', 800);
+    wrap(c, '얼음 알갱이가 상승 기류를 타고 0 ℃보다 차가운 층을 오르내릴 때마다 수증기가 달라붙어 커져요.', 945, 160, 270, 18, '#dbeeff', 26, 700);
+    wrap(c, '상승 기류가 받치지 못할 만큼 무거워지면 떨어져요.', 945, 290, 270, 18, '#ffe680', 26, 700);
+    if (S.p) txt(c, '지금 알갱이: ' + (S.p.loops + 1) + '번째 오르내림', 945, 362, '#ffffff', 18, 'center', 800);
+    txt(c, '모형 · 크기·빠르기는 실제 비율 아님', 22, 30, 'rgba(255,255,255,.7)', 16, 'left', 600);
+  }
+  return {
+    step: step, draw: draw,
+    down: function (x, y) { var hx = (COL0 + COL1) / 2, hy0 = CB + 150, len = 40 + 130 * S.s; if (Math.abs(x - hx) < 80 && y > hy0 - len - 50 && y < hy0 + 20) { S.drag = true; return true; } return false; },
+    move: function (x, y) { if (!S.drag) return; var hy0 = CB + 150; S.s = Math.max(0, Math.min(1, (hy0 - y - 40) / 130)); },
+    up: function () { if (!S.drag) return; S.drag = false; if (!S.set) { S.set = true; S.wait = .2; } },
+    take: function () { var o = out; out = []; return o; },
+    info: function () { return { n: S.n }; },
+    reset: reset
+  };
+}
+
+window.WX9 = { createWarm: createWarm, createCold: createCold, createMelt: createMelt, createOrder: createOrder, createHail: createHail, drop: drop, flake: flake };
+})();
+
+/* 날씨와 기후 변화 9차시 「강수」 · 장면 그림과 실험 연결
+   실험: wx9-core.js 의 WX9.createWarm (병합) · createCold (빙정) · createMelt (0 ℃ 높이) · createOrder (순서 카드) · createHail (도전 · 우박)
+   과학 약속: 구름은 공기보다 가벼워서 뜨는 것이 아니다. 작은 물방울은 아주 천천히 떨어지고 상승 기류가 받쳐 구름에 머문다.
+   구름 속 물방울·얼음 알갱이가 커져 무거워지면 떨어진다(강수). 따뜻한 구름: 물방울끼리 부딪쳐 합쳐짐(병합설).
+   차가운 구름: 물방울에서 증발한 수증기가 얼음 알갱이에 달라붙어 커짐(빙정설). 떨어지다 녹으면 비, 녹지 않으면 눈.
+   정성적으로만 다룸(크기·속도 숫자 없음). 빗방울은 눈물 모양으로 그리지 않음. 크기·개수는 과장(화면에 밝힘).
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.3 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.3):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
+  return core;
+}
+bindLab('sc-warm','#warmCv','#warmLog','#warmRe',function(){return WX9.createWarm()});
+bindLab('sc-cold','#coldCv','#coldLog','#coldRe',function(){return WX9.createCold()});
+bindLab('sc-melt','#meltCv','#meltLog','#meltRe',function(){return WX9.createMelt()});
+bindLab('sc-order','#orderCv','#orderLog','#orderRe',function(){return WX9.createOrder()});
+bindLab('sc-ch-hail','#hailCv','#hailLog','#hailRe',function(){return WX9.createHail()});
+}catch(e){console.error(e)}
+
+try{
+var DRP=WX9.drop,FLK=WX9.flake;
+function cloudG(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y+h*.3,w,h*.7,h*.3);c.fill();var n=Math.max(3,Math.round(w/130));for(var i=0;i<n;i++){c.beginPath();c.arc(x+w*(i+.5)/n,y+h*.35,h*(.32+.08*(i%2)),0,6.283);c.fill()}}
+function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.7)';c.lineWidth=3;c.lineCap='round';for(var i=0;i<n;i++){var a=(i*.618)%1,b=(i*.377)%1,x=x0+a*(x1-x0),y=y0+((b+t*.9)%1)*(y1-y0);c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+26);c.stroke()}}
+
+/* 도입 · 구름 속을 크게 보면 (자라는 단서 없음) */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  var P=[];for(var i=0;i<60;i++)P.push([(i*.618)%1,(i*.377)%1,3+((i*7)%4)*.5]);
+  function draw(t){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2230');g.addColorStop(1,'#46505e');c.fillStyle=g;c.fillRect(0,0,W,H);
+    cloudG(c,20,30,620,240,'rgba(120,130,145,.95)');cloudG(c,380,60,560,220,'rgba(95,105,120,.95)');
+    rainLines(c,60,880,280,700,t,30);
+    c.fillStyle='#3c5a32';c.fillRect(0,700,W,60);
+    label(c,'비 오는 날의 구름',40,320,'#e5e5ea',26,'left',800);
+    if(st>=1){
+      /* 돋보기: 구름 속 확대 */
+      var mx=870,my=390,mr=190;c.save();c.beginPath();c.arc(mx,my,mr,0,6.283);c.fillStyle='#202a38';c.fill();c.clip();
+      P.forEach(function(p,i){var x=mx-mr+p[0]*2*mr+Math.sin(t*.8+i)*4,y=my-mr+p[1]*2*mr+Math.cos(t*.7+i)*3;if(i%7===0&&st>=1)FLK(c,x,y,p[2]*2,'rgba(240,248,255,.9)',t*.2+i);else DRP(c,x,y,p[2])});
+      c.restore();c.strokeStyle='#c8d2dc';c.lineWidth=10;c.beginPath();c.arc(mx,my,mr,0,6.283);c.stroke();c.lineWidth=18;c.lineCap='round';c.beginPath();c.moveTo(mx-mr*.72,my+mr*.72);c.lineTo(mx-mr*1.05,my+mr*1.05);c.stroke();
+      c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.moveTo(560,170);c.lineTo(mx-mr*.6,my-mr*.8);c.stroke();c.setLineDash([]);
+      tag(c,'구름 속 (크게 확대)',mx,my+mr+44,'#dbeeff',24);
+    }
+    if(st>=3){c.globalAlpha=.6+.4*Math.sin(t*3);label(c,'?',700,560,'#ffd60a',110,'center',900);c.globalAlpha=1}
+    label(c,'확대 그림 · 크기 비율 아님',W-20,H-14,'rgba(255,255,255,.75)',20,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 개념 · 작은 물방울은 왜 머물까 · 커져야 떨어진다 */
+(function(){
+  var cv=$('#sizeCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function draw(t){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141c2a');g.addColorStop(1,'#33404f');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#3c5a32';c.fillRect(0,690,W,70);
+    /* 왼쪽: 구름 물방울 */
+    cloudG(c,30,60,500,300,'rgba(200,210,224,.18)');label(c,'구름 물방울',280,60,'#dbeeff',26,'center',800);
+    var y1=st>=2?210+Math.sin(t*1.2)*8:Math.min(600,180+((t*14)%420));
+    if(st>=2){for(var i=0;i<4;i++){var x=110+i*110,p=(t*.4+i*.25)%1,y=330-p*220;c.globalAlpha=.6;arrow(c,x,y+40,x,y,'#ffd60a',5);c.globalAlpha=1}tag(c,'상승 기류가 받쳐요',280,400,'#ffe680',22)}
+    if(st>=1){DRP(c,280,y1,10);arrow(c,320,y1-10,320,y1+34,'#7cc8ff',3);tag(c,'아주 천천히 떨어짐',420,y1+8,'#bfe3ff',20)}
+    /* 오른쪽: 빗방울 */
+    if(st>=3){label(c,'빗방울',820,60,'#bfe3ff',26,'center',800);var y2=120+((t*240)%560);DRP(c,820,y2,34);arrow(c,880,y2-20,880,y2+80,'#7cc8ff',7);tag(c,'빨리 떨어짐',960,y2+20,'#bfe3ff',22);
+      tag(c,'구름 물방울보다 훨씬 커요',590,650,'#ffd60a',24)}
+    if(st>=4){c.globalAlpha=.85;tag(c,'커져서 무거워지면 → 땅으로 떨어짐 = 강수',560,730,'#30d158',26);c.globalAlpha=1}
+    label(c,'크기 차이는 실제가 훨씬 커요 · 그림 비율 아님',W-20,30,'rgba(255,255,255,.75)',18,'right',600);
+  }
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-size',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 개념 · 두 가지 강수 과정 */
+(function(){
+  var cv=$('#conceptCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function panel(x0,cold,t){
+    var w=530;rr(c,x0,20,w,720,20,'#0f1826');cloudG(c,x0+20,60,w-40,420,'rgba(200,210,224,.16)');
+    label(c,cold?'차가운 구름 · 빙정설':'따뜻한 구름 · 병합설',x0+w/2,58,cold?'#dbeeff':'#ffd2a8',26,'center',800);
+    var cx=x0+w/2;
+    if(!cold){
+      if(st>=1){[[cx-140,200,4],[cx-60,260,6],[cx+80,180,5],[cx+150,280,4],[cx-150,330,5],[cx+40,330,4]].forEach(function(d){DRP(c,d[0],d[1],d[2]*1.8)});tag(c,'크고 작은 물방울',cx,420,'#bfe3ff',20)}
+      if(st>=2){var p=(t*.5)%1,y=200+p*130,R=12+p*8;DRP(c,cx,y,R,'#7cc8ff','#ffd60a');DRP(c,cx+6,y+R+14-p*10,7*(1-p)+1);tag(c,'부딪쳐 합쳐짐',cx+150,y,'#ffd60a',20)}
+      if(st>=3){var y2=500+((t*.8)%1)*170;DRP(c,cx,y2,20);arrow(c,cx+40,y2-10,cx+40,y2+40,'#7cc8ff',5);tag(c,'커진 물방울 → 비',cx-10,720,'#7cc8ff',22)}
+    }else{
+      var top=90,z=310;c.setLineDash([8,6]);c.strokeStyle='#ff9f0a';c.lineWidth=3;c.beginPath();c.moveTo(x0+20,z);c.lineTo(x0+w-20,z);c.stroke();c.setLineDash([]);label(c,'0 ℃',x0+w-30,z-10,'#ff9f0a',20,'right',800);
+      if(st>=1){[[cx-150,140],[cx+130,130],[cx-40,110]].forEach(function(d,i){FLK(c,d[0],d[1],9,'#fff',t*.2+i)});[[cx-140,230],[cx+150,250],[cx+70,200],[cx-70,270]].forEach(function(d){DRP(c,d[0],d[1],8)});tag(c,'얼음 알갱이 + 물방울',cx,170,'#dbeeff',20)}
+      if(st>=2){var k=(t*.5)%1;FLK(c,cx,230,10+k*12,'#fff',t*.3);[[cx-110,200],[cx+110,220],[cx-90,280]].forEach(function(d){for(var j=0;j<3;j++){var q=(k+j/3)%1;dot(c,d[0]+(cx-d[0])*q,d[1]+(230-d[1])*q,2.4,'rgba(170,220,255,.9)')}});tag(c,'수증기가 얼음 알갱이에 붙음',cx,345,'#bfe3ff',20)}
+      if(st>=3){var y3=400+((t*.6)%1)*130;FLK(c,cx-110,y3,16,'#fff',t);label(c,'안 녹으면 눈',cx-110,600,'#fff',22,'center',800);
+        var m=Math.min(1,((t*.6)%1)*1.6);if(m<1)FLK(c,cx+110,y3,16*(1-m)+3,'#fff',t);else DRP(c,cx+110,y3,10);label(c,'녹으면 비',cx+110,600,'#7cc8ff',22,'center',800);
+        tag(c,'커져 무거워지면 떨어짐',cx,690,'#30d158',20)}
+    }
+  }
+  function draw(t){c.fillStyle='#070b12';c.fillRect(0,0,W,H);panel(15,false,t);panel(575,true,t);label(c,'모형 · 크기는 크게 그림',W-24,H-8,'rgba(255,255,255,.7)',16,'right',600)}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-concept',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
+})();
+
+/* 모형 만들기 · 솜 모형 예시 그림 (모둠마다 자유롭게) */
+(function(){
+  var cv=$('#modelCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H);
+  c.fillStyle='#f3efe6';c.fillRect(0,0,W,H);rr(c,30,30,W-60,H-60,18,'#fffdf7');
+  function cotton(x,y,w,h){for(var i=0;i<40;i++){var a=(i*.618)%1,b=(i*.377)%1;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x+a*w,y+b*h,22+((i*5)%14),0,6.283);c.fill();c.strokeStyle='rgba(180,180,190,.35)';c.lineWidth=1.5;c.stroke()}}
+  cotton(90,80,400,360);cotton(620,80,400,360);
+  label(c,'따뜻한 구름',290,500,'#c25a1a',28,'center',800);label(c,'차가운 구름',820,500,'#1a5fa8',28,'center',800);
+  [[160,180],[300,260],[400,160],[220,340],[360,380]].forEach(function(d,i){dot(c,d[0],d[1],8+(i%3)*4,'#4aa3f0')});arrow(c,240,170,290,240,'#c25a1a',5);
+  [[700,130],[860,150],[960,120]].forEach(function(d,i){FLK(c,d[0],d[1],14,'#8bb8e8',i)});c.setLineDash([10,8]);c.strokeStyle='#e07b00';c.lineWidth=4;c.beginPath();c.moveTo(620,330);c.lineTo(1020,330);c.stroke();c.setLineDash([]);label(c,'0 ℃',1010,320,'#e07b00',22,'right',800);
+  [[700,240],[900,260],[820,200]].forEach(function(d){dot(c,d[0],d[1],9,'#4aa3f0')});arrow(c,880,250,840,215,'#1a5fa8',4);
+  rainLines(c,160,420,560,700,0,12,'#4aa3f0');[[700,600],[780,650],[860,590]].forEach(function(d,i){FLK(c,d[0],d[1],14,'#8bb8e8',i)});[[920,610],[980,660]].forEach(function(d){dot(c,d[0],d[1],7,'#4aa3f0')});
+  label(c,'예시일 뿐이에요 · 모둠마다 자유롭게 만들어요',W/2,H-50,'#6e6e73',24,'center',700);
+})();
+
+/* 표지 모션: 먹구름과 창에 맺힌 빗방울 (커지는 단서 없음) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a24');g.addColorStop(1,'#3a4452');c.fillStyle=g;c.fillRect(0,0,W,H);
+  cloudG(c,820,40,700,300,'rgba(110,120,135,.95)');cloudG(c,1180,110,700,280,'rgba(85,95,110,.95)');
+  rainLines(c,900,1900,360,1080,t,50,'rgba(180,215,255,.55)');
+  /* 창유리에 맺힌 물방울 */
+  for(var i=0;i<26;i++){var a=(i*.618)%1,b=(i*.377)%1,x=980+a*900,y=420+((b*600+(i%5===0?t*40:0))%640);DRP(c,x,y,8+(i%4)*3,'rgba(150,205,255,.85)')}
+  c.fillStyle='#2a333f';c.fillRect(940,380,14,700);c.fillRect(940,380,980,14);
+};
+
+/* 정리 카드 */
+END=[
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');cloudG(c,30,20,w-60,110,'rgba(200,210,224,.2)');DRP(c,w*.3,70,6);DRP(c,w*.45,90,5);var y=150+((t*.8)%1)*120;DRP(c,w*.68,y,16);arrow(c,w*.68+30,y-10,w*.68+30,y+30,'#7cc8ff',4);label(c,'커져야 떨어진다',w/2,h-18,'#30d158',22,'center',800)},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var p=(t*.5)%1;DRP(c,w*.3+p*w*.15,h*.45,10);DRP(c,w*.62,h*.45,16-p*2,'#7cc8ff');label(c,'+',w*.47,h*.45+10,'#ffd60a',36,'center',900);label(c,'부딪쳐 합쳐짐',w/2,h-24,'#ffd2a8',22,'center',800)},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');FLK(c,w*.5,h*.38,18+6*Math.sin(t),'#fff',t*.3);[[w*.22,h*.3],[w*.78,h*.35]].forEach(function(d){for(var j=0;j<3;j++){var q=(t*.5+j/3)%1;dot(c,d[0]+(w*.5-d[0])*q,d[1]+(h*.38-d[1])*q,3,'rgba(170,220,255,.9)')}DRP(c,d[0],d[1],8)});
+    label(c,'안 녹으면 눈',w*.28,h-22,'#fff',20,'center',800);label(c,'녹으면 비',w*.74,h-22,'#7cc8ff',20,'center',800)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="weather-games.js?v=20261216f9"></script>
+<script src="../../coverfx.js?v=20261216f9"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261216f9"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
