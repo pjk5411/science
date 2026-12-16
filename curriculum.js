@@ -165,6 +165,7 @@ export const UNITS = [
     // 14차시 구성(선생님 결정 2026-12-15). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'weather-1', n: 1, title: '네 개의 권역으로 이루어진 대기권', std: ['9과17-01'], page: 'lesson1.html' },
+      { id: 'weather-4', n: 4, title: '지구 온난화와 환경 재난', std: ['9과17-01'], page: 'lesson4.html' },
     ],
   },
 ];

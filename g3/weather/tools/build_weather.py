@@ -88,7 +88,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '풍선과 관측 로켓으로 높이에 따른 기온 재기, 꺾이는 곳 표시, 권역마다 기온이 변하는 까닭, 현상 카드 놓기 · 게임 탐사선 배치 · 정리 카드'}
+DESC = {1: '풍선과 관측 로켓으로 높이에 따른 기온 재기, 꺾이는 곳 표시, 권역마다 기온이 변하는 까닭, 현상 카드 놓기 · 게임 탐사선 배치 · 정리 카드',
+        4: '날씨와 기후, 공개 자료(이산화 탄소·메테인·지구 평균 기온) 추세선 긋기, 조사 공유판, 온실 기체를 더하면(복사 평형), 환경 재난 잇기, 역할 서술 공유판 · 게임 온난화 사슬 탐정 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g3' / 'weather' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
