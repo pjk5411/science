@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216f9';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261216g1';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1096,6 +1096,7 @@ export const SIMS = {
   'sim-wx-warm': wxSim(9, 'createWarm', '노란 테두리 내 물방울을 끌어 둘레의 작은 물방울과 부딪치게 해요. 손을 떼면 떨어지는지 봐요. 몇 개를 합쳐야 땅까지 떨어지는지 세어요.'), 'sim-wx-cold': wxSim(9, 'createCold', '보관함의 얼음 알갱이를 끌어 구름 속 세 층에 하나씩 놓아 봐요. 어느 층에서 커지는지, 커진 알갱이가 어떻게 되는지 봐요.'),
   'sim-wx-melt': wxSim(9, 'createMelt', '주황 손잡이로 0 ℃ 높이를 위아래로 끌어요. 떨어지는 얼음 알갱이가 어디서 녹는지, 마을 창밖에 무엇이 내리는지 봐요.'), 'sim-wx-order': wxSim(9, 'createOrder', '카드를 끌어 병합설과 빙정설 칸에 차례대로 놓아요. 틀리면 힌트가 나와요.'), 'sim-wx-hail': wxSim(9, 'createHail', '노란 손잡이로 상승 기류 세기를 정하고 얼음 알갱이를 지켜봐요. 몇 번 오르내리는지, 땅에 무엇이 떨어지는지 봐요.'),
   'sim-wx-beam': wxSim(6, 'createBeam', '노란 손잡이로 햇빛 다발을 위아래로 끌어요. 같은 햇빛이 비추는 땅 넓이와 땅 한 칸이 받는 에너지를 적도와 비교해요.'), 'sim-wx-lat': wxSim(6, 'createLat', '빨간 핀을 적도에서 북극까지 끌어 옮겨요. 점이 모이면 초록 경계선을 끌어 흡수 = 방출인 곳에 놓아요.'), 'sim-wx-carry': wxSim(6, 'createCarry', '왼쪽 위 대순환 스위치를 눌러 껐다 켜요. 저위도·고위도 온도와 온도 차가 어떻게 변하다 멈추는지 지켜봐요.'),
+  'sim-wx-bottle': wxSim(8, 'createBottle', '주황 손잡이를 아래로 끌어 여러 번 눌러요. 뚜껑 손잡이를 옆으로 끌어 열고 온도계와 병 속을 봐요. 향 연기를 넣고 다시 해요.'), 'sim-wx-parcel': wxSim(8, 'createParcel', '공기 덩어리를 위로 끌어 올려요. 기온·이슬점·부피를 보고, 구름이 생기면 다시 내려도 봐요. 위 단추로 공기 B로 바꿔 비교해요.'), 'sim-wx-shape': wxSim(8, 'createShape', '오른쪽 주황 화살표 끝을 위아래로 끌어 상승 기류 세기를 바꿔요. 약할 때와 강할 때 구름 모양을 비교해요.'),
   'sim-wx-sail': wxSim(5, 'createSail', '배를 위아래(남북)로 끌어 위도를 골라요. 바람이 배를 동서로 밀어요. 아메리카에 갔다가 출발한 항구 쪽으로 돌아와요.'), 'sim-wx-cell': wxSim(5, 'createCell', '오른쪽 대기 속을 눌러 연기를 놓아요. 어디서 올라가고 내려오는지, 땅 가까이에서는 어느 쪽으로 가는지 봐요.'),
   'sim-wx-green': wxSim(3, 'createGreen', '보관함의 대기를 끌어 씌우고 지표 온도가 멈출 때까지 기다려요. 그다음 대기를 끌어 보관함으로 걷어요.'), 'sim-wx-budget': wxSim(3, 'createBudget', '숫자 카드 30·20·50·70을 끌어 알맞은 칸에 놓아요. 틀리면 힌트가 나와요.'),
   'sim-wx-flask': wxSim(7, 'createFlask', '[마개 닫기]를 누르고 기다린 뒤 [분자 보기]를 눌러요. 플라스크를 끌어 찬물에 넣었다가 드라이어 앞으로 옮겨요.'), 'sim-wx-dew': wxSim(7, 'createDew', '주황 공기 점을 왼쪽으로 끌어 식히고, 위로 끌어 수증기를 더해요. 물방울이 생기기 시작하는 온도를 두 번 이상 기록해요.'), 'sim-wx-day': wxSim(7, 'createDay', '해를 좌우로 끌어 0시부터 24시까지 옮겨요. [비 오는 날로]를 눌러 한 번 더 해요.'),
