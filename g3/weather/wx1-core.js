@@ -1,7 +1,7 @@
 /* 날씨와 기후 변화 1차시 실험 core (교사 화면과 학생 태블릿이 함께 씀) · 전역 WX1
    - createProbe : 풍선(라디오존데)과 관측 로켓을 끌어 올려 높이에 따른 기온을 재고 그래프로 그림, 꺾이는 곳 표시
    - createLayers: 현상 카드를 알맞은 권역으로 끌어 놓기
-   기온 값: 미국 표준 대기(1976)의 예시값 (위도·계절에 따라 다름). 경계는 교과서처럼 약 11·50·80 km.
+   기온 값: 예시값 (0~50 km 미국 표준 대기 1976, 50 km 위는 가장 추운 곳을 약 80 km 경계에 맞춤, 위도·계절에 따라 다름). 경계는 교과서처럼 약 11·50·80 km.
    과학 약속: 대기권은 높이에 따른 기온 변화로 나눈다. 열권은 기온이 높아도 공기가 매우 희박하다(입자 수는 과장해서 그림).
    공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · 캔버스 1120×760
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
@@ -14,18 +14,19 @@ function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - 
   c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
 function tagBox(c, s, x, y, col, px, bg) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x, y, col, px); }
 
-/* ---------- 높이(km) → 기온(℃) : 미국 표준 대기(1976) 예시값 ---------- */
+/* ---------- 높이(km) → 기온(℃) : 예시값 ----------
+   0~50 km 는 미국 표준 대기(1976) 값. 50 km 위는 교과서 경계(약 80 km)에서 기온이 가장 낮도록 맞춘 예시값
+   (실제 기온이 가장 낮은 높이는 위도·계절에 따라 약 80~100 km로 달라짐. 지도서: 중간권에서 대기권 내 가장 낮은 기온) */
 function T(z) {
   if (z <= 11) return 15 - 6.5 * z;
   if (z <= 20) return -56.5;
   if (z <= 32) return -56.5 + (z - 20);
   if (z <= 47) return -44.5 + 2.8 * (z - 32);
-  if (z <= 51) return -2.5;
-  if (z <= 71) return -2.5 - 2.8 * (z - 51);
-  if (z <= 84.85) return -58.5 - 2 * (z - 71);
-  if (z <= 91) return -86.3;
-  if (z <= 110) { var u = (z - 91) / 19.9429; return 263.1905 - 76.3232 * Math.sqrt(Math.max(0, 1 - u * u)) - 273.15; }
-  return 240 + 12 * (Math.min(z, 120) - 110) - 273.15;
+  if (z <= 50) return -2.5;
+  if (z <= 70) return -2.5 - 2.8 * (z - 50);
+  if (z <= 80) return -58.5 - 2.75 * (z - 70);
+  var s = Math.min(z, 120) - 80;
+  return -86 + 0.8 * s + 0.0022 * s * s * s;
 }
 /* 공기 입자 수(그림용, 과장): 실제 밀도는 약 7 km마다 1/e 로 줄어듦. 화면에는 (밀도)^0.3 로 줄여서 보여 줌 */
 function nAir(z) { return Math.round(36 * Math.pow(Math.exp(-z / 7.2), 0.3)); }
@@ -68,7 +69,7 @@ function createProbe() {
     }
   }
   function judge() {
-    var wins = [[8, 23], [43, 57], [75, 96]], hit = [0, 0, 0], res = [];
+    var wins = [[8, 23], [43, 57], [72, 90]], hit = [0, 0, 0], res = [];
     S.marks.slice().sort(function (a, b) { return a - b; }).forEach(function (m) {
       var k = -1; wins.forEach(function (w, i) { if (m >= w[0] && m <= w[1] && !hit[i]) k = i; });
       if (k >= 0) hit[k] = 1;
@@ -110,7 +111,7 @@ function createProbe() {
     for (v = -100; v <= 100; v += 50) txt(c, v < 0 ? '−' + (-v) : String(v), X(v), 722, '#c8d2dc', 20, 'center', 600);
     txt(c, '높이(km)', COLX0 - 54, 70, '#c8d2dc', 20, 'left', 700); txt(c, '높이(km)', GX0 - 50, 70, '#c8d2dc', 20, 'left', 700);
     txt(c, '기온(℃)', GX1, 754, '#c8d2dc', 22, 'right', 700);
-    txt(c, '기온: 미국 표준 대기(1976) 예시값 · 위도·계절에 따라 달라요', 12, 752, 'rgba(255,255,255,.7)', 17, 'left', 600);
+    txt(c, '기온: 예시값(가장 추운 곳을 교과서 경계 약 80 km에 맞춤) · 위도·계절에 따라 달라요', 12, 752, 'rgba(255,255,255,.7)', 17, 'left', 600);
   }
   function drawBalloon(c, x, y, z) {
     var r = 17 * (1 + z / 35 * 1.7);

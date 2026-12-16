@@ -2,7 +2,7 @@
    실험: wx1-core.js 의 WX1.createProbe (풍선·관측 로켓으로 기온 재기) · WX1.createLayers (현상 카드 놓기)
    과학 약속: 대기권은 높이에 따른 기온 변화로 네 권역으로 나눈다. 경계는 약 11·50·80 km(위도·계절에 따라 다름).
    열 화살표(주황)는 따뜻한 지표 → 공기. 자외선은 오존층에서 흡수된다. 열권은 기온이 높아도 공기가 매우 희박하다.
-   그림의 높이는 비율이 아님(화면에 밝힘). 기온 선은 미국 표준 대기(1976) 예시값.
+   그림의 높이는 비율이 아님(화면에 밝힘). 기온 선은 wx1-core.js 의 예시값(가장 추운 곳 = 약 80 km 경계).
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 try{
 function bindLab(scId,cvId,logId,reId,make,onStep){
@@ -104,41 +104,71 @@ function wxBalloon(c,x,y,r){c.fillStyle='rgba(245,245,250,.92)';c.beginPath();c.
     /* 기온 선 */
     c.lineWidth=6;c.lineJoin='round';
     for(i=0;i<4;i++){c.strokeStyle=(hi<0||hi===i)?'#ff9f0a':'rgba(255,159,10,.35)';c.beginPath();for(var z=ZB[i];z<=ZB[i+1]+.01;z+=.5){var px=X(WX1.T(z)),py=Y(z);if(z===ZB[i])c.moveTo(px,py);else c.lineTo(px,py)}c.stroke()}
-    /* 1단계: 권역마다 기온 변화 방향 */
-    if(st===1){for(i=0;i<4;i++){var ym=(YB[i]+YB[i+1])/2,zm=(ZB[i]+ZB[i+1])/2,xm=X(WX1.T(zm)),up=i%2===1;
-      c.globalAlpha=.6+.4*Math.sin(t*3+i);arrow(c,xm+(up?-40:40),ym+40,xm+(up?40:-40),ym-40,'#ffd60a',5);c.globalAlpha=1;
-      tag(c,DIR[i],xm+(i===3?-170:120),ym+8,'#ffd60a',18)}}
-    /* 2단계: 대류권 · 데워진 지표 → 공기, 대류, 구름과 비 */
+    /* 1단계: 권역마다 기온 변화 방향 (곡선 왼쪽에 나란히, 곡선·경계선과 겹치지 않게) */
+    if(st===1){for(i=0;i<4;i++){var za=ZB[i]+(ZB[i+1]-ZB[i])*.2,zb=ZB[i]+(ZB[i+1]-ZB[i])*.8;if(i===3){za=82;zb=100}
+      c.globalAlpha=.65+.35*Math.sin(t*3+i);arrow(c,X(WX1.T(za))-46,Y(za),X(WX1.T(zb))-46,Y(zb),'#ffd60a',6);c.globalAlpha=1;
+      tag(c,DIR[i],520,(YB[i]+YB[i+1])/2+9,'#ffd60a',22)}}
+    /* 2단계: 대류권 · 데워진 지표 위 공기가 올라가 식고, 식은 공기는 옆에서 내려와요 (1학년 열 단원처럼 입자 색 = 온도) */
     if(st===2){
-      for(var k=0;k<4;k++){var ax=200+k*120;c.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+k));arrow(c,ax,712,ax,668,HEAT,5);c.globalAlpha=1}
-      label(c,'데워진 지표 → 공기',380,650,HEAT,20,'center',900);
-      for(k=0;k<6;k++){var ph=(t*.25+k/6)%1,ang=ph*6.283;dot(c,560+Math.cos(ang)*60,640+Math.sin(ang)*44,6,'rgba(255,255,255,.8)')}
-      label(c,'대류',560,716,'#f5f5f7',18,'center',800);
-      cloud(c,160,600,.6);for(k=0;k<6;k++){var rv=(t*1.2+k/6)%1;c.strokeStyle='rgba(160,210,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(130+k*12,622+rv*80);c.lineTo(126+k*12,636+rv*80);c.stroke()}
+      var gx=410,gr=c.createRadialGradient(gx,722,4,gx,722,150);gr.addColorStop(0,'rgba(255,150,60,.85)');gr.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=gr;c.fillRect(gx-150,712,300,48);
+      label(c,'햇빛에 데워진 지표',gx,750,'#ffe0b0',20,'center',900);
+      for(var cell=0;cell<2;cell++){var mx=cell?530:290,dir=cell?1:-1;
+        for(k=0;k<22;k++){var kk=.62+.38*((k*.618)%1),th=(cell?Math.PI:0)+dir*(t*.32+k/22*6.283+kk*.9),cs=Math.cos(th),sn=Math.sin(th);
+          var px=mx+112*kk*(cs<0?-1:1)*Math.pow(Math.abs(cs),.45),py=640+62*kk*(sn<0?-1:1)*Math.pow(Math.abs(sn),.45);
+          /* 고리에서의 위치(0 = 지표 쪽 가운데에서 올라가기 시작) → 온도 */
+          var ps=((dir*(th-(cell?Math.PI:0))+.785)/6.283)%1;if(ps<0)ps+=1;
+          var tp=ps<.25?1-.25*ps/.25:ps<.5?.75-.55*(ps-.25)/.25:ps<.75?.2-.2*(ps-.5)/.25:(ps-.75)/.25;
+          dot(c,px,py,7,'rgb('+Math.round(40+215*tp)+','+Math.round(110+40*Math.sin(tp*3.14)-30*tp)+','+Math.round(230-200*tp)+')')}}
+      cloud(c,gx,576,.5);
+      dot(c,30,628,8,'rgb(255,80,30)');label(c,'따뜻한 공기',44,635,'#ffb067',18,'left',900);
+      dot(c,30,664,8,'rgb(40,110,230)');label(c,'찬 공기',44,671,'#8fd0ff',18,'left',900);
+      label(c,'대류',290,648,'#f5f5f7',22,'center',900);label(c,'대류',530,648,'#f5f5f7',22,'center',900);
     }
-    /* 3단계: 성층권 · 오존층이 자외선 흡수 */
+    /* 3단계: 성층권 · 오존층이 자외선을 흡수해 공기가 데워져요 (자외선은 오존층에서 흡수되며 사라짐) */
     if(st===3){
-      var oy=Y(25);rr(c,150,oy-22,480,44,22,'rgba(191,90,242,.35)');label(c,'오존층',390,oy+8,'#f5f5f7',22,'center',900);
-      for(k=0;k<5;k++){var sx=200+k*95,pr=(t*.6+k/5)%1,yy=50+pr*(oy-60);c.strokeStyle=UV;c.lineWidth=4;c.beginPath();for(var q=0;q<40;q++){var yq=yy-q*3;if(yq<50)break;var xq=sx+Math.sin(q*.6)*7;if(q)c.lineTo(xq,yq);else c.moveTo(xq,yq)}c.stroke()}
-      label(c,'자외선',140,90,UV,22,'left',900);
-      for(k=0;k<6;k++){c.globalAlpha=.3+.7*Math.abs(Math.sin(t*3+k));dot(c,200+k*80,oy,8,'#ffd60a');c.globalAlpha=1}
-      label(c,'흡수한 에너지로 공기가 데워져요',390,oy-40,'#ffd60a',20,'center',900);
+      var oy=Y(25),bt=oy-22;rr(c,150,bt,500,44,22,'rgba(191,90,242,.38)');label(c,'오존층',215,oy+8,'#f5f5f7',22,'center',900);
+      label(c,'자외선',270,92,UV,22,'right',900);
+      for(k=0;k<5;k++){var sx=300+k*80,pr=(t*.35+k/5)%1,head=60+pr*(bt+70-60),tl=head-70;
+        c.save();c.beginPath();c.rect(sx-20,0,40,bt);c.clip();c.strokeStyle=UV;c.lineWidth=4;c.lineCap='round';c.beginPath();
+        for(var q=0;q<=35;q++){var yq=tl+q*2,xq=sx+Math.sin((yq-t*0)*.35)*7;if(q)c.lineTo(xq,yq);else c.moveTo(xq,yq)}c.stroke();c.restore();
+        var ab=Math.max(0,Math.min(1,(head-bt)/70));if(ab>0&&ab<1){var gw=c.createRadialGradient(sx,oy,2,sx,oy,34);gw.addColorStop(0,'rgba(255,170,60,'+(.85*Math.sin(ab*Math.PI))+')');gw.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=gw;c.fillRect(sx-34,oy-34,68,68)}}
+      label(c,'흡수한 에너지로 공기가 데워져요',400,oy+50,'#ffd60a',20,'center',900);
     }
-    /* 4단계: 중간권 · 유성, 가장 추운 곳 */
+    /* 4단계: 중간권 · 유성, 가장 추운 곳(중간권 꼭대기 = 약 80 km) */
     if(st===4){
-      var mp=(t*.5)%1;c.strokeStyle='rgba(255,240,200,.9)';c.lineWidth=4;c.beginPath();c.moveTo(560-mp*300,250+mp*90);c.lineTo(560-mp*300+90,250+mp*90-28);c.stroke();dot(c,560-mp*300,250+mp*90,6,'#fff6d0');
-      label(c,'유성',300,300,'#fff6d0',22,'center',900);
-      var cy=Y(86),cx=X(WX1.T(86));dot(c,cx,cy,10+3*Math.sin(t*4),COLD);tag(c,'가장 추운 곳',cx+110,cy+8,COLD,18);
-      label(c,'수증기가 거의 없어 구름·비가 없어요',380,360,'#c8d2dc',19,'center',800);
+      var mp=(t*.45)%1,hx=640-mp*330,hy=252+mp*86,ex=hx+150,ey=hy-39,fa=mp<.75?1:1-(mp-.75)/.25;
+      c.save();c.globalAlpha=fa;var mg=c.createLinearGradient(ex,ey,hx,hy);mg.addColorStop(0,'rgba(255,200,120,0)');mg.addColorStop(.7,'rgba(255,225,170,.55)');mg.addColorStop(1,'rgba(255,252,235,1)');
+      var nx=-(hy-ey)/155,ny=(hx-ex)/155;c.fillStyle=mg;c.beginPath();c.moveTo(ex,ey);c.lineTo(hx+nx*4,hy+ny*4);c.arc(hx,hy,4,Math.atan2(ny,nx),Math.atan2(ny,nx)+Math.PI,true);c.closePath();c.fill();
+      var hg=c.createRadialGradient(hx,hy,0,hx,hy,16);hg.addColorStop(0,'rgba(255,250,230,.9)');hg.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=hg;c.fillRect(hx-16,hy-16,32,32);c.restore();
+      label(c,'유성',560,320,'#fff6d0',22,'center',900);
+      var cy=Y(80),cx=X(WX1.T(80));dot(c,cx,cy,10+3*Math.sin(t*4),COLD);tag(c,'가장 추운 곳 (중간권 꼭대기)',955,cy+40,COLD,18);
+      label(c,'수증기가 거의 없어 구름·비가 없어요',360,374,'#c8d2dc',20,'center',800);
     }
-    /* 5단계: 열권 · 희박한 공기, 오로라, 태양 에너지 직접 흡수 */
+    /* 5단계: 열권 · 오로라, 희박한 공기, 태양 에너지 직접 흡수 */
     if(st===5){
-      for(k=0;k<3;k++){var xa=140+k*150;var gg=c.createLinearGradient(0,90,0,210);gg.addColorStop(0,'rgba(48,209,88,0)');gg.addColorStop(1,'rgba(48,209,88,.55)');c.fillStyle=gg;c.beginPath();c.moveTo(xa,210);for(var j=0;j<=10;j++)c.lineTo(xa+j*12,110+Math.sin(t*1.5+j*.7+k)*18);c.lineTo(xa+120,210);c.closePath();c.fill()}
-      label(c,'오로라',330,80,'#30d158',22,'center',900);
-      for(k=0;k<4;k++){var px2=560+((k*61+t*90)%160),py2=80+((k*37+t*55)%130);dot(c,px2,py2,5,'#f5f5f7')}
-      label(c,'공기 매우 희박(입자 수 과장)',640,224,'#c8d2dc',18,'center',800);
-      for(k=0;k<3;k++){c.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+k));arrow(c,1080,60+k*40,930,80+k*40,'#ffd60a',5);c.globalAlpha=1}
-      label(c,'태양 에너지',1090,40,'#ffd60a',20,'right',900);
+      /* 오로라 커튼 하나: 아래쪽 밝은 초록 띠에서 가는 세로 빛줄기가 위로 흐려지고(꼭대기는 옅은 붉은빛), 천천히 흔들림 */
+      c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+      function aBase(u){return 172+9*Math.sin(u*6.5+t*.55)+4*Math.sin(u*17+t*1.1)}
+      function aX(u){return 145+u*260+16*Math.sin(u*4.5+t*.42)+5*Math.sin(u*12-t*.8)}
+      c.shadowColor='rgba(80,255,140,.9)';c.shadowBlur=18;c.strokeStyle='rgba(120,255,160,.55)';c.lineWidth=5;c.beginPath();
+      for(var r=0;r<=60;r++){var u=r/60;if(r)c.lineTo(aX(u),aBase(u));else c.moveTo(aX(u),aBase(u))}c.stroke();c.shadowBlur=0;
+      for(r=0;r<=130;r++){u=r/130;var rx=aX(u),by=aBase(u),env=Math.pow(Math.sin(u*Math.PI),.6);
+        var br=+(env*(.3+.7*(.5+.5*Math.sin(r*1.9+t*1.7))*(.6+.4*Math.sin(r*.23-t*.6)))).toFixed(3),hh=105+22*Math.sin(u*7+t*.35)+10*Math.sin(r*.8);
+        var ag=c.createLinearGradient(0,by,0,by-hh);ag.addColorStop(0,'rgba(170,255,190,'+(.95*br).toFixed(3)+')');ag.addColorStop(.12,'rgba(70,235,125,'+(.75*br).toFixed(3)+')');ag.addColorStop(.65,'rgba(40,190,110,'+(.28*br).toFixed(3)+')');ag.addColorStop(1,'rgba(210,70,120,'+(.18*br).toFixed(3)+')');
+        c.strokeStyle=ag;c.lineWidth=2.8;c.beginPath();c.moveTo(rx,by);c.lineTo(rx+2*Math.sin(t*.7+r*.3),by-hh);c.stroke()}
+      c.restore();
+      label(c,'오로라',275,214,'#5ce68a',22,'center',900);
+      /* 같은 부피 속 공기 입자: 대류권(빽빽) · 열권(드문드문) */
+      label(c,'같은 부피 속 공기 입자 (수는 과장)',565,66,'#c8d2dc',17,'center',800);
+      var bx=[440,575],bw=120,byy=82;
+      for(k=0;k<2;k++){rr(c,bx[k],byy,bw,bw,10,'rgba(0,0,0,.35)');c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.beginPath();c.roundRect(bx[k],byy,bw,bw,10);c.stroke()}
+      for(k=0;k<42;k++){var ax0=bx[0]+10+((k*37.3)%1)*100,ay0=byy+10+((k*.618*7)%1)*100;dot(c,ax0+4*Math.sin(t*5+k*1.3)+3*Math.sin(t*8.3+k),ay0+4*Math.cos(t*4.7+k*2.1)+3*Math.sin(t*7.1+k*.7),4,'#8fd0ff')}
+      var V=[[73,51],[-61,83],[47,-89]];
+      for(k=0;k<3;k++){var w=bw-16,qx=((k*31+V[k][0]*t)%(2*w)+2*w)%(2*w),qy=((k*53+V[k][1]*t)%(2*w)+2*w)%(2*w);dot(c,bx[1]+8+(qx<w?qx:2*w-qx),byy+8+(qy<w?qy:2*w-qy),4.5,'#ffb0a8')}
+      label(c,'대류권',bx[0]+bw/2,222,'#8fd0ff',18,'center',900);label(c,'열권',bx[1]+bw/2,222,'#ffb0a8',18,'center',900);
+      /* 태양 에너지 */
+      for(k=0;k<3;k++){c.globalAlpha=.45+.55*Math.abs(Math.sin(t*2+k));arrow(c,1100,152+k*20,965-k*20,152+k*20,'#ffd60a',5);c.globalAlpha=1}
+      label(c,'태양 에너지 직접 흡수',1100,132,'#ffd60a',20,'right',900);
     }
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
@@ -158,27 +188,45 @@ COVER=function(c,W,H,t){
 };
 
 /* 정리 카드 */
+/* 카드 속 작은 오로라 커튼(8쪽과 같은 모양) */
+function miniAurora(c,x0,x1,base,hh,t){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  function bY(u){return base+5*Math.sin(u*6.5+t*.55)+2*Math.sin(u*17+t*1.1)}function bX(u){return x0+u*(x1-x0)+8*Math.sin(u*4.5+t*.42)}
+  c.shadowColor='rgba(80,255,140,.9)';c.shadowBlur=10;c.strokeStyle='rgba(120,255,160,.55)';c.lineWidth=3;c.beginPath();for(var r=0;r<=40;r++){var u=r/40;if(r)c.lineTo(bX(u),bY(u));else c.moveTo(bX(u),bY(u))}c.stroke();c.shadowBlur=0;
+  for(r=0;r<=80;r++){u=r/80;var env=Math.pow(Math.sin(u*Math.PI),.6),br=+(env*(.3+.7*(.5+.5*Math.sin(r*1.9+t*1.7))*(.6+.4*Math.sin(r*.23-t*.6)))).toFixed(3),h=hh*(1+.18*Math.sin(u*7+t*.35)),by=bY(u),rx=bX(u);
+    var ag=c.createLinearGradient(0,by,0,by-h);ag.addColorStop(0,'rgba(170,255,190,'+(.95*br).toFixed(3)+')');ag.addColorStop(.12,'rgba(70,235,125,'+(.75*br).toFixed(3)+')');ag.addColorStop(.65,'rgba(40,190,110,'+(.28*br).toFixed(3)+')');ag.addColorStop(1,'rgba(210,70,120,'+(.18*br).toFixed(3)+')');
+    c.strokeStyle=ag;c.lineWidth=2;c.beginPath();c.moveTo(rx,by);c.lineTo(rx+1.5*Math.sin(t*.7+r*.3),by-h);c.stroke()}
+  c.restore()}
+/* 카드 속 유성: 머리가 밝고 꼬리가 흐려지는 빛줄기 하나 */
+function meteor(c,hx,hy,ex,ey,a){c.save();c.globalAlpha=a;var L=Math.hypot(ex-hx,ey-hy),nx=-(ey-hy)/L,ny=(ex-hx)/L,g=c.createLinearGradient(ex,ey,hx,hy);
+  g.addColorStop(0,'rgba(255,200,120,0)');g.addColorStop(.7,'rgba(255,225,170,.55)');g.addColorStop(1,'rgba(255,252,235,1)');c.fillStyle=g;c.beginPath();c.moveTo(ex,ey);c.lineTo(hx+nx*3,hy+ny*3);c.lineTo(hx-nx*3,hy-ny*3);c.closePath();c.fill();
+  var hg=c.createRadialGradient(hx,hy,0,hx,hy,10);hg.addColorStop(0,'rgba(255,250,230,.9)');hg.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=hg;c.fillRect(hx-10,hy-10,20,20);c.restore()}
+/* 카드 속 자외선: 위에서 내려와 오존층에 닿으면 흡수되며 사라짐 */
+function uvWave(c,sx,top,bt,pr,t){var head=top+pr*(bt+40-top),tl=head-40;c.save();c.beginPath();c.rect(sx-12,top-8,24,bt-top+8);c.clip();c.strokeStyle=UV;c.lineWidth=3;c.lineCap='round';c.beginPath();
+  for(var q=0;q<=20;q++){var yq=tl+q*2,xq=sx+Math.sin(yq*.45)*5;if(q)c.lineTo(xq,yq);else c.moveTo(xq,yq)}c.stroke();c.restore();
+  var ab=Math.max(0,Math.min(1,(head-bt)/40));if(ab>0&&ab<1){var gw=c.createRadialGradient(sx,bt+14,1,sx,bt+14,20);gw.addColorStop(0,'rgba(255,170,60,'+(.85*Math.sin(ab*Math.PI)).toFixed(3)+')');gw.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=gw;c.fillRect(sx-20,bt-6,40,40)}}
 END=[
-  /* ① 높이에 따른 기온 변화로 네 권역 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var YB=[262,206,146,90,34],COL=['rgba(90,170,255,.28)','rgba(191,90,242,.26)','rgba(255,159,67,.24)','rgba(255,69,58,.24)'],N=['대류권','성층권','중간권','열권'];
-    for(var i=0;i<4;i++){c.fillStyle=COL[i];c.fillRect(16,YB[i+1],w-32,YB[i]-YB[i+1]);label(c,N[i],30,YB[i+1]+34,'#f5f5f7',20,'left',800)}
-    var xs=[330,250,330,250,360];c.strokeStyle='#ff9f0a';c.lineWidth=5;c.lineJoin='round';c.beginPath();for(i=0;i<5;i++){if(i)c.lineTo(xs[i],YB[i]);else c.moveTo(xs[i],YB[i])}c.stroke();
-    var k=Math.floor(t*1.2)%4;c.globalAlpha=.7+.3*Math.sin(t*4);dot(c,(xs[k]+xs[k+1])/2,(YB[k]+YB[k+1])/2,8,'#ffd60a');c.globalAlpha=1;
+  /* ① 높이에 따른 기온 변화로 네 권역 (8쪽 그래프와 같은 기온 선) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var ZB=[0,11,50,80,120],YB=[262,206,146,90,34],COL=['rgba(90,170,255,.28)','rgba(191,90,242,.26)','rgba(255,159,67,.24)','rgba(255,69,58,.24)'],N=['대류권','성층권','중간권','열권'],TC=['#64d2ff','#d9a5ff','#ffb067','#ff8a80'];
+    function Yz(z){for(var i=0;i<4;i++)if(z<=ZB[i+1]||i===3)return YB[i]+(YB[i+1]-YB[i])*(Math.min(z,120)-ZB[i])/(ZB[i+1]-ZB[i])}
+    function Xt(T){return 330+.85*T}
+    for(var i=0;i<4;i++){c.fillStyle=COL[i];c.fillRect(16,YB[i+1],w-32,YB[i]-YB[i+1]);label(c,N[i],30,YB[i+1]+34,TC[i],20,'left',900)}
+    c.setLineDash([6,5]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.5;[1,2,3].forEach(function(i){c.beginPath();c.moveTo(16,YB[i]);c.lineTo(w-16,YB[i]);c.stroke()});c.setLineDash([]);
+    c.strokeStyle='#ff9f0a';c.lineWidth=4;c.lineJoin='round';c.beginPath();for(var z=0;z<=120;z+=.5){var px=Xt(WX1.T(z)),py=Yz(z);if(z)c.lineTo(px,py);else c.moveTo(px,py)}c.stroke();
     label(c,'기온 →',w-24,286,'rgba(255,255,255,.7)',16,'right',700)},
-  /* ② 대류권: 구름·비 · 성층권: 오존층이 자외선 흡수 */
+  /* ② 성층권: 오존층이 자외선 흡수 · 대류권: 구름·비 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');c.fillStyle='rgba(191,90,242,.22)';c.fillRect(16,16,w-32,128);c.fillStyle='rgba(90,170,255,.24)';c.fillRect(16,150,w-32,134);
     label(c,'성층권',30,46,'#d9a5ff',20,'left',900);label(c,'대류권',30,180,'#64d2ff',20,'left',900);
-    rr(c,150,96,260,30,15,'rgba(191,90,242,.5)');label(c,'오존층',280,118,'#f5f5f7',18,'center',800);
-    for(var k=0;k<3;k++){var sx=190+k*90,pr=(t*.7+k/3)%1;c.strokeStyle=UV;c.lineWidth=3;c.beginPath();for(var q=0;q<14;q++){var yq=24+pr*60+q*3;if(yq>94)break;var xq=sx+Math.sin(q*.7)*5;if(q)c.lineTo(xq,yq);else c.moveTo(xq,yq)}c.stroke()}
+    rr(c,120,96,300,30,15,'rgba(191,90,242,.5)');label(c,'오존층',168,118,'#f5f5f7',18,'center',800);
+    for(var k=0;k<3;k++)uvWave(c,240+k*60,24,96,(t*.5+k/3)%1,t);
     label(c,'자외선 흡수',w-26,58,UV,18,'right',900);
     cloud(c,250,218,.55);for(k=0;k<5;k++){var rv=(t*1.2+k/5)%1;c.strokeStyle='rgba(160,210,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(225+k*12,236+rv*36);c.lineTo(221+k*12,248+rv*36);c.stroke()}
     label(c,'구름·비·눈',w-26,250,'#c8e6ff',18,'right',900)},
-  /* ③ 중간권: 유성 · 열권: 오로라, 공기 희박 */
+  /* ③ 열권: 오로라, 공기 희박 · 중간권: 유성 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');c.fillStyle='rgba(255,69,58,.2)';c.fillRect(16,16,w-32,128);c.fillStyle='rgba(255,159,67,.2)';c.fillRect(16,150,w-32,134);
     label(c,'열권',30,46,'#ff8a80',20,'left',900);label(c,'중간권',30,180,'#ffb067',20,'left',900);
-    for(var k=0;k<2;k++){var xa=140+k*130;var gg=c.createLinearGradient(0,40,0,132);gg.addColorStop(0,'rgba(48,209,88,0)');gg.addColorStop(1,'rgba(48,209,88,.6)');c.fillStyle=gg;c.beginPath();c.moveTo(xa,132);for(var j=0;j<=8;j++)c.lineTo(xa+j*12,64+Math.sin(t*1.5+j*.7+k)*10);c.lineTo(xa+96,132);c.closePath();c.fill()}
+    miniAurora(c,110,290,124,78,t);
     label(c,'오로라 · 공기 희박',w-26,58,'#30d158',18,'right',900);
-    var mp=(t*.5)%1;c.strokeStyle='rgba(255,240,200,.9)';c.lineWidth=3;c.beginPath();c.moveTo(360-mp*220,196+mp*60);c.lineTo(360-mp*220+60,196+mp*60-18);c.stroke();dot(c,360-mp*220,196+mp*60,5,'#fff6d0');
+    var mp=(t*.45)%1,hx=380-mp*200,hy=186+mp*58;meteor(c,hx,hy,hx+90,hy-26,mp<.75?1:1-(mp-.75)/.25);
     label(c,'유성',w-26,250,'#fff6d0',18,'right',900)}
 ];
 }catch(e){console.error(e)}
