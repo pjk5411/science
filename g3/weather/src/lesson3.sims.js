@@ -109,7 +109,7 @@ function thermo(c,x,y,h,fr,col){rr(c,x-10,y,20,h,10,'rgba(255,255,255,.85)');rr(
   function draw(t){
     var g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0f2a48');c.fillStyle=g;c.fillRect(0,0,W,GY);
     var ag=c.createLinearGradient(0,AY0,0,AY1);ag.addColorStop(0,AIR+'.12)');ag.addColorStop(.5,AIR+(st>=3?'.4)':'.22)'));ag.addColorStop(1,AIR+'.14)');c.fillStyle=ag;c.fillRect(0,AY0,W,AY1-AY0);
-    label(c,'대기',20,AY0+34,'#bfe3ff',24,'left',800);label(c,'우주',20,40,'#c8d2dc',24,'left',800);
+    label(c,'대기',20,AY0+34,'#bfe3ff',24,'left',800);label(c,'우주',20,226,'#c8d2dc',24,'left',800);
     c.fillStyle='#4f7a3a';c.fillRect(0,GY,W,H-GY);label(c,'지표',20,GY+44,'#fff',24,'left',800);
     var sg=c.createRadialGradient(120,0,10,120,0,160);sg.addColorStop(0,'#fff6c0');sg.addColorStop(.4,'#ffd60a');sg.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=sg;c.fillRect(0,0,300,170);label(c,'태양',190,40,SUNC,22,'left',800);
     if(st>=1){flow(150,90,250,GY-8,t,SUNC,12);if(st===1){c.globalAlpha=.4+.4*Math.sin(t*4);c.fillStyle='#ff9f43';c.fillRect(150,GY,240,18);c.globalAlpha=1;tag(c,'지표가 데워져요',300,GY+80,'#ffb067',22)}}
