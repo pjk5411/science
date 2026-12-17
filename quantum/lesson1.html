@@ -954,6 +954,79 @@ lab('sc-qe',{init:function(){return {got:{},T:{},bx:160,acc:0,p:[0,0,0,0,0,0,0,0
     note(c,'모형 · 실제 크기 비율이 아니에요 · 전자는 행성처럼 돌지 않아요')},
   done:function(S){return !!(S.got.rub&&S.got.atom&&S.got.gun)}});
 
+lab('sc-q4',{init:function(){return {now:0,T:0,got:{}}},
+  act:function(a,S){S.now=a==='l2'?2:1;S.T=0},
+  draw:function(c,S,t,dt){
+    var y=150,WX=480,EX=900;S.T+=dt;
+    box(c,60,y-34,190,68,'#3a3a3c',14);tx(c,'레이저',155,y+9,26);
+    var ss=S.now===1?[y-28]:[y-28,y+28];wall(c,WX,50,260,ss,14);box(c,EX,50,18,220,'#d2d9e4',3);
+    tx(c,'틈',WX,40,22);tx(c,'흰 화면',EX+10,40,22);
+    if(S.now){var p1=Math.min(1,S.T/.5),p2=Math.max(0,Math.min(1,(S.T-.5)/.8)),x0=WX+9,x1=x0+(EX-x0)*p2;c.fillStyle='#ff453a';
+      c.globalAlpha=.55;c.fillRect(250,y-36,(WX-9-250)*p1,72);
+      if(p2>0){c.globalAlpha=.22;ss.forEach(function(q){c.beginPath();c.moveTo(x0,q-7);c.lineTo(x1,q+(y-95-q)*p2);c.lineTo(x1,q+(y+95-q)*p2);c.lineTo(x0,q+7);c.fill()})}
+      c.globalAlpha=1;if(S.T>1.4)S.got[S.now]=1}
+    tx(c,'흰 화면을 정면에서 본 모습',60,336,24,'#d2d9e4','left');
+    [[1,370,I1],[2,570,I2]].forEach(function(k){tx(c,'틈 '+k[0]+'개',60,k[1]+90,26,'#f5f5f7','left');
+      if(S.got[k[0]])strip(c,200,k[1],860,160,k[2],'#ff453a');else{box(c,200,k[1],860,160,'#05070a');tx(c,'아직 안 비춤',630,k[1]+88,22,'#636366')}});
+    note(c,'틈·거리·무늬 간격은 크게 과장 · 레이저는 눈에 비추지 않아요')},
+  done:function(S){return !!(S.got[1]&&S.got[2])}});
+
+/* 점 화면 */
+var SX0=60,SW=1000;
+function dots(c,list,y,h,col,r){box(c,SX0,y,SW,h,'#05070a');c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(SX0,y,SW,h);for(var i=0;i<list.length;i++){var p=list[i];dot(c,SX0+(p[0]+1)/2*SW,y+6+p[1]*(h-12),r||2.4,col)}}
+
+/* 5 · 약한 빛 */
+lab('sc-q5',{init:function(){return {m:'',d:[],acc:0,low:0}},
+  act:function(a,S){S.m=a;S.d=[];S.acc=0},
+  draw:function(c,S,t,dt){
+    tx(c,'빛 검출기 화면 (틈 2개)',60,90,28,'#d2d9e4','left');
+    if(S.m==='hi')strip(c,SX0,130,SW,550,I2,'#ff453a');
+    else if(S.m==='mid'){S.acc+=dt*900;while(S.acc>=1){S.acc--;S.d.push([sample(I2),Math.random()]);if(S.d.length>1800)S.d.shift()}dots(c,S.d,130,550,'#ff6b60',2.2)}
+    else if(S.m==='lo'){S.acc+=dt;if(S.acc>.9&&S.d.length<14){S.acc=0;S.d.push([sample(I2),Math.random()]);S.low++}
+      dots(c,S.d,130,550,'#ff6b60',7);var p=S.d[S.d.length-1];if(p&&S.acc<.5&&S.d.length<14){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(SX0+(p[0]+1)/2*SW,136+p[1]*538,10+S.acc*50,0,TAU);c.stroke()}
+      tx(c,'도착한 점: '+S.d.length+'개',W-60,90,26,'#f5f5f7','right')}
+    else{box(c,SX0,130,SW,550,'#05070a');tx(c,'빛의 세기를 골라 보세요',560,390,28,'#d2d9e4');tx(c,'꼭 「아주 약하게」를 눌러 점 5개가 찍힐 때까지!',560,450,28,'#FFD60A')}
+    if(S.m&&S.low<5)tx(c,S.m==='lo'?'점 5개까지 기다려요 (지금 '+S.low+'개)':'이제 「아주 약하게」도 눌러 점 5개를 기다려 보세요',560,H-58,26,'#FFD60A');
+    note(c,'점이 찍히는 빠르기는 보기 좋게 느리게 했어요')},
+  done:function(S){return S.low>=5}});
+
+/* 6·7 · 하나씩 쌓기 */
+function pile(id,col,name){
+  lab(id,{init:function(){return {d:[],q:0}},
+    act:function(a,S){var n=+a.slice(1),have=S.d.length+S.q;if(n===1){if(have<6000)S.q++}else if(n>have)S.q+=n-have},
+    draw:function(c,S,t,dt){
+      if(S.q){var n=Math.min(S.q,Math.max(1,Math.round(S.q*dt*3)));for(var i=0;i<n;i++)S.d.push([sample(I2),Math.random()]);S.q-=n}
+      tx(c,'도착한 '+name+': '+S.d.length+'개',60,52,30,'#f5f5f7','left');
+      dots(c,S.d,74,300,col,S.d.length<40?6:S.d.length<400?3.6:2);
+      tx(c,'개수별 비교',60,414,26,'#d2d9e4','left');
+      [1,10,100,1000].forEach(function(n,k){var y=430+k*78;tx(c,n+'개',60,y+44,26,'#f5f5f7','left');box(c,170,y,890,70,'#05070a');
+        c.strokeStyle='#48484a';c.strokeRect(170,y,890,70);
+        if(S.d.length>=n)for(var i=0;i<n;i++)dot(c,170+(S.d[i][0]+1)/2*890,y+5+S.d[i][1]*60,n<60?3.2:n<500?2.2:1.4,col)});
+      note(c,'양자역학 예측대로 만든 모의실험')},
+    done:function(S){return S.d.length>=1000&&!S.q}});
+}
+pile('sc-q6','#ff6b60','광자');
+pile('sc-q7','#64D2FF','전자');
+
+/* 8 · 어느 틈 */
+lab('sc-q8',{init:function(){return {now:'',on:[],off:[],q:0,T:0}},
+  act:function(a,S){S.now=a;S[a]=[];S.q=2500;S.T=0},
+  draw:function(c,S,t,dt){
+    var y=110,WX=470;
+    tx(c,'위에서 본 장치',60,44,24,'#d2d9e4','left');box(c,60,y-30,170,60,'#3a3a3c',14);tx(c,'전자총',145,y+9,26);tx(c,'(전자를 쏘는 장치)',145,y+58,19,'#8e8e93');
+    wall(c,WX,40,190,[y-30,y+30],18);tx(c,'틈',WX,30,22);
+    var det=S.now==='on';box(c,WX+22,y-66,170,44,det?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':'검출기 꺼짐',WX+107,y-37,22,det?'#000':'#8e8e93');
+    if(S.q){S.T+=dt;var cyc=S.T%.8,side=((Math.floor(S.T/.8)*7+3)%5)%2,sy=y+(side?30:-30);
+      if(cyc<.5)dot(c,240+(WX-9-10-240)*cyc/.5,y+(side?1:-1)*30*cyc/.5,7,'#64D2FF');
+      else if(det){c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.arc(WX,sy,10+(cyc-.5)*40,0,TAU);c.stroke();tx(c,side?'아래 틈!':'위 틈!',WX+107,y+22,26,'#30D158')}
+      else tx(c,'어느 틈? 모름',WX+107,y+10,26,'#d2d9e4');
+      if(S.T>.6){var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}}
+    [['off','검출기 끔 (도착 화면 정면)',242],['on','검출기 켬 (도착 화면 정면)',502]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+14,210,'#64D2FF',1.8)});
+    note(c,'양자역학 예측대로 만든 모의실험 · 거리와 크기는 과장')},
+  done:function(S){return S.on.length>=2500&&S.off.length>=2500}});
+
+/* 표지: 벽 앞까지만 그린다 (뒤쪽 무늬는 답이므로 그리지 않음) */
+/* b · 달군 쇠의 색: 실제 = 플랑크 곡선, 옛 이론 = 레일리-진스 (파장 0~8㎛). 높이 비율만 줄여 그린다 */
 var BX0=90,BX1=1080,BY0=280,BY1=650;
 function planck(l,T){return 1/(Math.pow(l,5)*(Math.exp(14388/(l*T))-1))}
 function rayleigh(l,T){return T/(14388*Math.pow(l,4))}
@@ -1090,8 +1163,8 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../ink.js?v=20261218a"></script>
-<script type="module" src="../ui-fix.js?v=20261218a"></script>
-<script type="module" src="../endfx.js?v=20261218a"></script>
+<script type="module" src="../ink.js?v=20261218b"></script>
+<script type="module" src="../ui-fix.js?v=20261218b"></script>
+<script type="module" src="../endfx.js?v=20261218b"></script>
 </body>
 </html>
