@@ -274,14 +274,23 @@ function createDay() {
     c.clearRect(0, 0, W, H);
     var day = S.h >= 6 && S.h <= 18, light = day ? Math.sin(Math.PI * (S.h - 6) / 12) : 0;
     var sky = S.rain ? 'rgb(' + Math.round(40 + 50 * light) + ',' + Math.round(48 + 55 * light) + ',' + Math.round(60 + 60 * light) + ')' : 'rgb(' + Math.round(8 + 40 * light) + ',' + Math.round(14 + 110 * light) + ',' + Math.round(34 + 170 * light) + ')';
-    c.fillStyle = sky; c.fillRect(0, 0, W, 236); c.fillStyle = '#0c1824'; c.fillRect(0, 236, W, H - 236);
-    rr(c, 0, 206, W, 30, 0, S.rain ? '#3c4a3a' : '#2f5a2a');
+    var dusk = (S.h > 4.5 && S.h < 7.5) ? 1 - Math.abs(S.h - 6) / 1.5 : (S.h > 16.5 && S.h < 19.5) ? 1 - Math.abs(S.h - 18) / 1.5 : 0;
+    var sg = c.createLinearGradient(0, 0, 0, 236); sg.addColorStop(0, sky); sg.addColorStop(1, S.rain ? 'rgb(' + Math.round(70 + 40 * light) + ',' + Math.round(78 + 40 * light) + ',' + Math.round(90 + 45 * light) + ')' : 'rgb(' + Math.round(20 + 90 * light + 150 * dusk) + ',' + Math.round(34 + 100 * light + 70 * dusk) + ',' + Math.round(70 + 120 * light) + ')');
+    c.fillStyle = sg; c.fillRect(0, 0, W, 236); c.fillStyle = '#0c1824'; c.fillRect(0, 236, W, H - 236);
+    if (!day && !S.rain) { for (var si = 0; si < 40; si++) { var stx = (si * 97 + 31) % W, sty = (si * 53 + 17) % 150; c.fillStyle = 'rgba(255,255,255,' + (.35 + .45 * Math.abs(Math.sin(t * 1.5 + si))) + ')'; c.fillRect(stx, sty, 2 + (si % 3 === 0 ? 1 : 0), 2 + (si % 3 === 0 ? 1 : 0)); } }
+    /* 먼 산과 마을 */
+    c.fillStyle = S.rain ? '#2c3a3e' : (day ? '#2a5a3a' : '#0f2a22'); c.beginPath(); c.moveTo(0, 206); c.lineTo(0, 170); c.quadraticCurveTo(140, 120, 300, 176); c.quadraticCurveTo(470, 126, 640, 172); c.quadraticCurveTo(820, 120, 960, 168); c.quadraticCurveTo(1040, 140, W, 176); c.lineTo(W, 206); c.closePath(); c.fill();
+    var gg2 = c.createLinearGradient(0, 200, 0, 236); gg2.addColorStop(0, S.rain ? '#46584a' : '#3a7a34'); gg2.addColorStop(1, S.rain ? '#2c3a2e' : '#1f4a1e'); c.fillStyle = gg2; c.fillRect(0, 204, W, 32);
+    [[110, 38], [420, 30], [760, 34], [1000, 28]].forEach(function (hs) { var hx0 = hs[0], hy0 = 206; c.fillStyle = day ? '#d9c8a8' : '#3a4350'; c.fillRect(hx0 - 20, hy0 - hs[1] * .6, 40, hs[1] * .6); c.fillStyle = day ? '#9b4a3a' : '#2a2f3a'; c.beginPath(); c.moveTo(hx0 - 28, hy0 - hs[1] * .6); c.lineTo(hx0, hy0 - hs[1]); c.lineTo(hx0 + 28, hy0 - hs[1] * .6); c.closePath(); c.fill(); if (!day) { c.fillStyle = '#ffd98a'; c.fillRect(hx0 - 8, hy0 - hs[1] * .45, 10, 9); } });
     /* 해 · 달 */
     var sx = hx(S.h), sy = day ? 200 - 160 * light : 70;
-    if (S.rain) { for (var k = 0; k < 4; k++) { var cxp = 160 + k * 260 + Math.sin(t * .2 + k) * 20; c.fillStyle = 'rgba(160,170,185,.85)'; c.beginPath(); c.ellipse(cxp, 60, 120, 34, 0, 0, 6.283); c.fill(); }
+    if (S.rain) { for (var k = 0; k < 4; k++) { var cxp = 160 + k * 260 + Math.sin(t * .2 + k) * 20; [[-70, 8, 56, 26], [-20, -8, 66, 32], [40, 6, 60, 28], [90, 12, 48, 22]].forEach(function (b) { var cg = c.createRadialGradient(cxp + b[0] - 8, 56 + b[1] - 10, 4, cxp + b[0], 56 + b[1], b[2]); cg.addColorStop(0, 'rgba(190,198,212,.92)'); cg.addColorStop(1, 'rgba(120,130,148,.9)'); c.fillStyle = cg; c.beginPath(); c.ellipse(cxp + b[0], 56 + b[1], b[2], b[3], 0, 0, 6.283); c.fill(); }); }
       c.strokeStyle = 'rgba(160,200,255,.6)'; c.lineWidth = 2; for (k = 0; k < 40; k++) { var rx = (k * 53 + t * 60) % W, ry = 90 + ((k * 37 + t * 300) % 110); c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 4, ry + 14); c.stroke(); } }
-    if (day) { var g = c.createRadialGradient(sx, sy, 6, sx, sy, 60); g.addColorStop(0, 'rgba(255,214,10,.6)'); g.addColorStop(1, 'rgba(255,214,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 60, 0, 6.283); c.fill(); dot(c, sx, sy, 28, S.rain ? 'rgba(255,214,10,.55)' : '#ffd60a'); }
-    else { dot(c, sx, sy, 24, '#e8e3c8'); dot(c, sx + 10, sy - 6, 20, sky); }
+    if (day) { var g = c.createRadialGradient(sx, sy, 6, sx, sy, 60); g.addColorStop(0, 'rgba(255,214,10,.6)'); g.addColorStop(1, 'rgba(255,214,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 60, 0, 6.283); c.fill();
+      if (!S.rain) { c.strokeStyle = 'rgba(255,224,90,.7)'; c.lineWidth = 3; c.lineCap = 'round'; for (var ra = 0; ra < 12; ra++) { var an = ra * Math.PI / 6 + t * .15; c.beginPath(); c.moveTo(sx + Math.cos(an) * 36, sy + Math.sin(an) * 36); c.lineTo(sx + Math.cos(an) * 48, sy + Math.sin(an) * 48); c.stroke(); } c.lineCap = 'butt'; }
+      var sgm = c.createRadialGradient(sx - 8, sy - 8, 4, sx, sy, 28); sgm.addColorStop(0, '#fff3a0'); sgm.addColorStop(1, S.rain ? 'rgba(255,200,10,.55)' : '#ffc20a'); c.fillStyle = sgm; c.beginPath(); c.arc(sx, sy, 28, 0, 6.283); c.fill(); }
+    else { var mg = c.createRadialGradient(sx, sy, 10, sx, sy, 56); mg.addColorStop(0, 'rgba(232,227,200,.35)'); mg.addColorStop(1, 'rgba(232,227,200,0)'); c.fillStyle = mg; c.beginPath(); c.arc(sx, sy, 56, 0, 6.283); c.fill();
+      var mm2 = c.createRadialGradient(sx - 6, sy - 6, 4, sx, sy, 26); mm2.addColorStop(0, '#f6f2dc'); mm2.addColorStop(1, '#cfc9a8'); c.fillStyle = mm2; c.beginPath(); c.arc(sx, sy, 24, 0, 6.283); c.fill(); dot(c, sx + 8, sy - 6, 5, 'rgba(160,150,120,.5)'); dot(c, sx - 8, sy + 8, 4, 'rgba(160,150,120,.45)'); }
     if (S.drag) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(sx, sy, 36, 0, 6.283); c.stroke(); }
     if (!S.moved) { c.globalAlpha = .6 + .4 * Math.sin(t * 4); txt(c, '해(달)를 좌우로 끌어 시각을 옮겨요 →', sx + 50, sy + 10, '#ffd60a', 22, 'left', 800); c.globalAlpha = 1; }
     btn(c, BR, S.rain ? '맑은 날로' : '비 오는 날로', S.rain, false);
