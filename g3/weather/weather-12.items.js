@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 12차시 「전선」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson12.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217x12';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217y13';
 
 export const LESSON_ID = 'weather-12';
 export const LESSON_TITLE = '날씨와 기후 변화 12차시 · 전선';
@@ -8,7 +8,7 @@ const OX = [{"t": "찬 공기와 따뜻한 공기가 만나면 바로 섞이지 
 export const ITEMS = {
   'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },
   'predict-front': {"type": "predict", "title": "예상하기 · 두 공기가 만나면?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "A", "t": "찬 공기와 따뜻한 공기가 만나면 찬 공기는", "options": ["위로 올라간다", "아래로 파고든다"], "a": ["아래로 파고든다"]}, {"k": "B", "t": "찬 공기가 밀고 들어오는 전선에서 비가 내리는 곳은", "options": ["전선 앞쪽 넓은 곳", "전선 뒤쪽 좁은 곳"], "a": ["전선 뒤쪽 좁은 곳"]}, {"k": "C", "t": "따뜻한 공기가 밀고 들어오는 전선이 지나간 뒤 기온은", "options": ["올라간다", "내려간다"], "a": ["올라간다"]}]},
-  "sim-tank": {"type": "sim-wx-tank", "title": "실험 · 칸막이 수조", "guide": "주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 온도 차를 바꿔 두 번 이상 해 봐요.", "target": {"text": "온도 차를 다르게 해서 두 번 이상 칸막이 빼기"}, "ok": v => !!(v && v.n >= 2)},
+  "sim-tank": {"type": "sim-wx-ftank", "title": "실험 · 칸막이 수조", "guide": "주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 온도 차를 바꿔 두 번 이상 해 봐요.", "target": {"text": "온도 차를 다르게 해서 두 번 이상 칸막이 빼기"}, "ok": v => !!(v && v.n >= 2)},
   "sim-front": {"type": "sim-wx-front", "title": "실험 · 밀고 들어오는 공기", "guide": "「찬 공기가 밀고 들어올 때」와 「따뜻한 공기가 밀고 들어올 때」를 골라 손잡이를 끌어 밀어요. 마을 A·B를 모두 지나게 하고 두 기록을 비교해요.", "target": {"text": "찬 공기 · 따뜻한 공기 둘 다 끝까지 밀기"}, "ok": v => !!(v && v.C && v.W)},
   "sim-occ": {"type": "sim-wx-occ", "title": "실험 · 따라잡기와 힘겨루기", "guide": "따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요.", "target": {"text": "폐색 전선과 정체 전선 둘 다 만들기"}, "ok": v => !!(v && v.O && v.S)},
   "q-def": {"type": "choice", "title": "확인 문제 · 전선면과 전선", "guide": "전선면과 전선에 대한 설명으로 옳은 것은?", "choices": ["① 전선면은 두 공기의 경계면이고, 전선은 전선면이 땅과 만나는 선이다.", "② 전선은 두 공기의 경계면이고, 전선면은 구름이 생기는 높이이다.", "③ 찬 공기와 따뜻한 공기가 만나면 바로 섞여 전선이 생긴다.", "④ 전선면에서는 찬 공기가 따뜻한 공기 위로 올라간다."], "a": 0},
