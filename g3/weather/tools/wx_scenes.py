@@ -222,6 +222,24 @@ END_TIGHT = ('''
   #sc-end.scene .card.st .ech .echv{font-size:30px}</style>''')
 
 
+
+import re as _re
+
+def widen_sim(body):
+    """시뮬레이션 장면(그림판 data-sc=.80)을 더 크게: 그림판 896→1064 폭, 오른쪽 칸은 좁히고, 설명·힌트 줄은 아래로 (2026-12-17)"""
+    def one(m):
+        sec = m.group(0)
+        if 'data-sc=".80"' not in sec:
+            return sec
+        sec = sec.replace('data-sc=".80" style="left:190px;top:226px;', 'data-sc=".95" style="left:100px;top:208px;')
+        sec = _re.sub(r'left:1110px;top:(\d+)px;width:690px', lambda q: 'left:1180px;top:%dpx;width:630px' % (int(q.group(1)) - 18), sec)
+        sec = sec.replace('width:630px;height:624px', 'width:630px;height:722px')
+        sec = _re.sub(r'left:190px;top:(?:830|848|858|870)px;width:(?:700|880|900|1390)px', 'left:100px;top:934px;width:1064px', sec)
+        sec = sec.replace('left:190px;top:930px;width:1390px', 'left:100px;top:972px;width:1064px')
+        return sec
+    return _re.sub(r'<section\b.*?</section>', one, body, flags=_re.S)
+
+
 def build_scenes(m, body):
     qs = list(m.get('q', {}).keys())
     body = body.replace('<!--PREDICT-->', predict_scene(m))
@@ -230,7 +248,7 @@ def build_scenes(m, body):
     after = ''
     if '<!--AFTER-->' in body:           # 정리 장면 뒤에 놓을 장면 (예: 교육과정 밖 도전)
         body, after = body.split('<!--AFTER-->', 1)
-    return head_scenes(m) + body + tail_scenes(m) + after
+    return head_scenes(m) + widen_sim(body) + tail_scenes(m) + widen_sim(after)
 
 
 def build_items(m, V):
