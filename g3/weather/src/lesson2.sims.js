@@ -181,7 +181,7 @@ END=[
   function(c,w,h,t){var g=endGraph(c,w,h,[[10,'#ff9f0a'],[20,'#ffd60a'],[40,'#d9a5ff',[12,8]]],t);
     var Y=function(d){return g.Y0-(g.Y0-g.Y1)*(WX2.Teq(d)-24)/18};
     label(c,'10 cm',g.X1-4,Y(10)-10,'#ff9f0a',18,'right',900);label(c,'20 cm',g.X1-4,Y(20)-10,'#ffd60a',18,'right',900);label(c,'40 cm',g.X1-4,Y(40)+24,'#d9a5ff',18,'right',900);
-    label(c,'멀수록 낮은 온도에서 평형',g.X0+12,g.Y1+26,'#f5f5f7',18,'left',800)}
+    label(c,'멀수록 낮은 온도에서 평형',g.X0+12,g.Y1+40,'#f5f5f7',18,'left',800)}
 ];
 }catch(e){console.error(e)}
 runScenes();

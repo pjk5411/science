@@ -116,7 +116,7 @@ function graph(c,x,y,w,h,o){o=o||{};
       var e=path[60],f=path[52];arrow(c,f[0],f[1],e[0]+(e[0]-f[0])*.5,e[1]+(e[1]-f[1])*.5,K.ENERGY,12);
       for(var m=0;m<12;m++){var u=((t*.12+m/12)%1),q2=path[Math.floor(u*58)];rr(c,q2[0]-10,q2[1]-10,20,20,4,'#fff3c4');c.strokeStyle=K.ENERGY;c.lineWidth=3;c.stroke()}
       var q3=P(30,1.9);tag(c,'에너지 운반: 저위도 → 고위도',q3[0]+60,q3[1],K.ENERGY,21)}
-    if(st>=2){rr(c,700,40,390,110,16,'rgba(255,255,255,.07)');label(c,'남는 에너지',800,80,K.MORE,22,'center',900);label(c,'=',895,84,'#fff',30,'center',900);label(c,'부족한 에너지',995,80,K.LESS,22,'center',900);label(c,'옮겨 나눌 뿐, 새로 생기지 않아요',895,130,'#fff',19,'center',800)}
+    if(st>=2){rr(c,690,40,420,110,16,'rgba(255,255,255,.07)');label(c,'남는 에너지',785,80,K.MORE,18,'center',900);label(c,'=',900,84,'#fff',26,'center',900);label(c,'부족한 에너지',1010,80,K.LESS,18,'center',900);label(c,'옮겨 나눌 뿐, 새로 생기지 않아요',900,130,'#fff',19,'center',800)}
     if(st>=3){rr(c,700,170,390,100,16,'rgba(255,255,255,.07)');label(c,'온도 차가 계속 커지지 않아요',895,230,'#ffd60a',21,'center',900)}
     label(c,'대기 두께 과장',W-16,H-14,'rgba(255,255,255,.7)',16,'right',700);
   }

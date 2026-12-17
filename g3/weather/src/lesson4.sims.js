@@ -103,15 +103,15 @@ END=[
   /* ② 태양 그대로 · 더 높은 온도에서 다시 복사 평형 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');
     var u=(t*.25)%1,T=sm(u/.6);
-    arrow(c,70,40,70,150,'#FFD60A',12);label(c,'들어옴 그대로',70,180,'#FFD60A',18,'center',800);
-    var out=12-6*(1-T)*(u<.6?1:0);arrow(c,160,150,160,40,'#ff9f43',Math.max(5,out));label(c,'나감',160,180,'#ffb067',18,'center',800);
+    arrow(c,84,40,84,150,'#FFD60A',12);label(c,'들어옴 그대로',84,180,'#FFD60A',18,'center',800);
+    var out=12-6*(1-T)*(u<.6?1:0);arrow(c,212,150,212,40,'#ff9f43',Math.max(5,out));label(c,'나감',212,180,'#ffb067',18,'center',800);
     c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();c.moveTo(240,40);c.lineTo(240,250);c.lineTo(470,250);c.stroke();
     c.strokeStyle='#ff6b4a';c.lineWidth=4;c.beginPath();for(var k=0;k<=40;k++){var x=240+k*5.6,v=k<10?0:sm((k-10)/22);var yy=220-v*130;if(x>240+u*230)break;if(k)c.lineTo(x,yy);else c.moveTo(x,yy)}c.stroke();
     label(c,'시간 →',470,276,'#a1a9b3',16,'right',700);label(c,'온도',250,32,'#a1a9b3',16,'left',700);
     if(u>.6)tag(c,'다시 들어옴 = 나감',355,70,'#30d158',18)},
   /* ③ 환경 재난 네 가지 */
   function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var N=['기상 이변','해수면 상승','생태계 변화','질병 확산'],P=[[120,70],[w-120,70],[120,230],[w-120,230]];
-    dot(c,w/2,150,52,'#c2412b');label(c,'기온',w/2,145,'#fff',20,'center',900);label(c,'상승',w/2,170,'#fff',20,'center',900);
+    dot(c,w/2,150,52,'#c2412b');label(c,'기온',w/2,138,'#fff',20,'center',900);label(c,'상승',w/2,176,'#fff',20,'center',900);
     for(var i=0;i<4;i++){var on=(t*1.2)%4>=i;c.strokeStyle=on?'#FFD60A':'rgba(255,255,255,.2)';c.lineWidth=4;c.beginPath();c.moveTo(w/2,150);c.lineTo(P[i][0],P[i][1]);c.stroke();rr(c,P[i][0]-96,P[i][1]-26,192,48,12,on?'#3a3210':'#1c2733');label(c,N[i],P[i][0],P[i][1]+8,'#fff',20,'center',800)}}
 ];
 }catch(e){console.error(e)}

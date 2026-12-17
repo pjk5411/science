@@ -125,7 +125,7 @@ function createFlask() {
     c.restore();
     c.strokeStyle = S.drag ? '#ffd60a' : 'rgba(220,235,255,.85)'; c.lineWidth = 4; flaskPath(c, x); c.stroke();
     /* 마개 */
-    if (S.closed) rr(c, x - 36, BASE - 300, 72, 36, 8, '#e05a3a'); else { rr(c, x + 70, BASE - 330, 72, 36, 8, '#e05a3a'); txt(c, '마개', x + 106, BASE - 340, '#ffb3a0', 18, 'center', 700); }
+    if (S.closed) rr(c, x - 36, BASE - 300, 72, 36, 8, '#e05a3a'); else { rr(c, x + 70, BASE - 330, 72, 36, 8, '#e05a3a'); txt(c, '마개', x + 150, BASE - 304, '#ffb3a0', 18, 'left', 700); }
     /* 찬물 앞면 */
     c.fillStyle = 'rgba(90,170,255,.30)'; c.fillRect(790, 420, 310, BASE - 420);
     for (k = 0; k < 3; k++) rr(c, 820 + k * 90, 428 + (k % 2) * 16, 44, 36, 6, 'rgba(230,245,255,.55)');
@@ -281,7 +281,7 @@ function createDay() {
     /* 그래프 */
     c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1;
     for (var T = 5; T <= 30; T += 5) { c.beginPath(); c.moveTo(X0, yT(T)); c.lineTo(X1, yT(T)); c.stroke(); }
-    for (var h = 0; h <= 24; h += 3) { c.beginPath(); c.moveTo(hx(h), GY1); c.lineTo(hx(h), GY0); c.stroke(); txt(c, h + '시', hx(h), GY0 + 28, '#c8d2dc', 19, 'center', 600); }
+    for (var h = 0; h <= 24; h += 3) { c.beginPath(); c.moveTo(hx(h), GY1); c.lineTo(hx(h), GY0); c.stroke(); txt(c, h + '시', hx(h) + (h === 0 ? 26 : h === 24 ? -26 : 0), GY0 + 28, '#c8d2dc', 19, 'center', 600); }
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0, GY1 - 8); c.lineTo(X0, GY0); c.lineTo(X1, GY0); c.lineTo(X1, GY1 - 8); c.stroke();
     for (T = 0; T <= 30; T += 10) txt(c, String(T), X0 - 10, yT(T) + 7, '#ffb067', 19, 'right', 600);
     for (var r = 0; r <= 100; r += 20) txt(c, String(r), X1 + 10, yR(r) + 7, '#8fd0ff', 19, 'left', 600);

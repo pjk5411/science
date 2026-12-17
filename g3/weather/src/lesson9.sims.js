@@ -75,10 +75,10 @@ function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.
     if(st>=2){for(var i=0;i<4;i++){var x=110+i*110,p=(t*.4+i*.25)%1,y=330-p*220;c.globalAlpha=.6;arrow(c,x,y+40,x,y,'#ffd60a',5);c.globalAlpha=1}tag(c,'상승 기류가 받쳐요',280,400,'#ffe680',22)}
     if(st>=1){DRP(c,280,y1,10);arrow(c,320,y1-10,320,y1+34,'#7cc8ff',3);tag(c,'아주 천천히 떨어짐',420,y1+8,'#bfe3ff',20)}
     /* 오른쪽: 빗방울 */
-    if(st>=3){label(c,'빗방울',820,60,'#bfe3ff',26,'center',800);var y2=120+((t*240)%560);DRP(c,820,y2,34);arrow(c,880,y2-20,880,y2+80,'#7cc8ff',7);tag(c,'빨리 떨어짐',960,y2+20,'#bfe3ff',22);
+    if(st>=3){label(c,'빗방울',820,92,'#bfe3ff',26,'center',800);var y2=120+((t*240)%500);DRP(c,820,y2,34);arrow(c,880,y2-20,880,y2+80,'#7cc8ff',7);tag(c,'빨리 떨어짐',960,y2+20,'#bfe3ff',22);
       tag(c,'구름 물방울보다 훨씬 커요',590,650,'#ffd60a',24)}
     if(st>=4){c.globalAlpha=.85;tag(c,'커져서 무거워지면 → 땅으로 떨어짐 = 강수',560,730,'#30d158',26);c.globalAlpha=1}
-    label(c,'크기 차이는 실제가 훨씬 커요 · 그림 비율 아님',W-20,30,'rgba(255,255,255,.75)',18,'right',600);
+    label(c,'크기 차이는 실제가 훨씬 커요 · 그림 비율 아님',W-20,30,'rgba(255,255,255,.75)',16,'right',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-size',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});

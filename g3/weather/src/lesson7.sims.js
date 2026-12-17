@@ -63,7 +63,7 @@ function coldCup(c,x,y,k,n,t){c.save();c.translate(x,y);c.scale(k,k);
       for(var k=0;k<9;k++){var bx=780+k*38,top=330+((k*53)%120);c.fillStyle='#3d8a3a';c.beginPath();c.moveTo(bx-10,660);c.quadraticCurveTo(bx+((k%2)?30:-30),top+100,bx+((k%2)?14:-14),top);c.quadraticCurveTo(bx+((k%2)?18:-18),top+100,bx+10,660);c.fill();
         for(var j=0;j<3;j++){var dy=top+40+j*60,ddx=bx+((k%2)?10:-10)*(1-j*.2);dot(c,ddx,dy,6+((k+j)%3)*2,'rgba(230,245,255,.9)');dot(c,ddx-2,dy-2,2.2,'#fff')}}
       c.restore()}
-    label(c,'그림은 모형',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+    label(c,'그림은 모형',24,746,'rgba(255,255,255,.55)',18,'left',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
@@ -100,9 +100,9 @@ function diamond(c,x,y,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11);c.lin
       label(c,'포화 수증기압 곡선',gx(36),gy(WX7.es(36))+50,CUR,24,'right',900);
       if(st>=4){[10,30].forEach(function(T,i){var x=gx(T),y=gy(WX7.es(T));c.strokeStyle=i?'#ff9f0a':'#bfe6ff';c.lineWidth=10;c.beginPath();c.moveTo(x,G.y0);c.lineTo(x,y);c.stroke();
           label(c,T+' ℃',x,y-18,i?'#ff9f0a':'#bfe6ff',22,'center',900)});
-        tag(c,'기온이 높을수록 포화 수증기압이 커요',gx(14),gy(56),'#ffd60a',24)}
+        tag(c,'기온이 높을수록 포화 수증기압이 커요',gx(26),gy(12),'#ffd60a',22)}
     }
-    label(c,st<=2?'분자 크기·수 과장':'눈금 값은 계산값',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+    label(c,st<=2?'분자 크기·수 과장':'눈금 값은 계산값',24,746,'rgba(255,255,255,.55)',18,'left',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-vp',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
@@ -123,7 +123,7 @@ function diamond(c,x,y,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11);c.lin
     if(st>=2){var eA=es(20),eC=es(10);
       [[30,eA,'A','#ff9f0a'],[24,eA,'B','#d9a5ff'],[30,eC,'C','#7cf29a']].forEach(function(q){c.strokeStyle='rgba(255,255,255,.45)';c.setLineDash([8,7]);c.lineWidth=3;c.beginPath();c.moveTo(gx(q[0]),gy(q[1]));c.lineTo(gx(WX7.td(q[1])),gy(q[1]));c.stroke();c.setLineDash([]);dot(c,gx(q[0]),gy(q[1]),12,q[3]);label(c,q[2],gx(q[0])+16,gy(q[1])-14,q[3],26,'left',900)});
       diamond(c,gx(20),gy(eA),'#ffd60a');diamond(c,gx(10),gy(eC),'#ffd60a');
-      if(st===2){tag(c,'A·B 수증기압 23.4 hPa → 이슬점 둘 다 20 ℃',gx(20),gy(eA)-40,'#ffd60a',22);tag(c,'C 12.3 hPa → 이슬점 10 ℃',gx(13),gy(eC)+44,'#7cf29a',22)}
+      if(st===2){tag(c,'A·B 수증기압 23.4 hPa → 이슬점 둘 다 20 ℃',gx(20),gy(eA)-86,'#ffd60a',22);tag(c,'C 12.3 hPa → 이슬점 10 ℃',gx(13),gy(eC)+44,'#7cf29a',22)}
       if(st>=3){var pick=st===3?[30,'A','#ff9f0a']:[24,'B','#d9a5ff'],T=pick[0],ex=gx(T)+(st===3?28:-28);
         c.lineWidth=12;c.strokeStyle=pick[2];c.beginPath();c.moveTo(ex,G.y0);c.lineTo(ex,gy(eA));c.stroke();c.strokeStyle='rgba(100,210,255,.55)';c.lineWidth=6;c.beginPath();c.moveTo(ex+16,G.y0);c.lineTo(ex+16,gy(es(T)));c.stroke();
         var r=Math.round(eA/es(T)*100);
@@ -131,7 +131,7 @@ function diamond(c,x,y,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11);c.lin
         label(c,pick[1]+' · 기온 '+T+' ℃',150,150,pick[2],26,'left',900);
         label(c,'23.4 ÷ '+(es(T)).toFixed(1)+' × 100 ≈ '+r+' %',150,200,'#fff',32,'left',900);
         label(c,'(지금 수증기압 ÷ 그 기온의 포화 수증기압)',150,236,'#c8d2dc',19,'left',700)}}
-    label(c,'눈금 값은 계산값',W-16,740,'rgba(255,255,255,.55)',18,'right',600);
+    label(c,'눈금 값은 계산값',24,746,'rgba(255,255,255,.55)',18,'left',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-rh',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
