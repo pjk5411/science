@@ -866,23 +866,28 @@ function createFlask() {
   function draw(c) {
     c.clearRect(0, 0, W, H); c.fillStyle = '#0c1824'; c.fillRect(0, 0, W, H);
     /* 탁자 */
-    rr(c, 0, BASE, W, 18, 0, '#7a5a3c');
+    var tg = c.createLinearGradient(0, BASE, 0, BASE + 18); tg.addColorStop(0, '#a37a4f'); tg.addColorStop(1, '#6b4a2c'); c.fillStyle = tg; c.fillRect(0, BASE, W, 18);
+    c.strokeStyle = 'rgba(40,24,10,.35)'; c.lineWidth = 1.5; for (var gx = 30; gx < W; gx += 90) { c.beginPath(); c.moveTo(gx, BASE + 6); c.lineTo(gx + 50, BASE + 6); c.stroke(); }
+    var bgw = c.createLinearGradient(0, 0, 0, BASE); bgw.addColorStop(0, '#0d1b2b'); bgw.addColorStop(1, '#16283a'); c.fillStyle = bgw; c.fillRect(0, 0, W, BASE);
     /* 드라이어 (왼쪽) */
     var hot = zone() === 'hot' && S.closed;
     c.save(); c.translate(60, 330);
-    rr(c, -40, -42, 150, 84, 40, '#c9ced6'); rr(c, 104, -30, 46, 60, 12, '#9aa3ad'); rr(c, -10, 30, 46, 120, 14, '#b4bac3');
+    var dg = c.createLinearGradient(0, -42, 0, 42); dg.addColorStop(0, '#e7eaef'); dg.addColorStop(1, '#a9b0ba');
+    rr(c, -10, 30, 46, 120, 14, '#8f97a2'); rr(c, -6, 36, 38, 108, 12, '#b9bfc8');
+    rr(c, -40, -42, 150, 84, 40, dg); rr(c, 104, -32, 46, 64, 12, '#7d8692'); c.strokeStyle = 'rgba(30,40,55,.55)'; c.lineWidth = 3; for (var gr = -20; gr <= 20; gr += 13) { c.beginPath(); c.moveTo(114, gr); c.lineTo(146, gr); c.stroke(); }
+    rr(c, -30, -34, 100, 12, 6, 'rgba(255,255,255,.35)'); c.fillStyle = '#e0533a'; c.beginPath(); c.arc(14, 0, 8, 0, 6.2832); c.fill();
     c.restore();
     for (var k = 0; k < 4; k++) { var yy = 300 + k * 20, ph = (t * 1.6 + k * .3) % 1; c.strokeStyle = 'rgba(255,159,67,' + (.25 + .35 * (1 - ph)) + ')'; c.lineWidth = 4; c.beginPath(); for (var xx = 0; xx <= 120; xx += 6) { var X = 215 + xx + ph * 30, Y = yy + Math.sin(xx * .1 - t * 8 + k) * 5; if (xx) c.lineTo(X, Y); else c.moveTo(X, Y); } c.stroke(); }
-    txt(c, '드라이어 · 따뜻한 바람', 170, 440, '#ffb067', 21, 'center', 800);
+    tagBox(c, '드라이어 · 따뜻한 바람', 190, 500, '#ffb067', 21);
     /* 찬물 수조 (오른쪽) 뒤판 */
-    rr(c, 790, 330, 310, BASE - 330 + 6, 10, 'rgba(140,200,255,.10)');
+    rr(c, 790, 330, 310, BASE - 330 + 6, 10, 'rgba(140,200,255,.10)'); c.strokeStyle = 'rgba(190,225,255,.55)'; c.lineWidth = 3; c.beginPath(); c.roundRect(790, 330, 310, BASE - 330 + 6, 10); c.stroke();
     txt(c, '찬물(얼음물)', 945, 316, '#8fd0ff', 22, 'center', 800);
-    txt(c, '실온', 580, 300, 'rgba(255,255,255,.6)', 22, 'center', 700);
+    
     /* 플라스크 */
     var x = S.fx;
-    c.save(); flaskPath(c, x); c.fillStyle = 'rgba(220,235,255,.08)'; c.fill(); c.clip();
+    c.save(); flaskPath(c, x); var gl = c.createLinearGradient(x - 100, 0, x + 100, 0); gl.addColorStop(0, 'rgba(200,225,255,.20)'); gl.addColorStop(.35, 'rgba(235,245,255,.07)'); gl.addColorStop(1, 'rgba(200,225,255,.16)'); c.fillStyle = gl; c.fill(); c.clip();
     /* 아래 물 */
-    var wy = BASE - 44; c.fillStyle = 'rgba(80,160,255,.55)'; c.fillRect(x - 120, wy, 240, 60);
+    var wy = BASE - 44, wgr = c.createLinearGradient(0, wy, 0, BASE); wgr.addColorStop(0, 'rgba(110,185,255,.62)'); wgr.addColorStop(1, 'rgba(40,110,210,.7)'); c.fillStyle = wgr; c.fillRect(x - 120, wy, 240, 60); c.strokeStyle = 'rgba(220,245,255,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 100, wy); c.lineTo(x + 100, wy); c.stroke();
     /* 분자 보기 */
     if (S.mol && S.closed) {
       var N = Math.min(P.length, nv());
@@ -898,13 +903,15 @@ function createFlask() {
     for (j = 0; j < nD; j++) { var d = DR[j], yy2 = BASE - 250 + d.h * 190, hw2 = halfW(yy2) - 4 - d.o * 6; dot(c, x + d.side * hw2, yy2, d.r, 'rgba(255,255,255,.85)'); }
     c.restore();
     c.strokeStyle = S.drag ? '#ffd60a' : 'rgba(220,235,255,.85)'; c.lineWidth = 4; flaskPath(c, x); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 20, BASE - 258); c.lineTo(x - 20, BASE - 196); c.lineTo(x - 80, BASE - 40); c.stroke(); c.lineCap = 'butt';
     /* 마개 */
-    if (S.closed) rr(c, x - 36, BASE - 300, 72, 36, 8, '#e05a3a'); else { rr(c, x + 70, BASE - 330, 72, 36, 8, '#e05a3a'); txt(c, '마개', x + 150, BASE - 304, '#ffb3a0', 18, 'left', 700); }
+    if (S.closed) { rr(c, x - 36, BASE - 300, 72, 36, 8, '#e05a3a'); rr(c, x - 28, BASE - 296, 56, 8, 4, 'rgba(255,255,255,.28)'); } else { rr(c, x + 70, BASE - 330, 72, 36, 8, '#e05a3a'); txt(c, '마개', x + 150, BASE - 304, '#ffb3a0', 18, 'left', 700); }
     /* 찬물 앞면 */
-    c.fillStyle = 'rgba(90,170,255,.30)'; c.fillRect(790, 420, 310, BASE - 420);
-    for (k = 0; k < 3; k++) rr(c, 820 + k * 90, 428 + (k % 2) * 16, 44, 36, 6, 'rgba(230,245,255,.55)');
+    var wg = c.createLinearGradient(0, 420, 0, BASE); wg.addColorStop(0, 'rgba(120,200,255,.42)'); wg.addColorStop(1, 'rgba(40,110,200,.42)'); c.fillStyle = wg; c.fillRect(791, 420, 308, BASE - 420);
+    c.strokeStyle = 'rgba(210,240,255,.8)'; c.lineWidth = 3; c.beginPath(); c.moveTo(791, 420); c.quadraticCurveTo(870, 414, 945, 420); c.quadraticCurveTo(1020, 426, 1099, 420); c.stroke();
+    for (k = 0; k < 3; k++) { var ix = 820 + k * 90, iy = 428 + (k % 2) * 16 + Math.sin(t * 1.3 + k) * 2, ig = c.createLinearGradient(ix, iy, ix + 44, iy + 36); ig.addColorStop(0, 'rgba(245,252,255,.85)'); ig.addColorStop(1, 'rgba(170,215,245,.6)'); rr(c, ix, iy, 44, 36, 8, ig); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.roundRect(ix, iy, 44, 36, 8); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.moveTo(ix + 8, iy + 8); c.lineTo(ix + 20, iy + 8); c.stroke(); }
     /* 온도 · 손잡이 */
-    tagBox(c, '플라스크 안 ' + f1(S.closed ? S.T : 22) + ' ℃', x, BASE - 318 - (S.closed ? 0 : 0), '#ffd60a', 22);
+    tagBox(c, '플라스크 안 ' + f1(S.closed ? S.T : 22) + ' ℃', x, BASE - 340, '#ffd60a', 22);
     if (!S.moved && S.closed) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); txt(c, '↔ 플라스크를 끌어요', x, BASE + 70, '#ffd60a', 22, 'center', 800); c.globalAlpha = 1; }
     /* 분자 수 */
     if (S.mol && S.closed) {
@@ -1273,10 +1280,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="weather-games.js?v=20261217f"></script>
-<script src="../../coverfx.js?v=20261217f"></script>
+<script src="weather-games.js?v=20261217i"></script>
+<script src="../../coverfx.js?v=20261217i"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261217f"></script>
+<script type="module" src="../../live-tv.js?v=20261217i"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>
