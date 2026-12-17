@@ -460,9 +460,9 @@ body.stu .stu-only{display:block}
     <div class="box"><div class="cap">② 눌러 보기 · 버튼 세 개 모두</div><div class="as"><button class="abtn" data-a="meas">실제로 재면</button><button class="abtn" data-a="old">옛 이론 계산</button><button class="abtn" data-a="new">덩어리 계산</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
     <div class="box res"><div class="say">옛 이론은 <b>짧은 파장에서 끝없이 커져</b> 틀렸고, <b>에너지가 덩어리</b>라고 하니 딱 맞았어요.</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
-      <div class="easy">비유: 가게는 지폐로만 거슬러 줘요. 긴 파장은 천 원, 짧은 파장은 만 원짜리 덩어리예요. 지갑(열에너지)이 적으면 만 원짜리는 못 만들어요. 옛 이론은 잔돈도 된다고 해서 틀렸고, 덩어리 계산(플랑크, 1900년)이 맞았어요.</div></div>
+      <div class="easy">높이뛰기로 생각해요. 알갱이가 바를 넘어야 빛이 하나 나와요. 붉은빛은 낮은 바, 파란빛은 높은 바예요. 아주 높은 바는 아무도 못 넘어 빛이 안 나와요. 옛 이론은 에너지를 아무리 조금씩이라도 줄 수 있어 바가 없다고 믿어서 틀렸고, 덩어리 이론은 짧은 파장일수록 바가 높다고 해서 맞았어요.</div></div>
   </div>
-  <div class="abs aidov nonav"><div class="aidh"><span>덩어리가 뭐예요? (비유)</span><button data-aidx="1">✕ 닫기</button></div><canvas></canvas></div>
+  <div class="abs aidov nonav"><div class="aidh"><span>높이뛰기로 생각해요 (바를 끌어요)</span><button data-aidx="1">✕ 닫기</button></div><canvas></canvas></div>
   <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">대장간의 쇠나 전기난로를 떠올리게 해요. 손잡이로 온도를 바꾸고 세 가지를 비교해요. 그래프의 높이 비율은 줄여서 그렸어요.</div>
 </section>
@@ -782,6 +782,8 @@ function lab(id,o){
   var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
   var res=sc.querySelector('.res'),easy=sc.querySelector('.easy'),ov=sc.querySelector('.aidov'),aidC=ov?hi(ov.querySelector('canvas'),1080,640):null;
   function aidOpen(v){if(ov)ov.classList.toggle('on',v)}
+  if(ov&&o.aidDrag){var ac=ov.querySelector('canvas'),ad=false;ac.style.touchAction='none';function ap(e){var r=ac.getBoundingClientRect();o.aidDrag(S,(e.clientX-r.left)/r.width*496,(e.clientY-r.top)/r.height*294)}
+    ac.addEventListener('pointerdown',function(e){ad=true;ac.setPointerCapture(e.pointerId);ap(e)});ac.addEventListener('pointermove',function(e){if(ad)ap(e)});ac.addEventListener('pointerup',function(){ad=false});ac.addEventListener('pointercancel',function(){ad=false})}
   function reset(){S=o.init();t=0;res.classList.remove('on');aidOpen(false);easy.classList.remove('on');
     [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
     [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
@@ -957,7 +959,8 @@ function planck(l,T){return 1/(Math.pow(l,5)*(Math.exp(14388/(l*T))-1))}
 function rayleigh(l,T){return T/(14388*Math.pow(l,4))}
 function glow(C){var k=[[600,[110,18,6]],[800,[205,45,10]],[1000,[255,105,20]],[1200,[255,165,55]],[1500,[255,232,190]]],i=1;while(i<k.length-1&&C>k[i][0])i++;
   var a=k[i-1],b=k[i],u=(C-a[0])/(b[0]-a[0]);return 'rgb('+a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*u)}).join(',')+')'}
-lab('sc-qb',{init:function(){return {C:900,got:{}}},
+lab('sc-qb',{init:function(){return {C:900,got:{},bh:70,aidOn:0}},
+  aidDrag:function(S,x,y){if(x>340)return;S.bh=Math.max(20,Math.min(212,250-y));S.aidOn=1},
   act:function(a,S){S.got[a]=1},
   grab:function(S,x,y){return x>530&&x<1100&&y>55&&y<190},
   drag:function(S,x,y){S.C=Math.round((600+Math.max(0,Math.min(1,(x-570)/480))*900)/10)*10},
@@ -969,25 +972,42 @@ lab('sc-qb',{init:function(){return {C:900,got:{}}},
     var kx=570+(S.C-600)/900*480;box(c,570,112,kx-570,12,'#64D2FF',6);dot(c,kx,118,30,'#64D2FF');tx(c,'↔',kx,128,30,'#000');
     tx(c,'600℃',570,184,22,'#8e8e93');tx(c,'1500℃',1050,184,22,'#8e8e93');
     var X=function(l){return BX0+(BX1-BX0)*l/8};
-    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(X(.38),BY0,X(.75)-X(.38),BY1-BY0);tx(c,'눈에 보이는 빛',X(.75)+8,BY0+24,20,'#8e8e93','left');
+    var gr=c.createLinearGradient(X(.38),0,X(.75),0);[[0,'#8b5cf6'],[.25,'#3b82f6'],[.45,'#22c55e'],[.65,'#facc15'],[.82,'#fb923c'],[1,'#ef4444']].forEach(function(q){gr.addColorStop(q[0],q[1])});
+    c.globalAlpha=.28;c.fillStyle=gr;c.fillRect(X(.38),BY0,X(.75)-X(.38),BY1-BY0);c.globalAlpha=1;tx(c,'눈에 보이는 빛',X(.75)+8,BY0+24,20,'#d2d9e4','left');tx(c,'(온도가 바뀌어도 이 자리 그대로)',X(.75)+8,BY0+46,17,'#8e8e93','left');
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;[.38,.75].forEach(function(l){c.beginPath();c.moveTo(X(l),BY0);c.lineTo(X(l),BY1);c.stroke()});
     ln0(c,BX0,BY1,BX1,BY1);ln0(c,BX0,BY0,BX0,BY1);
     tx(c,'나오는 빛의 양',BX0-20,BY0-18,22,'#d2d9e4','left');tx(c,'← 짧은 파장',BX0,BY1+34,22,'#d2d9e4','left');tx(c,'긴 파장 →',BX1,BY1+34,22,'#d2d9e4','right');
     var pk=planck(2898/T,T),H0=(BY1-BY0-30)*(.3+.7*(S.C-600)/900);
     function curve(f,color,w,dash){var over=false;c.save();c.beginPath();c.rect(BX0,BY0,BX1-BX0,BY1-BY0+4);c.clip();c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();
       for(var i=1;i<=400;i++){var l=i*.02,y=BY1-H0*f(l,T)/pk;if(y<BY0){over=true;y=BY0-20}i>1?c.lineTo(X(l),y):c.moveTo(X(l),y)}c.stroke();c.restore();return over}
     if(S.got.meas)curve(planck,'#FF9F0A',9);
-    if(S.got.old&&curve(rayleigh,'#ff453a',6))tx(c,'↑ 옛 이론은 끝없이 커져요',620,BY0+60,28,'#ff6b60');
+    if(S.got.old&&curve(rayleigh,'#ff453a',6))tx(c,'↑ 옛 이론은 끝없이 커져요',590,BY0+60,24,'#ff6b60');
     if(S.got['new'])curve(planck,'#fff',4,[14,12]);
+    if(S.got.meas||S.got['new']){var Pr=function(l,TT){return planck(l,TT)},rd=Pr(.7,T)/Pr(.7,1773)*100,rt=Pr(.45,T)/Pr(.7,T)*100,vc=rt<.1?'붉게 보여요':rt<.3?'주황빛으로 보여요':rt<1?'노랗게 보여요':'흰빛에 가까워요';
+      box(c,745,292,340,140,'#111a26',14);c.strokeStyle='#FFD60A';c.lineWidth=2;c.strokeRect(745,292,340,140);tx(c,'눈에 보이는 빛만 따로 보면',915,322,21,'#d2d9e4');
+      tx(c,'붉은 쪽 세기 '+(rd<1?rd.toFixed(3):rd<10?rd.toFixed(1):Math.round(rd))+' (1500℃=100)',915,356,21,'#ef4444');
+      tx(c,'푸른 쪽은 붉은 쪽의 '+(rt<1?rt.toFixed(2):rt.toFixed(1))+'%',915,386,21,'#60a5fa');tx(c,'→ '+vc,915,419,24,'#FFD60A')}
     if(!S.got.meas&&!S.got.old&&!S.got['new'])tx(c,'버튼을 눌러 그래프를 그려 보세요',590,450,28,'#8e8e93');
     var lx=110;[['meas','주황: 실제로 잰 값','#FF9F0A'],['old','빨강: 옛 이론','#ff6b60'],['new','흰 점선: 덩어리 생각','#fff']].forEach(function(k,i){if(S.got[k[0]])tx(c,k[1],lx+i*340,722,24,k[2],'left')});
     note(c,'색과 그래프는 대략의 모형 · 높이 비율은 줄여서 그렸어요')},
   done:function(S){return !!(S.got.meas&&S.got.old&&S.got['new'])},
   aid:function(c,S,t){
-    var bud=100+(S.C-600)/900*340;tx(c,'쇠가 가진 열에너지 (온도 손잡이로 바뀜)',12,26,19,'#d2d9e4','left');box(c,12,36,bud,16,'#FF9F0A',8);
-    [['긴 파장 (덩어리 작음)',24,'#ff6b60'],['가운데 (덩어리 중간)',70,'#FFD60A'],['짧은 파장 (덩어리 큼)',190,'#64D2FF']].forEach(function(r,i){var y=96+i*62,n=Math.floor(bud/r[1]);
-      tx(c,r[0],12,y,19,'#d2d9e4','left');for(var j=0;j<n;j++)box(c,12+j*r[1],y+8,r[1]-4,22,r[2],5);
-      if(!n)tx(c,'✗ 한 덩어리도 못 만들어요',12,y+27,20,'#ff6b60','left');else tx(c,n+'덩어리',484,y,19,r[2],'right')});
-    tx(c,'덩어리 크기는 정해져 있고, 짧은 파장일수록 커요',248,284,19,'#FFD60A')}});
+    var G=250,sc0=28+(S.C-600)/900*22,N=24,by=G-S.bh,cnt=0,i;
+    c.fillStyle='#16202c';c.fillRect(0,G+6,340,8);
+    [['붉은빛',40,'#ff6b60'],['파란빛',110,'#64D2FF'],['자외선',200,'#BF5AF2']].forEach(function(k){var y=G-k[1];c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.beginPath();c.moveTo(62,y);c.lineTo(336,y);c.stroke();tx(c,k[0],4,y+5,15,k[2],'left')});
+    for(i=0;i<N;i++){var pw=-Math.log(1-(i+.5)/N)*sc0,u=(t*1.1+i*.37)%1,y=G-pw*4*u*(1-u)-8,x=72+i*10.8,over=pw>=S.bh;if(over)cnt++;
+      var hi_=S.aidOn&&y<by;dot(c,x,y,5.2,hi_?'#FFD60A':'#FF9F0A');
+      if(!S.aidOn||!hi_){c.fillStyle='#000';c.fillRect(x-2.6,y-1.6,1.4,1.4);c.fillRect(x+1.2,y-1.6,1.4,1.4)}}
+    c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([8,5]);c.beginPath();c.moveTo(62,by);c.lineTo(336,by);c.stroke();c.setLineDash([]);
+    box(c,330,by-4,8,G-by+6,'#d2d9e4',3);dot(c,200,by,11,'#64D2FF');tx(c,'↕',200,by+6,16,'#000');
+    tx(c,S.aidOn?'바 높이 = 빛 덩어리 크기':'바(점선)를 위아래로 끌어 보세요',170,22,17,S.aidOn?'#d2d9e4':'#64D2FF');
+    box(c,352,30,136,240,'#111a26',12);
+    if(!S.aidOn){tx(c,'끌기 전',420,155,18,'#636366');return}
+    tx(c,'바를 넘은 알갱이',420,58,15,'#d2d9e4');tx(c,cnt+'명',420,112,40,cnt?'#FFD60A':'#ff6b60');tx(c,'(전체 '+N+'명)',420,136,14,'#8e8e93');
+    tx(c,cnt>=6?'빛이 많이 나와요':cnt?'빛이 조금 나와요':'아무도 못 넘어요',420,178,17,cnt?'#FFD60A':'#ff6b60');
+    if(!cnt)tx(c,'→ 이 빛은 안 나와요',420,202,15,'#ff6b60');
+    tx(c,'온도를 올리면',420,238,14,'#8e8e93');tx(c,'힘센 알갱이가 늘어요',420,258,14,'#8e8e93');
+    tx(c,'넘은 수 = 그래프에서 그 빛의 높이',170,284,16,'#FFD60A')}});
 function ln0(c,x1,y1,x2,y2){c.strokeStyle='#8e8e93';c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
 
 /* p · 빛으로 전자 꺼내기: 빨강은 세게 해도 0, 자외선은 약해도 나온다 */
@@ -1070,8 +1090,8 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../ink.js?v=20261217i"></script>
-<script type="module" src="../ui-fix.js?v=20261217i"></script>
-<script type="module" src="../endfx.js?v=20261217i"></script>
+<script type="module" src="../ink.js?v=20261217k"></script>
+<script type="module" src="../ui-fix.js?v=20261217k"></script>
+<script type="module" src="../endfx.js?v=20261217k"></script>
 </body>
 </html>
