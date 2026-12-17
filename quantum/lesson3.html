@@ -796,7 +796,7 @@ lab('sc-qw',{init:function(){return {p:0,deg:45,h:'',reached:false,turned:false,
 /* a · 45° 광자를 끌어 세로 판에 */
 var AY=330,APX=540,ADX=930;
 lab('sc-qa',{init:function(){var r=[];for(var i=0;i<1000;i++)r.push(Math.random()<.5);return {r:r,m:'wait',x:150,y:AY,T:0,ok:false,log:[],f:0,h:''}},
-  grab:function(S,x,y){if(S.log.length>=5&&y>650){S.h='s';return true}if(S.m==='wait'&&near(x,y,150,AY,100)){S.h='p';return true}return false},
+  grab:function(S,x,y){if(S.log.length>=5&&y>650){S.h='s';return true}if((S.m==='wait'&&near(x,y,150,AY,100))||(S.m==='hold'&&near(x,y,S.x,S.y,100))){S.h='p';return true}return false},
   drag:function(S,x,y){if(S.h==='s'){S.f=frac(x,120,1000);return}if(S.m!=='wait'&&S.m!=='hold')return;S.m='hold';S.x=Math.max(150,Math.min(x,APX-130));S.y=y<200?200:y>440?440:y},
   drop:function(S){if(S.m!=='hold')return;if(S.x>250){S.m='fly';S.T=0;S.ok=Math.random()<.5;S.x0=S.x;S.y0=S.y}else{S.m='wait';S.x=150;S.y=AY}},
   draw:function(c,S,t,dt){
@@ -836,7 +836,7 @@ lab('sc-qm',{init:function(){var a=[],h=[],p=[];for(var i=0;i<1000;i++){a.push(M
       tx(c,n?n+'개 중 '+k[z]+'개 통과':'아직 안 보냄',1080,y+46,n?40:30,n?'#FFD60A':'#636366','right');
       for(var j=0;j<10;j++){var x=235+j*88,v=z?S.h[j]:S.a[j];if(j>=n){ring(c,x,y+98,30,'#2c3648',3);continue}
         photon(c,x,y+98,z?(v?0:90):45,30);box(c,x-40,y+142,80,56,v?'#1d4a2a':'#4a2222',10);tx(c,v?'통과':'막힘',x,y+181,27)}
-      if(n>10){box(c,230,y+20,340,30,'#05070a',8);box(c,230,y+20,Math.max(8,340*k[z]/n),30,z?'#d2d9e4':'#FFD60A',8);ln(c,400,y+12,400,y+58,'#ff6b60',3)}});
+      if(n>10){box(c,230,y+20,340,30,'#05070a',8);box(c,230,y+20,Math.max(8,340*k[z]/n),30,z?'#d2d9e4':'#FFD60A',8);ln(c,400,y+24,400,y+58,'#ff6b60',3);tx(c,'절반',400,y+20,22,'#ff6b60')}});
     slider(c,150,970,706,S.f,'');tx(c,'끌어서 보내기',560,668,28,'#64D2FF');
     note(c,'처음 10개만 하나씩 보여 줘요 · 양자역학 예측대로 만든 모의실험')},
   done:function(S){return S.f>=1}});
@@ -850,7 +850,7 @@ lab('sc-qt',{init:function(){var a=[],b=[];for(var i=0;i<100;i++){a.push(Math.ra
   draw:function(c,S){
     var d=S.deg,o=S.seen[d];function nr(v){return Math.abs(d-v)<=8}
     if(!S.on)guide(c,'① 파란 점을 잡고 판을 천천히 돌려요','상자마다 광자 100개를 보내요. 켜진 점 = 통과한 광자');
-    else if(nr(45))guide(c,'45°: 위 상자는 거의 전부! 섞은 상자는 절반','섞은 상자 속 ↕ 와 ↔ 는 45° 판을 각각 절반만 지나요','두 상자는 같은 것이 아니었어요');
+    else if(nr(45))guide(c,'45°: 45° 상자는 거의 전부! 섞은 상자는 절반','섞은 상자 속 ↕ 와 ↔ 는 45° 판을 각각 절반만 지나요','두 상자는 같은 것이 아니었어요');
     else if(nr(135))guide(c,'135°: 45° 광자는 거의 하나도 못 지나가요','섞은 상자는 여기서도 절반','두 상자가 가장 다르게 보여요');
     else if(nr(0)||nr(90)||nr(180))guide(c,'세로·가로 근처: 두 상자 모두 약 절반','여기서는 구별할 수 없어요','45° 와 135° 로도 돌려 보세요');
     else guide(c,'각도를 바꾸며 아래 그래프를 그려 보세요','노란 점과 흰 점이 어떻게 움직이나요?');
@@ -858,9 +858,10 @@ lab('sc-qt',{init:function(){var a=[],b=[];for(var i=0;i<100;i++){a.push(Math.ra
     [0,1].forEach(function(z){var x0=400+z*380;tx(c,z?'섞은 상자':'45° 상자',x0+108,200,32,z?'#d2d9e4':'#FFD60A');
       for(var i=0;i<100;i++){var lit=S.on&&(z?S.b[i]<.5:S.a[i]<pass(45,d));dot(c,x0+(i%10)*24,226+Math.floor(i/10)*21,9,lit?(z?'#d2d9e4':'#FFD60A'):'#263041')}
       tx(c,o?'100개 중 '+o[z]+'개':'아직 안 보냄',x0+108,478,o?36:28,o?(z?'#d2d9e4':'#FFD60A'):'#636366')});
-    var gx=420,gw=640,gy=694,gh=172;ln(c,gx,gy,gx+gw,gy,'#8e8e93',2);ln(c,gx,gy,gx,gy-gh,'#8e8e93',2);
+    var gx=420,gw=640,gy=694,gh=150;ln(c,gx,gy,gx+gw,gy,'#8e8e93',2);ln(c,gx,gy,gx,gy-gh,'#8e8e93',2);
     [0,45,90,135,180].forEach(function(v){tx(c,v+'°',gx+gw*v/180,gy+30,24,'#8e8e93')});[0,50,100].forEach(function(v){tx(c,v,gx-14,gy-gh*v/100+8,24,'#8e8e93','right')});
-    Object.keys(S.seen).forEach(function(v){var x=gx+gw*v/180,s=S.seen[v];dot(c,x,gy-gh*s[1]/100,5,'#d2d9e4');dot(c,x,gy-gh*s[0]/100,6,'#FFD60A')});
+    Object.keys(S.seen).forEach(function(v){var x=gx+gw*v/180,s=S.seen[v];box(c,x-5,gy-gh*s[1]/100-5,10,10,'#d2d9e4',2);dot(c,x,gy-gh*s[0]/100,6,'#FFD60A')});
+    tx(c,'통과한 수',gx+10,gy-gh-12,24,'#8e8e93','left');dot(c,gx+410,gy-gh-20,8,'#FFD60A');tx(c,'45° 상자',gx+426,gy-gh-12,24,'#FFD60A','left');box(c,gx+530,gy-gh-28,16,16,'#d2d9e4',3);tx(c,'섞은 상자',gx+554,gy-gh-12,24,'#d2d9e4','left');
     if(S.on)ln(c,gx+gw*d/180,gy,gx+gw*d/180,gy-gh,'rgba(100,210,255,.5)',3);
     note(c,'이상적인 편광판 기준 모의실험')},
   done:function(S){return !!(S.seen[45]&&S.seen[135])}});
@@ -881,7 +882,7 @@ lab('sc-qn',{init:function(){return {T:[-1,-1,-1],g:null,msg:''}},
     HY.forEach(function(h,i){var y=172+i*190;box(c,210,y,894,180,'#111a26',16);tx(c,h[0],232,y+40,31,'#fff','left');
       if(S.T[i]<0){
         if(i===0)[0,90,0,90].forEach(function(d,j){photon(c,290+j*90,y+112,d,32)});
-        if(i===1){[0,1].forEach(function(j){var x=300+j*120;c.fillStyle='#2b2400';c.beginPath();c.arc(x,y+112,34,Math.PI/2,Math.PI*1.5,j===1);c.fill();c.strokeStyle='#FFD60A';c.lineWidth=4;c.stroke()});osc(c,285,y+112,0,44,'#FFD60A',4);osc(c,436,y+112,90,44,'#FFD60A',4)}
+        if(i===1){[0,1].forEach(function(j){var x=300+j*120;c.fillStyle='#2b2400';c.beginPath();c.arc(x,y+112,34,Math.PI/2,Math.PI*1.5,j===1);c.fill();c.strokeStyle='#FFD60A';c.lineWidth=4;c.stroke()});osc(c,285,y+112,0,44,'#FFD60A',4);osc(c,436,y+112,90,26,'#FFD60A',4)}
         if(i===2)[0,0,90,0].forEach(function(d,j){photon(c,290+j*90,y+112,d,32);tx(c,'?',318+j*90,y+88,30,'#8e8e93')});
         c.setLineDash([10,10]);ring0(c,790,y+66,290,94,'#2997ff');c.setLineDash([]);tx(c,'도구를 여기로',935,y+123,30,'#2997ff');return}
       S.T[i]+=dt;var m=Math.min(10,Math.floor(S.T[i]*6));
