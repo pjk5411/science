@@ -14,8 +14,8 @@ function sample(f){for(;;){var u=Math.random()*2-1;if(Math.random()<f(u))return 
 function strip(c,x,y,w,h,f,col){box(c,x,y,w,h,'#05070a');for(var i=0;i<w;i+=2){c.globalAlpha=f(i/w*2-1);c.fillStyle=col;c.fillRect(x+i,y,2,h)}c.globalAlpha=1;c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(x,y,w,h)}
 function wall(c,x,y0,y1,slits,gap){var y=y0;slits.forEach(function(s){box(c,x-9,y,18,s-gap/2-y,'#8e8e93',3);y=s+gap/2});box(c,x-9,y,18,y1-y,'#8e8e93',3)}
 
-function ring(c,x,y,r,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
-function ring0(c,x,y,w,h,col){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,8);c.stroke()}
+function ringC(c,x,y,r,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+function ringR(c,x,y,w,h,col){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,8);c.stroke()}
 /* 한 장면 = {S:처음 상태, act(name,S), draw(c,S,t,dt), done(S)} */
 function lab(id,o){
   var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
@@ -98,7 +98,7 @@ lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
           else{c.moveTo(xs,y0);c.lineTo(xs,mid-ob);c.arc(X0,mid-ob,r,0,Math.PI/2);c.moveTo(xs,y0+h);c.lineTo(xs,mid+ob);c.arc(X0,mid+ob,r,0,-Math.PI/2,true)}
           c.stroke()}}
       c.globalAlpha=1;c.fillStyle='#8e8e93';if(!P[2]){c.fillRect(X0-6,y0,12,mid-gh-y0);c.fillRect(X0-6,mid+gh,12,y0+h-mid-gh)}else c.fillRect(X0-6,mid-ob,12,ob*2);
-      c.restore();c.font='bold 18px sans-serif';var tw=c.measureText(P[1]).width;c.fillStyle='#0b1119';c.fillRect(4,y0+4,tw+16,28);tx(c,P[1],12,y0+24,18,'#fff','left');ring0(c,0,y0,496,h,'#2c3648')});
+      c.restore();c.font='bold 18px sans-serif';var tw=c.measureText(P[1]).width;c.fillStyle='#0b1119';c.fillRect(4,y0+4,tw+16,28);tx(c,P[1],12,y0+24,18,'#fff','left');ringR(c,0,y0,496,h,'#2c3648')});
     tx(c,'틈이나 장애물을 만나면 물결이 휘어 퍼져요 = 회절',248,236,20,'#FFD60A')}});
 
 /* 물결의 이름 · 간섭 */
@@ -182,7 +182,7 @@ lab('sc-qe',{init:function(){return {got:{},T:{},bx:160,acc:0,p:[0,0,0,0,0,0,0,0
         if(z2>0){c.globalAlpha=z2;var g=c.createRadialGradient(cx,cy,5,cx,cy,118);g.addColorStop(0,'rgba(100,210,255,.7)');g.addColorStop(1,'rgba(100,210,255,0)');c.fillStyle=g;c.fillRect(cx-R,cy-R,2*R,2*R);
           [[-10,-6],[10,-6],[0,11]].forEach(function(p){nuc(c,cx+p[0],cy+p[1],8)});[[0,-18],[-17,12],[17,12]].forEach(function(p){dot(c,cx+p[0],cy+p[1],8,'#8e8e93')});
           var st=Math.floor(t*3);[0,1].forEach(function(m){var a=st*2.4+m*3.1,rr=52+((st*37+m*53)%52);elec(c,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,10)})}
-        c.globalAlpha=1;c.restore();ring(c,cx,cy,R,'#8e8e93',6);
+        c.globalAlpha=1;c.restore();ringC(c,cx,cy,R,'#8e8e93',6);
         if(T<2.4){tx(c,'종이 한 장',cx,620,26,'#FFD60A');tx(c,'눈으로 보면 매끈해요',cx,662,21,'#d2d9e4')}
         else if(T<5){tx(c,'확대하면 가느다란 섬유',cx,620,25,'#FFD60A');tx(c,'(수천 배)',cx,662,21,'#d2d9e4')}
         else{tx(c,'더 확대하면 원자 하나',cx,570,25,'#FFD60A');tx(c,'가운데 원자핵(+)은 제자리',cx,620,22,'#FF9F0A');tx(c,'전자(−)는 둘레 구름처럼 퍼져 있어요',cx,662,21,'#d2d9e4')}}
