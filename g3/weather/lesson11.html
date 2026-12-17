@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>날씨와 기후 변화 11차시 · 기단</title>
+<meta name="lesson" content="weather-11">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 날씨와 기후 변화 단원 11차시 · g3/weather/tools/build_weather.py 가 만든 파일이에요. 고칠 때는 g3/weather/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 11차시 기단">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅱ. 날씨와 기후 변화 · 11차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">날씨를 싣고 오는<br>공기 덩어리</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">겨울바람은 왜 차고 마를까, 여름 공기는 왜 끈적할까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">하늘에서 내려다본 우리나라 둘레예요. 구름이 흘러가지요. 구름을 싣고 오는 공기는 어디서 왔을까요? 겨울바람은 왜 차고 메마르고, 여름 공기는 왜 덥고 끈적할까요? 오늘은 우리나라 날씨를 바꾸는 큰 공기 덩어리를 따라가 봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">기단은 넓은 곳에 오래 머물러 그곳 지표면의 성질을 닮은 큰 공기 덩어리이다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">바다에서 생긴 기단은 건조하다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">오호츠크해 기단은 우리나라 겨울 날씨에 가장 큰 영향을 준다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">고위도에서 생긴 기단은 기온이 낮다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">공기 덩어리는 어디서 성질을 얻고, 우리나라 날씨를 어떻게 바꿀까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">기단의 뜻을 알고, 발원지의 위도와 지표면 상태로 기단의 성질을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">우리나라에 영향을 주는 기단의 성질과 계절별 날씨를 연결할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 공기 덩어리는 어디서 성질을 얻고, 우리나라 날씨를 어떻게 바꿀까? (1단계) 첫째, 기단의 뜻을 알고, 발원지의 위도와 지표면 상태로 기단의 성질을 설명할 수 있다. (2단계) 둘째, 우리나라에 영향을 주는 기단의 성질과 계절별 날씨를 연결할 수 있다.</div>
+</section>
+<style>
+/* 학생 혼자 해 보기: 게임 장면만 판을 화면 가득 (태블릿 가로 기준) */
+.solo #sc-game .head,.solo #sc-game .lvb{display:none!important}
+.solo #sc-game .gm{left:16px!important;top:16px!important;width:1888px!important;height:1048px!important;gap:18px!important}
+.solo #sc-game .gm .gst{width:1480px!important;height:833px!important}
+.solo #sc-game .gm .gside{max-height:1040px!important;gap:16px!important}
+.solo #sc-game .gm .gside,.solo #sc-game .gm .gside *{font-size:30px!important}
+.solo #sc-game .gm .gside .gnote{font-size:26px!important}
+.solo #sc-game .gm .gb{min-height:84px!important;padding:12px 24px!important}
+.solo #sc-game .gm .ghud,.solo #sc-game .gm .ghud *{font-size:34px!important}
+.solo #sc-game .gm .ghud b{font-size:40px!important}
+.solo #sc-game .gm.playing .ghow{display:none}
+</style>
+
+<!-- ============ 11. 도입 · 세 장면 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="11 · 도입 · 세 장면" data-sec="11">
+  <div class="head"><div class="tag">11 기단 · 생각 열기</div><h1>같은 우리나라인데 날씨는 왜 이렇게 다를까?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:22px 30px"><div class="mid" style="font-size:32px;line-height:1.4">겨울 아침 바람은 <b>살을 엘 듯 차고</b>, 입술이 트고 빨래가 금방 말라요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:412px;width:630px;padding:22px 30px"><div class="mid" style="font-size:32px;line-height:1.4">한여름 밤에는 <b>덥고 끈적해서</b> 잠들기 어려워요. 창문에 물방울이 맺혀요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:616px;width:630px;padding:22px 30px"><div class="mid" style="font-size:32px;line-height:1.4">6월 동해안 아침은 여름인데도 <b>서늘하고 축축해서</b> 겉옷을 입어요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">간단히 그린 그림이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 겨울 아침에 밖에 나가면 바람이 살을 엘 듯 차가워요. 입술이 트고, 널어 둔 빨래는 금방 말라요. (2단계) 한여름 밤에는 덥고 끈적해서 잠들기 어려워요. 창문에는 물방울이 맺혀요. (3단계) 그런데 6월 동해안의 아침은 여름이 다가오는데도 서늘하고 축축해서 겉옷을 걸쳐요. 같은 우리나라인데 계절과 곳에 따라 공기의 성질이 왜 이렇게 다를까요? 오늘은 그 공기가 어디서 왔는지 따라가 봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="11 · 예상하기 · 오래 머문 공기, 어떻게 될까" data-sec="11" data-push="predict-amass">
+  <div class="head"><div class="tag">11 기단 · 예상하기</div><h1>오래 머문 공기, 어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">넓은 바다 위에 오래 머문 공기는</span><span class="qa acc" style="font-size:34px">습해진다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">북쪽의 넓은 대륙 위에 오래 머문 공기는</span><span class="qa acc" style="font-size:34px">차가워진다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">북쪽 바다(오호츠크해)에서 온 공기가 우리나라에 주로 오는 때는</span><span class="qa acc" style="font-size:34px">초여름</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 문장을 읽고 지금 생각대로 골라 주세요. 정답은 아직 보지 않을게요. 공기 덩어리를 지도 위에 머무르게 해 보고, 달력 바퀴를 돌려 본 뒤에 돌아와서 확인해요.</div>
+</section>
+
+
+<!-- ============ 11. 실험 · 공기 덩어리 머무르기 ============ -->
+<section class="scene s-dark" id="sc-stay" data-title="11 · 실험 · 공기 덩어리 머무르기" data-sec="11" data-push="sim-stay">
+  <div class="head"><div class="tag">11 기단 · 실험</div><h1>공기 덩어리가 한곳에 오래 머물면?</h1></div>
+  <canvas id="stayCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 공기 덩어리를 끌어 지도 위에 놓아요.<br>② 손을 떼고 초록 막대가 찰 때까지 기다려요.<br>③ 북쪽·남쪽, 대륙·바다 네 곳에서 해 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="stayRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="stayClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="stayLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">지도는 간단히 그렸어요. 실제 기단은 수천 km 넓이이고, 성질을 닮는 데 며칠에서 몇 주가 걸려요(여기서는 아주 빠르게).</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 북쪽과 남쪽에서 무엇이 달랐나요? 대륙과 바다에서는요?</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35"><b>위도</b>가 기온을, <b>대륙·바다</b>가 습도를 정해요. 오래 머물수록 아래를 닮아요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오른쪽 아래 출발 자리에 공기 덩어리가 있어요. 끌어서 지도 위에 놓고 손을 떼 보세요. 초록 막대는 머문 시간이에요. 기다리는 동안 오른쪽 기온 막대와 습도 막대가 어떻게 바뀌는지 봐요. 끌고 빠르게 지나가기만 하면 어떻게 되는지도 해 봐요. 북쪽 대륙, 북쪽 바다, 남쪽 대륙, 남쪽 바다 네 곳에서 모두 해 봐요. (1단계) 힌트예요. 북쪽과 남쪽에서 무엇이 달랐는지, 대륙과 바다에서 무엇이 달랐는지 비교해 봐요. (2단계) 정답이에요. 공기 덩어리가 넓은 곳에 오래 머물면 아래 지표면의 성질을 닮아요. 고위도인 북쪽에서는 차가워지고, 저위도인 남쪽에서는 따뜻해져요. 대륙 위에서는 건조해지고, 바다 위에서는 수증기를 받아 습해져요. 잠깐 지나가기만 하면 조금만 닮아요.</div>
+</section>
+
+<!-- ============ 11. 개념 · 기단 ============ -->
+<section class="scene s-dark" id="sc-amass" data-title="11 · 개념 · 기단과 그 성질" data-sec="11">
+  <div class="head"><div class="tag">11 기단 · 개념</div><h1>기단의 성질은 무엇이 정할까?</h1></div>
+  <canvas id="amassCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">① 기단</b> 넓은 대륙이나 바다 위에 오래 머물러, 그 <b>지표면의 성질을 닮은</b> 큰 공기 덩어리예요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">② 두 가지</b> 발원지의 <b>위도</b>가 기온을(고위도 차갑게, 저위도 따뜻하게), <b>지표면</b>이 습도를(대륙 건조, 바다 습함) 정해요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">③ 이름</b> 기단은 생겨난 곳(발원지)의 이름을 붙여 불러요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">지도는 간단히 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 큰 공기 덩어리가 넓은 대륙이나 바다 위에 오래 머물면, 그곳 지표면의 성질을 닮아 기온과 습도가 비슷한 큰 공기 덩어리가 돼요. 이것을 기단이라고 해요. (2단계) 기단의 성질은 두 가지가 정해요. 생겨난 곳의 위도가 기온을 정해서, 고위도에서 생기면 차갑고 저위도에서 생기면 따뜻해요. 지표면의 상태가 습도를 정해서, 대륙에서 생기면 건조하고 바다에서 생기면 습해요. (3단계) 기단은 생겨난 곳, 곧 발원지의 이름을 붙여 불러요. 북쪽 대륙의 시베리아 기단, 북쪽 바다의 오호츠크해 기단, 남쪽 대륙의 양쯔강 기단, 남쪽 바다의 북태평양 기단이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-two ============ -->
+<section class="scene s-dark" id="sc-q-two" data-title="11 · 문제로 확인하기 · 기단의 성질을 정하는 것" data-sec="11" data-push="q-two">
+  <div class="head"><div class="tag">확인 문제</div><h1>기단의 성질은 무엇이 정할까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">기단의 기온과 습도를 정하는 두 가지로 옳게 짝 지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 발원지의 위도 · 발원지의 지표면(대륙이나 바다)<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 기단의 크기 · 기단의 모양<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 바람의 세기 · 구름의 양<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 그날의 시각 · 우리나라까지의 거리<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">고위도에서 생기면 차갑고 저위도에서 생기면 따뜻해요. 대륙에서 생기면 건조하고 바다에서 생기면 습해요. 그래서 발원지의 위도와 지표면 상태를 알면 기단의 성질을 알 수 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험에서 공기 덩어리를 북쪽과 남쪽, 대륙과 바다에 놓았을 때 무엇이 바뀌었는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 11. 실험 · 계절 바퀴 ============ -->
+<section class="scene s-dark" id="sc-season" data-title="11 · 실험 · 계절 바퀴" data-sec="11" data-push="sim-season">
+  <div class="head"><div class="tag">11 기단 · 실험</div><h1>계절이 바뀌면 어느 기단이 세질까?</h1></div>
+  <canvas id="seasonCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 달력 바퀴의 주황 손잡이를 돌려 달을 바꿔요.<br>② 기단의 크기와 서울·동해안 날씨 카드를 봐요.<br>③ 손을 떼면 그때 날씨가 기록돼요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="seasonRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="seasonClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="seasonLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">기단 크기는 세력을 나타낸 그림이고, 달마다 바뀌는 모습은 꾸민 모형이에요. 해마다 조금씩 달라요.</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 6월 무렵, 서울과 동해안 날씨가 어떻게 다른지 봐요.</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">오호츠크해 기단은 겨울이 아니라 <b>늦봄~초여름</b>에 동해안을 서늘하고 습하게 해요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오른쪽 위 달력 바퀴의 주황 손잡이를 돌리면 달이 바뀌어요. 지도에서 네 기단의 크기가 어떻게 바뀌는지, 서울과 동해안 날씨 카드가 어떻게 바뀌는지 봐요. 손을 떼면 그때의 날씨가 기록돼요. 겨울, 봄, 초여름, 여름, 가을을 모두 찾아봐요. (1단계) 힌트예요. 6월 무렵에 서울과 동해안의 날씨가 어떻게 다른지 봐요. (2단계) 정답이에요. 겨울에는 차갑고 건조한 시베리아 기단, 봄과 가을에는 따뜻하고 건조한 양쯔강 기단, 여름에는 덥고 습한 북태평양 기단이 세져요. 오호츠크해 기단은 차가운 기단이지만 겨울이 아니라 늦봄에서 초여름 사이에 내려와, 동해안을 서늘하고 습하게 해요.</div>
+</section>
+
+<!-- ============ 11. 개념 · 우리나라에 영향을 주는 기단 ============ -->
+<section class="scene s-dark" id="sc-korea" data-title="11 · 개념 · 우리나라의 계절과 기단" data-sec="11">
+  <div class="head"><div class="tag">11 기단 · 개념</div><h1>우리나라의 계절을 만드는 기단</h1></div>
+  <canvas id="koreaCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#5ab8ff">① 겨울 · 시베리아</b> 차갑고 건조 → 한파<br><b style="color:#ff8a5c">여름 · 북태평양</b> 덥고 습함 → 폭염·열대야</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7fe0d6">② 늦봄~초여름 · 오호츠크해</b> 차갑고 습함 → 동해안이 서늘하고 습해요. <b>겨울 기단이 아니에요.</b></div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd27a">③ 봄·가을 · 양쯔강</b> 따뜻하고 건조 → 맑은 날이 많아요.<div class="mute" style="font-size:23px;margin-top:4px">이동성 고기압으로 설명하기도 해요.</div></div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">지도는 간단히 그렸어요. 기단의 범위와 화살표는 대략 나타냈어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우리나라는 계절마다 다른 기단의 영향을 받아요. (1단계) 겨울에는 북쪽 대륙에서 생긴 차갑고 건조한 시베리아 기단이 내려와 한파가 와요. 여름에는 남쪽 바다에서 생긴 덥고 습한 북태평양 기단이 덮어 폭염과 열대야가 나타나요. (2단계) 오호츠크해 기단은 북쪽 바다에서 생겨 차갑고 습해요. 차가운 기단이라 겨울 기단이라고 생각하기 쉽지만, 겨울에는 더 차갑고 센 시베리아 기단이 우리나라를 덮어요. 오호츠크해 기단은 늦봄에서 초여름 사이에 내려와 동해안을 서늘하고 습하게 해요. (3단계) 봄과 가을에는 남쪽 대륙에서 생긴 따뜻하고 건조한 양쯔강 기단의 영향으로 맑은 날이 많아요. 이 날씨를 이동성 고기압으로 설명하기도 해요. 고기압은 13차시에 배워요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-okh ============ -->
+<section class="scene s-dark" id="sc-q-okh" data-title="11 · 문제로 확인하기 · 오호츠크해 기단" data-sec="11" data-push="q-okh">
+  <div class="head"><div class="tag">확인 문제</div><h1>오호츠크해 기단은 언제, 어떻게?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">오호츠크해 기단에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 고위도 대륙에서 생겨 차갑고 건조하며, 겨울에 한파를 가져온다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 고위도 바다에서 생겨 차갑고 습하며, 늦봄~초여름에 동해안을 서늘하게 한다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 저위도 바다에서 생겨 덥고 습하며, 한여름 폭염을 가져온다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 저위도 대륙에서 생겨 따뜻하고 건조하며, 봄·가을에 맑은 날을 만든다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">오호츠크해 기단은 고위도 바다에서 생겨 차갑고 습해요. 차갑다고 겨울 기단은 아니에요. 겨울에는 더 차갑고 센 시베리아 기단이 덮고, 오호츠크해 기단은 늦봄~초여름에 동해안을 서늘하고 습하게 해요. ①은 시베리아, ③은 북태평양, ④는 양쯔강 기단이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">계절 바퀴를 6월 무렵에 두었을 때 동해안 날씨 카드가 어땠는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-match ============ -->
+<section class="scene s-dark" id="sc-q-match" data-title="11 · 문제로 확인하기 · 열대야를 만든 기단" data-sec="11" data-push="q-match" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">8월에 밤에도 기온이 25 ℃ 아래로 내려가지 않는 열대야가 이어지고, 몹시 습했다. 이 날씨에 가장 큰 영향을 준 기단은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 시베리아 기단<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 오호츠크해 기단<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 양쯔강 기단<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 북태평양 기단<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">덥다는 것은 저위도에서, 습하다는 것은 바다에서 생긴 기단이라는 뜻이에요. 저위도 바다에서 생긴 덥고 습한 북태평양 기단이 여름에 우리나라를 덮어 폭염과 열대야를 만들어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">덥다는 것과 습하다는 것을 따로 따져서 발원지를 찾아봐요.</div>
+</section>
+
+
+<!-- ============ 11. 해 보기 · 계절 날씨 공유판 ============ -->
+<section class="scene s-dark" id="sc-share" data-title="11 · 해 보기 · 우리 계절 날씨 공유판" data-sec="11" data-push="share-season">
+  <div class="head"><div class="tag">11 기단 · 해 보기</div><h1>내 생활 속 계절 날씨, 어느 기단 때문일까?</h1></div>
+  <div class="abs card" style="left:120px;top:226px;width:540px;padding:22px 30px"><div style="font-size:30px;line-height:1.5">① <b>겨울 · 봄·가을 · 초여름 · 여름</b> 중 하나를 골라요.<br>② 그 칸에 내 생활 한 장면을 써요.<br>③ 그 까닭을 <b>기단의 성질</b>과 이어 써요.</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:620px;width:540px;padding:20px 28px"><div style="font-size:28px;line-height:1.45"><b>함께 볼 점</b><br>같은 계절 카드끼리 모아 보면, 기온과 습도 중 무엇이 비슷한가요?</div></div>
+  <div class="abs card nonav" style="left:700px;top:226px;width:1100px;height:740px;padding:18px 24px;overflow:hidden">
+    <div class="mute" style="font-size:26px">모인 생각 · 카드를 누르면 크게, ×를 누르면 숨겨요</div>
+    <div class="mute shnolive" style="font-size:28px;line-height:1.5;margin-top:40px">학생에게 보내고 [결과 보기]를 누르면 학생이 쓴 장면이 이름 없이 계절별로 모여요.</div>
+    <div class="lv" data-k="share" style="height:680px"></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">계절 하나를 골라, 그 계절에 겪은 내 생활 한 장면을 써요. 예를 들어 겨울에 손이 트는 것, 여름에 빨래가 잘 안 마르는 것처럼요. 그리고 그 까닭을 기단의 성질과 이어 써요. 제출하면 이름 없이 계절별로 모여요. (1단계) 함께 볼 점이에요. 같은 계절 카드끼리 모아 보면 기온과 습도 중 무엇이 비슷한지 살펴봐요.</div>
+</section>
+
+
+<!-- ============ 게임 · 날씨 수사대 ============ -->
+<section class="scene s-black" id="sc-game" data-title="11 · 게임 날씨 수사대" data-sec="11" data-tries="1,2,3" data-game="wxdet">
+  <div class="head"><div class="tag">11 기단 · 게임</div><h1><span class="mtag">GAME</span>날씨 수사대</h1></div>
+  <div class="abs nonav gm" data-game="wxdet" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 날씨 사건이 하나 나와요. 왼쪽 증거 카드 네 장 중에서 필요한 것만 눌러 열고, 오른쪽 이름 없는 지도에서 이 공기가 온 곳에 공기 덩어리를 끌어다 놓아요. 증거를 적게 열고 맞힐수록 점수가 커요. 틀리면 2점이 깎이고 힌트가 나와요. 맨 처음 한 판은 연습이에요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="11 · 서술 · 도전" data-sec="11">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">오호츠크해 기단은 차가운 기단인데, 왜 겨울이 아니라 초여름에 우리나라(특히 동해안)에 영향을 줄까? 시베리아 기단과 비교해 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">겨울에는 더 차갑고 세력이 센 시베리아 기단이 우리나라를 덮어요. 오호츠크해 기단은 바다에서 생겨 시베리아 기단보다 덜 차가워요. 늦봄에서 초여름 사이 시베리아 기단이 약해지면 오호츠크해 기단이 내려와, 바다에서 얻은 차갑고 습한 성질 때문에 동해안이 서늘하고 습해져요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 겨울에 시베리아 기단이 황해(서해)를 건너오면 충청·전라 서해안에 큰 눈이 자주 내린다. 차갑고 건조한 기단이 바다를 지나며 어떻게 바뀌어 눈구름을 만드는지 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">차갑고 건조한 시베리아 기단이 상대적으로 따뜻한 황해를 지나면, 아래쪽 공기가 바다에서 열과 수증기를 받아 따뜻하고 습해져요. 이 공기가 올라가며 단열 팽창으로 식어 이슬점에 이르면 눈구름이 생겨 서해안에 큰 눈이 내려요. 이렇게 기단이 이동하며 성질이 바뀌는 것을 기단의 변질이라고 해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">기단은 넓은 곳에 오래 머물러 그곳 지표면의 성질을 닮은 큰 공기 덩어리이다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">바다에서 생긴 기단은 건조하다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">오호츠크해 기단은 우리나라 겨울 날씨에 가장 큰 영향을 준다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">고위도에서 생긴 기단은 기온이 낮다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:36px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 기단</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>넓은 대륙·바다 위에 오래 머물러 지표면의 성질을 닮은 큰 공기 덩어리</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 위도는 기온, 지표면은 습도</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>고위도 차갑게 · 저위도 따뜻하게 · 대륙 건조 · 바다 습함</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 계절마다 다른 기단</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>겨울 시베리아 · 봄·가을 양쯔강 · 초여름 동해안 오호츠크해 · 여름 북태평양</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">성질이 다른 두 기단이 만나면 어떤 날씨가 될까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 기단은 넓은 대륙이나 바다 위에 오래 머물러, 그곳 지표면의 성질을 닮은 큰 공기 덩어리예요. (2단계) 기단의 성질은 발원지의 위도와 지표면이 정해요. 고위도에서 생기면 차갑고, 저위도에서 생기면 따뜻해요. 대륙에서 생기면 건조하고, 바다에서 생기면 습해요. (3단계) 우리나라는 계절마다 다른 기단의 영향을 받아요. 겨울에는 시베리아 기단, 봄과 가을에는 양쯔강 기단, 늦봄에서 초여름에는 동해안에 오호츠크해 기단, 여름에는 북태평양 기단이에요. (4단계) 다음 시간에는 성질이 다른 두 기단이 만나면 어떤 날씨가 되는지 알아봐요.</div>
+</section>
+
+
+<!-- ============ 도전 풀이 · 서해안 폭설 ============ -->
+<section class="scene s-dark" id="sc-ch-snow" data-title="도전 풀이 · 서해안 폭설 (기단의 변질)" data-sec="11">
+  <div class="head"><div class="tag">도전 · 더 해 보기</div><h1>차갑고 건조한 기단이 바다를 건너면?</h1></div>
+  <canvas id="snowCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card" style="left:1180px;top:208px;width:630px;padding:14px 22px"><div style="font-size:27px;line-height:1.38">겨울에 시베리아 기단이 황해를 건너오면 충청·전라 서해안에 큰 눈이 자주 내려요. 차갑고 <b>건조한</b> 기단에서 어떻게 눈구름이 생길까요?</div></div>
+  <div class="abs card st" data-s="1" style="left:1180px;top:452px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">힌트: 겨울 바다는 그 위를 지나는 공기보다 따뜻해요. 바다가 기단의 아래쪽에 무엇을 줄까요?</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:622px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">아래쪽이 <b>열과 수증기</b>를 받아 따뜻하고 습해져 올라가요. 올라가며 식어 눈구름이 생겨요. 이렇게 성질이 바뀌는 것이 <b>기단의 변질</b>이에요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">옆에서 본 단면이에요. 높이와 거리는 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도전 문제의 풀이예요. 겨울에 차갑고 건조한 시베리아 기단이 황해를 건너오면 충청도와 전라도 서해안에 큰 눈이 자주 내려요. 건조한 공기에서 어떻게 눈구름이 생길까요? (1단계) 힌트예요. 겨울 바다는 그 위를 지나는 차가운 공기보다 따뜻해요. 바다가 기단의 아래쪽에 무엇을 줄지 생각해 봐요. (2단계) 기단의 아래쪽이 바다에서 열과 수증기를 받아 따뜻하고 습해져요. 따뜻하고 습해진 공기가 위로 올라가면 단열 팽창으로 식어 이슬점에 이르고, 두꺼운 눈구름이 생겨 서해안에 큰 눈이 내려요. 기단이 이동하며 지나는 곳의 영향으로 성질이 바뀌는 것을 기단의 변질이라고 해요.</div>
+</section>
+
+<!-- ============ 도전 · 해무 ============ -->
+<section class="scene s-dark" id="sc-ch-fog" data-title="도전 · 바다 위 짙은 안개 (해무)" data-sec="11">
+  <div class="head"><div class="tag">도전 · 더 해 보기</div><h1>이번엔 반대! 따뜻한 공기가 차가운 바다를 지나면?</h1></div>
+  <canvas id="fogCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card" style="left:1180px;top:208px;width:630px;padding:14px 22px"><div style="font-size:27px;line-height:1.38">초여름, 따뜻하고 습한 공기가 차가운 바다 위를 지나면 바다 위에 짙은 안개(해무)가 자주 껴요. 7차시 <b>이슬점</b>과 이어 까닭을 써 봐요.</div></div>
+  <div class="abs card st" data-s="1" style="left:1180px;top:452px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">힌트: 서해안 폭설과 반대예요. 차가운 바다는 공기의 아래쪽을 어떻게 바꿀까요?</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:622px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">공기의 <b>아래쪽이 식어</b> 이슬점에 이르면 수증기가 응결해 바다 위에 짙은 안개가 생겨요. 아래가 차가워 잘 올라가지 않고 낮게 깔려요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">옆에서 본 단면이에요. 높이와 거리는 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도전 문제 하나 더예요. 초여름에 따뜻하고 습한 공기가 차가운 바다 위를 지나면, 바다 위에 짙은 안개가 자주 껴요. 이것을 해무라고 해요. 7차시에 배운 이슬점과 이어 그 까닭을 써 봐요. (1단계) 힌트예요. 서해안 폭설과 반대예요. 차가운 바다는 그 위를 지나는 공기의 아래쪽을 어떻게 바꿀까요? (2단계) 공기의 아래쪽이 차가운 바다에 닿아 식어요. 온도가 이슬점에 이르면 수증기가 응결해 작은 물방울이 되어 바다 위에 짙은 안개가 생겨요. 아래쪽이 차가워 공기가 잘 올라가지 않으니, 안개가 높이 퍼지지 않고 바다 위에 낮게 깔려요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"11": "기단"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   날씨와 기후 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 날씨와 기후 변화 11차시 「기단」 실험 core (교사 화면 · 학생 태블릿 공용, 전역 WX11)
+   - createStay   : 공기 덩어리를 끌어 간단한 동아시아 지도 위에 놓고 머무르게 하기
+                    → 머문 시간만큼 기온·습도 막대가 아래 지표면(위도·대륙/바다)의 성질을 연속으로 닮아 감
+   - createSeason : 달력 바퀴를 돌려 계절을 바꾸기 → 네 기단의 세력(크기)이 연속으로 바뀌고, 서울·동해안 날씨 카드가 바뀜
+   과학 약속
+   · 기단: 넓은 대륙이나 바다 위에 오래 머물러 그 지표면의 성질을 닮은 큰 공기 덩어리
+   · 기온은 발원지의 위도(고위도 → 차가움, 저위도 → 따뜻함), 습도는 지표면(대륙 → 건조, 바다 → 습함)이 정함
+   · 시베리아(고위도 대륙, 한랭 건조, 겨울) · 오호츠크해(고위도 바다, 한랭 다습, 늦봄~초여름 동해안) ·
+     양쯔강(저위도 대륙, 온난 건조, 봄·가을 · 이동성 고기압으로 설명하기도 함) · 북태평양(저위도 바다, 고온 다습, 여름)
+   · 오호츠크해 기단은 겨울 기단이 아님(오개념). 겨울에는 더 차갑고 센 시베리아 기단이 덮음
+   · 성질이 닮아 가는 모형: dX/dt = k·(지표 − X), 움직이는 동안은 k가 작아짐(잠깐 지나가면 조금만 닮음)
+   · 계절 세력은 달마다 부드럽게 커졌다 작아지는 꾸민 모형(실제 일기도 아님). 전선은 12차시라 그리지 않음
+   지도는 간단히 그렸고(실제 기단은 수천 km), 시간은 아주 빠르게(1초 ≈ 며칠) 돌림. 기온·습도는 숫자 없이 막대와 말로만.
+   공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · reveal(n) · 캔버스 1120×760
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .45, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
+function tagBox(c, s, x, y, col, px, bg, al) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22, x0 = al === 'left' ? x : al === 'right' ? x - w : x - w / 2; rr(c, x0, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x0 + w / 2, y, col, px); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function mix(c1, c2, u) { var a = [parseInt(c1.slice(1, 3), 16), parseInt(c1.slice(3, 5), 16), parseInt(c1.slice(5, 7), 16)], b = [parseInt(c2.slice(1, 3), 16), parseInt(c2.slice(3, 5), 16), parseInt(c2.slice(5, 7), 16)];
+  return 'rgb(' + Math.round(lerp(a[0], b[0], u)) + ',' + Math.round(lerp(a[1], b[1], u)) + ',' + Math.round(lerp(a[2], b[2], u)) + ')'; }
+function tcol(T) { return T < .5 ? mix('#5ab8ff', '#e8e2c8', T * 2) : mix('#e8e2c8', '#ff8a3d', (T - .5) * 2); }
+
+/* ---------- 간단한 동아시아 지도 (틀 740 × 640, 위 = 북쪽) ---------- */
+var FW = 740, FH = 640;
+var LAND = [[0, 0], [740, 0], [740, 38], [668, 50], [628, 84], [604, 140], [590, 200], [566, 246], [528, 274], [492, 280],
+  [480, 300], [494, 340], [502, 384], [498, 420], [484, 446], [462, 452], [440, 444], [430, 420], [436, 384], [424, 350], [432, 318], [414, 304],
+  [388, 300], [356, 312], [334, 296], [318, 318], [342, 352], [336, 392], [316, 426], [326, 470], [300, 528], [270, 580], [250, 640], [0, 640]];
+var ISL = [
+  [[640, 214], [660, 206], [676, 250], [672, 300], [654, 304], [648, 262]],                                    /* 북쪽 섬 */
+  [[668, 318], [700, 312], [712, 340], [690, 372], [664, 380], [628, 402], [590, 432], [552, 450], [530, 446], [536, 428], [574, 410], [616, 382], [650, 350]], /* 일본 열도 */
+  [[512, 468], [540, 462], [546, 494], [524, 506], [506, 494]]                                                  /* 남쪽 섬 */
+];
+function inPoly(P, x, y) { var o = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) o = !o; } return o; }
+function isLand(fx, fy) { if (inPoly(LAND, fx, fy)) return true; for (var i = 0; i < ISL.length; i++) if (inPoly(ISL[i], fx, fy)) return true; return false; }
+var NY = 250, SY = 420;                                 /* 북쪽 띠 < 250 · 남쪽 띠 > 420 (틀 좌표) */
+function surfT(fy) { return clamp((fy - 40) / 560, 0, 1); }
+function surfH(fx, fy) { return isLand(fx, fy) ? .12 : .92; }
+/* 네 기단 (발원지 틀 좌표 · 성질) */
+var AM = [
+  { k: 'S', name: '시베리아 기단', short: '시베리아', at: [190, 130], T: .06, H: .12, where: '북쪽 대륙', prop: '차갑고 건조', col: '#5ab8ff', when: '겨울' },
+  { k: 'O', name: '오호츠크해 기단', short: '오호츠크해', at: [684, 150], T: .34, H: .86, where: '북쪽 바다', prop: '차갑고 습함', col: '#7fe0d6', when: '늦봄~초여름' },
+  { k: 'Y', name: '양쯔강 기단', short: '양쯔강', at: [170, 470], T: .64, H: .24, where: '남쪽 대륙', prop: '따뜻하고 건조', col: '#ffd27a', when: '봄·가을' },
+  { k: 'P', name: '북태평양 기단', short: '북태평양', at: [618, 560], T: .95, H: .92, where: '남쪽 바다', prop: '덥고 습함', col: '#ff8a5c', when: '여름' }
+];
+var KOR = [462, 372], EAST = [500, 352], SEOUL = [446, 330];
+function path(c, P, M) { c.beginPath(); P.forEach(function (p, i) { var q = M(p[0], p[1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath(); }
+/* ox, oy: 지도 왼쪽 위 · s: 배율 · o.lat: 위도 띠 글자 · o.words: 대륙/바다 글자 */
+function drawMap(c, ox, oy, s, o) {
+  o = o || {}; var M = function (x, y) { return [ox + x * s, oy + y * s]; };
+  var g = c.createLinearGradient(0, oy, 0, oy + FH * s); g.addColorStop(0, '#173a5c'); g.addColorStop(1, '#1f5f8e');
+  rr(c, ox, oy, FW * s, FH * s, 14 * s, g); c.save(); c.beginPath(); c.roundRect(ox, oy, FW * s, FH * s, 14 * s); c.clip();
+  var gl = c.createLinearGradient(0, oy, 0, oy + FH * s); gl.addColorStop(0, '#8a8f6a'); gl.addColorStop(.45, '#7d8f55'); gl.addColorStop(1, '#6f8a45');
+  path(c, LAND, M); c.fillStyle = gl; c.fill(); c.strokeStyle = 'rgba(20,30,20,.55)'; c.lineWidth = 2; c.stroke();
+  ISL.forEach(function (P) { path(c, P, M); c.fillStyle = '#76904c'; c.fill(); c.stroke(); });
+  /* 산맥 느낌 (한반도 동쪽 · 대륙 안쪽) */
+  c.strokeStyle = 'rgba(60,50,30,.45)'; c.lineWidth = 2.4 * s;
+  [[470, 300, 484, 360], [484, 360, 478, 410]].forEach(function (L) { var a = M(L[0], L[1]), b = M(L[2], L[3]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
+  if (o.lat !== false) { c.setLineDash([7 * s, 9 * s]); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.6;
+    [NY, SY].forEach(function (y) { var a = M(0, y), b = M(FW, y); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }); c.setLineDash([]); }
+  c.restore();
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr(c, ox, oy, FW * s, FH * s, 14 * s); c.stroke();
+  if (o.lat !== false) { var px = Math.max(15, 19 * s);
+    tagBox(c, '북쪽 (고위도)', ox + 12 * s, oy + 34 * s, '#bfe6ff', px, 'rgba(10,14,22,.7)', 'left');
+    tagBox(c, '남쪽 (저위도)', ox + 12 * s, oy + (FH - 14) * s, '#ffd9b0', px, 'rgba(10,14,22,.7)', 'left'); }
+  if (o.words) { var q = Math.max(15, 20 * s), a1 = M(250, 220), a2 = M(600, 520), a3 = M(150, 330), a4 = M(705, 245);
+    txt(c, '대륙', a1[0], a1[1], 'rgba(30,40,20,.85)', q, 'center', 900); txt(c, '대륙', a3[0], a3[1], 'rgba(30,40,20,.85)', q, 'center', 900);
+    txt(c, '바다', a2[0], a2[1], 'rgba(220,240,255,.85)', q, 'center', 900); txt(c, '바다', a4[0], a4[1], 'rgba(220,240,255,.85)', q, 'center', 900); }
+  if (o.korea !== false) { var k = M(KOR[0], KOR[1]); txt(c, '한반도', k[0] - 74 * s, k[1] + 84 * s, 'rgba(255,255,255,.9)', Math.max(14, 18 * s), 'center', 800); }
+  return M;
+}
+/* 물방울 아이콘 (습도를 색 말고 개수로) */
+function drops(c, x, y, n, s) { s = s || 1; for (var i = 0; i < n; i++) { var dx = x + (i - (n - 1) / 2) * 15 * s; c.fillStyle = '#9fd8ff'; c.beginPath(); c.moveTo(dx, y - 9 * s); c.quadraticCurveTo(dx + 6 * s, y, dx, y + 5 * s); c.quadraticCurveTo(dx - 6 * s, y, dx, y - 9 * s); c.fill(); } }
+function tWord(T) { return T < .25 ? '몹시 차가움' : T < .45 ? '차가운 편' : T < .58 ? '중간' : T < .8 ? '따뜻한 편' : '몹시 더움'; }
+function hWord(H) { return H < .35 ? '건조함' : H < .62 ? '중간' : '습함'; }
+function bar(c, x, y, w, v, a, b, lab, col1, col2) {
+  txt(c, lab, x, y - 16, '#e5e5ea', 20, 'left', 800);
+  var g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, col1); g.addColorStop(1, col2); rr(c, x, y, w, 26, 13, g);
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.stroke();
+  var px = x + 13 + (w - 26) * clamp(v, 0, 1); dot(c, px, y + 13, 17, '#fff'); dot(c, px, y + 13, 10, '#1c1c1e');
+  txt(c, a, x, y + 54, '#c7c7cc', 17, 'left', 700); txt(c, b, x + w, y + 54, '#c7c7cc', 17, 'right', 700);
+}
+
+/* ============================================================
+   1. 공기 덩어리 머무르기
+   ============================================================ */
+function createStay() {
+  var W = 1120, H = 760, out = [], S, t = 0;
+  var MX = 20, MY = 60, MS = 1;                         /* 지도 자리 (740 × 640) */
+  var PAD = [946, 640];
+  function fr(x, y) { return [(x - MX) / MS, (y - MY) / MS]; }
+  function onMap(x, y) { var f = fr(x, y); return f[0] >= 0 && f[0] <= FW && f[1] >= 0 && f[1] <= FH; }
+  function reset() { S = { x: PAD[0], y: PAD[1], T: .5, H: .5, drag: null, spd: 0, stay: 0, recs: {}, logged: null, reveal: 0, ever: false, hintShort: false, lastDrop: 0, chg: 0 }; }
+  reset();
+  function zone(x, y) { if (!onMap(x, y)) return null; var f = fr(x, y), l = isLand(f[0], f[1]);
+    if (f[1] < NY) return l ? 'NL' : 'NS'; if (f[1] > SY) return l ? 'SL' : 'SS'; return 'M'; }
+  var ZN = { NL: '북쪽 대륙', NS: '북쪽 바다', SL: '남쪽 대륙', SS: '남쪽 바다', M: '가운데 위도' };
+  function prop(T, H) { var a = T < .4 ? '차갑' : T > .6 ? '따뜻하' : '선선하', b = H < .4 ? '건조해요' : H > .6 ? '습해요' : '보통이에요'; return a + '고 ' + b; }
+  function step(dt) {
+    t += dt; S.spd *= Math.exp(-dt * 6);
+    if (onMap(S.x, S.y)) {
+      var f = fr(S.x, S.y), Ts = surfT(f[1]), Hs = surfH(f[0], f[1]), still = Math.exp(-S.spd / 70), k = 1.3 * still;
+      var dT = (Ts - S.T) * (1 - Math.exp(-k * dt)), dH = (Hs - S.H) * (1 - Math.exp(-k * dt)); S.T += dT; S.H += dH; S.chg += Math.abs(dT) + Math.abs(dH);
+      if (!S.drag) S.stay += dt; else S.stay = Math.max(0, S.stay - dt * 3);
+      var z = zone(S.x, S.y);
+      if (!S.drag && z && S.logged !== z && Math.abs(Ts - S.T) < .08 && Math.abs(Hs - S.H) < .08) {
+        S.logged = z;
+        if (z === 'M') out.push('<b>가운데 위도</b>(' + (isLand(f[0], f[1]) ? '땅' : '바다') + ')에 오래 머묾 → <b>' + prop(S.T, S.H) + '</b>');
+        else { var first = !S.recs[z]; S.recs[z] = { T: S.T, H: S.H, x: S.x, y: S.y };
+          out.push('<b>' + ZN[z] + '</b>에 오래 머묾 → <b>' + prop(S.T, S.H) + '</b>');
+          if (first && Object.keys(S.recs).length === 4) out.push('네 곳을 모두 해 봤어요. 무엇이 기온을, 무엇이 습도를 정했을까요?'); }
+      }
+    } else S.stay = 0;
+  }
+  function blob(c, x, y, T, Hh, r, ghost) {
+    c.globalAlpha = ghost ? .8 : 1;
+    var g = c.createRadialGradient(x - r * .3, y - r * .35, r * .2, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(1, tcol(T));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); c.strokeStyle = ghost ? 'rgba(255,255,255,.7)' : '#fff'; c.lineWidth = ghost ? 2 : 3; c.stroke();
+    var n = Math.round(clamp((Hh - .1) / .8, 0, 1) * 5); if (n) drops(c, x, y + r * .15, n, r / 46);
+    c.globalAlpha = 1;
+  }
+  function draw(c) {
+    c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+    txt(c, '간단히 그린 지도', MX + 4, MY - 16, 'rgba(255,255,255,.7)', 17, 'left', 700);
+    drawMap(c, MX, MY, MS, { words: true });
+    /* 기록된 곳: 작은 덩어리와 말 */
+    Object.keys(S.recs).forEach(function (z) { var r = S.recs[z]; if (S.drag || Math.hypot(r.x - S.x, r.y - S.y) > 60) { blob(c, r.x, r.y, r.T, r.H, 24, true); tagBox(c, prop(r.T, r.H), r.x, r.y + 52, '#fff', 17); } });
+    /* 정답 그림 */
+    if (S.reveal) {
+      AM.forEach(function (a) { var p = [MX + a.at[0] * MS, MY + a.at[1] * MS]; tagBox(c, a.name, p[0], p[1] - 34, a.col, 20); tagBox(c, a.prop, p[0], p[1] - 2, '#fff', 17); });
+      arrow(c, 772, 120, 772, 690, 'rgba(255,214,10,.8)', 4);
+    }
+    /* 오른쪽 칸 */
+    rr(c, 790, 20, 316, 720, 18, 'rgba(255,255,255,.06)');
+    txt(c, '공기 덩어리의 성질', 948, 60, '#fff', 24, 'center', 900);
+    var z = zone(S.x, S.y), f = fr(S.x, S.y);
+    txt(c, z ? '지금 아래: ' + (isLand(f[0], f[1]) ? '땅' : '바다') + (f[1] < NY ? ' · 북쪽' : f[1] > SY ? ' · 남쪽' : ' · 가운데') : '지금 아래: 지도 밖', 948, 96, '#c7c7cc', 19, 'center', 700);
+    bar(c, 812, 160, 272, S.T, '차가움', '따뜻함', '기온', '#5ab8ff', '#ff8a3d');
+    txt(c, tWord(S.T), 948, 244, tcol(S.T), 21, 'center', 900);
+    bar(c, 812, 300, 272, S.H, '건조함', '습함', '습도', '#c9a56b', '#5ab8ff');
+    txt(c, hWord(S.H), 948, 384, '#bfe6ff', 21, 'center', 900);
+    /* 머문 시간 */
+    var u = clamp(S.stay / 3.2, 0, 1);
+    txt(c, '머문 시간', 948, 432, '#e5e5ea', 19, 'center', 800); rr(c, 832, 446, 232, 18, 9, 'rgba(255,255,255,.14)'); if (u > 0) rr(c, 832, 446, 232 * u, 18, 9, '#30d158');
+    if (S.reveal) { rr(c, 806, 486, 284, 116, 12, 'rgba(10,14,22,.9)');
+      txt(c, '위도 → 기온', 948, 520, '#ffd60a', 20, 'center', 900); txt(c, '북쪽 차갑게 · 남쪽 따뜻하게', 948, 546, '#e5e5ea', 17, 'center', 700);
+      txt(c, '대륙·바다 → 습도', 948, 574, '#9fd8ff', 20, 'center', 900); txt(c, '대륙 건조하게 · 바다 습하게', 948, 598, '#e5e5ea', 17, 'center', 700); }
+    /* 출발 자리 */
+    c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.beginPath(); c.arc(PAD[0], PAD[1], 52, 0, 6.2832); c.stroke(); c.setLineDash([]);
+    txt(c, '출발', PAD[0], PAD[1] + 78, 'rgba(255,255,255,.7)', 17, 'center', 700);
+    /* 공기 덩어리 */
+    if (S.stay > 0 && !S.drag && onMap(S.x, S.y)) { c.strokeStyle = '#30d158'; c.lineWidth = 5; c.beginPath(); c.arc(S.x, S.y, 52, -1.5708, -1.5708 + 6.2832 * u); c.stroke(); }
+    blob(c, S.x, S.y, S.T, S.H, 44, false);
+    if (!onMap(S.x, S.y) || S.drag) txt(c, '공기 덩어리', S.x, S.y - 54, '#fff', 18, 'center', 800);
+    if (!S.ever) tagBox(c, '공기 덩어리를 끌어 지도 위에 놓고 기다려요', 380, 200, '#ffd60a', 22);
+    if (S.hintShort) tagBox(c, '잠깐 머물면 조금만 닮아요. 오래 머물러 봐요', 380, 720, '#ff9f0a', 19);
+    txt(c, '지도는 간단히 · 실제 기단은 수천 km · 시간은 아주 빠르게(1초 ≈ 며칠)', W - 16, H - 8, 'rgba(255,255,255,.7)', 15, 'right', 700);
+  }
+  function down(x, y) { if (Math.hypot(x - S.x, y - S.y) < 62) { if (onMap(S.x, S.y) && S.stay > .1 && S.stay < 1.2 && S.chg < .25) S.hintShort = true; else S.hintShort = false;
+      S.drag = { dx: S.x - x, dy: S.y - y, px: x, py: y, t: t }; S.ever = true; S.logged = null; S.chg = 0; return true; } return false; }
+  function move(x, y) { if (!S.drag) return; var nx = clamp(x + S.drag.dx, 30, W - 30), ny = clamp(y + S.drag.dy, 30, H - 30), d = Math.hypot(nx - S.x, ny - S.y), dt = Math.max(.016, t - S.drag.t); S.drag.t = t;
+    S.spd = Math.max(S.spd, d / dt); S.x = nx; S.y = ny; }
+  function up() { if (!S.drag) return; S.drag = null; S.stay = 0; }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { var r = S.reveal; reset(); S.reveal = r; },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.recs).length, reveal: S.reveal }; }, reveal: function (v) { S.reveal = v; } };
+}
+
+/* ============================================================
+   2. 계절 바퀴 : 달을 돌리면 네 기단의 세력이 바뀜
+   ============================================================ */
+/* m: 0 = 1월 1일 … 12 = 다음 해 1월 1일 */
+function cdist(a, b) { var d = Math.abs(a - b) % 12; return Math.min(d, 12 - d); }
+function bump(m, c, w) { var d = cdist(m, c); return d < w ? Math.pow(Math.cos(Math.PI / 2 * d / w), 2) : 0; }
+function weights(m) { return { S: bump(m, .5, 3.2), O: bump(m, 5.3, 1.1), Y: Math.max(bump(m, 4.0, 1.4), bump(m, 9.6, 1.3)), P: bump(m, 7.3, 1.8) }; }
+function monthName(m) { m = ((m % 12) + 12) % 12; var k = Math.floor(m), f = m - k; return (k + 1) + '월 ' + (f < .34 ? '초순' : f < .67 ? '중순' : '하순'); }
+function season(m) { m = ((m % 12) + 12) % 12; return m >= 11 || m < 2 ? '겨울' : m < 4.7 ? '봄' : m < 6 ? '초여름' : m < 8.7 ? '여름' : '가을'; }
+function AND(s) { return s.replace('추워요', '춥고').replace('무더워요', '무덥고').replace('해요', '하고'); }
+function amOf(k) { for (var i = 0; i < AM.length; i++) if (AM[i].k === k) return AM[i]; }
+/* 지점 날씨 (꾸민 모형): 동해안은 오호츠크해 기단을 세게, 서울(산맥 서쪽)은 약하게 받음 */
+function placeWx(m, east) {
+  var w = weights(m), ks = ['S', 'O', 'Y', 'P'], sw = 0, T = 0, Hh = 0;
+  ks.forEach(function (k) { var a = amOf(k), v = w[k] * (k === 'O' ? (east ? 1.3 : .15) : 1); sw += v; T += v * a.T; Hh += v * a.H; });
+  if (sw < .35) { var b = .35 - sw; sw += b; T += b * .66; Hh += b * .38; }       /* 뚜렷한 기단이 없을 때 그 무렵 보통 날씨 */
+  T /= sw; Hh /= sw; var top = ks.slice().sort(function (a, b) { return w[b] * (b === 'O' ? (east ? 1.3 : .15) : 1) - w[a] * (a === 'O' ? (east ? 1.3 : .15) : 1); })[0];
+  var tw = T < .2 ? '몹시 추워요' : T < .45 ? '서늘해요' : T < .78 ? '따뜻해요' : '무더워요', hw = Hh < .4 ? '건조해요' : Hh < .62 ? '조금 습해요' : '습해요';
+  var ev = ''; if (top === 'S' && w.S > .7) ev = '한파가 오기도 해요'; else if (top === 'P' && w.P > .7) ev = '폭염·열대야가 와요'; else if (top === 'O' && east && w.O > .55) ev = '흐리고 서늘한 날이 많아요'; else if (top === 'Y' && w.Y > .55) ev = '맑은 날이 많아요';
+  return { T: T, H: Hh, tw: tw, hw: hw, ev: ev, top: top, w: w };
+}
+function createSeason() {
+  var W = 1120, H = 760, out = [], S, t = 0;
+  var MX = 14, MY = 96, MS = .9;                        /* 지도 666 × 576 */
+  var WC = [902, 226], WR = 116;
+  function reset() { S = { m: 0, drag: false, ever: false, seen: {}, reveal: 0, last: null }; }
+  reset();
+  function ang(m) { return m / 12 * 6.2832 - 1.5708; }
+  function hp() { var a = ang(S.m); return [WC[0] + Math.cos(a) * WR, WC[1] + Math.sin(a) * WR]; }
+  function step(dt) { t += dt; }
+  function card(c, y, nm, wx) {
+    rr(c, 708, y, 400, 132, 16, 'rgba(255,255,255,.08)'); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.stroke();
+    txt(c, nm, 724, y + 30, '#fff', 20, 'left', 900);
+    if (!S.ever) { txt(c, '?', 908, y + 92, '#ffd60a', 44, 'center', 900); return; }
+    /* 온도계와 물방울 (글로도 적음 · 색만으로 구분하지 않음) */
+    var tx = 740, ty = y + 54; rr(c, tx - 7, ty, 14, 52, 7, 'rgba(255,255,255,.2)'); var lv = 52 * clamp(wx.T, .05, 1); rr(c, tx - 7, ty + 52 - lv, 14, lv, 7, tcol(wx.T)); dot(c, tx, ty + 58, 11, tcol(wx.T));
+    var n = Math.round(clamp((wx.H - .1) / .8, 0, 1) * 4); drops(c, 782, y + 96, Math.max(1, n), .9); if (!n) { c.strokeStyle = '#1c1c1e'; c.lineWidth = 3; c.beginPath(); c.moveTo(772, y + 100); c.lineTo(792, y + 84); c.stroke(); }
+    txt(c, wx.tw + ' · ' + wx.hw, 814, y + 68, tcol(wx.T), 19, 'left', 900);
+    if (wx.ev) txt(c, wx.ev, 814, y + 106, '#e5e5ea', 16, 'left', 700);
+  }
+  function draw(c) {
+    c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+    var M = drawMap(c, MX, MY, MS, { lat: false });
+    txt(c, '간단히 그린 지도 · 기단 크기는 세력을 나타낸 그림', MX + 4, MY - 14, 'rgba(255,255,255,.7)', 16, 'left', 700);
+    if (S.ever) {
+      var w = weights(S.m), k0 = M(KOR[0], KOR[1]);
+      AM.slice().sort(function (a, b) { return w[a.k] - w[b.k]; }).forEach(function (a) {
+        var v = w[a.k], o = M(a.at[0], a.at[1]), reach = a.k === 'O' ? M(EAST[0] + 10, EAST[1]) : k0, cx = lerp(o[0], reach[0], .5 * v), cy = lerp(o[1], reach[1], .5 * v), r = (34 + 120 * v) * MS;
+        c.globalAlpha = .18 + .5 * v; var g = c.createRadialGradient(cx, cy, r * .2, cx, cy, r); g.addColorStop(0, a.col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.fill(); c.globalAlpha = 1;
+        c.setLineDash([5, 5]); c.strokeStyle = a.col; c.lineWidth = v > .5 ? 3 : 1.5; c.beginPath(); c.arc(cx, cy, r * .78, 0, 6.2832); c.stroke(); c.setLineDash([]);
+        if (v > .35) arrow(c, o[0], o[1], lerp(o[0], reach[0], .85 * v), lerp(o[1], reach[1], .85 * v), a.col, 4);
+        tagBox(c, a.short + (v > .5 ? ' · ' + a.prop : ''), o[0], o[1] - 8, a.col, v > .5 ? 19 : 16, v > .5 ? 'rgba(10,14,22,.9)' : 'rgba(10,14,22,.6)');
+      });
+    } else tagBox(c, '오른쪽 달력 바퀴의 손잡이를 돌려 봐요', MX + 333, MY + 300, '#ffd60a', 22);
+    var e = M(EAST[0], EAST[1]), s = M(SEOUL[0], SEOUL[1]); dot(c, e[0], e[1], 7, '#fff'); dot(c, s[0], s[1], 7, '#fff');
+    txt(c, '동해안', e[0] + 12, e[1] - 8, '#fff', 17, 'left', 800); txt(c, '서울', s[0] - 12, s[1] - 8, '#fff', 17, 'right', 800);
+    /* 달력 바퀴 */
+    var sc = [['겨울', 11, 14, '#5ab8ff'], ['봄', 2, 4.7, '#9be08a'], ['초여름', 4.7, 6, '#7fe0d6'], ['여름', 6, 8.7, '#ff8a5c'], ['가을', 8.7, 11, '#ffd27a']];
+    sc.forEach(function (q) { c.strokeStyle = q[3]; c.globalAlpha = .55; c.lineWidth = 20; c.beginPath(); c.arc(WC[0], WC[1], WR + 26, ang(q[1]), ang(q[2])); c.stroke(); c.globalAlpha = 1;
+      var am = ang((q[1] + q[2]) / 2); txt(c, q[0], WC[0] + Math.cos(am) * (WR + 60), WC[1] + Math.sin(am) * (WR + 60) + 7, q[3], 17, 'center', 900); });
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(WC[0], WC[1], WR, 0, 6.2832); c.stroke();
+    for (var i = 0; i < 12; i++) { var a = ang(i + .5); txt(c, (i + 1) + '월', WC[0] + Math.cos(a) * (WR - 26), WC[1] + Math.sin(a) * (WR - 26) + 6, '#e5e5ea', 14, 'center', 800);
+      var b = ang(i); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(WC[0] + Math.cos(b) * (WR - 10), WC[1] + Math.sin(b) * (WR - 10)); c.lineTo(WC[0] + Math.cos(b) * (WR + 6), WC[1] + Math.sin(b) * (WR + 6)); c.stroke(); }
+    var h = hp(); c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.beginPath(); c.moveTo(WC[0], WC[1]); c.lineTo(h[0], h[1]); c.stroke();
+    dot(c, h[0], h[1], 24, S.drag ? '#ffd60a' : '#ff9f0a'); dot(c, h[0], h[1], 9, '#fff');
+    tagBox(c, S.ever ? monthName(S.m) : '1월', WC[0], WC[1] + 8, '#fff', 20, 'rgba(10,14,22,.9)');
+    card(c, 436, '서울 (산맥 서쪽)', placeWx(S.m, false));
+    card(c, 584, '동해안 (강릉)', placeWx(S.m, true));
+    if (S.reveal) { rr(c, MX + 10, MY + 150, 330, 148, 12, 'rgba(10,14,22,.92)');
+      ['겨울 · 시베리아', '봄·가을 · 양쯔강', '초여름 동해안 · 오호츠크해', '여름 · 북태평양'].forEach(function (s2, j) { txt(c, s2, MX + 24, MY + 182 + j * 32, AM[[0, 2, 1, 3][j]].col, 19, 'left', 900); }); }
+    txt(c, '세력 변화는 꾸민 모형 · 두 기단이 만나는 곳(전선)은 12차시', W - 16, H - 8, 'rgba(255,255,255,.7)', 15, 'right', 700);
+  }
+  function setM(x, y) { var a = Math.atan2(y - WC[1], x - WC[0]) + 1.5708; S.m = ((a / 6.2832 * 12) % 12 + 12) % 12; }
+  function down(x, y) { var h = hp(); if (Math.hypot(x - h[0], y - h[1]) < 50 || (Math.hypot(x - WC[0], y - WC[1]) > WR - 50 && Math.hypot(x - WC[0], y - WC[1]) < WR + 50)) { S.drag = true; S.ever = true; setM(x, y); return true; } return false; }
+  function move(x, y) { if (S.drag) setM(x, y); }
+  function up() { if (!S.drag) return; S.drag = false;
+    var se = season(S.m), e = placeWx(S.m, true), so = placeWx(S.m, false), key = monthName(S.m); if (key === S.last) return; S.last = key; S.seen[se] = 1;
+    var w = weights(S.m), top = AM.slice().sort(function (a, b) { return w[b.k] - w[a.k]; })[0];
+    out.push('<b>' + key + '</b>(' + se + ') · 서울 ' + AND(so.tw) + ' ' + so.hw + ' · 동해안 ' + AND(e.tw) + ' ' + e.hw + ' · 가장 센 기단: ' + top.name); }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { var r = S.reveal; reset(); S.reveal = r; },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.seen).length, reveal: S.reveal }; }, reveal: function (v) { S.reveal = v; } };
+}
+
+window.WX11 = { createStay: createStay, createSeason: createSeason, drawMap: drawMap, AM: AM, KOR: KOR, EAST: EAST, SEOUL: SEOUL, FW: FW, FH: FH,
+  weights: weights, placeWx: placeWx, isLand: isLand, drops: drops, tcol: tcol, NY: NY, SY: SY };
+})();
+
+/* 날씨와 기후 변화 11차시 「기단」 · 장면 그림과 실험 연결
+   실험: wx11-core.js 의 WX11.createStay(공기 덩어리 머무르기) · createSeason(계절 바퀴)
+   과학 약속: 기단 = 넓은 대륙·바다 위에 오래 머물러 지표면 성질을 닮은 큰 공기 덩어리.
+   위도 → 기온(고위도 차가움, 저위도 따뜻함), 지표면 → 습도(대륙 건조, 바다 습함).
+   시베리아(겨울, 한랭 건조) · 오호츠크해(늦봄~초여름 동해안, 한랭 다습 · 겨울 기단 아님) · 양쯔강(봄·가을, 온난 건조, 이동성 고기압으로 설명하기도 함) · 북태평양(여름, 고온 다습).
+   도전(정리 뒤): 기단의 변질(시베리아 기단이 황해를 지나 서해안 폭설) · 해무(따뜻하고 습한 공기가 찬 바다 위에서 아래부터 식음).
+   전선·장마 전선은 12차시, 고기압·저기압은 13차시라 그리지 않음.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center';e.textContent='— 처음으로 —';log.appendChild(e)}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+function byStep(at){var mine=false;return function(core,s){var i=core.info();if(s>=at){if(!i.reveal){core.reveal(1);mine=true}}else if(mine){core.reveal(0);mine=false}}}
+bindLab('sc-stay','#stayCv','#stayLog','#stayRe',function(){return WX11.createStay()},byStep(2));
+bindLab('sc-season','#seasonCv','#seasonLog','#seasonRe',function(){return WX11.createSeason()},byStep(2));
+}catch(e){console.error(e)}
+
+try{
+var AMC={S:'#5ab8ff',O:'#7fe0d6',Y:'#ffd27a',P:'#ff8a5c'};
+function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
+  draw(c,W,H,0,0);reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(c,W,H,0,s)}})}
+function sky(c,W,H,a,b){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function drop(c,x,y,s,col){c.fillStyle=col||'#9fd8ff';c.beginPath();c.moveTo(x,y-9*s);c.quadraticCurveTo(x+6*s,y,x,y+5*s);c.quadraticCurveTo(x-6*s,y,x,y-9*s);c.fill()}
+function flake(c,x,y,r,col){c.strokeStyle=col||'#fff';c.lineWidth=2;for(var k=0;k<3;k++){var a=k*1.047;c.beginPath();c.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.stroke()}}
+function cloud(c,x,y,s,col){c.fillStyle=col||'rgba(255,255,255,.9)';[[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.4,-.4,.7],[.45,-.35,.65]].forEach(function(p){c.beginPath();c.arc(x+p[0]*40*s,y+p[1]*40*s,p[2]*40*s,0,6.2832);c.fill()})}
+function win(c,x,y,w,h){rr(c,x,y,w,h,10,'rgba(160,190,220,.18)');c.strokeStyle='#8e8e93';c.lineWidth=8;c.strokeRect(x,y,w,h);c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke()}
+function panel(c,x,y,w,h,bg1,bg2){var g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,bg1);g.addColorStop(1,bg2);rr(c,x,y,w,h,18,g);c.save();c.beginPath();c.roundRect(x,y,w,h,18);c.clip()}
+
+/* 도입 · 세 장면 (화살표·정답 단서 없음) */
+scene('sc-intro','#introCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  var P=[[20,'1월 아침'],[392,'8월 밤'],[764,'6월 아침 · 동해안']];
+  P.forEach(function(p,i){var x=p[0],y=60,w=336,h=600;
+    if(st<i+1){rr(c,x,y,w,h,18,'rgba(255,255,255,.05)');c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.setLineDash([8,8]);c.stroke();c.setLineDash([]);label(c,(i+1)+'',x+w/2,y+h/2+20,'rgba(255,255,255,.25)',70,'center',900);return}
+    if(i===0){panel(c,x,y,w,h,'#2a3a52','#8fa6bf');
+      for(var k=0;k<26;k++){var fx=x+((k*53.7)%w),fy=y+((k*91.3+t*40*(1+k%3*.3))%h);flake(c,fx,fy,4+k%3,'rgba(255,255,255,.85)')}
+      win(c,x+58,y+130,220,250);c.fillStyle='rgba(235,245,255,.55)';for(k=0;k<14;k++){var a=k*.9;c.beginPath();c.arc(x+70+((k*37)%200),y+142+((k*53)%230),10+k%4*4,0,6.2832);c.fill()}
+      c.fillStyle='#d7ecff';for(k=0;k<7;k++){var ix=x+40+k*40;c.beginPath();c.moveTo(ix,y+112);c.lineTo(ix+12,y+112);c.lineTo(ix+6,y+150+(k%3)*14);c.fill()}
+      c.fillStyle='#e9eef3';c.fillRect(x,y+h-90,w,90);
+      c.strokeStyle='#5a4632';c.lineWidth=7;c.beginPath();c.moveTo(x+250,y+h-90);c.lineTo(x+250,y+430);c.moveTo(x+250,y+470);c.lineTo(x+215,y+440);c.moveTo(x+250,y+455);c.lineTo(x+290,y+420);c.stroke()}
+    if(i===1){panel(c,x,y,w,h,'#0a0f2a','#3b2450');dot(c,x+260,y+80,30,'#f6efc6');dot(c,x+272,y+72,27,'#1a1438');
+      win(c,x+58,y+150,220,250);for(k=0;k<16;k++){var dy=((k*47+t*30*(1+k%4*.4))%230);drop(c,x+72+((k*61)%196),y+162+dy,1.3,'rgba(170,220,255,.85)')}
+      c.strokeStyle='rgba(255,140,60,.6)';c.lineWidth=4;for(k=0;k<3;k++){c.beginPath();for(var j=0;j<=20;j++){var xx=x+40+k*100+Math.sin(j*.7+t*3)*8,yy=y+h-40-j*8;if(j)c.lineTo(xx,yy);else c.moveTo(xx,yy)}c.stroke()}
+      c.fillStyle='#2b2238';c.fillRect(x,y+h-60,w,60)}
+    if(i===2){panel(c,x,y,w,h,'#7b8a99','#b9c6cf');
+      c.fillStyle='#3e5f7a';c.fillRect(x,y+h-200,w,200);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;for(k=0;k<5;k++){c.beginPath();for(j=0;j<=24;j++){xx=x+j*w/24;yy=y+h-180+k*36+Math.sin(j*.9+t*1.5+k)*5;if(j)c.lineTo(xx,yy);else c.moveTo(xx,yy)}c.stroke()}
+      c.fillStyle='#6d7a5a';c.beginPath();c.moveTo(x,y+h-200);c.lineTo(x+110,y+h-200);c.lineTo(x+80,y+h);c.lineTo(x,y+h);c.fill();
+      for(k=0;k<4;k++){var fx2=x-60+((t*18+k*120)%(w+160));c.fillStyle='rgba(235,240,245,.55)';c.beginPath();c.ellipse(fx2,y+h-230+k*22,130,22,0,0,6.2832);c.fill()}
+      c.strokeStyle='#e5e5ea';c.lineWidth=4;c.beginPath();c.moveTo(x+220,y+130);c.lineTo(x+250,y+110);c.lineTo(x+280,y+130);c.stroke();
+      c.fillStyle='#6f87a8';c.beginPath();c.moveTo(x+200,y+140);c.lineTo(x+300,y+140);c.lineTo(x+310,y+260);c.lineTo(x+190,y+260);c.fill();label(c,'겉옷',x+250,y+290,'#1c1c1e',20,'center',900)}
+    c.restore();tag(c,p[1],x+w/2,y+44,'#fff',22)});
+  if(!st)label(c,'세 장면을 차례로 봐요',W/2,H-30,'rgba(255,255,255,.8)',24,'center',800);
+  label(c,'간단히 그린 그림',W-14,H-10,'rgba(255,255,255,.7)',16,'right',700);
+});
+
+/* 개념 · 기단과 성질을 정하는 두 가지 */
+scene('sc-amass','#amassCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);var M=WX11.drawMap(c,20,60,1,{words:st>=2});
+  label(c,'간단히 그린 지도',24,44,'rgba(255,255,255,.7)',17,'left',700);
+  if(st>=1&&st<3){var o=M(200,140),r=120+Math.sin(t*1.5)*4;var g=c.createRadialGradient(o[0],o[1],10,o[0],o[1],r);g.addColorStop(0,'rgba(140,200,255,.75)');g.addColorStop(1,'rgba(90,184,255,0)');c.fillStyle=g;c.beginPath();c.arc(o[0],o[1],r,0,6.2832);c.fill();
+    for(var k=0;k<6;k++){var yy=o[1]+60-((t*30+k*20)%90);arrow(c,o[0]-80+k*32,o[1]+96,o[0]-80+k*32,yy+20,'rgba(255,255,255,.35)',3)}
+    tag(c,'오래 머문 공기 덩어리',o[0],o[1]-6,'#bfe6ff',22);tag(c,'아래 땅의 성질을 닮아 가요',o[0],o[1]+150,'#fff',19)}
+  if(st>=2){rr(c,776,60,330,640,16,'rgba(255,255,255,.06)');arrow(c,800,110,800,650,'#ffd60a',5);
+    label(c,'위도 → 기온',950,110,'#ffd60a',24,'center',900);label(c,'북쪽(고위도)',950,170,'#5ab8ff',22,'center',900);label(c,'차갑게',950,200,'#e5e5ea',20,'center',700);
+    label(c,'남쪽(저위도)',950,610,'#ff8a3d',22,'center',900);label(c,'따뜻하게',950,640,'#e5e5ea',20,'center',700);
+    rr(c,820,300,270,170,14,'rgba(10,14,22,.85)');label(c,'지표면 → 습도',955,338,'#9fd8ff',24,'center',900);
+    label(c,'대륙',890,388,'#d9c08a',22,'center',900);label(c,'건조하게',890,418,'#e5e5ea',18,'center',700);label(c,'바다',1020,388,'#9fd8ff',22,'center',900);WX11.drops(c,1020,448,3,.9);label(c,'습하게',1020,418,'#e5e5ea',18,'center',700)}
+  if(st>=3){WX11.AM.forEach(function(a){var p=M(a.at[0],a.at[1]);dot(c,p[0],p[1]+30,8,a.col);tag(c,a.name,p[0],p[1]-6,a.col,21);tag(c,a.where+' · '+a.prop,p[0],p[1]+26+30,'#fff',17)})}
+});
+
+/* 개념 · 우리나라에 영향을 주는 기단 */
+scene('sc-korea','#koreaCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);var M=WX11.drawMap(c,190,60,1,{lat:false}),k0=M(WX11.KOR[0],WX11.KOR[1]),e=M(WX11.EAST[0],WX11.EAST[1]);
+  label(c,'간단히 그린 지도',194,44,'rgba(255,255,255,.7)',17,'left',700);
+  var show={S:st>=1,P:st>=1,O:st>=2,Y:st>=3},tagS={S:'겨울',O:'늦봄~초여름 · 동해안',Y:'봄 · 가을',P:'여름'};
+  WX11.AM.forEach(function(a){if(!show[a.k])return;var o=M(a.at[0],a.at[1]),to=a.k==='O'?[e[0]+8,e[1]]:k0,ph=(Math.sin(t*2)+1)/2;
+    var g=c.createRadialGradient(o[0],o[1],8,o[0],o[1],110);g.addColorStop(0,a.col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.55;c.fillStyle=g;c.beginPath();c.arc(o[0],o[1],110,0,6.2832);c.fill();c.globalAlpha=1;
+    arrow(c,o[0],o[1],o[0]+(to[0]-o[0])*(.88+.06*ph),o[1]+(to[1]-o[1])*(.88+.06*ph),a.col,6);
+    tag(c,a.name,o[0],o[1]-12,a.col,21);tag(c,a.prop+' · '+tagS[a.k],o[0],o[1]+22,'#fff',17)});
+  dot(c,e[0],e[1],7,'#fff');label(c,'동해안',e[0]+12,e[1]-8,'#fff',17,'left',800);
+  if(!st)label(c,'우리나라 둘레에는 어떤 기단이 있을까?',W/2,H-24,'rgba(255,255,255,.8)',24,'center',800);
+});
+
+/* 도전 그림 · 서해안 폭설 (기단의 변질) : 옆에서 본 단면 */
+scene('sc-ch-snow','#snowCv',function(c,W,H,t,st){
+  sky(c,W,H,'#1a2433','#4b6077');var GY=560;
+  c.fillStyle='#8a8f6a';c.fillRect(0,GY,250,H-GY);c.fillStyle='#2f6c9c';c.fillRect(250,GY+20,600,H-GY-20);c.fillStyle='#7d8f55';c.fillRect(850,GY-10,270,H-GY+10);
+  label(c,'대륙',125,GY+70,'#2a2a1a',24,'center',900);label(c,'황해(서해)',550,GY+90,'#dff1ff',24,'center',900);label(c,'충청·전라 서해안',985,GY+60,'#1e2a12',20,'center',900);
+  /* 차갑고 건조한 공기 흐름 */
+  var ph=(t*80)%160;for(var k=0;k<5;k++){var x=40+k*160+ph;if(x<840)arrow(c,x,GY-150,x+90,GY-150,'rgba(140,200,255,.9)',6)}
+  tag(c,'차갑고 건조한 시베리아 기단',190,GY-200,'#9fd8ff',21);
+  if(st>=1){tag(c,'바다는 공기보다 따뜻해요',550,GY-12,'#ffd27a',19);
+    for(k=0;k<9;k++){var bx=290+k*62,by=GY+10-((t*40+k*23)%120);c.strokeStyle='rgba(255,210,122,.8)';c.lineWidth=3;c.beginPath();c.moveTo(bx,GY+14);c.quadraticCurveTo(bx+8,(GY+14+by)/2,bx,by);c.stroke();WX11.drops(c,bx+14,by+4,1,.7)}
+    label(c,'열과 수증기를 받아요',550,GY-48,'#ffd27a',20,'center',900)}
+  if(st>=2){for(k=0;k<3;k++){var ux=620+k*80,uy=GY-60-((t*50+k*40)%170);arrow(c,ux,uy+40,ux,uy-10,'#ffd60a',5)}
+    cloud(c,760,GY-300,1.4,'rgba(230,236,242,.95)');cloud(c,900,GY-290,1.6,'rgba(220,228,236,.95)');cloud(c,640,GY-320,1.1,'rgba(235,240,245,.9)');
+    for(k=0;k<22;k++){var sx=820+((k*41)%260),sy=GY-240+((t*60+k*37)%230);flake(c,sx,sy,5,'#fff')}
+    tag(c,'올라가며 식어 눈구름 → 큰 눈',900,GY-380,'#fff',21);tag(c,'아래가 따뜻하고 습하게 바뀜 = 기단의 변질',560,110,'#ffd60a',22)}
+  label(c,'옆에서 본 단면 · 높이·거리는 과장',W-14,H-10,'rgba(255,255,255,.75)',16,'right',700);
+});
+
+/* 도전 · 해무 : 따뜻하고 습한 공기가 차가운 바다 위로 */
+scene('sc-ch-fog','#fogCv',function(c,W,H,t,st){
+  sky(c,W,H,'#33475e','#9ab0c2');var GY=560;
+  c.fillStyle='#3b7fb0';c.fillRect(0,GY,420,H-GY);c.fillStyle='#244e6e';c.fillRect(420,GY,700,H-GY);
+  label(c,'따뜻한 바다',210,GY+110,'#ffe2b8',24,'center',900);label(c,'차가운 바다',770,GY+120,'#bfe6ff',24,'center',900);
+  var ph=(t*70)%150;for(var k=0;k<6;k++){var x=30+k*150+ph;if(x<980)arrow(c,x,GY-120,x+80,GY-120,'rgba(255,170,110,.9)',6)}
+  tag(c,'따뜻하고 습한 공기',210,GY-190,'#ffb37a',21);WX11.drops(c,210,GY-150,4,1);
+  if(st>=2){c.save();c.beginPath();c.rect(420,0,W-420,GY);c.clip();for(k=0;k<6;k++){var fx=420+((t*30+k*130)%720);c.fillStyle='rgba(240,244,248,.75)';c.beginPath();c.ellipse(fx,GY-30-(k%3)*18,150,28,0,0,6.2832);c.fill()}
+    c.fillStyle='rgba(240,244,248,.5)';c.fillRect(420,GY-80,700,80);c.restore();
+    tag(c,'아래부터 식어 이슬점 → 바다 위 짙은 안개',770,GY-240,'#fff',21);tag(c,'아래가 차가워 잘 올라가지 않고 낮게 깔려요',770,GY-192,'#e5e5ea',18)}
+  if(st>=1){tag(c,'바다가 아래 공기를 식혀요',770,GY+44,'#bfe6ff',19);for(k=0;k<8;k++){var dx=470+k*80;arrow(c,dx,GY-40,dx,GY-6,'rgba(80,150,230,.95)',3)}}
+  label(c,'옆에서 본 단면 · 높이·거리는 과장',W-14,H-10,'rgba(255,255,255,.75)',16,'right',700);
+});
+
+/* 표지 모션: 하늘에서 본 동아시아와 흘러가는 구름 (이름·화살표 없음) */
+(function(){var CL=[];for(var i=0;i<16;i++)CL.push([Math.random(),Math.random(),.6+Math.random()*.9,Math.random()]);
+COVER=function(c,W,H,t){
+  c.fillStyle='#02040b';c.fillRect(0,0,W,H);
+  for(var i=0;i<60;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.15+.4*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H*.3,1.3,'#fff')}c.globalAlpha=1;
+  var s=1.2,ox=1010,oy=90;WX11.drawMap(c,ox,oy,s,{lat:false,korea:false});
+  c.save();c.beginPath();c.roundRect(ox,oy,740*s,640*s,16);c.clip();
+  CL.forEach(function(p,k){var x=ox-150+((p[0]*1200+t*(18+p[3]*16))%1200),y=oy+p[1]*640*s;c.globalAlpha=.45+.3*p[3];cloud(c,x,y,p[2],'rgba(255,255,255,.75)')});c.globalAlpha=1;c.restore();
+};})();
+
+/* 정리 카드 */
+END=[
+  /* ① 기단: 오래 머물러 성질을 닮음 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');c.fillStyle='#7d8f55';c.fillRect(0,h-70,w/2,70);c.fillStyle='#2f6c9c';c.fillRect(w/2,h-70,w/2,70);
+    var u=(Math.sin(t*.8)+1)/2,x=60+u*(w-120),T=x<w/2?.15:.85,col=WX11.tcol(x<w/2?.3:.6);
+    dot(c,x,h-150,62,col);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,h-150,62,0,6.2832);c.stroke();if(x>w/2)WX11.drops(c,x,h-142,3,1);
+    label(c,'대륙',w/4,h-26,'#2a2a1a',20,'center',900);label(c,'바다',w*.75,h-26,'#dff1ff',20,'center',900);
+    label(c,'오래 머물면 아래를 닮아요',w/2,40,'#ffd60a',22,'center',900)},
+  /* ② 위도와 지표면이 성질을 정함 (2×2) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#173f63');var cw=(w-60)/2,ch=(h-90)/2;
+    [['차갑고 건조','북쪽 대륙','#5ab8ff'],['차갑고 습함','북쪽 바다','#7fe0d6'],['따뜻하고 건조','남쪽 대륙','#ffd27a'],['덥고 습함','남쪽 바다','#ff8a5c']].forEach(function(q,i){
+      var x=20+(i%2)*(cw+20),y=50+Math.floor(i/2)*(ch+16),on=Math.floor(t/1.2)%4===i;rr(c,x,y,cw,ch,12,on?'rgba(255,255,255,.18)':'rgba(255,255,255,.07)');
+      label(c,q[1],x+cw/2,y+40,q[2],20,'center',900);label(c,q[0],x+cw/2,y+76,'#fff',20,'center',800)});
+    label(c,'위도 → 기온 · 대륙·바다 → 습도',w/2,32,'#ffd60a',20,'center',900)},
+  /* ③ 계절 바퀴 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#1b1b26');var X=w/2,Y=h/2+10,R=105,m=(t*1.2)%12;
+    [[11,14,'#5ab8ff','겨울 · 시베리아'],[2,4.7,'#ffd27a','봄 · 양쯔강'],[4.7,6,'#7fe0d6','초여름 · 오호츠크해'],[6,8.7,'#ff8a5c','여름 · 북태평양'],[8.7,11,'#ffd27a','가을 · 양쯔강']].forEach(function(q){
+      c.strokeStyle=q[2];c.lineWidth=26;c.beginPath();c.arc(X,Y,R,q[0]/12*6.2832-1.5708,q[1]/12*6.2832-1.5708);c.stroke()});
+    var a=m/12*6.2832-1.5708;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*(R-20),Y+Math.sin(a)*(R-20));c.stroke();dot(c,X,Y,8,'#fff');
+    var nm=m>=11||m<2?'겨울 · 시베리아':m<4.7?'봄 · 양쯔강':m<6?'초여름 · 오호츠크해':m<8.7?'여름 · 북태평양':'가을 · 양쯔강';label(c,nm,X,30,'#fff',22,'center',900)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="weather-games.js?v=20261217w11"></script>
+<script src="../../coverfx.js?v=20261217w11"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261217w11"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

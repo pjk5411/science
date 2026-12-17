@@ -174,6 +174,7 @@ export const UNITS = [
       { id: 'weather-8', n: 8, title: '공기의 상승과 구름 생성', std: ['9과17-03'], page: 'lesson8.html' },
       { id: 'weather-9', n: 9, title: '강수 과정', std: ['9과17-03'], page: 'lesson9.html' },
       { id: 'weather-10', n: 10, title: '기압과 바람', std: ['9과17-04'], page: 'lesson10.html' },
+      { id: 'weather-11', n: 11, title: '기단', std: ['9과17-04'], page: 'lesson11.html' },
     ],
   },
 ];
