@@ -127,7 +127,7 @@ function createSail() {
     var w = wind(S.lat), fl = (S.started && !S.drag) ? [w[0], -w[1]] : null;
     var bob = Math.sin(t * 2.4) * 2;
     drawShip(c, S.x, Ylat(S.lat) + 18 + bob, 1, fl, !S.started || S.drag);
-    if (!S.started) { tagBox(c, '배를 위아래(남북)로 끌어 위도를 골라요', clamp(S.x - 220, 300, 700), Ylat(S.lat) + 70, '#ffd60a', 20); }
+    if (!S.started) { tagBox(c, '배를 위아래(남북)로 끌어 위도를 골라요', 470, 30, '#ffd60a', 20); } /* 바다 위쪽 빈 곳에 고정: 이름표와 겹치지 않게 */
     if (S.drag) { tagBox(c, latName(S.lat), S.x - 70, Ylat(S.lat) - 60, '#ffd60a', 20); }
     if (S.reached) { dot(c, xL(S.reachLat) + 14, Ylat(S.reachLat), 9, '#30d158'); tagBox(c, '도착', xL(S.reachLat) + 14, Ylat(S.reachLat) + 40, '#30d158', 16); }
     txt(c, '바다·땅 모양은 간단히 그린 그림 · 배 속력은 과장', 300, 748, 'rgba(255,255,255,.8)', 16, 'left', 700);

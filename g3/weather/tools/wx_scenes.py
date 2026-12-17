@@ -208,7 +208,7 @@ def tail_scenes(m):
 # endfx.js 의 !important 크기보다 뒤에 오고 더 구체적인 선택자로 덮는다. bigtext 가 키우지 않도록 크기는 !important.
 END_BIG = ('''
   <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
-  #sc-end.scene .card.st .ech .ect{font-size:40px!important;white-space:nowrap}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
   #sc-end.scene .card.st .ech .echv{font-size:30px}
   #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
   #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
@@ -218,7 +218,7 @@ END_BIG = ('''
 # 카드 제목이 길 때(meta "endtight": true): 제목줄 여백을 줄이고 한 줄로
 END_TIGHT = ('''
   <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
-  #sc-end.scene .card.st .ech .ect{white-space:nowrap}
+  #sc-end.scene .card.st .ech .ect{font-size:36px!important;white-space:normal}
   #sc-end.scene .card.st .ech .echv{font-size:30px}</style>''')
 
 

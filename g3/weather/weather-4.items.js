@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 4차시 「지구 온난화」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261215g';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217b';
 
 export const LESSON_ID = 'weather-4';
 export const LESSON_TITLE = '날씨와 기후 변화 4차시 · 지구 온난화와 환경 재난';

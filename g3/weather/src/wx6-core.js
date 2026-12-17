@@ -359,7 +359,7 @@ function createCarry() {
     rr(c, SW.x, SW.y, SW.w, SW.h, 32, S.on ? 'rgba(48,209,88,.25)' : 'rgba(255,255,255,.1)'); c.strokeStyle = S.on ? '#30d158' : '#8e8e93'; c.lineWidth = 3; c.stroke();
     dot(c, S.on ? SW.x + SW.w - 32 : SW.x + 32, SW.y + 32, 24, S.on ? '#30d158' : '#8e8e93');
     txt(c, S.on ? '대순환 켜짐' : '대순환 꺼짐', SW.x + SW.w / 2 + (S.on ? -18 : 18), SW.y + 41, '#fff', 22, 'center', 900);
-    if (!S.ever) tagBox(c, '눌러서 꺼 봐요', SW.x + SW.w + 14, SW.y + 42, '#fff', 18, null, 'left');
+    if (!S.ever && S.reveal < 1) tagBox(c, '눌러서 꺼 봐요', SW.x + SW.w + 14, SW.y + 42, '#fff', 18, null, 'left');
     if (S.reveal >= 2) tagBox(c, '대순환은 남는 에너지를 고위도로 옮겨 온도 차가 계속 커지지 않게 해요', 700, 66, '#fff', 17);
     else if (S.reveal >= 1) tagBox(c, '끈 뒤 온도가 멈춘 까닭: 아래 흡수·방출 막대를 봐요', 700, 66, '#fff', 17);
     txt(c, '생각 실험 · 시간은 크게 줄임 · 대기 두께 과장', 1100, 26, 'rgba(255,255,255,.65)', 15, 'right', 700);

@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 1차시 「대기권」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261216d1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217b';
 
 export const LESSON_ID = 'weather-1';
 export const LESSON_TITLE = '날씨와 기후 변화 1차시 · 네 개의 권역으로 이루어진 대기권';
