@@ -115,6 +115,16 @@ body.live .lvb.on{display:block}
 .board{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(255,214,10,.14);border-radius:18px;padding:16px 24px;font-size:28px}
 .board b{color:#FFD60A}
 .board .rk{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 16px}
+.bossp{height:100%;display:grid;grid-template-columns:640px 1fr;gap:30px;background:#0d1520;border-radius:22px;padding:28px 34px;box-sizing:border-box;box-shadow:0 0 0 2px #2c2c2e;color:#fff}
+.bossp .bl{display:flex;flex-direction:column;align-items:center;gap:14px;justify-content:center}
+.bossp .bnm{font-size:40px;font-weight:900}.bossp .bst{font-size:30px;font-weight:800;color:#c7c7cc;text-align:center;line-height:1.4}
+.bossp .bhp{position:relative;width:100%;height:44px;border-radius:22px;background:#3a3a3c;overflow:hidden}.bossp .bhp i{position:absolute;left:0;top:0;bottom:0;background:#ff453a;border-radius:22px;transition:width .5s}
+.bossp .bhp.fin i{background:#ff9f0a}.bossp .bhp u{position:absolute;top:-4px;bottom:-4px;width:4px;background:#fff;opacity:.8}
+.bossp .bnum{font-size:34px;font-weight:900}.bossp .bwin{color:#30d158}
+.bossp .br{display:grid;grid-template-rows:auto 1fr;gap:14px;min-height:0}.bossp .bth{font-size:28px;color:#a1a1a8;font-weight:700}
+.bossp .bts{display:grid;gap:14px;grid-auto-flow:column;grid-auto-columns:1fr;min-height:0}
+.bossp .bt{background:rgba(255,255,255,.07);border-radius:18px;padding:14px 18px;min-height:0;overflow:hidden;font-size:24px;line-height:1.45}
+.bossp .bt h3{margin:0 0 6px;font-size:30px}.bossp .bt .bn{color:#e5e5ea;word-break:keep-all}.bossp .bt .bh{color:#ffd60a;font-weight:800;margin-bottom:6px}
 body.live .pushbox{display:flex}
 .pushbox button{font-size:26px;font-weight:600;padding:12px 26px;border-radius:999px;background:var(--acc);color:#fff}
 .s-dark .pushbox button,.s-black .pushbox button{color:#000}
@@ -321,7 +331,8 @@ async function togglePush(id, tries) {
   if (!live) return;
   const on = sess && sess.push && sess.push.id === id;
   const p = { id, seq: Date.now() };
-  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = L.cur === p.scene ? L.step : 0; p.title = L.title(p.scene); if (tries) p.tries = tries; }
+  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = L.cur === p.scene ? L.step : 0; p.title = L.title(p.scene); if (tries) p.tries = tries;
+    const bsc = L.scenes[p.scene]; if (!on && bsc && bsc.dataset.boss !== undefined) p.boss = bossCfg(bsc, p.seq); }
   try { await updateDoc(live.ref, { push: on ? null : p }); } catch (e) { alert(errMsg(e)); }
 }
 
@@ -462,15 +473,66 @@ function roundStats(id) {
 function bar(p) { return '<span class="bar"><i style="width:' + p + '%"></i></span>'; }
 function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 
+/* ---------- 반 협동 보스전 (공통 틀) ----------
+   보스 장면(data-boss)을 보낼 때: 반 인원에 맞춘 보스 체력 · 마지막 한 방 체력 · 모둠 나눔(번호 차례로 k 모둠)을 push.boss 에 담는다.
+   학생 기록(value.hit · miss · fhit)을 모두 더해 보스 체력을 세고, session.bossHp 에 적어 학생 태블릿에 알린다(student.html → bossnet.js → 게임).
+   체력 = 처음 체력 − 맞힘 + 틀림 ÷ 2 (마지막 한 방 체력 아래로는 내려가지 않음) − 마지막 한 방 맞힘 */
+const BOSS_SHAPE = ['▲', '●', '■', '◆'], BOSS_TEAM = ['가', '나', '다', '라'];
+function bossCfg(sc, seq) {
+  const k = Math.min(4, Math.max(2, +sc.dataset.bossTeams || 3)), per = +sc.dataset.bossHp || 4, n = Math.max(1, members.length);
+  const ms = members.slice().sort((a, b) => String(a.sid || '').localeCompare(String(b.sid || ''), 'ko', { numeric: true }) || String(a.uid).localeCompare(String(b.uid)));
+  const teams = {}; ms.forEach((m, i) => { teams[m.uid] = Math.floor(i * k / ms.length); });
+  return { seed: Math.floor(Math.random() * 1e6), k, max: Math.max(8, Math.round(n * per)), fin: Math.max(3, Math.round(n / 3)), teams, seq };
+}
+function bossTeamOf(cfg, uid) { if (cfg.teams && cfg.teams[uid] != null) return cfg.teams[uid]; let h = 0; String(uid).split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h % cfg.k; }
+const bossSeen = {}; let bossPutT = 0, bossPut = '';
+function bossState(id, S) {
+  const cfg = sess && sess.push && sess.push.id === id && sess.push.boss ? sess.push.boss : (bossSeen[id] || null);
+  if (!cfg) return null; bossSeen[id] = cfg;
+  let hit = 0, miss = 0, fhit = 0; const per = {};
+  S.a.forEach((x) => { const v = x.value || {}; hit += v.hit | 0; miss += v.miss | 0; fhit += v.fhit | 0; per[x.uid] = (v.hit | 0) + (v.fhit | 0); });
+  const ord = Math.min(cfg.max, Math.max(cfg.fin, cfg.max - hit + Math.floor(miss / 2))), hp = Math.max(0, ord - fhit);
+  const prev = sess && sess.bossHp && sess.bossHp.seq === cfg.seq ? sess.bossHp : null;
+  const beat = prev && prev.beat ? prev.beat : (hp <= 0 ? Math.max(1, Date.now() - cfg.seq) : 0);
+  return { cfg, hit, miss, fhit, hp: beat ? 0 : hp, beat, per };
+}
+function bossWrite(B) {
+  if (!live || !sess || !sess.push || !sess.push.boss || sess.push.boss.seq !== B.cfg.seq) return;
+  const v = { seq: B.cfg.seq, hp: B.hp, max: B.cfg.max, fin: B.cfg.fin, beat: B.beat || 0 }, key = JSON.stringify(v);
+  if (key === bossPut || (sess.bossHp && JSON.stringify(sess.bossHp) === key)) return;
+  bossPut = key; clearTimeout(bossPutT);
+  bossPutT = setTimeout(() => { updateDoc(live.ref, { bossHp: v }).catch(() => {}); }, 700);
+}
+function bossPaint(sc, id, S, on) {
+  let el = $('.lvb[data-k="boss"]', sc);
+  if (!el) { const g = $('.gm', sc); el = mk('<div class="abs lvb nonav" data-k="boss" style="z-index:3"></div>'); if (g) { el.style.left = g.style.left; el.style.top = g.style.top; el.style.width = g.style.width; el.style.height = '620px'; } sc.appendChild(el); }
+  const B = bossState(id, S); el.classList.toggle('on', !!B && (on || S.n > 0)); if (!B) { el.innerHTML = ''; return; }
+  if (on) bossWrite(B);
+  const c = B.cfg, f = c.max ? B.hp / c.max : 0, fin = B.hp > 0 && B.hp <= c.fin, win = B.hp <= 0;
+  const cloud = win ? '<svg width="260" height="200" viewBox="0 0 260 200"><circle cx="130" cy="100" r="56" fill="#ffd60a"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4; return '<line x1="' + (130 + Math.cos(a) * 70) + '" y1="' + (100 + Math.sin(a) * 70) + '" x2="' + (130 + Math.cos(a) * 92) + '" y2="' + (100 + Math.sin(a) * 92) + '" stroke="#ffd60a" stroke-width="9" stroke-linecap="round"/>'; }).join('') + '</svg>'
+    : '<svg width="300" height="200" viewBox="0 0 300 200"><g fill="' + (f > .35 ? '#3c4350' : '#6b7280') + '"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.4s" repeatCount="indefinite"/><circle cx="150" cy="96" r="66"/><circle cx="90" cy="118" r="50"/><circle cx="212" cy="118" r="52"/><circle cx="120" cy="66" r="44"/><circle cx="180" cy="70" r="40"/><circle cx="128" cy="104" r="12" fill="#fff"/><circle cx="172" cy="104" r="12" fill="#fff"/><circle cx="130" cy="108" r="6" fill="#1c1c1e"/><circle cx="174" cy="108" r="6" fill="#1c1c1e"/><path d="M110 82 L138 90 M190 82 L162 90" stroke="#1c1c1e" stroke-width="5"/></g></svg>';
+  const tm = Array.from({ length: c.k }, () => ({ names: [], n: 0, hit: 0 }));
+  members.forEach((m) => { const t = tm[bossTeamOf(c, m.uid)]; if (!t) return; t.n++; t.hit += B.per[m.uid] || 0; const w = who(m.sid); if (w) t.names.push(w); });
+  const sec = B.beat ? Math.round(B.beat / 1000) : 0;
+  el.innerHTML = '<div class="bossp"><div class="bl">' + cloud + '<div class="bnm' + (win ? ' bwin' : '') + '">' + (win ? '반이 이겼어요!' : esc(sc.dataset.bossName || '반 보스')) + '</div>' +
+    '<div class="bhp' + (fin ? ' fin' : '') + '"><i style="width:' + Math.round(f * 100) + '%"></i><u style="left:' + (c.fin / c.max * 100) + '%"></u></div>' +
+    '<div class="bnum">체력 ' + B.hp + ' / ' + c.max + '</div>' +
+    '<div class="bst">' + (win ? (sec ? sec + '초 만에 물리쳤어요' : '물리쳤어요') : fin ? '마지막 한 방! ' + esc(sc.dataset.bossFin || '') : '맞힘 ' + (B.hit + B.fhit) + ' · 틀림 ' + B.miss + (on ? '' : ' · 회수함')) + '</div></div>' +
+    '<div class="br"><div class="bth">모둠 · 맞힌 개수 ' + (sc.dataset.bossTeamNote ? '· ' + esc(sc.dataset.bossTeamNote) : '') + '</div><div class="bts">' +
+    tm.map((t, i) => '<div class="bt"><h3>' + BOSS_TEAM[i] + ' ' + BOSS_SHAPE[i] + ' 모둠</h3><div class="bh">맞힘 ' + t.hit + ' · ' + t.n + '명</div><div class="bn">' + (t.names.length ? t.names.map(esc).join(', ') : '') + '</div></div>').join('') + '</div></div></div>';
+}
+
 function paintScene(sc) {
   if (sc.dataset.try && live) {
     const id = tryId(L.scenes.indexOf(sc)), S = sc.dataset.tries ? roundStats(id) : stats(id), pb = $('.pushbox', sc), on = sess && sess.push && sess.push.id === id;
     const lim = on && sess.push.tries ? ' · 기회 ' + sess.push.tries + '번' : '';
     if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + (sc.dataset.tries ? '명 참여' : '명 해 봤어요') + lim : ''; }
+    const boss = sc.dataset.boss !== undefined;
+    if (boss) bossPaint(sc, id, S, on);
     const bd = $('.lvb[data-k="board"]', sc);
     if (bd) {
       const rec = S.a.filter((x) => x.value && typeof x.value.best === 'number').sort((a, b) => (a.value.low === false ? b.value.best - a.value.best : a.value.best - b.value.best));
-      bd.classList.toggle('on', rec.length > 0);
+      bd.classList.toggle('on', rec.length > 0 && !(boss && on));   /* 보스전은 진행 중에 개인 순위를 숨기고, 회수한 뒤에 보여 줌 */
       bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 ' + (who(x.sid) ? '<b>' + esc(who(x.sid)) + '</b> ' : '') + esc(x.value.bestTxt || x.value.best.toFixed(1) + ' cm') + '</span>').join('') + '</div>' : '';
     }
     return;
@@ -590,3 +652,4 @@ function qNotice() {
 if (!STU) init();
 
 import('./gamefx.js?v=20261217e').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
+import('./bossnet.js?v=20261218a').catch(() => {});   /* 반 협동 보스전: 학생 태블릿 게임 ↔ 학생 앱 연결 (solo 일 때만 동작) */

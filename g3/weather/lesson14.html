@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>날씨와 기후 변화 14차시 · 일기도와 위성·레이더 영상 해석</title>
+<meta name="lesson" content="weather-14">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 날씨와 기후 변화 단원 14차시 · g3/weather/tools/build_weather.py 가 만든 파일이에요. 고칠 때는 g3/weather/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 14차시 일기도 해석">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅱ. 날씨와 기후 변화 · 14차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">내일 소풍,<br>비가 올까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">소풍 전날, 무엇을 보면 비가 올지 알 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우주에서 내려다본 우리나라 위로 구름이 천천히 흘러가요. 내일 소풍을 가는데, 비가 올지 궁금해요. 하늘을 올려다보는 것 말고 무엇을 보면 알 수 있을까요? 오늘은 일기 예보에 쓰는 세 가지 자료, 일기도와 위성 영상과 레이더 영상을 읽어 날씨를 해석해 봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">레이더 영상으로 지금 비가 오는 곳을 알 수 있다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">위성 영상에서 흰 구름이 보이는 곳에는 모두 비가 온다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">맑음은 하늘에 구름이 하나도 없는 날씨다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">일기도는 같은 시각에 여러 곳에서 관측한 자료로 그린다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">일기도, 위성 영상, 레이더 영상은 각각 무엇을 알려 줄까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">일기도, 위성 영상, 레이더 영상이 알려 주는 것을 구별할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">세 자료를 함께 읽어 어느 곳의 날씨를 해석할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 일기도, 위성 영상, 레이더 영상은 각각 무엇을 알려 줄까? (1단계) 첫째, 일기도, 위성 영상, 레이더 영상이 알려 주는 것을 구별할 수 있다. (2단계) 둘째, 세 자료를 함께 읽어 어느 곳의 날씨를 해석할 수 있다.</div>
+</section>
+<style>
+/* 학생 혼자 해 보기: 게임 장면만 판을 화면 가득 (태블릿 가로 기준) */
+.solo #sc-game .head,.solo #sc-game .lvb{display:none!important}
+.solo #sc-game .gm{left:16px!important;top:16px!important;width:1888px!important;height:1048px!important;gap:18px!important}
+.solo #sc-game .gm .gst{width:1480px!important;height:833px!important}
+.solo #sc-game .gm .gside{max-height:1040px!important;gap:16px!important}
+.solo #sc-game .gm .gside,.solo #sc-game .gm .gside *{font-size:30px!important}
+.solo #sc-game .gm .gside .gnote{font-size:26px!important}
+.solo #sc-game .gm .gb{min-height:84px!important;padding:12px 24px!important}
+.solo #sc-game .gm .ghud,.solo #sc-game .gm .ghud *{font-size:34px!important}
+.solo #sc-game .gm .ghud b{font-size:40px!important}
+.solo #sc-game .gm.playing .ghow{display:none}
+</style>
+
+<!-- ============ 14 · 도입 · 같은 시각, 세 장의 자료 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="14 · 도입 · 같은 시각, 세 장의 자료" data-sec="14">
+  <div class="head"><div class="tag">14 일기도 해석 · 생각 열기</div><h1>같은 시각에 만든 자료 세 장</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><div class="mid" style="font-size:32px;line-height:1.4">기상청은 같은 시각에 이런 자료 <b>세 장</b>을 만들어요. 생김새가 모두 달라요.</div></div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><div class="mid" style="font-size:32px;line-height:1.4">하얀 것, 색칠된 것, 둥근 선… 각각 <b>무엇</b>을 나타낼까요?</div></div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><div class="mid" style="font-size:32px;line-height:1.4">내일 소풍에 비가 올지 알려면 <b>어느 자료</b>를 봐야 할까요?</div></div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">세 장 모두 꾸민 예시이고, 지도는 간단히 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 기상청은 같은 시각에 이런 자료 세 장을 만들어요. ㉠, ㉡, ㉢의 생김새가 모두 달라요. (2단계) 하얗게 덮인 것, 여러 색으로 칠해진 것, 둥글게 이어진 선이 보여요. 각각 무엇을 나타낼까요? (3단계) 내일 소풍에 비가 올지 알고 싶다면 어느 자료를 봐야 할까요? 오늘은 이 세 자료를 직접 겹쳐 읽어 봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="14 · 예상하기 · 어느 자료를 보면 될까" data-sec="14" data-push="predict-data">
+  <div class="head"><div class="tag">14 일기도 해석 · 예상하기</div><h1>어느 자료를 보면 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">지금 비가 내리는 곳을 알려 주는 자료는</span><span class="qa acc" style="font-size:34px">레이더 영상</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">위성 영상에서 흰 구름이 있는 곳에는</span><span class="qa acc" style="font-size:34px">비가 안 오는 곳도 있다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">일기도에서 바로 읽을 수 있는 것은</span><span class="qa acc" style="font-size:34px">기압 배치</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 문장을 읽고 지금 생각대로 골라 주세요. 정답은 아직 보지 않을게요. 세 자료를 직접 겹쳐 본 뒤에 돌아와서 확인해요.</div>
+</section>
+
+
+<!-- ============ 14 · 개념 · 세 자료는 어떻게 만들까 ============ -->
+<section class="scene s-dark" id="sc-how" data-title="14 · 개념 · 일기도 · 위성 영상 · 레이더 영상" data-sec="14">
+  <div class="head"><div class="tag">14 일기도 해석 · 개념</div><h1>세 자료는 어떻게 만들까?</h1></div>
+  <canvas id="howCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 18px"><div style="font-size:26px;line-height:1.35"><b style="color:#ffd60a">① 일기도</b> 같은 시각에 여러 곳에서 잰 기압·기온·바람 같은 관측값을 지도에 모아 그려요. 등압선, 고기압·저기압, 전선으로 <b>기압 배치</b>를 알려 줘요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:10px 16px;display:flex;align-items:center;gap:14px"><svg width="96" height="64" viewBox="0 0 96 64" style="flex:none"><rect x="0" y="0" width="96" height="64" rx="10" fill="#0b1a2c"/><g fill="#fff"><circle cx="30" cy="40" r="11" opacity=".95"/><circle cx="44" cy="36" r="13"/><circle cx="58" cy="42" r="10" opacity=".6"/><circle cx="72" cy="44" r="7" opacity=".35"/></g><g><animateTransform attributeName="transform" type="translate" values="-30 0;30 0;-30 0" dur="6s" repeatCount="indefinite"/><rect x="42" y="4" width="12" height="8" fill="#c7c7cc"/><rect x="30" y="6" width="10" height="4" fill="#64d2ff"/><rect x="56" y="6" width="10" height="4" fill="#64d2ff"/></g></svg><div style="font-size:24px;line-height:1.33"><b style="color:#ffd60a">위성 영상</b> · 인공위성이 우주에서 구름을 찍은 것을 위성 영상이라고 해요. 햇빛이 구름에 되비친 것을 찍은 <b>가시 영상</b>에서는 구름이 두꺼울수록 더 하얗게 보여요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:10px 16px;display:flex;align-items:center;gap:14px"><svg width="96" height="64" viewBox="0 0 96 64" style="flex:none"><rect x="0" y="0" width="96" height="64" rx="10" fill="#18202b"/><path d="M14 58 L22 44 L30 58 Z" fill="#c7c7cc"/><circle cx="22" cy="42" r="5" fill="#ffd60a"/><g fill="none" stroke="#ffd60a" stroke-width="2.5"><path d="M30 34 Q36 40 30 46"><animateTransform attributeName="transform" type="translate" values="0 0;44 -12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></path></g><g fill="#3e9dff"><circle cx="74" cy="22" r="3"/><circle cx="82" cy="30" r="3"/><circle cx="70" cy="34" r="3"/></g></svg><div style="font-size:24px;line-height:1.33"><b style="color:#ffd60a">레이더 영상</b> · 땅의 레이더가 쏜 전파가 빗방울에 부딪쳐 되돌아온 것을 나타낸 것을 레이더 영상이라고 해요. <b>지금 비가 오는 곳과 세기</b>를 알려 줘요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">위성 높이, 전파 빠르기, 빗방울 크기는 과장했어요. 더 알아보기: 밤에도 찍는 <b>적외 영상</b>은 구름 꼭대기가 높고 차가울수록 밝게 보여요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 일기도는 같은 시각에 여러 곳에서 잰 기압, 기온, 바람 같은 관측값을 지도에 모아 그린 것이에요. 등압선과 고기압, 저기압, 전선이 그려져 있어 기압 배치를 알려 줘요. (2단계) 인공위성이 우주에서 구름을 찍은 것을 위성 영상이라고 해요. 햇빛이 구름에 되비친 것을 찍은 가시 영상에서는 구름이 두꺼울수록 햇빛을 많이 되비쳐 더 하얗게 보여요. 더 알아보기로, 밤에도 찍을 수 있는 적외 영상은 구름 꼭대기가 높고 차가울수록 밝게 보여요. (3단계) 땅에 있는 레이더가 전파를 쏘면, 전파가 빗방울에 부딪쳐 되돌아와요. 이것을 나타낸 것을 레이더 영상이라고 해요. 지금 비가 오는 곳과 비의 세기를 알려 줘요. 레이더 전파가 닿는 범위 밖은 보이지 않아요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-radar ============ -->
+<section class="scene s-dark" id="sc-q-radar" data-title="14 · 문제로 확인하기 · 레이더 영상이란" data-sec="14" data-push="q-radar">
+  <div class="head"><div class="tag">확인 문제</div><h1>레이더 영상은 무엇을 보여 줄까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">레이더 영상에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 땅에 있는 레이더가 쏜 전파가 빗방울에 부딪쳐 되돌아온 것을 나타낸 것이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 인공위성이 우주에서 구름을 찍은 사진이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 같은 시각의 기압 배치를 등압선으로 나타낸 것이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 레이더가 닿지 않는 먼바다의 비도 모두 나타난다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">레이더는 전파를 쏘고, 빗방울에 부딪쳐 되돌아온 전파를 받아 지금 비가 오는 곳과 세기를 나타내요. ②는 위성 영상, ③은 일기도예요. 레이더 전파가 닿지 않는 곳의 비는 보이지 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">레이더가 전파를 쏘는 그림을 떠올려요. 전파는 무엇에 부딪쳐 되돌아왔나요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-sat ============ -->
+<section class="scene s-dark" id="sc-q-sat" data-title="14 · 문제로 확인하기 · 위성 영상(가시) 읽기" data-sec="14" data-push="q-sat">
+  <div class="head"><div class="tag">확인 문제</div><h1>위성 영상에서 가장 하얀 곳은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">위성 영상(가시 영상)에서 가장 하얗게 보이는 곳에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 구름이 가장 두꺼운 곳이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 기압이 가장 높은 곳이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 비가 가장 세게 내리는 곳이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 땅이 가장 뜨거운 곳이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">가시 영상은 햇빛이 구름에 되비친 것을 찍어요. 구름이 두꺼울수록 햇빛을 많이 되비쳐 더 하얗게 보여요. 비가 얼마나 세게 오는지는 레이더 영상으로 알아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">가시 영상은 무엇을 찍은 것인지 떠올려요. 구름이 두꺼우면 햇빛을 더 많이 되비칠까요?</div>
+</section>
+
+
+<!-- ============ 14. 실험 · 세 자료 겹쳐 보기 ============ -->
+<section class="scene s-dark" id="sc-layers" data-title="14 · 실험 · 세 자료 겹쳐 보기" data-sec="14" data-push="sim-layers">
+  <div class="head"><div class="tag">14 일기도 해석 · 실험</div><h1>세 자료를 겹쳐 날씨를 읽어요</h1></div>
+  <canvas id="layersCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:10px 16px;display:flex;align-items:center;gap:14px"><svg width="96" height="64" viewBox="0 0 96 64" style="flex:none"><circle cx="48" cy="32" r="28" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="48" y1="32" x2="48" y2="12" stroke="#fff" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 48 32;360 48 32" dur="12s" repeatCount="indefinite"/></line><line x1="48" y1="32" x2="62" y2="32" stroke="#ffd60a" stroke-width="3.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 48 32;360 48 32" dur="72s" repeatCount="indefinite"/></line></svg><div style="font-size:24px;line-height:1.33"><b style="color:#ffd60a">UTC</b> · 세계가 함께 쓰는 기준 시각을 UTC라고 해요. 우리나라 시각은 UTC에 <b>9시간</b>을 더해요.</div></div>
+    <div class="card" style="padding:12px 16px"><div class="mid" style="font-size:26px;line-height:1.36">① 노란 칸막이를 끌어 왼쪽 일기도, 오른쪽 위성·레이더를 겹쳐요.<br>② 관측 핀을 지도에 놓고 기압·구름·비를 모두 읽어요.<br>③ 맑음·흐림·비를 골라요. 세 곳 이상!</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="layersRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="layersClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="layersLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">세 자료는 같은 시각의 꾸민 예시이고, 지도는 간단히 그렸어요. 빗금 친 곳은 레이더 전파가 닿지 않는 곳이에요.</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 구름은 위성, 비는 레이더에서 읽어요. 강릉은 구름과 비가 어떤가요?</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35"><b>구름이 있어도 비가 안 올 수 있어요</b>(강릉 흐림). 구름이 조금 있어도 <b>맑음</b>이에요(대구).</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지도 가운데 노란 칸막이가 있어요. 칸막이 왼쪽은 일기도, 오른쪽은 위성 영상이나 레이더 영상이에요. 위의 단추로 오른쪽 자료를 바꾸고, 칸막이를 좌우로 끌어 세 자료를 겹쳐 봐요. 세 자료는 같은 시각에 만든 것이에요. 오른쪽 위의 노란 관측 핀을 지도로 끌어 놓고, 칸막이를 움직여 핀 위에 세 자료를 모두 비추면 기압, 구름, 비가 표에 채워져요. 그다음 맑음, 흐림, 비 가운데 하나를 골라요. 세 곳 이상 해 봐요. (1단계) 힌트예요. 구름은 위성 영상에서, 비는 레이더 영상에서 읽어요. 강릉은 구름과 비가 어떤가요? (2단계) 강릉은 두꺼운 구름이 덮였지만 레이더에 색이 없어 비는 오지 않는 흐림이에요. 구름이 있어도 비가 안 올 수 있어요. 대구처럼 얇은 구름이 조금 있어도 맑음이에요.</div>
+</section>
+
+<!-- ============ 14 · 해 보기 · 날씨누리 공유판 ============ -->
+<section class="scene s-dark" id="sc-share" data-title="14 · 해 보기 · 날씨누리 공유판" data-sec="14" data-push="share-today">
+  <div class="head"><div class="tag">14 일기도 해석 · 해 보기</div><h1>오늘 진짜 자료로 우리 지역 날씨 읽기</h1></div>
+  <div class="abs card" style="left:120px;top:226px;width:540px;padding:22px 30px"><div style="font-size:29px;line-height:1.5">① 선생님이 띄운 <b>기상청 날씨누리</b>의 오늘 일기도·위성 영상·레이더 영상을 봐요.<br>② 우리 지역 한 곳의 날씨를 정해요.<br>③ 어느 자료에서 무엇을 봤는지 <b>근거</b>를 써요.<br>④ 제출하면 TV에 이름 없이 모여요.</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:660px;width:540px;padding:20px 28px"><div style="font-size:28px;line-height:1.45"><b>따져 볼 점</b><br>세 자료의 <b>시각</b>이 같은지 봐요. UTC로 적혀 있으면 9시간을 더해요.</div></div>
+  <div class="abs card nonav" style="left:700px;top:226px;width:1100px;height:740px;padding:18px 24px;overflow:hidden">
+    <div class="mute" style="font-size:26px">모인 예보 · 카드를 누르면 크게, ×를 누르면 숨겨요</div>
+    <div class="mute shnolive" style="font-size:28px;line-height:1.5;margin-top:40px">학생에게 보내고 [결과 보기]를 누르면 학생이 읽은 날씨가 이름 없이 여기에 모여요.</div>
+    <div class="lv" data-k="share" style="height:680px"></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이제 진짜 자료를 읽어 봐요. 선생님이 기상청 날씨누리에서 오늘의 일기도, 위성 영상, 레이더 영상을 띄울게요. 우리 지역 한 곳을 골라 날씨를 정하고, 어느 자료에서 무엇을 봤는지 근거를 써서 제출해요. 이름 없이 이 판에 모여요. (1단계) 따져 볼 점이 있어요. 세 자료의 시각이 같은지 확인해요. UTC로 적혀 있으면 9시간을 더해야 우리나라 시각이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-nocolor ============ -->
+<section class="scene s-dark" id="sc-q-nocolor" data-title="14 · 문제로 확인하기 · 구름은 있는데 레이더는?" data-sec="14" data-push="q-nocolor">
+  <div class="head"><div class="tag">확인 문제</div><h1>구름이 있으면 비가 올까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">같은 시각에 위성 영상에서는 광주 위에 하얀 구름이 덮여 있고, 레이더 영상에서는 광주에 아무 색이 없다. 광주는 레이더가 닿는 곳이다. 광주의 날씨로 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 구름이 두꺼우니 비가 세게 온다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 구름은 끼었지만 지금 비는 오지 않는다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 하늘에 구름이 하나도 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 두 자료가 어긋나니 알 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">구름은 위성 영상, 비는 레이더 영상으로 알아요. 하얀 구름이 있어도 레이더에 색이 없으면 지금 비는 오지 않아요. 두 자료는 어긋난 것이 아니라 서로 다른 것을 알려 줘요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">구름은 어느 자료로, 비는 어느 자료로 알 수 있었는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-clear ============ -->
+<section class="scene s-dark" id="sc-q-clear" data-title="14 · 문제로 확인하기 · 맑음과 흐림" data-sec="14" data-push="q-clear" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>맑음은 구름이 없다는 뜻일까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">날씨를 「맑음」이라고 할 때에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 하늘에 구름이 하나도 없어야 맑음이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 구름이 조금 있어도 맑음일 수 있다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 비가 오지 않으면 언제나 맑음이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 고기압이 있는 곳은 언제나 구름이 하나도 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">맑음과 흐림은 구름이 하늘을 얼마나 덮었는지로 나눠요. 구름이 조금 있어도 맑음이고, 구름이 하늘을 많이 덮으면 비가 오지 않아도 흐림이에요. 고기압 아래도 대체로 맑을 뿐, 구름이 생길 수 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험에서 얇은 구름이 조금 있던 대구는 맑음이었나요, 흐림이었나요?</div>
+</section>
+
+
+
+<!-- ============ 게임 · 내일 소풍 예보 대작전 ============ -->
+<section class="scene s-black" id="sc-game" data-title="14 · 게임 내일 소풍 예보 대작전" data-sec="14" data-tries="1,2,3" data-game="picnic" data-boss data-boss-hp="4" data-boss-teams="3" data-boss-name="먹구름 대왕" data-boss-fin="위성과 레이더를 함께 봐요" data-boss-team-note="모둠마다 처음 읽는 자료가 달라요">
+  <div class="head"><div class="tag">14 일기도 해석 · 게임</div><h1><span class="mtag">GAME</span>내일 소풍 예보 대작전</h1></div>
+  <div class="abs nonav gm" data-game="picnic" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 반 전체가 먹구름 대왕 한 마리와 싸워요. 태블릿에 일기도, 위성 영상, 레이더 영상 가운데 하나가 나오고, 「지금 비가 오는 도시는?」처럼 물음이 나와요. 자료를 읽고 맞는 도시를 누르면 보스 체력이 줄고, 틀리면 조금 회복돼요. 모둠마다 처음 읽는 자료가 다르고, 한 문제마다 자료가 바뀌어요. 보스 체력이 거의 없어지면 위성 영상과 레이더 영상을 함께 보는 마지막 한 방 문제가 나와요. 맨 처음 한 판은 연습이에요. (태블릿으로 보내면 반 전체가 한 보스와 싸워요. 보낼 때 기회 수를 고르세요. 진행 중에는 TV에 보스 체력과 모둠이 뜨고, 회수하면 기록이 좋은 다섯 명이 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="14 · 서술 · 도전" data-sec="14">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">실험의 예시 자료에서 강릉의 날씨를 일기 예보관처럼 세 문장으로 말해 보자. 문장마다 어느 자료에서 무엇을 봤는지 넣는다.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">일기도를 보면 강릉은 서쪽에 있는 저기압의 가장자리에 있고, 기압은 약 1009 hPa예요. 위성 영상을 보면 강릉 위에 두꺼운 구름이 하얗게 덮여 있어요. 하지만 레이더 영상에는 색이 없으니 지금 비는 오지 않고 흐린 날씨예요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 실험의 예시 자료에서 서해 먼바다(지도 서쪽 끝)는 위성 영상에 두꺼운 구름이 하얗게 보이는데, 레이더 영상에는 아무 색도 없다. 이곳에 지금 비가 오지 않는다고 말할 수 있을까? 까닭과 함께 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">말할 수 없어요. 그곳은 빗금이 그어진 레이더 범위 밖이라, 전파가 닿지 않아 비가 와도 레이더 영상에 나타나지 않아요. 구름이 두꺼우니 비가 올 수도 있어요. 레이더가 닿지 않는 곳은 위성 영상이나 섬·배의 관측처럼 다른 자료를 함께 봐야 해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">레이더 영상으로 지금 비가 오는 곳을 알 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">위성 영상에서 흰 구름이 보이는 곳에는 모두 비가 온다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">맑음은 하늘에 구름이 하나도 없는 날씨다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">일기도는 같은 시각에 여러 곳에서 관측한 자료로 그린다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:36px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 일기도 · 기압 배치</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>같은 시각 여러 곳에서 관측한 기압으로 그림 · 등압선, 저기압·고기압, 전선</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 위성은 구름, 레이더는 비</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>위성(가시) 영상: 구름이 두꺼울수록 하얗게 · 레이더 영상: 빗방울에 되돌아온 전파 → 지금 비가 오는 곳과 세기</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 세 자료를 함께</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>구름이 있어도 비가 안 올 수 있음 · 구름이 조금 있어도 맑음 · 함께 읽어야 날씨를 해석</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">더 해 보기 (제안)</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">내일 우리 동네 날씨를 직접 예보해 볼까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 일기도는 같은 시각에 여러 곳에서 관측한 기압으로 그려요. 등압선과 저기압, 고기압, 전선을 그려 기압 배치를 알려 줘요. (2단계) 위성 영상은 인공위성이 우주에서 구름을 찍은 것이에요. 가시 영상에서는 구름이 두꺼울수록 하얗게 보여요. 레이더 영상은 땅의 레이더가 쏜 전파가 빗방울에 부딪쳐 되돌아온 것을 나타내, 지금 비가 오는 곳과 세기를 알려 줘요. (3단계) 구름이 있어도 비가 오지 않는 곳이 있고, 구름이 조금 있어도 맑음이에요. 그래서 세 자료를 함께 읽어야 날씨를 바르게 해석할 수 있어요. (4단계) 이제 날씨누리에서 내일 우리 동네 날씨를 직접 예보해 볼까요? 이것으로 날씨와 기후 변화 단원을 마쳐요.</div>
+</section>
+
+
+<!-- ============ 도전 풀이 · 레이더가 닿지 않는 곳 ============ -->
+<section class="scene s-dark" id="sc-ch-range" data-title="도전 풀이 · 레이더가 닿지 않는 곳" data-sec="14">
+  <div class="head"><div class="tag">도전 · 더 해 보기</div><h1>레이더에 색이 없으면 비가 안 올까?</h1></div>
+  <canvas id="rangeCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">서해 먼바다에는 위성 영상에 두꺼운 구름이 하얗게 보이는데, 레이더 영상에는 아무 색이 없어요. 비가 오지 않는다고 말할 수 있을까요?</div></div>
+  <div class="abs card st" data-s="1" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">힌트: 레이더 전파는 어디까지 닿을까요? 빗금은 무엇을 뜻했나요?</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">그곳은 <b>레이더 범위 밖</b>이라 비가 와도 보이지 않아요. 색이 없다고 비가 없는 것이 아니에요. <b>다른 자료</b>를 함께 봐야 해요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">꾸민 예시예요. 레이더가 닿는 거리와 전파 모습은 간단히 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도전 문제의 풀이예요. 서해 먼바다에는 위성 영상에 두꺼운 구름이 하얗게 보이는데, 레이더 영상에는 아무 색이 없어요. 이곳에 비가 오지 않는다고 말할 수 있을까요? (1단계) 힌트예요. 레이더 전파는 어디까지 닿을까요? 실험에서 빗금은 무엇을 뜻했나요? (2단계) 그곳은 레이더 전파가 닿지 않는 범위 밖이에요. 비가 와도 레이더 영상에 나타나지 않으니, 색이 없다고 비가 없다고 말할 수 없어요. 구름이 두꺼우니 비가 올 수도 있어요. 위성 영상이나 섬과 배의 관측처럼 다른 자료를 함께 봐야 해요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"14": "일기도 해석"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   날씨와 기후 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 날씨와 기후 변화 14차시 「일기도 · 위성 영상 · 레이더 영상 해석」 실험 core (교사 화면 · 학생 태블릿 · 게임 공용, 전역 WX14)
+   - make(spec|seed) : 같은 시각의 예시 날씨 하나(기압 배치 · 구름 · 비)를 만든다. 세 자료는 모두 이 한 상황에서 나온다.
+   - render(S, 'chart'|'sat'|'radar', s) : 그 상황의 일기도 · 위성 영상(가시) · 레이더 영상을 그림으로 만든다(한 번 만들어 두고 다시 씀).
+   - createLayers : 겹쳐 보기 창. 가운데 칸막이를 좌우로 끌어 왼쪽은 일기도, 오른쪽은 위성 또는 레이더로 본다.
+                    관측 핀을 끌어 놓은 곳의 기압 · 구름 · 비를 표에 모으고, 맑음 · 흐림 · 비를 고른다.
+   과학 약속
+   · 세 자료는 같은 시각의 한 상황: 저기압 둘레에 구름이 많고, 비는 두꺼운 구름 아래에서만 온다(구름이 있어도 비가 안 오는 곳이 있다).
+   · 일기도 = 같은 시각에 여러 곳에서 잰 값으로 그린 기압 배치(등압선 · 저 · 고). 단위 hPa.
+   · 위성 영상은 가시 영상으로 그린다: 구름이 두꺼울수록 더 하얗게 보인다. (적외 영상은 구름 꼭대기 높이 → 「더 알아보기」 한 줄만)
+   · 레이더 영상 = 땅의 레이더가 쏜 전파가 빗방울에 부딪쳐 돌아온 것 → 지금 비가 오는 곳과 세기(파랑·초록 약함, 노랑·빨강 강함).
+     레이더가 닿는 범위 밖은 비가 와도 보이지 않는다.
+   · 맑음은 구름이 하나도 없다는 뜻이 아니다(구름이 조금 있어도 맑음). 숫자 기준은 쓰지 않는다.
+   · 지도와 해안선은 새로 간단히 그린 것, 모든 값은 꾸민 예시. 전선 · 일기 기호(풍향 · 풍속) · 강수량 수치 · 태풍은 다루지 않음.
+   공통 틀(실험): step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · reveal(n) · 캔버스 1120×760
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function tagBox(c, s, x, y, col, px, bg, al) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 20, x0 = al === 'left' ? x : al === 'right' ? x - w : x - w / 2; rr(c, x0, y - px * 1.05, w, px * 1.5, 8, bg || 'rgba(10,14,22,.85)'); txt(c, s, x0 + w / 2, y, col, px); return w; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function nz(x, y) { return .5 * Math.sin(x * .031 + y * .017 + 1.3) + .3 * Math.sin(x * .013 - y * .041) + .2 * Math.sin(x * .057 + y * .049 + 2.1); }  /* 구름 가장자리를 울퉁불퉁하게 */
+function sm(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function hsh(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function rng(seed) { var a = (seed >>> 0) || 1; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function puff(c, x, y, r, a, tint) { if (a < .02 || r < 1) return; var g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.65, (tint || 'rgba(220,226,234,') + a * .9 + ')'); g.addColorStop(1, (tint || 'rgba(210,218,228,') + '0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function hand(c, x, y, s, col) { s = s || 1; c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col || '#ffd60a'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(-11, -4, 22, 24, 7); c.fill(); c.stroke(); [[-10, -16], [-4, -22], [2, -22], [8, -18]].forEach(function (p) { c.beginPath(); c.roundRect(p[0], p[1], 5.5, 22, 3); c.fill(); c.stroke(); }); c.restore(); }
+
+/* ---------- 지도 (새로 간단히 그린 한반도 둘레 · 지도 좌표 700×560, 위가 북쪽) ---------- */
+var MW = 700, MH = 560;
+var LAND = [[205, 0], [470, 0], [455, 60], [440, 110], [448, 160], [462, 210], [470, 260], [478, 310], [486, 360], [480, 400], [462, 425], [430, 438], [400, 445], [370, 440], [345, 452], [320, 448], [295, 455], [272, 440],
+  [280, 410], [262, 380], [275, 345], [258, 310], [270, 275], [255, 240], [262, 205], [245, 175], [255, 150], [235, 120], [225, 80], [200, 50]];
+var WEST = [[0, 0], [70, 0], [92, 70], [62, 150], [84, 235], [44, 330], [0, 370]];          /* 서쪽 대륙 가장자리 */
+var EAST = [[560, 560], [598, 478], [646, 438], [700, 418], [700, 560]];                     /* 남동쪽 섬 */
+var JEJU = { x: 318, y: 520, rx: 40, ry: 17 };
+var CITIES = [{ n: '서울', x: 292, y: 162 }, { n: '강릉', x: 430, y: 170 }, { n: '대전', x: 320, y: 272 }, { n: '대구', x: 412, y: 330 }, { n: '광주', x: 300, y: 400 }, { n: '부산', x: 452, y: 412 }, { n: '제주', x: 318, y: 520 }];
+var RADARS = [[268, 168], [430, 150], [300, 335], [440, 385], [330, 505]], RR = 150;
+function covered(x, y) { for (var i = 0; i < RADARS.length; i++) if (Math.hypot(x - RADARS[i][0], y - RADARS[i][1]) < RR) return true; return false; }
+function poly(c, P, ox, oy, s) { c.beginPath(); P.forEach(function (p, i) { var X = ox + p[0] * s, Y = oy + p[1] * s; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); }
+function lands(c, ox, oy, s, fill, stroke, lw) { [LAND, WEST, EAST].forEach(function (P) { poly(c, P, ox, oy, s); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } });
+  c.beginPath(); c.ellipse(ox + JEJU.x * s, oy + JEJU.y * s, JEJU.rx * s, JEJU.ry * s, -.1, 0, 6.2832); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
+
+/* ---------- 상황 만들기 ----------
+   spec = { L:{x,y,d,R}, H:{x,y,d,R}, B:[{x,y,a,r}] }  (B: 따로 떠 있는 구름 덩어리, a < .6 이면 얇은 구름 · 비 없음) */
+function make(spec) {
+  if (typeof spec === 'number') spec = gen(spec);
+  var L = spec.L, H = spec.H, B = spec.B || [];
+  var S = { spec: spec, L: L, H: H, B: B, cache: {} };
+  S.p = function (x, y) { var a = x - L.x, b = y - L.y, e = x - H.x, f = y - H.y; return 1012 - L.d * Math.exp(-(a * a + b * b) / (L.R * L.R)) + H.d * Math.exp(-(e * e + f * f) / (H.R * H.R)); };
+  /* 구름: 저기압 둘레(동쪽으로 조금 치우침) + 따로 뜬 구름. 고기압 가까이는 걷힘 */
+  S.c = function (x, y) { var a = x - L.x - 28, b = y - L.y, def = L.d * Math.exp(-(a * a + b * b) / (L.R * L.R * .8)) * (1 + .14 * nz(x, y)), v = sm((def - 4) / 7);
+    B.forEach(function (o) { var dx = x - o.x, dy = y - o.y; v = Math.max(v, o.a * Math.exp(-(dx * dx + dy * dy) / (o.r * o.r) * (1 - .25 * nz(x + o.x, y)))); });
+    var e = x - H.x, f = y - H.y; v *= 1 - .6 * Math.exp(-(e * e + f * f) / (H.R * H.R * .5)); return clamp(v, 0, 1); };
+  /* 비 세기 0~1 : 저기압 한가운데의 아주 두꺼운 구름 아래, 또는 비를 품은 구름 덩어리(w) 아래에서만. 두꺼운 구름이어도 비가 없는 곳이 남는다 */
+  S.ri = function (x, y) { var a = x - L.x - 28, b = y - L.y, def = L.d * Math.exp(-(a * a + b * b) / (L.R * L.R * .8)) * (1 + .14 * nz(x, y)), v = sm((def - 8.5) / 5);
+    B.forEach(function (o) { if (!o.w) return; var dx = x - o.x, dy = y - o.y; v = Math.max(v, o.w * sm((Math.exp(-(dx * dx + dy * dy) / (o.r * o.r)) - .55) / .3)); });
+    return Math.min(v, sm((S.c(x, y) - .6) / .15)); };
+  S.at = function (x, y) { var p = S.p(x, y), cv = S.c(x, y), ri = S.ri(x, y), cov = covered(x, y), cl = cv < .2 ? 0 : cv < .6 ? 1 : 2, rl = ri < .04 ? 0 : ri < .55 ? 1 : 2;
+    return { p: p, c: cv, ri: ri, cov: cov, cl: cl, rl: rl, wx: rl ? 2 : cl === 2 ? 1 : 0 }; };
+  S.city = function (i) { var C = CITIES[i], o = S.at(C.x, C.y); o.n = C.n; o.i = i; o.dL = Math.hypot(C.x - L.x, C.y - L.y); return o; };
+  return S;
+}
+/* 문제용 무작위 상황 (같은 seed → 같은 상황) */
+function gen(seed) { var R = rng(seed), L, H, k;
+  L = { x: 150 + R() * 340, y: 90 + R() * 320, d: 9 + R() * 7, R: 160 + R() * 50 };
+  for (k = 0; k < 30; k++) { H = { x: 60 + R() * 600, y: 50 + R() * 480, d: 6 + R() * 6, R: 200 + R() * 60 }; if (Math.hypot(H.x - L.x, H.y - L.y) > 300) break; }
+  var B = [], n = 1 + Math.floor(R() * 3);
+  for (k = 0; k < 12 && B.length < n; k++) { var th = R() < .5, b = { x: 230 + R() * 270, y: 120 + R() * 400, a: th ? .72 + R() * .2 : .32 + R() * .2, r: 45 + R() * 30, w: th && R() < .4 ? .5 + R() * .5 : 0 };
+    if (Math.hypot(b.x - L.x, b.y - L.y) > 200 && Math.hypot(b.x - H.x, b.y - H.y) > 120) B.push(b); }
+  if (R() < .5) B.push({ x: 70 + R() * 50, y: 220 + R() * 160, a: .95, r: 55 + R() * 20, w: 1 });   /* 서해 먼바다 두꺼운 비구름(레이더 범위 밖) */
+  return { L: L, H: H, B: B };
+}
+/* 실험 · 개념 장면에 쓰는 정해진 예시 */
+var LAB = { L: { x: 215, y: 205, d: 14, R: 200 }, H: { x: 600, y: 470, d: 10, R: 240 }, B: [{ x: 440, y: 160, a: .85, r: 60 }, { x: 412, y: 335, a: .45, r: 55 }, { x: 92, y: 300, a: .95, r: 62, w: 1 }] };
+
+/* ---------- 세 자료 그리기 (지도 좌표 → 배율 s, 미리 그려 두고 다시 씀) ---------- */
+var K = 2;  /* 미리 그린 그림의 해상도 배율 */
+function off(w, h) { var o = document.createElement('canvas'); o.width = Math.round(w * K); o.height = Math.round(h * K); var c = o.getContext('2d'); c.scale(K, K); return [o, c]; }
+function isobars(S) { if (S.cache.iso) return S.cache.iso; var st = 8, nx = MW / st, ny = MH / st, G = [], i, j, out = [];
+  for (j = 0; j <= ny; j++) { G.push([]); for (i = 0; i <= nx; i++) G[j].push(S.p(i * st, j * st)); }
+  for (var Lv = 992; Lv <= 1028; Lv += 4) { var segs = [];
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var v = [G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i]], P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], cut = [];
+      for (var e = 0; e < 4; e++) { var a = v[e], b = v[(e + 1) % 4]; if ((a - Lv) * (b - Lv) < 0) { var u = (Lv - a) / (b - a), pa = P[e], pb = P[(e + 1) % 4]; cut.push([lerp(pa[0], pb[0], u) * st, lerp(pa[1], pb[1], u) * st]); } }
+      if (cut.length === 2) segs.push(cut); else if (cut.length === 4) { segs.push([cut[0], cut[1]]); segs.push([cut[2], cut[3]]); } }
+    if (segs.length) out.push({ L: Lv, segs: segs }); }
+  var placed = [[S.L.x, S.L.y], [S.H.x, S.H.y]].concat(CITIES.map(function (C) { return [C.x, C.y]; }));
+  out.forEach(function (o) { var best = null, bd = -1; o.segs.forEach(function (sg) { var mx = (sg[0][0] + sg[1][0]) / 2, my = (sg[0][1] + sg[1][1]) / 2; if (mx < 30 || mx > MW - 30 || my < 24 || my > MH - 24) return;
+      var dm = 1e9; placed.forEach(function (p) { dm = Math.min(dm, Math.hypot(p[0] - mx, p[1] - my)); }); if (dm > bd) { bd = dm; best = [mx, my]; } }); o.lab = best; if (best) placed.push(best); });
+  S.cache.iso = out; return out; }
+function render(S, kind, s) {
+  var key = kind + ':' + s; if (S.cache[key]) return S.cache[key];
+  var w = MW * s, h = MH * s, oc = off(w, h), o = oc[0], c = oc[1];
+  if (kind === 'chart') {
+    c.fillStyle = '#e9eef2'; c.fillRect(0, 0, w, h); lands(c, 0, 0, s, '#d5dcc4', '#8a9784', 1.6);
+    c.strokeStyle = '#2c2c2e'; c.lineWidth = 1.8; c.lineCap = 'round';
+    var iso = isobars(S); iso.forEach(function (o2) { c.beginPath(); o2.segs.forEach(function (sg) { c.moveTo(sg[0][0] * s, sg[0][1] * s); c.lineTo(sg[1][0] * s, sg[1][1] * s); }); c.stroke(); });
+    iso.forEach(function (o2) { if (o2.lab) tagBox(c, o2.L + '', o2.lab[0] * s, o2.lab[1] * s + 6, '#1c1c1e', 14, 'rgba(233,238,242,.95)'); });
+    [[S.L, '저', '#c81e1e'], [S.H, '고', '#1a4fc4']].forEach(function (q) { var x = clamp(q[0].x, 20, MW - 20) * s, y = clamp(q[0].y, 24, MH - 10) * s; txt(c, q[1], x, y + 14, q[2], 40 * Math.max(.8, s), 'center', 900); });
+  } else if (kind === 'sat' || kind === 'cloud') {   /* cloud: 구름만(배경 없음) · 표지에서 땅 위로 흘려 보낼 때 */
+    if (kind === 'sat') { c.fillStyle = '#081320'; c.fillRect(0, 0, w, h); lands(c, 0, 0, s, '#1f2b1d', null); }
+    var st = 13; for (var y = 4; y < MH; y += st) for (var x = 4; x < MW; x += st) { var i = x * 7 + y * 13, jx = x + (hsh(i) - .5) * 10, jy = y + (hsh(i + 1) - .5) * 10, a = S.c(jx, jy) * (.88 + .2 * hsh(i + 5));
+      if (a > .06) puff(c, jx * s, jy * s, (8 + 8 * a + hsh(i + 2) * 4) * s, Math.min(.95, Math.pow(a, 1.35) * 1.05), a > .6 ? 'rgba(238,242,248,' : 'rgba(150,160,176,'); }
+  } else {
+    c.fillStyle = '#0e1218'; c.fillRect(0, 0, w, h);
+    /* 범위 밖 빗금: 전체에 빗금을 긋고, 레이더가 닿는 곳만 다시 칠한다 */
+    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 2; for (var q = -h; q < w; q += 16) { c.beginPath(); c.moveTo(q, h); c.lineTo(q + h, 0); c.stroke(); }
+    c.beginPath(); RADARS.forEach(function (r) { c.moveTo((r[0] + RR) * s, r[1] * s); c.arc(r[0] * s, r[1] * s, RR * s, 0, 6.2832); }); c.fillStyle = '#18202b'; c.fill();
+    lands(c, 0, 0, s, null, '#5b6672', 1.8);
+    var g = 5; for (y = 0; y < MH; y += g) for (x = 0; x < MW; x += g) { var cx = x + g / 2, cy = y + g / 2; if (!covered(cx, cy)) continue; var ri = S.ri(cx, cy); if (ri < .04) continue;
+      c.fillStyle = ri < .3 ? '#3e9dff' : ri < .55 ? '#35c46a' : ri < .8 ? '#ffd60a' : '#ff453a'; c.fillRect(x * s, y * s, g * s + .6, g * s + .6); }
+    /* 레이더 범위의 바깥 테두리만 점선으로 */
+    c.save(); c.setLineDash([7, 6]); c.strokeStyle = 'rgba(200,210,224,.6)'; c.lineWidth = 1.6; c.beginPath();
+    RADARS.forEach(function (r, ri0) { var on = false; for (var k = 0; k <= 180; k++) { var an = k / 180 * 6.2832, px = r[0] + RR * Math.cos(an), py = r[1] + RR * Math.sin(an), inside = false;
+      RADARS.forEach(function (o, j) { if (j !== ri0 && Math.hypot(px - o[0], py - o[1]) < RR - .5) inside = true; });
+      if (!inside) { if (on) c.lineTo(px * s, py * s); else c.moveTo(px * s, py * s); on = true; } else on = false; } }); c.stroke(); c.restore();
+  }
+  S.cache[key] = o; return o; }
+function drawData(c, S, kind, ox, oy, s) { var o = render(S, kind, s); c.drawImage(o, ox, oy, MW * s, MH * s); }
+/* 도시 이름 (모든 자료 위에) : hl = 강조할 도시 번호 목록 */
+function drawCities(c, ox, oy, s, light, hl, px) { px = px || 17;
+  CITIES.forEach(function (C, i) { var x = ox + C.x * s, y = oy + C.y * s, on = hl && hl.indexOf(i) >= 0;
+    dot(c, x, y, on ? 7 : 5, on ? '#ffd60a' : (light ? '#1c1c1e' : '#fff')); c.strokeStyle = light ? '#fff' : '#000'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, on ? 7 : 5, 0, 6.2832); c.stroke();
+    var right = C.x < 380 && C.n !== '제주'; tagBox(c, C.n, x + (right ? -10 : 10), y - 8, on ? '#1c1c1e' : (light ? '#1c1c1e' : '#fff'), px, on ? 'rgba(255,214,10,.95)' : (light ? 'rgba(255,255,255,.88)' : 'rgba(10,14,22,.78)'), right ? 'right' : 'left'); }); }
+var NAMES = { chart: '일기도', sat: '위성 영상(가시)', radar: '레이더 영상' };
+var CLW = ['구름 거의 없음', '얇은 구름 조금', '두꺼운 구름'], RLW = ['비 없음', '약한 비', '강한 비'], WXW = ['맑음', '흐림', '비'];
+/* 레이더 범례 */
+function radarLegend(c, x, y, px) { px = px || 16; var cols = ['#3e9dff', '#35c46a', '#ffd60a', '#ff453a'], w = 40;
+  txt(c, '약함', x, y + px * .4 + 18, '#e5e5ea', px, 'left', 800); cols.forEach(function (k, i) { rr(c, x + 44 + i * (w + 4), y, w, 22, 5, k); }); txt(c, '강함', x + 44 + 4 * (w + 4) + 4, y + px * .4 + 18 - 9 + 9, '#e5e5ea', px, 'left', 800); }
+
+/* ============================================================
+   겹쳐 보기 창 (실험)
+   ============================================================ */
+function createLayers() {
+  var W = 1120, H = 760, out = [], S0 = make(LAB), St, t = 0;
+  var s = .96, MX = 14, MY = 78, MWs = MW * s, MHs = MH * s;           /* 지도 674×538 */
+  var PX = 706, PW = 400;                                              /* 오른쪽 칸 */
+  var DOCK = { x: PX + PW / 2, y: 150 };
+  function reset() { St = { dv: MWs / 2, kind: 'sat', drag: null, pin: null, cells: null, tries: 0, picked: null, n: 0, rows: [], tip: '', tipT: 0, ever: false, foundDry: false, reveal: St ? St.reveal : 0 }; }
+  reset();
+  function step(dt) { t += dt; if (St.tipT > 0) St.tipT -= dt; }
+  function look() { var P = St.pin; if (!P) return; var mx = (P.x - MX) / s, my = (P.y - MY) / s, A = S0.at(mx, my), left = P.x - MX < St.dv;
+    if (!St.cells) St.cells = { a: A };
+    if (left) St.cells.p = 1; else if (St.kind === 'sat') St.cells.c = 1; else St.cells.r = 1; }
+  function done() { var k = St.cells; return k && k.p && k.c && k.r; }
+  var BT = [{ k: 'sat', x: 330, w: 160 }, { k: 'radar', x: 502, w: 180 }];
+  function draw(c) {
+    c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+    /* 위 단추: 오른쪽 자료 고르기 */
+    txt(c, '왼쪽: 일기도', MX + 4, 46, '#e5e5ea', 20, 'left', 800); txt(c, '오른쪽:', 318, 46, '#e5e5ea', 20, 'right', 800);
+    BT.forEach(function (b) { var on = St.kind === b.k; rr(c, b.x, 18, b.w, 42, 12, on ? '#0A84FF' : 'rgba(255,255,255,.1)'); if (!on) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke(); } txt(c, (on ? '✓ ' : '') + (b.k === 'sat' ? '위성 영상' : '레이더 영상'), b.x + b.w / 2, 46, '#fff', 20, 'center', 800); });
+    /* 지도: 칸막이 왼쪽 일기도, 오른쪽 위성/레이더 */
+    var dvx = MX + St.dv;
+    c.save(); rr(c, MX, MY, MWs, MHs, 14); c.clip();
+    c.save(); c.beginPath(); c.rect(MX, MY, St.dv, MHs); c.clip(); drawData(c, S0, 'chart', MX, MY, s); drawCities(c, MX, MY, s, true); c.restore();
+    c.save(); c.beginPath(); c.rect(dvx, MY, MWs - St.dv, MHs); c.clip(); drawData(c, S0, St.kind, MX, MY, s); drawCities(c, MX, MY, s, false); c.restore();
+    if (St.reveal) { CITIES.forEach(function (C, i) { var A = S0.city(i), x = MX + C.x * s, y = MY + C.y * s; tagBox(c, WXW[A.wx], x, y + 30, A.wx === 2 ? '#9fd0ff' : A.wx === 1 ? '#e5e5ea' : '#ffd60a', 17, 'rgba(10,14,22,.9)'); }); }
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; rr(c, MX, MY, MWs, MHs, 14); c.stroke();
+    /* 칸막이 손잡이 */
+    c.fillStyle = '#ffd60a'; c.fillRect(dvx - 2.5, MY, 5, MHs); var hy = MY + MHs - 46; dot(c, dvx, hy, 26, '#ffd60a'); c.strokeStyle = '#1c1c1e'; c.lineWidth = 2; c.beginPath(); c.arc(dvx, hy, 26, 0, 6.2832); c.stroke();
+    txt(c, '◀ ▶', dvx, hy + 7, '#1c1c1e', 18, 'center', 900);
+    if (!St.ever) hand(c, dvx + 20, hy + 26, 1.2);
+    /* 시각 표시 (UTC → 우리나라 시각) */
+    tagBox(c, '06:00 UTC = 우리나라 15:00', MX + MWs - 10, MY + 30, '#fff', 16, 'rgba(10,14,22,.82)', 'right');
+    /* 아래 설명 줄 */
+    var ly = MY + MHs + 32;
+    if (St.kind === 'radar') { radarLegend(c, MX + 330, ly - 22, 17); txt(c, '빗금 = 레이더가 닿지 않는 곳', MX + 4, ly, 'rgba(255,255,255,.85)', 17, 'left', 700); }
+    else txt(c, '위성(가시) 영상: 구름이 두꺼울수록 더 하얗게 보여요', MX + 4, ly, 'rgba(255,255,255,.85)', 17, 'left', 700);
+    txt(c, '지도는 간단히 그린 것 · 세 자료는 같은 시각의 꾸민 예시 · 기압 단위 hPa', MX + 4, ly + 34, 'rgba(255,255,255,.62)', 15, 'left', 700);
+    /* 오른쪽 칸: 관측 핀 기록 */
+    rr(c, PX, 18, PW, 724, 16, 'rgba(255,255,255,.06)');
+    txt(c, '관측 핀', PX + PW / 2, 56, '#fff', 24, 'center', 900);
+    txt(c, St.pin ? '핀을 다른 곳으로 옮겨도 돼요' : '노란 핀을 지도로 끌어 놓아요', PX + PW / 2, 88, St.pin ? '#a1a1a8' : '#ffd60a', 17, 'center', 800);
+    if (!St.pin || St.drag === 'pin') { rr(c, DOCK.x - 60, DOCK.y - 48, 120, 96, 14, 'rgba(255,214,10,.08)'); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,214,10,.5)'; c.stroke(); c.setLineDash([]); }
+    var P = St.pin || DOCK; pinIcon(c, P.x, P.y);
+    if (!St.pin && St.ever) hand(c, DOCK.x + 26, DOCK.y + 34, 1.2);
+    var k = St.cells, A = k && k.a, Y0 = 212;
+    var rows = [['기압', 'p', '일기도에서 읽어요', A && (Math.round(A.p) + ' hPa')], ['구름', 'c', '위성 영상에서 읽어요', A && CLW[A.cl]], ['비', 'r', '레이더 영상에서 읽어요', A && (A.cov ? RLW[A.rl] : '레이더 범위 밖')]];
+    rows.forEach(function (r, i) { var y = Y0 + i * 92, got = k && k[r[1]]; rr(c, PX + 14, y, PW - 28, 80, 12, got ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.03)');
+      txt(c, r[0], PX + 54, y + 50, '#ffd60a', 24, 'center', 900);
+      if (got) txt(c, r[3], PX + 100, y + 50, '#fff', 23, 'left', 900); else { txt(c, '?', PX + 100, y + 38, 'rgba(255,255,255,.45)', 24, 'left', 900); txt(c, r[2], PX + 100, y + 64, '#a1a1a8', 15, 'left', 700); } });
+    /* 날씨 고르기 */
+    var by = Y0 + 3 * 92 + 10, ok = done();
+    txt(c, '이 곳의 날씨는?', PX + PW / 2, by + 26, ok ? '#fff' : 'rgba(255,255,255,.35)', 21, 'center', 900);
+    WXW.forEach(function (w, i) { var x = PX + 18 + i * 124, sel = St.picked === i; rr(c, x, by + 42, 116, 66, 14, !ok ? 'rgba(255,255,255,.04)' : sel ? '#0A84FF' : 'rgba(255,255,255,.12)'); txt(c, w, x + 58, by + 86, ok ? '#fff' : 'rgba(255,255,255,.3)', 24, 'center', 900); });
+    if (k && !ok && St.pin) txt(c, '칸막이를 끌어 세 자료를 모두 핀 위에 비춰 봐요', PX + PW / 2, by + 138, '#ffd60a', 16, 'center', 800);
+    txt(c, '기록한 곳 ' + St.n + '곳', PX + PW / 2, 724, '#a1a1a8', 18, 'center', 800);
+    if (St.reveal) { rr(c, PX + 14, 616, PW - 28, 78, 12, 'rgba(10,14,22,.92)'); txt(c, '비 = 레이더 색 · 구름 = 위성의 흰색', PX + PW / 2, 648, '#ffd60a', 18, 'center', 900); txt(c, '구름이 있어도 비가 안 오는 곳이 있어요', PX + PW / 2, 678, '#ffd60a', 17, 'center', 800); }
+    if (St.tipT > 0 && St.tip) tagBox(c, St.tip, MX + MWs / 2, MY + MHs - 96, '#ff9f0a', 18);
+  }
+  function pinIcon(c, x, y) { c.save(); c.translate(x, y); c.fillStyle = '#ffd60a'; c.strokeStyle = '#1c1c1e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-6, -10, -16, -18, -16, -30); c.arc(0, -30, 16, Math.PI, 0); c.bezierCurveTo(16, -18, 6, -10, 0, 0); c.fill(); c.stroke(); dot(c, 0, -30, 6, '#1c1c1e'); c.restore(); }
+  function inMap(x, y) { return x > MX && x < MX + MWs && y > MY && y < MY + MHs; }
+  function down(x, y) {
+    for (var i = 0; i < BT.length; i++) { var b = BT[i]; if (x > b.x && x < b.x + b.w && y > 18 && y < 60) { St.kind = b.k; look(); return true; } }
+    var P = St.pin || DOCK; if (Math.hypot(x - P.x, y - (P.y - 24)) < 34) { St.drag = 'pin'; St.ever = true; return true; }
+    var dvx = MX + St.dv; if (Math.abs(x - dvx) < 30 && y > MY && y < MY + MHs) { St.drag = 'dv'; St.ever = true; return true; }
+    var by = 212 + 3 * 92 + 10; if (done() && y > by + 42 && y < by + 108) { for (i = 0; i < 3; i++) { var bx = PX + 18 + i * 124; if (x > bx && x < bx + 116) { pick(i); return true; } } }
+    if (inMap(x, y)) { St.drag = 'dv'; St.dv = clamp(x - MX, 0, MWs); look(); St.ever = true; return true; }
+    return false; }
+  function move(x, y) { if (St.drag === 'dv') { St.dv = clamp(x - MX, 0, MWs); look(); } else if (St.drag === 'pin') { St.pinTmp = { x: x, y: y }; St.pin = { x: clamp(x, 0, W), y: clamp(y, 30, H) }; } }
+  function up() { if (St.drag === 'pin') { var P = St.pin; if (P && inMap(P.x, P.y - 2)) { St.cells = null; St.tries = 0; St.picked = null; look(); }
+      else { St.pin = null; St.cells = null; St.tip = '핀은 지도 위에 놓아요'; St.tipT = 1.6; } }
+    St.drag = null; }
+  function pick(i) { var A = St.cells.a, ans = A.wx, outR = !A.cov, good = i === ans || (outR && A.cl === 2 && i >= 1);
+    St.picked = i;
+    var where = St.pin ? spot(St.pin) : '';
+    if (good) { St.n++; var line = '<b>' + where + '</b> · ' + Math.round(A.p) + ' hPa · ' + CLW[A.cl] + ' · ' + (A.cov ? RLW[A.rl] : '레이더 범위 밖') + ' → <b>' + WXW[i] + '</b> ✓';
+      if (outR && A.cl === 2) line += ' (레이더가 닿지 않아 비가 오는지는 알 수 없어요)';
+      out.push(line); if (A.cl >= 1 && A.rl === 0 && A.cov && !St.foundDry) { St.foundDry = true; out.push('구름은 있는데 레이더에 색이 없는 곳을 찾았어요. 이곳에는 비가 오지 않아요.'); }
+      St.tip = '맞아요!'; St.tipT = 1.2; St.cells = null; St.pin = null; St.picked = null; St.tries = 0; return; }
+    St.tries++;
+    if (St.tries === 1) { St.tip = ans === 2 ? '힌트: 레이더에 색이 있으면 비가 와요' : A.cl === 0 || A.cl === 1 && ans === 0 ? '힌트: 구름이 조금 있어도 맑음일 수 있어요' : '힌트: 두꺼운 구름인데 레이더에 색이 없다면?'; St.tipT = 2.4; }
+    else { St.tip = '정답은 「' + WXW[ans] + '」이에요. ' + (ans === 2 ? '레이더에 색이 있어요.' : ans === 1 ? '두꺼운 구름이 덮였지만 비는 없어요.' : '구름이 거의 없거나 조금뿐이에요.'); St.tipT = 3;
+      St.n++; out.push('<b>' + where + '</b> · ' + CLW[A.cl] + ' · ' + (A.cov ? RLW[A.rl] : '레이더 범위 밖') + ' → <b>' + WXW[ans] + '</b> (정답 보고 기록)'); St.cells = null; St.pin = null; St.picked = null; St.tries = 0; } }
+  function spot(P) { var mx = (P.x - MX) / s, my = (P.y - MY) / s, best = null, bd = 1e9; CITIES.forEach(function (C) { var d = Math.hypot(C.x - mx, C.y - my); if (d < bd) { bd = d; best = C; } });
+    if (bd < 40) return best.n; var land = false; [LAND].forEach(function (Pp) { land = land || inPoly(Pp, mx, my); }); if (!land && mx < 230) return '서해 ' + (covered(mx, my) ? '바다' : '먼바다'); if (!land && mx > 440) return '동해 바다'; if (!land) return '남해 바다'; return best.n + ' 둘레'; }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: St.n, dry: St.foundDry, reveal: St.reveal }; }, reveal: function (v) { St.reveal = v; } };
+}
+function inPoly(P, x, y) { var ins = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; }
+
+window.WX14 = { make: make, gen: gen, LAB: LAB, render: render, drawData: drawData, drawCities: drawCities, radarLegend: radarLegend, lands: lands, covered: covered,
+  CITIES: CITIES, RADARS: RADARS, RR: RR, MW: MW, MH: MH, NAMES: NAMES, CLW: CLW, RLW: RLW, WXW: WXW, rng: rng, puff: puff, hand: hand, inPoly: inPoly, LAND: LAND,
+  createLayers: createLayers };
+})();
+
+/* 날씨와 기후 변화 14차시 「일기도·위성 영상·레이더 영상 해석」 · 장면 그림과 실험 연결
+   실험: wx14-core.js 의 WX14.createLayers(칸막이를 끌어 같은 시각의 세 자료 겹쳐 읽기, 관측 핀으로 맑음·흐림·비 정하기)
+   과학 약속: 일기도 = 같은 시각 여러 곳의 관측값(기압 등)을 모아 그린 지도 → 기압 배치(등압선, 고기압·저기압, 전선).
+   위성 영상(가시) = 햇빛이 구름에 되비친 것을 우주에서 찍음 → 구름이 두꺼울수록 하얗게. (적외 영상은 더 알아보기 한 줄)
+   레이더 영상 = 땅의 레이더가 쏜 전파가 빗방울에 부딪쳐 되돌아온 것 → 지금 비가 오는 곳과 세기. 전파가 닿지 않는 곳은 보이지 않음.
+   맑음·흐림은 구름이 하늘을 덮은 정도로 나눔: 구름이 조금 있어도 맑음, 많이 덮여도 비가 없으면 흐림.
+   세 자료의 예시는 같은 시각을 꾸민 것(실제 기상청 자료 아님). 동영상 촬영, 일기도 기호 외우기, 예보 계산은 다루지 않음.
+   도전(정리 뒤): 레이더 범위 밖의 두꺼운 구름 → 색이 없다고 비가 없는 것이 아님.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center';e.textContent='— 처음으로 —';log.appendChild(e)}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+function byStep(at){var mine=false;return function(core,s){var i=core.info();if(s>=at){if(!i.reveal){core.reveal(1);mine=true}}else if(mine){core.reveal(0);mine=false}}}
+bindLab('sc-layers','#layersCv','#layersLog','#layersRe',function(){return WX14.createLayers()},byStep(2));
+}catch(e){console.error(e)}
+
+try{
+function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
+  draw(c,W,H,0,0);reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(c,W,H,0,s)}})}
+function clip(c,x,y,w,h){c.save();c.beginPath();c.roundRect(x,y,w,h,18);c.clip()}
+function slot(c,x,y,w,h,n){rr(c,x,y,w,h,18,'rgba(255,255,255,.05)');c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.setLineDash([8,8]);c.stroke();c.setLineDash([]);label(c,n,x+w/2,y+h/2+24,'rgba(255,255,255,.25)',64,'center',900)}
+var S=WX14.make(WX14.LAB),MW=WX14.MW,MH=WX14.MH;
+function frame(c,x,y,w,h){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.roundRect(x,y,w,h,10);c.stroke()}
+
+/* 도입 · 같은 시각의 세 자료 (이름은 감추고 ㉠㉡㉢로만) */
+scene('sc-intro','#introCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  var s=.5,w=MW*s,h=MH*s,Y=150,kinds=['sat','radar','chart'],nm=['㉠','㉡','㉢'];
+  kinds.forEach(function(k,i){var x=15+i*(w+20);
+    if(st<1){slot(c,x,Y,w,h,nm[i]);return}
+    clip(c,x,Y,w,h);WX14.drawData(c,S,k,x,Y,s);c.restore();frame(c,x,Y,w,h);
+    tag(c,nm[i],x+30,Y-14,'#ffd60a',26);
+    if(st>=2){var q=[['하얀 것은?',x+.62*w,Y+.3*h],['색칠은?',x+.46*w,Y+.36*h],['둥근 선은?',x+.6*w,Y+.7*h]][i];tag(c,q[0],q[1],q[2],'#fff',18)}});
+  label(c,'세 장 모두 같은 시각 · 06:00 UTC (우리나라 15:00)',W/2,Y-56,'rgba(255,255,255,.85)',20,'center',800);
+  if(st>=3){var bx=W/2,by=Y+h+150;rr(c,bx-300,by-70,600,140,22,'rgba(255,255,255,.08)');
+    /* 돗자리와 도시락, 그리고 하늘의 물음표 */
+    c.fillStyle='#ff6b6b';c.beginPath();c.moveTo(bx-220,by+40);c.lineTo(bx-60,by+40);c.lineTo(bx-90,by);c.lineTo(bx-190,by);c.closePath();c.fill();
+    c.strokeStyle='#fff';c.lineWidth=3;for(var k=0;k<4;k++){c.beginPath();c.moveTo(bx-200+k*40,by+2);c.lineTo(bx-210+k*44,by+38);c.stroke()}
+    rr(c,bx-150,by-10,52,30,6,'#ffd60a');WX14.puff(c,bx+80,by-20,40,.9);WX14.puff(c,bx+130,by-10,32,.8);
+    label(c,'?',bx+200,by+20,'#ff9f0a',70,'center',900);label(c,'내일 소풍, 비가 올까?',bx,by+66,'#fff',20,'center',800)}
+  if(!st)label(c,'같은 시각에 만든 자료 세 장을 차례로 봐요',W/2,H-60,'rgba(255,255,255,.8)',24,'center',800);
+  label(c,'꾸민 예시 · 지도는 간단히 그림',W-14,H-10,'rgba(255,255,255,.7)',16,'right',700);
+});
+
+/* 개념 · 세 자료는 어떻게 만들까 (일기도 ← 관측값 / 위성 ← 되비친 햇빛 / 레이더 ← 되돌아온 전파) */
+var ST=[];(function(){for(var j=0;j<5;j++)for(var i=0;i<5;i++){var x=60+i*140+(j%2)*50,y=50+j*110;if(x<MW-60)ST.push([x,y])}})();
+scene('sc-how','#howCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  var cw=350,Y=60,ch=620,xs=[15,385,755],tt=['① 일기도','② 위성 영상','③ 레이더 영상'];
+  xs.forEach(function(x,i){if(st<i+1){slot(c,x,Y,cw,ch,(i+1)+'');return}
+    label(c,tt[i],x+12,Y-14,'#ffd60a',22,'left',900);clip(c,x,Y,cw,ch);
+    if(i===0){c.fillStyle='#e9eef2';c.fillRect(x,Y,cw,ch);
+      var s=cw/MW,my=Y+60,u=Math.min(1,Math.max(0,(t-1.6)/1.6));
+      label(c,'같은 시각, 여러 곳의 기압',x+cw/2,Y+36,'#1c1c1e',17,'center',800);
+      WX14.lands(c,x,my,s,'#d5dcc4','#8a9784',1.4);
+      if(u>0){c.globalAlpha=u;WX14.drawData(c,S,'chart',x,my,s);c.globalAlpha=1}
+      ST.forEach(function(p,k){var a=Math.min(1,Math.max(0,t*3-k*.12)),px=x+p[0]*s,py=my+p[1]*s;if(a<=0&&t>0)return;c.globalAlpha=t?a:1;dot(c,px,py,3.5,'#c81e1e');label(c,Math.round(S.p(p[0],p[1]))+'',px,py-5,'#1c1c1e',10,'center',800);c.globalAlpha=1});
+      var by=my+MH*s+40;arrow(c,x+cw/2,by-20,x+cw/2,by+20,'#1c1c1e',4);
+      tag(c,'같은 값끼리 이어 등압선',x+cw/2,by+60,'#1c1c1e',17,'rgba(255,214,10,.95)');
+      tag(c,'기압 배치를 알려 줘요',x+cw/2,by+110,'#fff',17)}
+    else if(i===1){var g=c.createLinearGradient(0,Y,0,Y+ch);g.addColorStop(0,'#020611');g.addColorStop(1,'#0b1a2c');c.fillStyle=g;c.fillRect(x,Y,cw,ch);
+      for(var k=0;k<30;k++)dot(c,x+((k*73.7)%cw),Y+((k*41.3)%260),1.3,'rgba(255,255,255,.6)');
+      /* 둥근 지구 표면과 구름 */
+      var ex=x+cw/2,ey=Y+ch+760;c.fillStyle='#1d4a7a';c.beginPath();c.arc(ex,ey,900,0,6.2832);c.fill();c.fillStyle='#2f5c2a';c.beginPath();c.arc(ex,ey+6,894,4.5,4.9);c.lineTo(ex,ey);c.fill();
+      var gy=Y+ch-150;[[x+90,1,'두꺼운 구름'],[x+250,.35,'얇은 구름']].forEach(function(p){for(var q=0;q<6;q++)WX14.puff(c,p[0]-40+q*16,gy-(q%2)*12,24*(p[1]>.5?1.2:.8),p[1]>.5?.95:.4);label(c,p[2],p[0],gy+48,'#fff',15,'center',800)});
+      /* 해 → 구름 → 위성 */
+      dot(c,x+40,Y+70,24,'#ffd60a');var sx=x+cw/2+40+Math.sin(t*.4)*4,sy=Y+120;
+      rr(c,sx-14,sy-10,28,20,4,'#c7c7cc');rr(c,sx-48,sy-5,30,10,2,'#64d2ff');rr(c,sx+18,sy-5,30,10,2,'#64d2ff');label(c,'인공위성',sx,sy-20,'#fff',16,'center',800);
+      var ph=(t*.6)%1;[[x+90,1],[x+250,.35]].forEach(function(p,j){var u2=(ph+j*.5)%1,x0=x+56,y0=Y+86,x1=p[0],y1=gy-20;
+        c.strokeStyle='rgba(255,214,10,.35)';c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineTo(sx,sy+12);c.stroke();
+        var px,py;if(u2<.5){var v=u2*2;px=x0+(x1-x0)*v;py=y0+(y1-y0)*v}else{var v2=(u2-.5)*2;px=x1+(sx-x1)*v2;py=y1+(sy+12-y1)*v2}
+        dot(c,px,py,u2<.5?6:6*(p[1]>.5?1:.6),u2<.5?'#ffd60a':'rgba(255,255,255,'+(p[1]>.5?1:.45)+')')});
+      tag(c,'두꺼울수록 더 하얗게',x+cw/2,Y+ch-40,'#fff',16)}
+    else{var g2=c.createLinearGradient(0,Y,0,Y+ch);g2.addColorStop(0,'#203347');g2.addColorStop(1,'#5d7e9c');c.fillStyle=g2;c.fillRect(x,Y,cw,ch);
+      var GY=Y+ch-110;c.fillStyle='#4e6e36';c.fillRect(x,GY,cw,ch);
+      /* 레이더 */
+      var rx=x+60,ry=GY-30;c.fillStyle='#c7c7cc';c.fillRect(rx-6,ry,12,30);c.beginPath();c.arc(rx,ry,26,3.1416,6.2832);c.fill();label(c,'레이더',rx,GY+30,'#fff',16,'center',800);
+      /* 비구름 */
+      var cx=x+250,cy=Y+220;for(var q2=0;q2<7;q2++)WX14.puff(c,cx-60+q2*20,cy-(q2%2)*14,30,.92);
+      for(var r=0;r<16;r++){var dx=cx-60+(r*37)%120,dy=cy+30+((t*160+r*53)%(GY-cy-30));c.strokeStyle='#3e9dff';c.lineWidth=2.5;c.beginPath();c.moveTo(dx,dy);c.lineTo(dx-3,dy+12);c.stroke()}
+      /* 쏘고(노랑) 되돌아오는(하늘색) 전파 */
+      var tx=cx-30,ty=cy+80,L=Math.hypot(tx-rx,ty-ry),ux=(tx-rx)/L,uy=(ty-ry)/L,ph2=(t*.5)%1;
+      for(var m=0;m<2;m++){var w2=(ph2+m*.5)%1,out=w2<.5,dd=(out?w2*2:2-w2*2)*L,px2=rx+ux*dd,py2=ry+uy*dd;
+        c.strokeStyle=out?'#ffd60a':'#64d2ff';c.lineWidth=4;c.beginPath();c.arc(px2,py2,16,Math.atan2(uy,ux)-.8,Math.atan2(uy,ux)+.8);c.stroke()}
+      tag(c,'쏜 전파',x+120,ry-120,'#ffd60a',16);tag(c,'빗방울에 되돌아온 전파',x+cw/2,ry-80,'#64d2ff',16);
+      tag(c,'지금 비가 오는 곳과 세기',x+cw/2,GY+70,'#fff',16)}
+    c.restore();frame(c,x,Y,cw,ch)});
+  label(c,'위성 높이 · 전파 빠르기 · 빗방울 크기는 과장',W-14,H-10,'rgba(255,255,255,.75)',16,'right',700);
+});
+
+/* 도전 풀이 · 레이더 범위 밖 (위성: 두꺼운 구름 / 레이더: 빗금 = 보이지 않음) */
+scene('sc-ch-range','#rangeCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  var s=.75,w=MW*s,h=MH*s,Y=48,X=[15,15+w+20],P=[92,300];
+  ['sat','radar'].forEach(function(k,i){var x=X[i];clip(c,x,Y,w,h);WX14.drawData(c,S,k,x,Y,s);c.restore();frame(c,x,Y,w,h);
+    label(c,WX14.NAMES[k],x+10,Y-12,'#ffd60a',20,'left',900);
+    var px=x+P[0]*s,py=Y+P[1]*s;c.strokeStyle='#ffd60a';c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();c.arc(px,py,52,0,6.2832);c.stroke();c.setLineDash([]);tag(c,'서해 먼바다',px+18,py+80,'#ffd60a',16)});
+  var rx=X[1];
+  if(st>=1){clip(c,rx,Y,w,h);WX14.RADARS.forEach(function(r,i){var cx=rx+r[0]*s,cy=Y+r[1]*s;c.strokeStyle='rgba(255,214,10,.8)';c.lineWidth=2;c.beginPath();c.arc(cx,cy,WX14.RR*s,0,6.2832);c.stroke();
+      var u=(t*.5+i*.2)%1;c.strokeStyle='rgba(255,214,10,'+(1-u)+')';c.lineWidth=3;c.beginPath();c.arc(cx,cy,WX14.RR*s*u,0,6.2832);c.stroke();dot(c,cx,cy,5,'#ffd60a')});c.restore();
+    tag(c,'전파가 닿는 범위',rx+w-110,Y+h-18,'#ffd60a',15)}
+  /* 옆에서 본 모습: 땅이 둥글어 먼 곳은 전파가 구름보다 높이 지나감 */
+  var by=Y+h+30,bh=H-by-24;rr(c,15,by,W-30,bh,18,'#13263d');
+  if(st<2){label(c,st?'빗금 친 곳은 무엇을 뜻했나요?':'두 자료를 견주어 봐요',W/2,by+bh/2+10,'rgba(255,255,255,.6)',22,'center',800)}
+  else{c.save();c.beginPath();c.roundRect(15,by,W-30,bh,18);c.clip();
+    var rX=180,base=by+bh-90,K2=8036,gy=function(x){return base+(x-rX)*(x-rX)/K2};
+    c.fillStyle='#2f5c2a';c.beginPath();c.moveTo(15,by+bh);for(var x=15;x<=W-15;x+=10)c.lineTo(x,gy(x));c.lineTo(W-15,by+bh);c.closePath();c.fill();
+    var rY=base-14;c.fillStyle='#c7c7cc';c.fillRect(rX-4,rY,8,14);c.beginPath();c.arc(rX,rY,12,3.1416,6.2832);c.fill();label(c,'레이더',rX,base+34,'#fff',15,'center',800);
+    var sl=-.02,bx=function(x){return rY+(x-rX)*sl},u2=(t*.45)%1,ex2=W-30;
+    c.strokeStyle='rgba(255,214,10,.75)';c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();c.moveTo(rX,rY);c.lineTo(ex2,bx(ex2));c.stroke();c.setLineDash([]);
+    var dx0=rX+(ex2-rX)*u2;dot(c,dx0,bx(dx0),7,'#ffd60a');
+    var r,nx=390,ny=bx(nx);for(var q=0;q<5;q++)WX14.puff(c,nx-40+q*20,ny-(q%2)*8,18,.9);for(r=0;r<6;r++){var nx2=nx-35+(r*23)%70,nh=gy(nx)-ny-14,ny2=ny+12+((t*60+r*29)%Math.max(4,nh));c.strokeStyle='#3e9dff';c.lineWidth=2;c.beginPath();c.moveTo(nx2,ny2);c.lineTo(nx2-2,ny2+6);c.stroke()}
+    tag(c,'가까운 비구름 → 보여요',nx,ny-44,'#64d2ff',15);
+    var fx=930,fy=gy(fx)-44;for(q=0;q<6;q++)WX14.puff(c,fx-50+q*20,fy-(q%2)*8,18,.9);
+    for(r=0;r<10;r++){var rx2=fx-45+(r*29)%90,ry2=fy+14+((t*60+r*37)%(gy(fx)-fy-16));c.strokeStyle='#3e9dff';c.lineWidth=2;c.beginPath();c.moveTo(rx2,ry2);c.lineTo(rx2-2,ry2+8);c.stroke()}
+    tag(c,'먼 비구름 → 전파가 위로 지나가 안 보여요',fx-130,bx(fx)-30,'#ffd60a',15);
+    c.restore();label(c,'더 알아보기 · 땅이 둥글어서 멀리 갈수록 전파가 높이 지나가요 (높이·거리 과장)',W-24,H-6,'rgba(255,255,255,.75)',14,'right',700)}
+});
+
+/* 표지 모션: 우주에서 내려다본 우리나라 위로 구름이 서쪽에서 동쪽으로 흘러감 (이름·기호 없음) */
+var CV={s:0,img:null};
+COVER=function(c,W,H,t){
+  c.fillStyle='#071a30';c.fillRect(0,0,W,H);
+  var s=Math.max(W/MW,H/MH),ox=(W-MW*s)/2,oy=-(MH*s-H)*.35;
+  WX14.lands(c,ox,oy,s,'#1f3320',null);
+  if(CV.s!==s){CV.s=s;CV.img=WX14.render(S,'cloud',s)}
+  var span=MW*s*.5,sp=t*16;
+  for(var k=0;k<2;k++){var u=((sp/span)+k*.5)%1,al=Math.sin(u*3.1416);c.globalAlpha=al*.95;c.drawImage(CV.img,ox-span*.5+u*span,oy,MW*s,MH*s)}
+  c.globalAlpha=1;
+  var sh=c.createLinearGradient(0,0,W*.5,0);sh.addColorStop(0,'rgba(3,7,18,.7)');sh.addColorStop(1,'rgba(3,7,18,0)');c.fillStyle=sh;c.fillRect(0,0,W*.5,H);
+};
+
+/* 정리 카드 (496×300) */
+END=[
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#e9eef2');var s=.43;c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();WX14.drawData(c,S,'chart',(w-MW*s)/2,(h-MH*s)/2+10,s);c.restore()},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0d1520');var s=.34,y=(h-MH*s)/2+14;c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
+    WX14.drawData(c,S,'sat',10,y,s);WX14.drawData(c,S,'radar',w-10-MW*s,y,s);c.restore();
+    label(c,'구름',10+MW*s/2,26,'#fff',18,'center',900);label(c,'비',w-10-MW*s/2,26,'#fff',18,'center',900)},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0d1520');var s=.43,x0=(w-MW*s)/2,y0=(h-MH*s)/2,dv=x0+MW*s*(.5+.3*Math.sin(t*.8));
+    c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();WX14.drawData(c,S,'chart',x0,y0,s);
+    c.beginPath();c.rect(dv,0,w,h);c.clip();WX14.drawData(c,S,Math.floor(t/3)%2?'radar':'sat',x0,y0,s);c.restore();
+    c.fillStyle='#ffd60a';c.fillRect(dv-3,0,6,h)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="weather-games.js?v=20261218a14"></script>
+<script src="../../coverfx.js?v=20261218a14"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261218a14"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

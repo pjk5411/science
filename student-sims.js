@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261217y13';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261218a14';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1097,6 +1097,7 @@ export const SIMS = {
   'sim-wx-melt': wxSim(9, 'createMelt', '주황 손잡이로 0 ℃ 높이를 위아래로 끌어요. 떨어지는 얼음 알갱이가 어디서 녹는지, 마을 창밖에 무엇이 내리는지 봐요.'), 'sim-wx-order': wxSim(9, 'createOrder', '카드를 끌어 병합설과 빙정설 칸에 차례대로 놓아요. 틀리면 힌트가 나와요.'), 'sim-wx-hail': wxSim(9, 'createHail', '노란 손잡이로 상승 기류 세기를 정하고 얼음 알갱이를 지켜봐요. 몇 번 오르내리는지, 땅에 무엇이 떨어지는지 봐요.'),
   'sim-wx-stay': wxSim(11, 'createStay', '흰 공기 덩어리를 끌어 대륙이나 바다, 북쪽이나 남쪽에 놓고 잠시 머물게 해요. 공기의 기온과 습도가 어떻게 바뀌는지 봐요. 네 곳을 모두 해 봐요.'), 'sim-wx-season': wxSim(11, 'createSeason', '오른쪽 달 바퀴의 손잡이를 끌어 달을 바꿔요. 서울과 동해안 날씨, 가장 센 기단이 어떻게 바뀌는지 봐요. 네 계절을 모두 찾아요.'),
   'sim-wx-press': wxSim(13, 'createPress', '오른쪽 그래프 가운데의 주황 손잡이를 위아래로 끌어 가운데 기압을 바꿔요. 주위보다 낮게도, 높게도 해 보고 공기 움직임과 구름을 비교해요.'), 'sim-wx-sheet': wxSim(13, 'createSheet', '투명한 일기도를 끌어 위성 사진에 딱 맞게 겹쳐요. 그다음 A~D 동그라미를 눌러 기압과 하늘을 기록해요.'), 'sim-wx-pass': wxSim(13, 'createPass', '지도의 「저」를 끌어 동쪽으로 보내요. 우리 마을 하늘과 기온 기록이 어떻게 바뀌는지 봐요. 저기압이 마을을 다 지나갈 때까지 보내요.'),
+  'sim-wx-layers': wxSim(14, 'createLayers', '지도 가운데 노란 칸막이를 좌우로 끌어 일기도와 위성·레이더 영상을 겹쳐요. 위 단추로 오른쪽 자료를 바꿔요. 노란 관측 핀을 도시에 놓고 기압·구름·비를 모두 읽은 뒤 맑음·흐림·비를 골라요. 세 곳 이상!'),
   'sim-wx-ftank': wxSim(12, 'createTank', '주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 파란 찬물이 어디로 가는지 봐요. 온도 차를 바꿔 다시 해 봐요.'), 'sim-wx-front': wxSim(12, 'createFront', '위 단추로 찬 공기나 따뜻한 공기가 밀고 들어올 때를 고르고, 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 하고 비가 온 때와 넓이, 기온을 비교해요.'), 'sim-wx-occ': wxSim(12, 'createOcc', '따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요. 폐색 전선과 정체 전선을 모두 만들어요.'),
   'sim-wx-hemi': wxSim(10, 'createHemi', '초록 손잡이를 끌어 주사기로 반구 안 공기를 빼요. 노란 손을 오른쪽으로 끌어 반구를 떼요. 보라 ↻를 끌어 장치를 돌린 뒤 다시 해 봐요.'), 'sim-wx-baro': wxSim(10, 'createBaro', '관 아래 손가락을 끌어 떼서 수은 기둥을 만들어요. 주황 위치 표시를 끌어 산을 오르내리며 수은 기둥 높이를 재요. 관 끝을 끌어 기울여도 봐요.'), 'sim-wx-tank': wxSim(10, 'createTank', '등 켜기를 누르고 모래와 물의 온도를 봐요. 10분쯤 지나면 바람막이를 위로 끌어 빼고 향 연기가 어디로 가는지 봐요.'), 'sim-wx-coast': wxSim(10, 'createCoast', '위쪽 해를 좌우로 끌어 시각을 바꿔요. 손을 떼면 지금 부는 바람의 이름을 골라요. 해풍과 육풍을 모두 찾아요.'),
   'sim-wx-beam': wxSim(6, 'createBeam', '노란 손잡이로 햇빛 다발을 위아래로 끌어요. 같은 햇빛이 비추는 땅 넓이와 땅 한 칸이 받는 에너지를 적도와 비교해요.'), 'sim-wx-lat': wxSim(6, 'createLat', '빨간 핀을 적도에서 북극까지 끌어 옮겨요. 점이 모이면 초록 경계선을 끌어 흡수 = 방출인 곳에 놓아요.'), 'sim-wx-carry': wxSim(6, 'createCarry', '왼쪽 위 대순환 스위치를 눌러 껐다 켜요. 저위도·고위도 온도와 온도 차가 어떻게 변하다 멈추는지 지켜봐요.'),

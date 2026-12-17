@@ -138,14 +138,16 @@ def q_scene(m, qid, last):
 
 def game_scene(m, g):
     n = m['n']
+    b = g.get('boss')   # 반 협동 보스전(공통 틀): TV 보스 체력 게이지 · 모둠 나눔은 live-tv.js 가 그림
+    battr = (f' data-boss data-boss-hp="{b.get("hp", 4)}" data-boss-teams="{b.get("teams", 3)}" data-boss-name="{b["name"]}" data-boss-fin="{b.get("fin", "")}" data-boss-team-note="{b.get("note", "")}"' if b else '')
     return f'''
 <!-- ============ 게임 · {g['title']} ============ -->
-<section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}">
+<section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}"{battr}>
   <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']}</h1></div>
   <div class="abs nonav gm" data-game="{g['id']}"{' data-big="1"' if m.get('big') else ''} style="left:120px;top:228px;width:1680px;height:760px"></div>
   <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
   {COPY}
-  <div class="script">{g['script']} (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+  <div class="script">{g['script']} {'(태블릿으로 보내면 반 전체가 한 보스와 싸워요. 보낼 때 기회 수를 고르세요. 진행 중에는 TV에 보스 체력과 모둠이 뜨고, 회수하면 기록이 좋은 다섯 명이 이름으로 떠요.)' if b else '(태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)'}</div>
 </section>
 '''
 
