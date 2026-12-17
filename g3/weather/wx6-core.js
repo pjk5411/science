@@ -65,6 +65,7 @@ function createBeam() {
     out.push((a < 3 ? '적도 부근' : latName(lat)) + ' · 태양 고도 약 ' + (90 - a) + '° · 같은 햇빛이 비추는 땅이 ' + (a < 3 ? '가장 좁아요' : '<b>넓어져요</b>') + ' · 땅 한 칸이 받는 에너지: <b>' + word + '</b>');
   }
   function drawGlobe(c) {
+    var ag = c.createRadialGradient(CX, CY, R, CX, CY, R + 26); ag.addColorStop(0, 'rgba(120,190,255,.5)'); ag.addColorStop(1, 'rgba(120,190,255,0)'); c.fillStyle = ag; c.beginPath(); c.arc(CX, CY, R + 26, 0, 6.2832); c.fill();
     var g = c.createRadialGradient(CX - 70, CY - 80, 30, CX, CY, R); g.addColorStop(0, '#3f7fb8'); g.addColorStop(1, '#17375a');
     c.fillStyle = g; c.beginPath(); c.arc(CX, CY, R, 0, 6.2832); c.fill();
     /* 밤 쪽 그림자 */
