@@ -32,8 +32,7 @@ function lab(id,o){
   sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.g!=null){[].forEach.call(sc.querySelectorAll('.gbtn'),function(x){x.classList.toggle('sel',x===b)})}
     else if(b.dataset.a){if(b.dataset.a==='reset')reset();else{o.act(b.dataset.a,S,t);b.classList.add('used')}}
-    else if(b.dataset.aid)aidOpen(true);
-    else if(b.dataset.aidx)aidOpen(false);
+        else if(b.dataset.aidx)aidOpen(false);
     else if(b.dataset.ok){if(b.dataset.ok==='n')aidOpen(true);[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n')}
     b.blur()});
   if(o.drag){var cv=sc.querySelector('canvas'),down=false;cv.style.touchAction='none';cv.style.cursor='grab';
@@ -102,8 +101,10 @@ lab('sc-q3',{init:function(){return {two:null,T:0,got:{}}},
 
 /* 물결의 이름 · 간섭 */
 function sine(c,x0,x1,y,A,ph,col,w){c.strokeStyle=col;c.lineWidth=w||5;c.beginPath();for(var x=x0;x<=x1;x+=4){var v=y-A*Math.sin((x-x0)/150*TAU-ph);x===x0?c.moveTo(x,v):c.lineTo(x,v)}c.stroke()}
-lab('sc-qw',{init:function(){return {got:{}}},
-  act:function(a,S){S.got[a]=1},
+lab('sc-qw',{init:function(){return {got:{},sh:40,tgt:null,on:0,g0:0,s0:0}},
+  act:function(a,S){S.got[a]=1;if(a==='cc'){S.tgt=0;S.on=1}if(a==='ct'){S.tgt=75;S.on=1}},
+  grab:function(S,x,y){if(y<350||y>740||x<40||x>800)return false;S.g0=x;S.s0=S.sh;S.tgt=null;S.on=1;return true},
+  drag:function(S,x,y){S.sh=S.s0+(x-S.g0)},
   draw:function(c,S,t,dt){
     var ph=t*2.2;tx(c,'옆에서 본 물결',40,52,26,'#d2d9e4','left');
     c.strokeStyle='#48484a';c.lineWidth=2;c.beginPath();c.moveTo(60,190);c.lineTo(1060,190);c.stroke();
@@ -111,25 +112,33 @@ lab('sc-qw',{init:function(){return {got:{}}},
     if(S.got.name){var k=(ph+TAU/4)%TAU,x1=60+k/TAU*150+150,x2=x1+150,xg=x1+75;
       dot(c,x1,115,11,'#FFD60A');tx(c,'마루 (높은 곳)',x1,90,26,'#FFD60A');dot(c,xg,265,11,'#FF9F0A');tx(c,'골 (낮은 곳)',xg,310,26,'#FF9F0A');
       c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(x1+300,100);c.lineTo(x1+450,100);c.stroke();[x1+300,x1+450].forEach(function(x){c.beginPath();c.moveTo(x,86);c.lineTo(x,114);c.stroke()});tx(c,'파장 (마루에서 다음 마루)',x1+375,70,24)}
-    [['cc','마루 + 마루 · 결이 같아요',345],['ct','마루 + 골 · 결이 반대 (반 파장 어긋남)',548]].forEach(function(k){var y=k[2],on=S.got[k[0]],opp=k[0]==='ct';box(c,30,y,1060,190,'#111a26',14);
-      tx(c,k[1],60,y+36,27,'#f5f5f7','left');
-      if(!on){tx(c,'눌러 보기 전',560,y+115,26,'#636366');return}
-      var mid=y+118,sx=(t*55)%300,th=sx/150*TAU-ph,a=Math.sin(th),b=opp?-a:a,xa=60+sx,xs=450+sx,fm=function(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)};
-      sine(c,60,360,mid-28,24,ph,'#64D2FF',4);sine(c,60,360,mid+38,24,ph+(opp?Math.PI:0),'#BF5AF2',4);
-      tx(c,'A',42,mid-20,24,'#64D2FF');tx(c,'B',42,mid+46,24,'#BF5AF2');tx(c,'합',405,mid+10,30,'#FFD60A');sine(c,450,750,mid,opp?0:48,ph,'#FFD60A',7);
-      c.setLineDash([6,6]);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;[[xa,mid-62,mid+72],[xs,mid-54,mid+54]].forEach(function(l){c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[0],l[2]);c.stroke()});c.setLineDash([]);
-      dot(c,xa,mid-28-24*a,7,'#fff');dot(c,xa,mid+38-24*b,7,'#fff');dot(c,xs,mid-24*(a+b),8,'#fff');
-      tx(c,'같은 자리의 높이를 더해요',920,mid-62,20,'#8e8e93');tx(c,'A '+fm(a)+'   B '+fm(b),920,mid-18,24,'#d2d9e4');tx(c,'합 '+fm(a+b),920,mid+20,34,'#FFD60A');
-      tx(c,opp?'상쇄 간섭: 서로 지워져요':'보강 간섭: 2배로 커져요',920,mid+58,22,'#FFD60A')});
-    note(c,'두 물결의 높이를 더한 모형 · 물은 제자리에서 오르내려요')},
-  done:function(S){return !!(S.got.name&&S.got.cc&&S.got.ct)},
-  aid:function(c,S,t){
-    var d=(1-Math.cos(t*.8))/2*Math.PI,ph=t*2.2,L=[[70,'물결 A','#64D2FF'],[132,'물결 B','#BF5AF2']];
-    var msg=d<.35?'결이 같다 → 합이 2배로 커져요':d>2.8?'반 파장 어긋남 → 합이 0':'어긋난 만큼 어중간해요';
-    tx(c,msg,248,28,22,'#FFD60A');
-    L.forEach(function(l,i){c.strokeStyle=l[2];c.lineWidth=4;c.beginPath();for(var x=20;x<=476;x+=4){var th=(x-20)/152*TAU-ph-(i?d:0),y=l[0]-18*Math.sin(th);x===20?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();tx(c,l[1],20,l[0]-26,17,l[2],'left')});
-    c.strokeStyle='#FFD60A';c.lineWidth=6;c.beginPath();for(var x=20;x<=476;x+=4){var th=(x-20)/152*TAU-ph,y=205-18*(Math.sin(th)+Math.sin(th-d));x===20?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();tx(c,'합',20,160,17,'#FFD60A','left');
-    tx(c,'B를 '+(d/TAU).toFixed(2)+' 파장 늦춤',476,132-26,17,'#8e8e93','right')}});
+    if(S.tgt!==null){var cur=((S.sh%150)+150)%150,dl=((S.tgt-cur+75)%150+150)%150-75;if(Math.abs(dl)<.6){S.sh=S.sh-cur+S.tgt;S.tgt=null}else S.sh+=dl*Math.min(1,dt*4)}
+    var dd=((S.sh%150)+150)%150/150,Y=[430,540,660],X0=90,X1=760,A=34;
+    box(c,30,345,1060,395,'#111a26',14);
+    tx(c,'파란 A 위에 보라 B를 좌우로 끌어 보세요',60,380,26,'#f5f5f7','left');
+    tx(c,'A',60,Y[0]+8,28,'#64D2FF');tx(c,'B',60,Y[1]+8,28,'#BF5AF2');tx(c,'합',60,Y[2]+8,30,'#FFD60A');
+    c.fillStyle='rgba(191,90,242,.12)';c.fillRect(X0-10,Y[1]-52,X1-X0+20,104);c.strokeStyle='rgba(191,90,242,.6)';c.lineWidth=2;c.setLineDash([8,6]);c.strokeRect(X0-10,Y[1]-52,X1-X0+20,104);c.setLineDash([]);
+    function wv(y,f,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(var x=X0;x<=X1;x+=4){var th=(x-X0)/150*TAU-ph,v=y-A*f(th);x===X0?c.moveTo(x,v):c.lineTo(x,v)}c.stroke()}
+    var dk=dd*TAU;
+    wv(Y[0],function(th){return Math.sin(th)},'#64D2FF',5);
+    wv(Y[1],function(th){return Math.sin(th-dk)},'#BF5AF2',5);
+    tx(c,'↔ 끌기',60,Y[1]+44,20,'#BF5AF2');
+    note(c,'두 물결의 높이를 더한 모형 · 물은 제자리에서 오르내려요');
+    if(!S.on){tx(c,'B를 끌기 전',(X0+X1)/2,Y[2]+8,26,'#636366');return}
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.beginPath();c.moveTo(X0,Y[2]);c.lineTo(X1,Y[2]);c.stroke();
+    wv(Y[2],function(th){return Math.sin(th)+Math.sin(th-dk)},'#FFD60A',7);
+    var xc=X0+((t*70)%(X1-X0-40))+20,th=(xc-X0)/150*TAU-ph,a=Math.sin(th),b=Math.sin(th-dk);
+    c.setLineDash([6,6]);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.moveTo(xc,Y[0]-48);c.lineTo(xc,Y[2]+72);c.stroke();c.setLineDash([]);
+    dot(c,xc,Y[0]-A*a,8,'#fff');dot(c,xc,Y[1]-A*b,8,'#fff');dot(c,xc,Y[2]-A*(a+b),9,'#fff');
+    var fm=function(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)},amp=2*Math.abs(Math.cos(Math.PI*dd)),dn=Math.min(dd,1-dd);
+    tx(c,'같은 자리의 높이를 더해요',925,Y[0]-20,22,'#8e8e93');tx(c,'A '+fm(a)+'   B '+fm(b),925,Y[0]+18,28,'#d2d9e4');
+    tx(c,'합 '+fm(a+b),925,Y[1]+10,40,'#FFD60A');
+    tx(c,'B가 '+dd.toFixed(2)+' 파장 어긋남',925,Y[1]+52,24,'#BF5AF2');
+    tx(c,'합의 최대 높이 '+amp.toFixed(1)+'배',925,Y[2]-14,26,'#FFD60A');
+    var m=dn<.04?'보강 간섭: 결이 같아 2배':Math.abs(dd-.5)<.04?'상쇄 간섭: 서로 지워져 0':'어중간하게 커졌어요';
+    tx(c,m,925,Y[2]+26,24,dn<.04||Math.abs(dd-.5)<.04?'#FFD60A':'#d2d9e4');
+  },
+  done:function(S){return !!(S.got.name&&S.got.cc&&S.got.ct)}});
 
 /* 전자가 뭐예요 */
 function sign(c,x,y,s,col){c.fillStyle=col||'#000';c.fillRect(x-s,y-2,s*2,4)}
