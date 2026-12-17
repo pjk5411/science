@@ -866,26 +866,56 @@ var CR = [[-3, 990], [4, 950], [8, 905], [14, 885], [20, 905], [26, 935], [31, 9
 function interp(T, l) { for (var i = 0; i < T.length - 1; i++) if (l <= T[i + 1][0]) { var u = (l - T[i][0]) / (T[i + 1][0] - T[i][0]); return T[i][1] + (T[i + 1][1] - T[i][1]) * u; } return T[T.length - 1][1]; }
 function xL(l) { return interp(CL, clamp(l, -3, 75)); }
 function xR(l) { return interp(CR, clamp(l, -3, 75)); }
+var _mapBg = {};
+function seeded(n) { var s = n * 9301 + 49297; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function landPath(c, side, W, H) { var la; c.beginPath();
+  if (side === 0) { c.moveTo(0, H); for (la = -3; la <= 75; la += 1) c.lineTo(xL(la), Ylat(la)); c.lineTo(0, 0); }
+  else { c.moveTo(W, H); for (la = -3; la <= 75; la += 1) c.lineTo(xR(la), Ylat(la)); c.lineTo(W, 0); }
+  c.closePath(); }
+/* 바다·땅 배경은 한 번만 그려 두고 재사용 */
+function mapBg(W, H) {
+  var k = W + 'x' + H; if (_mapBg[k]) return _mapBg[k];
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), r = seeded(7), i, x, y, la;
+  /* 바다: 깊이 색 + 바다 결 */
+  var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#12365a'); g.addColorStop(.55, '#1a5683'); g.addColorStop(1, '#2377a3'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  var rg = c.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, W * .7); rg.addColorStop(0, 'rgba(120,200,255,.10)'); rg.addColorStop(1, 'rgba(0,0,0,.18)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(190,230,255,.13)'; c.lineWidth = 2; c.lineCap = 'round';
+  for (i = 0; i < 150; i++) { x = 150 + r() * (W - 300); y = r() * H; var wl = 18 + r() * 26; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + wl / 2, y - 6, x + wl, y); c.stroke(); }
+  /* 땅 두 쪽: 얕은 바다띠 → 해안선 → 땅 색 → 숲·산 무늬 */
+  [0, 1].forEach(function (side) {
+    var X = side ? xR : xL;
+    c.save(); landPath(c, side, W, H); c.clip();
+    var lg = c.createLinearGradient(side ? W : 0, 0, side ? W - 330 : 330, 0); lg.addColorStop(0, '#46662f'); lg.addColorStop(.6, '#628445'); lg.addColorStop(1, '#7f9b55'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+    for (i = 0; i < 170; i++) { la = r() * 76 - 3; var off = r() * 200 + 12; x = side ? X(la) + off : X(la) - off; y = Ylat(la) + (r() - .5) * 20;
+      c.fillStyle = r() < .5 ? 'rgba(30,70,30,.35)' : 'rgba(150,185,90,.28)'; c.beginPath(); c.ellipse(x, y, 8 + r() * 12, 5 + r() * 8, 0, 0, 6.2832); c.fill(); }
+    for (i = 0; i < 26; i++) { la = r() * 70; var o2 = 60 + r() * 170; x = side ? X(la) + o2 : X(la) - o2; y = Ylat(la);
+      c.fillStyle = 'rgba(110,95,70,.55)'; c.beginPath(); c.moveTo(x - 18, y + 9); c.lineTo(x, y - 17); c.lineTo(x + 18, y + 9); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(245,245,235,.55)'; c.beginPath(); c.moveTo(x - 5, y - 8); c.lineTo(x, y - 17); c.lineTo(x + 5, y - 8); c.closePath(); c.fill(); }
+    c.restore();
+    /* 얕은 바다 + 거품 선 */
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); landPath(c, side, W, H); c.clip('evenodd');
+    c.strokeStyle = 'rgba(120,225,235,.30)'; c.lineWidth = 26; c.lineJoin = 'round'; c.beginPath(); for (la = -3; la <= 75; la += 1) { if (la === -3) c.moveTo(X(la), Ylat(la)); else c.lineTo(X(la), Ylat(la)); } c.stroke();
+    c.restore();
+    c.strokeStyle = 'rgba(240,250,235,.75)'; c.lineWidth = 3; c.beginPath(); for (la = -3; la <= 75; la += 1) { if (la === -3) c.moveTo(X(la), Ylat(la)); else c.lineTo(X(la), Ylat(la)); } c.stroke();
+  });
+  _mapBg[k] = cv; return cv;
+}
 function drawMap(c, W, H, o) {
   o = o || {};
-  var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#173f63'); g.addColorStop(1, '#1f5f8a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.drawImage(mapBg(W, H), 0, 0);
   /* 위도선 */
   c.setLineDash([6, 8]); c.lineWidth = 1.5;
   for (var l = 0; l <= 70; l += 10) { var y = Ylat(l); c.strokeStyle = l === 0 ? 'rgba(255,214,10,.55)' : 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   c.setLineDash([]);
-  /* 땅 */
-  c.fillStyle = '#5b7a40'; c.beginPath(); c.moveTo(0, H); for (var la = -3; la <= 75; la += 1) c.lineTo(xL(la), Ylat(la)); c.lineTo(0, 0); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(W, H); for (la = -3; la <= 75; la += 1) c.lineTo(xR(la), Ylat(la)); c.lineTo(W, 0); c.closePath(); c.fill();
-  c.strokeStyle = 'rgba(230,240,200,.5)'; c.lineWidth = 2;
-  c.beginPath(); for (la = -3; la <= 75; la += 1) { if (la === -3) c.moveTo(xL(la), Ylat(la)); else c.lineTo(xL(la), Ylat(la)); } c.stroke();
-  c.beginPath(); for (la = -3; la <= 75; la += 1) { if (la === -3) c.moveTo(xR(la), Ylat(la)); else c.lineTo(xR(la), Ylat(la)); } c.stroke();
-  /* 위도 이름 (왼쪽 땅 위) */
+  /* 위도 이름 (왼쪽 땅 위) — 무늬 위에서도 읽히게 그림자 */
+  c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 5;
   for (l = 0; l <= 70; l += 10) txt(c, l === 0 ? '적도' : '북위 ' + l + '°', 10, Ylat(l) + 7, l === 0 ? '#ffd60a' : 'rgba(255,255,255,.85)', 18, 'left', 800);
   if (!o.noNames) {
     txt(c, '아메리카', 70, Ylat(44), '#f4f1de', 22, 'center', 900);
     txt(c, '유럽', W - 60, Ylat(47), '#f4f1de', 22, 'center', 900);
     txt(c, '아프리카', W - 62, Ylat(16), '#f4f1de', 22, 'center', 900);
   }
+  c.shadowBlur = 0; c.shadowColor = 'transparent';
   /* 방위 */
   var cx = W - 58, cy = 62; dot(c, cx, cy, 28, 'rgba(10,14,22,.7)'); arrow(c, cx, cy + 18, cx, cy - 20, '#fff', 3); txt(c, '북', cx, cy - 32, '#fff', 16, 'center', 900);
 }
@@ -893,13 +923,23 @@ function drawMap(c, W, H, o) {
 function drawShip(c, x, y, k, fl, hl) {
   k = k || 1; c.save(); c.translate(x, y); c.scale(k, k);
   if (hl) { dot(c, 0, -30, 58, 'rgba(255,214,10,.18)'); }
-  c.fillStyle = '#8a5a2b'; c.beginPath(); c.moveTo(-34, -6); c.lineTo(34, -6); c.lineTo(24, 10); c.lineTo(-24, 10); c.closePath(); c.fill();
-  c.strokeStyle = '#4a3016'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, -64); c.stroke();
-  c.fillStyle = '#f4f1e6'; c.beginPath(); c.moveTo(3, -60); c.quadraticCurveTo(26, -38, 3, -12); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(-3, -56); c.quadraticCurveTo(-22, -36, -3, -14); c.closePath(); c.fill();
+  /* 물결과 그림자 */
+  c.fillStyle = 'rgba(0,20,40,.28)'; c.beginPath(); c.ellipse(0, 12, 44, 8, 0, 0, 6.2832); c.fill();
+  c.strokeStyle = 'rgba(235,248,255,.65)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-46, 10); c.quadraticCurveTo(-36, 5, -26, 10); c.moveTo(26, 10); c.quadraticCurveTo(36, 5, 46, 10); c.stroke();
+  /* 선체: 널빤지 무늬 */
+  var hg = c.createLinearGradient(0, -8, 0, 12); hg.addColorStop(0, '#a56a32'); hg.addColorStop(1, '#6d4219');
+  c.fillStyle = hg; c.beginPath(); c.moveTo(-38, -8); c.quadraticCurveTo(-36, 8, -22, 12); c.lineTo(22, 12); c.quadraticCurveTo(36, 8, 38, -8); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(40,22,8,.55)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-35, -2); c.lineTo(35, -2); c.moveTo(-30, 5); c.lineTo(30, 5); c.stroke();
+  c.fillStyle = '#e8d6a8'; c.fillRect(-38, -10, 76, 4);
+  /* 돛대 · 돛(바람을 받아 볼록) */
+  c.strokeStyle = '#4a3016'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, -68); c.stroke();
+  var sg = c.createLinearGradient(-26, 0, 28, 0); sg.addColorStop(0, '#d9d4c4'); sg.addColorStop(.5, '#fbf8ee'); sg.addColorStop(1, '#e7e1d0');
+  c.fillStyle = sg; c.beginPath(); c.moveTo(3, -62); c.quadraticCurveTo(32, -40, 3, -14); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(-3, -58); c.quadraticCurveTo(-26, -38, -3, -16); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(120,110,90,.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, -48); c.quadraticCurveTo(18, -42, 3, -38); c.moveTo(3, -30); c.quadraticCurveTo(20, -26, 3, -22); c.stroke();
   if (fl) { var L = Math.hypot(fl[0], fl[1]); if (L > .05) { var ux = fl[0] / L, uy = fl[1] / L, len = 14 + 22 * Math.min(1, L);
-    c.fillStyle = '#ff453a'; c.beginPath(); c.moveTo(0, -64); c.lineTo(ux * len - uy * 5, -64 + uy * len + ux * 5); c.lineTo(ux * len * .9 + uy * 5, -64 + uy * len * .9 - ux * 5); c.closePath(); c.fill(); }
-    else { c.fillStyle = '#ff453a'; c.fillRect(-2, -64, 5, 14); } }
+    c.fillStyle = '#ff453a'; c.beginPath(); c.moveTo(0, -68); c.lineTo(ux * len - uy * 5, -68 + uy * len + ux * 5); c.lineTo(ux * len * .9 + uy * 5, -68 + uy * len * .9 - ux * 5); c.closePath(); c.fill(); }
+    else { c.fillStyle = '#ff453a'; c.fillRect(-2, -68, 5, 14); } }
   c.restore();
 }
 /* 바람 띠 (정답) : 반투명 띠 + 비스듬한 화살표 + 이름 */
@@ -1461,10 +1501,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="weather-games.js?v=20261217f"></script>
-<script src="../../coverfx.js?v=20261217f"></script>
+<script src="weather-games.js?v=20261217g"></script>
+<script src="../../coverfx.js?v=20261217g"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261217f"></script>
+<script type="module" src="../../live-tv.js?v=20261217g"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>
