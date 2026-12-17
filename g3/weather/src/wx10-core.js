@@ -389,24 +389,38 @@ function createCoast() {
     var g = c.createLinearGradient(0, 0, 0, SEA); g.addColorStop(0, 'rgb(' + Math.round(8 + 80 * day) + ',' + Math.round(14 + 140 * day) + ',' + Math.round(40 + 190 * day) + ')'); g.addColorStop(1, 'rgb(' + Math.round(20 + 150 * day) + ',' + Math.round(30 + 170 * day) + ',' + Math.round(60 + 170 * day) + ')');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     /* 해 또는 달 */
-    if (el > -0.05) { var sx = TX0 + (TX1 - TX0) * clamp((S.h - 6) / 12, 0, 1), sy = SEA - 40 - 300 * Math.max(0, el); dot(c, sx, sy, 34, '#ffd60a'); }
+    if (el > -0.05) { var sx = TX0 + (TX1 - TX0) * clamp((S.h - 6) / 12, 0, 1), sy = SEA - 40 - 300 * Math.max(0, el); var sgl = c.createRadialGradient(sx, sy, 10, sx, sy, 110); sgl.addColorStop(0, 'rgba(255,224,90,.55)'); sgl.addColorStop(1, 'rgba(255,224,90,0)'); c.fillStyle = sgl; c.beginPath(); c.arc(sx, sy, 110, 0, 6.283); c.fill(); var sgr = c.createRadialGradient(sx - 8, sy - 8, 4, sx, sy, 34); sgr.addColorStop(0, '#fff3a0'); sgr.addColorStop(1, '#ffc20a'); c.fillStyle = sgr; c.beginPath(); c.arc(sx, sy, 34, 0, 6.283); c.fill(); }
     else { var mh = (S.h + 12) % 24, mx = TX0 + (TX1 - TX0) * clamp((mh - 6) / 12, 0, 1), my = SEA - 40 - 260 * Math.max(0, Math.sin(2 * Math.PI * (mh - 6) / 24)); dot(c, mx, my, 26, '#f2f2f7'); dot(c, mx + 12, my - 8, 24, 'rgb(' + Math.round(8 + 80 * day) + ',' + Math.round(14 + 140 * day) + ',' + Math.round(50 + 190 * day) + ')');
       for (var i = 0; i < 30; i++) dot(c, (i * 173) % W, 90 + (i * 97) % 280, 1.6, 'rgba(255,255,255,.6)'); }
     /* 바다 · 육지 */
-    var sg = c.createLinearGradient(0, SEA, 0, H); sg.addColorStop(0, '#2a6fb0'); sg.addColorStop(1, '#123a63'); c.fillStyle = sg; c.fillRect(0, SEA, SHORE, H - SEA);
-    c.fillStyle = '#d9bf7f'; c.beginPath(); c.moveTo(SHORE - 30, SEA); c.lineTo(W, SEA - 40); c.lineTo(W, H); c.lineTo(SHORE - 30, H); c.closePath(); c.fill();
-    c.fillStyle = '#6f8f4a'; c.beginPath(); c.moveTo(SHORE + 160, SEA - 12); c.lineTo(W, SEA - 40); c.lineTo(W, H); c.lineTo(SHORE + 160, H); c.closePath(); c.fill();
+    /* 구름 */
+    [[220, 130, 1], [640, 100, .8], [900, 190, .9]].forEach(function (q, i) { var cx0 = ((q[0] + t * 6 * (1 + i * .3)) % (W + 200)) - 100; c.fillStyle = 'rgba(255,255,255,' + (.55 * day + .05) + ')'; [[0, 0, 46, 20], [-34, 8, 34, 16], [36, 8, 38, 16], [4, -12, 30, 16]].forEach(function (e) { c.beginPath(); c.ellipse(cx0 + e[0] * q[2], q[1] + e[1] * q[2], e[2] * q[2], e[3] * q[2], 0, 0, 6.283); c.fill(); }); });
+    /* 바다: 깊이 색 + 물결 + 반짝임 */
+    var sg = c.createLinearGradient(0, SEA, 0, H); sg.addColorStop(0, '#3a86c8'); sg.addColorStop(.5, '#1f5f9a'); sg.addColorStop(1, '#0f3358'); c.fillStyle = sg; c.fillRect(0, SEA, SHORE, H - SEA);
+    c.strokeStyle = 'rgba(200,235,255,.28)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (i = 0; i < 26; i++) { var wx = (i * 71 + t * (10 + (i % 3) * 4)) % (SHORE - 40), wy = SEA + 20 + (i * 37) % (H - SEA - 40); c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo(wx + 14, wy - 5, wx + 28, wy); c.stroke(); }
+    c.lineCap = 'butt'; c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, SEA, SHORE, 3);
+    /* 모래 (물가 거품) */
+    var sdg = c.createLinearGradient(SHORE - 30, 0, SHORE + 170, 0); sdg.addColorStop(0, '#e8d49a'); sdg.addColorStop(1, '#cfb270'); c.fillStyle = sdg; c.beginPath(); c.moveTo(SHORE - 30, SEA); c.lineTo(W, SEA - 40); c.lineTo(W, H); c.lineTo(SHORE - 30, H); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 6; c.beginPath(); c.moveTo(SHORE - 30, SEA); c.lineTo(SHORE - 30, H); c.stroke();
+    c.fillStyle = 'rgba(140,110,50,.25)'; for (i = 0; i < 40; i++) c.fillRect(SHORE - 10 + (i * 53) % 170, SEA + 10 + (i * 29) % (H - SEA - 20), 3, 2);
+    /* 풀밭 */
+    var gr = c.createLinearGradient(SHORE + 160, 0, W, 0); gr.addColorStop(0, '#7fa356'); gr.addColorStop(1, '#5a7e3a'); c.fillStyle = gr; c.beginPath(); c.moveTo(SHORE + 160, SEA - 12); c.lineTo(W, SEA - 40); c.lineTo(W, H); c.lineTo(SHORE + 160, H); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(40,80,30,.3)'; for (i = 0; i < 60; i++) { var gx2 = SHORE + 180 + (i * 61) % 420, gy2 = SEA + 10 + (i * 43) % (H - SEA - 20); c.beginPath(); c.ellipse(gx2, gy2, 10 + (i % 4) * 3, 4, 0, 0, 6.283); c.fill(); }
+    [[1040, 440, 54], [1085, 470, 44], [760, 462, 40]].forEach(function (tr) { c.fillStyle = '#4a3622'; c.fillRect(tr[0] - 4, tr[1], 8, tr[2] * .5); [[1, .0, '#2f6a3a'], [.78, .24, '#3a7d45'], [.55, .5, '#48915a']].forEach(function (L) { c.fillStyle = L[2]; c.beginPath(); c.moveTo(tr[0] - tr[2] * .45 * L[0], tr[1] - tr[2] * L[1] * .5 + 6); c.lineTo(tr[0], tr[1] - tr[2] * (.7 + L[1] * .8)); c.lineTo(tr[0] + tr[2] * .45 * L[0], tr[1] - tr[2] * L[1] * .5 + 6); c.closePath(); c.fill(); }); });
     c.fillStyle = 'rgba(0,0,0,' + (0.45 * (1 - day)) + ')'; c.fillRect(0, 0, W, H);
     txt(c, '바다', 160, SEA + 150, '#bfe3ff', 30, 'center', 900); txt(c, '육지', 960, SEA + 150, '#2c3a1a', 30, 'center', 900);
     /* 집과 굴뚝 */
-    rr(c, 820, 400, 130, 72, 4, '#b5651d'); c.fillStyle = '#7a3e12'; c.beginPath(); c.moveTo(808, 402); c.lineTo(885, 352); c.lineTo(962, 402); c.closePath(); c.fill(); c.fillStyle = '#5a5a5a'; c.fillRect(870, 362, 20, 44);
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(900, 474, 86, 10, 0, 0, 6.283); c.fill(); var hwg = c.createLinearGradient(0, 400, 0, 472); hwg.addColorStop(0, '#c9772b'); hwg.addColorStop(1, '#a45a18'); rr(c, 820, 400, 130, 72, 4, hwg); c.strokeStyle = 'rgba(70,35,8,.4)'; c.lineWidth = 2; for (i = 1; i < 4; i++) { c.beginPath(); c.moveTo(820, 400 + i * 18); c.lineTo(950, 400 + i * 18); c.stroke(); }
+    c.fillStyle = '#7a3e12'; c.beginPath(); c.moveTo(808, 402); c.lineTo(885, 352); c.lineTo(962, 402); c.closePath(); c.fill(); c.fillStyle = '#5a5a5a'; c.fillRect(870, 362, 20, 44); c.fillStyle = '#6a6a6a'; c.fillRect(866, 358, 28, 8);
+    rr(c, 836, 418, 30, 26, 3, day > .4 ? '#bfe3ff' : '#ffd98a'); c.strokeStyle = '#5a3a1c'; c.lineWidth = 3; c.strokeRect(836, 418, 30, 26); c.beginPath(); c.moveTo(851, 418); c.lineTo(851, 444); c.moveTo(836, 431); c.lineTo(866, 431); c.stroke(); rr(c, 898, 424, 28, 48, 3, '#5a3318');
     S.smoke.forEach(function (p) { c.globalAlpha = (1 - p[2] / 5) * .7; dot(c, p[0], p[1] - 10, 8 + p[2] * 4, '#d1d1d6'); }); c.globalAlpha = 1;
     /* 깃대 */
     var fx = SHORE + 40, fy = SEA - 150; c.strokeStyle = '#e5e5ea'; c.lineWidth = 5; c.beginPath(); c.moveTo(fx, SEA - 2); c.lineTo(fx, fy); c.stroke();
     var f = S.flag, L = 20 + 60 * Math.min(1, Math.abs(f)), dir = f >= 0 ? 1 : -1, droop = 46 * (1 - Math.min(1, Math.abs(f)));
     c.fillStyle = '#ff453a'; c.beginPath(); c.moveTo(fx, fy); c.quadraticCurveTo(fx + dir * L * .6, fy + 6 + droop * .4 + Math.sin(t * 6) * 3, fx + dir * L, fy + 10 + droop); c.lineTo(fx + dir * L * .9, fy + 34 + droop); c.quadraticCurveTo(fx + dir * L * .5, fy + 34 + droop * .6, fx, fy + 34); c.closePath(); c.fill();
     /* 배 */
-    var bx = 250 + Math.sin(t * .7) * 6, by = SEA + 30; c.fillStyle = '#8a5a2b'; c.beginPath(); c.moveTo(bx - 50, by); c.lineTo(bx + 50, by); c.lineTo(bx + 36, by + 20); c.lineTo(bx - 36, by + 20); c.closePath(); c.fill();
+    var bx = 250 + Math.sin(t * .7) * 6, by = SEA + 30; c.fillStyle = 'rgba(0,20,40,.3)'; c.beginPath(); c.ellipse(bx, by + 22, 54, 6, 0, 0, 6.283); c.fill(); var bgl = c.createLinearGradient(0, by, 0, by + 20); bgl.addColorStop(0, '#a56a32'); bgl.addColorStop(1, '#6d4219'); c.fillStyle = bgl; c.beginPath(); c.moveTo(bx - 52, by - 2); c.lineTo(bx + 52, by - 2); c.quadraticCurveTo(bx + 46, by + 20, bx + 30, by + 21); c.lineTo(bx - 30, by + 21); c.quadraticCurveTo(bx - 46, by + 20, bx - 52, by - 2); c.closePath(); c.fill(); c.fillStyle = '#e8d6a8'; c.fillRect(bx - 52, by - 4, 104, 4);
     c.strokeStyle = '#4a3016'; c.lineWidth = 4; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by - 100); c.stroke();
     var bul = S.flag * 34; c.fillStyle = '#f4f1e6'; c.beginPath(); c.moveTo(bx, by - 96); c.quadraticCurveTo(bx + bul, by - 56, bx, by - 10); c.closePath(); c.fill(); if (Math.abs(bul) < 4) { c.strokeStyle = '#f4f1e6'; c.lineWidth = 4; c.beginPath(); c.moveTo(bx + 3, by - 96); c.lineTo(bx + 3, by - 10); c.stroke(); }
     /* 땅 가까이 바람 화살표 */
