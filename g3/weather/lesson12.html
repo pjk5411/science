@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>날씨와 기후 변화 12차시 · 전선</title>
+<meta name="lesson" content="weather-12">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 날씨와 기후 변화 단원 12차시 · g3/weather/tools/build_weather.py 가 만든 파일이에요. 고칠 때는 g3/weather/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 12차시 전선">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅱ. 날씨와 기후 변화 · 12차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">찬 공기와 따뜻한 공기가<br>만나는 곳</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">찬 공기와 따뜻한 공기가 만나면 바로 섞일까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">맑은 마을로 먹구름이 다가와요. 저 구름 아래에서는 무슨 일이 일어나고 있을까요? 찬 공기와 따뜻한 공기가 만나면 바로 섞일까요? 오늘은 성질이 다른 두 공기가 만나는 곳, 전선을 살펴봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">찬 공기와 따뜻한 공기가 만나면 바로 섞이지 않고 경계면이 생긴다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">비는 전선 바로 위에서만 내린다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">한랭 전선은 겨울에만 생긴다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">온난 전선이 지나가면 기온이 올라간다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">성질이 다른 두 공기가 만나면 어떤 날씨가 될까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">전선면과 전선의 뜻을 알고, 찬 공기와 따뜻한 공기가 만날 때 전선면이 생기는 까닭을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">한랭 전선·온난 전선·폐색 전선·정체 전선의 특징과 주변 날씨를 비교할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 성질이 다른 두 공기가 만나면 어떤 날씨가 될까? (1단계) 첫째, 전선면과 전선의 뜻을 알고, 찬 공기와 따뜻한 공기가 만날 때 전선면이 생기는 까닭을 설명할 수 있다. (2단계) 둘째, 한랭 전선·온난 전선·폐색 전선·정체 전선의 특징과 주변 날씨를 비교할 수 있다.</div>
+</section>
+<style>
+/* 학생 혼자 해 보기: 게임 장면만 판을 화면 가득 (태블릿 가로 기준) */
+.solo #sc-game .head,.solo #sc-game .lvb{display:none!important}
+.solo #sc-game .gm{left:16px!important;top:16px!important;width:1888px!important;height:1048px!important;gap:18px!important}
+.solo #sc-game .gm .gst{width:1480px!important;height:833px!important}
+.solo #sc-game .gm .gside{max-height:1040px!important;gap:16px!important}
+.solo #sc-game .gm .gside,.solo #sc-game .gm .gside *{font-size:30px!important}
+.solo #sc-game .gm .gside .gnote{font-size:26px!important}
+.solo #sc-game .gm .gb{min-height:84px!important;padding:12px 24px!important}
+.solo #sc-game .gm .ghud,.solo #sc-game .gm .ghud *{font-size:34px!important}
+.solo #sc-game .gm .ghud b{font-size:40px!important}
+.solo #sc-game .gm.playing .ghow{display:none}
+</style>
+
+<!-- ============ 12. 12 · 도입 · 어느 여름 오후 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="12 · 도입 · 어느 여름 오후" data-sec="12">
+  <div class="head"><div class="tag">12 전선 · 생각 열기</div><h1>한낮엔 쨍쨍했는데, 갑자기 소나기가?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">오후 2시</b> 햇볕이 쨍쨍하고 <b>26 ℃</b>, 바람이 잔잔해요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">오후 3시</b> 서쪽 하늘이 <b>갑자기 어두워지고</b>, 천둥과 함께 굵은 소나기가 쏟아져요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">오후 4시</b> 비는 금방 그쳤는데, 공기가 <b>서늘해져서 17 ℃</b>예요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">간단히 그린 그림이에요. 기온은 예로 든 값이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 어느 여름 오후 2시, 햇볕이 쨍쨍하고 기온은 26도, 바람도 잔잔해요. (2단계) 오후 3시가 되자 서쪽 하늘이 갑자기 어두워지더니 천둥과 함께 굵은 소나기가 쏟아져요. (3단계) 비는 금방 그쳤는데, 오후 4시에는 공기가 서늘해져서 17도예요. 한 시간 만에 하늘도 기온도 왜 이렇게 바뀌었을까요? 오늘은 성질이 다른 두 공기가 만나는 곳을 살펴봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="12 · 예상하기 · 두 공기가 만나면" data-sec="12" data-push="predict-front">
+  <div class="head"><div class="tag">12 전선 · 예상하기</div><h1>두 공기가 만나면?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">찬 공기와 따뜻한 공기가 만나면 찬 공기는</span><span class="qa acc" style="font-size:34px">아래로 파고든다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">찬 공기가 밀고 들어오는 전선에서 비가 내리는 곳은</span><span class="qa acc" style="font-size:34px">전선 뒤쪽 좁은 곳</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">따뜻한 공기가 밀고 들어오는 전선이 지나간 뒤 기온은</span><span class="qa acc" style="font-size:34px">올라간다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 문장을 읽고 지금 생각대로 골라 주세요. 정답은 아직 보지 않을게요. 수조 실험을 하고, 공기를 직접 밀어 전선을 만들어 본 뒤에 돌아와서 확인해요.</div>
+</section>
+
+
+<!-- ============ 12. 실험 · 칸막이 수조 ============ -->
+<section class="scene s-dark" id="sc-tank" data-title="12 · 실험 · 칸막이 수조" data-sec="12" data-push="sim-tank">
+  <div class="head"><div class="tag">12 전선 · 실험</div><h1>차가운 물과 따뜻한 물이 만나면?</h1></div>
+  <canvas id="tankCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 주황 손잡이를 위아래로 끌어 두 물의 온도를 정해요.<br>② 가운데 칸막이를 위로 끌어 빼요.<br>③ 온도 차를 크게·작게·같게 바꿔 다시 해 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="tankRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="tankClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="tankLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">간단히 그린 그림이에요. 물의 움직임은 비교하려고 만든 모형이에요. 실제 실험에서는 뜨거운 물에 데지 않게 조심하고, 칸막이를 들 때 동영상으로 찍어 느리게 봐요.</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 칸막이를 빼자마자 파란 물은 어느 쪽으로 갔나요? 두 물의 온도가 같을 때는요?</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">차가운 물은 <b>무거워 아래로 파고들고</b>, 따뜻한 물은 <b>위로 올라타요</b>. 그래서 바로 섞이지 않고 <b>비스듬한 경계면</b>이 생겨요. 온도 차가 클수록 빨라요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">왼쪽은 파란 색소를 탄 물, 오른쪽은 색이 없는 물이에요. 주황 손잡이를 위아래로 끌어 두 물의 온도를 정해요. 그다음 가운데 칸막이를 위로 끌어 빼요. 파란 물이 어떻게 움직이는지 봐요. 느리게 보기 단추를 누르면 천천히 볼 수 있어요. 온도 차를 크게, 작게, 같게 바꾸어 다시 해 봐요. 실제 실험에서는 뜨거운 물에 데지 않게 조심하고, 칸막이를 들 때 동영상을 찍어 느리게 봐요. (1단계) 힌트예요. 칸막이를 빼자마자 파란 물은 어느 쪽으로 갔나요? 두 물의 온도가 같을 때는 어땠나요? (2단계) 정답이에요. 차가운 물은 무거워서 따뜻한 물 아래로 파고들고, 따뜻한 물은 가벼워서 차가운 물 위로 올라타요. 그래서 두 물은 바로 섞이지 않고, 그 사이에 비스듬한 경계면이 생겨요. 온도 차가 클수록 더 빨리 움직이고, 온도가 같으면 경계면이 생기지 않고 천천히 섞이기만 해요.</div>
+</section>
+<!-- ============ 12. 12 · 개념 · 전선면과 전선 ============ -->
+<section class="scene s-dark" id="sc-face" data-title="12 · 개념 · 전선면과 전선" data-sec="12">
+  <div class="head"><div class="tag">12 전선 · 개념</div><h1>두 공기가 만나는 곳, 전선면과 전선</h1></div>
+  <canvas id="faceCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">① 전선면</b> 성질이 다른 두 공기가 만날 때 생기는 <b>경계면</b>이에요. 찬 공기와 따뜻한 공기는 잘 섞이지 않아요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">② 전선</b> 전선면이 <b>땅과 만나는 선</b>이에요. 일기도에는 이 선을 기호로 그려요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">③ 언제나</b> 찬 공기는 무거워 <b>아래</b>, 따뜻한 공기는 가벼워 <b>위</b>에 있어요. 따뜻한 공기는 전선면을 타고 올라가 구름이 생겨요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">입체로 간단히 그렸어요. 높이는 크게 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 수조에서 본 것처럼, 성질이 다른 두 공기도 만나면 바로 섞이지 않아요. 두 공기 사이에 생기는 경계면을 전선면이라고 해요. (2단계) 전선면이 땅과 만나는 선을 전선이라고 해요. 일기도에는 이 선을 기호로 그려요. (3단계) 찬 공기는 무거워서 언제나 아래에 있고, 따뜻한 공기는 가벼워서 위에 있어요. 그래서 따뜻한 공기는 전선면을 타고 올라가요. 올라간 공기는 식어서 구름이 생겨요. 8차시에 배운 구름 생성과 이어져요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-def ============ -->
+<section class="scene s-dark" id="sc-q-def" data-title="12 · 문제로 확인하기 · 전선면과 전선" data-sec="12" data-push="q-def">
+  <div class="head"><div class="tag">확인 문제</div><h1>전선면과 전선은 어떻게 다를까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">전선면과 전선에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 전선면은 두 공기의 경계면이고, 전선은 전선면이 땅과 만나는 선이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 전선은 두 공기의 경계면이고, 전선면은 구름이 생기는 높이이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 찬 공기와 따뜻한 공기가 만나면 바로 섞여 전선이 생긴다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 전선면에서는 찬 공기가 따뜻한 공기 위로 올라간다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">성질이 다른 두 공기는 잘 섞이지 않아 경계면이 생겨요. 이 경계면이 전선면이고, 전선면이 땅과 만나는 선이 전선이에요. 찬 공기는 무거워 아래, 따뜻한 공기는 가벼워 위에 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수조에서 칸막이를 뺐을 때 파란 물과 색 없는 물 사이에 무엇이 생겼는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 12. 실험 · 밀고 들어오는 공기 ============ -->
+<section class="scene s-dark" id="sc-front" data-title="12 · 실험 · 밀고 들어오는 공기" data-sec="12" data-push="sim-front">
+  <div class="head"><div class="tag">12 전선 · 실험</div><h1>어느 공기가 밀고 들어오느냐에 따라 날씨는?</h1></div>
+  <canvas id="frontCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 위 단추로 「찬 공기가 밀고 들어올 때」나 「따뜻한 공기가 밀고 들어올 때」를 골라요.<br>② 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 해요.<br>③ 두 가지를 모두 해 보고 기록을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="frontRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="frontClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="frontLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">옆에서 본 단면과 위에서 본 지도를 함께 그렸어요. 높이는 크게 과장했어요(실제 전선면은 훨씬 완만해요). 움직임은 아주 빠르게 보여 줘요.</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 두 번의 기록에서 비가 온 때(전선이 오기 전 · 지나간 뒤)와 비가 온 넓이를 비교해 봐요.</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35"><b>한랭 전선</b>: 전선면 가파름 · 높이 솟은 구름 · <b>뒤쪽 좁은 곳에 강한 비</b> · 지나면 기온↓<br><b>온난 전선</b>: 전선면 완만 · 넓게 퍼진 구름 · <b>앞쪽 넓은 곳에 약한 비</b> · 지나면 기온↑</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">위쪽 단추로 찬 공기가 밀고 들어올 때나 따뜻한 공기가 밀고 들어올 때를 골라요. 손잡이를 끌어 공기를 밀면 전선이 움직이고, 마을 A와 B의 하늘과 기온이 바뀌어요. 위쪽 지도에는 일기도 기호가 함께 움직여요. 두 마을을 모두 지나도록 끝까지 밀어 봐요. 두 가지를 모두 해 보고 기록을 비교해요. (1단계) 힌트예요. 비가 전선이 오기 전에 왔나요, 지나간 뒤에 왔나요? 비가 온 곳은 넓었나요, 좁았나요? (2단계) 정답이에요. 찬 공기가 따뜻한 공기 쪽으로 밀고 들어가면 한랭 전선이 생겨요. 전선면이 가팔라서 따뜻한 공기가 빠르게 솟아오르고, 높이 솟은 구름이 생겨요. 그래서 전선이 지나간 뒤 좁은 곳에 소나기 같은 강한 비가 내리고, 지나간 뒤에는 찬 공기가 덮어 기온이 내려가요. 따뜻한 공기가 찬 공기 쪽으로 밀고 들어가면 온난 전선이 생겨요. 따뜻한 공기가 완만한 전선면을 타고 천천히 올라가서 넓게 퍼진 구름이 생기고, 전선이 오기 전 앞쪽 넓은 곳에 약한 비가 오래 내려요. 지나간 뒤에는 따뜻한 공기가 덮어 기온이 올라가요.</div>
+</section>
+<!-- ============ 12. 12 · 개념 · 한랭 전선과 온난 전선 ============ -->
+<section class="scene s-dark" id="sc-two" data-title="12 · 개념 · 한랭 전선과 온난 전선" data-sec="12">
+  <div class="head"><div class="tag">12 전선 · 개념</div><h1>한랭 전선과 온난 전선 비교</h1></div>
+  <canvas id="twoCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#5ab8ff">① 한랭 전선</b> 찬 공기가 밀고 들어와요. 전선면이 <b>가파르고</b>, 높이 솟은 구름이 생겨 전선 <b>뒤쪽 좁은 곳에 강한 비</b>가 짧게 와요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ff8a7a">② 온난 전선</b> 따뜻한 공기가 밀고 들어와요. 전선면이 <b>완만하고</b>, 넓게 퍼진 구름이 생겨 전선 <b>앞쪽 넓은 곳에 약한 비</b>가 오래 와요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">③ 지나간 뒤</b> 한랭 전선이 지나면 <b>기온이 내려가고</b>, 온난 전선이 지나면 <b>기온이 올라가요</b>. 기호는 삼각형(한랭)·반원(온난)이 붙은 쪽으로 움직여요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">옆에서 본 단면이에요. 높이는 크게 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 찬 공기가 따뜻한 공기 쪽으로 밀고 들어가 생긴 전선이 한랭 전선이에요. 전선면이 가팔라서 따뜻한 공기가 빠르게 솟아오르고, 높이 솟은 구름이 생겨요. 그래서 전선 뒤쪽 좁은 곳에 소나기처럼 강한 비가 짧게 내려요. (2단계) 따뜻한 공기가 찬 공기 쪽으로 밀고 들어가 생긴 전선이 온난 전선이에요. 전선면이 완만해서 따뜻한 공기가 천천히 올라가고, 넓게 퍼진 구름이 생겨요. 그래서 전선 앞쪽 넓은 곳에 약한 비가 오래 내려요. 비는 전선 바로 위에서만 내리는 게 아니에요. (3단계) 한랭 전선이 지나가면 찬 공기가 덮어 기온이 내려가고, 온난 전선이 지나가면 따뜻한 공기가 덮어 기온이 올라가요. 일기도 기호에서 한랭 전선은 삼각형, 온난 전선은 반원이고, 기호가 붙은 쪽으로 전선이 움직여요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-cold ============ -->
+<section class="scene s-dark" id="sc-q-cold" data-title="12 · 문제로 확인하기 · 한랭 전선의 특징" data-sec="12" data-push="q-cold">
+  <div class="head"><div class="tag">확인 문제</div><h1>찬 공기가 밀고 들어오면?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">한랭 전선에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 전선면이 완만하고, 넓게 퍼진 구름이 생긴다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 전선이 오기 전 앞쪽 넓은 곳에 약한 비가 오래 온다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 전선면이 가파르고, 전선이 지나간 뒤 좁은 곳에 강한 비가 온다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 전선이 지나가면 기온이 올라간다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">한랭 전선은 찬 공기가 따뜻한 공기 아래로 파고들어 전선면이 가팔라요. 따뜻한 공기가 빠르게 솟아 높이 솟은 구름이 생기고, 전선 뒤쪽 좁은 곳에 강한 비가 와요. 지나가면 찬 공기가 덮어 기온이 내려가요. ①, ②, ④는 온난 전선의 특징이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">전선 만들기에서 찬 공기를 밀었을 때 기록을 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-warm ============ -->
+<section class="scene s-dark" id="sc-q-warm" data-title="12 · 문제로 확인하기 · 온난 전선 앞의 비" data-sec="12" data-push="q-warm">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">온난 전선이 마을 쪽으로 다가오고 있다. 이 마을의 날씨 변화로 가장 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 전선이 도착하기 한참 전부터 약한 비가 오래 내리고, 전선이 지나간 뒤 기온이 올라간다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 전선이 지나간 뒤에야 소나기가 잠깐 내리고, 기온이 내려간다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 전선이 바로 머리 위에 있을 때만 비가 오고, 앞뒤로는 맑다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 비는 오지 않고 기온만 내려간다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">온난 전선은 따뜻한 공기가 완만한 전선면을 타고 천천히 올라가서, 전선 앞쪽 넓은 곳에 넓게 퍼진 구름과 약한 비를 만들어요. 그래서 전선이 오기 한참 전부터 비가 오래 내려요. 지나간 뒤에는 따뜻한 공기가 덮어 기온이 올라가요. 비는 전선 바로 위에서만 내리는 것이 아니에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">온난 전선 단면에서 넓게 퍼진 구름이 어디까지 뻗어 있었는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 12. 실험 · 따라잡기와 힘겨루기 ============ -->
+<section class="scene s-dark" id="sc-occ" data-title="12 · 실험 · 따라잡기와 힘겨루기" data-sec="12" data-push="sim-occ">
+  <div class="head"><div class="tag">12 전선 · 실험</div><h1>전선이 겹치거나, 한곳에 머물면?</h1></div>
+  <canvas id="occCv" class="abs pbx nonav" data-sc=".95" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1180px;top:208px;width:630px;height:722px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 「① 따라잡기」에서 파란 손잡이를 끌어 한랭 전선을 온난 전선까지 밀어요.<br>② 「② 힘겨루기」에서 두 화살표 끝을 끌어 미는 힘을 정해요.<br>③ 두 힘이 비슷할 때 마을에 비가 얼마나 오래 오는지 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="occRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="occClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="occLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px;line-height:1.35">위에서 본 지도와 옆에서 본 단면을 간단히 그렸어요. 높이는 과장했고, 움직임은 아주 빠르게 보여 줘요.</div>
+  <div class="abs nonav" style="left:100px;top:972px;width:1064px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 따라잡은 뒤 땅에 닿은 따뜻한 공기는 어떻게 되었나요? 힘이 비슷하면 전선은 어떻게 움직였나요?</div></div><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">한랭 전선이 온난 전선을 따라잡아 겹치면 <b>폐색 전선</b>(따뜻한 공기가 위로 들림). 두 공기의 힘이 비슷해 한곳에 머물면 <b>정체 전선</b>(비가 오래 옴).</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">위쪽 단추로 두 실험을 골라요. 따라잡기에서는 파란 손잡이를 끌어 한랭 전선을 온난 전선까지 밀어 봐요. 한랭 전선이 온난 전선보다 빨리 움직여요. 힘겨루기에서는 두 화살표의 끝을 끌어 찬 공기와 따뜻한 공기가 미는 힘을 정해요. 힘이 비슷할 때 마을에 비가 얼마나 오래 오는지 봐요. (1단계) 힌트예요. 한랭 전선이 따라잡은 뒤 땅에 닿아 있던 따뜻한 공기는 어떻게 되었나요? 두 힘이 비슷할 때 전선은 어떻게 움직였나요? (2단계) 정답이에요. 빠른 한랭 전선이 온난 전선을 따라잡아 겹친 전선을 폐색 전선이라고 해요. 따뜻한 공기가 땅에서 떨어져 위로 밀려 올라가요. 두 공기의 세력이 비슷해서 전선이 거의 움직이지 않고 한곳에 오래 머무는 전선을 정체 전선이라고 해요. 그 아래 마을에는 비가 오래 내려요.</div>
+</section>
+<!-- ============ 12. 12 · 개념 · 폐색 전선과 정체 전선 ============ -->
+<section class="scene s-dark" id="sc-occs" data-title="12 · 개념 · 폐색 전선과 정체 전선" data-sec="12">
+  <div class="head"><div class="tag">12 전선 · 개념</div><h1>폐색 전선과 정체 전선</h1></div>
+  <canvas id="occsCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1180px;top:208px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#d6a8ff">① 폐색 전선</b> 빠른 한랭 전선이 온난 전선을 <b>따라잡아 겹친</b> 전선이에요. 따뜻한 공기는 땅에서 떨어져 위로 들려요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:402px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">② 정체 전선</b> 두 공기의 세력이 비슷해서 <b>한곳에 오래 머무는</b> 전선이에요. 그 아래에는 비가 오래 내려요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1180px;top:596px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7fd6ff">③ 장마 전선</b> 초여름 우리나라에 오래 머물며 비를 뿌리는 장마 전선도 <b>정체 전선</b>이에요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">옆에서 본 단면이에요. 높이는 크게 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 한랭 전선은 온난 전선보다 빨리 움직여요. 그래서 한랭 전선이 온난 전선을 따라잡아 겹치기도 해요. 이렇게 생긴 전선을 폐색 전선이라고 해요. 따뜻한 공기는 땅에서 떨어져 위로 들려 올라가요. 기호는 삼각형과 반원이 한쪽에 번갈아 붙어 있어요. (2단계) 찬 공기와 따뜻한 공기의 세력이 비슷하면 전선이 거의 움직이지 않고 한곳에 오래 머물러요. 이것을 정체 전선이라고 해요. 기호는 삼각형과 반원이 서로 반대쪽에 붙어 있어요. 그 아래 지역에는 비가 오래 내려요. (3단계) 초여름 우리나라에 한 달쯤 머물며 비를 뿌리는 장마 전선이 바로 정체 전선이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-occ ============ -->
+<section class="scene s-dark" id="sc-q-occ" data-title="12 · 문제로 확인하기 · 폐색 전선과 정체 전선" data-sec="12" data-push="q-occ" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>겹치는 전선, 머무는 전선</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">전선에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 폐색 전선은 온난 전선이 한랭 전선을 따라잡아 생긴다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 정체 전선은 두 공기의 세력이 비슷해 한곳에 오래 머문다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 장마 전선은 폐색 전선이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 정체 전선 아래에서는 비가 잠깐만 내린다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">찬 공기와 따뜻한 공기의 세력이 비슷하면 전선이 거의 움직이지 않는 정체 전선이 되고, 그 아래에는 비가 오래 와요. 장마 전선이 정체 전선이에요. 폐색 전선은 빠른 한랭 전선이 온난 전선을 따라잡아 겹친 전선이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">따라잡기와 힘겨루기 실험에서 본 것을 떠올려요.</div>
+</section>
+
+
+
+<!-- ============ 게임 · 비 오는 마을 찍기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="12 · 게임 비 오는 마을 찍기" data-sec="12" data-tries="1,2,3" data-game="rain">
+  <div class="head"><div class="tag">12 전선 · 게임</div><h1><span class="mtag">GAME</span>비 오는 마을 찍기</h1></div>
+  <div class="abs nonav gm" data-game="rain" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 위에서 본 지도에 전선 하나와 마을 여덟 곳이 있어요. 기호의 삼각형이나 반원이 가리키는 쪽이 전선이 움직이는 쪽이에요. 지금 비가 오는 마을을 모두 눌러 고르고 확인을 눌러요. 모두 맞히면 2점, 틀리면 1점이 깎이고 그 판의 단면이 나와요. 맨 처음 한 판은 연습이에요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="12 · 서술 · 도전" data-sec="12">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">다가오는 한랭 전선을 향해 차를 타고 가고 있다. 전선을 지나 계속 갈 때 날씨는 어떻게 바뀔지, 구름·비·기온을 넣어 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">전선에 가까워지면 높이 솟은 구름이 보이고, 전선을 지나면 그 뒤쪽 좁은 곳에서 소나기처럼 강한 비가 짧게 내려요. 비 구역을 지나면 비가 그치고, 찬 공기 속으로 들어가서 기온이 내려가요. 한랭 전선은 전선면이 가팔라 따뜻한 공기가 빠르게 솟기 때문이에요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 「한랭」 전선이라는 이름 때문에 겨울에만 생긴다고 생각하기 쉽다. 한여름에 32 ℃인 곳으로 22 ℃의 공기가 밀고 들어오면 어떤 전선이 생길지, 까닭과 함께 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">한랭 전선이 생겨요. 전선의 이름은 계절이 아니라 만난 두 공기 중 어느 쪽이 더 차갑고, 어느 쪽이 밀고 들어오는지로 정해요. 22 ℃는 32 ℃보다 차가운 공기이므로, 더 차가운 공기가 따뜻한 공기 쪽으로 밀고 들어가 한랭 전선이 돼요. 여름에도 소나기와 천둥번개를 가져와요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">찬 공기와 따뜻한 공기가 만나면 바로 섞이지 않고 경계면이 생긴다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">비는 전선 바로 위에서만 내린다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">한랭 전선은 겨울에만 생긴다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">온난 전선이 지나가면 기온이 올라간다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:36px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 찬 공기 아래 · 따뜻한 공기 위</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>두 공기의 경계면이 전선면, 전선면이 땅과 만나는 선이 전선</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 한랭 전선과 온난 전선</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>한랭: 가파름 · 높이 솟은 구름 · 뒤쪽 좁은 곳 강한 비 · 지나면 기온↓ / 온난: 완만 · 넓게 퍼진 구름 · 앞쪽 넓은 곳 약한 비 · 지나면 기온↑</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 폐색 전선과 정체 전선</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>폐색: 한랭 전선이 온난 전선을 따라잡아 겹침 / 정체: 세력이 비슷해 오래 머묾(장마 전선)</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">두 전선을 함께 달고 다니는 저기압이 우리 마을을 지나가면?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 성질이 다른 두 공기가 만나면 바로 섞이지 않아요. 찬 공기는 아래로, 따뜻한 공기는 위로 가서 경계면이 생기는데, 이것이 전선면이에요. 전선면이 땅과 만나는 선이 전선이에요. (2단계) 찬 공기가 밀고 들어오면 한랭 전선이에요. 전선면이 가파르고, 높이 솟은 구름이 생겨 뒤쪽 좁은 곳에 강한 비가 오고, 지나가면 기온이 내려가요. 따뜻한 공기가 밀고 들어오면 온난 전선이에요. 전선면이 완만하고, 넓게 퍼진 구름이 생겨 앞쪽 넓은 곳에 약한 비가 오고, 지나가면 기온이 올라가요. (3단계) 한랭 전선이 온난 전선을 따라잡아 겹치면 폐색 전선, 두 공기의 세력이 비슷해 오래 머물면 정체 전선이에요. 장마 전선이 정체 전선이에요. (4단계) 다음 시간에는 두 전선을 함께 달고 다니는 저기압이 우리 마을을 지나가면 날씨가 어떤 순서로 바뀌는지 알아봐요.</div>
+</section>
+
+
+<!-- ============ 도전 풀이 · 여름 한랭 전선 ============ -->
+<section class="scene s-dark" id="sc-ch-summer" data-title="도전 풀이 · 여름에도 한랭 전선이?" data-sec="12">
+  <div class="head"><div class="tag">도전 · 더 해 보기</div><h1>한여름에도 한랭 전선이 생길까?</h1></div>
+  <canvas id="sumCv" class="abs" data-sc=".95" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card" style="left:1180px;top:208px;width:630px;padding:14px 22px"><div style="font-size:27px;line-height:1.38">한여름, 32 ℃인 곳으로 22 ℃의 공기가 밀고 들어왔어요. 22 ℃는 겨울에 비하면 따뜻한 공기인데, 이것도 <b>한랭 전선</b>일까요?</div></div>
+  <div class="abs card st" data-s="1" style="left:1180px;top:452px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">힌트: 전선 이름은 계절이 아니라, 만난 두 공기 중 <b>어느 쪽이 더 차가운지</b>로 정해요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1180px;top:622px;width:630px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">네, 생겨요. <b>상대적으로 더 차가운 공기</b>가 밀고 들어오면 계절과 상관없이 한랭 전선이에요. 여름 소나기와 천둥번개가 한랭 전선 때문인 때도 많아요.</div></div>
+  <div class="abs mute" style="left:100px;top:934px;width:1064px;font-size:23px">옆에서 본 단면이에요. 기온은 예로 든 값이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">도전 문제의 풀이예요. 한랭이라는 이름 때문에 한랭 전선은 겨울에만 생긴다고 생각하기 쉬워요. 한여름, 32도인 곳으로 22도의 공기가 밀고 들어왔어요. 22도는 겨울에 비하면 따뜻한 공기예요. 이것도 한랭 전선일까요? (1단계) 힌트예요. 전선의 이름은 계절이 아니라, 만난 두 공기 중 어느 쪽이 더 차가운지, 그리고 어느 쪽이 밀고 들어오는지로 정해요. (2단계) 네, 생겨요. 22도와 32도를 비교하면 22도가 더 차가운 공기예요. 더 차가운 공기가 따뜻한 공기 쪽으로 밀고 들어가면, 겨울이든 여름이든 한랭 전선이에요. 한여름 오후의 소나기와 천둥번개가 한랭 전선 때문인 때도 많아요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"12": "전선"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   날씨와 기후 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 날씨와 기후 변화 12차시 「전선」 실험 core (교사 화면 · 학생 태블릿 공용, 전역 WX12)
+   - createTank  : 칸막이 수조. 두 칸의 물 온도를 정하고 칸막이를 위로 끌어 빼면, 더 차가운 물이 아래로 파고들고 더 따뜻한 물이 위로 올라가
+                   기울어진 경계면이 생김. 온도 차가 클수록 빨리, 같으면 파고들지 않고 천천히 섞이기만 함.
+   - createFront : 찬 공기와 따뜻한 공기 단면. 찬 공기를 밀면 한랭 전선(가파른 전선면 · 위로 솟는 구름 · 전선 뒤 좁은 곳에 강한 비),
+                   따뜻한 공기를 밀면 온난 전선(완만한 전선면 · 넓게 퍼진 구름 · 전선 앞 넓은 곳에 약한 비). 위에서 본 지도와 두 마을 날씨가 함께 바뀜.
+   - createOcc   : ① 따라잡기 — 빠른 한랭 전선을 끌어 온난 전선을 따라잡으면 따뜻한 공기가 땅에서 떨어져 위로 밀려 올라감(폐색 전선)
+                   ② 힘겨루기 — 두 공기를 미는 힘 화살표를 끌어 정함. 힘이 비슷하면 전선이 거의 멈추고 한곳에 비가 오래 내림(정체 전선)
+   과학 약속
+   · 찬 공기는 늘 아래에 있다(밀도가 커서). 따뜻한 공기가 찬 공기를 땅에서 밀어내는 그림은 그리지 않는다.
+   · 전선면 = 두 공기 덩어리의 경계면, 전선 = 전선면이 땅과 만나는 선. 기호의 삼각형·반원은 전선이 움직이는 쪽에 붙음.
+   · 한랭 전선 비: 전선 뒤쪽 좁은 곳(전선 가까이부터) · 온난 전선 비: 전선 앞쪽 넓은 곳 (지도서 해설·예시 답)
+   · 수조 모형: 앞 끝 빠르기 ∝ √(온도 차) (밀도 차가 클수록 빠름) — 숫자는 비교용 모형
+   · 높이는 크게 과장(실제 전선면 기울기는 훨씬 완만), 움직임은 아주 빠르게. 중위도 저기압(두 전선을 함께 단 저기압)은 13차시라 그리지 않음.
+   공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · reveal(n) · 캔버스 1120×760
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .45, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
+function tagBox(c, s, x, y, col, px, bg, al) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22, x0 = al === 'left' ? x : al === 'right' ? x - w : x - w / 2; rr(c, x0, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x0 + w / 2, y, col, px); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function sm(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function hand(c, x, y, s, col) { s = s || 1; c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col || '#ffd60a'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(-11, -4, 22, 24, 7); c.fill(); c.stroke(); [[-10, -16], [-4, -22], [2, -22], [8, -18]].forEach(function (p) { c.beginPath(); c.roundRect(p[0], p[1], 5.5, 22, 3); c.fill(); c.stroke(); }); c.restore(); }
+
+/* ---------- 구름·비 그리기 ---------- */
+function puff(c, x, y, r, a, tint) { var g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.65, (tint || 'rgba(214,222,232,') + a * .92 + ')'); g.addColorStop(1, (tint || 'rgba(200,210,222,') + '0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function hsh(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+/* 위로 높이 솟는 구름(적운형) : 바닥 yb, 꼭대기 yt, 너비 w */
+function tower(c, x, yb, yt, w, a) { if (a < .02) return; var h = yb - yt, P = [];
+  for (var i = 0; i < 46; i++) { var v = hsh(i), u = hsh(i + 77) * 2 - 1, anv = v > .84, ww = anv ? w * 1.7 : w * (.55 + .35 * v), y = yb - v * h + (anv ? (v - .84) * h * .4 : 0);
+    P.push([x + u * ww * .5, y, w * (anv ? .11 : .15) * (.8 + .45 * hsh(i + 13)), v]); }
+  P.sort(function (p, q) { return q[1] - p[1]; });
+  P.forEach(function (p) { puff(c, p[0], p[1], p[2], a, p[3] < .3 ? 'rgba(150,160,176,' : 'rgba(214,222,232,'); }); }
+/* 옆으로 넓게 퍼진 구름(층운형) : 바닥선 함수 fy(x), 두께 함수 th(x) */
+function sheet(c, xa, xb, fy, th, a) { if (a < .02) return; var x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), n = Math.max(8, Math.round((x1 - x0) / 14)), i, x;
+  c.beginPath(); for (i = 0; i <= n; i++) { x = lerp(x0, x1, i / n); var y = fy(x) - th(x) - 4 * Math.sin(x * .09); if (!i) c.moveTo(x, y); else c.lineTo(x, y); }
+  for (i = n; i >= 0; i--) { x = lerp(x0, x1, i / n); c.lineTo(x, fy(x) + 3 * Math.sin(x * .13)); } c.closePath();
+  var g = c.createLinearGradient(0, fy((x0 + x1) / 2) - 80, 0, fy((x0 + x1) / 2) + 10); g.addColorStop(0, 'rgba(232,236,242,' + .92 * a + ')'); g.addColorStop(1, 'rgba(150,160,175,' + .92 * a + ')'); c.fillStyle = g; c.fill();
+  for (i = 0; i <= n; i += 2) { x = lerp(x0, x1, i / n); var t2 = th(x); if (t2 > 10) puff(c, x, fy(x) - t2 + 4, Math.min(26, t2 * .45 + 6), a * .8); } }
+/* 비 줄기 : kind 2 강한 비, 1 약한 비 */
+function rain(c, xa, xb, ytop, yb, kind, t, a) { if (a < .02 || xb <= xa) return; var heavy = kind === 2, n = Math.round((xb - xa) / (heavy ? 9 : 22));
+  c.strokeStyle = heavy ? 'rgba(150,200,255,' + .95 * a + ')' : 'rgba(170,210,250,' + .7 * a + ')'; c.lineWidth = heavy ? 3 : 1.8; c.lineCap = 'round'; c.beginPath();
+  for (var i = 0; i < n; i++) { var x = xa + ((i * 37.7) % 1 + i) / n * (xb - xa), L = heavy ? 26 : 12, sp = heavy ? 420 : 150, y = ytop + ((i * 53.1 + t * sp) % (yb - ytop)); c.moveTo(x, y); c.lineTo(x - (heavy ? 4 : 2), Math.min(yb, y + L)); }
+  c.stroke(); }
+
+/* ---------- 전선 기호 (위에서 본 지도) : 세로 전선선 x, y0~y1, side +1 오른쪽 / −1 왼쪽에 기호 ---------- */
+var BLUE = '#3d9bff', RED = '#ff5a4f', PUR = '#c77dff';
+function frontLine(c, x, y0, y1, kind, side, t) {
+  var wob = function (y) { return x + Math.sin(y * .045 + 1.3) * 5; };
+  c.lineWidth = 5; c.lineCap = 'round';
+  if (kind === 'N') { c.setLineDash([10, 10]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); for (var y = y0; y <= y1; y += 6) { if (y === y0) c.moveTo(wob(y), y); else c.lineTo(wob(y), y); } c.stroke(); c.setLineDash([]); return; }
+  if (kind === 'S') { /* 정체: 빨강·파랑이 번갈아 · 삼각형(파랑)은 오른쪽, 반원(빨강)은 왼쪽 */
+    var seg = 44; for (var k = 0, yy = y0; yy < y1; k++, yy += seg) { var ye = Math.min(y1, yy + seg); c.strokeStyle = k % 2 ? RED : BLUE; c.beginPath(); c.moveTo(wob(yy), yy); c.lineTo(wob(ye), ye); c.stroke();
+      var ym = (yy + ye) / 2, xm = wob(ym); if (k % 2) { c.fillStyle = RED; c.beginPath(); c.arc(xm, ym, 11, Math.PI / 2, Math.PI * 1.5); c.fill(); } else { c.fillStyle = BLUE; c.beginPath(); c.moveTo(xm, ym - 12); c.lineTo(xm + 18, ym); c.lineTo(xm, ym + 12); c.fill(); } }
+    return; }
+  var col = kind === 'C' ? BLUE : kind === 'W' ? RED : PUR; c.strokeStyle = col; c.beginPath(); for (y = y0; y <= y1; y += 6) { if (y === y0) c.moveTo(wob(y), y); else c.lineTo(wob(y), y); } c.stroke();
+  var gap = 36; for (k = 0, yy = y0 + 18; yy < y1 - 6; k++, yy += gap) { var xm2 = wob(yy), tri = kind === 'C' || (kind === 'O' && k % 2 === 0);
+    c.fillStyle = col; c.beginPath();
+    if (tri) { c.moveTo(xm2, yy - 12); c.lineTo(xm2 + side * 18, yy); c.lineTo(xm2, yy + 12); }
+    else { c.arc(xm2, yy, 11, side > 0 ? -Math.PI / 2 : Math.PI / 2, side > 0 ? Math.PI / 2 : Math.PI * 1.5); }
+    c.fill(); }
+}
+function house(c, x, y, s, col) { s = s || 1; c.fillStyle = col || '#f2e6d0'; c.fillRect(x - 13 * s, y - 16 * s, 26 * s, 16 * s); c.fillStyle = '#c0574b'; c.beginPath(); c.moveTo(x - 17 * s, y - 15 * s); c.lineTo(x, y - 29 * s); c.lineTo(x + 17 * s, y - 15 * s); c.fill(); c.fillStyle = '#6a4a2e'; c.fillRect(x - 3 * s, y - 9 * s, 6 * s, 9 * s); }
+function tree(c, x, y, s) { s = s || 1; c.fillStyle = '#5a4030'; c.fillRect(x - 2 * s, y - 12 * s, 4 * s, 12 * s); dot(c, x, y - 18 * s, 10 * s, '#3f7a3a'); dot(c, x - 5 * s, y - 13 * s, 7 * s, '#4c8a44'); }
+
+/* ---------- 공통 단면 그림 ----------
+   o: {L,R 좌우 끝, top, GY 땅, xf 전선 x, k 전선면 기울기(px당 높이), cap 전선면 최대 높이, mode 'N'|'C'|'W'|'S',
+       a 구름 세기 0~1, t 시간, warmCol, coldCol} · 찬 공기는 언제나 왼쪽 아래 */
+function hOf(o, x) { return x >= o.xf ? 0 : o.cap * (1 - Math.exp(-(o.xf - x) * o.k / o.cap)); }
+function sky(c, o) { var g = c.createLinearGradient(0, o.top, 0, o.GY); g.addColorStop(0, '#16263c'); g.addColorStop(1, '#3d6a92'); c.fillStyle = g; c.fillRect(o.L, o.top, o.R - o.L, o.GY - o.top); }
+function ground(c, o, towns) { var g = c.createLinearGradient(0, o.GY, 0, o.GY + 24); g.addColorStop(0, '#5d7a3e'); g.addColorStop(1, '#3f5a2a'); c.fillStyle = g; c.fillRect(o.L, o.GY, o.R - o.L, 24);
+  (towns || []).forEach(function (tw) { house(c, tw.x - 22, o.GY, 1.05); house(c, tw.x + 10, o.GY, .9); tree(c, tw.x + 40, o.GY, 1); }); }
+function airMasses(c, o) {
+  /* 따뜻한 공기는 위 전체 · 찬 공기는 전선면 아래 */
+  c.fillStyle = 'rgba(255,140,80,.20)'; c.fillRect(o.L, o.top, o.R - o.L, o.GY - o.top);
+  c.beginPath(); c.moveTo(o.L, o.GY); for (var x = o.L; x <= Math.min(o.R, o.xf); x += 6) c.lineTo(x, o.GY - hOf(o, x)); c.lineTo(Math.min(o.R, o.xf), o.GY); c.closePath();
+  var g = c.createLinearGradient(0, o.GY - o.cap, 0, o.GY); g.addColorStop(0, 'rgba(70,140,230,.55)'); g.addColorStop(1, 'rgba(60,120,210,.78)'); c.fillStyle = g; c.fill();
+  /* 전선면 */
+  c.strokeStyle = '#ffffff'; c.lineWidth = 3.5; c.setLineDash([12, 8]); c.beginPath(); var st = false;
+  for (x = o.L; x <= Math.min(o.R, o.xf); x += 4) { var h = hOf(o, x); if (h > o.cap * .97 && x < o.xf - 30) continue; if (!st) { c.moveTo(x, o.GY - h); st = true; } else c.lineTo(x, o.GY - h); }
+  c.stroke(); c.setLineDash([]);
+}
+/* 구름·비: mode 별 자리 (그림 좌표). 마을 날씨 계산에도 씀 */
+function wxAt(o, x) {
+  var a = o.a || 0, r = { cloud: 0, cname: '맑음', rain: 0, rname: '비 없음', cold: x < o.xf ? 1 : 0 };
+  r.temp = 1 - sm((o.xf - x + 18) / 36);
+  if (a < .3) return r;
+  if (o.mode === 'C') { if (x > o.xf - 150 && x < o.xf + 60) { r.cloud = 2; r.cname = '높이 솟은 구름'; } if (x > o.xf - 150 && x < o.xf + 15) { r.rain = 2; r.rname = '강한 비'; } }
+  else if (o.mode === 'W' || o.mode === 'S') { var far = o.mode === 'S' ? 340 : 640, rf = o.mode === 'S' ? 230 : 380;
+    if (x > o.xf - far && x < o.xf + 20) { r.cloud = 1; r.cname = '넓게 퍼진 구름'; } if (x > o.xf - rf && x < o.xf - 4) { r.rain = 1; r.rname = '약한 비'; } }
+  return r;
+}
+function weather(c, o) {
+  var a = o.a || 0, t = o.t || 0, GY = o.GY; if (a < .02) return;
+  c.save(); c.beginPath(); c.rect(o.L, o.top, o.R - o.L, o.GY - o.top); c.clip();
+  if (o.mode === 'C') {
+    /* 전선 앞쪽에서 따뜻한 공기가 빠르게 들려 올라감 */
+    for (var i = 0; i < 3; i++) { var ph = (t * .9 + i / 3) % 1, ax = o.xf + 26 + i * 16, ay = GY - 20 - ph * 200; c.globalAlpha = a * Math.sin(ph * Math.PI); arrow(c, ax, ay, ax - 8, ay - 54, '#ffb37a', 5); } c.globalAlpha = 1;
+    rain(c, o.xf - 150, o.xf + 15, GY - 200, GY, 2, t, a);
+    tower(c, o.xf - 40, GY - 190, o.top + 26, 230, a);
+  } else if (o.mode === 'W' || o.mode === 'S') {
+    var far = o.mode === 'S' ? 340 : 640, rf = o.mode === 'S' ? 230 : 380;
+    for (i = 0; i < 4; i++) { var p2 = (t * .35 + i / 4) % 1, x2 = o.xf - 40 - p2 * 420, y2 = GY - hOf(o, x2) - 16; c.globalAlpha = a * Math.sin(p2 * Math.PI) * .9; arrow(c, x2 + 28, GY - hOf(o, x2 + 28) - 16, x2 - 30, GY - hOf(o, x2 - 30) - 18, '#ffb37a', 4); } c.globalAlpha = 1;
+    rain(c, o.xf - rf, o.xf - 4, GY - 120, GY, 1, t, a);
+    sheet(c, o.xf + 10, o.xf - far, function (x) { return GY - Math.max(hOf(o, x), 0) - 26 - (o.xf - x) * .05; }, function (x) { var d = (o.xf - x) / far; return 70 * (1 - d) + 12; }, a);
+  }
+  c.restore();
+}
+function townCard(c, x, y, w, h, name, r, active) {
+  rr(c, x, y, w, h, 14, active ? 'rgba(255,214,10,.12)' : 'rgba(255,255,255,.07)'); if (active) { c.strokeStyle = 'rgba(255,214,10,.7)'; c.lineWidth = 2; c.stroke(); }
+  txt(c, name, x + 16, y + 34, '#fff', 22, 'left', 900);
+  var col = [x + 122, x + 290, x + 408];
+  /* 구름 */ txt(c, '구름', col[0], y + 30, '#c7c7cc', 16, 'left', 700); txt(c, r.cname, col[0], y + 60, '#fff', 17, 'left', 800);
+  /* 비 */ txt(c, '비', col[1], y + 30, '#c7c7cc', 16, 'left', 700); txt(c, r.rname, col[1], y + 60, r.rain === 2 ? '#8fd0ff' : '#fff', 17, 'left', 800);
+  for (var i = 0; i < r.rain * 2; i++) { var dx = col[1] + 6 + i * 13, dy = y + 82; c.fillStyle = '#9fd8ff'; c.beginPath(); c.moveTo(dx, dy - 8); c.quadraticCurveTo(dx + 5, dy, dx, dy + 4); c.quadraticCurveTo(dx - 5, dy, dx, dy - 8); c.fill(); }
+  /* 기온 */ txt(c, '기온', col[2], y + 30, '#c7c7cc', 16, 'left', 700);
+  var bw = w - (col[2] - x) - 18; rr(c, col[2], y + 44, bw, 14, 7, 'rgba(255,255,255,.14)'); rr(c, col[2], y + 44, Math.max(14, bw * (.25 + .6 * r.temp)), 14, 7, r.temp > .5 ? '#ff8a3d' : '#5ab8ff');
+  txt(c, r.temp > .5 ? '높은 편' : '낮은 편', col[2], y + 82, '#e5e5ea', 17, 'left', 800);
+}
+function wxText(r) { return r.cname + ' · ' + r.rname + ' · 기온 ' + (r.temp > .5 ? '높은 편' : '낮은 편'); }
+
+/* ============================================================
+   1. 칸막이 수조
+   ============================================================ */
+function createTank() {
+  var W = 1120, H = 760, out = [], S, t = 0;
+  var TX = 70, TW = 980, TY = 250, TB = 610, MID = TX + TW / 2, WT = 268;          /* 물 윗면 WT */
+  var TH = [{ x: 190 }, { x: 930 }], TT = 70, TBb = 330;                           /* 온도 정하는 온도계 (위 TT · 아래 TBb) */
+  function reset() { S = { TL: 12, TR: 38, lift: 0, pull: false, Lf: 0, settle: 0, run: false, slow: false, drag: null, ever: false, tStart: 0, mixW: 0, logged: false, trials: {}, reveal: S ? S.reveal : 0, same: false, tip: '' }; }
+  reset();
+  function dT() { return S.TR - S.TL; }
+  function speed() { return 24 * Math.sqrt(Math.abs(dT())); }                         /* px/s (모형) : 밀도 차가 클수록 빠름 */
+  function colY(T) { return lerp(TBb - 22, TT + 18, (T - 5) / 40); }
+  function wcol(T, dye) { var u = clamp((T - 5) / 40, 0, 1); if (dye) return 'rgba(' + Math.round(lerp(30, 95, u)) + ',' + Math.round(lerp(105, 140, u)) + ',' + Math.round(lerp(230, 225, u)) + ',.9)';
+    return 'rgba(' + Math.round(lerp(205, 255, u)) + ',' + Math.round(lerp(228, 226, u)) + ',' + Math.round(lerp(245, 205, u)) + ',.55)'; }
+  function step(dt) {
+    t += dt; var d = dt * (S.slow ? .25 : 1);
+    if (S.pull) S.lift = Math.min(1, S.lift + dt * 2.2);
+    if (S.lift > .3 && !S.run) { S.run = true; S.tStart = 0; }
+    if (S.run) { S.tStart += d;
+      if (Math.abs(dT()) < 1) { S.mixW = Math.min(150, S.mixW + d * 12); if (S.tStart > 5 && !S.logged) { S.logged = true; S.same = true; S.trials['0'] = 1;
+          out.push('두 물 모두 <b>' + S.TL + ' ℃</b> (차이 0) → 아래로 파고들지 않고, 경계에서 <b>천천히 섞이기만</b> 해요'); } }
+      else { S.Lf = Math.min(TW / 2, S.Lf + speed() * d);
+        if (S.Lf >= TW / 2) { S.settle = Math.min(1, S.settle + d / 2.6); if (!S.logged) { S.logged = true; S.trials[String(Math.abs(dT()))] = 1;
+          var dyeCold = S.TL < S.TR;
+          out.push('파란 물 <b>' + S.TL + ' ℃</b> · 오른쪽 물 <b>' + S.TR + ' ℃</b> (차이 ' + Math.abs(dT()) + ' ℃) → ' + (dyeCold ? '차가운 파란 물이 <b>아래로 파고들고</b> 따뜻한 물은 위로' : '따뜻한 파란 물이 <b>위로 올라타고</b> 차가운 물은 아래로') + ' · 끝까지 ' + S.tStart.toFixed(1) + '초(모형)'); } } }
+    }
+  }
+  function ifaceY(x) { var sg = dT() > 0 ? 1 : -1, L = Math.max(1, S.Lf), xa = MID - sg * L, xb = MID + sg * L, u = (x - xa) / (xb - xa), y = u <= 0 ? WT : u >= 1 ? TB : lerp(WT, TB, u);
+    var wave = (1 - S.settle) * 7 * Math.sin(x * .05 - t * 3) * Math.sin(clamp(u, 0, 1) * Math.PI);
+    return lerp(y + wave, (WT + TB) / 2, sm(S.settle)); }
+  function draw(c) {
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d2a3a'); g.addColorStop(1, '#2c3b4e'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createLinearGradient(0, TB + 10, 0, H); g.addColorStop(0, '#6a5038'); g.addColorStop(1, '#3a2c1f'); c.fillStyle = g; c.fillRect(0, TB + 14, W, H - TB - 14);
+    c.fillStyle = '#d9e3ee'; c.fillRect(TX, TY, TW, TB - TY); c.save(); c.beginPath(); c.rect(TX, WT, TW, TB - WT); c.clip();
+    c.fillStyle = wcol(S.TR, false); c.fillRect(TX, WT, TW, TB - WT);
+    if (!S.run || Math.abs(dT()) < 1) { var w = S.mixW, gg = c.createLinearGradient(MID - w - 1, 0, MID + w + 1, 0); gg.addColorStop(0, wcol(S.TL, true)); gg.addColorStop(1, 'rgba(60,130,235,0)');
+      c.fillStyle = wcol(S.TL, true); c.fillRect(TX, WT, TW / 2 - w, TB - WT); if (w > 0) { c.fillStyle = gg; c.fillRect(MID - w - 1, WT, 2 * w + 2, TB - WT); } }
+    else { var dense = dT() > 0, x; c.beginPath();
+      if (dense) { c.moveTo(TX, TB); for (x = TX; x <= TX + TW; x += 6) c.lineTo(x, ifaceY(x)); c.lineTo(TX + TW, TB); }
+      else { c.moveTo(TX, WT); for (x = TX; x <= TX + TW; x += 6) c.lineTo(x, ifaceY(x)); c.lineTo(TX + TW, WT); }
+      c.closePath(); c.fillStyle = wcol(S.TL, true); c.fill();
+      if (S.Lf > 20 && S.Lf < TW / 2 - 40) { var sg = dense ? 1 : -1, hx = MID + sg * S.Lf, hy = dense ? TB - 24 : WT + 24; c.beginPath(); c.ellipse(hx - sg * 16, hy, 30, 24, 0, 0, 6.2832); c.fill(); } }
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath(); for (x = TX; x <= TX + TW; x += 8) { var yy = WT + 2 + Math.sin(x * .04 + t * 2) * 1.5; if (x === TX) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke();
+    c.restore();
+    c.strokeStyle = 'rgba(220,235,255,.9)'; c.lineWidth = 5; c.beginPath(); c.moveTo(TX - 2, TY); c.lineTo(TX - 2, TB + 2); c.lineTo(TX + TW + 2, TB + 2); c.lineTo(TX + TW + 2, TY); c.stroke();
+    
+    /* 칸막이 */ var py = TY - 30 - S.lift * 420;
+    rr(c, MID - 7, py, 14, TB - TY + 30, 4, 'rgba(235,240,248,.95)'); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1.5; c.stroke();
+    if (py > -40) { rr(c, MID - 42, py - 36, 84, 36, 12, '#ffd60a'); txt(c, '칸막이', MID, py - 11, '#1c1c1e', 19, 'center', 900); }
+    if (!S.ever) { hand(c, MID + 56, py - 4, 1.2); arrow(c, MID + 82, py + 34, MID + 82, py - 40, '#ffd60a', 5); txt(c, '위로 끌어 빼기', MID + 104, py + 10, '#ffd60a', 18, 'left', 900); }
+    /* 온도계 (온도 정하기) */
+    [0, 1].forEach(function (i) { var T = i ? S.TR : S.TL, x = TH[i].x, cy = colY(T);
+      rr(c, x - 12, TT, 24, TBb - TT, 12, 'rgba(240,244,250,.92)'); dot(c, x, TBb + 4, 19, '#ff453a'); c.fillStyle = '#ff453a'; c.fillRect(x - 6, cy, 12, TBb - cy);
+      for (var m = 0; m <= 4; m++) { var y2 = lerp(TBb - 22, TT + 18, m / 4); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 12, y2); c.lineTo(x - 4, y2); c.stroke(); }
+      dot(c, x, cy, 16, S.run ? '#8e8e93' : '#ff9f0a'); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, cy, 16, 0, 6.2832); c.stroke();
+      tagBox(c, T + ' ℃', x + (i ? -34 : 34), cy + 8, '#fff', 22, null, i ? 'right' : 'left');
+      txt(c, i ? '오른쪽 물 (색 없음)' : '왼쪽 물 (파란 색소)', x + (i ? 24 : -24), 46, i ? '#ffd9b0' : '#9fd0ff', 19, i ? 'right' : 'left', 900); });
+    if (!S.run) txt(c, '주황 손잡이를 위아래로 끌어 두 물의 온도를 정해요', W / 2 - 60, H - 88, 'rgba(255,255,255,.88)', 19, 'center', 800);
+    else if (S.tip) tagBox(c, S.tip, W / 2, 200, '#ff9f0a', 18);
+    rr(c, W - 196, H - 66, 180, 48, 14, S.slow ? '#0a84ff' : 'rgba(255,255,255,.14)'); txt(c, S.slow ? '느리게: 켜짐' : '느리게 보기', W - 106, H - 34, '#fff', 20, 'center', 900);
+    if (S.reveal && S.run && Math.abs(dT()) >= 1) { var dn = dT() > 0, L = S.settle > .5 ? 260 : Math.max(120, S.Lf * .6);
+      tagBox(c, '더 차가운 물 → 무거워 아래로', MID + (dn ? L : -L), TB - 34, '#bfe6ff', 19);
+      tagBox(c, '더 따뜻한 물 → 가벼워 위로', MID + (dn ? -L : L) * .8, WT + 74, '#ffd9b0', 19);
+      if (S.settle < .5) tagBox(c, '기울어진 경계면', MID + (dn ? 70 : -70), (WT + TB) / 2 + 6, '#ffd60a', 20); }
+    txt(c, '간단히 그린 그림 · 물의 움직임은 비교용 모형 · 실제 실험은 뜨거운 물에 데지 않게', 18, H - 24, 'rgba(255,255,255,.72)', 15, 'left', 700);
+  }
+  function down(x, y) {
+    if (x > W - 196 && x < W - 16 && y > H - 66 && y < H - 18) { S.slow = !S.slow; return false; }
+    var py = TY - 30 - S.lift * 420;
+    if (!S.pull && Math.abs(x - MID) < 70 && y > py - 50 && y < py + 140) { S.drag = { k: 'lift', dy: y, l0: S.lift }; S.ever = true; return true; }
+    for (var i = 0; i < 2; i++) { var T = i ? S.TR : S.TL;
+      if (Math.abs(x - TH[i].x) < 44 && Math.abs(y - colY(T)) < 44) { if (S.run) { S.tip = '처음으로를 누르고 온도를 바꿔요'; return true; } S.drag = { k: 'T', i: i }; S.tip = ''; return true; } }
+    return false; }
+  function move(x, y) { if (!S.drag) return;
+    if (S.drag.k === 'lift') { S.lift = clamp(S.drag.l0 + (S.drag.dy - y) / 420, 0, 1); if (S.lift > .15) { S.pull = true; S.drag = null; } }
+    else { var T = Math.round(lerp(5, 45, clamp((TBb - 22 - y) / (TBb - 22 - TT - 18), 0, 1))); if (S.drag.i) S.TR = T; else S.TL = T; } }
+  function up() { if (S.drag && S.drag.k === 'lift' && !S.pull) S.lift = 0; S.drag = null; }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.trials).length, same: S.same, reveal: S.reveal }; }, reveal: function (v) { S.reveal = v; } };
+}
+
+/* ============================================================
+   2. 전선 만들기 (단면 + 위에서 본 지도 + 두 마을 날씨)
+   위 단추로 「찬 공기가 밀고 들어올 때」 · 「따뜻한 공기가 밀고 들어올 때」를 고르고, 그 공기 손잡이를 끌어 민다
+   ============================================================ */
+function createFront() {
+  var W = 1120, H = 760, out = [], S, t = 0;
+  var TAB = [{ x: 20, w: 400, n: '찬 공기가 밀고 들어올 때', m: 'C' }, { x: 434, w: 430, n: '따뜻한 공기가 밀고 들어올 때', m: 'W' }];
+  var MAP = { x: 20, y: 82, w: 1080, h: 96 }, TOP = 194, GY = 548, X0 = 20, X1 = 1100;
+  var TW = [{ k: 'A', x: 400 }, { k: 'B', x: 720 }];
+  var K = { N: .8, C: 2.4, W: .30 }, CAP = { C: 250, W: 290 }, START = { C: 130, W: 990 };
+  function reset(m) { m = m || 'C'; S = { m: m, xf: START[m], k: K.N, a: 0, drag: null, push: false, logs: S ? S.logs : {}, seen: S ? S.seen : {}, snap: {}, rainW: { A: 0, B: 0 }, maxR: { A: 0, B: 0 }, reveal: S ? S.reveal : 0, tip: '' }; }
+  reset('C');
+  function mode() { return S.push ? S.m : 'N'; }
+  function O() { return { L: X0, R: X1, top: TOP, GY: GY, xf: S.xf, k: S.k, cap: CAP[S.m], mode: mode(), a: S.a, t: t }; }
+  function hdl() { return S.m === 'C' ? { x: Math.max(64, S.xf - 150), y: GY - 74 } : { x: Math.min(X1 - 54, S.xf + 150), y: GY - 120 }; }
+  function step(dt) { t += dt; S.k += (K[mode()] - S.k) * (1 - Math.exp(-dt * 5)); S.a += ((S.push ? 1 : 0) - S.a) * (1 - Math.exp(-dt * 3)); }
+  function draw(c) {
+    c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+    TAB.forEach(function (b) { var on = S.m === b.m; rr(c, b.x, 16, b.w, 52, 14, on ? '#0a84ff' : 'rgba(255,255,255,.1)'); txt(c, b.n, b.x + b.w / 2, 51, '#fff', 21, 'center', 900); });
+    var o = O(), md = mode(), side = S.m === 'W' ? -1 : 1;
+    /* 위에서 본 지도 */
+    rr(c, MAP.x, MAP.y, MAP.w, MAP.h, 14, '#3e5a33'); c.save(); c.beginPath(); c.roundRect(MAP.x, MAP.y, MAP.w, MAP.h, 14); c.clip();
+    c.fillStyle = 'rgba(70,140,230,.30)'; c.fillRect(MAP.x, MAP.y, S.xf - MAP.x, MAP.h); c.fillStyle = 'rgba(255,140,80,.18)'; c.fillRect(S.xf, MAP.y, MAP.x + MAP.w - S.xf, MAP.h);
+    c.setLineDash([8, 8]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(MAP.x, MAP.y + 70); c.lineTo(MAP.x + MAP.w, MAP.y + 70); c.stroke(); c.setLineDash([]);
+    TW.forEach(function (tw) { house(c, tw.x, MAP.y + 74, .7); txt(c, tw.k, tw.x + 22, MAP.y + 90, '#fff', 16, 'left', 900); });
+    frontLine(c, S.xf, MAP.y + 6, MAP.y + MAP.h - 6, md === 'N' ? 'N' : S.m, side, t);
+    if (md !== 'N') arrow(c, S.xf + side * 34, MAP.y + 30, S.xf + side * 100, MAP.y + 30, '#ffd60a', 5);
+    c.restore();
+    tagBox(c, '위에서 본 지도 · 점선을 따라 자른 단면이 아래 그림', MAP.x + 8, MAP.y + 26, 'rgba(255,255,255,.88)', 14, 'rgba(10,14,22,.6)', 'left');
+    /* 단면 */
+    sky(c, o); airMasses(c, o); weather(c, o); ground(c, o, TW);
+    TW.forEach(function (tw) { txt(c, tw.k + ' 마을', tw.x + 4, GY + 50, '#fff', 19, 'center', 900); });
+    if (S.m === 'C') { if (S.xf > 260) txt(c, '찬 공기', clamp(S.xf > 420 ? S.xf - 280 : (X0 + S.xf) / 2, 70, 1040), GY - 100, '#dcecff', 21, 'center', 900);
+      txt(c, '따뜻한 공기', S.xf > 700 ? 240 : clamp((S.xf + X1) / 2 + 60, 140, X1 - 90), TOP + 84, '#ffd9b0', 21, 'center', 900); }
+    else { txt(c, '찬 공기', 90, GY - 26, '#dcecff', 21, 'center', 900); txt(c, '따뜻한 공기', clamp(S.xf + 330, 140, X1 - 90), TOP + 84, '#ffd9b0', 21, 'center', 900); }
+    var p = hdl(), on = !!S.drag; dot(c, p.x, p.y, 30, S.m === 'C' ? 'rgba(61,155,255,.95)' : 'rgba(255,120,70,.95)'); c.strokeStyle = on ? '#ffd60a' : '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y, 30, 0, 6.2832); c.stroke();
+    arrow(c, p.x - side * 13, p.y, p.x + side * 17, p.y, '#fff', 5); txt(c, S.m === 'C' ? '찬 공기 밀기' : '따뜻한 공기 밀기', clamp(p.x, 110, W - 130), p.y - 42, '#fff', 17, 'center', 900);
+    if (!S.push) tagBox(c, S.m === 'C' ? '파란 손잡이를 오른쪽으로 끌어 밀어 봐요' : '주황 손잡이를 왼쪽으로 끌어 밀어 봐요', 560, TOP + 110, '#ffd60a', 21);
+    else if (S.tip) tagBox(c, S.tip, 560, TOP + 110, '#ff9f0a', 19);
+    if (S.reveal && md !== 'N') { tagBox(c, S.m === 'C' ? '한랭 전선' : '온난 전선', S.xf, GY + 50, S.m === 'C' ? '#9fd0ff' : '#ffb3a8', 19);
+      tagBox(c, S.m === 'C' ? '한랭 전선: 전선면 가파름 · 전선 뒤 좁은 곳에 강한 비' : '온난 전선: 전선면 완만함 · 전선 앞 넓은 곳에 약한 비', 560, TOP + 30, '#fff', 18);
+      tagBox(c, S.m === 'C' ? '삼각형 쪽으로 움직여요' : '반원 쪽으로 움직여요', 640, MAP.y + 26, S.m === 'C' ? '#9fd0ff' : '#ffb3a8', 15); }
+    txt(c, '높이는 크게 과장(실제 전선면은 훨씬 완만) · 움직임은 아주 빠르게', X1 - 4, GY + 82, 'rgba(255,255,255,.72)', 14, 'right', 700);
+    TW.forEach(function (tw, i) { var r = wxAt(o, tw.x), near = Math.abs(tw.x - S.xf) < 220 && S.push; townCard(c, 20 + i * 545, 648, 535, 104, tw.k + ' 마을', r, near); });
+  }
+  function track() { var o = O(); TW.forEach(function (tw) { var r = wxAt(o, tw.x), k = tw.k, cold = tw.x < S.xf; if (!S.snap[k]) S.snap[k] = { r: r, side: cold }; if (r.rain) S.maxR[k] = Math.max(S.maxR[k], r.rain); }); }
+  function down(x, y) {
+    for (var i = 0; i < 2; i++) { var b = TAB[i]; if (x > b.x && x < b.x + b.w && y > 16 && y < 68) { if (S.m !== b.m) reset(b.m); return false; } }
+    var p = hdl(); if (Math.hypot(x - p.x, y - p.y) < 52) { S.drag = { dx: S.xf - x }; if (!S.push) { S.push = true; track(); } S.tip = ''; return true; } return false; }
+  function move(x, y) { if (!S.drag) return; var nx = clamp(x + S.drag.dx, S.m === 'C' ? 110 : 250, S.m === 'C' ? 900 : 1010), px = S.xf;
+    nx = S.m === 'C' ? Math.max(nx, S.xf) : Math.min(nx, S.xf); S.xf = nx;
+    var o = O(); TW.forEach(function (tw) { if (wxAt(o, tw.x).rain) S.rainW[tw.k] += Math.abs(nx - px); }); track(); }
+  function up() { if (!S.drag) return; S.drag = null; var w = S.m, left = false;
+    TW.forEach(function (tw) { var key = w + tw.k, past = w === 'C' ? S.xf - tw.x : tw.x - S.xf; if (S.logs[key] || !S.snap[tw.k]) return;
+      if (past < 0) { left = true; return; } if (past < 120) { left = true; return; }
+      S.logs[key] = 1; S.seen[w] = 1; var a = S.snap[tw.k].r, b = wxAt(O(), tw.x), rw = S.rainW[tw.k];
+      out.push('<b>' + (w === 'C' ? '찬 공기' : '따뜻한 공기') + '가 밀고 들어옴</b> → ' + tw.k + ' 마을<br>지나기 전: ' + wxText(a) + '<br>지날 때: <b>' + (S.maxR[tw.k] === 2 ? '강한 비' : S.maxR[tw.k] ? '약한 비' : '비 없음') + '</b>가 ' + (rw < 230 ? '<b>짧게</b>(좁은 곳)' : '<b>오래</b>(넓은 곳)') + ', ' + (w === 'C' ? '전선이 지나간 <b>뒤</b>' : '전선이 오기 <b>전</b>') + '<br>지난 뒤: ' + wxText(b)); });
+    if (left) S.tip = '두 마을을 모두 지나도록 끝까지 밀어 봐요'; }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(S.m); },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.logs).length, C: !!S.seen.C, W: !!S.seen.W, reveal: S.reveal, mode: S.m }; }, reveal: function (v) { S.reveal = v; } };
+}
+
+/* ============================================================
+   3. 따라잡기(폐색) · 힘겨루기(정체)
+   ============================================================ */
+function createOcc() {
+  var W = 1120, H = 760, out = [], S, t = 0;
+  var TAB = [{ x: 20, w: 250, n: '① 따라잡기' }, { x: 284, w: 250, n: '② 힘겨루기' }];
+  var MAP = { x: 20, y: 84, w: 1080, h: 96 }, TOP = 196, GY = 580, X0 = 20, X1 = 1100, CAP = 300;
+  function reset(tab) { S = { tab: tab || 0, xc: 200, xw: 560, xc0: 200, xw0: 560, occ: false, drag: null, ever: false, done: {}, reveal: S ? S.reveal : 0,
+    pc: 0, pw: 0, xf: 560, k: .8, mode: 'N', still: 0, rainT: 0, stLog: false, mvLog: {}, a: 0 }; }
+  reset(0);
+  function hC(x) { return x >= S.xc ? 0 : CAP * (1 - Math.exp(-(S.xc - x) * 2.4 / CAP)); }       /* 한랭 전선 뒤 찬 공기 */
+  function hK(x) { return x <= S.xw ? 0 : CAP * .8 * (1 - Math.exp(-(x - S.xw) * .32 / (CAP * .8))); }  /* 온난 전선 앞 덜 찬 공기 */
+  function step(dt) { t += dt;
+    if (S.tab === 1 && S.ever) { var v = 120 * (S.pc - S.pw); S.xf = clamp(S.xf + v * dt, 200, 940); var md = Math.abs(S.pc - S.pw) < .08 ? 'S' : v > 0 ? 'C' : 'W';
+      S.mode = md; S.k += ({ S: .30, C: 2.4, W: .30 }[md] - S.k) * (1 - Math.exp(-dt * 4)); S.a = Math.min(1, S.a + dt * 2);
+      var o = { L: X0, R: X1, top: TOP, GY: GY, xf: S.xf, k: S.k, cap: 330, mode: S.mode, a: S.a, t: t };
+      if (wxAt(o, 450).rain) S.rainT += dt;
+      if (md === 'S' && S.pc > .15 && S.pw > .15 && !S.drag) { S.still += dt; if (S.still > 6 && !S.stLog) { S.stLog = true; S.done.S = 1;
+          out.push('두 공기를 <b>비슷한 힘</b>으로 밀었어요 → 전선이 <b>거의 움직이지 않고</b>, 마을에 비가 오래 내려요 (비 온 시간 ' + S.rainT.toFixed(0) + '초, 모형)'); } }
+      else { S.still = 0; if (md !== 'S') { S.stLog = false; if (!S.mvLog[md] && !S.drag) { S.mvLog[md] = 1; out.push(md === 'C' ? '찬 공기 힘이 더 세요 → 전선이 따뜻한 공기 쪽으로 움직여요' : '따뜻한 공기 힘이 더 세요 → 전선이 찬 공기 쪽으로 움직여요'); } } }
+    }
+  }
+  function drawTabs(c) { TAB.forEach(function (b, i) { rr(c, b.x, 18, b.w, 52, 14, S.tab === i ? '#0a84ff' : 'rgba(255,255,255,.1)'); txt(c, b.n, b.x + b.w / 2, 53, '#fff', 22, 'center', 900); }); }
+  function drawCatch(c) {
+    var o = { L: X0, R: X1, top: TOP, GY: GY };
+    sky(c, o); c.fillStyle = 'rgba(255,140,80,.20)'; c.fillRect(X0, TOP, X1 - X0, GY - TOP);
+    /* 덜 찬 공기 (오른쪽 앞) */
+    c.beginPath(); c.moveTo(Math.max(X0, S.xw), GY); for (var x = Math.max(X0, S.xw); x <= X1; x += 6) c.lineTo(x, GY - hK(x)); c.lineTo(X1, GY); c.closePath(); c.fillStyle = 'rgba(110,170,235,.55)'; c.fill();
+    /* 찬 공기 (왼쪽 뒤) — 덜 찬 공기 아래로 파고듦 */
+    c.beginPath(); c.moveTo(X0, GY); for (x = X0; x <= S.xc; x += 6) c.lineTo(x, GY - hC(x)); c.lineTo(S.xc, GY); c.closePath(); c.fillStyle = 'rgba(50,110,215,.8)'; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); for (x = X0; x <= S.xc; x += 4) { if (x === X0) c.moveTo(x, GY - hC(x)); else c.lineTo(x, GY - hC(x)); } c.stroke();
+    c.beginPath(); var st = false; for (x = S.xw; x <= X1; x += 4) { var hk = hK(x); if (S.occ && hk < hC(x)) { st = false; continue; } if (!st) { c.moveTo(x, GY - hk); st = true; } else c.lineTo(x, GY - hk); } c.stroke(); c.setLineDash([]);
+    /* 구름·비 */
+    c.save(); c.beginPath(); c.rect(X0, TOP, X1 - X0, GY - TOP); c.clip();
+    if (!S.occ) { rain(c, S.xc - 140, S.xc + 12, GY - 190, GY, 2, t, 1); tower(c, S.xc - 36, GY - 180, TOP + 30, 200, 1);
+      rain(c, S.xw + 8, Math.min(X1, S.xw + 300), GY - 120, GY, 1, t, 1);
+      sheet(c, S.xw - 6, Math.min(X1 + 30, S.xw + 520), function (x) { return GY - hK(x) - 22; }, function (x) { return 60 * (1 - (x - S.xw) / 520) + 10; }, 1); }
+    else { var xm = S.xc; rain(c, xm - 200, xm + 220, GY - 170, GY, 1, t, 1); rain(c, xm - 60, xm + 70, GY - 170, GY, 2, t, .8);
+      sheet(c, xm + 10, xm + 420, function (x) { return GY - hK(x) - 26; }, function (x) { return 56 * (1 - (x - xm) / 440) + 10; }, 1); tower(c, xm - 10, GY - 230, TOP + 26, 170, .8);
+      /* 따뜻한 공기가 땅에서 떨어져 밀려 올라감 */
+      for (var i = 0; i < 3; i++) { var ph = (t * .6 + i / 3) % 1; c.globalAlpha = Math.sin(ph * Math.PI); arrow(c, xm - 40 + i * 40, GY - 230 - ph * 60, xm - 40 + i * 40, GY - 290 - ph * 60, '#ffb37a', 5); } c.globalAlpha = 1; }
+    c.restore();
+    ground(c, o, []);
+    txt(c, '찬 공기', Math.max(X0 + 168, S.xc - 260), GY - 20, '#dcecff', 21, 'center', 900);
+    txt(c, '따뜻한 공기', S.occ ? S.xc - 330 : (S.xc + S.xw) / 2, S.occ ? TOP + 40 : GY - 30, '#ffd9b0', 21, 'center', 900);
+    txt(c, '덜 찬 공기', Math.min(X1 - 80, Math.max(S.xw, S.xc) + 210), GY - 20, '#e4f0ff', 21, 'center', 900);
+    /* 손잡이: 한랭 전선 */
+    if (!S.occ || S.xc < 1000) { var hx = S.xc - 150, hy = GY - 60; dot(c, hx, hy, 30, 'rgba(61,155,255,.92)'); c.strokeStyle = S.drag ? '#ffd60a' : '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(hx, hy, 30, 0, 6.2832); c.stroke(); arrow(c, hx - 12, hy, hx + 18, hy, '#fff', 5);
+      txt(c, '한랭 전선 끌기', Math.max(110, hx), hy - 44, '#fff', 17, 'center', 900); }
+    if (!S.ever) tagBox(c, '파란 손잡이를 오른쪽으로 끌어 한랭 전선을 움직여요', 560, TOP + 120, '#ffd60a', 20);
+    if (S.reveal && S.occ) tagBox(c, '폐색 전선 · 따뜻한 공기가 위로 들려요', S.xc, TOP + 92, '#e0b8ff', 20);
+    /* 지도 */
+    rr(c, MAP.x, MAP.y, MAP.w, MAP.h, 14, '#3e5a33'); c.save(); c.beginPath(); c.roundRect(MAP.x, MAP.y, MAP.w, MAP.h, 14); c.clip();
+    if (!S.occ) { frontLine(c, S.xc, MAP.y + 6, MAP.y + MAP.h - 6, 'C', 1, t); frontLine(c, S.xw, MAP.y + 6, MAP.y + MAP.h - 6, 'W', 1, t); }
+    else frontLine(c, S.xc, MAP.y + 6, MAP.y + MAP.h - 6, 'O', 1, t);
+    c.restore(); txt(c, '위에서 본 지도', MAP.x + 10, MAP.y + 22, 'rgba(255,255,255,.85)', 15, 'left', 800);
+    if (S.reveal) { if (!S.occ) { tagBox(c, '한랭 전선', S.xc, MAP.y + MAP.h - 12, '#9fd0ff', 15); tagBox(c, '온난 전선', S.xw, MAP.y + MAP.h - 12, '#ffb3a8', 15); } else tagBox(c, '폐색 전선 (보라)', S.xc + 30, MAP.y + MAP.h - 12, '#e0b8ff', 15, null, 'left'); }
+    /* 아래 상태 */
+    rr(c, 20, 640, 1080, 108, 14, 'rgba(255,255,255,.07)');
+    var gap = Math.max(0, S.xw - S.xc);
+    txt(c, S.occ ? '두 전선이 겹쳤어요' : '두 전선 사이 거리', 44, 684, '#c7c7cc', 19, 'left', 800);
+    rr(c, 44, 700, 520, 18, 9, 'rgba(255,255,255,.14)'); if (gap > 0) rr(c, 44, 700, 520 * clamp(gap / 400, 0, 1), 18, 9, '#ffb37a');
+    txt(c, S.occ ? '땅에 닿은 따뜻한 공기: 없음' : '땅에 닿은 따뜻한 공기: 있음', 620, 724, '#fff', 21, 'left', 900);
+    txt(c, '한랭 전선이 온난 전선보다 빨리 움직여요', 620, 678, '#c7c7cc', 17, 'left', 700);
+  }
+  function drawPush(c) {
+    var o = { L: X0, R: X1, top: TOP, GY: GY, xf: S.xf, k: S.k, cap: 330, mode: S.mode, a: S.a, t: t };
+    sky(c, o); airMasses(c, o); weather(c, o); ground(c, o, [{ x: 450 }]);
+    txt(c, '마을', 444, GY + 48, '#fff', 19, 'center', 900);
+    txt(c, '찬 공기', Math.max(X0 + 70, S.xf - 330), GY - 22, '#dcecff', 22, 'center', 900); txt(c, '따뜻한 공기', Math.min(X1 - 90, S.xf + 230), TOP + 44, '#ffd9b0', 22, 'center', 900);
+    /* 미는 힘 화살표 (끝을 끌어 길이를 정함) */
+    var cx0 = 70, cy = GY - 60, cL = 40 + S.pc * 200, wx0 = 1050, wy = TOP + 150, wL = 40 + S.pw * 200;
+    arrow(c, cx0, cy, cx0 + cL, cy, '#3d9bff', 14); dot(c, cx0 + cL, cy, 17, '#fff'); dot(c, cx0 + cL, cy, 10, '#3d9bff'); txt(c, '찬 공기가 미는 힘', cx0, cy - 26, '#bfe0ff', 17, 'left', 900);
+    arrow(c, wx0, wy, wx0 - wL, wy, '#ff7a45', 14); dot(c, wx0 - wL, wy, 17, '#fff'); dot(c, wx0 - wL, wy, 10, '#ff7a45'); txt(c, '따뜻한 공기가 미는 힘', wx0, wy - 26, '#ffd0b8', 17, 'right', 900);
+    if (!S.ever) tagBox(c, '두 화살표의 끝을 끌어 미는 힘을 정해요', 560, TOP + 120, '#ffd60a', 20);
+    if (S.reveal && S.mode === 'S') tagBox(c, '정체 전선 · 한곳에 오래 머물러 비가 오래 와요', 560, TOP + 92, '#fff', 19);
+    /* 지도 */
+    rr(c, MAP.x, MAP.y, MAP.w, MAP.h, 14, '#3e5a33'); c.save(); c.beginPath(); c.roundRect(MAP.x, MAP.y, MAP.w, MAP.h, 14); c.clip();
+    c.fillStyle = 'rgba(70,140,230,.28)'; c.fillRect(MAP.x, MAP.y, S.xf - MAP.x, MAP.h); house(c, 450, MAP.y + 76, .7);
+    frontLine(c, S.xf, MAP.y + 6, MAP.y + MAP.h - 6, S.mode, S.mode === 'W' ? -1 : 1, t);
+    c.restore(); txt(c, '위에서 본 지도', MAP.x + 10, MAP.y + 22, 'rgba(255,255,255,.85)', 15, 'left', 800);
+    if (S.reveal && S.mode === 'S') tagBox(c, '정체 전선 기호', S.xf + 30, MAP.y + MAP.h - 12, '#fff', 15, null, 'left');
+    /* 아래 상태 */
+    rr(c, 20, 640, 1080, 108, 14, 'rgba(255,255,255,.07)');
+    var v = S.pc - S.pw; txt(c, '전선의 움직임', 44, 684, '#c7c7cc', 19, 'left', 800);
+    txt(c, Math.abs(v) < .08 ? '거의 멈춤' : v > 0 ? '따뜻한 공기 쪽으로 →' : '← 찬 공기 쪽으로', 44, 722, '#fff', 24, 'left', 900);
+    txt(c, '마을에 비가 내린 시간', 560, 684, '#c7c7cc', 19, 'left', 800); rr(c, 560, 700, 500, 18, 9, 'rgba(255,255,255,.14)'); rr(c, 560, 700, Math.max(18, 500 * clamp(S.rainT / 20, 0, 1)), 18, 9, '#8fd0ff');
+    txt(c, S.rainT.toFixed(0) + '초 (모형)', 1060, 740, '#e5e5ea', 17, 'right', 800);
+  }
+  function draw(c) { c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H); drawTabs(c); if (S.tab === 0) drawCatch(c); else drawPush(c);
+    txt(c, '높이 과장 · 움직임은 아주 빠르게', X1, 52, 'rgba(255,255,255,.7)', 15, 'right', 700); }
+  function down(x, y) {
+    for (var i = 0; i < 2; i++) { var b = TAB[i]; if (x > b.x && x < b.x + b.w && y > 18 && y < 70) { if (S.tab !== i) { var r = S.reveal, d = S.done, ev = S.ever; reset(i); S.reveal = r; S.done = d; } return false; } }
+    if (S.tab === 0) { var hx = S.xc - 150, hy = GY - 60; if (Math.hypot(x - hx, y - hy) < 52) { S.drag = { dx: S.xc - x }; S.ever = true; return true; } return false; }
+    var cL = 40 + S.pc * 200, wL = 40 + S.pw * 200;
+    if (Math.hypot(x - (70 + cL), y - (GY - 60)) < 46) { S.drag = { k: 'c' }; S.ever = true; return true; }
+    if (Math.hypot(x - (1050 - wL), y - (TOP + 150)) < 46) { S.drag = { k: 'w' }; S.ever = true; return true; }
+    return false; }
+  function move(x, y) { if (!S.drag) return;
+    if (S.tab === 0) { var nx = clamp(x + S.drag.dx, S.xc, 1000); S.xc = nx; if (!S.occ) S.xw = S.xw0 + .35 * (S.xc - S.xc0); if (!S.occ && S.xc >= S.xw) { S.occ = true; S.done.O = 1;
+        out.push('빠른 <b>한랭 전선</b>이 <b>온난 전선</b>을 따라잡았어요 → 따뜻한 공기가 <b>땅에서 떨어져 위로</b> 밀려 올라가요. 땅에는 두 찬 공기만 남아요'); }
+      if (S.occ) S.xw = Math.min(S.xw + (nx - S.xw) * .02, S.xc); return; }
+    if (S.drag.k === 'c') S.pc = clamp((x - 70 - 40) / 200, 0, 1); else S.pw = clamp((1050 - 40 - x) / 200, 0, 1); }
+  function up() { S.drag = null; }
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { var r = S.reveal, d = S.done, tb = S.tab; reset(tb); S.reveal = r; S.done = d; },
+    take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.done).length, O: !!S.done.O, S: !!S.done.S, reveal: S.reveal, tab: S.tab }; }, reveal: function (v) { S.reveal = v; } };
+}
+
+window.WX12 = { createTank: createTank, createFront: createFront, createOcc: createOcc,
+  /* 장면 그림용 */
+  section: function (c, o, towns) { sky(c, o); airMasses(c, o); weather(c, o); ground(c, o, towns || []); }, wxAt: wxAt, frontLine: frontLine, tower: tower, sheet: sheet, rain: rain, puff: puff, house: house, tree: tree, hOf: hOf };
+})();
+
+/* 날씨와 기후 변화 12차시 「전선」 · 장면 그림과 실험 연결
+   실험: wx12-core.js 의 WX12.createTank(칸막이 수조) · createFront(밀고 들어오는 공기) · createOcc(따라잡기·힘겨루기)
+   과학 약속: 성질이 다른 두 공기가 만나면 바로 섞이지 않고, 찬 공기는 아래로·따뜻한 공기는 위로 가며 경계면(전선면)이 생김.
+   전선면이 땅과 만나는 선 = 전선. 한랭 전선: 찬 공기가 밀고 들어옴, 전선면 가파름, 높이 솟은 구름(적운형), 전선 뒤 좁은 곳에 강한 비, 지나면 기온 내려감.
+   온난 전선: 따뜻한 공기가 밀고 들어옴, 전선면 완만, 넓게 퍼진 구름(층운형), 전선 앞 넓은 곳에 약한 비, 지나면 기온 올라감.
+   폐색 전선: 빠른 한랭 전선이 온난 전선을 따라잡아 겹침(따뜻한 공기가 땅에서 들려 올라감). 정체 전선: 두 공기의 세력이 비슷해 한곳에 오래 머묾(장마 전선).
+   기단 이름은 11차시, 중위도 저기압(두 전선을 함께 달고 이동)은 13차시라 그리지 않음.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 .80으로 줄인 만큼 그림 속 글자(30px 이하)는 ×1.32 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.32):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:28px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center';e.textContent='— 처음으로 —';log.appendChild(e)}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+function byStep(at){var mine=false;return function(core,s){var i=core.info();if(s>=at){if(!i.reveal){core.reveal(1);mine=true}}else if(mine){core.reveal(0);mine=false}}}
+bindLab('sc-tank','#tankCv','#tankLog','#tankRe',function(){return WX12.createTank()},byStep(2));
+bindLab('sc-front','#frontCv','#frontLog','#frontRe',function(){return WX12.createFront()},byStep(2));
+bindLab('sc-occ','#occCv','#occLog','#occRe',function(){return WX12.createOcc()},byStep(2));
+}catch(e){console.error(e)}
+
+try{
+function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
+  draw(c,W,H,0,0);reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(c,W,H,0,s)}})}
+function sky(c,x,y,w,h,a,b){var g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(x,y,w,h)}
+function lerpC(a,b,u){return 'rgb('+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*u)}).join(',')+')'}
+/* 단면 한 칸: 땅 위 찬 공기 쐐기(전선 xf, 기울기 k), 구름·비 */
+function wedge(c,x0,x1,gy,xf,cap,k,dir,col){c.beginPath();c.moveTo(xf,gy);
+  if(dir>0){for(var x=xf;x>=x0;x-=4)c.lineTo(x,gy-cap*(1-Math.exp(-(xf-x)*k/cap)));c.lineTo(x0,gy)}
+  else{for(x=xf;x<=x1;x+=4)c.lineTo(x,gy-cap*(1-Math.exp(-(x-xf)*k/cap)));c.lineTo(x1,gy)}
+  c.closePath();c.fillStyle=col||'rgba(60,120,220,.85)';c.fill();
+  c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();
+  if(dir>0){for(x=xf;x>=x0;x-=4){var y=gy-cap*(1-Math.exp(-(xf-x)*k/cap));if(x===xf)c.moveTo(x,y);else c.lineTo(x,y)}}
+  else{for(x=xf;x<=x1;x+=4){y=gy-cap*(1-Math.exp(-(x-xf)*k/cap));if(x===xf)c.moveTo(x,y);else c.lineTo(x,y)}}
+  c.stroke();c.setLineDash([])}
+function hFn(xf,cap,k,dir){return function(x){var d=dir>0?xf-x:x-xf;return d<=0?0:cap*(1-Math.exp(-d*k/cap))}}
+function townRow(c,xs,gy,s){xs.forEach(function(x,i){WX12.house(c,x,gy,s||1);if(i%2===0)WX12.tree(c,x+28*(s||1),gy,s||1)})}
+function symBox(c,x,y,kind,t){rr(c,x,y,180,124,12,'rgba(10,14,22,.82)');c.fillStyle=kind==='C'?'rgba(70,140,230,.25)':'rgba(70,140,230,.25)';c.fillRect(x+8,y+8,82,88);c.fillStyle='rgba(255,140,80,.22)';c.fillRect(x+90,y+8,82,88);
+  if(kind==='O'){c.fillStyle='rgba(110,170,235,.3)';c.fillRect(x+90,y+8,82,88)}
+  if(kind==='W'){c.fillStyle='rgba(255,140,80,.22)';c.fillRect(x+8,y+8,82,88);c.fillStyle='rgba(70,140,230,.25)';c.fillRect(x+90,y+8,82,88)}
+  WX12.frontLine(c,x+90,y+12,y+92,kind,1,t);label(c,'일기도 기호',x+90,y+116,'#c7c7cc',15,'center',800)}
+function hFront(c,x0,x1,y,kind,side,t){c.save();c.translate(x0,y);c.rotate(-Math.PI/2);WX12.frontLine(c,0,0,x1-x0,kind,-side,t);c.restore()}
+
+/* 도입 · 한 마을의 오후 (화살표·정답 단서 없음) */
+scene('sc-intro','#introCv',function(c,W,H,t,st){
+  var ph=Math.max(0,st-1),GY=600;
+  var top=[[96,160,220],[40,46,58],[120,170,215]][ph],bot=[[210,230,245],[96,102,112],[200,220,235]][ph];
+  sky(c,0,0,W,GY,lerpC(top,top,0),lerpC(bot,bot,0));
+  if(ph!==1){var sx=ph?640:820,sy=ph?130:120;var g=c.createRadialGradient(sx,sy,40,sx,sy,150);g.addColorStop(0,'rgba(255,236,170,.35)');g.addColorStop(1,'rgba(255,236,170,0)');c.fillStyle=g;c.fillRect(sx-160,sy-160,320,320);dot(c,sx,sy,46,'rgba(255,236,170,.95)')}
+  if(ph===0){[[420,150,1],[640,110,.8]].forEach(function(p){[[0,0,34],[30,8,26],[-30,8,24],[12,-16,22]].forEach(function(q){WX12.puff(c,p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],.9)})})}
+  if(ph===1){WX12.tower(c,640,GY-250,40,330,1);WX12.rain(c,470,870,GY-250,GY,2,t,1);
+    c.fillStyle='rgba(20,24,32,.25)';c.fillRect(0,0,W,GY)}
+  if(ph===2){WX12.tower(c,1060,GY-250,40,300,.9);WX12.rain(c,960,1120,GY-250,GY,2,t,.8);
+    [[400,170,.9],[300,100,.7]].forEach(function(p){[[0,0,30],[28,8,22],[-28,8,22]].forEach(function(q){WX12.puff(c,p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],.85)})})}
+  /* 땅 · 마을 */
+  var gg=c.createLinearGradient(0,GY,0,H);gg.addColorStop(0,ph===1?'#3f5a34':'#5f8a46');gg.addColorStop(1,'#2e4527');c.fillStyle=gg;c.fillRect(0,GY,W,H-GY);
+  var bend=ph===1?Math.sin(t*3)*6+10:0;
+  [[330,1.5],[400,1.3],[860,1.4],[940,1.6]].forEach(function(p){c.save();c.translate(p[0],GY);c.rotate(bend*.012);WX12.tree(c,0,0,p[1]*1.6);c.restore()});
+  [[500,2],[590,2.2],[690,1.9],[780,2.1]].forEach(function(p){WX12.house(c,p[0],GY,p[1])});
+  /* 기온 알림판 */
+  var T=[26,24,17][ph];rr(c,40,300,220,250,18,'rgba(10,14,22,.82)');c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke();
+  label(c,'마을 기온',150,342,'#c7c7cc',22,'center',800);label(c,T+' ℃',150,410,T>20?'#ffb37a':'#9fd0ff',54,'center',900);
+  rr(c,80,440,140,16,8,'rgba(255,255,255,.15)');rr(c,80,440,140*(T-10)/20,16,8,T>20?'#ff8a3d':'#5ab8ff');
+  label(c,['오후 2시','오후 3시','오후 4시'][ph],150,515,'#fff',26,'center',900);
+  if(ph===1)label(c,'우르르 쾅!',300,90,'rgba(255,255,255,.85)',30,'left',900);
+  if(!st)label(c,'한 마을의 오후를 차례로 봐요',W/2,H-24,'rgba(255,255,255,.85)',24,'center',800);
+  label(c,'간단히 그린 그림',W-14,H-10,'rgba(255,255,255,.7)',16,'right',700);
+});
+
+/* 개념 · 전선면과 전선 (입체 상자) */
+scene('sc-face','#faceCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  var X0=110,X1=800,GY=640,TOP=250,DX=200,DY=-170,xf=560,cap=270,k=2.2,h=hFn(xf,cap,k,1);
+  /* 뒤판 · 바닥 */
+  c.fillStyle='rgba(255,150,90,.10)';c.beginPath();c.moveTo(X0+DX,TOP+DY);c.lineTo(X1+DX,TOP+DY);c.lineTo(X1+DX,GY+DY);c.lineTo(X0+DX,GY+DY);c.closePath();c.fill();
+  c.fillStyle='#3e5a33';c.beginPath();c.moveTo(X0,GY);c.lineTo(X1,GY);c.lineTo(X1+DX,GY+DY);c.lineTo(X0+DX,GY+DY);c.closePath();c.fill();
+  /* 뒤쪽 찬 공기 단면 */
+  c.beginPath();c.moveTo(xf+DX,GY+DY);for(var x=xf;x>=X0;x-=4)c.lineTo(x+DX,GY+DY-h(x));c.lineTo(X0+DX,GY+DY);c.closePath();c.fillStyle='rgba(40,90,190,.7)';c.fill();
+  /* 전선면 (곡면 띠) */
+  c.beginPath();for(x=X0;x<=xf;x+=4)c.lineTo(x,GY-h(x));for(x=xf;x>=X0;x-=4)c.lineTo(x+DX,GY+DY-h(x));c.closePath();
+  var on1=st>=1,pul=on1?.55+.2*Math.sin(t*3):.0;c.fillStyle=on1?'rgba(255,214,10,'+pul+')':'rgba(150,190,240,.55)';c.fill();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.5;for(var j=1;j<6;j++){var xx=X0+(xf-X0)*j/6;c.beginPath();c.moveTo(xx,GY-h(xx));c.lineTo(xx+DX,GY+DY-h(xx));c.stroke()}
+  /* 앞쪽 단면 */
+  c.beginPath();c.moveTo(xf,GY);for(x=xf;x>=X0;x-=4)c.lineTo(x,GY-h(x));c.lineTo(X0,GY);c.closePath();c.fillStyle='rgba(60,125,225,.92)';c.fill();
+  c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();for(x=xf;x>=X0;x-=4){var y=GY-h(x);if(x===xf)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke();c.setLineDash([]);
+  c.fillStyle='rgba(255,150,90,.12)';c.beginPath();c.moveTo(X0,TOP);c.lineTo(X1,TOP);c.lineTo(X1,GY);c.lineTo(xf,GY);for(x=xf;x>=X0;x-=4)c.lineTo(x,GY-h(x));c.closePath();c.fill();
+  /* 상자 테두리 */
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.strokeRect(X0,TOP,X1-X0,GY-TOP);
+  c.beginPath();[[X0,TOP],[X1,TOP],[X1,GY]].forEach(function(p){c.moveTo(p[0],p[1]);c.lineTo(p[0]+DX,p[1]+DY)});c.moveTo(X0+DX,TOP+DY);c.lineTo(X1+DX,TOP+DY);c.lineTo(X1+DX,GY+DY);c.stroke();
+  /* 전선 (땅 위의 선) */
+  var on2=st>=2;c.strokeStyle=on2?'#ffd60a':'rgba(255,255,255,.75)';c.lineWidth=on2?9:4;c.lineCap='round';c.beginPath();c.moveTo(xf,GY);c.lineTo(xf+DX,GY+DY);c.stroke();
+  label(c,'찬 공기',260,GY-40,'#dcecff',30,'center',900);label(c,'따뜻한 공기',760,TOP+70,'#ffd9b0',30,'center',900);
+  if(st>=3){label(c,'무거워 아래',260,GY-6,'#bfe6ff',22,'center',800);label(c,'가벼워 위',760,TOP+104,'#ffd9b0',22,'center',800);
+    for(var i=0;i<4;i++){var u=((t*.3+i/4)%1),ax=xf-20-u*380,ay=GY-h(ax)-20,bx=ax-40,by=GY-h(bx)-20;c.globalAlpha=Math.sin(u*Math.PI);arrow(c,ax,ay,bx,by,'#ffb37a',6);c.globalAlpha=1}
+    tag(c,'따뜻한 공기가 전선면을 타고 올라가요',560,200,'#ffb37a',21)}
+  if(on1)tag(c,'전선면 · 두 공기의 경계면',300,GY-h(300)-36,'#ffd60a',22);
+  if(on2)tag(c,'전선 · 전선면이 땅과 만나는 선',xf+DX/2+40,GY+DY/2+52,'#ffd60a',22);
+  if(!st)label(c,'찬 공기와 따뜻한 공기가 만난 곳을 크게 그렸어요',W/2,H-24,'rgba(255,255,255,.85)',22,'center',800);
+  label(c,'높이 과장 · 입체로 간단히 그린 그림',W-14,H-10,'rgba(255,255,255,.7)',16,'right',700);
+});
+
+/* 개념 · 한랭 전선과 온난 전선 비교 */
+scene('sc-two','#twoCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  [0,1].forEach(function(r){var y0=r?392:24,ph=338,GY=y0+ph-34,X0=20,X1=W-20,on=st>=r+1;
+    sky(c,X0,y0,X1-X0,ph,'#3a3346','#5b6577');c.save();c.beginPath();c.roundRect(X0,y0,X1-X0,ph,16);c.clip();
+    if(!on){c.fillStyle='rgba(13,21,32,.7)';c.fillRect(X0,y0,X1-X0,ph);c.restore();rr(c,X0,y0,X1-X0,ph,16);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.setLineDash([8,8]);c.stroke();c.setLineDash([]);
+      label(c,r?'②':'①',W/2,y0+ph/2+24,'rgba(255,255,255,.25)',64,'center',900);return}
+    if(!r){var xf=720,h=hFn(xf,230,2.4,1);c.fillStyle='rgba(255,140,80,.14)';c.fillRect(X0,y0,X1-X0,ph);
+      wedge(c,X0,X1,GY,xf,230,2.4,1);WX12.rain(c,xf-150,xf+12,GY-200,GY,2,t,1);WX12.tower(c,xf-30,GY-190,y0+20,190,1);
+      for(var i=0;i<3;i++){var u=((t*.5+i/3)%1);c.globalAlpha=Math.sin(u*Math.PI);arrow(c,xf+30+i*30,GY-40-u*160,xf+30+i*30,GY-80-u*160,'#ffb37a',4);c.globalAlpha=1}
+      label(c,'찬 공기',200,GY-30,'#dcecff',24,'center',900);label(c,'따뜻한 공기',990,GY-60,'#ffd9b0',24,'center',900);
+      var ax=200+((t*60)%140);arrow(c,ax,GY-80,ax+70,GY-80,'#bfe6ff',6);
+      tag(c,'한랭 전선',360,y0+36,'#9fd0ff',24);tag(c,'전선면 가파름',xf-210,GY-h(xf-210)-24,'#fff',19);tag(c,'높이 솟은 구름',xf+150,y0+196,'#fff',19);tag(c,'전선 뒤 좁은 곳 · 강한 비',xf-60,GY+22,'#8fd0ff',19);
+      symBox(c,X1-196,y0+14,'C',t);
+      if(st>=3)tag(c,'지나간 뒤: 기온 내려감',220,y0+150,'#9fd0ff',20)}
+    else{var xw=320,h2=hFn(xw,300,.32,1);c.fillStyle='rgba(255,140,80,.14)';c.fillRect(X0,y0,X1-X0,ph);
+      /* 따뜻한 공기가 오른쪽에서 왼쪽으로 · 찬 공기는 왼쪽 앞(전선 앞) */
+      wedge(c,X0,X1,GY,xw,300,.32,-1);
+      var hw=function(x){return x<=xw?0:300*(1-Math.exp(-(x-xw)*.32/300))};
+      WX12.rain(c,xw+6,xw+470,GY-140,GY,1,t,1);
+      WX12.sheet(c,xw-10,X1+20,function(x){return GY-hw(x)-20},function(x){return 58*(1-(x-xw)/(X1-xw))+12},1);
+      label(c,'찬 공기',900,GY-30,'#dcecff',24,'center',900);label(c,'따뜻한 공기',150,GY-110,'#ffd9b0',24,'center',900);
+      var bx=80+((t*50)%120);arrow(c,bx,GY-60,bx+60,GY-60,'#ffb37a',6);
+      tag(c,'온난 전선',560,y0+36,'#ffb3a8',24);tag(c,'전선면 완만함',xw+470,GY-hw(xw+470)-56,'#fff',19);tag(c,'넓게 퍼진 구름',xw+640,y0+96,'#fff',19);tag(c,'전선 앞 넓은 곳 · 약한 비',xw+240,GY+22,'#cfe6ff',19);
+      symBox(c,X0+16,y0+14,'W',t);
+      if(st>=3)tag(c,'지나간 뒤: 기온 올라감',560,y0+86,'#ffb3a8',20)}
+    c.restore();var gx=c.createLinearGradient(0,GY,0,GY+34);gx.addColorStop(0,'#5f8a46');gx.addColorStop(1,'#2e4527');c.fillStyle=gx;c.fillRect(X0,GY,X1-X0,34)});
+  label(c,'옆에서 본 단면 · 높이 크게 과장 · 기호는 위에서 본 일기도의 표시',W-14,H-6,'rgba(255,255,255,.72)',15,'right',700);
+});
+
+/* 개념 · 폐색 전선과 정체 전선 */
+scene('sc-occs','#occsCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  [0,1].forEach(function(p){var x0=p?566:20,w=534,y0=24,ph=520,GY=y0+ph-40,on=st>=p+1;
+    sky(c,x0,y0,w,ph,'#3a3346','#5b6577');c.save();c.beginPath();c.roundRect(x0,y0,w,ph,16);c.clip();
+    if(!on){c.fillStyle='rgba(13,21,32,.7)';c.fillRect(x0,y0,w,ph);c.restore();rr(c,x0,y0,w,ph,16);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.setLineDash([8,8]);c.stroke();c.setLineDash([]);label(c,p?'②':'①',x0+w/2,y0+ph/2+20,'rgba(255,255,255,.25)',64,'center',900);return}
+    c.fillStyle='rgba(255,140,80,.14)';c.fillRect(x0,y0,w,ph);
+    if(!p){var xc=x0+300,hc=hFn(xc,250,2.3,1),hk=function(x){return x<=xc-20?0:170*(1-Math.exp(-(x-xc+20)*.9/170))};
+      c.beginPath();c.moveTo(xc-20,GY);for(var x=xc-20;x<=x0+w;x+=4)c.lineTo(x,GY-hk(x));c.lineTo(x0+w,GY);c.closePath();c.fillStyle='rgba(110,170,235,.6)';c.fill();
+      wedge(c,x0,x0+w,GY,xc,250,2.3,1);
+      WX12.rain(c,xc-120,xc+120,GY-170,GY,1,t,1);WX12.tower(c,xc,GY-250,y0+40,170,.9);
+      for(var i=0;i<3;i++){var u=((t*.5+i/3)%1);c.globalAlpha=Math.sin(u*Math.PI);arrow(c,xc-30+i*30,GY-250-u*50,xc-30+i*30,GY-290-u*50,'#ffb37a',4);c.globalAlpha=1}
+      label(c,'찬 공기',x0+110,GY-24,'#dcecff',22,'center',900);label(c,'덜 찬 공기',x0+w-90,GY-24,'#e4f0ff',22,'center',900);tag(c,'따뜻한 공기 (들려 올라감)',x0+170,y0+40,'#ffd9b0',20);
+      tag(c,'폐색 전선',x0+90,y0+92,'#e0b8ff',23);symBox(c,x0+w-196,y0+14,'O',t)}
+    else{var xs=x0+280,hs=hFn(xs,260,.7,1);wedge(c,x0,x0+w,GY,xs,260,.7,1);
+      WX12.sheet(c,x0-10,xs+10,function(x){return GY-hs(x)-18},function(x){return 50*((x-x0)/(xs-x0))*.6+18},1);WX12.rain(c,x0+60,xs,GY-150,GY,1,t,1);
+      var pw=Math.sin(t*1.6)*6;arrow(c,x0+40,GY-24,x0+130+pw,GY-24,'#5ab8ff',8);arrow(c,x0+w-40,GY-150,x0+w-130-pw,GY-150,'#ff8a5c',8);
+      label(c,'찬 공기',x0+90,GY-56,'#dcecff',22,'center',900);label(c,'따뜻한 공기',x0+w-110,GY-190,'#ffd9b0',22,'center',900);
+      tag(c,'정체 전선',x0+90,y0+40,'#fff',23);symBox(c,x0+w-196,y0+14,'S',t);
+      tag(c,'미는 힘이 비슷 → 거의 안 움직여요',x0+w/2-20,y0+180,'#fff',19)}
+    c.restore();var gx=c.createLinearGradient(0,GY,0,GY+40);gx.addColorStop(0,'#5f8a46');gx.addColorStop(1,'#2e4527');c.fillStyle=gx;c.fillRect(x0,GY,w,40)});
+  /* 장마 띠 */
+  rr(c,20,566,1080,170,16,st>=3?'rgba(255,255,255,.08)':'rgba(255,255,255,.03)');
+  if(st>=3){label(c,'초여름 장마 전선',50,610,'#fff',24,'left',900);label(c,'정체 전선이 우리나라 둘레에 오래 머물며 남북으로 오르내려요',50,646,'#c7c7cc',20,'left',700);
+    for(var d=0;d<20;d++){var rx=60+d*51,rain=[1,1,0,1,1,1,0,1,1,1,1,0,1,1,0,1,1,1,1,0][d];rr(c,rx,672,42,46,8,rain?'rgba(90,170,255,.35)':'rgba(255,214,10,.25)');
+      if(rain){WX12.rain(c,rx+6,rx+36,676,716,1,t+d,1)}else dot(c,rx+21,695,9,'#ffd60a')}
+    label(c,'비 온 날과 갠 날을 꾸며 나타냄',1086,610,'rgba(255,255,255,.6)',16,'right',700)}
+  else label(c,'③',560,672,'rgba(255,255,255,.22)',54,'center',900);
+});
+
+/* 도전 · 여름에도 한랭 전선이 생길까? */
+scene('sc-ch-summer','#sumCv',function(c,W,H,t,st){
+  c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+  [['한겨울',-5,8,'#dfe9f3','#9fb4c8'],['한여름',22,32,'#7fb6e8','#f3d8a8']].forEach(function(q,r){
+    var y0=40+r*350,ph=320,GY=y0+ph-34,X0=20,X1=W-20,xf=640;sky(c,X0,y0,X1-X0,ph,'#2c3a52',r?'#6a7f98':'#5a6a7e');
+    c.save();c.beginPath();c.roundRect(X0,y0,X1-X0,ph,16);c.clip();
+    wedge(c,X0,X1,GY,xf,200,2.4,1,'rgba(60,125,225,.85)');
+    var ax=180+((t*50)%120);arrow(c,ax,GY-26,ax+70,GY-26,'#bfe6ff',6);
+    if(r===0){for(var k=0;k<18;k++){var sx=60+((k*61)%1000),sy=y0+((k*47+t*40)%(ph-40));c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(sx-4,sy);c.lineTo(sx+4,sy);c.moveTo(sx,sy-4);c.lineTo(sx,sy+4);c.stroke()}}
+    else{dot(c,750,y0+120,34,'rgba(255,220,140,.95)')}
+    c.restore();c.fillStyle=r?'#5f8a46':'#e9eef3';c.fillRect(X0,GY,X1-X0,34);
+    tag(c,q[0],90,y0+36,'#fff',24);
+    rr(c,200,GY-150,200,96,14,'rgba(10,14,22,.82)');label(c,'밀고 들어온 공기',300,GY-118,'#bfe6ff',18,'center',800);label(c,q[1]+' ℃',300,GY-72,'#9fd0ff',38,'center',900);
+    rr(c,820,GY-150,200,96,14,'rgba(10,14,22,.82)');label(c,'원래 있던 공기',920,GY-118,'#ffd9b0',18,'center',800);label(c,q[2]+' ℃',920,GY-72,'#ffb37a',38,'center',900);
+    if(st>=2){tag(c,'더 차가운 공기가 밀고 들어옴 → 한랭 전선',560,y0+36,'#9fd0ff',21);hFront(c,X1-250,X1-40,y0+84,'C',1,t)}});
+  if(st===1)tag(c,'두 그림에서 「더 차가운 쪽」은 어느 공기인가요?',W/2,H-24,'#ffd60a',21);
+  label(c,'옆에서 본 단면 · 기온은 예로 든 값',W-14,H-6,'rgba(255,255,255,.72)',15,'right',700);
+});
+
+/* 표지 모션: 맑은 마을로 다가오는 먹구름 (이름·화살표·기호 없음) */
+COVER=function(c,W,H,t){
+  var GY=H*.78,g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#1c2230');g.addColorStop(.45,'#3c4658');g.addColorStop(.62,'#7fa9d4');g.addColorStop(1,'#bcd8f0');c.fillStyle=g;c.fillRect(0,0,W,GY);
+  var sx=W*.86,sy=H*.2,sg=c.createRadialGradient(sx,sy,10,sx,sy,H*.3);sg.addColorStop(0,'rgba(255,240,190,.95)');sg.addColorStop(.2,'rgba(255,236,170,.55)');sg.addColorStop(1,'rgba(255,236,170,0)');c.fillStyle=sg;c.fillRect(W*.5,0,W*.5,H*.6);
+  var cx0=W*.3+Math.sin(t*.15)*W*.02;WX12.rain(c,cx0-W*.14,cx0+W*.1,GY*.5,GY,2,t,.8);WX12.tower(c,cx0,GY*.52,H*.04,W*.2,1);
+  c.fillStyle='rgba(10,12,18,.22)';c.fillRect(0,0,W*.42,GY);
+  var gg=c.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#5f8a46');gg.addColorStop(1,'#24381f');c.fillStyle=gg;c.fillRect(0,GY,W,H-GY);
+  var s=H/360;[.5,.56,.62,.69,.75].forEach(function(f,i){WX12.house(c,W*f,GY,s*(1+.15*(i%2)))});[.53,.66,.8,.88].forEach(function(f){WX12.tree(c,W*f,GY,s*1.3)});
+};
+
+/* 정리 카드 */
+END=[
+  /* ① 찬 공기 아래 · 따뜻한 공기 위 → 전선면과 전선 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var gy=h-46,xf=w*.62+Math.sin(t*.8)*w*.05,hh=hFn(xf,h*.55,2.2,1);
+    c.fillStyle='rgba(255,140,80,.18)';c.fillRect(0,0,w,gy);wedge(c,0,w,gy,xf,h*.55,2.2,1);c.fillStyle='#5f8a46';c.fillRect(0,gy,w,46);
+    dot(c,xf,gy,8,'#ffd60a');label(c,'전선',xf,gy+32,'#ffd60a',18,'center',900);label(c,'전선면',xf-80,gy-hh(xf-80)-12,'#fff',18,'center',900);
+    label(c,'찬 공기 아래',w*.22,gy-20,'#dcecff',18,'center',900);label(c,'따뜻한 공기 위',w*.72,40,'#ffd9b0',18,'center',900)},
+  /* ② 한랭 vs 온난 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#173f63');var hh=h/2-8;
+    [0,1].forEach(function(r){var y0=r*(hh+16),gy=y0+hh-14;c.save();c.beginPath();c.rect(0,y0,w,hh);c.clip();c.fillStyle='rgba(255,140,80,.14)';c.fillRect(0,y0,w,hh);
+      if(!r){var xf=w*.74;wedge(c,0,w,gy,xf,hh*.8,2.6,1);WX12.tower(c,xf-10,gy-hh*.55,y0+8,w*.2,1);label(c,'한랭 · 가파름 · 뒤에 강한 비',w*.04,gy-14,'#fff',16,'left',900)}
+      else{var xw=w*.3;wedge(c,0,w,gy,xw,hh*.75,.32,-1);WX12.sheet(c,xw,w+10,function(x){return gy-hh*.75*(1-Math.exp(-(x-xw)*.32/(hh*.75)))-10},function(){return 14},1);label(c,'온난 · 완만 · 앞에 약한 비',w*.04,y0+26,'#ffb3a8',16,'left',900)}
+      c.restore();c.fillStyle='#5f8a46';c.fillRect(0,gy,w,14)})},
+  /* ③ 폐색 · 정체 기호 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#1b1b26');
+    label(c,'폐색 전선',w/2,46,'#e0b8ff',20,'center',900);hFront(c,30,w-30,86,'O',1,t);label(c,'따라잡아 겹침',w/2,128,'#c7c7cc',16,'center',700);
+    label(c,'정체 전선',w/2,h-104,'#fff',20,'center',900);hFront(c,30,w-30,h-64,'S',1,t);label(c,'오래 머묾 · 장마',w/2,h-22,'#c7c7cc',16,'center',700)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="weather-games.js?v=20261217x12"></script>
+<script src="../../coverfx.js?v=20261217x12"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261217x12"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
