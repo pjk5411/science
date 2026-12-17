@@ -149,15 +149,17 @@ scene('sc-ch-up','#upCv',function(c,W,H,t,st){
 
 /* 표지 모션: 하늘에서 본 소용돌이 구름이 동쪽으로 흘러감 (이름·화살표 없음) */
 COVER=function(c,W,H,t){
-  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#030712');g.addColorStop(1,'#0b1a2c');c.fillStyle=g;c.fillRect(0,0,W,H);
-  var ox=980,oy=70,ow=880,oh=660;rr(c,ox,oy,ow,oh,22,'#0b2540');c.save();c.beginPath();c.roundRect(ox,oy,ow,oh,22);c.clip();
-  c.fillStyle='#1f3320';c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+300,oy);c.lineTo(ox+340,oy+140);c.lineTo(ox+280,oy+330);c.lineTo(ox+330,oy+520);c.lineTo(ox+250,oy+oh);c.lineTo(ox,oy+oh);c.fill();
-  c.beginPath();c.moveTo(ox+520,oy+300);c.lineTo(ox+600,oy+260);c.lineTo(ox+660,oy+300);c.lineTo(ox+560,oy+400);c.fill();
-  var u=(t*.03)%1,cx=ox+260+u*360,cy=oy+250,al=Math.min(1,u*6,(1-u)*6);
-  for(var k=0;k<70;k++){var th=k*.13,r=14+k*2.6;WX13.puff(c,cx+Math.cos(-th+t*.05)*r,cy+Math.sin(-th+t*.05)*r*.8,14+k*.22,.8*al)}
-  for(var j=0;j<16;j++)WX13.puff(c,cx-30-j*16,cy+60+j*26,20-j*.4,.75*al);
-  for(j=0;j<10;j++){var a=(j*97.1)%1,b=(j*53.3)%1;WX13.puff(c,ox+((a*ow+t*12)%ow),oy+b*oh,10+j%3*4,.4)}
-  c.restore();
+  /* 위성에서 내려다본 바다와 땅 위로 쉼표 모양 구름 띠가 서쪽에서 동쪽으로 천천히 흘러감 (답 표시 없음) */
+  var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#071a30');g.addColorStop(1,'#0d2c4c');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#22381f';c.beginPath();c.moveTo(0,0);c.lineTo(W*.5,0);c.bezierCurveTo(W*.56,H*.14,W*.46,H*.3,W*.52,H*.44);c.bezierCurveTo(W*.58,H*.6,W*.5,H*.8,W*.44,H);c.lineTo(0,H);c.fill();
+  c.beginPath();c.moveTo(W*.74,H*.34);c.bezierCurveTo(W*.8,H*.3,W*.86,H*.36,W*.84,H*.46);c.bezierCurveTo(W*.8,H*.54,W*.74,H*.5,W*.72,H*.42);c.fill();
+  var u=(.25+t*.012)%1,cx=W*(.5+u*.28),cy=H*.33,al=Math.min(1,u*8,(1-u)*8),R=H/1080;
+  var rn=function(n){var x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
+  for(var k=0;k<240;k++){var f=k/240,th=f*8.4-t*.03,r=(18+f*300)*R,jr=(14+f*46)*R,px=cx+Math.cos(th)*r*1.15+(rn(k)-.5)*jr*2,py=cy+Math.sin(th)*r*.82+(rn(k+500)-.5)*jr*2;WX13.puff(c,px,py,(22+rn(k+900)*34+f*18)*R,(.38+.25*rn(k+77))*al)}
+  var ex=cx+Math.cos(8.4-t*.03)*318*R*1.15,ey=cy+Math.sin(8.4-t*.03)*318*R*.82;
+  for(var j=0;j<60;j++){var q=j/60,tx=ex-q*360*R-Math.sin(q*3)*30*R,ty=ey+q*300*R;WX13.puff(c,tx+(rn(j+300)-.5)*60*R,ty+(rn(j+700)-.5)*40*R,(30-q*12+rn(j)*14)*R,(.42-.15*q)*al)}
+  for(j=0;j<26;j++){var a=(j*97.13)%1,b=(j*53.31)%1;WX13.puff(c,(a*W+t*14)%W,b*H*.68,(10+j%3*5)*R,.35)}
+  var sh=c.createLinearGradient(0,0,W*.55,0);sh.addColorStop(0,'rgba(3,7,18,.62)');sh.addColorStop(1,'rgba(3,7,18,0)');c.fillStyle=sh;c.fillRect(0,0,W*.55,H);
 };
 
 /* 정리 카드 (496×300) */
