@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 3차시 「온실 효과」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217c';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217e';
 
 export const LESSON_ID = 'weather-3';
 export const LESSON_TITLE = '날씨와 기후 변화 3차시 · 지구와 달의 온도 차이와 온실 효과';

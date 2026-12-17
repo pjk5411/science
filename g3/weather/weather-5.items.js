@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 5차시 「대기 대순환」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217c';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217e';
 
 export const LESSON_ID = 'weather-5';
 export const LESSON_TITLE = '날씨와 기후 변화 5차시 · 대기 대순환과 위도별 바람';

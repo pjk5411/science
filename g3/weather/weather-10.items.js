@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 10차시 「기압과 바람」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson10.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217c';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261217e';
 
 export const LESSON_ID = 'weather-10';
 export const LESSON_TITLE = '날씨와 기후 변화 10차시 · 기압과 바람';

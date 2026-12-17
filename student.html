@@ -18,6 +18,9 @@ button{cursor:pointer;border:0;background:none}
 body.wide .wrap{max-width:1280px}
 .try{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-top:12px}
 .try iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.try.big{position:fixed;left:0;top:0;right:0;bottom:64px;z-index:50;aspect-ratio:auto;margin:0;border-radius:0}
+.row3.bigbar{position:fixed;left:0;right:0;bottom:0;height:64px;z-index:51;background:#000;padding:8px 10px;margin:0;box-sizing:border-box}
+.row3.bigbar .btn{min-height:46px;font-size:18px}
 .row3{display:flex;gap:10px;flex-wrap:wrap}
 .row3 .btn{flex:1;min-width:160px}
 .rotate{display:none}
@@ -279,8 +282,11 @@ async function renderTry(p) {
     await saveRec();
   };
   addEventListener('message', window.__onRec);
-  $('#tryBig').addEventListener('click', () => { const f = $('#tryF'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); });
-  $('#tryDone').addEventListener('click', async () => {
+  /* 크게 보기: 판을 화면 가득 (전체 화면 기능이 없는 태블릿·폰에서도 됨). 게임(기회 수가 있는 장면)은 처음부터 크게 */
+  const setBig = (on) => { const t = $('.try'), r = $('.row3'); if (!t || !r) return; t.classList.toggle('big', on); r.classList.toggle('bigbar', on); $('#tryBig').textContent = on ? '작게 보기' : '크게 보기'; document.documentElement.style.overflow = on ? 'hidden' : ''; };
+  $('#tryBig').addEventListener('click', () => setBig(!$('.try').classList.contains('big')));
+  if (p.tries) setBig(true);
+  $('#tryDone').addEventListener('click', async () => { document.documentElement.style.overflow = '';
     $('#tryDone').disabled = true;
     try {
       await setDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid), { uid: me.uid, sid, pushId: aKey(id), item: id, lesson: lessonOf(), title: p.title || '', value: recs.length ? recVal(recs) : { done: true }, correct: null, at: serverTimestamp() });
