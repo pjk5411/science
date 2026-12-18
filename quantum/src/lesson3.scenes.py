@@ -11,6 +11,22 @@ WHY = {'c': '2장의 궁금증: 광자도 미리 정해져 있었을까?',
        'g': '배운 것을 써서 상자의 정체를 알아내요.',
        'e': '마지막으로 내 말로 설명해요.'}
 
+# 확인 문제 한 쪽 (heat 1차시 「문제로 확인하기」와 같은 틀 · 학생 기기로 보내는 문제는 quantum/quantum-3.items.js)
+def qq(sid, push, short, h1, opts, a, expl, script, last=False):
+    rows = ''.join(f'<div class="opt">{t}' + ('<span class="hl qa"></span><span class="mark qa">정답</span>' if i == a else '') +
+                   f'<span class="lv" style="position:absolute;right:{150 if i == a else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
+                   for i, t in enumerate(opts))
+    return f'''
+<section class="scene s-dark qq" id="sc-{sid}" data-title="3 · 확인 문제 · {short}" data-sec="3" data-push="{push}"{' data-qcheck' if last else ''}>
+  <div class="head"><div class="tag">확인 문제 · @@N@@/{TOTAL}</div><h1>{h1}</h1></div>
+  <canvas class="abs qpic" style="left:120px;top:250px"></canvas>
+  <div class="abs" style="left:800px;top:250px;width:1000px;display:grid;gap:16px">{rows}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:836px;width:1440px;padding:20px 36px"><div style="font-size:28px;line-height:1.5">{expl}</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{script}</div>
+</section>'''
+
 SCENES = f'''
 <section class="scene s-black" id="sc-cover" data-title="표지 · 3장 중첩">
   <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
@@ -72,12 +88,26 @@ SCENES = f'''
     '재는 일(판을 지나는 일)이 광자의 상태를 바꿔요. 그래서 45° 판에서 다시 절반만 지나요.',
     '먼저 판 없이 관찰하고, 판을 끼우기 전에 예상하게 해요.',
     tip='세로 판을 지나면 세로 상태가 돼요. 그 뒤 45° 판은 절반만 통과시켜요.'
+  ) + qq('qq1', 'q-one', '광자 하나', '45° 광자 하나를 세로 판에 보내면?',
+    ['① 반쪽만 통과한다.', '② 통과하거나 막히거나, 둘 중 하나다.', '③ 언제나 통과한다.', '④ 언제나 막힌다.'], 1,
+    '광자 하나는 쪼개지지 않아요. <span class="acc">통째로 통과하거나 통째로 막혀요.</span> 하나씩은 알 수 없지만, 많이 보내면 약 절반이 통과해요.',
+    '45° 광자 하나를 세로 판에 보내면 어떻게 될까요? 반쪽 광자는 없다는 걸 떠올려요. (정답 단계) 2번이에요. 하나는 통째로 통과하거나 막히고, 많이 모으면 약 절반이에요.'
+  ) + qq('qq2', 'q-tell', '두 상자 구별하기', '두 상자를 구별하려면 판을 몇 °로?',
+    ['① 0° (세로 판)', '② 45°', '③ 90° (가로 판)', '④ 어떤 각도로도 구별할 수 없다.'], 1,
+    '45° 판에서 45° 광자는 <span class="acc">모두 통과</span>하고, 섞은 상자는 약 절반만 통과해요. 세로·가로 판으로는 둘 다 약 절반이라 구별이 안 돼요.',
+    '왼쪽은 45° 광자만 든 상자, 오른쪽은 세로와 가로 광자를 반반 섞은 상자예요. 판을 몇 도로 두면 둘을 구별할 수 있을까요? (정답 단계) 2번, 45°예요. 135° 판으로도 구별할 수 있어요.'
+  ) + qq('qq3', 'q-after', '재고 난 뒤', '세로 판을 지난 광자를 45° 판에 보내면?',
+    ['① 모두 통과한다.', '② 약 절반이 통과한다.', '③ 하나도 통과하지 못한다.'], 1,
+    '세로 판을 지나는 순간 광자는 <span class="acc">세로 상태로 바뀌어요.</span> 세로 상태 광자를 45° 판으로 재면 약 절반이 통과해요. 처음에 45°였던 것은 남아 있지 않아요.',
+    '45° 광자를 세로 판에 보냈어요. 세로 판을 지나간 광자들만 다시 45° 판에 보내면 어떻게 될까요? 원래 45°였으니 모두 지나갈까요? (정답 단계) 2번이에요. 재는 일이 광자의 상태를 세로로 바꿨어요.',
+    last=True
   ) + lab('g', '상자 맞히기 게임', '1분 동안 몇 상자?',
     [],
     [],
     '<b>45° 판</b>이나 135° 판으로 보면 셋이 갈려요.',
     '판을 45°로 돌려 보세요. 거의 전부, 절반, 거의 0개로 다르게 보여요.',
-    '모둠 대표가 1분씩 도전하고 칠판에 기록해요. 135°는 45°와 반대로 기운 방향이에요.'
+    '모둠 대표가 1분씩 도전하고 칠판에 기록해요. 학생 태블릿으로 보내면 기록이 TV 순위표에 올라가요. 135°는 45°와 반대로 기운 방향이에요.',
+    game='q3box'
   ) + lab('e', '내 말로', '45° 광자를 내 말로 설명해요',
     [],
     [],
@@ -85,6 +115,18 @@ SCENES = f'''
     '45° 판에서 45° 광자는 전부, 섞은 것은 절반만 지난 것이 증거예요. 다른 숨은 설명까지 모두 부정한 것은 아니에요.',
     '카드를 넣은 뒤 짝에게 말로 설명하게 해요.'
   )
+SCENES += f'''
+<section class="scene s-dark qq" id="sc-qchal" data-title="3 · 서술 · 도전" data-sec="3">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전 · @@N@@/{TOTAL}</div><h1>활동지에 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:230px;width:1680px;padding:28px 44px">
+    <div class="mute mid">도전</div>
+    <div class="mid" style="margin-top:10px">친구가 이렇게 말해요. 「45° 광자도 사실은 세로 아니면 가로로 정해져 있어. 우리가 모를 뿐이야.」<br>판을 몇 °로 두고 어떤 결과가 나오면 친구의 생각을 반박할 수 있는지 쓰시오.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">판을 <b>45°</b>로 둔다. 친구 생각이 맞다면 45° 광자는 세로·가로를 섞은 상자와 같으므로 <b>약 절반</b>만 통과해야 한다. 그런데 45° 광자는 <b>모두 통과</b>하고, 섞은 상자는 약 절반만 통과한다. 결과가 다르므로 친구의 생각과 맞지 않는다.<br><span style="font-size:.85em;color:var(--mute)">135° 판에서 45° 광자가 하나도 통과하지 못하는 것으로 반박해도 정답</span></div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  {COPY}
+  <div class="script">도전 문제는 활동지에 직접 써요. 2~3분 줄게요. 판 각도와 결과, 그리고 친구 생각이 맞다면 어떻게 나와야 하는지까지 쓰게 해요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>'''
 SCENES += f'''
 <section class="scene s-black" id="sc-end" data-title="정리 · 3장">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>

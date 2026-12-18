@@ -48,6 +48,16 @@ function lab(id,o){
   reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
 }
 
+/* 학생 태블릿 게임: 학생 앱이 이 화면을 ?s=1&solo=1 로 열면 끝난 기록을 학생 앱으로 보내요 (TV 순위표).
+   ?tries=N 은 남은 기회 수. 기회를 다 쓰면 「처음으로」를 눌러도 다시 시작하지 않아요. (guide 는 장마다 정의) */
+var QSOLO=/[?&]s=1(&|$)/.test(location.search)&&/[?&]solo=1(&|$)/.test(location.search),
+    QTRIES=(location.search.match(/[?&]tries=(\d+)/)||[])[1];
+QTRIES=QSOLO&&QTRIES!=null?+QTRIES:null;
+function qRec(game,v,txt){if(QSOLO&&window.parent!==window){try{window.parent.postMessage({type:'game',game:game,v:v,low:false,txt:txt},'*')}catch(e){}}
+  if(QTRIES!=null)QTRIES=Math.max(0,QTRIES-1)}
+function qNoTry(){return QTRIES!=null&&QTRIES<=0}
+function qLock(c){guide(c,'기회를 모두 썼어요','기록은 선생님 화면으로 보냈어요','아래 「다 해 봤어요」를 눌러요')}
+
 /* 2 · 구슬 */
 lab('sc-q2',{init:function(){return {fly:[],marks:[],n:0,q:0,acc:.04}},
   act:function(a,S){S.q+=a==='one'?1:50},

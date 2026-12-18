@@ -180,6 +180,20 @@ export const UNITS = [
       { id: 'weather-14', n: 14, title: '일기도와 위성·레이더 영상 해석', std: ['9과17-04'], page: 'lesson14.html' },
     ],
   },
+  {
+    // 특별 단원(교육과정 밖). 학년 목록에는 안 나오고(grade 0), 수업 목록의 「특별 · 양자역학」 줄에서 열어요.
+    // 학생 앱 연결: 화면 quantum/lessonN.html · 문항 quantum/quantum-N.items.js. 새 장을 만들면 여기에 한 줄 더해요.
+    id: 'quantum', grade: 0, course: '특별', no: 0, title: '양자역학', area: '운동과 에너지', dir: 'quantum/',
+    standards: [],
+    lessons: [
+      { id: 'quantum-1', n: 1, title: '양자역학이 왜 나왔나', std: [], page: 'lesson1.html' },
+      { id: 'quantum-2', n: 2, title: '빛과 편광', std: [], page: 'lesson2.html' },
+      { id: 'quantum-3', n: 3, title: '중첩', std: [], page: 'lesson3.html' },
+      { id: 'quantum-4', n: 4, title: '얽힘', std: [], page: 'lesson4.html' },
+      { id: 'quantum-5', n: 5, title: '벨 부등식', std: [], page: 'lesson5.html' },
+      { id: 'quantum-6', n: 6, title: '실제 실험', std: [], page: 'lesson6.html' },
+    ],
+  },
 ];
 
 // 활동마다 따로 정할 때 (없으면 차시의 성취기준을 따라요)

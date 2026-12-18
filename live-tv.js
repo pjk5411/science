@@ -23,8 +23,10 @@ const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).conten
 const UNIT = LESSON_META.split('-')[0];
 // 학년별 폴더(g1 · g2 · g3)는 지금 열린 수업 화면의 주소에서 찾아요.
 const GRADE_DIR = (location.pathname.match(/\/(g[123])\/[a-z0-9]+\//) || [])[1] || 'g1';
-const ITEMS_URL = './' + GRADE_DIR + '/' + UNIT + '/' + LESSON_META + '.items.js';
-const LESSON_PATH = GRADE_DIR + '/' + UNIT + '/' + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
+// 특별 단원(양자역학)은 학년 폴더 없이 저장소 맨 위 quantum/ 에 있어요.
+const UNIT_DIR = UNIT === 'quantum' ? 'quantum/' : GRADE_DIR + '/' + UNIT + '/';
+const ITEMS_URL = './' + UNIT_DIR + LESSON_META + '.items.js';
+const LESSON_PATH = UNIT_DIR + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
 const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261210d');
 
 const L = window.LESSON;
@@ -260,7 +262,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
-  return { page: (location.pathname.match(/(g[123]\/[a-z0-9]+\/(?:lesson|gas)\d+\.html)$/) || [LESSON_PATH])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { page: (location.pathname.match(/(g[123]\/[a-z0-9]+\/(?:lesson|gas)\d+\.html|quantum\/lesson\d+\.html)$/) || [LESSON_PATH])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {

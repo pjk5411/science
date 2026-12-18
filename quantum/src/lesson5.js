@@ -169,17 +169,17 @@ function snap2(d){return ((Math.round(d/2.5)*2.5)%180+180)%180}
 function rateOf(b0,b1){var s=0;[[0,b0,1],[0,b1,0],[45,b0,1],[45,b1,1]].forEach(function(r){var p=pass(r[0],r[1]);s+=r[2]?p:1-p});return s/4}
 function shootRate(b0,b1){var w=0,n=0;[[0,b0,1],[0,b1,0],[45,b0,1],[45,b1,1]].forEach(function(r){for(var k=0;k<1000;k++){var o=qmPair(r[0],r[1]);if((o[0]===o[1])===!!r[2])w++;n++}});return w/n}
 function newRound5(S){S.b=[0,0];S.tries=[];S.reveal=false;S.msg=''}
-lab('sc-qg',{init:function(){var S={round:1,sc:[],over:false,h:''};newRound5(S);return S},
-  grab:function(S,x,y){if(S.over)return false;if(S.reveal){S.h='next';return true}
+lab('sc-qg',{init:function(){var S={round:1,sc:[],over:false,h:'',lock:qNoTry()};newRound5(S);return S},
+  grab:function(S,x,y){if(S.lock||S.over)return false;if(S.reveal){S.h='next';return true}
     for(var k=0;k<2;k++)if(near(x,y,G5X[k],G5Y,140)&&y<580){S.h=k;return true}return false},
   drag:function(S,x,y){if(S.h===0||S.h===1)S.b[S.h]=snap2(angAt(x,y,G5X[S.h],G5Y))},
   drop:function(S){var h=S.h;S.h='';
-    if(h==='next'){S.sc.push(Math.max.apply(null,S.tries.map(function(t){return t.r})));if(S.round>=3){S.over=true;var av=S.sc.reduce(function(a,b){return a+b},0)/3;GBEST5=Math.max(GBEST5,av)}else{S.round++;newRound5(S)}return}
+    if(h==='next'){S.sc.push(Math.max.apply(null,S.tries.map(function(t){return t.r})));if(S.round>=3){S.over=true;var av=S.sc.reduce(function(a,b){return a+b},0)/3;GBEST5=Math.max(GBEST5,av);qRec('q5bell',Math.round(av*100),Math.round(av*100)+'%')}else{S.round++;newRound5(S)}return}
     if(h===0||h===1){var last=S.tries[S.tries.length-1];if(last&&last.b[0]===S.b[0]&&last.b[1]===S.b[1])return;
       var r=shootRate(S.b[0],S.b[1]);S.tries.push({b:S.b.slice(),r:r});
       S.msg=r>.755?'한계 75%를 넘었어요! 더 높일 수 있을까요?':(S.tries.length===1?'힌트: B₀는 A₀(0°)와 A₁(45°) 사이 어디쯤일까요?':'힌트: B₁은 A₁과는 가깝게, A₀와는 멀게 놓아 봐요');
       if(S.tries.length>=3){S.reveal=true}}},
-  draw:function(c,S){var best=S.tries.length?Math.max.apply(null,S.tries.map(function(t){return t.r})):0,av=S.sc.length?S.sc.reduce(function(a,b){return a+b},0)/S.sc.length:0;
+  draw:function(c,S){if(S.lock){qLock(c);return}var best=S.tries.length?Math.max.apply(null,S.tries.map(function(t){return t.r})):0,av=S.sc.length?S.sc.reduce(function(a,b){return a+b},0)/S.sc.length:0;
     if(S.over)guide(c,'끝! 세 판 평균 '+Math.round(av*100)+'%','우리 화면 최고 기록: '+Math.round(GBEST5*100)+'%','「처음으로」를 누르면 다시 도전');
     else if(S.reveal)guide(c,'이번 판 최고 '+Math.round(best*100)+'%'+(best>.755?' · 한계를 넘었어요!':' · 아직 한계 안쪽이에요'),best>.755?'이 설정에서는 최대 약 85%까지 가능해요':'같아야 할 조건이 셋, 달라야 할 조건이 하나예요','화면을 눌러 '+(S.round>=3?'결과 보기':'다음 판'));
     else guide(c,S.round+'/3판 · '+(S.tries.length+1)+'번째 조정','B₀·B₁의 파란 점을 끌어 각도를 맞추고 놓으면 4000쌍으로 확인해요',S.msg||'고전 한계 75%를 넘겨 봐요');

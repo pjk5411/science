@@ -254,6 +254,13 @@ body.stu .stu-only{display:block}
 .qlab .side .res.on + .tipbox{visibility:visible}
 .qlab .side .res:has(.easy.on) + .tipbox{display:none}
 .qlab .side .tipbox .tipcv{flex:none;border-radius:10px}.qlab .side .tipbox .tiptx{flex:1;min-width:0}
+/* 수업 연결: 「학생에게 보내기」 단추는 오른쪽 실험 칸과 겹치지 않게 맨 위 줄에 · 게임 순위표는 실험 칸 아래에 */
+.qlab .pushbox{top:16px;right:60px}
+.qlab .side .lvb .board{font-size:24px;padding:12px 18px;gap:10px}
+.qlab .side .lvb .board .rk{padding:4px 12px}
+/* 확인 문제 · 도전 (3장~) */
+.qq .opt{font-size:34px}
+.qq .qnote{font-size:24px;color:var(--mute)}
 /* 3장부터: 뒷자리에서도 보이게 큰 글자 */
 .qlab canvas.pbx{left:60px!important}
 .qlab .head .tag{font-size:30px}
@@ -376,7 +383,7 @@ body.stu .stu-only{display:block}
   <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">4장에서 배운 cos² 로 같음·다름 확률을 계산한 모의실험이에요. 네 조합을 400쌍씩 보내 막대로 비교해요. 한 번 더 해서 약 85%가 안정적으로 나오는지 봐요. 실제 실험도 이 한계를 넘는다는 결과가 알려져 있어요.</div>
 </section>
-<section class="scene s-dark qlab" id="sc-qg" data-title="5 · 한계 넘기" data-sec="5">
+<section class="scene s-dark qlab" id="sc-qg" data-title="5 · 한계 넘기" data-sec="5" data-tries="1,2,3" data-game="q5bell">
   <div class="head"><div class="tag">6/8 · <b style="color:#FFD60A">한계를 직접 넘어 봐요. 판 각도를 어떻게 놓을까?</b></div><h1>판 각도를 맞춰 75%를 넘겨 봐요</h1></div>
   <canvas id="cvg" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
   <div class="abs side nonav">
@@ -385,7 +392,7 @@ body.stu .stu-only{display:block}
     <div class="box res"><div class="say">이 설정에서는 <b>최대 약 85%</b>까지 나와요. 한계 75%를 넘으면 얽힘만 할 수 있어요.</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
       <div class="easy">B₀·B₁의 각도를 정해서 네 조건을 최대한 많이 맞혀요. 결과를 보고 다시 조정하는 것이 이 게임이에요. 답안지로는 75%가 한계라서, 넘으면 양자 얽힘의 힘이에요. 값은 모의실험이에요.</div></div>
-    
+    <div class="lvb" data-k="board"></div>
   </div>
   
   <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
@@ -765,6 +772,16 @@ function lab(id,o){
   reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
 }
 
+/* 학생 태블릿 게임: 학생 앱이 이 화면을 ?s=1&solo=1 로 열면 끝난 기록을 학생 앱으로 보내요 (TV 순위표).
+   ?tries=N 은 남은 기회 수. 기회를 다 쓰면 「처음으로」를 눌러도 다시 시작하지 않아요. (guide 는 장마다 정의) */
+var QSOLO=/[?&]s=1(&|$)/.test(location.search)&&/[?&]solo=1(&|$)/.test(location.search),
+    QTRIES=(location.search.match(/[?&]tries=(\d+)/)||[])[1];
+QTRIES=QSOLO&&QTRIES!=null?+QTRIES:null;
+function qRec(game,v,txt){if(QSOLO&&window.parent!==window){try{window.parent.postMessage({type:'game',game:game,v:v,low:false,txt:txt},'*')}catch(e){}}
+  if(QTRIES!=null)QTRIES=Math.max(0,QTRIES-1)}
+function qNoTry(){return QTRIES!=null&&QTRIES<=0}
+function qLock(c){guide(c,'기회를 모두 썼어요','기록은 선생님 화면으로 보냈어요','아래 「다 해 봤어요」를 눌러요')}
+
 /* 양자역학 5장 · 벨 부등식 · jaeverse 과학 박재국
    광자 쌍의 결과는 양자역학 예측대로 뽑은 모의실험이다. 「답안지」는 쌍마다 미리 정한 답(고전 모형)을 뜻하는 모형이다.
    상태: 같은 편광으로 얽힌 쌍 (|HH⟩+|VV⟩)/√2, 이상적인 판. A 설정 0°·45°, B 설정 22.5°·67.5° 에서의 값이다. */
@@ -936,17 +953,17 @@ function snap2(d){return ((Math.round(d/2.5)*2.5)%180+180)%180}
 function rateOf(b0,b1){var s=0;[[0,b0,1],[0,b1,0],[45,b0,1],[45,b1,1]].forEach(function(r){var p=pass(r[0],r[1]);s+=r[2]?p:1-p});return s/4}
 function shootRate(b0,b1){var w=0,n=0;[[0,b0,1],[0,b1,0],[45,b0,1],[45,b1,1]].forEach(function(r){for(var k=0;k<1000;k++){var o=qmPair(r[0],r[1]);if((o[0]===o[1])===!!r[2])w++;n++}});return w/n}
 function newRound5(S){S.b=[0,0];S.tries=[];S.reveal=false;S.msg=''}
-lab('sc-qg',{init:function(){var S={round:1,sc:[],over:false,h:''};newRound5(S);return S},
-  grab:function(S,x,y){if(S.over)return false;if(S.reveal){S.h='next';return true}
+lab('sc-qg',{init:function(){var S={round:1,sc:[],over:false,h:'',lock:qNoTry()};newRound5(S);return S},
+  grab:function(S,x,y){if(S.lock||S.over)return false;if(S.reveal){S.h='next';return true}
     for(var k=0;k<2;k++)if(near(x,y,G5X[k],G5Y,140)&&y<580){S.h=k;return true}return false},
   drag:function(S,x,y){if(S.h===0||S.h===1)S.b[S.h]=snap2(angAt(x,y,G5X[S.h],G5Y))},
   drop:function(S){var h=S.h;S.h='';
-    if(h==='next'){S.sc.push(Math.max.apply(null,S.tries.map(function(t){return t.r})));if(S.round>=3){S.over=true;var av=S.sc.reduce(function(a,b){return a+b},0)/3;GBEST5=Math.max(GBEST5,av)}else{S.round++;newRound5(S)}return}
+    if(h==='next'){S.sc.push(Math.max.apply(null,S.tries.map(function(t){return t.r})));if(S.round>=3){S.over=true;var av=S.sc.reduce(function(a,b){return a+b},0)/3;GBEST5=Math.max(GBEST5,av);qRec('q5bell',Math.round(av*100),Math.round(av*100)+'%')}else{S.round++;newRound5(S)}return}
     if(h===0||h===1){var last=S.tries[S.tries.length-1];if(last&&last.b[0]===S.b[0]&&last.b[1]===S.b[1])return;
       var r=shootRate(S.b[0],S.b[1]);S.tries.push({b:S.b.slice(),r:r});
       S.msg=r>.755?'한계 75%를 넘었어요! 더 높일 수 있을까요?':(S.tries.length===1?'힌트: B₀는 A₀(0°)와 A₁(45°) 사이 어디쯤일까요?':'힌트: B₁은 A₁과는 가깝게, A₀와는 멀게 놓아 봐요');
       if(S.tries.length>=3){S.reveal=true}}},
-  draw:function(c,S){var best=S.tries.length?Math.max.apply(null,S.tries.map(function(t){return t.r})):0,av=S.sc.length?S.sc.reduce(function(a,b){return a+b},0)/S.sc.length:0;
+  draw:function(c,S){if(S.lock){qLock(c);return}var best=S.tries.length?Math.max.apply(null,S.tries.map(function(t){return t.r})):0,av=S.sc.length?S.sc.reduce(function(a,b){return a+b},0)/S.sc.length:0;
     if(S.over)guide(c,'끝! 세 판 평균 '+Math.round(av*100)+'%','우리 화면 최고 기록: '+Math.round(GBEST5*100)+'%','「처음으로」를 누르면 다시 도전');
     else if(S.reveal)guide(c,'이번 판 최고 '+Math.round(best*100)+'%'+(best>.755?' · 한계를 넘었어요!':' · 아직 한계 안쪽이에요'),best>.755?'이 설정에서는 최대 약 85%까지 가능해요':'같아야 할 조건이 셋, 달라야 할 조건이 하나예요','화면을 눌러 '+(S.round>=3?'결과 보기':'다음 판'));
     else guide(c,S.round+'/3판 · '+(S.tries.length+1)+'번째 조정','B₀·B₁의 파란 점을 끌어 각도를 맞추고 놓으면 4000쌍으로 확인해요',S.msg||'고전 한계 75%를 넘겨 봐요');
@@ -1019,8 +1036,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="../ink.js?v=20261218k"></script>
-<script type="module" src="../ui-fix.js?v=20261218k"></script>
-<script type="module" src="../endfx.js?v=20261218k"></script>
+<script type="module" src="../ink.js?v=20261211t3"></script>
+<script type="module" src="../ui-fix.js?v=20261211t3"></script>
+<script type="module" src="../endfx.js?v=20261211s8"></script>
+<script>window.__bigtext=1 /* 양자역학 화면은 글자 크기를 장면에서 직접 정해요: 수업 연결이 부르는 글자 키우기(bigtext.js)는 끔 */</script>
+<script type="module" src="../live-tv.js?v=20261218q"></script>
 </body>
 </html>

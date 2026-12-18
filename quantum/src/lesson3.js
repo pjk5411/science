@@ -227,19 +227,35 @@ lab('sc-qr',{init:function(){return {sw:0,inn:false,px:RS,py:620,ph:[],acc:0,A:[
     note(c,'끝까지 도착한 수를 기록해요 · 모의실험')},
   done:function(S){return S.A[0]>=8&&S.B[0]>=12}});
 
+/* 확인 문제 그림: 장치만 그리고 결과(통과 개수·상태)는 그리지 않는다 · 화살표는 흔들림 방향 모형 */
+function qmark(c,x,y,r){dot(c,x,y,r,'#1c2635');ring(c,x,y,r,'#8e8e93',4);tx(c,'?',x,y+r*.36,r,'#FFD60A')}
+function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var cv=sc.querySelector('canvas.qpic'),c=hi(cv,640,560);
+  function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'화살표는 흔들림 방향 모형',320,540,22,'#8e8e93')}d();reg(id,{enter:d})}
+function dash(c,x1,y1,x2,y2){c.save();c.setLineDash([10,10]);ln(c,x1,y1,x2,y2,'#636366',3);c.restore()}
+qpic('sc-qq1',function(c){dash(c,140,250,400,250);dash(c,520,250,560,250);photon(c,110,250,45,52);plate(c,430,250,100,0);qmark(c,585,250,34);
+  tx(c,'45° 광자 1개',110,350,28);tx(c,'세로 판',430,400,28,'#64D2FF')});
+qpic('sc-qq2',function(c){
+  [['45° 상자',[45,45,45,45,45,45]],['섞은 상자',[0,90,90,0,90,0]]].forEach(function(b,k){var y=40+k*250;box(c,30,y,330,200,'#18233a',18);tx(c,b[0],195,y+44,30,k?'#d2d9e4':'#FFD60A');
+    b[1].forEach(function(dg,i){photon(c,80+(i%3)*115,y+100+Math.floor(i/3)*60,dg,24)})});
+  dash(c,370,140,470,250);dash(c,370,390,470,250);qmark(c,530,250,80);tx(c,'판 몇 °?',530,380,30,'#64D2FF')});
+qpic('sc-qq3',function(c){dash(c,90,250,560,250);photon(c,62,250,45,40);plate(c,192,250,64,0);qmark(c,340,250,34);plate(c,520,250,64,45);
+  tx(c,'45° 광자',62,345,26);tx(c,'세로 판',192,350,28,'#64D2FF');tx(c,'지나간 광자',340,345,26);tx(c,'45° 판',520,350,28,'#64D2FF');
+  tx(c,'45° 판을 몇 개가 지날까?',320,460,32,'#FFD60A')});
+
 /* g · 1분 상자 맞히기 */
 var GN=['45° 상자','섞은 상자','135° 상자'],best=0;
 function ring0(c,x,y,w,h,col){c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.roundRect(x,y,w,h,20);c.stroke()}
 function newBox(S){S.who=Math.random()*3|0;S.r=[];for(var i=0;i<100;i++)S.r.push(Math.random());S.on=false;S.miss=false}
-lab('sc-qg',{init:function(){var S={deg:0,score:0,left:60,run:false,msg:'',g:null,h:'',round:1};newBox(S);return S},
-  grab:function(S,x,y){if(S.left<=0)return false;if(near(x,y,190,450,170)&&y<600){S.h='k';return true}
+lab('sc-qg',{init:function(){var S={deg:0,score:0,left:60,run:false,msg:'',g:null,h:'',round:1,lock:qNoTry()};newBox(S);return S},
+  grab:function(S,x,y){if(S.lock||S.left<=0)return false;if(near(x,y,190,450,170)&&y<600){S.h='k';return true}
     if(y>640){var i=Math.floor((x-30)/360);if(i>=0&&i<3){S.h='c';S.g={i:i,x:x,y:y};return true}}return false},
   drag:function(S,x,y){if(S.h==='c'){if(S.g){S.g.x=x;S.g.y=y}return}var d=Math.round((Math.atan2(x-190,-(y-450))/RAD+360)%180);[0,45,90,135,180].forEach(function(v){if(Math.abs(d-v)<=4)d=v});S.deg=d%180;S.on=true;S.run=true},
   drop:function(S){var g=S.g;S.g=null;if(S.h!=='c'||!g||S.left<=0)return;if(!(g.x<380&&g.y<330))return;
     if(!S.on){S.msg='먼저 판을 돌려 검사해요';return}
     if(g.i===S.who){if(!S.miss)S.score++;S.msg='정답! 새 상자예요. 판을 다시 돌려요';S.round++;newBox(S);S.run=true}else{S.miss=true;S.score=Math.max(0,S.score-1);S.msg='아니에요 (−1점). 다른 각도로도 확인해요'}},
   draw:function(c,S,t,dt){
-    if(S.run&&S.left>0){S.left=Math.max(0,S.left-dt);if(S.left<=0)best=Math.max(best,S.score)}
+    if(S.lock){qLock(c);return}
+    if(S.run&&S.left>0){S.left=Math.max(0,S.left-dt);if(S.left<=0){best=Math.max(best,S.score);qRec('q3box',S.score,S.score+'상자')}}
     if(S.left<=0)guide(c,'끝! 1분 동안 '+S.score+'상자','우리 화면 최고 기록: '+best+'상자','「처음으로」를 누르면 다시 도전');
     else guide(c,'① 판을 돌려 검사하고 ② 이름표를 끌어 상자에 놓아요',S.msg||'어느 각도로 보면 세 상자가 다르게 보일까요?',S.run?'상자가 바뀔 때마다 판을 다시 돌려요':'판을 처음 돌리면 1분이 시작돼요');
     box(c,100,180,180,140,'#2c2410',20);tx(c,'?',190,285,100,'#FFD60A');tx(c,S.round+'번째',335,260,28,'#d2d9e4');

@@ -187,17 +187,18 @@ lab('sc-qh',{init:function(){return {d:0,run:null,log:[],h:''}},
 /* g · 쌍둥이 알아맞히기 (사건 추리: 적게 시험할수록 높은 점수) */
 var GBEST=0,GKX=190,GKY=430;
 function newRound(S){S.qmIsX=Math.random()<.5;S.tests=[];S.reveal=null;S.d=0;S.msg=''}
-lab('sc-qg',{init:function(){var S={round:1,score:0,over:false,g:null,h:''};newRound(S);return S},
-  grab:function(S,x,y){if(S.over)return false;if(S.reveal){S.h='next';return true}
+lab('sc-qg',{init:function(){var S={round:1,score:0,over:false,g:null,h:'',lock:qNoTry()};newRound(S);return S},
+  grab:function(S,x,y){if(S.lock||S.over)return false;if(S.reveal){S.h='next';return true}
     if(near(x,y,GKX,GKY,150)&&y<640){S.h='k';return true}
     if(y>670){S.h='c';S.g={i:x<560?0:1,x:x,y:y};return true}return false},
   drag:function(S,x,y){if(S.h==='k')S.d=snap(angAt(x,y,GKX,GKY));else if(S.h==='c'&&S.g){S.g.x=x;S.g.y=y}},
   drop:function(S){var h=S.h;S.h='';
-    if(h==='next'){if(S.round>=3){S.over=true;GBEST=Math.max(GBEST,S.score)}else{S.round++;newRound(S)}return}
+    if(h==='next'){if(S.round>=3){S.over=true;GBEST=Math.max(GBEST,S.score);qRec('q4twin',S.score,S.score+'점')}else{S.round++;newRound(S)}return}
     if(h==='k'){if(S.tests.length>=6)return;var dd=angDist(0,S.d);S.tests.push({d:dd,x:simDiff(S.qmIsX?'qm':'hid',0,S.d,400),y:simDiff(S.qmIsX?'hid':'qm',0,S.d,400)});return}
     if(h==='c'){var g=S.g;S.g=null;if(!g||g.y>640)return;if(!S.tests.length){S.msg='먼저 각도를 하나 시험해요';return}
       var ok=(g.i===0)===S.qmIsX,pts=ok?Math.max(1,4-S.tests.length):0;S.score+=pts;S.reveal={ok:ok,pts:pts}}},
   draw:function(c,S){
+    if(S.lock){qLock(c);return}
     if(S.over)guide(c,'끝! 3판 합계 '+S.score+'점','우리 화면 최고 기록: '+GBEST+'점','「처음으로」를 누르면 다시 도전');
     else if(S.reveal)guide(c,S.reveal.ok?'정답! +'+S.reveal.pts+'점':'아니에요 (0점)','진짜 얽힌 쌍은 '+(S.qmIsX?'X':'Y')+' 쪽이었어요','화면을 눌러 '+(S.round>=3?'결과 보기':'다음 판'));
     else guide(c,S.round+'/3판 · 얽힌 쌍은 X일까, Y일까?',S.msg||(S.tests.length?'각도를 더 시험하거나 정답 이름표를 위로 끌어요':'① B 판 각도를 돌려 놓으면 시험해요'),'시험 횟수가 적을수록 높은 점수 ('+S.tests.length+'번 시험함)');
