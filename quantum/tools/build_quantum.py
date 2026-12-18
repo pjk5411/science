@@ -44,7 +44,7 @@ def lab(n, short, h1, guess, btns, say, easy, script, aid='', tip=''):
     <div class="box res"><div class="say">{say}</div>
       <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
       <div class="easy">{easy}</div></div>
-    {f'<div class="tipbox"><b>쉽게 보기</b> {tip}</div>' if tip else ''}
+    {f'<div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> {tip}</div></div>' if tip else ''}
   </div>
   {f'<div class="abs aidov nonav"><div class="aidh"><span>{aid}</span><button data-aidx="1">✕ 닫기</button></div><canvas></canvas></div>' if aid else ''}
   {COPY}
@@ -128,7 +128,7 @@ SCENES = f'''
     '<b>어느 틈인지 알아낼 수 있을수록 줄무늬가 흐려져요.</b> 사람이 안 봐도 같아요.',
     '알아낼 단서가 남으면 두 가능성이 구별돼 겹치는 효과(간섭)가 약해지고, 구슬처럼 몫만 더해져요. 중요한 건 사람이 봤는지가 아니라 단서가 남았는지예요. 실험으로 확인된 규칙이에요.',
     '구별할 수 있는 정도가 커질수록 줄무늬 선명도가 줄어요(이상적인 경우 선명도²+구별 정도²=1). 켠 두 경우는 구슬 같은 두 줄이 아니라 넓게 퍼진 한 덩어리예요. 사실: 어느 틈인지 알 단서가 남으면 줄무늬가 사라진다. 확인: 사람이 안 봐도 기록만 남으면 같다는 것이 실험으로 확인됐다. 아직 모르는 것: 왜 자연이 이런 규칙인지는 더 쉬운 이유로 설명되지 않는다. 이 화면은 결과만 보여 주는 모의실험이라 검출기와 전자가 함께 얽히는 과정은 계산하지 않아요. 양자 지우개는 단서를 아직 지울 수 있을 때 지우면 줄무늬를 다시 찾을 수 있다는 실험이에요(짝지은 결과로 나눠 볼 때 보여요).',
-    tip='비유: 발자국이 남으면 어느 길인지 알 수 있어요. 알 수 있을수록 줄무늬가 흐려져요.'
+    tip='어느 틈인지 알아낼 단서가 많이 남을수록, 줄무늬는 더 흐려져요.'
   ) + lab('b', '달군 쇠의 색', '달군 쇠는 왜 색이 변할까?',
     ['옛 이론이 실제와 잘 맞는다', '짧은 파장 쪽에서 크게 어긋난다', '온도와 색은 상관없다'],
     [('meas', '실제로 재면'), ('old', '옛 이론 계산'), ('new', '덩어리 계산')],
@@ -189,6 +189,8 @@ a = tail.index('try{\n/* =======================================================
 em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
+if CH == '1':
+    js = (R / 'quantum/src/tipfx.js').read_text(encoding='utf-8') + '\n' + js
 if CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
     js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
 tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]

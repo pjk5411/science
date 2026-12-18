@@ -19,16 +19,17 @@ function ringR(c,x,y,w,h,col){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.ro
 /* 한 장면 = {S:처음 상태, act(name,S), draw(c,S,t,dt), done(S)} */
 function lab(id,o){
   var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
-  var res=sc.querySelector('.res'),easy=sc.querySelector('.easy'),ov=sc.querySelector('.aidov'),aidC=ov?hi(ov.querySelector('canvas'),1080,640):null;
+  var tcv=sc.querySelector('.tipcv'),tc=tcv?hi(tcv,TW,TH):null,tt=0,res=sc.querySelector('.res'),easy=sc.querySelector('.easy'),ov=sc.querySelector('.aidov'),aidC=ov?hi(ov.querySelector('canvas'),1080,640):null;
   function aidOpen(v){if(ov)ov.classList.toggle('on',v)}
   if(ov&&o.aidDrag){var ac=ov.querySelector('canvas'),ad=false;ac.style.touchAction='none';function ap(e){var r=ac.getBoundingClientRect();o.aidDrag(S,(e.clientX-r.left)/r.width*496,(e.clientY-r.top)/r.height*294)}
     ac.addEventListener('pointerdown',function(e){ad=true;ac.setPointerCapture(e.pointerId);ap(e)});ac.addEventListener('pointermove',function(e){if(ad)ap(e)});ac.addEventListener('pointerup',function(){ad=false});ac.addEventListener('pointercancel',function(){ad=false})}
-  function reset(){S=o.init();t=0;res.classList.remove('on');aidOpen(false);easy.classList.remove('on');
+  function reset(){S=o.init();t=0;tt=0;res.classList.remove('on');aidOpen(false);easy.classList.remove('on');
     [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
     [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
   function loop(ts){if(!run)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;
     c.clearRect(0,0,W,H);box(c,0,0,W,H,'#0b1119',16);o.draw(c,S,t,dt);
     if(o.done(S))res.classList.add('on');
+    if(tc&&res.classList.contains('on')&&!easy.classList.contains('on')){tt+=dt;tc.clearRect(0,0,TW,TH);if(typeof TIPFX!=="undefined"&&TIPFX[id])TIPFX[id](tc,tt)}
     if(aidC&&o.aid&&ov.classList.contains('on')){aidC.clearRect(0,0,1080,640);aidC.save();aidC.scale(2.177,2.177);o.aid(aidC,S,t);aidC.restore()}
     rf=requestAnimationFrame(loop)}
   sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
