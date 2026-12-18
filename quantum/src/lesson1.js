@@ -248,13 +248,16 @@ pile('sc-q6','#ff6b60','광자');
 pile('sc-q7','#64D2FF','전자');
 
 /* 8 · 어느 틈 */
-lab('sc-q8',{init:function(){return {now:'',on:[],on2:[],off:[],q:0,T:0}},
-  act:function(a,S){S.now=a;S[a]=[];S.q=2500;S.T=0},
+function ddGen(D){var V=Math.sqrt(1-D*D),f=function(u){return env(u)*(1+V*Math.cos(22*u))/2},r=[];for(var i=0;i<1400;i++)r.push([sample(f),Math.random()]);return r}
+lab('sc-q8',{init:function(){return {now:'',on:[],on2:[],off:[],dd:[],D:0,dm:0,ddOn:0,q:0,T:0}},
+  act:function(a,S){S.now=a;S.T=0;if(a==='dd'){S.ddOn=1;S.q=0;S.dd=ddGen(S.D)}else{S[a]=[];S.q=2500}},
+  grab:function(S,x,y){return !!S.ddOn&&x>360&&x<650&&y>560&&y<630},
+  drag:function(S,x,y){var d=Math.round(Math.max(0,Math.min(1,(x-390)/240))*20)/20;if(d!==S.D){S.D=d;S.dm++;S.dd=ddGen(d)}},
   draw:function(c,S,t,dt){
     var y=110,WX=470;
     tx(c,'위에서 본 장치',60,44,24,'#d2d9e4','left');box(c,60,y-30,170,60,'#3a3a3c',14);tx(c,'전자총',145,y+9,26);tx(c,'(전자를 쏘는 장치)',145,y+58,19,'#8e8e93');
     wall(c,WX,40,190,[y-30,y+30],18);tx(c,'틈',WX,30,22);
-    var det=S.now==='on'||S.now==='on2';box(c,WX+22,y-66,170,44,det?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':'검출기 꺼짐',WX+107,y-37,22,det?'#000':'#8e8e93');
+    var det=S.now==='on'||S.now==='on2',ddm=S.now==='dd';box(c,WX+22,y-66,170,44,det||(ddm&&S.D>0)?'#30D158':'#2c2c2e',10);tx(c,det?'검출기 켜짐':ddm?(S.D>0?'검출기 켜짐':'검출기 정확도 0'):'검출기 꺼짐',WX+107,y-37,22,det||(ddm&&S.D>0)?'#000':'#8e8e93');
     if(S.now==='on'){c.strokeStyle='#f5f5f7';c.lineWidth=3;c.beginPath();c.ellipse(820,y-6,46,26,0,0,TAU);c.stroke();dot(c,820,y-6,13,'#64D2FF');dot(c,820,y-6,5,'#000');tx(c,'사람이 지켜봐요',820,y+50,24,'#f5f5f7')}
     if(S.now==='on2'){box(c,770,y-40,100,70,'#2c2c2e',8);for(var li=0;li<4;li++){c.fillStyle='#636366';c.fillRect(784,y-28+li*13,72-(li%2)*18,4)}tx(c,'기록만 저장',820,y+50,24,'#f5f5f7');tx(c,'아무도 안 봐요',820,y+78,24,'#FFD60A')}
     if(S.q){S.T+=dt;var cyc=S.T%.8,side=((Math.floor(S.T/.8)*7+3)%5)%2,sy=y+(side?30:-30);
@@ -262,9 +265,13 @@ lab('sc-q8',{init:function(){return {now:'',on:[],on2:[],off:[],q:0,T:0}},
       else if(det){c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.arc(WX,sy,10+(cyc-.5)*40,0,TAU);c.stroke();tx(c,side?'아래 틈!':'위 틈!',WX+107,y+22,26,'#30D158')}
       else tx(c,'어느 틈? 모름',WX+107,y+10,26,'#d2d9e4');
       if(S.T>.6){var n=Math.min(S.q,Math.max(1,Math.round(dt*1000))),f=det?I1:I2;for(var i=0;i<n;i++)S[S.now].push([sample(f),Math.random()]);S.q-=n}}
-    [['off','① 검출기 끔',224],['on','② 검출기 켬 · 사람이 지켜봄',392],['on2','③ 검출기 켬 · 기록만 남고 아무도 안 봄',560]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+12,128,'#64D2FF',1.8)});
+    [['off','① 검출기 끔',212],['on','② 켬 · 사람이 지켜봄',340],['on2','③ 켬 · 기록만 남고 아무도 안 봄',468]].forEach(function(k){tx(c,k[1],60,k[2],26,'#f5f5f7','left');dots(c,S[k[0]],k[2]+10,86,'#64D2FF',1.8)});
+    tx(c,S.ddOn?'④ 어느 틈인지 알아낼 정도':'④ 정확도 바꿔 보기',60,596,24,'#f5f5f7','left');
+    if(S.ddOn){box(c,390,584,240,12,'#2c2c2e',6);var kx=390+S.D*240;box(c,390,584,kx-390,12,'#64D2FF',6);dot(c,kx,590,24,'#64D2FF');tx(c,'↔',kx,599,24,'#000');
+      tx(c,Math.round(S.D*100)+'% → 줄무늬 '+Math.round(Math.sqrt(1-S.D*S.D)*100)+'%',660,596,24,'#FFD60A','left')}
+    dots(c,S.dd,606,86,'#64D2FF',1.8);
     note(c,'양자역학 예측대로 만든 모의실험 · 거리와 크기는 과장')},
-  done:function(S){return S.on.length>=2500&&S.on2.length>=2500&&S.off.length>=2500}});
+  done:function(S){return S.on.length>=2500&&S.on2.length>=2500&&S.off.length>=2500&&S.dm>=2}});
 
 /* 표지: 벽 앞까지만 그린다 (뒤쪽 무늬는 답이므로 그리지 않음) */
 /* b · 달군 쇠의 색: 실제 = 플랑크 곡선, 옛 이론 = 레일리-진스 (파장 0~8㎛). 높이 비율만 줄여 그린다 */

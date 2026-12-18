@@ -166,24 +166,23 @@ lab('sc-qt',{init:function(){var a=[],b=[];for(var i=0;i<100;i++){a.push(Math.ra
     note(c,'이상적인 편광판 기준 모의실험')},
   done:function(S){return !!(S.seen[45]&&S.seen[135])}});
 
-/* n · 세 가지 생각을 도구로 시험하기 */
-var HY=[['가설 ① 세로↔가로를 번갈아 바뀌는 중',0],['가설 ② 반씩 둘로 쪼개져 있다',1],['가설 ③ 몰래 세로나 가로로 정해져 있다',0]],TOOL=[[100,320],[100,560]];
-lab('sc-qn',{init:function(){return {T:[-1,-1,-1],g:null,msg:''}},
+/* n · 두 가지 생각을 도구로 시험하기 (번갈아든 몰래든 「세로 아니면 가로」는 같은 예측이라 하나로 합침) */
+var HY=[['가설 ① 세로 아니면 가로 (번갈아든, 몰래든)',0],['가설 ② 반씩 둘로 쪼개져 있다',1]],TOOL=[[100,320],[100,560]];
+lab('sc-qn',{init:function(){return {T:[-1,-1],g:null,msg:''}},
   grab:function(S,x,y){for(var i=0;i<2;i++)if(near(x,y,TOOL[i][0],TOOL[i][1],90)){S.g={k:i,x:x,y:y};return true}return false},
   drag:function(S,x,y){if(S.g){S.g.x=x;S.g.y=y}},
-  drop:function(S){var g=S.g;S.g=null;if(!g||g.x<200||g.y<170)return;var i=Math.min(2,Math.floor((g.y-172)/190));
-    if(HY[i][1]===g.k){if(S.T[i]<0)S.T[i]=0;S.msg=''}else S.msg='가설 '+'①②③'[i]+' 은 다른 도구로 확인해 보세요'},
+  drop:function(S){var g=S.g;S.g=null;if(!g||g.x<200||g.y<170)return;var i=Math.min(1,Math.floor((g.y-172)/190));
+    if(HY[i][1]===g.k){if(S.T[i]<0)S.T[i]=0;S.msg=''}else S.msg='가설 '+'①②'[i]+' 은 다른 도구로 확인해 보세요'},
   draw:function(c,S,t,dt){
     var k=S.T.filter(function(v){return v>=2}).length;
-    if(k===3)guide(c,'세 가설 모두 탈락! 이런 상태를 「중첩」이라 해요','번갈아도, 쪼개짐도, 몰래 정해짐도 아닌','세로와 가로의 몫을 함께 가진 45° 라는 하나의 상태');
-    else guide(c,'① 왼쪽 도구를 끌어 가설을 하나씩 시험해요',S.msg||'45° 광자는 정말 무엇일까요? ('+k+'/3 확인)','어느 도구로 확인할 수 있을지 골라요');
+    if(k===2)guide(c,'두 가설 모두 탈락! 이런 상태를 「중첩」이라 해요','「세로 아니면 가로」로 미리 정해졌다는 단순한 설명만으로는 안 돼요','세로와 가로의 몫을 함께 가진 45° 라는 하나의 상태');
+    else guide(c,'① 왼쪽 도구를 끌어 가설을 하나씩 시험해요',S.msg||'45° 광자는 정말 무엇일까요? ('+k+'/2 확인)','어느 도구로 확인할 수 있을지 골라요');
     plate(c,TOOL[0][0],TOOL[0][1],60,45);tx(c,'45° 판',100,420,30,'#64D2FF');
     [-38,38].forEach(function(d){box(c,100+d-32,528,64,64,'#48484a',12);dot(c,100+d,560,15,'#1c1c1e')});tx(c,'검출기 2개',100,640,30,'#64D2FF');
     HY.forEach(function(h,i){var y=172+i*190;box(c,210,y,894,180,'#111a26',16);tx(c,h[0],232,y+40,31,'#fff','left');
       if(S.T[i]<0){
-        if(i===0)[0,90,0,90].forEach(function(d,j){photon(c,290+j*90,y+112,d,32)});
+        if(i===0)[0,90,90,0].forEach(function(d,j){photon(c,290+j*90,y+112,d,32);tx(c,'?',318+j*90,y+88,30,'#8e8e93')});
         if(i===1){[0,1].forEach(function(j){var x=300+j*120;c.fillStyle='#2b2400';c.beginPath();c.arc(x,y+112,34,Math.PI/2,Math.PI*1.5,j===1);c.fill();c.strokeStyle='#FFD60A';c.lineWidth=4;c.stroke()});osc(c,285,y+112,0,44,'#FFD60A',4);osc(c,436,y+112,90,26,'#FFD60A',4)}
-        if(i===2)[0,0,90,0].forEach(function(d,j){photon(c,290+j*90,y+112,d,32);tx(c,'?',318+j*90,y+88,30,'#8e8e93')});
         c.setLineDash([10,10]);ring0(c,790,y+66,290,94,'#2997ff');c.setLineDash([]);tx(c,'도구를 여기로',935,y+123,30,'#2997ff');return}
       S.T[i]+=dt;var m=Math.min(10,Math.floor(S.T[i]*6));
       if(i!==1){tx(c,'가설이 맞다면',232,y+96,28,'#d2d9e4','left');tx(c,'실제 실험',232,y+150,28,'#FFD60A','left');
@@ -194,7 +193,7 @@ lab('sc-qn',{init:function(){return {T:[-1,-1,-1],g:null,msg:''}},
         tx(c,'한쪽만 통째로',720,y+155,28,'#FFD60A','left')}
       if(S.T[i]>=2)tx(c,'✗ 틀림',1084,y+42,36,'#ff6b60','right')});
     if(S.g){if(S.g.k===0)plate(c,S.g.x,S.g.y,60,45);else[-38,38].forEach(function(d){box(c,S.g.x+d-32,S.g.y-32,64,64,'#64D2FF',12)})}
-    note(c,'③은 「세로·가로로 정해졌다」는 생각만 확인한 거예요')},
+    note(c,'「세로 아니면 가로」 모형만 확인한 거예요 · 다른 숨은 설명은 다음 장')},
   done:function(S){return S.T.every(function(v){return v>=2})}});
 
 /* r · 광원을 켜고, 세로 판을 끼워 보기 */
