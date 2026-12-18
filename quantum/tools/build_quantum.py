@@ -7,8 +7,8 @@ import re, sys, json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
 CH = sys.argv[2] if len(sys.argv) > 2 else '1'
-CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광', '3': '중첩', '4': '얽힘', '5': '벨 부등식'}[CH]
-TOTAL = {'1': 12, '2': 10, '3': 9, '4': 8, '5': 8}[CH]
+CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광', '3': '중첩', '4': '얽힘', '5': '벨 부등식', '6': '실제 실험'}[CH]
+TOTAL = {'1': 12, '2': 10, '3': 9, '4': 8, '5': 8, '6': 7}[CH]
 # 「② 눌러 보기」 옆 안내: 결과가 열리려면 무엇을 눌러야 하는지
 CAPS = {'1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '네 개 모두', 'b': '버튼 세 개 모두', 'p': '네 가지 모두', 'a': '전자 세 개 모두'},
         '2': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다'}}
@@ -191,7 +191,7 @@ b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
 if CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
     js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
-_tf = {'1': 'tipfx.js', '2': 'tipfx2.js', '3': 'tipfx3.js', '4': 'tipfx4.js', '5': 'tipfx5.js'}.get(CH)
+_tf = {'1': 'tipfx.js', '2': 'tipfx2.js', '3': 'tipfx3.js', '4': 'tipfx4.js', '5': 'tipfx5.js', '6': 'tipfx6.js'}.get(CH)
 if _tf:  # 쉽게 보기 카드 모션(공통 도우미 + 장별)
     js = (R / 'quantum/src/tipcommon.js').read_text(encoding='utf-8') + '\n' + (R / 'quantum/src' / _tf).read_text(encoding='utf-8') + '\n' + js
 tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]
