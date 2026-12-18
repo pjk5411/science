@@ -189,10 +189,11 @@ a = tail.index('try{\n/* =======================================================
 em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
-if CH == '1':
-    js = (R / 'quantum/src/tipfx.js').read_text(encoding='utf-8') + '\n' + js
 if CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
     js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
+_tf = {'1': 'tipfx.js', '2': 'tipfx2.js', '3': 'tipfx3.js'}.get(CH)
+if _tf:  # 쉽게 보기 카드 모션(공통 도우미 + 장별)
+    js = (R / 'quantum/src/tipcommon.js').read_text(encoding='utf-8') + '\n' + (R / 'quantum/src' / _tf).read_text(encoding='utf-8') + '\n' + js
 tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]
 tail = re.sub(r'<script[^>]*src="(?:heat-games\.js|\.\./\.\./(?:coverfx|ink|live-tv|endfx)\.js)[^"]*"></script>\n?', '', tail)
 tail = tail.replace('</body>', ''.join(f'<script type="module" src="../{m}.js?v={V}"></script>\n' for m in ('ink', 'ui-fix', 'endfx')) + '</body>')

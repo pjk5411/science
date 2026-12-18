@@ -1,11 +1,3 @@
-/* 쉽게 보기 카드의 작은 모션그래픽 (1장) · © 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.
-   카드는 결과가 열린 뒤에만 보이고, 여기 그림은 카드가 보이는 동안만 움직인다. 비유는 모양일 뿐 실제 크기·속도가 아니다. */
-var TW=170,TH=92;
-function tl(c,s,x,y,col,al){c.fillStyle=col||'#f5f5f7';c.font='700 15'+FONT;c.textAlign=al||'left';c.fillText(s,x,y)}
-function tFr(t,P){return (t%P)/P}
-function tSeed(n){var a=[],x=7;for(var i=0;i<n;i++){x=(x*9301+49297)%233280;a.push(x/233280)}return a}
-var TR=tSeed(400);
-var TIPS=[];(function(){var s=[];for(var i=0;i<260;i++){var u=sample(I2);s.push(u)}TIPS=s})();
 var TIPFX={
 /* 2 · 문 두 개로 공 던지기: 부딪히지 않으면 곧게 간다 */
 'sc-q2':function(c,t){
