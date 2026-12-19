@@ -98,6 +98,7 @@ def predict_scene(m):
 
 
 def q_scene(m, qid, last):
+    """2026-12-19: 해설 카드를 보기 바로 아래에 이어 붙임(보기와 겹치거나 저작권 줄에 닿지 않게)"""
     n, q = m['n'], m['q'][qid]
     sv = q.get('svg')
     top = 236 + (60 if len(q['q']) > 44 else 0)
@@ -122,9 +123,9 @@ def q_scene(m, qid, last):
   <div class="head"><div class="tag">확인 문제</div><h1>{q.get('h1', '문제로 확인하기')}</h1></div>
   <div class="abs" style="left:120px;top:{top - 10}px;width:1560px;font-size:{qsize}px;line-height:1.45">{q['q']}</div>
   {body}
-  <div class="abs" style="left:120px;top:{otop}px;width:1680px;{lay}">{opts}</div>
-  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
-    <div style="font-size:29px;line-height:1.5">{q['exp']}</div>
+  <div class="abs" style="left:120px;top:{otop}px;width:1680px">
+    <div style="{lay}">{opts}</div>
+    <div class="card qa" style="transition-delay:.4s;margin-top:12px;padding:10px 36px"><div style="font-size:26px;line-height:1.4">{q['exp']}</div></div>
   </div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
   {COPY}
