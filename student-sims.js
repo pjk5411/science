@@ -1080,7 +1080,7 @@ function loadSt(k) {
   if (!ST_LOAD[k]) {
     ST_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/state/st' + k + '-core.js?v=20261219r2';
+      sc.src = './g1/state/st' + k + '-core.js?v=20261219x';
       sc.onload = res; sc.onerror = () => { ST_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1117,6 +1117,9 @@ export const SIMS = {
   'sim-st-perfume': stSim(1, 'createPerfume', '향수 병을 끌어 거름종이에 뿌려요. 저울을 햇빛과 그늘로 끌어 옮기며 숫자가 줄어드는 빠르기를 비교해요. 돋보기를 종이 위에 놓고 입자를 살펴봐요.'),
   'sim-st-popcorn': stSim(2, 'createPopcorn', '팝콘 통을 끌어 교실에 놓고 [뚜껑 열기]를 눌러요. [처음으로] 뒤 통 자리를 바꾸거나 창문·문을 열어 다시 해 보고, 쌓인 기록을 비교해요.'),
   'sim-st-media': stSim(2, 'createMedia', '위에서 물·공기·진공을 고르고, 스포이트나 향 병을 끌어 통 안에 놓아요. 6초 동안 퍼진 폭을 세 통에서 비교해요.'),
+  'sim-st-pour': stSim(3, 'createPour', '얼음·물·공기·소금 가루를 끌어 컵·긴 통·넓은 그릇에 놓아요. 놓은 뒤 모양과 부피가 어떻게 되었는지 기록을 비교해요.'),
+  'sim-st-lens': stSim(3, 'createLens', '돋보기를 끌어 얼음·물·풍선 속 공기 위에 놓아요. 입자 모형에서 거리·배열·움직임을 비교해요.'),
+  'sim-st-draw': stSim(3, 'createDraw', '빈 용기 세 칸에 같은 입자 12개씩을 놓아 입자 모형을 그리고 [확인하기]를 눌러요.'),
   'sim-wx-layers': wxSim(14, 'createLayers', '지도 가운데 노란 칸막이를 좌우로 끌어 일기도와 위성·레이더 영상을 겹쳐요. 위 단추로 오른쪽 자료를 바꿔요. 노란 관측 핀을 도시에 놓고 기압·구름·비를 모두 읽은 뒤 맑음·흐림·비를 골라요. 세 곳 이상!'),
   'sim-wx-ftank': wxSim(12, 'createTank', '주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 파란 찬물이 어디로 가는지 봐요. 온도 차를 바꿔 다시 해 봐요.'), 'sim-wx-front': wxSim(12, 'createFront', '위 단추로 찬 공기나 따뜻한 공기가 밀고 들어올 때를 고르고, 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 하고 비가 온 때와 넓이, 기온을 비교해요.'), 'sim-wx-occ': wxSim(12, 'createOcc', '따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요. 폐색 전선과 정체 전선을 모두 만들어요.'),
   'sim-wx-hemi': wxSim(10, 'createHemi', '초록 손잡이를 끌어 주사기로 반구 안 공기를 빼요. 노란 손을 오른쪽으로 끌어 반구를 떼요. 보라 ↻를 끌어 장치를 돌린 뒤 다시 해 봐요.'), 'sim-wx-baro': wxSim(10, 'createBaro', '관 아래 손가락을 끌어 떼서 수은 기둥을 만들어요. 주황 위치 표시를 끌어 산을 오르내리며 수은 기둥 높이를 재요. 관 끝을 끌어 기울여도 봐요.'), 'sim-wx-tank': wxSim(10, 'createTank', '등 켜기를 누르고 모래와 물의 온도를 봐요. 10분쯤 지나면 바람막이를 위로 끌어 빼고 향 연기가 어디로 가는지 봐요.'), 'sim-wx-coast': wxSim(10, 'createCoast', '위쪽 해를 좌우로 끌어 시각을 바꿔요. 손을 떼면 지금 부는 바람의 이름을 골라요. 해풍과 육풍을 모두 찾아요.'),
