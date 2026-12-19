@@ -34,8 +34,8 @@
   function phaseCloud(o, kind) {
     var S = { o: o, kind: kind, P: [], mode: kind, ks: 0, tl: 0, trail: [], t: 0, busy: 0 };
     var P = S.P, cw = o.x1 - o.x0, chh = o.y1 - o.y0, i, j;
-    var w6 = SP * 5, bx = (o.x0 + o.x1) / 2 - w6 / 2, by = o.y1 - RP - 14 - w6, slots = [];
-    for (j = 0; j < 6; j++) for (i = 0; i < 6; i++) slots.push([bx + i * SP, by + j * SP]);
+    var sp = o.sp || SP, w6 = sp * 5, bx = (o.x0 + o.x1) / 2 - w6 / 2, by = o.y1 - RP - 14 - w6, slots = [];
+    for (j = 0; j < 6; j++) for (i = 0; i < 6; i++) slots.push([bx + i * sp, by + j * sp]);
     function mk(x, y) { return { x: x, y: y, vx: gauss() * SV, vy: gauss() * SV, hx: x, hy: y }; }
     function place(k) {
       P.length = 0;
