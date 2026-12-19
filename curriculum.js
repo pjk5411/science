@@ -95,6 +95,7 @@ export const UNITS = [
       { id: 'state-1', n: 1, title: '증발', std: ['9과04-01'] },
       { id: 'state-2', n: 2, title: '확산', std: ['9과04-01'] },
       { id: 'state-3', n: 3, title: '세 가지 상태', std: ['9과04-02'] },
+      { id: 'state-4', n: 4, title: '상태 변화의 종류', std: ['9과04-03'] },
     ],
   },
   {
