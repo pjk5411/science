@@ -154,6 +154,8 @@
 - 빌드: `python3 g1/state/tools/build_state.py <차시> <버전>`. 틀은 날씨 단원과 같음: `src/lessonN.meta.json` + `src/lessonN.scenes.html` + `src/lessonN.sims.js`, 공통 장면 엔진 `src/st-common.js`, 실험 core `src/st<N>-core.js`(전역 `ST<N>`), 게임 `src/games/<N>-이름.js` → `state-games.js`.
 - 학생 태블릿: `student-sims.js` 의 `stSim`·`'sim-st-*'`(core 를 교사 화면과 같이 씀), `curriculum.js` UNITS `state` 는 만든 차시만 적는다.
 - 1차시 게임 「증발일까?」(확신 걸기)는 확신 카드를 게임 파일 안에 따로 만들었다. 확신 카드 공통 틀이 생기면 그쪽으로 옮긴다.
+- 2차시 확산(2026-12-19): 실험 core `st2-core.js`(전역 `ST2`: createPopcorn 위에서 본 교실 팝콘 냄새·창문/문 바람 비교, createMedia 물·공기·진공 퍼진 폭, makeCloud 냄새·공기 입자 모형, student·bucket 그림), 학생 태블릿 `'sim-st-popcorn'`·`'sim-st-media'`, 게임 「냄새 출발점 찾기」(`scent`, 사건 추리). 입자는 부딪힐 때마다 방향이 바뀌는 모형으로만 퍼지고, 바깥으로 곧게 뻗는 화살표는 그리지 않는다(진공만 곧게).
+- 실험 장면 배치(2026-12-19): `st_scenes.py` 의 `widen_sim` 은 날씨 단원과 같다(그림판 .87, 설명 줄과 힌트·정답을 `.wxfoot` 한 묶음으로 쌓음). 1·2차시 모두 이 배치로 빌드했다. 아래 묶음은 설명 1줄, 정답 카드 26px 2줄 안으로 쓴다.
 - 6차시 확인할 것: 지도서 오개념 상자(PDF 143쪽)의 「0 °C 물이 0 °C 얼음보다 입자 운동이 더 활발하다」는 온도가 같으면 평균 빠르기가 같아서 맞지 않음. 6차시 브리핑 때 선생님께 다시 여쭙는다.
 
 ## 양자역학 (`quantum/`, 2026-12-18)

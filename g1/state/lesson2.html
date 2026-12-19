@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>물질의 상태 변화 2차시 · 확산</title>
+<meta name="lesson" content="state-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 물질의 상태 변화 단원 2차시 · g1/state/tools/build_state.py 가 만든 파일이에요. 고칠 때는 g1/state/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 2차시 확산">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 1학년 · Ⅳ. 물질의 상태 변화 · 2차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">팝콘 냄새는<br>어떻게 퍼질까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">교실 한쪽에서 팝콘 통을 열면, 누가 먼저 냄새를 맡을까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">모두 눈을 감고 앉아 있는 교실이에요. 교실 어딘가에서 누군가 팝콘 통의 뚜껑을 살짝 열어요. 창문과 문은 모두 닫혀 있어요. 누가 가장 먼저 냄새를 맡고, 냄새는 어떻게 교실 끝까지 갈까요? 오늘은 눈에 보이지 않는 냄새의 움직임을 입자로 들여다봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">냄새는 바람이 불어야만 퍼진다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">확산은 기체에서만 일어난다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">확산은 물질을 이루는 입자가 스스로 운동하기 때문에 일어난다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">냄새 입자가 방 안에 고르게 퍼지고 나면 입자는 움직임을 멈춘다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">냄새는 바람이 없어도 어떻게 멀리까지 퍼질까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">확산 현상을 관찰하고, 확산을 입자의 운동으로 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">생활 속에서 확산의 예를 찾을 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 냄새는 바람이 없어도 어떻게 멀리까지 퍼질까? (1단계) 첫째, 확산 현상을 관찰하고, 확산을 입자의 운동으로 설명할 수 있다. (2단계) 둘째, 생활 속에서 확산의 예를 찾을 수 있다.</div>
+</section>
+<!-- ============ 2. 도입 · 팝콘 냄새는 어떻게 거실까지 올까 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="2 · 도입 · 부엌의 팝콘 냄새" data-sec="2">
+  <div class="head"><div class="tag">2 확산 · 생각 열기</div><h1>팝콘 냄새는 어떻게 거실까지 올까?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:14px 24px"><div style="font-size:28px;line-height:1.38"><b style="color:#9fd3ff">①</b> 지난 시간: 향수는 표면의 입자가 기체가 되어 공기 중으로 날아갔어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:14px 24px"><div style="font-size:28px;line-height:1.38"><b style="color:#ffd60a">②</b> 부엌에서 냄비에 팝콘을 튀겨요. 거실에 있는 사람은 냄비를 볼 수 없어요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:14px 24px"><div style="font-size:28px;line-height:1.38"><b style="color:#7cf29a">③</b> 창문은 모두 닫혀 있어 바람이 불지 않아요. 그런데 조금 뒤 거실에서도 냄새가 나요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:658px;width:700px;padding:14px 24px"><div style="font-size:28px;line-height:1.38">바람도 없는데 냄새는 <b>어떻게</b> 거실까지 왔을까요?</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 지난 시간을 떠올려 봐요. 거름종이의 향수는 표면의 입자가 떨어져 나와 기체가 되어 공기 중으로 날아갔어요. 그런데 날아간 입자는 그다음 어떻게 될까요? (2단계) 위에서 내려다본 집이에요. 부엌에서 냄비에 팝콘을 튀기고 있어요. 거실 소파에 앉은 사람은 냄비를 볼 수 없어요. (3단계) 창문은 모두 닫혀 있어서 바람이 불지 않아요. 그런데 조금 지나면 거실에서도 고소한 팝콘 냄새가 나요. (4단계) 바람도 없는데 냄새는 어떻게 거실까지 왔을까요? 짝과 이야기해 보세요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">위에서 내려다본 집이에요. 냄새는 눈에 보이지 않아요.</div></div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="2 · 예상하기 · 팝콘 냄새와 잉크는 어떻게 될까" data-sec="2" data-push="predict-diff">
+  <div class="head"><div class="tag">2 확산 · 예상하기</div><h1>팝콘 냄새와 잉크는 어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">창문을 모두 닫아 바람이 없는 교실에서 팝콘 통을 열면, 냄새는</span><span class="qa acc" style="font-size:34px">모든 방향으로 퍼진다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">가장 먼저 냄새를 맡는 학생은</span><span class="qa acc" style="font-size:34px">팝콘 통에서 가까운 학생</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">물에 잉크를 한 방울 떨어뜨리고 젓지 않으면, 잉크는</span><span class="qa acc" style="font-size:34px">물 전체로 퍼진다</span></div><div class="lv" data-k="C"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">D</b><span style="flex:1">공기가 전혀 없는 진공 속에서 냄새 입자는</span><span class="qa acc" style="font-size:34px">퍼져 나간다</span></div><div class="lv" data-k="D"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험하기 전에 먼저 예상해 봐요. 창문을 모두 닫아 바람이 없는 교실에서 팝콘 통을 열면 냄새는 어떻게 될까요? 누가 가장 먼저 냄새를 맡을까요? 물에 잉크를 떨어뜨리고 젓지 않으면 어떻게 될까요? 공기가 전혀 없는 진공에서도 냄새 입자가 퍼질까요? 태블릿에서 카드마다 하나씩 골라 주세요. (정답 보기는 실험이 끝난 뒤에 눌러요.)</div>
+</section>
+
+
+<!-- ============ 2. 실험 · 교실의 팝콘 냄새 ============ -->
+<section class="scene s-dark" id="sc-popcorn" data-title="2 · 실험 · 교실의 팝콘 냄새" data-sec="2" data-push="sim-popcorn">
+  <div class="head"><div class="tag">2 확산 · 탐구</div><h1>누가 먼저 팝콘 냄새를 맡을까?</h1></div>
+  <canvas id="popCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 팝콘 통을 끌어 놓을 자리를 정해요.<br>② [뚜껑 열기]를 누르고 손 든 차례를 봐요.<br>③ [처음으로] 뒤 통을 다른 자리에 놓고 다시 해요.<br>④ 창문·문을 열고(바람) 한 번 더 해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="popRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="popClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="popLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">위에서 내려다본 교실이에요. 학생 서른 명이 눈을 감고 앉아 있고, 창문과 문은 모두 닫혀 있어요. 냄새를 맡으면 바로 손을 들기로 했어요. 팝콘 통을 끌어 놓을 자리를 정하고 뚜껑 열기를 눌러 보세요. 노란 숫자는 손을 든 차례예요. 처음으로를 누르고 통을 다른 자리에 놓아 다시 해 보고, 마지막에는 창문과 문을 열어 바람이 불 때도 해 봐요. 결과는 오른쪽에 쌓여요. (1단계) 힌트예요. 기록에서 먼저 손 든 다섯 명과 나중에 손 든 다섯 명이 통에서 얼마나 떨어져 있는지 비교해 보세요. (2단계) 통에서 가까운 학생부터 먼 학생 차례로, 모든 방향으로 손을 들었어요. 바람이 없어도 냄새는 퍼져요. 바람이 불면 냄새가 바람 쪽으로 더 많이 실려 갈 뿐이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">시간은 빠르게, 입자 크기·수는 과장했어요. 실제 활동은 창문을 닫고 해요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">통에서 가까운 학생부터 모든 방향으로 손을 들어요. 바람이 없어도 냄새가 퍼져요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 먼저 든 5명과 나중에 든 5명의 거리를 비교해요.</div></div></div></div>
+</section>
+
+<!-- ============ 2. 개념 · 확산과 입자의 운동 ============ -->
+<section class="scene s-dark" id="sc-diff" data-title="2 · 개념 · 확산과 입자의 운동" data-sec="2">
+  <div class="head"><div class="tag">2 확산 · 개념</div><h1>입자로 보면 냄새는 어떻게 퍼질까?</h1></div>
+  <canvas id="diffCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">①</b> 냄새 입자는 <b>스스로 끊임없이</b> 움직여요. 공기 입자와 부딪히면 방향이 바뀌어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">②</b> 입자마다 아무 방향으로나 움직이다 보니, 냄새 입자들이 <b>모든 방향</b>으로 퍼져 나가요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:10px 16px;display:flex;align-items:center;gap:14px"><svg width="104" height="92" viewBox="0 0 104 92" style="flex:none"><g fill="#c8d2dc" opacity=".55"><circle cx="16" cy="18" r="4"/><circle cx="84" cy="14" r="4"/><circle cx="62" cy="40" r="4"/><circle cx="20" cy="70" r="4"/><circle cx="88" cy="76" r="4"/><circle cx="44" cy="84" r="4"/><circle cx="36" cy="30" r="4"/></g><circle r="6" fill="#ffc062"><animateMotion dur="3.2s" repeatCount="indefinite" path="M52,48 L70,30 L58,16 L36,26 L22,50 L40,66 L70,62 L86,44"/></circle><circle r="6" fill="#ffc062"><animateMotion dur="3.6s" repeatCount="indefinite" path="M52,48 L34,60 L18,40 L30,14 L56,22 L76,12 L90,30 L80,70"/></circle></svg><div style="font-size:25px;line-height:1.35"><b style="color:#ffd60a">확산</b> · 물질을 이루는 입자가 스스로 운동하여 모든 방향으로 퍼져 나가는 현상을 확산이라고 해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:676px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">④</b> 고르게 퍼진 뒤에도 입자는 멈추지 않아요. 입자의 수와 크기는 그대로예요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 상자 속을 크게 들여다봐요. 회색은 공기 입자, 주황색은 냄새 입자예요. 색은 구분하려고 칠했어요. 냄새 입자 하나를 노란 선으로 따라가 볼게요. 곧게 가지 않고, 공기 입자와 부딪힐 때마다 방향이 이리저리 바뀌어요. 입자는 스스로 끊임없이 움직여요. (2단계) 입자마다 아무 방향으로나 움직이다 보니, 처음에 한곳에 모여 있던 냄새 입자들이 위, 아래, 왼쪽, 오른쪽 모든 방향으로 퍼져 나가요. 바람이 없어도 퍼져요. (3단계) 이렇게 물질을 이루는 입자가 스스로 운동하여 모든 방향으로 퍼져 나가는 현상을 확산이라고 해요. (4단계) 상자 전체에 고르게 퍼진 뒤에도 입자는 멈추지 않고 계속 움직여요. 냄새 입자의 수와 크기는 처음과 그대로예요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">입자 크기는 과장했어요. 노란 선은 입자 하나가 지나간 길이에요.</div></div>
+</section>
+
+<!-- ============ 2. 실험 · 물, 공기, 진공 속에서 퍼지기 ============ -->
+<section class="scene s-dark" id="sc-media" data-title="2 · 실험 · 물, 공기, 진공 속 확산" data-sec="2" data-push="sim-media">
+  <div class="head"><div class="tag">2 확산 · 또 다른 실험</div><h1>물속에서도, 진공에서도 퍼질까?</h1></div>
+  <canvas id="medCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 위에서 물·공기·진공 가운데 하나를 골라요.<br>② 스포이트나 향 병을 끌어 통 안에 놓아요.<br>③ 6초 동안 퍼진 폭을 봐요.<br>④ 세 가지를 모두 해 보고 기록을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="medRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="medClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="medLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">냄새는 공기 속에서만 퍼질까요? 같은 크기의 통에 물, 공기를 넣거나, 공기를 모두 뺀 진공으로 만들어 비교해 봐요. 위에서 하나를 고르고, 물이면 잉크 스포이트를, 공기와 진공이면 뚜껑 열린 향 병을 끌어 통 안에 놓아요. 6초가 지나면 퍼진 폭이 기록돼요. 세 가지를 모두 해 보고 기록을 비교해요. 빠르기 차이는 실제보다 훨씬 작게 줄여서 보여 줘요. 실제 물속에서는 훨씬 더 느리게 퍼져요. (1단계) 힌트예요. 퍼지는 입자가 부딪힐 입자가 많은 통은 어디이고, 없는 통은 어디일까요? (2단계) 물속에서도, 공기 속에서도, 진공 속에서도 입자는 퍼져요. 확산은 기체에서만 일어나는 것이 아니에요. 부딪힐 입자가 없는 진공에서 가장 넓게, 그다음 공기, 입자가 빽빽한 물속에서 가장 좁게 퍼졌어요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">시간은 빠르게 보여 줘요. 실제 물속은 이보다 훨씬 느려요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">셋 다 퍼져요. 넓게 퍼진 차례는 진공 → 공기 → 물이에요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 부딪힐 입자가 많을수록 어떻게 될까요?</div></div></div></div>
+</section>
+
+<!-- ============ 2. 생활 속 확산 ============ -->
+<section class="scene s-dark" id="sc-life" data-title="2 · 생활 속 확산" data-sec="2">
+  <div class="head"><div class="tag">2 확산 · 생활 속으로</div><h1>우리 주변의 확산을 찾아봐요</h1></div>
+  <canvas id="lifeCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">①</b> 꽃밭 가까이 가지 않아도 꽃향기를 맡을 수 있어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">②</b> 울창한 숲길을 걸으면 나무 냄새(피톤치드)를 맡을 수 있어요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">③</b> 냉면에 식초를 넣으면 젓지 않아도 국물 전체에서 신맛이 나요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:654px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#e5b8ff">④</b> 또 어떤 예가 있을까요? 짝과 하나씩 더 찾아봐요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우리 주변에서 확산의 예를 찾아봐요. (1단계) 꽃밭 가까이 가지 않아도 꽃향기를 맡을 수 있어요. 꽃의 냄새 입자가 스스로 움직여 모든 방향으로 퍼지기 때문이에요. (2단계) 울창한 숲길을 걸으면 나무에서 나온 냄새, 피톤치드를 맡을 수 있어요. 이것도 확산이에요. (3단계) 냉면에 식초를 넣으면 젓지 않아도 시간이 지나면 국물 전체에서 신맛이 나요. 액체 속에서도 확산이 일어나요. (4단계) 또 어떤 예가 있을까요? 짝과 하나씩 더 찾아봐요. 예를 들어 모기향을 피워 모기를 쫓는 것, 탐지견이 냄새로 물건을 찾는 것도 있어요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">입자는 눈에 보이지 않아요. 크게 과장해서 그렸어요.</div></div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-ex ============ -->
+<section class="scene s-dark" id="sc-q-ex" data-title="2 · 문제로 확인하기 · 확산의 예" data-sec="2" data-push="q-ex">
+  <div class="head"><div class="tag">확인 문제</div><h1>확산의 예는?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">다음 중 확산의 예로 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 젖은 빨래가 햇볕에 마른다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 얼음이 녹아 물이 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 물에 떨어뜨린 잉크가 젓지 않아도 물 전체로 퍼진다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 차가운 컵 겉면에 물방울이 맺힌다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">③은 잉크 입자가 스스로 운동해 물 입자 사이로 퍼져 나간 확산이에요. ①은 지난 시간에 배운 증발이고, ②와 ④는 물질의 상태가 바뀐 것이라 확산이 아니에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">확산은 입자가 스스로 운동해 모든 방향으로 퍼져 나가는 현상이에요. 무엇이 어디로 퍼져 나가는지 따져 보고 골라 보세요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-wind ============ -->
+<section class="scene s-dark" id="sc-q-wind" data-title="2 · 문제로 확인하기 · 바람 없는 방" data-sec="2" data-push="q-wind">
+  <div class="head"><div class="tag">확인 문제</div><h1>바람이 없으면 냄새는?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">창문과 문을 모두 닫아 바람이 전혀 없는 방에서 향수 병의 뚜껑을 열었다. 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 바람이 없어서 냄새가 퍼지지 않는다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 냄새가 병 위쪽으로만 퍼진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 향수 입자가 스스로 운동해 모든 방향으로 퍼진다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 향수 입자가 공기 입자로 바뀌면서 퍼진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">향수 입자는 스스로 끊임없이 운동하며 공기 입자와 부딪혀 방향을 바꾸다가 모든 방향으로 퍼져요. 바람이 없어도, 진공에서도 퍼져요. 입자가 다른 입자로 바뀌지는 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">교실 실험에서 창문을 닫았을 때를 떠올려 보세요. 바람이 없을 때 손 든 학생들은 통의 어느 쪽에 있었나요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-ammo ============ -->
+<section class="scene s-dark" id="sc-q-ammo" data-title="2 · 문제로 확인하기 · 암모니아 확산" data-sec="2" data-push="q-ammo" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 솜부터 붉어질까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">솜이 붉게 변하는 차례로 옳은 것은?</div>
+  <svg id="sv-q-ammo" class="abs" style="left:260px;top:316px" width="1400" height="300" viewBox="0 0 1400 300"></svg>
+  <div class="abs" style="left:120px;top:636px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="opt sm">① 가까운 솜부터 모든 방향으로<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 오른쪽 솜부터 차례로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 먼 솜부터 가운데 쪽으로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 모든 솜이 동시에<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:836px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">암모니아 기체 입자가 스스로 운동해 모든 방향으로 퍼지므로, 가운데에서 가까운 A·D부터 C, 먼 B·E 차례로 붉어져요. 실제 실험은 보안경·장갑을 끼고 환기하며 해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">페놀프탈레인 용액은 암모니아 기체를 만나면 붉게 변해요. 페트리 접시 가운데에 묽은 암모니아수를 떨어뜨리고 뚜껑을 덮었어요. 어느 솜부터 붉게 변할까요?</div>
+</section>
+
+
+  <style>.wxfoot{display:flex;flex-direction:column;gap:8px}
+  .wxfoot>.mute{font-size:22px!important;line-height:1.3!important}
+  .wxstack{display:grid;grid-template-columns:1fr!important}
+  .wxstack>.card{grid-area:1/1;align-self:start}
+  .wxstack>.card>div{font-size:26px!important;line-height:1.32!important}
+  .wxstack>.card.st.on~.card.st.on{opacity:0!important;pointer-events:none}</style>
+<!-- ============ 게임 · 냄새 출발점 찾기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="2 · 게임 냄새 출발점 찾기" data-sec="2" data-tries="1,2,3" data-game="scent">
+  <div class="head"><div class="tag">2 확산 · 게임</div><h1><span class="mtag">GAME</span>냄새 출발점 찾기</h1></div>
+  <div class="abs nonav gm" data-game="scent" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 교실이나 수조를 위에서 본 판이 나와요. 냄새나 잉크가 어디에서 출발했는지는 숨겨져 있어요. 오른쪽 증거 카드를 하나씩 열면 먼저 냄새를 맡은 학생이나 먼저 색이 보인 칸이 나와요. 출발점이라고 생각하는 곳을 판에서 누르고 [여기가 출발점]을 눌러요. 증거를 적게 열고 맞힐수록 점수가 커요. 먼저 연습 한 판을 하고, 본 게임은 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="2 · 서술 · 도전" data-sec="2">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">도시가스는 원래 냄새가 없어서 냄새 나는 물질을 섞어 공급한다. 가스가 새면 떨어진 곳에 있는 사람도 냄새로 알아챌 수 있는 까닭을 입자의 운동으로 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">냄새 나는 물질의 입자가 스스로 운동해 모든 방향으로 퍼져 나가요(확산). 그래서 바람이 없어도 떨어진 곳까지 냄새가 퍼져 가스가 샌 것을 알 수 있어요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 찬물과 뜨거운 물이 담긴 컵에 잉크를 한 방울씩 떨어뜨렸다. 어느 컵에서 잉크가 더 빨리 퍼질까? 입자의 운동으로 까닭을 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">뜨거운 물에서 더 빨리 퍼져요. 온도가 높을수록 입자의 운동이 더 활발해서 잉크 입자가 더 빨리 퍼져 나가기 때문이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">냄새는 바람이 불어야만 퍼진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">확산은 기체에서만 일어난다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">확산은 물질을 이루는 입자가 스스로 운동하기 때문에 일어난다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">냄새 입자가 방 안에 고르게 퍼지고 나면 입자는 움직임을 멈춘다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 X, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 확산</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>물질을 이루는 입자가 스스로 운동하여 모든 방향으로 퍼져 나가는 현상이에요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 바람이 없어도 퍼져요</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>입자는 부딪힐 때마다 방향을 바꾸며 아무 방향으로나 움직여요. 그래서 가까운 곳부터 모든 방향으로 퍼져요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 기체·액체·진공에서도</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>공기 속 냄새도, 물속 잉크도 퍼져요. 부딪힐 입자가 없는 진공에서 더 빨리 퍼지고, 입자 수는 그대로예요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">고체·액체·기체의 입자는 어떻게 다를까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 물질을 이루는 입자가 스스로 운동하여 모든 방향으로 퍼져 나가는 현상을 확산이라고 해요. (2단계) 입자는 다른 입자와 부딪힐 때마다 방향을 바꾸며 아무 방향으로나 움직여요. 그래서 바람이 없어도 냄새는 가까운 곳부터 모든 방향으로 퍼져요. (3단계) 확산은 기체에서만 일어나지 않아요. 물속의 잉크도 퍼지고, 부딪힐 입자가 없는 진공에서는 더 빨리 퍼져요. 퍼지는 동안 입자의 수는 그대로예요. (4단계) 다음 시간에는 고체, 액체, 기체의 입자가 어떻게 다른지 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"2": "확산"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   물질의 상태 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 물질의 상태 변화 2차시 · 확산 실험 core (교사 화면과 학생 태블릿이 같이 씀) → window.ST2
+   createPopcorn : 위에서 본 교실. 팝콘 통을 끌어 놓고 뚜껑을 열면 냄새 입자가 공기 입자 사이를 이리저리 움직이며 퍼지고,
+                   냄새가 닿은 학생이 차례로 손을 듦. 창문·문을 열면(바람) 결과를 비교함. 판마다 결과가 기록으로 쌓임.
+   createMedia   : 같은 통에 물(액체) · 공기(기체) · 진공을 바꿔 가며 잉크·향 입자를 넣고, 같은 시간 동안 퍼진 폭을 비교.
+   makeCloud     : 냄새 입자 + 공기 입자 모형 (개념·정리 화면도 같이 씀)
+   과학 약속
+   - 입자는 스스로 끊임없이 운동한다. 기체·액체 속에서는 다른 입자와 자주 부딪혀 방향이 수시로 바뀐다(곧게 바깥으로 날아가지 않음).
+     퍼짐은 이렇게 아무 방향으로나 움직인 결과로만 나타난다. 진공에서는 부딪힐 입자가 없어 곧게 날아가다 벽에 부딪힌다.
+   - 바람이 없으면 공기 전체가 한쪽으로 흐르지 않는다(공기 입자의 평균 흐름 0). 바람은 모든 입자를 한쪽으로 함께 실어 나른다.
+   - 입자의 종류·크기·색·개수는 그대로. 고르게 퍼진 뒤에도 멈추지 않는다. 냄새 입자는 교실 밖으로 나가도 없어지지 않는다(밖으로 나간 수를 셈).
+   - 입자 크기·수는 과장, 시간은 빠르게. 매질에 따른 빠르기 차이는 실제보다 훨씬 작게 줄였다(실제 물속은 훨씬 더 느림).
+   - 분자라는 말, 확산 빠르기 계산은 쓰지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 20; c.fillStyle = bg || 'rgba(12,14,20,.82)'; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
+  function btn(c, b, label, on, dim) { c.fillStyle = dim ? 'rgba(80,84,92,.9)' : (on ? '#ffd60a' : 'rgba(10,132,255,.95)'); rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); txt(c, label, b.x + b.w / 2, b.y + b.h / 2 + 8, on ? '#000' : (dim ? '#c7c7cc' : '#fff'), 22, 'center', 800); }
+  function inB(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+  function ball(c, x, y, r, fill, edge) { var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .15, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, fill); g.addColorStop(1, edge); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  /* 화살표 머리는 작게 (길이 max(10, 굵기×2.3), 폭은 길이의 절반, 선 길이의 42% 이하) */
+  function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+    c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
+
+  var ODOR = ['#ffc062', '#c7741a'], AIRC = 'rgba(205,215,228,.42)';
+
+  /* ---------- 냄새 입자 + 공기 입자 모형 ----------
+     o: {x0,y0,x1,y1, air, v, tau, ra, ro, wind}
+     v: 냄새 입자 빠르기, tau: 부딪혀 방향이 바뀌기까지 평균 시간(짧을수록 자주 부딪힘) · tau<=0 이면 진공(곧게 날아감)
+     공기 입자는 같은 온도라 같은 범위의 빠르기로 아무 방향으로나 움직임(평균 흐름 0). wind 는 모든 입자에 같이 더해짐 */
+  function makeCloud(o) {
+    var C = { air: [], od: [], out: 0, o: o, wind: o.wind || 0, trail: null };
+    function rnd(p, v, a) { a = Math.random() * TAU; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; }
+    C.fillAir = function (n) { C.air = []; for (var i = 0; i < n; i++) { var p = { x: o.x0 + Math.random() * (o.x1 - o.x0), y: o.y0 + Math.random() * (o.y1 - o.y0) }; rnd(p, o.v * (.6 + .8 * Math.random())); C.air.push(p); } };
+    C.fillAir(o.air || 0);
+    C.clear = function () { C.od = []; C.out = 0; C.trail = null; };
+    C.release = function (x, y, n, spread) { for (var i = 0; i < n; i++) { var p = { x: x + gauss() * (spread || 6), y: y + gauss() * (spread || 6), s: .6 + .8 * Math.random() }; rnd(p, o.v * p.s); C.od.push(p); } };
+    C.track = function () { if (!C.od.length) return; C.trail = { p: C.od[Math.floor(Math.random() * C.od.length)], pts: [] }; };
+    function move(p, dt, tau, v, isOd) {
+      if (tau > 0 && Math.random() < dt / tau) rnd(p, v * (p.s || (.6 + .8 * Math.random())));
+      p.x += (p.vx + C.wind) * dt; p.y += p.vy * dt;
+      var r = isOd ? o.ro : o.ra;
+      if (p.y < o.y0 + r) { p.y = o.y0 + r; p.vy = Math.abs(p.vy); }
+      if (p.y > o.y1 - r) { p.y = o.y1 - r; p.vy = -Math.abs(p.vy); }
+      if (p.x < o.x0 + r) { if (C.wind > 0 && !isOd) { p.x = o.x1 - r - Math.random() * 4; } else { p.x = o.x0 + r; p.vx = Math.abs(p.vx); } }
+      if (p.x > o.x1 - r) {
+        if (C.wind > 0) { if (isOd && o.door && p.y > o.door[0] && p.y < o.door[1]) { p.gone = true; return; } if (!isOd) { p.x = o.x0 + r + Math.random() * 4; return; } }
+        p.x = o.x1 - r; p.vx = -Math.abs(p.vx);
+      }
+    }
+    C.step = function (dt) {
+      var i;
+      for (i = 0; i < C.air.length; i++) move(C.air[i], dt, o.tau > 0 ? o.tau : 0, o.v, false);
+      for (i = 0; i < C.od.length; i++) move(C.od[i], dt, o.tau, o.v, true);
+      var before = C.od.length; C.od = C.od.filter(function (p) { return !p.gone; }); C.out += before - C.od.length;
+      if (C.trail) { var q = C.trail.p; if (q.gone) C.trail = null; else { C.trail.pts.push([q.x, q.y]); if (C.trail.pts.length > 260) C.trail.pts.shift(); } }
+    };
+    C.draw = function (c, opt) {
+      opt = opt || {};
+      var i;
+      if (opt.air !== false) { c.fillStyle = opt.airCol || AIRC; for (i = 0; i < C.air.length; i++) { c.beginPath(); c.arc(C.air[i].x, C.air[i].y, o.ra, 0, TAU); c.fill(); } }
+      if (C.trail && C.trail.pts.length > 1) { c.save(); c.strokeStyle = 'rgba(255,214,10,.85)'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); C.trail.pts.forEach(function (q, k) { if (!k) c.moveTo(q[0], q[1]); else c.lineTo(q[0], q[1]); }); c.stroke(); c.restore(); }
+      var col = opt.col || ODOR;
+      if (opt.odor !== false) for (i = 0; i < C.od.length; i++) ball(c, C.od[i].x, C.od[i].y, o.ro, col[0], col[1]);
+      if (C.trail && !C.trail.p.gone) { c.strokeStyle = '#ffd60a'; c.lineWidth = 3; c.beginPath(); c.arc(C.trail.p.x, C.trail.p.y, o.ro + 5, 0, TAU); c.stroke(); }
+    };
+    return C;
+  }
+
+  /* ---------- 위에서 본 학생 (칠판 쪽 = 위를 봄) ---------- */
+  var HAIR = ['#2b211b', '#3b2a1f', '#1d1a18', '#4a3224', '#26201c', '#5a3b26'], SHIRT = [['#e9eef5', '#b7c2d1'], ['#2d4f7c', '#1d3557'], ['#e9eef5', '#b7c2d1'], ['#3c5a3a', '#25402a']], SKIN = '#f0c4a0', SKIN2 = '#d99e76';
+  function student(c, x, y, k, raised, order, t, noChair) {
+    var hair = HAIR[k % HAIR.length], sh = SHIRT[(k * 7) % SHIRT.length];
+    /* 의자 */
+    if (!noChair) { c.fillStyle = '#6d6f76'; rr(c, x - 24, y + 14, 48, 16, 6); c.fill(); }
+    /* 책상 */
+    var dg = c.createLinearGradient(0, y - 64, 0, y - 28); dg.addColorStop(0, '#c99b66'); dg.addColorStop(1, '#a87848'); c.fillStyle = dg; rr(c, x - 44, y - 64, 88, 36, 6); c.fill();
+    c.strokeStyle = 'rgba(70,45,20,.45)'; c.lineWidth = 2; rr(c, x - 44, y - 64, 88, 36, 6); c.stroke();
+    /* 몸통 · 어깨 (위에서 본 모습) */
+    var g = c.createLinearGradient(x - 30, 0, x + 30, 0); g.addColorStop(0, sh[1]); g.addColorStop(.5, sh[0]); g.addColorStop(1, sh[1]);
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - 30, y + 4); c.bezierCurveTo(x - 32, y - 14, x - 20, y - 20, x, y - 20); c.bezierCurveTo(x + 20, y - 20, x + 32, y - 14, x + 30, y + 4); c.bezierCurveTo(x + 22, y + 14, x - 22, y + 14, x - 30, y + 4); c.fill();
+    /* 팔 (책상 위) */
+    function arm(side) { var sx = x + side * 24, sy = y - 10; c.strokeStyle = sh[1]; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx + side * 6, sy - 18, x + side * 12, y - 40); c.stroke();
+      c.fillStyle = SKIN; c.beginPath(); c.ellipse(x + side * 10, y - 44, 7, 8, side * .3, 0, TAU); c.fill(); }
+    arm(-1); if (!raised) arm(1);
+    /* 머리 (뒤통수와 귀) */
+    c.fillStyle = SKIN2; c.beginPath(); c.ellipse(x - 14, y - 8, 4, 6, 0, 0, TAU); c.ellipse(x + 14, y - 8, 4, 6, 0, 0, TAU); c.fill();
+    var hg = c.createRadialGradient(x - 4, y - 14, 2, x, y - 8, 17); hg.addColorStop(0, '#6b5446'); hg.addColorStop(.45, hair); hg.addColorStop(1, hair);
+    c.fillStyle = hg; c.beginPath(); c.ellipse(x, y - 8, 14, 16, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.beginPath(); c.arc(x - 2, y - 10, 8, 3.6, 4.9); c.stroke();
+    if (raised) {
+      /* 든 손: 카메라(위) 쪽으로 가까워 조금 크게 보임 · 어깨 위에 손바닥과 손가락 */
+      var hx = x + 30, hy = y - 30, w = Math.sin((t || 0) * 5 + k) * .08;
+      c.strokeStyle = sh[0]; c.lineWidth = 13; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 24, y - 8); c.lineTo(hx - 2, hy + 10); c.stroke();
+      c.save(); c.translate(hx, hy); c.rotate(-.2 + w);
+      c.fillStyle = SKIN; c.strokeStyle = SKIN2; c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(0, 4, 10, 11, 0, 0, TAU); c.fill(); c.stroke();
+      [[-8, -6, -.35], [-3, -10, -.12], [3, -11, .05], [8, -8, .25]].forEach(function (f) { c.save(); c.translate(f[0], f[1]); c.rotate(f[2]); c.beginPath(); c.ellipse(0, -4, 3.2, 7, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); });
+      c.save(); c.translate(-11, 8); c.rotate(-1); c.beginPath(); c.ellipse(0, -2, 3.4, 6.5, 0, 0, TAU); c.fill(); c.stroke(); c.restore();
+      c.restore();
+      if (order) { c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(x - 30, y - 34, 15, 0, TAU); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 2; c.stroke(); txt(c, String(order), x - 30, y - 27, '#000', order > 9 ? 15 : 18, 'center', 900); }
+    }
+  }
+  /* 위에서 본 팝콘 통 (뚜껑 닫힘/열림) */
+  function bucket(c, x, y, open, t) {
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + 5, y + 7, 34, 34, 0, 0, TAU); c.fill();
+    for (var i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#f4f1ea' : '#d8322f'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 33, i / 16 * TAU, (i + 1) / 16 * TAU); c.closePath(); c.fill(); }
+    c.strokeStyle = '#8f1d1b'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 33, 0, TAU); c.stroke();
+    if (!open) {
+      var lg = c.createRadialGradient(x - 8, y - 10, 3, x, y, 30); lg.addColorStop(0, '#f2f4f7'); lg.addColorStop(1, '#9aa1ab'); c.fillStyle = lg; c.beginPath(); c.arc(x, y, 29, 0, TAU); c.fill();
+      c.fillStyle = '#6f7680'; rr(c, x - 12, y - 4, 24, 8, 4); c.fill();
+    } else {
+      c.fillStyle = '#f7e7c4'; c.beginPath(); c.arc(x, y, 28, 0, TAU); c.fill();
+      for (var j = 0; j < 22; j++) { var a = j * 2.4, r = 5 + (j * 7.3) % 20, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r, wob = Math.sin(t * 3 + j) * .6;
+        c.fillStyle = j % 3 ? '#fff6dc' : '#f1d48f'; c.beginPath(); c.arc(px + wob, py, 4.2, 0, TAU); c.arc(px + 3 + wob, py - 2, 3.4, 0, TAU); c.arc(px - 2 + wob, py + 3, 3, 0, TAU); c.fill(); }
+    }
+  }
+
+  /* ============================================================
+     실험 1 · 교실 팝콘 냄새 (위에서 본 교실)
+     ============================================================ */
+  function createPopcorn() {
+    var W = 1120, H = 760, RX0 = 70, RY0 = 78, RX1 = 1050, RY1 = 640, DOOR = [470, 600];
+    var COLS = 6, ROWS = 5, SEAT = 135, TMAX = 45, CAP = 280;
+    var B_OPEN = { x: 70, y: 670, w: 250, h: 62 }, B_WIN = { x: 340, y: 670, w: 330, h: 62 };
+    var seats = [];
+    for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) seats.push({ x: RX0 + (RX1 - RX0) * (i + .5) / COLS, y: 190 + j * 100 });
+    var S, cloud, logs = [];
+    function say(s) { logs.push(s); }
+    function reset() {
+      S = { bx: 233, by: 548, open: false, t: 0, wind: false, drag: false, emit: 0, n: S ? S.n : 0, did: S ? S.did : {}, raised: [], order: 0, ended: false, first: null, pos: S ? S.pos : [], tt: 0 };
+      seats.forEach(function (s) { s.r = 0; s.at = 0; });
+      cloud = makeCloud({ x0: RX0 + 8, y0: RY0 + 8, x1: RX1 - 8, y1: RY1 - 8, air: 150, v: 230, tau: .21, ra: 3.6, ro: 5.2, door: DOOR });
+      cloud.wind = 0;
+    }
+    S = null; reset(); S.n = 0; S.did = {}; S.pos = [];
+    function where(x, y) {
+      var h = x < RX0 + (RX1 - RX0) / 3 ? '왼쪽' : (x > RX0 + 2 * (RX1 - RX0) / 3 ? '오른쪽' : '가운데');
+      var v = y < RY0 + (RY1 - RY0) / 3 ? '앞' : (y > RY0 + 2 * (RY1 - RY0) / 3 ? '뒤' : '가운데');
+      return v === '가운데' && h === '가운데' ? '교실 한가운데' : (v === '가운데' ? h + ' 가운데' : (h === '가운데' ? v + ' 가운데' : h + ' ' + v));
+    }
+    function dist(s) { return Math.hypot(s.x - S.bx, s.y - S.by) / SEAT; }
+    function endRun(why) {
+      if (S.ended) return; S.ended = true;
+      var got = seats.filter(function (s) { return s.r; }).sort(function (a, b) { return a.r - b.r; });
+      var lab = S.wind ? '창문·문 열림(바람)' : '바람 없음';
+      var head = '<b>' + lab + '</b> · 통: ' + where(S.bx, S.by) + ' · ';
+      head += got.length === seats.length ? '<b>' + Math.round(S.t) + '초</b> 만에 30명 모두 손 들었어요' : '<b>' + TMAX + '초</b>까지 ' + got.length + '명이 손 들었어요';
+      say(head);
+      if (got.length >= 10) {
+        var f5 = got.slice(0, 5), l5 = got.slice(-5), av = function (a) { return a.reduce(function (s, q) { return s + dist(q); }, 0) / a.length; };
+        say('먼저 든 5명: 통에서 평균 <b>' + av(f5).toFixed(1) + '칸</b> · 나중에 든 5명: 평균 <b>' + av(l5).toFixed(1) + '칸</b>');
+      }
+      var e10 = got.filter(function (s) { return s.at <= 12; });
+      var L = e10.filter(function (s) { return s.x < S.bx - 20; }).length, R = e10.filter(function (s) { return s.x > S.bx + 20; }).length, F = e10.filter(function (s) { return s.y < S.by - 20; }).length, Bk = e10.filter(function (s) { return s.y > S.by + 20; }).length;
+      say('12초까지 손 든 학생 ' + e10.length + '명 · 통보다 왼쪽 ' + L + ' · 오른쪽 ' + R + ' · 앞 ' + F + ' · 뒤 ' + Bk + (cloud.out ? ' · 문밖으로 나간 냄새 입자 ' + cloud.out + '개' : ''));
+      if (!S.wind) {
+        var far = S.pos.some(function (p) { return Math.hypot(p[0] - S.bx, p[1] - S.by) > SEAT * 2; });
+        if (!S.did.calm) { S.did.calm = 1; S.n++; } else if (far && !S.did.calm2) { S.did.calm2 = 1; S.n++; }
+        S.pos.push([S.bx, S.by]);
+      } else if (!S.did.wind) { S.did.wind = 1; S.n++; }
+      if (why) say(why);
+    }
+    var core = {
+      reset: reset,
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: S.n }; },
+      step: function (dt) {
+        S.tt += dt;
+        if (S.open && !S.ended) S.t += dt;
+        if (S.open) {
+          S.emit += dt * 10;
+          while (S.emit >= 1 && cloud.od.length + cloud.out < CAP && S.t < 32) { S.emit -= 1; cloud.release(S.bx, S.by, 1, 12); }
+          if (S.emit > 1) S.emit = 1;
+        }
+        cloud.wind = S.wind ? 58 : 0;
+        cloud.step(dt);
+        if (S.open && !S.ended) {
+          seats.forEach(function (s) {
+            if (s.r) return; var k = 0;
+            for (var i = 0; i < cloud.od.length; i++) { var p = cloud.od[i]; if (Math.abs(p.x - s.x) < 60 && Math.abs(p.y - (s.y - 8)) < 60 && Math.hypot(p.x - s.x, p.y - s.y + 8) < 60) { k++; if (k >= 3) break; } }
+            if (k >= 3) { s.r = ++S.order; s.at = S.t; if (S.order === 1) say('<b>1번째</b> 손: 열고 ' + S.t.toFixed(1) + '초 · 통에서 약 ' + dist(s).toFixed(1) + '칸'); }
+          });
+          if (S.order >= seats.length) endRun();
+          else if (S.t >= TMAX) endRun();
+        }
+      },
+      down: function (x, y) {
+        if (inB(B_OPEN, x, y)) { if (!S.open) { S.open = true; S.t = 0; say('뚜껑을 열었어요 · ' + (S.wind ? '<b>창문·문 열림(바람)</b>' : '<b>창문·문 닫힘(바람 없음)</b>')); } return false; }
+        if (inB(B_WIN, x, y)) { if (S.open) { say('창문은 뚜껑을 열기 전에 정해요. [처음으로]를 눌러 다시 해요.'); return false; } S.wind = !S.wind; return false; }
+        if (Math.hypot(x - S.bx, y - S.by) < 48) { if (S.open) { if (!S.warn) { S.warn = 1; say('뚜껑을 연 뒤에는 통을 옮기지 않아요. [처음으로]를 누르면 다시 놓을 수 있어요.'); } return false; } S.drag = true; S.ox = x - S.bx; S.oy = y - S.by; return true; }
+        return false;
+      },
+      move: function (x, y) { if (!S.drag) return; S.bx = cl(x - S.ox, RX0 + 40, RX1 - 40); S.by = cl(y - S.oy, RY0 + 40, RY1 - 40); },
+      up: function () { S.drag = false; },
+      draw: function (c) {
+        c.fillStyle = '#0d1219'; c.fillRect(0, 0, W, H);
+        /* 바닥 */
+        var fg = c.createLinearGradient(0, RY0, 0, RY1); fg.addColorStop(0, '#5a4734'); fg.addColorStop(1, '#4a3a2b'); c.fillStyle = fg; c.fillRect(RX0, RY0, RX1 - RX0, RY1 - RY0);
+        c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1; for (var yy = RY0 + 24; yy < RY1; yy += 24) { c.beginPath(); c.moveTo(RX0, yy); c.lineTo(RX1, yy); c.stroke(); }
+        /* 벽 */
+        c.strokeStyle = '#c9ced6'; c.lineWidth = 12; c.strokeRect(RX0 - 6, RY0 - 6, RX1 - RX0 + 12, RY1 - RY0 + 12);
+        /* 칠판 (앞) · 교탁 */
+        c.fillStyle = '#1f4a36'; rr(c, 330, RY0 - 4, 460, 18, 4); c.fill(); c.strokeStyle = '#8a6a44'; c.lineWidth = 4; rr(c, 330, RY0 - 4, 460, 18, 4); c.stroke();
+        txt(c, '칠판', 560, RY0 + 11, 'rgba(255,255,255,.75)', 14, 'center', 800);
+        /* 창문 (왼쪽 벽) */
+        for (var k = 0; k < 4; k++) { var wy = RY0 + 50 + k * 140; c.fillStyle = S.wind ? '#9fd8ff' : '#6d8fae'; c.fillRect(RX0 - 12, wy, 12, 100); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(RX0 - 12, wy + 48, 12, 4);
+          if (S.wind) { c.strokeStyle = '#9fd8ff'; c.lineWidth = 3; c.beginPath(); c.moveTo(RX0, wy); c.lineTo(RX0 + 40, wy + 18); c.stroke(); } }
+        txt(c, '창문 ' + (S.wind ? '열림' : '닫힘'), RX0 - 6, RY0 - 22, S.wind ? '#9fd8ff' : '#c8d2dc', 20, 'left', 800);
+        /* 문 (오른쪽 벽) */
+        c.fillStyle = '#0d1219'; c.fillRect(RX1 - 2, DOOR[0], 16, DOOR[1] - DOOR[0]);
+        if (S.wind) { c.strokeStyle = '#d9b380'; c.lineWidth = 6; c.beginPath(); c.moveTo(RX1 + 6, DOOR[0]); c.lineTo(RX1 + 6 + 52, DOOR[0] + 104); c.stroke(); c.strokeStyle = 'rgba(217,179,128,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(RX1 + 6, DOOR[0], 116, .9, 1.6); c.stroke(); }
+        else { c.fillStyle = '#b48a5a'; c.fillRect(RX1 - 2, DOOR[0], 14, DOOR[1] - DOOR[0]); }
+        txt(c, '문 ' + (S.wind ? '열림' : '닫힘'), RX1 + 4, DOOR[1] + 30, S.wind ? '#d9b380' : '#c8d2dc', 18, 'right', 800);
+        /* 바람 표시 (창문을 열었을 때만) */
+        /* 공기 입자 · 학생 · 냄새 입자 */
+        cloud.draw(c, { odor: false });
+        seats.forEach(function (s, i) { student(c, s.x, s.y, i, !!s.r, s.r, S.tt); });
+        bucket(c, S.bx, S.by, S.open, S.tt);
+        if (S.wind) { for (var q = 0; q < 3; q++) { var ax = RX0 + 20 + ((S.tt * 60 + q * 320) % 900); c.globalAlpha = .85; arrow(c, ax, RY0 + 26, ax + 56, RY0 + 26, '#9fd8ff', 4); c.globalAlpha = 1; } txt(c, '바람', RX0 + 16, RY0 + 54, '#9fd8ff', 18, 'left', 800); }
+        c.save(); var cl0 = cloud.od; for (var m = 0; m < cl0.length; m++) ball(c, cl0[m].x, cl0[m].y, 5.2, ODOR[0], ODOR[1]); c.restore();
+        if (!S.open && !S.drag) tagBox(c, '팝콘 통 · 끌어서 옮겨요', S.bx, S.by + 62, '#ffe0b0', 18);
+        /* 단추 · 시간 */
+        btn(c, B_OPEN, S.open ? '뚜껑 열림' : '뚜껑 열기', S.open, S.open);
+        btn(c, B_WIN, S.wind ? '창문·문: 열림(바람)' : '창문·문: 닫힘', S.wind, S.open);
+        rr(c, 690, 670, 360, 62, 14); c.fillStyle = 'rgba(10,12,18,.8)'; c.fill();
+        txt(c, S.open ? '열고 ' + Math.floor(S.t) + '초 · 손 든 학생 ' + S.order + ' / 30' : '눈을 감고 앉아 있어요', 870, 710, '#fff', 22, 'center', 800);
+        txt(c, '입자 크기·수 과장 · 시간은 빠르게 · 색은 구분용', W - 20, 32, 'rgba(255,255,255,.6)', 17, 'right', 600);
+        if (S.open) { ball(c, 262, 30, 6, ODOR[0], ODOR[1]); txt(c, '냄새 입자', 276, 37, '#ffd8a0', 18, 'left', 800); c.fillStyle = 'rgba(205,215,228,.8)'; c.beginPath(); c.arc(400, 30, 4, 0, TAU); c.fill(); txt(c, '공기 입자', 412, 37, '#d5dde8', 18, 'left', 800); }
+      }
+    };
+    return core;
+  }
+
+  /* ============================================================
+     실험 2 · 물(액체) · 공기(기체) · 진공에서 퍼지는 폭 비교
+     ============================================================ */
+  function createMedia() {
+    var W = 1120, H = 760, X0 = 90, Y0 = 120, X1 = 930, Y1 = 600, CELL = 84, TM = 6, N = 70;
+    var MED = {
+      water: { name: '물(액체)', med: 420, v: 72, tau: .04, ra: 9, col: '#3f88c9', tool: 'ink' },
+      air: { name: '공기(기체)', med: 90, v: 170, tau: .12, ra: 5, col: 'rgba(205,215,228,.5)', tool: 'vial' },
+      vac: { name: '진공', med: 0, v: 260, tau: 0, ra: 4, col: '', tool: 'vial' }
+    };
+    var BT = { water: { x: 90, y: 24, w: 240, h: 62 }, air: { x: 350, y: 24, w: 240, h: 62 }, vac: { x: 610, y: 24, w: 200, h: 62 } };
+    var HOME = { x: 1025, y: 440 };
+    var S, cloud, liqP = [], logs = [], keep = { n: 0, seen: {} };
+    function say(s) { logs.push(s); }
+    function build(m) {
+      var M = MED[m];
+      cloud = makeCloud({ x0: X0, y0: Y0, x1: X1, y1: Y1, air: m === 'air' ? M.med : 0, v: M.v, tau: M.tau, ra: M.ra, ro: 6 });
+      liqP = [];
+      if (m === 'water') { /* 물 입자: 빽빽하게 모여 제자리 근처에서 흔들림 */
+        var cols = Math.floor((X1 - X0) / 20), rows = Math.floor((Y1 - Y0) / 20);
+        for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) liqP.push({ hx: X0 + 10 + i * 20 + (j % 2) * 6, hy: Y0 + 10 + j * 20, p: Math.random() * TAU, q: Math.random() * TAU });
+      }
+    }
+    function reset(m) { S = { m: m || (S && S.m) || 'water', tx: HOME.x, ty: HOME.y, drag: false, rel: false, t: 0, meas: null, tt: 0 }; build(S.m); }
+    reset('water');
+    function measure() {
+      var xs = cloud.od.map(function (p) { return p.x; }).sort(function (a, b) { return a - b; });
+      if (!xs.length) return null;
+      var a = xs[Math.floor(xs.length * .05)], b = xs[Math.min(xs.length - 1, Math.floor(xs.length * .95))];
+      return { a: a, b: b, w: Math.round((b - a) / CELL * 2) / 2 };
+    }
+    function toolTip() { return { x: S.tx - 2, y: S.ty + 60 }; }
+    var core = {
+      reset: function () { reset(S.m); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: keep.n }; },
+      step: function (dt) {
+        S.tt += dt;
+        if (S.rel) { S.t += dt; if (!S.meas && S.t >= TM) { S.meas = measure(); var M = MED[S.m];
+          say('<b>' + M.name + '</b> · ' + TM + '초 동안 퍼진 폭: 약 <b>' + S.meas.w + '칸</b>' + (S.meas.w >= 8.5 ? ' (통 끝까지 닿음)' : ''));
+          if (!keep.seen[S.m]) { keep.seen[S.m] = 1; keep.n++; if (keep.n === 3) say('세 가지를 모두 해 봤어요. 위 기록에서 퍼진 폭을 비교해 봐요.'); } } }
+        cloud.step(dt);
+      },
+      down: function (x, y) {
+        for (var k in BT) if (inB(BT[k], x, y)) { if (k !== S.m || S.rel) reset(k); return false; }
+        if (!S.rel && Math.hypot(x - S.tx, y - (S.ty + 10)) < 60) { S.drag = true; S.ox = x - S.tx; S.oy = y - S.ty; return true; }
+        return false;
+      },
+      move: function (x, y) { if (!S.drag) return; S.tx = cl(x - S.ox, 60, 1090); S.ty = cl(y - S.oy, 70, 640); },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        var p = toolTip();
+        if (!S.rel && p.x > X0 + 30 && p.x < X1 - 30 && p.y > Y0 + 30 && p.y < Y1 - 30) {
+          S.rel = true; S.t = 0; S.meas = null; S.rx = p.x; S.ry = p.y; cloud.release(p.x, p.y, N, 7);
+          say((MED[S.m].tool === 'ink' ? '잉크를 떨어뜨렸어요' : '향 입자를 넣었어요') + ' · <b>' + MED[S.m].name + '</b> 통');
+        }
+        S.tx = HOME.x; S.ty = HOME.y;
+      },
+      draw: function (c) {
+        var M = MED[S.m];
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        for (var k in BT) btn(c, BT[k], MED[k].name, k === S.m);
+        /* 통 */
+        c.fillStyle = S.m === 'water' ? 'rgba(60,140,220,.28)' : (S.m === 'air' ? 'rgba(150,170,190,.10)' : '#05070b'); c.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+        c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1; for (var gx = X0 + CELL; gx < X1; gx += CELL) { c.beginPath(); c.moveTo(gx, Y0); c.lineTo(gx, Y1); c.stroke(); }
+        for (var i = 0; i < 10; i++) txt(c, String(i + 1), X0 + CELL * (i + .5), Y1 + 30, 'rgba(255,255,255,.45)', 16, 'center', 700);
+        txt(c, '칸', X1 + 14, Y1 + 30, 'rgba(255,255,255,.45)', 16, 'left', 700);
+        if (S.m === 'water') { c.fillStyle = M.col; liqP.forEach(function (p) { var x = p.hx + Math.sin(S.tt * 7 + p.p) * 3.2, y = p.hy + Math.cos(S.tt * 6 + p.q) * 3.2; c.globalAlpha = .55; c.beginPath(); c.arc(x, y, M.ra, 0, TAU); c.fill(); }); c.globalAlpha = 1; }
+        cloud.draw(c, { air: S.m === 'air', col: ['#e7b8ff', '#8a3fd1'] });
+        c.strokeStyle = 'rgba(220,235,255,.85)'; c.lineWidth = 6; c.strokeRect(X0 - 3, Y0 - 3, X1 - X0 + 6, Y1 - Y0 + 6);
+        if (S.m === 'vac' && !S.rel) txt(c, '공기를 모두 뺀 통 · 부딪힐 입자가 없어요', (X0 + X1) / 2, (Y0 + Y1) / 2, 'rgba(255,255,255,.5)', 22, 'center', 700);
+        /* 측정 */
+        if (S.meas) { var m = S.meas, yy = Y1 - 22; c.strokeStyle = '#ffd60a'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(m.a, Y0 + 6); c.lineTo(m.a, Y1 - 6); c.moveTo(m.b, Y0 + 6); c.lineTo(m.b, Y1 - 6); c.stroke(); c.setLineDash([]);
+          arrow(c, (m.a + m.b) / 2, yy, m.a + 2, yy, '#ffd60a', 3); arrow(c, (m.a + m.b) / 2, yy, m.b - 2, yy, '#ffd60a', 3); tagBox(c, TM + '초 뒤 퍼진 폭 약 ' + m.w + '칸', cl((m.a + m.b) / 2, X0 + 150, X1 - 150), yy - 24, '#ffd60a', 20); }
+        /* 도구 */
+        var tx = S.tx, ty = S.ty;
+        c.save(); c.translate(tx, ty);
+        if (M.tool === 'ink') {
+          c.fillStyle = '#2b2b30'; rr(c, -14, -64, 28, 42, 10); c.fill();
+          var gg = c.createLinearGradient(-8, 0, 8, 0); gg.addColorStop(0, 'rgba(200,220,240,.55)'); gg.addColorStop(.5, 'rgba(240,248,255,.9)'); gg.addColorStop(1, 'rgba(190,210,230,.55)'); c.fillStyle = gg; rr(c, -8, -24, 16, 70, 6); c.fill();
+          c.fillStyle = '#7b2fc2'; rr(c, -5, 0, 10, 40, 4); c.fill(); c.beginPath(); c.moveTo(-5, 40); c.lineTo(5, 40); c.lineTo(1, 60); c.lineTo(-1, 60); c.closePath(); c.fill();
+          if (!S.rel) { c.fillStyle = '#7b2fc2'; c.beginPath(); c.ellipse(0, 66, 3.5, 5, 0, 0, TAU); c.fill(); }
+        } else {
+          var vg = c.createLinearGradient(-26, 0, 26, 0); vg.addColorStop(0, 'rgba(200,170,235,.6)'); vg.addColorStop(.5, 'rgba(240,228,255,.9)'); vg.addColorStop(1, 'rgba(170,135,215,.6)'); c.fillStyle = vg; rr(c, -26, -10, 52, 64, 12); c.fill();
+          c.fillStyle = 'rgba(160,100,220,.6)'; rr(c, -20, 20, 40, 30, 8); c.fill(); c.fillStyle = '#c9a86a'; rr(c, -10, -24, 20, 16, 4); c.fill();
+          txt(c, '뚜껑 열린 향 병', 0, 80, '#e5d4ff', 15, 'center', 700);
+        }
+        c.restore();
+        if (!S.rel && !S.drag) tagBox(c, '끌어서 통 안에 놓아요', HOME.x, HOME.y + 128, '#e5d4ff', 17);
+        /* 상태 */
+        rr(c, 830, 24, 270, 62, 14); c.fillStyle = 'rgba(10,12,18,.8)'; c.fill();
+        txt(c, S.rel ? '넣고 ' + Math.min(99, Math.floor(S.t)) + '초' : '아직 넣지 않았어요', 965, 64, '#fff', 22, 'center', 800);
+        txt(c, (S.m === 'water' ? '물 입자' : (S.m === 'air' ? '공기 입자' : '공기를 뺀 통')) + ' · 보라 = ' + (M.tool === 'ink' ? '잉크 입자' : '향 입자') + ' · 크기 과장', X0, Y1 + 64, 'rgba(255,255,255,.6)', 17, 'left', 600);
+        txt(c, '시간은 빠르게, 빠르기 차이는 실제보다 작게 줄였어요', X1, Y1 + 64, 'rgba(255,255,255,.6)', 17, 'right', 600);
+        if (S.m === 'water') txt(c, '잉크가 가라앉는 흐름은 빼고 퍼지는 것만 보여 줘요', X0, Y1 + 90, 'rgba(255,255,255,.5)', 16, 'left', 600);
+      }
+    };
+    return core;
+  }
+
+  window.ST2 = { createPopcorn: createPopcorn, createMedia: createMedia, makeCloud: makeCloud, student: student, bucket: bucket, ball: ball };
+})();
+
+/* 물질의 상태 변화 2차시 「확산」 · 장면 그림과 실험 연결
+   실험: st2-core.js 의 ST2.createPopcorn (위에서 본 교실 · 팝콘 통 · 창문·문) · ST2.createMedia (물·공기·진공 통)
+   과학 약속: 확산은 물질을 이루는 입자가 스스로 운동하여 모든 방향으로 퍼져 나가는 현상.
+   입자는 부딪힐 때마다 방향이 바뀌며 아무 방향으로나 움직인다(바깥으로 곧게 뻗는 화살표를 그리지 않음).
+   바람이 없으면 공기 전체가 한쪽으로 흐르지 않는다. 퍼진 뒤에도 멈추지 않는다. 입자의 종류·크기·수는 그대로.
+   냄새는 눈에 보이지 않으므로 「냄새 줄기」를 그리지 않는다. 크기·수·시간은 과장(화면에 밝힘).
+   이 차시에서 다루지 않음: 분자, 확산 빠르기 계산, 입자 질량에 따른 빠르기, 용해, 끓음, 두 기체가 만나는 흰 띠 실험.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 줄인 만큼 그림 속 글자(30px 이하)는 ×1.28 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.28):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-popcorn','#popCv','#popLog','#popRe',function(){return ST2.createPopcorn()});
+bindLab('sc-media','#medCv','#medLog','#medRe',function(){return ST2.createMedia()});
+}catch(e){console.error(e)}
+
+try{
+var TAU2=6.2832;
+function cl2(v,a,b){return Math.max(a,Math.min(b,v))}
+function sm2(u){u=cl2(u,0,1);return u*u*(3-2*u)}
+
+/* ---------- 위에서 본 집 (부엌 · 거실) · 도입과 표지가 같이 씀 ---------- */
+function stove(c,x,y,t,lidOn){
+  c.fillStyle='#2b2e34';rr(c,x-120,y-80,240,160,14);c.fill();c.strokeStyle='#4a4f58';c.lineWidth=3;rr(c,x-120,y-80,240,160,14);c.stroke();
+  [[-60,-36],[60,-36],[-60,36],[60,36]].forEach(function(b,i){c.strokeStyle='#555b66';c.lineWidth=4;c.beginPath();c.arc(x+b[0],y+b[1],26,0,TAU2);c.stroke();c.beginPath();c.arc(x+b[0],y+b[1],12,0,TAU2);c.stroke();
+    if(i===0){c.strokeStyle='rgba(80,150,255,.8)';c.lineWidth=3;for(var k=0;k<10;k++){var a=k/10*TAU2+t*.6;c.beginPath();c.moveTo(x+b[0]+Math.cos(a)*14,y+b[1]+Math.sin(a)*14);c.lineTo(x+b[0]+Math.cos(a)*(21+2*Math.sin(t*12+k)),y+b[1]+Math.sin(a)*(21+2*Math.sin(t*12+k)));c.stroke()}}});
+  /* 냄비 (위에서 본 모습) · 유리 뚜껑 너머로 튀는 팝콘 */
+  var px=x-60,py=y-36;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(px+4,py+5,46,0,TAU2);c.fill();
+  c.fillStyle='#9aa1ab';c.beginPath();c.arc(px,py,44,0,TAU2);c.fill();c.fillStyle='#2f2f33';rr(c,px+40,py-6,62,12,5);c.fill();
+  c.fillStyle='#f6e6c2';c.beginPath();c.arc(px,py,37,0,TAU2);c.fill();
+  for(var j=0;j<16;j++){var a=j*2.4,r=6+(j*7.3)%26,bx=px+Math.cos(a)*r,by=py+Math.sin(a)*r,hop=Math.max(0,Math.sin(t*5+j*1.7))*3;
+    c.fillStyle=j%3?'#fff6dc':'#f1d48f';c.beginPath();c.arc(bx,by-hop,4.4+hop*.4,0,TAU2);c.arc(bx+3,by-2-hop,3.4,0,TAU2);c.fill()}
+  if(lidOn!==false){c.fillStyle='rgba(210,230,245,.28)';c.beginPath();c.arc(px,py,37,0,TAU2);c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.arc(px,py,37,0,TAU2);c.stroke();c.beginPath();c.arc(px-8,py-10,20,3.6,4.5);c.stroke();c.fillStyle='#3a3d44';c.beginPath();c.arc(px,py,6,0,TAU2);c.fill()}
+}
+function sofa(c,x,y){c.fillStyle='#4f6d8f';rr(c,x-120,y-10,240,70,16);c.fill();c.fillStyle='#5f80a6';rr(c,x-110,y-6,104,50,12);c.fill();rr(c,x+6,y-6,104,50,12);c.fill();c.fillStyle='#466180';rr(c,x-132,y-24,24,84,10);c.fill();rr(c,x+108,y-24,24,84,10);c.fill();rr(c,x-120,y+40,240,26,10);c.fill()}
+/* 집 평면도 (W×H 안 · t 시간 · st 단계) */
+function house(c,W,H,t,st,cover){
+  c.fillStyle='#0d1219';c.fillRect(0,0,W,H);
+  var X0=50,Y0=60,X1=W-50,Y1=H-60,MID=X0+(X1-X0)*.45;
+  /* 바닥: 부엌 타일 · 거실 마루 */
+  c.fillStyle='#d9d4c9';c.fillRect(X0,Y0,MID-X0,Y1-Y0);c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=2;for(var gx=X0;gx<MID;gx+=44){c.beginPath();c.moveTo(gx,Y0);c.lineTo(gx,Y1);c.stroke()}for(var gy=Y0;gy<Y1;gy+=44){c.beginPath();c.moveTo(X0,gy);c.lineTo(MID,gy);c.stroke()}
+  var fg=c.createLinearGradient(MID,0,X1,0);fg.addColorStop(0,'#8a6a4a');fg.addColorStop(1,'#76593d');c.fillStyle=fg;c.fillRect(MID,Y0,X1-MID,Y1-Y0);c.strokeStyle='rgba(0,0,0,.12)';for(var gy2=Y0+22;gy2<Y1;gy2+=22){c.beginPath();c.moveTo(MID,gy2);c.lineTo(X1,gy2);c.stroke()}
+  /* 벽 · 사이 벽(문 열린 틈) */
+  c.strokeStyle='#e8e4dc';c.lineWidth=14;c.strokeRect(X0,Y0,X1-X0,Y1-Y0);
+  c.beginPath();c.moveTo(MID,Y0);c.lineTo(MID,Y0+(Y1-Y0)*.42);c.moveTo(MID,Y0+(Y1-Y0)*.72);c.lineTo(MID,Y1);c.stroke();
+  /* 창문 (닫힘) */
+  [[X0+80,Y0],[MID+140,Y0],[X1-180,Y0]].forEach(function(w){c.fillStyle='#6d8fae';c.fillRect(w[0],w[1]-7,120,14);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(w[0]+58,w[1]-7,4,14)});
+  /* 부엌: 싱크대·가스레인지 */
+  c.fillStyle='#b9b2a5';c.fillRect(X0+10,Y0+60,MID-X0-20,190);c.fillStyle='#9fb6c8';rr(c,X0+40,Y0+100,120,90,12);c.fill();
+  stove(c,X0+(MID-X0)*.62,Y0+156,t,true);
+  if(!cover)label(c,'부엌',X0+60,Y1-24,'rgba(0,0,0,.55)',24,'left',900);
+  /* 거실: 소파 · 탁자 · 사람(위에서 본 모습) */
+  var sx=MID+(X1-MID)*.55,sy=Y1-150;
+  sofa(c,sx,sy+40);
+  ST2.student(c,sx,sy+40,3,false,0,t,true);
+  if(!cover){label(c,'거실',X1-30,Y1-24,'rgba(255,255,255,.6)',24,'right',900)}
+  if(!cover&&st>=3){[[X0+80,Y0],[MID+140,Y0],[X1-180,Y0]].forEach(function(w){tag(c,'창문 닫힘',w[0]+60,w[1]+38,'#cfe8ff',17)})}
+}
+
+/* 도입 */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
+  function draw(t){now=t;c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();
+    if(st<2){/* 지난 시간: 거름종이 향수 흔적이 옅어짐 (기체는 보이지 않음) */
+      c.fillStyle='#141a24';c.fillRect(0,0,W,H);var u=(t*.12)%1,k=Math.max(.05,1-sm2(u*1.3));
+      c.fillStyle='rgba(210,230,240,.55)';c.beginPath();c.ellipse(560,430,300,70,0,0,TAU2);c.fill();c.fillStyle='#f7f5ee';c.beginPath();c.ellipse(560,424,260,56,0,0,TAU2);c.fill();
+      c.fillStyle='rgba(176,128,214,'+(.2+.4*k)+')';c.beginPath();c.ellipse(566,426,200*k+10,40*k+4,0,0,TAU2);c.fill();
+      label(c,'거름종이의 향수 (지난 시간)',560,260,'#e5d4ff',30,'center',800);
+      label(c,'흔적은 사라지지만, 날아간 향수 입자는 어디로 갈까?',560,600,'#c8d2dc',26,'center',700);
+    } else house(c,W,H,t,st,false);
+    c.restore()}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});
+})();
+
+/* 개념 · 냄새 입자가 공기 입자 사이를 이리저리 움직이며 퍼짐 */
+(function(){
+  var cv=$('#diffCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,lt=0,st=0,C=null,N=80;
+  function make(){C=ST2.makeCloud({x0:110,y0:110,x1:1010,y1:690,air:170,v:150,tau:.22,ra:6,ro:9});C.clear()}
+  make();
+  function draw(){
+    c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(150,170,190,.06)';c.fillRect(110,110,900,580);
+    C.draw(c,{airCol:'rgba(200,210,224,.5)'});
+    c.strokeStyle='rgba(220,235,255,.85)';c.lineWidth=6;c.strokeRect(107,107,906,586);
+    label(c,'닫힌 상자 · 바람 없음',560,86,'#c8d2dc',24,'center',800);
+    if(!C.od.length)label(c,'[다음]을 누르면 상자 가운데에 냄새 입자를 넣어요',560,412,'rgba(255,255,255,.7)',26,'center',700);
+    else{dot(c,140,734,8,'#ffc062');label(c,'냄새 입자 '+C.od.length+'개',158,742,'#ffd8a0',22,'left',800);dot(c,360,734,6,'rgba(200,210,224,.8)');label(c,'공기 입자',374,742,'#d5dde8',22,'left',800)}
+    if(st>=4)tag(c,'냄새 입자 '+C.od.length+'개 · 처음과 같은 수',800,150,'#7cf29a',24);
+    label(c,'입자 크기 과장 · 색은 구분용',W-20,H-18,'rgba(255,255,255,.55)',18,'right',600);
+  }
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;C.step(dt);draw();rf=requestAnimationFrame(lp)}
+  function setStep(s){var was=st;st=s;
+    if(s>=1&&!C.od.length){C.release(560,400,N,10);C.track()}
+    if(s===0){make()}
+    if(s>=1&&!C.trail)C.track();
+    draw()}
+  draw();reg('sc-diff',{enter:function(){lt=0;make();if(st>=1){C.release(560,400,N,10);C.track()}cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){setStep(s)}});
+})();
+
+/* 생활 속 확산 · 네 칸 그림 (단계마다 한 칸씩) */
+(function(){
+  var cv=$('#lifeCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,lt=0,st=0,tt=0,P=[];
+  var BX=[[20,20],[570,20],[20,390],[570,390]],PW=530,PH=350;
+  function cloud(i,o){var b=BX[i];return ST2.makeCloud({x0:b[0]+8,y0:b[1]+8,x1:b[0]+PW-8,y1:b[1]+PH-8,air:o.air||0,v:o.v,tau:o.tau,ra:3,ro:6})}
+  function make(){P=[cloud(0,{v:120,tau:.2}),cloud(1,{v:120,tau:.2}),cloud(2,{v:40,tau:.05}),null];tt=0;
+    P[0].release(BX[0][0]+265,BX[0][1]+230,40,8);P[1].release(BX[1][0]+260,BX[1][1]+150,40,40);P[2].release(BX[2][0]+200,BX[2][1]+170,50,6)}
+  make();
+  function flower(x,y,s,col){c.strokeStyle='#3f8f3c';c.lineWidth=5;c.beginPath();c.moveTo(x,y+70*s);c.quadraticCurveTo(x-10,y+30*s,x,y);c.stroke();
+    for(var k=0;k<6;k++){var a=k/6*TAU2;c.fillStyle=col;c.beginPath();c.ellipse(x+Math.cos(a)*14*s,y+Math.sin(a)*14*s,11*s,7*s,a,0,TAU2);c.fill()}dot(c,x,y,8*s,'#ffd34d')}
+  function pine(x,y,s){c.fillStyle='#5a3d28';c.fillRect(x-5*s,y-10*s,10*s,40*s);c.fillStyle='#2e6b3a';for(var k=0;k<3;k++){c.beginPath();c.moveTo(x,y-110*s+k*30*s);c.lineTo(x-44*s+k*4*s,y-30*s+k*22*s-40*s+40*s);c.lineTo(x+44*s-k*4*s,y-30*s+k*22*s-40*s+40*s);c.closePath();c.fill()}}
+  function panel(i,title){var b=BX[i];c.save();rr(c,b[0],b[1],PW,PH,16);c.clip();
+    if(i===0){var g=c.createLinearGradient(0,b[1],0,b[1]+PH);g.addColorStop(0,'#7cc0ff');g.addColorStop(.6,'#cfeaff');g.addColorStop(.6,'#7fbf6a');g.addColorStop(1,'#5a9a4c');c.fillStyle=g;c.fillRect(b[0],b[1],PW,PH);
+      for(var k=0;k<5;k++)flower(b[0]+160+k*52,b[1]+220+(k%2)*16,1,['#ff7aa8','#ffb3c9','#ff9a5c','#c58bff','#ff7aa8'][k]);
+      }
+    if(i===1){var g1=c.createLinearGradient(0,b[1],0,b[1]+PH);g1.addColorStop(0,'#6fae7d');g1.addColorStop(1,'#2f5a32');c.fillStyle=g1;c.fillRect(b[0],b[1],PW,PH);
+      c.fillStyle='#c9a77a';c.beginPath();c.moveTo(b[0]+220,b[1]+PH);c.quadraticCurveTo(b[0]+270,b[1]+200,b[0]+260,b[1]+120);c.lineTo(b[0]+290,b[1]+120);c.quadraticCurveTo(b[0]+320,b[1]+220,b[0]+330,b[1]+PH);c.closePath();c.fill();
+      [[60,240,1],[140,200,.8],[420,250,1.1],[480,190,.8],[20,180,.7],[200,150,.6],[360,150,.6]].forEach(function(q){pine(b[0]+q[0],b[1]+q[1],q[2])})}
+    if(i===2){c.fillStyle='#3a2e26';c.fillRect(b[0],b[1],PW,PH);var cx=b[0]+200,cy=b[1]+170;
+      c.fillStyle='#e9eef5';c.beginPath();c.arc(cx,cy,150,0,TAU2);c.fill();c.fillStyle='#c9d3de';c.beginPath();c.arc(cx,cy,134,0,TAU2);c.fill();
+      c.fillStyle='#8a6a43';c.beginPath();c.arc(cx,cy,124,0,TAU2);c.fill();
+      c.strokeStyle='#e9dcc0';c.lineWidth=3;for(var k=0;k<14;k++){c.beginPath();c.arc(cx-20+k*3,cy+10,30+k*5,3.6+k*.1,5.6+k*.1);c.stroke()}
+      /* 식초 병 */
+      var vx=b[0]+430,vy=b[1]+120;c.fillStyle='rgba(230,240,220,.85)';rr(c,vx-22,vy,44,120,10);c.fill();c.fillStyle='#c0392b';rr(c,vx-14,vy-26,28,26,6);c.fill();label(c,'식초',vx,vy+70,'#333',20,'center',900)}
+    if(i===3){c.fillStyle='rgba(255,255,255,.05)';c.fillRect(b[0],b[1],PW,PH);label(c,'?',b[0]+PW/2,b[1]+PH/2+30,'#e5b8ff',110,'center',900)}
+    if(P[i])P[i].draw(c,{air:false,col:i===2?['#fff3a0','#c9a400']:(i===1?['#c9ffb8','#3f9a4a']:['#ffd0e6','#d4587e'])});
+    c.restore();
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;rr(c,b[0],b[1],PW,PH,16);c.stroke();
+    tag(c,title,b[0]+PW/2,b[1]+PH-18,'#fff',22)}
+  var TT=['① 꽃향기','② 숲길의 나무 냄새','③ 냉면에 넣은 식초','④ 또 어떤 예가 있을까?'];
+  function draw(){c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+    for(var i=0;i<4;i++){if(st>i)panel(i,TT[i]);else{c.fillStyle='rgba(255,255,255,.04)';rr(c,BX[i][0],BX[i][1],PW,PH,16);c.fill()}}
+    label(c,'입자 크기 과장 · 색은 구분용',W-24,H-6,'rgba(255,255,255,.5)',16,'right',600)}
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;tt+=dt;for(var i=0;i<3;i++)if(st>i&&P[i])P[i].step(dt);draw();rf=requestAnimationFrame(lp)}
+  draw();reg('sc-life',{enter:function(){lt=0;make();cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw()}});
+})();
+
+/* 확인 문제 · 암모니아 페트리 접시 (위에서 본 모습). 답하기 전에는 모든 솜이 흰색 */
+(function(){
+  var sv=document.getElementById('sv-q-ammo');if(!sv)return;
+  var cx=470,cy=150,R=138,C=[['A',-56,10],['B',122,-22],['C',18,-92],['D',52,30],['E',-110,72]];
+  function cot(x,y,l,red,ord){return '<g transform="translate('+x+','+y+')">'+
+    '<circle r="17" fill="#ffffff" stroke="#c9ced6" stroke-width="2"/><circle cx="-6" cy="-5" r="7" fill="#f2f2f2"/><circle cx="6" cy="4" r="8" fill="#f6f6f6"/>'+
+    (red?'<g class="qa"><circle r="17" fill="rgba(255,60,140,.72)"/><path d="M-12,-8 L8,12 M-6,-14 L14,6 M-14,0 L0,14" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="-20" r="13" fill="#ffd60a" stroke="#000" stroke-width="2"/><text x="20" y="-14" font-size="17" font-weight="900" text-anchor="middle" fill="#000">'+ord+'</text></g>':'')+
+    '<text x="0" y="44" font-size="26" font-weight="800" text-anchor="middle" fill="#f5f5f7">'+l+'</text></g>'}
+  var ord={A:1,D:1,C:2,B:3,E:3},h='';
+  h+='<ellipse cx="'+(cx+6)+'" cy="'+(cy+8)+'" rx="'+(R+6)+'" ry="'+(R+6)+'" fill="rgba(0,0,0,.35)"/>';
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="rgba(200,225,240,.16)" stroke="rgba(230,240,250,.85)" stroke-width="5"/>';
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-10)+'" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>';
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="rgba(190,225,255,.9)" stroke="#5aa0d8" stroke-width="2"/>';
+  C.forEach(function(q){h+=cot(cx+q[1],cy+q[2],q[0],true,ord[q[0]])});
+  h+='<text x="120" y="70" font-size="26" font-weight="800" fill="#cfe8ff">● 가운데</text><text x="120" y="104" font-size="24" fill="#c8d2dc">묽은 암모니아수</text><text x="120" y="134" font-size="24" fill="#c8d2dc">1~2방울</text>';
+  h+='<text x="700" y="70" font-size="26" font-weight="800" fill="#f5f5f7">○ A~E 솜</text><text x="700" y="104" font-size="24" fill="#c8d2dc">페놀프탈레인 용액을 묻힘</text><text x="700" y="134" font-size="24" fill="#c8d2dc">뚜껑을 덮고 지켜봄</text>';
+  h+='<g class="qa"><text x="700" y="210" font-size="24" font-weight="800" fill="#ffd60a">노란 숫자 = 붉어진 차례</text></g>';
+  sv.innerHTML=h;
+})();
+
+/* ---------- 표지: 위에서 본 교실, 눈 감고 앉은 학생들과 닫힌 팝콘 통 (냄새 입자·화살표 없음) ---------- */
+COVER=function(c,W,H,t){
+  c.fillStyle='#0d1219';c.fillRect(0,0,W,H);
+  var s=1.35,ox=W-1120*s+60,oy=-40;
+  c.save();c.translate(ox,oy);c.scale(s,s);
+  var fg=c.createLinearGradient(0,70,0,790);fg.addColorStop(0,'#5a4734');fg.addColorStop(1,'#43352a');c.fillStyle=fg;c.fillRect(-200,70,1400,760);
+  c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;for(var y=94;y<830;y+=24){c.beginPath();c.moveTo(-200,y);c.lineTo(1200,y);c.stroke()}
+  c.fillStyle='#1f4a36';rr(c,330,62,460,20,4);c.fill();
+  for(var j=0;j<6;j++)for(var i=-1;i<6;i++){var x=70+980*(i+.5)/6,y=190+j*100,k=j*7+i+7;ST2.student(c,x,y,k,false,0,t)}
+  /* 닫힌 팝콘 통: 뚜껑이 살짝 들썩임(아직 열지 않음) */
+  var bx=233,by=548;ST2.bucket(c,bx,by+Math.sin(t*3)*1.2,false,t);
+  c.restore();
+  var sh=c.createLinearGradient(0,0,W*.62,0);sh.addColorStop(0,'rgba(8,12,20,.78)');sh.addColorStop(1,'rgba(8,12,20,0)');c.fillStyle=sh;c.fillRect(0,0,W*.62,H);
+  var sb=c.createLinearGradient(0,H*.62,0,H);sb.addColorStop(0,'rgba(8,12,20,0)');sb.addColorStop(1,'rgba(8,12,20,.55)');c.fillStyle=sb;c.fillRect(0,H*.62,W,H*.38);
+};
+
+/* ---------- 정리 카드 ---------- */
+var EC2=[null,null,null],ET2=[0,0,0];
+function endC(i,w,h){if(!EC2[i]){
+  if(i===0){EC2[0]=ST2.makeCloud({x0:10,y0:10,x1:w-10,y1:h-10,air:60,v:110,tau:.22,ra:3.5,ro:6.5});EC2[0].release(w/2,h/2,40,6)}
+  if(i===1){EC2[1]=ST2.makeCloud({x0:10,y0:10,x1:w-10,y1:h-10,air:70,v:110,tau:.22,ra:3.5,ro:6.5});EC2[1].release(w/2,h/2,26,6);EC2[1].track()}
+  if(i===2){EC2[2]=[0,1,2].map(function(k){var x0=8+k*(w-16)/3,x1=x0+(w-16)/3-8;var C=ST2.makeCloud({x0:x0,y0:44,x1:x1,y1:h-10,air:k===1?22:0,v:[30,90,110][k],tau:[.05,.2,0][k],ra:3,ro:5});C.release((x0+x1)/2,(44+h-10)/2,24,4);C.k=k;return C})}
+  } return EC2[i]}
+function endDt(i,t){var dt=Math.min(.05,Math.max(0,t-ET2[i]));ET2[i]=t;return dt}
+END=[
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var C=endC(0,w,h),dt=endDt(0,t);C.step(dt);if(t%12<dt){EC2[0]=null}C.draw(c,{airCol:'rgba(200,210,224,.45)'});tag(c,'모든 방향으로 퍼짐 · 확산',w/2,36,'#ffd60a',22)},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var C=endC(1,w,h),dt=endDt(1,t);C.step(dt);if(t%10<dt){EC2[1]=null}C.draw(c,{airCol:'rgba(200,210,224,.45)'});tag(c,'부딪힐 때마다 방향이 바뀜',w/2,36,'#ffd60a',22);label(c,'바람 없음',w-16,h-14,'rgba(255,255,255,.6)',16,'right',700)},
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var A=endC(2,w,h),dt=endDt(2,t),nm=['물','공기','진공'];
+    A.forEach(function(C,k){var o=C.o;if(k===0){c.fillStyle='rgba(60,140,220,.35)';c.fillRect(o.x0,o.y0,o.x1-o.x0,o.y1-o.y0);c.fillStyle='rgba(120,180,240,.35)';for(var yy=o.y0+7;yy<o.y1;yy+=13)for(var xx=o.x0+7+(yy%2)*3;xx<o.x1;xx+=13){c.beginPath();c.arc(xx+Math.sin(t*6+yy+xx)*1.5,yy,5,0,6.2832);c.fill()}}else if(k===2){c.fillStyle='#05070b';c.fillRect(o.x0,o.y0,o.x1-o.x0,o.y1-o.y0)}
+      C.step(dt);C.draw(c,{airCol:'rgba(200,210,224,.5)',col:['#e7b8ff','#8a3fd1']});c.strokeStyle='rgba(220,235,255,.7)';c.lineWidth=2;c.strokeRect(o.x0,o.y0,o.x1-o.x0,o.y1-o.y0);label(c,nm[k],(o.x0+o.x1)/2,30,'#fff',20,'center',800)});
+    if(t%9<dt)EC2[2]=null}
+];
+window.END_ENTER=function(){EC2=[null,null,null];ET2=[0,0,0]};
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="state-games.js?v=20261219r2"></script>
+<script src="../../coverfx.js?v=20261219r2"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261219r2"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

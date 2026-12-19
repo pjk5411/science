@@ -88,7 +88,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '젖은 운동장이 마르는 까닭, 거름종이의 향수를 햇빛·그늘로 옮기며 저울 숫자 비교, 돋보기로 표면 입자 보기, 마개로 막은 플라스크의 에탄올(질량 그대로), 증발의 뜻과 예 · 게임 증발일까?(확신 걸기) · 도전 접시와 컵 · 정리 카드'}
+DESC = {1: '젖은 운동장이 마르는 까닭, 거름종이의 향수를 햇빛·그늘로 옮기며 저울 숫자 비교, 돋보기로 표면 입자 보기, 마개로 막은 플라스크의 에탄올(질량 그대로), 증발의 뜻과 예 · 게임 증발일까?(확신 걸기) · 도전 접시와 컵 · 정리 카드',
+        2: '부엌의 팝콘 냄새, 위에서 본 교실에서 팝콘 통을 놓고 손 든 차례 보기(바람 없음·창문 열림 비교), 냄새 입자가 부딪히며 모든 방향으로 퍼지는 모습, 물·공기·진공에서 퍼진 폭 비교, 생활 속 확산 · 게임 냄새 출발점 찾기(사건 추리) · 서술 도시가스 · 도전 찬물과 뜨거운 물'}
 cards = ''
 for f in sorted((R / 'g1' / 'state' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))

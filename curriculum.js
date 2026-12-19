@@ -93,6 +93,7 @@ export const UNITS = [
     // 8차시로 만드는 중(선생님 결정 2026-12-18). 만든 차시만 적어요.
     lessons: [
       { id: 'state-1', n: 1, title: '증발', std: ['9과04-01'] },
+      { id: 'state-2', n: 2, title: '확산', std: ['9과04-01'] },
     ],
   },
   {
