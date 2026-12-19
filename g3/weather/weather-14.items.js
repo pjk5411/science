@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 14차시 「일기도 해석」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson14.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261218a14';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261219a14';
 
 export const LESSON_ID = 'weather-14';
 export const LESSON_TITLE = '날씨와 기후 변화 14차시 · 일기도와 위성·레이더 영상 해석';
