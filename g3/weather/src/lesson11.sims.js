@@ -74,7 +74,7 @@ scene('sc-intro','#introCv',function(c,W,H,t,st){
 /* 개념 · 기단과 성질을 정하는 두 가지 */
 scene('sc-amass','#amassCv',function(c,W,H,t,st){
   c.fillStyle='#0d1520';c.fillRect(0,0,W,H);var M=WX11.drawMap(c,20,60,1,{words:st>=2});
-  label(c,'간단히 그린 지도',24,44,'rgba(255,255,255,.7)',17,'left',700);
+  label(c,'동아시아 지도',24,44,'rgba(255,255,255,.7)',17,'left',700);
   if(st>=1&&st<3){var o=M(200,140),r=120+Math.sin(t*1.5)*4;var g=c.createRadialGradient(o[0],o[1],10,o[0],o[1],r);g.addColorStop(0,'rgba(140,200,255,.75)');g.addColorStop(1,'rgba(90,184,255,0)');c.fillStyle=g;c.beginPath();c.arc(o[0],o[1],r,0,6.2832);c.fill();
     for(var k=0;k<6;k++){var yy=o[1]+60-((t*30+k*20)%90);arrow(c,o[0]-80+k*32,o[1]+96,o[0]-80+k*32,yy+20,'rgba(255,255,255,.35)',3)}
     tag(c,'오래 머문 공기 덩어리',o[0],o[1]-6,'#bfe6ff',22);tag(c,'아래 땅의 성질을 닮아 가요',o[0],o[1]+150,'#fff',19)}
@@ -89,7 +89,7 @@ scene('sc-amass','#amassCv',function(c,W,H,t,st){
 /* 개념 · 우리나라에 영향을 주는 기단 */
 scene('sc-korea','#koreaCv',function(c,W,H,t,st){
   c.fillStyle='#0d1520';c.fillRect(0,0,W,H);var M=WX11.drawMap(c,190,60,1,{lat:false}),k0=M(WX11.KOR[0],WX11.KOR[1]),e=M(WX11.EAST[0],WX11.EAST[1]);
-  label(c,'간단히 그린 지도',194,44,'rgba(255,255,255,.7)',17,'left',700);
+  label(c,'동아시아 지도',194,44,'rgba(255,255,255,.7)',17,'left',700);
   var show={S:st>=1,P:st>=1,O:st>=2,Y:st>=3},tagS={S:'겨울',O:'늦봄~초여름 · 동해안',Y:'봄 · 가을',P:'여름'};
   WX11.AM.forEach(function(a){if(!show[a.k])return;var o=M(a.at[0],a.at[1]),to=a.k==='O'?[e[0]+8,e[1]]:k0,ph=(Math.sin(t*2)+1)/2;
     var g=c.createRadialGradient(o[0],o[1],8,o[0],o[1],110);g.addColorStop(0,a.col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.55;c.fillStyle=g;c.beginPath();c.arc(o[0],o[1],110,0,6.2832);c.fill();c.globalAlpha=1;

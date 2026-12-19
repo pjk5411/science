@@ -227,19 +227,70 @@ END_TIGHT = ('''
 
 import re as _re
 
+def _div_end(sec, i):
+    """sec[i] 에서 시작하는 <div ...> 의 짝이 되는 </div> 끝 위치"""
+    d = 0
+    for m in _re.finditer(r'<div\b|</div>', sec[i:]):
+        d += 1 if m.group(0) == '<div' else -1
+        if d == 0:
+            return i + m.end()
+    return len(sec)
+
+
+WIDE_CSS = """
+  <style>.wxfoot{display:flex;flex-direction:column;gap:8px}
+  .wxfoot>.mute{font-size:22px!important;line-height:1.3!important}
+  .wxstack{display:grid;grid-template-columns:1fr!important}
+  .wxstack>.card{grid-area:1/1;align-self:start}
+  .wxstack>.card>div{font-size:26px!important;line-height:1.32!important}
+  .wxstack>.card.st.on~.card.st.on{opacity:0!important;pointer-events:none}</style>"""
+
+
 def widen_sim(body):
-    """시뮬레이션 장면(그림판 data-sc=.80)을 더 크게: 그림판 896→1064 폭, 오른쪽 칸은 좁히고, 설명·힌트 줄은 아래로 (2026-12-17)"""
+    """시뮬레이션 장면(그림판 data-sc=.80)을 더 크게 (2026-12-17)
+    2026-12-19 겹침 고침: 그림판 .87(974×661, 아래 끝 869), 오른쪽 칸은 무대 y 850 위에서 끝(쪽수·도구 버튼 자리 비움),
+    설명 줄과 힌트·정답 카드는 그림판 아래 한 묶음(.wxfoot)으로 차례로 쌓고, 힌트·정답은 한 칸에 겹쳐 새 카드가 앞 카드를 가림(.wxstack)."""
     def one(m):
         sec = m.group(0)
         if 'data-sc=".80"' not in sec:
             return sec
-        sec = sec.replace('data-sc=".80" style="left:190px;top:226px;', 'data-sc=".95" style="left:100px;top:208px;')
-        sec = _re.sub(r'left:1110px;top:(\d+)px;width:690px', lambda q: 'left:1180px;top:%dpx;width:630px' % (int(q.group(1)) - 18), sec)
-        sec = sec.replace('width:630px;height:624px', 'width:630px;height:722px')
-        sec = _re.sub(r'left:190px;top:(?:830|848|858|870)px;width:(?:700|880|900|1390)px', 'left:100px;top:934px;width:1064px', sec)
-        sec = sec.replace('left:190px;top:930px;width:1390px', 'left:100px;top:972px;width:1064px')
+        sec = sec.replace('data-sc=".80" style="left:190px;top:226px;', 'data-sc=".87" style="left:100px;top:208px;')
+        sec = _re.sub(r'left:1110px;top:(\d+)px;width:690px', lambda q: 'left:1110px;top:%dpx;width:700px' % (int(q.group(1)) - 18), sec)
+        sec = sec.replace('width:700px;height:624px', 'width:700px;height:642px')
+        foot = []
+        for pat in (r'<div class="abs mute" style="left:190px;top:(?:830|848|858|870)px;width:(?:700|880|900|1390)px;?',
+                    r'<div class="abs nonav" style="left:190px;top:(?:848|870|930)px;width:1390px;display:grid;grid-template-columns:[^;"]+;'):
+            q = _re.search(pat, sec)
+            if not q:
+                continue
+            e = _div_end(sec, q.start())
+            foot.append((q.start(), e))
+        if not foot:
+            return sec
+        foot.sort()
+        parts = []
+        for st, e in foot:
+            d = sec[st:e]
+            if 'display:grid' in d:
+                inner_s = d.index('>') + 1
+                cards, j = [], inner_s
+                while True:
+                    k = d.find('<div class="card', j)
+                    if k < 0 or k >= len(d) - 6:
+                        break
+                    ke = _div_end(d, k)
+                    cards.append(d[k:ke]); j = ke
+                d = '<div class="wxstack" style="gap:0">' + ''.join(reversed(cards)) + '</div>'
+            else:
+                d = _re.sub(r'^<div class="abs mute" style="[^"]*"', '<div class="mute"', d)
+            parts.append(d)
+        for st, e in reversed(foot):
+            sec = sec[:st] + sec[e:]
+        blk = '<div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px">' + ''.join(parts) + '</div>'
+        sec = sec.replace('</section>', '  ' + blk + '\n</section>')
         return sec
-    return _re.sub(r'<section\b.*?</section>', one, body, flags=_re.S)
+    out = _re.sub(r'<section\b.*?</section>', one, body, flags=_re.S)
+    return out + (WIDE_CSS if '.wxfoot' in out else '')
 
 
 def build_scenes(m, body):
