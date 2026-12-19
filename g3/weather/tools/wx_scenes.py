@@ -290,7 +290,7 @@ def widen_sim(body):
         sec = sec.replace('</section>', '  ' + blk + '\n</section>')
         return sec
     out = _re.sub(r'<section\b.*?</section>', one, body, flags=_re.S)
-    return out + (WIDE_CSS if '.wxfoot' in out else '')
+    return out + (WIDE_CSS if 'wxfoot' in out else '')
 
 
 def build_scenes(m, body):
