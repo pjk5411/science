@@ -201,6 +201,14 @@ export const UNITS = [
     ],
   },
   {
+    id: 'ocean', grade: 3, course: '과학3', no: 3, title: '수권과 해수의 순환', area: '지구와 우주', dir: 'g3/ocean/',
+    standards: ['9과18-01', '9과18-02', '9과18-03'],
+    // 8차시 구성(선생님 결정 2026-12-20). 차시를 만들 때마다 차례로 더해요
+    lessons: [
+      { id: 'ocean-1', n: 1, title: '수권의 분포', std: ['9과18-01'], page: 'lesson1.html' },
+    ],
+  },
+  {
     // 특별 단원(교육과정 밖). 학년 목록에는 안 나오고(grade 0), 수업 목록의 「특별 · 양자역학」 줄에서 열어요.
     // 학생 앱 연결: 화면 quantum/lessonN.html · 문항 quantum/quantum-N.items.js. 새 장을 만들면 여기에 한 줄 더해요.
     id: 'quantum', grade: 0, course: '특별', no: 0, title: '양자역학', area: '운동과 에너지', dir: 'quantum/',
