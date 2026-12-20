@@ -212,6 +212,7 @@ export const UNITS = [
       { id: 'ocean-2', n: 2, title: '수자원과 지하수', std: ['9과18-01'], page: 'lesson2.html' },
       { id: 'ocean-3', n: 3, title: '위도와 깊이에 따른 해수의 온도', std: ['9과18-02'], page: 'lesson3.html' },
       { id: 'ocean-4', n: 4, title: '해수의 연직 수온 분포 실험', std: ['9과18-02'], page: 'lesson4.html' },
+      { id: 'ocean-5', n: 5, title: '해수의 염류와 염분', std: ['9과18-02'], page: 'lesson5.html' },
     ],
   },
   {
