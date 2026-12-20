@@ -1,5 +1,5 @@
 // 수권과 해수의 순환 5차시 「해수의 염류와 염분」에서 학생 기기로 보내는 활동과 정답 (g3/ocean/tools/build_ocean.py 가 g3/ocean/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261220o5';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261220o5b';
 
 export const LESSON_ID = 'ocean-5';
 export const LESSON_TITLE = '수권과 해수의 순환 5차시 · 해수의 염류와 염분';
