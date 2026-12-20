@@ -161,6 +161,7 @@ export const UNITS = [
       { id: 'property-1', n: 1, title: '물질의 특성과 밀도', std: ['9과08-01'], page: 'lesson1.html' },
       { id: 'property-2', n: 2, title: '용해와 용해도', std: ['9과08-01'], page: 'lesson2.html' },
       { id: 'property-3', n: 3, title: '기체의 용해도', std: ['9과08-01'], page: 'lesson3.html' },
+      { id: 'property-4', n: 4, title: '녹는점과 끓는점', std: ['9과08-01'], page: 'lesson4.html' },
     ],
   },
   {
