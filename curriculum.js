@@ -208,6 +208,7 @@ export const UNITS = [
     lessons: [
       { id: 'ocean-1', n: 1, title: '수권의 분포', std: ['9과18-01'], page: 'lesson1.html' },
       { id: 'ocean-2', n: 2, title: '수자원과 지하수', std: ['9과18-01'], page: 'lesson2.html' },
+      { id: 'ocean-3', n: 3, title: '위도와 깊이에 따른 해수의 온도', std: ['9과18-02'], page: 'lesson3.html' },
     ],
   },
   {

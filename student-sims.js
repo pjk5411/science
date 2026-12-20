@@ -1095,10 +1095,10 @@ function loadOc(k) {
   if (window['OC' + k]) return Promise.resolve();
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
-      const sc = document.createElement('script');
-      sc.src = './g3/ocean/oc' + k + '-core.js?v=20261220o2';
-      sc.onload = res; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); };
-      document.head.appendChild(sc);
+      const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261220o3', res);
+      /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */
+      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261220o3', core); else core();
     });
   }
   return OC_LOAD[k];
@@ -1147,6 +1147,9 @@ export const SIMS = {
   'sim-oc-ground': ocSim(1, 'createGround', '돋보기를 끌어 단면 여러 곳에 놓고, 오른쪽 큰 원에서 무엇이 보이는지 봐요. 다섯 곳 이상 들여다봐요.'),
   'sim-oc-uses': ocSim(2, 'createUses', '아래 물 카드를 끌어 마을의 쓰는 곳에 놓아요. 놓으면 쓰이는지 바로 기록이 나와요. 해수도 꼭 놓아 봐요.'),
   'sim-oc-well': ocSim(2, 'createWell', '위에서 비와 땅 표면을 고르고, 노란 펌프 손잡이를 위로 끌어 퍼 올릴 양을 정한 뒤 [10년 흐르게 하기]를 눌러요. 조건을 바꿔 세 번 이상 해 봐요.'),
+  'sim-oc-sst': ocSim(3, 'createSST', '노란 수온계를 끌어 바다 위에 놓아요. 저위도·중위도·고위도 바다를 모두 다섯 곳 넘게 재요.'),
+  'sim-oc-beam': ocSim(3, 'createBeam', '손잡이를 위아래로 끌어 햇빛 다발을 옮기고 손을 떼요. 적도, 중위도, 고위도를 모두 비춰 봐요.'),
+  'sim-oc-dive': ocSim(3, 'createDive', '수온계를 아래로 끌어 여러 깊이의 수온을 재고, [층 나누기]로 경계선 두 개를 놓아 [확인하기]를 눌러요.'),
   'sim-oc-spill': ocSim(2, 'createSpill', '오염 물질 통을 끌어 하천에 한 번, 땅 위에 한 번 놓아요. 퍼지는 빠르기와 남아 있는 시간을 비교해요.'),
   'sim-wx-layers': wxSim(14, 'createLayers', '지도 가운데 노란 칸막이를 좌우로 끌어 일기도와 위성·레이더 영상을 겹쳐요. 위 단추로 오른쪽 자료를 바꿔요. 노란 관측 핀을 도시에 놓고 기압·구름·비를 모두 읽은 뒤 맑음·흐림·비를 골라요. 세 곳 이상!'),
   'sim-wx-ftank': wxSim(12, 'createTank', '주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 파란 찬물이 어디로 가는지 봐요. 온도 차를 바꿔 다시 해 봐요.'), 'sim-wx-front': wxSim(12, 'createFront', '위 단추로 찬 공기나 따뜻한 공기가 밀고 들어올 때를 고르고, 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 하고 비가 온 때와 넓이, 기온을 비교해요.'), 'sim-wx-occ': wxSim(12, 'createOcc', '따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요. 폐색 전선과 정체 전선을 모두 만들어요.'),

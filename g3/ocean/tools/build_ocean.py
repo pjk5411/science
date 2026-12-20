@@ -80,7 +80,7 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); im
 out = cover_tags.add(out, V)
 (R / 'g3' / 'ocean' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('ocean/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-for _f in SRC.glob('*-core.js'):
+for _f in list(SRC.glob('*-core.js')) + [SRC / 'oc-world.js']:
     (R / 'g3' / 'ocean' / _f.name).write_text(_f.read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 게임 모음 ocean-games.js = 공통 엔진(앞) + src/games/*.js + 장면 연결(뒤) ----------
@@ -92,7 +92,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
 
 # ---------- 차시 목록 ----------
 DESC = {1: '바다 쓰레기는 왜 한곳에 모일까(단원 문제), 겉보기에 같은 두 물을 증발 접시로 구별, 수권을 이루는 다섯 가지 물, 기준을 바꿔 가며 물 카드 분류, 지구의 물 1만 방울 나누기, 돋보기로 보는 지하수 · 게임 이 물은 누구?(사건 추리) · 서술 물이 많은데 왜 부족할까 · 도전 빙하가 녹으면 · 정리 카드',
-        2: '틀어 둔 수돗물, 수자원과 생활·농업·공업 용수, 물 카드를 쓰는 곳에 잇는 물 쓰임 지도, 바로 쓸 수 있는 담수 100칸(지하수 98.7 %), 비·땅 표면·펌프를 바꾸는 마을 우물 단면, 하천과 땅속의 오염 비교, 빗물 저금통, 실천 공유판 · 게임 마을 우물 지키기(손맛 조준) · 서술 빗물 저금통 · 도전 해수 담수화 · 정리 카드'}
+        2: '틀어 둔 수돗물, 수자원과 생활·농업·공업 용수, 물 카드를 쓰는 곳에 잇는 물 쓰임 지도, 바로 쓸 수 있는 담수 100칸(지하수 98.7 %), 비·땅 표면·펌프를 바꾸는 마을 우물 단면, 하천과 땅속의 오염 비교, 빗물 저금통, 실천 공유판 · 게임 마을 우물 지키기(손맛 조준) · 서술 빗물 저금통 · 도전 해수 담수화 · 정리 카드',
+        3: '해파리의 말(더 깊은 곳으로), 수온계를 끌어 재는 세계 해수면 수온 지도와 등수온선, 손전등 햇빛 다발로 보는 위도별 태양 에너지(거리 아님), 혼합층·수온 약층·심해층, 수온계를 내려 깊이별 수온 그래프 그리고 층 나누기 · 게임 바다 수온 탐정(사건 추리) · 서술 적도가 따뜻한 까닭 · 도전 심해층 수온이 위도와 관계없는 까닭 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g3' / 'ocean' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
