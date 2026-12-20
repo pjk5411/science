@@ -147,3 +147,6 @@ END=[
     label(c,'채워지는 만큼만 쓰면 지하수면이 지켜져요',w/2,268,'#fff',19,'center',800)}
 ];
 }catch(e){console.error(e)}
+
+/* 표지 배경 그림(COVER)·정리 카드 그림(END) 돌리기 (oc-common.js runScenes) */
+runScenes();

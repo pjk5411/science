@@ -137,3 +137,6 @@ END=[
     label(c,'담수만 크게 본 모습',X,Y-18,'rgba(255,255,255,.75)',20,'left',800)}
 ];
 }catch(e){console.error(e)}
+
+/* 표지 배경 그림(COVER)·정리 카드 그림(END) 돌리기 (oc-common.js runScenes) */
+runScenes();

@@ -95,8 +95,11 @@ END=[
     label(c,'저위도일수록 따뜻해요',248,h-12,'#fff',18,'center',800)},
   function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);OC3.column(c,20,20,w-180,h-40,t,3,{mix:.2});
     tag(c,'혼합층',w-80,56,'#ffd60a',17);tag(c,'수온 약층',w-80,140,'#ff9f8a',17);tag(c,'심해층',w-80,230,'#7cf29a',17)},
-  function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);var X=60,Y=30,GW=380,GH=230;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(X,Y,GW,GH);
+  function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);var X=90,Y=30,GW=370,GH=230;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(X,Y,GW,GH);
     var u=Math.min(1,t/1.6);c.strokeStyle='#7cc4ff';c.lineWidth=4;c.beginPath();for(var k=0;k<=60*u;k++){var d=k/60*3000,T=OC3.prof('mid',d),y=Y+(d<=200?d*.35:d<=1000?70+(d-200)*.15:190+(d-1000)*.02),x=X+T/30*GW;if(k)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke();
     label(c,'수온 →',X+GW,Y-8,'#c8d2dc',16,'right',800);label(c,'깊이 ↓',X-6,Y+GH,'#c8d2dc',16,'right',800)}
 ];
 }catch(e){console.error(e)}
+
+/* 표지 배경 그림(COVER)·정리 카드 그림(END) 돌리기 (oc-common.js runScenes) */
+runScenes();
