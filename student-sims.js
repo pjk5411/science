@@ -1096,9 +1096,9 @@ function loadOc(k) {
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
       const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
-      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261220o6', res);
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261220o7', res);
       /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */
-      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261220o6', core); else core();
+      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261220o7', core); else core();
     });
   }
   return OC_LOAD[k];
@@ -1163,6 +1163,9 @@ export const SIMS = {
   'sim-oc-lat': ocSim(5, 'createLat', '노란 위도 자를 위아래로 끌어 증발량과 강수량을 읽고 [이 위도 기록하기]를 눌러요. 적도 근처, 위도 20~30°, 50° 넘는 곳을 기록한 뒤 [염분 지도 보기]를 눌러요.'),
   'sim-oc-seas': ocSim(6, 'createSeas', '노란 측정기를 끌어 관측소에 놓으면 표에 수온과 염분이 적혀요. 아홉 곳을 모두 잰 뒤 [바다별로 비교하기], [주변 지형 보기]를 눌러요.'),
   'sim-oc-river': ocSim(6, 'createRiver', '오른쪽 수문 손잡이로 강물 양을 바꾸고, 측정기를 하구 근처와 먼바다에 놓아 [기록하기]를 눌러요. 세 번 넘게 기록하면 [염분 색 보기]를 눌러요.'),
+  'sim-oc-fan': ocSim(7, 'createFan', '선풍기를 끌어 수조 둘레에 놓고 [바람 켜기]를 눌러요. 선풍기 자리를 바꾸고, 바람을 꺼 보고, 벽돌(육지)도 넣어 봐요.'),
+  'sim-oc-gyre': ocSim(7, 'createGyre', '노란 손잡이 두 개를 옆으로 끌어 바람을 불어요. 바닷물이 돌기 시작하면 [기록하기]를 눌러요. 바람을 바꿔 세 번 넘게 기록한 뒤 [실제 바람과 해류 보기]를 눌러요.'),
+  'sim-oc-warm': ocSim(7, 'createWarm', '수온계를 끌어 서쪽(일본 근처)과 동쪽(북아메리카 근처)을 같은 위도에서 재고 [기록하기]를 눌러요. [수온 지도 보기] 뒤에 「난류」「한류」 카드를 해류에 붙여요.'),
   'sim-wx-layers': wxSim(14, 'createLayers', '지도 가운데 노란 칸막이를 좌우로 끌어 일기도와 위성·레이더 영상을 겹쳐요. 위 단추로 오른쪽 자료를 바꿔요. 노란 관측 핀을 도시에 놓고 기압·구름·비를 모두 읽은 뒤 맑음·흐림·비를 골라요. 세 곳 이상!'),
   'sim-wx-ftank': wxSim(12, 'createTank', '주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 파란 찬물이 어디로 가는지 봐요. 온도 차를 바꿔 다시 해 봐요.'), 'sim-wx-front': wxSim(12, 'createFront', '위 단추로 찬 공기나 따뜻한 공기가 밀고 들어올 때를 고르고, 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 하고 비가 온 때와 넓이, 기온을 비교해요.'), 'sim-wx-occ': wxSim(12, 'createOcc', '따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요. 폐색 전선과 정체 전선을 모두 만들어요.'),
   'sim-wx-hemi': wxSim(10, 'createHemi', '초록 손잡이를 끌어 주사기로 반구 안 공기를 빼요. 노란 손을 오른쪽으로 끌어 반구를 떼요. 보라 ↻를 끌어 장치를 돌린 뒤 다시 해 봐요.'), 'sim-wx-baro': wxSim(10, 'createBaro', '관 아래 손가락을 끌어 떼서 수은 기둥을 만들어요. 주황 위치 표시를 끌어 산을 오르내리며 수은 기둥 높이를 재요. 관 끝을 끌어 기울여도 봐요.'), 'sim-wx-tank': wxSim(10, 'createTank', '등 켜기를 누르고 모래와 물의 온도를 봐요. 10분쯤 지나면 바람막이를 위로 끌어 빼고 향 연기가 어디로 가는지 봐요.'), 'sim-wx-coast': wxSim(10, 'createCoast', '위쪽 해를 좌우로 끌어 시각을 바꿔요. 손을 떼면 지금 부는 바람의 이름을 골라요. 해풍과 육풍을 모두 찾아요.'),
