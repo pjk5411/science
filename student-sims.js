@@ -1080,7 +1080,7 @@ function loadSt(k) {
   if (!ST_LOAD[k]) {
     ST_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/state/st' + k + '-core.js?v=20261220b';
+      sc.src = './g1/state/st' + k + '-core.js?v=20261220c';
       sc.onload = res; sc.onerror = () => { ST_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1139,6 +1139,8 @@ export const SIMS = {
   'sim-st-map': stSim(4, 'createMap', '시료를 끌어 고체·액체·기체 칸으로 옮겨요. 놓은 뒤 변화 이름과 입자 모형이 어떻게 달라지는지 기록을 비교해요.'),
   'sim-st-sort': stSim(4, 'createSort', '생활 속 사례 카드를 끌어 알맞은 이름 상자에 놓아요. 놓은 뒤 맞는지 기록이 나와요.'),
   'sim-st-dry': stSim(5, 'createDry', '드라이아이스를 끌어 봉지에 넣어요. 저울의 숫자와 봉지, 입자 모형이 시간이 지나며 어떻게 되는지 기록이 나와요.'),
+  'sim-st-heat': stSim(6, 'createHeat', '얼음 컵을 끌어 뜨거운 물에 넣어요. 온도 센서의 숫자와 그래프, 입자 모형, 받은 열의 쓰임이 시간에 따라 어떻게 달라지는지 기록이 나와요.'),
+  'sim-st-curve': stSim(6, 'createCurve', '이름 카드를 끌어 가열 곡선의 알맞은 구간에 놓아요. 맞게 놓으면 기록이 쌓여요.'),
   'sim-st-vol': stSim(5, 'createVol', '시료를 끌어 고체·액체·기체 칸으로 옮겨요. 놓은 뒤 부피와 질량 기록이 나와요.'),
   'sim-oc-sort': ocSim(1, 'createSort', '위에서 기준(상태·맛·있는 곳)을 고르고, 물 카드 다섯 장을 알맞은 상자에 끌어 넣은 뒤 [확인하기]를 눌러요. 기준을 바꿔 다시 해 봐요.'),
   'sim-oc-drops': ocSim(1, 'createDrops', '노란 손잡이 ①②③을 끌어 1만 방울을 네 가지로 나눠 예상하고 [정답 보기]를 눌러요. [담수만 크게 보기]도 눌러 봐요.'),

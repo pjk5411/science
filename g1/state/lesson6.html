@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>물질의 상태 변화 6차시 · 열 흡수</title>
+<meta name="lesson" content="state-6">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 물질의 상태 변화 단원 6차시 · g1/state/tools/build_state.py 가 만든 파일이에요. 고칠 때는 g1/state/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 6차시 열 흡수">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 1학년 · Ⅳ. 물질의 상태 변화 · 6차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">달고나 국자 위<br>설탕이 녹아요</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">얼음을 계속 가열하면 온도는 어떻게 변할까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">국자 위의 설탕이 불 위에서 천천히 녹아요. 고체가 액체로 변하는 동안 열은 어떻게 쓰일까요? 오늘은 얼음을 가열하며 온도가 어떻게 변하는지 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">고체가 녹는 동안 온도는 계속 높아진다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">융해가 일어날 때 열에너지를 흡수한다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">열에너지를 흡수하면 온도는 항상 높아진다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">고체가 액체로 변할 때 입자 배열이 불규칙해진다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">열을 흡수하는 상태 변화가 일어날 때 온도와 입자 배열은 어떻게 될까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">얼음의 가열 곡선을 읽고, 녹는 동안 온도가 일정함을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">융해·기화·승화가 열을 흡수하는 변화이며 받은 열이 입자 배열을 불규칙하게 만드는 데 쓰임을 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 열을 흡수하는 상태 변화가 일어날 때 온도와 입자 배열은 어떻게 될까? (1단계) 첫째, 얼음의 가열 곡선을 읽고, 녹는 동안 온도가 일정함을 설명할 수 있다. (2단계) 둘째, 융해·기화·승화가 열을 흡수하는 변화이며 받은 열이 입자 배열을 불규칙하게 만드는 데 쓰임을 설명할 수 있다.</div>
+</section>
+<!-- ============ 6 · 도입 · 달고나 ============ -->
+<section class="scene s-dark" id="sc-intro" data-title="6 · 도입 · 달고나" data-sec="6">
+  <div class="head"><div class="tag">6 열 흡수 · 생각 열기</div><h1>달고나를 만들 때 설탕을 가열하는 까닭은?</h1></div>
+  <canvas id="introCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">①</b> 달고나는 <b>설탕</b>을 국자에 올려 <b>불</b> 위에서 만들어요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">②</b> 가열하면 고체인 설탕이 점점 녹아 <b>액체</b>가 돼요. 이런 변화가 <b>융해</b>예요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">③</b> 설탕을 녹이려면 왜 <b>가열</b>해야 할까요? 가열하는 동안 열은 어떻게 쓰일까요?</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35">얼음도 가열하면 녹아요. 얼음을 가열하면 <b>온도</b>는 어떻게 변할까요?</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 달고나는 설탕을 국자에 올려 불 위에서 만들어요. (2단계) 가열하면 고체인 설탕이 점점 녹아 액체가 돼요. 이런 변화가 융해예요. (3단계) 설탕을 녹이려면 왜 가열해야 할까요? 가열하는 동안 열은 어떻게 쓰일까요? (4단계) 얼음도 가열하면 녹아요. 얼음을 가열하면 온도는 어떻게 변할까요? 예상해 보고 실험으로 확인해 봐요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">국자 위 설탕이에요. 시간은 빠르게 보여 줘요.</div></div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="6 · 예상하기 · 얼음을 가열하면 온도는" data-sec="6" data-push="predict-state6">
+  <div class="head"><div class="tag">6 열 흡수 · 예상하기</div><h1>얼음을 가열하면 온도는?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">얼음이 녹는 동안 온도는?</span><span class="qa acc" style="font-size:34px">일정하다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">얼음이 모두 녹은 뒤 계속 가열하면 온도는?</span><span class="qa acc" style="font-size:34px">다시 올라간다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">얼음이 녹는 동안 입자의 배열은?</span><span class="qa acc" style="font-size:34px">불규칙적으로 변한다</span></div><div class="lv" data-k="C"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">D</b><span style="flex:1">버터가 녹아 액체가 될 때 열에너지는?</span><span class="qa acc" style="font-size:34px">흡수한다</span></div><div class="lv" data-k="D"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험하기 전에 먼저 예상해 봐요. 얼음이 녹는 동안 온도는 어떻게 될까요? 모두 녹은 뒤에 계속 가열하면 온도는 어떻게 될까요? 녹는 동안 입자의 배열은 어떻게 될까요? 버터가 녹을 때 열에너지는 어떻게 될까요? 각자 생각을 정하고 정답 보기를 눌러 확인해요.</div>
+</section>
+
+
+<!-- ============ 6 · 개념 · 열을 흡수하는 상태 변화 ============ -->
+<section class="scene s-dark" id="sc-conc" data-title="6 · 개념 · 열을 흡수하는 상태 변화" data-sec="6">
+  <div class="head"><div class="tag">6 열 흡수 · 개념</div><h1>고체가 녹을 때 열은 어떻게 될까요?</h1></div>
+  <canvas id="concCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ff9f0a">열 흡수</b> · 융해, 기화, 고체에서 기체로의 승화는 열에너지를 <b>흡수</b>해요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#bf5af2">배열 변화</b> · 열을 흡수하면 입자 배열이 <b>불규칙</b>해지고, 움직일 수 있는 범위가 늘어나요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">온도 일정</b> · 녹는 동안, 끓는 동안은 받은 열이 <b>배열을 바꾸는 데</b> 쓰여서 온도가 일정해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">다시 올라가요</b> · 모두 변한 뒤에 열을 계속 받으면 <b>온도가 다시 높아져요</b>.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 융해, 기화, 그리고 고체에서 기체로의 승화는 열에너지를 흡수하는 상태 변화예요. (2단계) 열을 흡수하면 입자 배열이 불규칙해지고, 입자가 움직일 수 있는 범위가 늘어나요. (3단계) 시간에 따른 온도를 나타낸 그래프를 가열 곡선이라고 해요. 녹는 동안과 끓는 동안은 받은 열이 입자 배열을 바꾸는 데 쓰여서 온도가 일정해요. (4단계) 모두 변한 뒤에 열을 계속 받으면 온도가 다시 높아져요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">세 모형 모두 같은 입자 36개예요. 입자 크기와 기체의 듬성한 정도는 과장했어요. 곡선은 모양만 나타낸 그림이에요.</div></div>
+</section>
+
+<!-- ============ 6 · 실험 · 얼음 중탕 ============ -->
+<section class="scene s-dark" id="sc-heat" data-title="6 · 실험 · 얼음 중탕" data-sec="6" data-push="sim-heat">
+  <div class="head"><div class="tag">6 열 흡수 · 탐구</div><h1>얼음 컵을 뜨거운 물에 넣어 봐요</h1></div>
+  <canvas id="heatCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 얼음 컵을 끌어 뜨거운 물에 넣어요.<br>② 온도 센서의 숫자와 그래프를 지켜봐요.<br>③ 입자 모형과 받은 열의 쓰임도 비교해요.<br>④ 느리면 [빨리 감기]를 눌러요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="heatRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="heatClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="heatLog" style="flex:1;min-height:0;overflow:auto;margin-top:6px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">얼음 중탕 실험이에요. 얼음과 온도 센서가 얼어 있는 컵을 끌어서 뜨거운 물에 넣어요. 그러면 온도 센서의 숫자와 그래프가 나타나요. 입자 모형이 어떻게 변하는지, 받은 열이 어디에 쓰이는지 함께 지켜봐요. 시간이 오래 걸리면 빨리 감기를 눌러요. 뜨거운 물에 화상을 입지 않게 조심해요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">온도 센서는 얼음 속에 얼려 둔 끝부분의 온도를 재요. 시간·떨림의 세기·열의 쓰임 막대는 모형값이고 과장했어요. 뜨거운 물에 화상을 입지 않게 조심해요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">녹는 동안 온도는 0 °C 그대로예요. 받은 열이 입자 배열을 바꾸는 데 쓰여요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 그래프가 평평한 동안 입자 모형은 어떻게 되고 있나요?</div></div></div></div>
+</section>
+
+<!-- ============ 6 · 활동 · 가열 곡선 읽기 ============ -->
+<section class="scene s-dark" id="sc-curve" data-title="6 · 활동 · 가열 곡선 읽기" data-sec="6" data-push="sim-curve">
+  <div class="head"><div class="tag">6 열 흡수 · 탐구</div><h1>가열 곡선을 읽어 봐요</h1></div>
+  <canvas id="curveCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 아래의 이름 카드를 끌어요.<br>② 곡선에서 알맞은 구간의 ? 에 놓아요.<br>③ 온도가 오르는 구간과 일정한 구간을 비교해요.<br>④ 카드 다섯 장을 모두 놓아 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="curveRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="curveClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="curveLog" style="flex:1;min-height:0;overflow:auto;margin-top:6px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">가열 곡선 읽기 활동이에요. 아래에 있는 이름 카드를 끌어서 곡선의 알맞은 구간에 놓아요. 입자 모형이 한 가지 상태로만 된 카드는 온도가 오르는 구간, 반쯤 풀려 있는 카드는 온도가 일정한 구간이에요. 카드 다섯 장을 모두 놓으면 기록이 쌓여요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">곡선은 열을 일정하게 받을 때의 모양을 나타낸 그림이에요. 카드 속 입자 모형은 개수를 줄여 그렸어요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">온도가 일정한 두 구간은 융해와 기화예요. 그때 입자 배열이 불규칙해지고 있어요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 열을 계속 받는데도 온도가 오르지 않는 구간은 어디일까요?</div></div></div></div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-data ============ -->
+<section class="scene s-dark" id="sc-q-data" data-title="6 · 문제로 확인하기 · 온도 자료 읽기" data-sec="6" data-push="q-data">
+  <div class="head"><div class="tag">확인 문제</div><h1>얼음이 녹는 동안은?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">얼음을 일정하게 가열하며 1분마다 온도를 쟀다. 0분부터 −10, −5, 0, 0, 0, 0, 3, 8 (°C)였다. 얼음이 녹는 동안은 언제일까?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 0분 ~ 1분<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 2분 ~ 5분<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 5분 ~ 7분<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 얼음은 녹지 않았다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">온도가 0 °C로 일정한 2분~5분이 얼음이 녹는 구간이에요. 이때도 열은 계속 받고 있어요. 모두 녹은 뒤인 6분부터 온도가 다시 올라요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">온도가 변하지 않고 같은 값으로 이어진 구간을 찾아보세요. 그때 얼음에는 무슨 일이 일어나고 있을까요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-why ============ -->
+<section class="scene s-dark" id="sc-q-why" data-title="6 · 문제로 확인하기 · 온도가 일정한 까닭" data-sec="6" data-push="q-why">
+  <div class="head"><div class="tag">확인 문제</div><h1>녹는 동안 온도가 일정한 까닭은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:34px;line-height:1.45">고체가 녹는 동안 열을 계속 받는데도 온도가 일정한 까닭으로 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 열을 받지 못하기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 받은 열이 입자 배열을 불규칙하게 만드는 데 쓰이기 때문이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 입자가 사라지기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 받은 열이 곧바로 밖으로 나가기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">녹는 동안 받은 열은 규칙적인 배열을 불규칙하게 바꾸는 데 쓰여요. 그래서 온도는 오르지 않고 일정해요. 입자의 수는 그대로예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">열은 계속 들어오고 있어요. 그 열이 온도를 올리는 데 쓰이지 않는다면 어디에 쓰이고 있을까요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-absorb ============ -->
+<section class="scene s-dark" id="sc-q-absorb" data-title="6 · 문제로 확인하기 · 열을 흡수하는 변화" data-sec="6" data-push="q-absorb" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>열을 흡수하는 상태 변화는?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">열에너지를 흡수하는 상태 변화만 모두 고른 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 융해, 기화, 고체에서 기체로의 승화<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 응고, 액화, 기체에서 고체로의 승화<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 융해, 응고<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 기화, 액화<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">융해, 기화, 고체에서 기체로의 승화는 입자 배열이 불규칙해지는 변화로 열에너지를 흡수해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">입자 배열이 더 불규칙해지는 쪽으로 가는 변화를 떠올려 보세요. 가열 곡선에서 평평한 구간이 두 곳 있었어요.</div>
+</section>
+
+
+  <style>.wxfoot{display:flex;flex-direction:column;gap:8px}
+  .wxfoot>.mute{font-size:22px!important;line-height:1.3!important}
+  .wxstack{display:grid;grid-template-columns:1fr!important}
+  .wxstack>.card{grid-area:1/1;align-self:start}
+  .wxstack>.card>div{font-size:26px!important;line-height:1.32!important}
+  .wxstack>.card.st.on~.card.st.on{opacity:0!important;pointer-events:none}</style>
+<!-- ============ 게임 · 온도 수사대 ============ -->
+<section class="scene s-black" id="sc-game" data-title="6 · 게임 온도 수사대" data-sec="6" data-tries="1,2,3" data-game="trace">
+  <div class="head"><div class="tag">6 열 흡수 · 게임</div><h1><span class="mtag">GAME</span>온도 수사대</h1></div>
+  <div class="abs nonav gm" data-game="trace" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 시료를 일정하게 가열하는 중이에요. 증거 카드를 열고, 지금 어떤 일이 일어나는 중인지 아래에서 골라요. 증거를 적게 열고 맞힐수록 점수가 커요. 틀리면 1점이 깎여요. 먼저 연습 한 판을 하고, 본 게임은 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="6 · 서술 · 도전" data-sec="6">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">젖은 장작으로 불을 피우기 어려운 까닭을 상태 변화와 관련지어 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">장작의 물이 열에너지를 흡수하며 기화하는 데 열이 쓰여요. 물이 끓어 기화하는 동안은 온도가 높아지지 않아서 불을 피우기 어려워요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 냉동식품을 배달할 때 드라이아이스를 넣어 두면 차갑게 유지되는 까닭을 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">드라이아이스가 승화하면서 열에너지를 흡수해요. 그래서 식품이 차갑게 유지돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">고체가 녹는 동안 온도는 계속 높아진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">융해가 일어날 때 열에너지를 흡수한다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">열에너지를 흡수하면 온도는 항상 높아진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">고체가 액체로 변할 때 입자 배열이 불규칙해진다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 열을 흡수해요</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>융해, 기화, 고체에서 기체로의 승화는 열에너지를 흡수하는 상태 변화예요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 그동안 온도는 일정</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>받은 열이 입자 배열을 불규칙하게 만드는 데 쓰여서 온도는 오르지 않아요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 다 변하면 다시 올라가요</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>모두 변한 뒤에 열을 계속 받으면 온도가 다시 높아져요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">물이 얼 때는 열이 어떻게 될까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 융해, 기화, 그리고 고체에서 기체로의 승화는 열에너지를 흡수하는 상태 변화예요. (2단계) 상태가 변하는 동안은 받은 열이 입자 배열을 불규칙하게 만드는 데 쓰여서 온도가 일정해요. (3단계) 모두 변한 뒤에는 열을 계속 받으면 온도가 다시 높아져요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"6": "열 흡수"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   물질의 상태 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 물질의 상태 변화 3차시 「세 가지 상태」 · 실험 핵심 (교사 화면·학생 태블릿이 같이 씀)
+   ST3.createPour : 용기 옮기기 — 얼음·물·공기·소금 가루를 끌어다 컵·긴 통·넓은 그릇에 놓고 모양·부피 보기
+   ST3.createLens : 입자 렌즈 — 돋보기를 얼음·물·풍선 속 공기에 끌어다 놓으면 입자 모형(입자 36개)이 나옴
+   ST3.createDraw : 입자 모형 그리기 — 빈 용기 세 칸에 같은 입자 12개씩 놓고 [확인] 뒤에 판정
+   ST3.stateCloud : 한 상태의 입자 모형 (개념·정리 장면도 같이 씀)
+   과학 약속
+   - 세 상태 모두 같은 종류 입자 36개, 같은 크기·색으로 그린다(수·크기·종류 보존). 달라지는 것은 입자 사이 거리·배열·움직임.
+   - 고체: 서로 매우 가깝고 규칙적으로 늘어선 채 제자리에서 떨림. 액체: 가깝지만 불규칙하고 이웃과 자리를 바꾸며 미끄러짐.
+     기체: 서로 매우 멀고 불규칙하며 용기 안을 자유롭게 곧게 날다 부딪히면 방향이 바뀜(용기 전체에 퍼짐).
+   - 세 상태 모두 같은 온도의 모형이라 입자의 평균 빠르기는 같게 그렸다(상태의 차이는 「움직일 수 있는 범위」).
+   - 입자 크기·기체의 듬성한 정도는 과장(화면에 밝힘). 분자라는 말은 쓰지 않는다.
+   - 용기 옮기기: 모눈 칸 하나가 부피 1칸. 얼음 4칸, 물 12칸. 기체는 용기 전체(용기마다 칸 수가 다름).
+     소금 가루: 쌓인 모양은 달라져도 알갱이 하나는 고체(모양·부피 그대로).
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+  function ball(c, x, y, r, fill, edge) { var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .15, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, fill); g.addColorStop(1, edge); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  var PCOL = ['#6fc0ff', '#1f5fa8'];             /* 입자 색: 세 상태 모두 같음 */
+  var N = 36, RP = 13, SV = 90;                  /* 입자 36개 · 반지름 13 · 한 방향 빠르기(px/초) */
+
+  /* ---------- 한 상태의 입자 모형 ----------
+     o: {x0,y0,x1,y1}  (용기 안쪽 · 위에서 아래로 중력 방향)  kind: 'solid' | 'liquid' | 'gas' */
+  function stateCloud(o, kind) {
+    var S = { o: o, kind: kind, P: [], trail: null, tt: 0 };
+    var cw = o.x1 - o.x0, chh = o.y1 - o.y0, i, j, sp = 40, P = S.P;
+    function mk(x, y) { return { x: x, y: y, vx: gauss() * SV, vy: gauss() * SV, hx: x, hy: y }; }
+    if (kind === 'solid') {                         /* 6×6 규칙 배열 · 바닥 가운데 */
+      var w6 = sp * 5, bx = (o.x0 + o.x1) / 2 - w6 / 2, by = o.y1 - RP - 14 - w6;
+      for (j = 0; j < 6; j++) for (i = 0; i < 6; i++) P.push(mk(bx + i * sp, by + j * sp));
+    } else if (kind === 'liquid') {                 /* 같은 입자 36개가 바닥 쪽에 불규칙하게 */
+      var area = N * sp * sp * 1.3, hh = Math.min(chh, area / cw);
+      S.top = o.y1 - hh;
+      var cols = Math.floor(cw / (sp * 1.05)), k = 0;
+      for (j = 0; k < N; j++) for (i = 0; i < cols && k < N; i++, k++) P.push(mk(o.x0 + RP + 6 + (i + (j % 2) * .5) * (cw - 2 * RP - 12) / (cols - .5) + gauss() * 4, o.y1 - RP - 6 - j * (hh - 2 * RP) / Math.max(1, Math.ceil(N / cols) - 1) + gauss() * 4));
+    } else {                                        /* 용기 전체에 듬성하게 */
+      for (i = 0; i < N; i++) {
+        var tries = 0, x, y, ok;
+        do { x = o.x0 + RP + Math.random() * (cw - 2 * RP); y = o.y0 + RP + Math.random() * (chh - 2 * RP); ok = true; for (j = 0; j < P.length; j++) if (Math.hypot(P[j].x - x, P[j].y - y) < 2.4 * RP) { ok = false; break; } } while (!ok && ++tries < 60);
+        P.push(mk(x, y));
+      }
+    }
+    S.track = function () { S.trail = { p: P[14], pts: [] }; };
+    S.step = function (dt) {
+      var n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n, s, a, b, d, f, dx, dy;
+      for (s = 0; s < n; s++) {
+        if (kind === 'solid') {
+          for (a = 0; a < P.length; a++) { var p = P[a]; p.vx += (-1000 * (p.x - p.hx) - 2.5 * p.vx) * h + Math.sqrt(2 * 2.5 * SV * SV * h) * gauss(); p.vy += (-1000 * (p.y - p.hy) - 2.5 * p.vy) * h + Math.sqrt(2 * 2.5 * SV * SV * h) * gauss(); p.x += p.vx * h; p.y += p.vy * h; }
+        } else if (kind === 'liquid') {
+          var F = P.map(function () { return [0, 0]; });
+          for (a = 0; a < P.length; a++) for (b = a + 1; b < P.length; b++) { dx = P[b].x - P[a].x; dy = P[b].y - P[a].y; d = Math.hypot(dx, dy); if (d < 36 && d > 1e-4) { f = 900 * (36 - d) / d; F[a][0] -= f * dx; F[a][1] -= f * dy; F[b][0] += f * dx; F[b][1] += f * dy; } }
+          for (a = 0; a < P.length; a++) { var q = P[a]; q.vx += (F[a][0] - 6 * q.vx) * h + Math.sqrt(2 * 6 * SV * SV * h) * gauss(); q.vy += (F[a][1] - 6 * q.vy) * h + Math.sqrt(2 * 6 * SV * SV * h) * gauss(); q.x += q.vx * h; q.y += q.vy * h;
+            if (q.x < o.x0 + RP) { q.x = o.x0 + RP; q.vx = Math.abs(q.vx); } if (q.x > o.x1 - RP) { q.x = o.x1 - RP; q.vx = -Math.abs(q.vx); }
+            if (q.y < S.top + RP) { q.y = S.top + RP; q.vy = Math.abs(q.vy); } if (q.y > o.y1 - RP) { q.y = o.y1 - RP; q.vy = -Math.abs(q.vy); } }
+        } else {
+          for (a = 0; a < P.length; a++) { var g = P[a]; g.x += g.vx * h; g.y += g.vy * h;
+            if (g.x < o.x0 + RP) { g.x = o.x0 + RP; g.vx = Math.abs(g.vx); } if (g.x > o.x1 - RP) { g.x = o.x1 - RP; g.vx = -Math.abs(g.vx); }
+            if (g.y < o.y0 + RP) { g.y = o.y0 + RP; g.vy = Math.abs(g.vy); } if (g.y > o.y1 - RP) { g.y = o.y1 - RP; g.vy = -Math.abs(g.vy); } }
+          for (a = 0; a < P.length; a++) for (b = a + 1; b < P.length; b++) { dx = P[b].x - P[a].x; dy = P[b].y - P[a].y; d = Math.hypot(dx, dy);
+            if (d < 2 * RP && d > 1e-4) { var nx = dx / d, ny = dy / d, rv = (P[b].vx - P[a].vx) * nx + (P[b].vy - P[a].vy) * ny;
+              if (rv < 0) { P[a].vx += rv * nx; P[a].vy += rv * ny; P[b].vx -= rv * nx; P[b].vy -= rv * ny; }
+              var ov = (2 * RP - d) / 2; P[a].x -= nx * ov; P[a].y -= ny * ov; P[b].x += nx * ov; P[b].y += ny * ov; } }
+        }
+      }
+      if (S.trail) { S.trail.pts.push([S.trail.p.x, S.trail.p.y]); if (S.trail.pts.length > 110) S.trail.pts.shift(); }
+    };
+    S.draw = function (c, opt) {
+      opt = opt || {};
+      var i;
+      if (S.trail) { c.strokeStyle = 'rgba(255,214,10,.9)'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); S.trail.pts.forEach(function (q, k) { if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); }
+      for (i = 0; i < P.length; i++) ball(c, P[i].x, P[i].y, opt.r || RP, opt.col ? opt.col[0] : PCOL[0], opt.col ? opt.col[1] : PCOL[1]);
+      if (S.trail) { c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.beginPath(); c.arc(S.trail.p.x, S.trail.p.y, RP + 4, 0, TAU); c.stroke(); }
+    };
+    return S;
+  }
+
+  /* =====================================================================
+     입자 렌즈 : 돋보기를 얼음 · 물 · 풍선 속 공기 위로 끌어다 놓기
+     ===================================================================== */
+  function createLens() {
+    var W = 1120, H = 760;
+    var OBJ = [
+      { k: 'solid', name: '얼음', x: 30, y: 66, w: 360, h: 190 },
+      { k: 'liquid', name: '물', x: 30, y: 266, w: 360, h: 190 },
+      { k: 'gas', name: '풍선 속 공기', x: 30, y: 466, w: 360, h: 190 }
+    ];
+    var BOX = { x0: 470, y0: 110, x1: 1090, y1: 666 };
+    var HOME = { x: 130, y: 700 };
+    var INFO = {
+      solid: ['고체 · 얼음', '이웃과 거리: 매우 가까워요', '배열: 규칙적이에요', '움직임: 제자리에서 떨려요'],
+      liquid: ['액체 · 물', '이웃과 거리: 가까워요(고체보다 조금 느슨)', '배열: 불규칙해요', '움직임: 이웃과 자리를 바꾸며 미끄러져요'],
+      gas: ['기체 · 공기', '이웃과 거리: 매우 멀어요', '배열: 매우 불규칙해요', '움직임: 용기 안을 자유롭게 날아다녀요']
+    };
+    var S, M = {}, logs = [], seen = {}, nseen = 0, T = 0;
+    function reset() { S = { lx: HOME.x, ly: HOME.y, drag: false, on: null, show: null, t: 0 }; }
+    reset();
+    function build(k) { M[k] = stateCloud(BOX, k); M[k].track(); }
+    function inObj(x, y) { for (var i = 0; i < OBJ.length; i++) { var o = OBJ[i]; if (x > o.x - 20 && x < o.x + o.w + 20 && y > o.y - 20 && y < o.y + o.h + 20) return o; } return null; }
+    function art(c, o, t) {
+      var cx = o.x + o.w / 2 + 40, cy = o.y + o.h / 2 + 16;
+      c.save(); rr(c, o.x, o.y, o.w, o.h, 16); c.clip();
+      var g = c.createLinearGradient(0, o.y, 0, o.y + o.h); g.addColorStop(0, '#16202e'); g.addColorStop(1, '#0e1520'); c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h);
+      if (o.k === 'solid') {
+        c.fillStyle = '#2a3340'; rr(c, cx - 130, cy + 50, 260, 24, 8); c.fill();
+        c.fillStyle = 'rgba(190,230,250,.75)'; rr(c, cx - 62, cy - 56, 124, 110, 12); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.55)'; rr(c, cx - 50, cy - 46, 30, 86, 8); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; rr(c, cx - 62, cy - 56, 124, 110, 12); c.stroke();
+        c.fillStyle = 'rgba(190,230,250,.5)'; c.beginPath(); c.ellipse(cx + 80, cy + 64, 12, 6, 0, 0, TAU); c.fill();
+      } else if (o.k === 'liquid') {
+        c.fillStyle = 'rgba(210,230,245,.18)'; c.beginPath(); c.moveTo(cx - 70, cy - 66); c.lineTo(cx + 70, cy - 66); c.lineTo(cx + 54, cy + 66); c.lineTo(cx - 54, cy + 66); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(70,150,230,.8)'; c.beginPath(); c.moveTo(cx - 64, cy - 28); c.quadraticCurveTo(cx, cy - 28 + 5 * Math.sin(t * 2), cx + 64, cy - 28); c.lineTo(cx + 54, cy + 64); c.lineTo(cx - 54, cy + 64); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.beginPath(); c.moveTo(cx - 70, cy - 66); c.lineTo(cx - 54, cy + 66); c.lineTo(cx + 54, cy + 66); c.lineTo(cx + 70, cy - 66); c.stroke();
+      } else {
+        var s = 1 + .03 * Math.sin(t * 2);
+        c.fillStyle = 'rgba(255,120,150,.88)'; c.beginPath(); c.ellipse(cx, cy - 8, 70 * s, 82 * s, 0, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(cx - 24, cy - 36, 14, 24, .5, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,120,150,.88)'; c.beginPath(); c.moveTo(cx - 8, cy + 72); c.lineTo(cx + 8, cy + 72); c.lineTo(cx, cy + 82); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy + 82); c.quadraticCurveTo(cx - 14, cy + 106, cx + 4, cy + 128); c.stroke();
+      }
+      c.restore();
+      c.strokeStyle = S.show === o.k ? '#ffd60a' : 'rgba(255,255,255,.28)'; c.lineWidth = S.show === o.k ? 5 : 2; rr(c, o.x, o.y, o.w, o.h, 16); c.stroke();
+      tagBox(c, o.name, o.x + 16 + (o.name.length * 11 + 14), o.y + 34, '#f5f5f7', 24);
+    }
+    function glass(c, x, y, big) {
+      var r = big ? 34 : 30;
+      c.save(); c.translate(x, y);
+      c.strokeStyle = '#8b6a3e'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(r * .7, r * .7); c.lineTo(r * 1.9, r * 1.9); c.stroke();
+      c.fillStyle = 'rgba(190,225,250,.28)'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+      c.strokeStyle = '#d6dbe3'; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r - 9, 3.6, 4.6); c.stroke();
+      c.restore();
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: nseen }; },
+      step: function (dt) { T += dt; S.t += dt; if (S.show && M[S.show]) M[S.show].step(dt); },
+      down: function (x, y) { if (Math.hypot(x - S.lx, y - S.ly) < 70) { S.drag = true; S.ox = x - S.lx; S.oy = y - S.ly; return true; } return false; },
+      move: function (x, y) { if (!S.drag) return; S.lx = cl(x - S.ox, 20, W - 20); S.ly = cl(y - S.oy, 40, H - 10); },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        var o = inObj(S.lx, S.ly);
+        if (o) {
+          S.on = o; S.lx = o.x + o.w - 70; S.ly = o.y + o.h - 60;
+          if (S.show !== o.k) { S.show = o.k; build(o.k); S.t = 0;
+            var I = INFO[o.k]; logs.push('<b>' + I[0] + '</b> 속 입자 · ' + I[1].split(': ')[1] + ' · ' + I[2].split(': ')[1] + ' · ' + I[3].split(': ')[1]);
+            if (!seen[o.k]) { seen[o.k] = 1; nseen++; if (nseen === 3) logs.push('세 가지를 모두 들여다봤어요. 달라진 것(거리·배열·움직임)과 그대로인 것(입자의 수·크기)을 비교해 봐요.'); } }
+        } else { S.lx = HOME.x; S.ly = HOME.y; }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        OBJ.forEach(function (o) { art(c, o, T); });
+        /* 입자 모형 칸 */
+        var b = BOX;
+        c.fillStyle = 'rgba(150,170,190,.07)'; rr(c, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 14); c.fill();
+        c.strokeStyle = 'rgba(220,235,255,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(b.x0, b.y0 - 8); c.lineTo(b.x0, b.y1); c.lineTo(b.x1, b.y1); c.lineTo(b.x1, b.y0 - 8); c.stroke();
+        if (!S.show) txt(c, '입자 모형 (보이지 않는 입자를 크게 그림)', (b.x0 + b.x1) / 2, 80, '#c8d2dc', 22, 'center', 800);
+        if (!S.show) {
+          txt(c, '돋보기를 왼쪽 그림에 놓아요', (b.x0 + b.x1) / 2, 380, 'rgba(255,255,255,.8)', 28, 'center', 800);
+          txt(c, '그 안의 입자를 들여다봐요', (b.x0 + b.x1) / 2, 424, 'rgba(255,255,255,.6)', 22, 'center', 700);
+        } else {
+          var m = M[S.show];
+          if (S.show === 'liquid') { c.fillStyle = 'rgba(70,150,230,.18)'; c.fillRect(b.x0, m.top, b.x1 - b.x0, b.y1 - m.top); }
+          m.draw(c);
+          var I = INFO[S.show];
+          tagBox(c, I[0] + ' · 입자 36개', (b.x0 + b.x1) / 2, 92, '#ffd60a', 24);
+          if (S.t > .5) { txt(c, '노란 선: 입자 하나가 지나간 길', b.x1 - 10, 712, 'rgba(255,255,255,.65)', 18, 'right', 700); }
+        }
+        txt(c, '입자 크기·기체의 듬성함은 과장', b.x1, 738, 'rgba(255,255,255,.5)', 16, 'right', 600);
+        glass(c, S.lx - 18, S.ly - 18, true);
+        if (!S.show && !S.drag) tagBox(c, '돋보기', HOME.x - 10, HOME.y - 56, '#fff', 20);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     용기 옮기기 : 얼음 · 물 · 공기 · 소금 가루를 컵 · 긴 통 · 넓은 그릇에
+     ===================================================================== */
+  function createPour() {
+    var W = 1120, H = 760, CELL = 30, BASE = 704;
+    var CON = [
+      { id: 'cup', name: '컵', cw: 4, ch: 6, cx: 170 },
+      { id: 'tall', name: '긴 통', cw: 3, ch: 9, cx: 430 },
+      { id: 'bowl', name: '넓은 그릇', cw: 7, ch: 4, cx: 800 }
+    ];
+    CON.forEach(function (k) { k.cap = k.cw * k.ch; k.x = k.cx - k.cw * CELL / 2; k.y = BASE - k.ch * CELL; k.w = k.cw * CELL; k.h = k.ch * CELL; });
+    var IT = [
+      { id: 'ice', name: '얼음', home: { x: 100, y: 124 } },
+      { id: 'water', name: '물', home: { x: 290, y: 124 } },
+      { id: 'air', name: '공기', home: { x: 480, y: 124 } },
+      { id: 'salt', name: '소금 가루', home: { x: 670, y: 124 } }
+    ];
+    var S, logs = [], seen = {}, nseen = 0, ndrop = 0, T = 0;
+    function reset() { S = { fill: [null, null, null], at: [0, 0, 0], drag: null, dx: 0, dy: 0, ox: 0, oy: 0 }; }
+    reset();
+    function sh(id) { return { ice: '고체', water: '액체', air: '기체', salt: '고체(알갱이)' }[id]; }
+    function result(it, k) {
+      var h = it === 'water' ? 12 / k.cw : 0;
+      if (it === 'ice') return '<b>얼음</b> → ' + k.name + ': 모양은 <b>그대로</b>(가로 2칸·세로 2칸), 부피도 <b>4칸 그대로</b>예요. → 고체';
+      if (it === 'water') return '<b>물</b> → ' + k.name + ': 모양이 <b>용기를 따라</b> 바뀌었어요(높이 ' + (h) + '칸). 그래도 부피는 <b>12칸 그대로</b>예요. → 액체';
+      if (it === 'air') return '<b>공기</b> → ' + k.name + ': 용기를 <b>가득</b> 채웠어요. 모양도 부피(' + k.cap + '칸)도 용기에 따라 달라져요. → 기체';
+      return '<b>소금 가루</b> → ' + k.name + ': 쌓인 모양은 담는 곳에 따라 달라 보여도, <b>알갱이 하나하나는 모양·부피가 그대로</b>예요. → 고체';
+    }
+    function itemPos(i) { return IT[i].home; }
+    function itemAt(x, y) { for (var i = 0; i < IT.length; i++) { var p = itemPos(i); if (x > p.x - 80 && x < p.x + 80 && y > p.y - 56 && y < p.y + 56) return i; } return -1; }
+    function conAt(x, y) { for (var i = 0; i < CON.length; i++) { var k = CON[i]; if (x > k.x - 50 && x < k.x + k.w + 50 && y > k.y - 70 && y < BASE + 30) return i; } return -1; }
+    function icon(c, id, x, y, sc) {
+      c.save(); c.translate(x, y); c.scale(sc || 1, sc || 1);
+      if (id === 'ice') { c.fillStyle = 'rgba(190,230,250,.85)'; rr(c, -26, -26, 52, 52, 8); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; rr(c, -20, -20, 12, 38, 5); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; rr(c, -26, -26, 52, 52, 8); c.stroke(); }
+      if (id === 'water') { c.fillStyle = 'rgba(70,150,230,.9)'; c.beginPath(); c.moveTo(0, -32); c.bezierCurveTo(26, -2, 26, 26, 0, 28); c.bezierCurveTo(-26, 26, -26, -2, 0, -32); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-8, 6, 5, 11, .3, 0, TAU); c.fill(); }
+      if (id === 'air') { c.fillStyle = 'rgba(255,120,150,.9)'; c.beginPath(); c.ellipse(0, -6, 26, 32, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-9, -16, 5, 10, .4, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(-8, 40, 2, 48); c.stroke(); }
+      if (id === 'salt') { c.fillStyle = '#e9edf3'; c.beginPath(); c.moveTo(-34, 28); c.quadraticCurveTo(-18, -20, 0, -26); c.quadraticCurveTo(18, -20, 34, 28); c.closePath(); c.fill(); for (var q = 0; q < 14; q++) { c.fillStyle = q % 2 ? '#fff' : '#cfd6e0'; c.fillRect(-26 + (q * 17) % 52, 6 + (q * 7) % 20 - (q % 3) * 4, 5, 5); } }
+      c.restore();
+    }
+    function glassBox(c, k) {
+      c.fillStyle = 'rgba(210,230,245,.08)'; c.fillRect(k.x, k.y, k.w, k.h);
+      c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1;
+      for (var i = 1; i < k.cw; i++) { c.beginPath(); c.moveTo(k.x + i * CELL, k.y); c.lineTo(k.x + i * CELL, BASE); c.stroke(); }
+      for (var j = 1; j < k.ch; j++) { c.beginPath(); c.moveTo(k.x, BASE - j * CELL); c.lineTo(k.x + k.w, BASE - j * CELL); c.stroke(); }
+    }
+    function content(c, k, i) {
+      var it = S.fill[i]; if (!it) return; var u = Math.min(1, S.at[i] / .8);
+      if (it === 'ice') { var x = k.x + k.w / 2 - CELL, y = BASE - 2 * CELL * u; c.fillStyle = 'rgba(190,230,250,.85)'; rr(c, x, y, 2 * CELL, 2 * CELL, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; rr(c, x + 6, y + 6, 10, 2 * CELL - 14, 4); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; rr(c, x, y, 2 * CELL, 2 * CELL, 6); c.stroke(); }
+      if (it === 'water') { var hh = 12 / k.cw * CELL * u; c.fillStyle = 'rgba(70,150,230,.78)'; c.fillRect(k.x + 2, BASE - hh, k.w - 4, hh); c.fillStyle = 'rgba(190,225,255,.8)'; c.fillRect(k.x + 2, BASE - hh, k.w - 4, 4); }
+      if (it === 'air') { c.fillStyle = 'rgba(255,150,175,.2)'; c.fillRect(k.x + 2, k.y + (1 - u) * k.h, k.w - 4, k.h * u); c.fillStyle = 'rgba(255,170,190,.6)'; for (var q = 0; q < 14 * u; q++) { c.beginPath(); c.arc(k.x + 14 + ((q * 53) % (k.w - 28)), k.y + 14 + ((q * 37 + Math.sin(T * 1.5 + q) * 6) % (k.h - 28)), 4, 0, TAU); c.fill(); } }
+      if (it === 'salt') {
+        /* 쌓인 모양: 좁은 곳은 높고 뾰족하게, 넓은 곳은 낮고 퍼지게 (부피 12칸 분량의 모양 예시) */
+        var pw = Math.min(k.w - 10, 150 + k.w * .2), ph = Math.min(k.h - 10, 12 * CELL * CELL / pw * 1.15) * u;
+        c.fillStyle = '#e9edf3'; c.beginPath(); c.moveTo(k.x + k.w / 2 - pw / 2, BASE); c.quadraticCurveTo(k.x + k.w / 2 - pw / 4, BASE - ph, k.x + k.w / 2, BASE - ph); c.quadraticCurveTo(k.x + k.w / 2 + pw / 4, BASE - ph, k.x + k.w / 2 + pw / 2, BASE); c.closePath(); c.fill();
+        for (var z = 0; z < 36; z++) { c.fillStyle = z % 2 ? '#fff' : '#c4ccd8'; c.fillRect(k.x + k.w / 2 - pw / 2 + 8 + (z * 29) % (pw - 20), BASE - 8 - ((z * 17) % Math.max(10, ph - 14)), 4, 4); }
+        if (S.at[i] > .8) { c.fillStyle = 'rgba(12,14,20,.9)'; rr(c, k.x + k.w / 2 - 74, k.y - 130, 148, 104, 12); c.fill(); c.strokeStyle = '#ffd60a'; c.lineWidth = 2; rr(c, k.x + k.w / 2 - 74, k.y - 130, 148, 104, 12); c.stroke(); c.fillStyle = '#fff'; c.save(); c.translate(k.x + k.w / 2, k.y - 90); c.rotate(.3); c.fillRect(-20, -20, 40, 40); c.fillStyle = '#c4ccd8'; c.fillRect(-20, 6, 40, 14); c.restore(); txt(c, '알갱이 하나', k.x + k.w / 2, k.y - 44, '#ffd60a', 17, 'center', 800); }
+      }
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: nseen, m: ndrop }; },
+      step: function (dt) { T += dt; for (var i = 0; i < 3; i++) if (S.fill[i]) S.at[i] += dt; },
+      down: function (x, y) { var i = itemAt(x, y); if (i < 0) return false; S.drag = i; S.dx = x; S.dy = y; return true; },
+      move: function (x, y) { if (S.drag === null) return; S.dx = x; S.dy = y; },
+      up: function () {
+        if (S.drag === null) return; var it = IT[S.drag].id, k = conAt(S.dx, S.dy); S.drag = null;
+        if (k < 0) return;
+        S.fill[k] = it; S.at[k] = 0; ndrop++;
+        logs.push(result(it, CON[k]));
+        if (!seen[it]) { seen[it] = 1; nseen++; if (nseen === 4) logs.push('네 가지를 모두 해 봤어요. 위 기록에서 모양과 부피가 어떻게 되었는지 비교해 봐요.'); }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        txt(c, '아래 용기로 끌어다 놓아요', 20, 34, '#c8d2dc', 22, 'left', 800);
+        IT.forEach(function (it, i) { var p = it.home, on = S.drag === i;
+          c.fillStyle = on ? 'rgba(255,214,10,.14)' : 'rgba(255,255,255,.07)'; rr(c, p.x - 85, p.y - 62, 170, 124, 16); c.fill(); c.strokeStyle = on ? '#ffd60a' : 'rgba(255,255,255,.3)'; c.lineWidth = 2; rr(c, p.x - 85, p.y - 62, 170, 124, 16); c.stroke();
+          icon(c, it.id, p.x, p.y - 8, 1); txt(c, it.name, p.x, p.y + 50, '#fff', 26, 'center', 800); });
+        CON.forEach(function (k, i) { glassBox(c, k); content(c, k, i);
+          c.strokeStyle = 'rgba(235,245,255,.9)'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(k.x, k.y - 6); c.lineTo(k.x, BASE); c.lineTo(k.x + k.w, BASE); c.lineTo(k.x + k.w, k.y - 6); c.stroke();
+          txt(c, k.name, k.x + k.w / 2, BASE + 40, '#f5f5f7', 28, 'center', 800); });
+        txt(c, '모눈 한 칸 = 부피 1칸', W - 20, 34, 'rgba(255,255,255,.65)', 20, 'right', 700);
+        if (S.drag !== null) { icon(c, IT[S.drag].id, S.dx, S.dy, 1.15); var k = conAt(S.dx, S.dy); if (k >= 0) { var q = CON[k]; c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.setLineDash([10, 8]); rr(c, q.x - 10, q.y - 16, q.w + 20, q.h + 24, 10); c.stroke(); c.setLineDash([]); } }
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     입자 모형 그리기 : 빈 용기 세 개에 같은 입자 12개씩 끌어다 놓기 → [확인] 뒤에 판정
+     ===================================================================== */
+  function createDraw() {
+    var W = 1120, H = 760, D = 30, NP = 12;
+    var CT = [
+      { k: 'solid', name: '고체', x: 40, y: 176, w: 320, h: 400 },
+      { k: 'liquid', name: '액체', x: 400, y: 176, w: 320, h: 400 },
+      { k: 'gas', name: '기체', x: 760, y: 176, w: 320, h: 400 }
+    ];
+    var OK = { x: 380, y: 646, w: 360, h: 74 };
+    var S, logs = [], T = 0, tried = 0, good = {};
+    function reset() { S = { P: [[], [], []], drag: null, res: [null, null, null], done: false }; }
+    reset();
+    function ctOf(x, y) { for (var i = 0; i < 3; i++) { var c = CT[i]; if (x > c.x - 6 && x < c.x + c.w + 6 && y > c.y - 6 && y < c.y + c.h + 6) return i; } return -1; }
+    function fit(i, p) { var c = CT[i], r = D / 2; p.x = cl(p.x, c.x + r + 3, c.x + c.w - r - 3); p.y = cl(p.y, c.y + r + 3, c.y + c.h - r - 3);
+      for (var n = 0; n < 6; n++) S.P[i].forEach(function (q) { if (q === p) return; var dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy); if (d < D) { if (d < 1e-3) { dx = 1; dy = 0; d = 1; } p.x = q.x + dx / d * D; p.y = q.y + dy / d * D; p.x = cl(p.x, c.x + r + 3, c.x + c.w - r - 3); p.y = cl(p.y, c.y + r + 3, c.y + c.h - r - 3); } }); }
+    function judge(i) {
+      var P = S.P[i], nn = P.map(function (a, ia) { var d = 1e9; P.forEach(function (b, ib) { if (ia !== ib) d = Math.min(d, Math.hypot(a.x - b.x, a.y - b.y)); }); return d; });
+      var m = nn.reduce(function (a, b) { return a + b; }, 0) / NP, sd = Math.sqrt(nn.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / NP), mx = Math.max.apply(null, nn);
+      var k = CT[i].k;
+      if (k === 'solid') { if (m > 38 || mx > 46) return [false, '입자 사이가 너무 멀어요. 고체는 입자가 서로 <b>매우 가까워요</b>.']; if (sd > 3.2) return [false, '배열이 흐트러졌어요. 고체는 입자가 <b>규칙적으로</b> 줄지어 있어요.']; return [true, '서로 매우 가깝고 규칙적으로 늘어섰어요.']; }
+      if (k === 'liquid') { if (mx > 50 || m > 42) return [false, '입자가 너무 떨어져 있어요. 액체는 입자가 <b>비교적 가까워요</b>.']; if (sd < 2.6 && m < 34) return [false, '너무 규칙적이에요. 액체는 고체보다 <b>불규칙해요</b>.']; return [true, '가깝지만 고체보다 불규칙해요.']; }
+      if (m < 62) return [false, '입자가 너무 가까워요. 기체는 입자 사이가 <b>매우 멀어요</b>.']; return [true, '입자 사이가 매우 멀고 용기 안에 흩어져 있어요.'];
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: tried, ok: Object.keys(good).length }; },
+      step: function (dt) { T += dt; },
+      down: function (x, y) {
+        if (x > OK.x && x < OK.x + OK.w && y > OK.y && y < OK.y + OK.h) { core.check(); return false; }
+        var i = ctOf(x, y); if (i < 0) return false;
+        var P = S.P[i], hit = -1; P.forEach(function (p, n) { if (Math.hypot(p.x - x, p.y - y) < D * .7) hit = n; });
+        if (hit >= 0) { S.drag = { i: i, p: P[hit] }; S.res[i] = null; return true; }
+        if (P.length >= NP) { logs.push('<b>' + CT[i].name + '</b> 칸에는 입자를 12개까지만 놓아요. 입자를 잡아 옮기거나 칸 밖으로 끌어내 지울 수 있어요.'); return false; }
+        var p = { x: x, y: y }; fit(i, p); P.push(p); S.res[i] = null; S.drag = { i: i, p: p }; return true;
+      },
+      move: function (x, y) { if (!S.drag) return; S.drag.p.x = x; S.drag.p.y = y; S.drag.out = ctOf(x, y) !== S.drag.i; if (!S.drag.out) fit(S.drag.i, S.drag.p); },
+      up: function () { if (!S.drag) return; var d = S.drag; S.drag = null; if (d.out) { S.P[d.i] = S.P[d.i].filter(function (q) { return q !== d.p; }); } },
+      check: function () {
+        var miss = []; for (var i = 0; i < 3; i++) if (S.P[i].length !== NP) miss.push(CT[i].name + ' ' + S.P[i].length + '개');
+        if (miss.length) { logs.push('입자를 칸마다 <b>12개씩</b> 모두 놓은 뒤에 확인해요. (' + miss.join(', ') + ')'); return; }
+        tried++;
+        for (var j = 0; j < 3; j++) { var r = judge(j); S.res[j] = r; if (r[0]) good[CT[j].k] = 1; logs.push((r[0] ? '✅ ' : '❌ ') + '<b>' + CT[j].name + '</b> · ' + r[1]); }
+        if (Object.keys(good).length === 3) logs.push('세 가지를 모두 맞게 그렸어요. 입자의 수(12개)와 크기는 그대로, 거리·배열·움직임만 달라졌어요.');
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        txt(c, '칸마다 같은 입자 12개를 놓아요', W / 2, 44, '#e8eef6', 24, 'center', 800);
+        txt(c, '누르면 입자가 생겨요 · 끌어 옮겨요 · 칸 밖으로 끌면 지워져요', W / 2, 80, '#aeb8c6', 18, 'center', 700);
+        CT.forEach(function (ct, i) {
+          c.fillStyle = 'rgba(150,170,190,.08)'; rr(c, ct.x, ct.y, ct.w, ct.h, 12); c.fill();
+          c.strokeStyle = S.res[i] ? (S.res[i][0] ? '#7cf29a' : '#ff8a80') : 'rgba(220,235,255,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(ct.x, ct.y - 6); c.lineTo(ct.x, ct.y + ct.h); c.lineTo(ct.x + ct.w, ct.y + ct.h); c.lineTo(ct.x + ct.w, ct.y - 6); c.stroke();
+          txt(c, ct.name + (S.res[i] ? (S.res[i][0] ? ' · 맞아요' : ' · 다시 해 봐요') : ''), ct.x + ct.w / 2, ct.y - 22, S.res[i] ? (S.res[i][0] ? '#7cf29a' : '#ff8a80') : '#ffd60a', 26, 'center', 900);
+          S.P[i].forEach(function (p) { ball(c, p.x, p.y, D / 2, PCOL[0], PCOL[1]); });
+          if (!S.P[i].length) txt(c, '여기를 눌러요', ct.x + ct.w / 2, ct.y + ct.h / 2, 'rgba(255,255,255,.35)', 26, 'center', 700);
+          tagBox(c, '입자 ' + S.P[i].length + ' / ' + NP, ct.x + ct.w / 2, ct.y + ct.h + 34, S.P[i].length === NP ? '#7cf29a' : '#fff', 24);
+        });
+        c.fillStyle = '#0A84FF'; rr(c, OK.x, OK.y, OK.w, OK.h, 18); c.fill(); txt(c, '확인하기', OK.x + OK.w / 2, OK.y + 50, '#fff', 28, 'center', 900);
+        txt(c, '입자 크기는 과장했어요 · 12개는 같은 입자예요', W - 20, 748, 'rgba(255,255,255,.5)', 15, 'right', 600);
+      }
+    };
+    return core;
+  }
+
+  window.ST3 = { createDraw: createDraw, createPour: createPour, createLens: createLens, stateCloud: stateCloud, ball: ball, PCOL: PCOL, N: N, RP: RP };
+})();
+
+/* 물질의 상태 변화 4차시 「상태 변화의 종류」 · 실험 핵심 (교사 화면·학생 태블릿이 같이 씀)
+   ST4.createMap  : 상태 변화 지도 — 시료를 고체·액체·기체 칸 사이로 끌어 옮기면 같은 입자 36개의 모형이 이어서 바뀜
+   ST4.createSort : 사례 분류 — 생활 속 사례 카드 8장을 상태 변화 이름 상자에 끌어 놓기
+   과학 약속
+   - 상태가 변해도 입자의 종류·수(36개)·크기·색은 그대로다. 코드에서 입자 수를 센다. 달라지는 것은 입자 사이 거리·배열·움직임.
+   - 고체: 규칙적으로 늘어선 채 제자리에서 떨림. 액체: 가깝지만 불규칙하고 이웃과 자리를 바꾸며 바닥 쪽에 모임.
+     기체: 서로 멀고 불규칙하며 용기 안을 곧게 날다 부딪히면 방향이 바뀜. 세 상태 모두 같은 온도의 모형이라 평균 빠르기는 같게 그렸다.
+   - 변화 이름은 시료를 놓은 뒤에만 나온다. 열의 출입·온도 변화는 이 차시에서 다루지 않는다(6·7차시).
+   - 입자 크기·기체의 듬성한 정도는 과장(화면에 밝힘). 분자라는 말은 쓰지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.02, w, px * 1.5, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+  function ball(c, x, y, r, fill, edge) { var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .15, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, fill); g.addColorStop(1, edge); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  var PCOL = ['#6fc0ff', '#1f5fa8'];
+  var N = 36, RP = 13, SV = 90, SP = 40;
+  var NAME = { 'solid>liquid': '융해', 'liquid>solid': '응고', 'liquid>gas': '기화', 'gas>liquid': '액화', 'solid>gas': '승화', 'gas>solid': '승화' };
+  var SN = { solid: '고체', liquid: '액체', gas: '기체' };
+  var WHY = {
+    'solid>liquid': '배열이 불규칙해지고, 입자가 이웃과 자리를 바꾸며 움직여요.',
+    'liquid>solid': '입자가 다시 규칙적으로 늘어서서 제자리에서 떨어요.',
+    'liquid>gas': '입자 사이가 멀어지고 용기 안으로 흩어져 날아다녀요.',
+    'gas>liquid': '입자가 서로 가까이 모여 바닥 쪽에 불규칙하게 쌓여요.',
+    'solid>gas': '액체를 거치지 않고 바로 입자 사이가 멀어져 흩어져요.',
+    'gas>solid': '액체를 거치지 않고 바로 입자가 규칙적으로 늘어서요.'
+  };
+
+  /* ---------- 상태가 이어서 바뀌는 입자 모형 (같은 입자 36개) ----------
+     o: {x0,y0,x1,y1}  kind: 처음 상태 */
+  function phaseCloud(o, kind) {
+    var S = { o: o, kind: kind, P: [], mode: kind, ks: 0, tl: 0, trail: [], t: 0, busy: 0 };
+    var P = S.P, cw = o.x1 - o.x0, chh = o.y1 - o.y0, i, j;
+    var sp = o.sp || SP, w6 = sp * 5, bx = (o.x0 + o.x1) / 2 - w6 / 2, by = o.y1 - RP - 14 - w6, slots = [];
+    for (j = 0; j < 6; j++) for (i = 0; i < 6; i++) slots.push([bx + i * sp, by + j * sp]);
+    function mk(x, y) { return { x: x, y: y, vx: gauss() * SV, vy: gauss() * SV, hx: x, hy: y }; }
+    function place(k) {
+      P.length = 0;
+      if (k === 'solid') { slots.forEach(function (s) { P.push(mk(s[0], s[1])); }); }
+      else if (k === 'liquid') {
+        var cols = Math.floor(cw / (SP * 1.05)), n = 0;
+        for (j = 0; n < N; j++) for (i = 0; i < cols && n < N; i++, n++) P.push(mk(o.x0 + RP + 6 + (i + (j % 2) * .5) * (cw - 2 * RP - 12) / (cols - .5) + gauss() * 3, o.y1 - RP - 6 - j * SP * .9));
+      } else {
+        for (i = 0; i < N; i++) {
+          var tries = 0, x, y, ok;
+          do { x = o.x0 + RP + Math.random() * (cw - 2 * RP); y = o.y0 + RP + Math.random() * (chh - 2 * RP); ok = true; for (j = 0; j < P.length; j++) if (Math.hypot(P[j].x - x, P[j].y - y) < 2.4 * RP) { ok = false; break; } } while (!ok && ++tries < 200);
+          P.push(mk(x, y));
+        }
+      }
+      P.forEach(function (p, n) { var s = slots[n % slots.length]; p.hx = s[0]; p.hy = s[1]; });
+      S.ks = k === 'solid' ? 1000 : 0; S.mode = k; S.tl = 0;
+    }
+    place(kind);
+    /* 가장 가까운 자리부터 하나씩 짝지어 규칙 배열의 자리(홈)를 정함 */
+    function assign() {
+      var pairs = [], a, b;
+      for (a = 0; a < P.length; a++) for (b = 0; b < slots.length; b++) pairs.push([Math.hypot(P[a].x - slots[b][0], P[a].y - slots[b][1]), a, b]);
+      pairs.sort(function (u, v) { return u[0] - v[0]; });
+      var pu = {}, su = {};
+      pairs.forEach(function (q) { if (pu[q[1]] || su[q[2]]) return; pu[q[1]] = 1; su[q[2]] = 1; P[q[1]].hx = slots[q[2]][0]; P[q[1]].hy = slots[q[2]][1]; });
+    }
+    S.count = function () { return P.length; };
+    S.setState = function (k) {
+      if (k === S.mode) return;
+      var from = S.mode; S.mode = k; S.tl = 0; S.busy = 3.2;
+      if (k === 'solid') { assign(); S.ks = 0; }
+      else if (from === 'solid') { S.ks = Math.min(S.ks, 1000); }
+    };
+    S.step = function (dt) {
+      S.t += dt; S.tl += dt; if (S.busy > 0) S.busy -= dt;
+      var n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n, s, a, b, d, f, dx, dy, m = S.mode;
+      for (s = 0; s < n; s++) {
+        if (m === 'solid') S.ks = Math.min(1000, S.ks + 700 * h); else S.ks = Math.max(0, S.ks - 3000 * h);
+        if (m === 'solid' || S.ks > 0) {
+          var gs = 2.5 + 11.5 * (1 - S.ks / 1000);
+          for (a = 0; a < P.length; a++) { var p = P[a];
+            p.vx += (-S.ks * (p.x - p.hx) - gs * p.vx) * h + Math.sqrt(2 * gs * SV * SV * h) * gauss();
+            p.vy += (-S.ks * (p.y - p.hy) - gs * p.vy) * h + Math.sqrt(2 * gs * SV * SV * h) * gauss();
+            p.x += p.vx * h; p.y += p.vy * h;
+            if (m !== 'solid') { wall(p); } }
+          if (m === 'solid') continue;
+        }
+        if (m === 'liquid') {
+          var F = P.map(function () { return [0, 0]; });
+          for (a = 0; a < P.length; a++) for (b = a + 1; b < P.length; b++) { dx = P[b].x - P[a].x; dy = P[b].y - P[a].y; d = Math.hypot(dx, dy); if (d < 36 && d > 1e-4) { f = 900 * (36 - d) / d; F[a][0] -= f * dx; F[a][1] -= f * dy; F[b][0] += f * dx; F[b][1] += f * dy; } }
+          for (a = 0; a < P.length; a++) { var q = P[a]; if (S.ks > 0) continue;
+            q.vx += (F[a][0] - 6 * q.vx) * h + Math.sqrt(2 * 6 * SV * SV * h) * gauss();
+            q.vy += (F[a][1] + 1200 - 6 * q.vy) * h + Math.sqrt(2 * 6 * SV * SV * h) * gauss();
+            q.x += q.vx * h; q.y += q.vy * h; wall(q); }
+        } else if (m === 'gas') {
+          for (a = 0; a < P.length; a++) { var g = P[a]; if (S.ks > 0) continue; g.x += g.vx * h; g.y += g.vy * h; wall(g); }
+          for (a = 0; a < P.length; a++) for (b = a + 1; b < P.length; b++) { dx = P[b].x - P[a].x; dy = P[b].y - P[a].y; d = Math.hypot(dx, dy);
+            if (d < 2 * RP && d > 1e-4) { var nx = dx / d, ny = dy / d, rv = (P[b].vx - P[a].vx) * nx + (P[b].vy - P[a].vy) * ny;
+              if (rv < 0) { P[a].vx += rv * nx; P[a].vy += rv * ny; P[b].vx -= rv * nx; P[b].vy -= rv * ny; }
+              var ov = (2 * RP - d) / 2; P[a].x -= nx * ov; P[a].y -= ny * ov; P[b].x += nx * ov; P[b].y += ny * ov; } }
+        }
+      }
+      var tp = P[14]; S.trail.push([tp.x, tp.y]); if (S.trail.length > 90) S.trail.shift();
+    };
+    function wall(p) {
+      if (p.x < o.x0 + RP) { p.x = o.x0 + RP; p.vx = Math.abs(p.vx); } if (p.x > o.x1 - RP) { p.x = o.x1 - RP; p.vx = -Math.abs(p.vx); }
+      if (p.y < o.y0 + RP) { p.y = o.y0 + RP; p.vy = Math.abs(p.vy); } if (p.y > o.y1 - RP) { p.y = o.y1 - RP; p.vy = -Math.abs(p.vy); }
+    }
+    S.draw = function (c) {
+      var i;
+      if (S.mode === 'liquid' && S.tl > 1.2) {
+        var ys = P.map(function (p) { return p.y; }).sort(function (a, b) { return a - b; }), top = ys[3] - RP * .6;
+        c.fillStyle = 'rgba(70,150,230,' + (.16 * cl((S.tl - 1.2) / 1.5, 0, 1)) + ')'; c.fillRect(o.x0, top, o.x1 - o.x0, o.y1 - top);
+      }
+      if (S.trail.length > 1) { c.strokeStyle = 'rgba(255,214,10,.85)'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); S.trail.forEach(function (q, k) { if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); }
+      for (i = 0; i < P.length; i++) ball(c, P[i].x, P[i].y, RP, PCOL[0], PCOL[1]);
+      c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.beginPath(); c.arc(P[14].x, P[14].y, RP + 4, 0, TAU); c.stroke();
+    };
+    S.reset = function (k) { place(k || kind); S.trail = []; S.busy = 0; };
+    return S;
+  }
+
+  /* =====================================================================
+     상태 변화 지도 : 시료를 고체 · 액체 · 기체 칸으로 끌어 옮기기
+     ===================================================================== */
+  function createMap() {
+    var W = 1120, H = 760;
+    var BOX = { x0: 40, y0: 150, x1: 620, y1: 690 };
+    var PAD = [
+      { k: 'gas', x: 700, y: 140, w: 380, h: 160, col: '#7cf29a' },
+      { k: 'liquid', x: 700, y: 330, w: 380, h: 160, col: '#ffd60a' },
+      { k: 'solid', x: 700, y: 520, w: 380, h: 160, col: '#9fd3ff' }
+    ];
+    function pad(k) { return PAD.filter(function (p) { return p.k === k; })[0]; }
+    var cloud, S, logs = [], seen = {}, nseen = 0, T = 0;
+    function reset() { cloud = phaseCloud(BOX, 'solid'); S = { st: 'solid', tx: 0, ty: 0, drag: false, hover: null, shown: null, ft: 0 }; var p = pad('solid'); S.tx = p.x + p.w / 2; S.ty = p.y + p.h / 2 + 10; }
+    reset();
+    function padAt(x, y) { for (var i = 0; i < PAD.length; i++) { var p = PAD[i]; if (x > p.x - 14 && x < p.x + p.w + 14 && y > p.y - 14 && y < p.y + p.h + 14) return p; } return null; }
+    function home() { var p = pad(S.st); S.tx = p.x + p.w / 2; S.ty = p.y + p.h / 2 + 10; }
+    function sample(c, x, y, big) {
+      var r = big ? 54 : 48;
+      var g = c.createRadialGradient(x - r * .3, y - r * .35, 6, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, '#cfe8ff'); g.addColorStop(1, '#4a8fd6');
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + 4, y + r + 6, r * .9, 10, 0, 0, TAU); c.fill();
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.stroke();
+      txt(c, '시료', x, y + 11, '#0b2a4a', 30, 'center', 900);
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: nseen }; },
+      step: function (dt) { T += dt; cloud.step(dt); },
+      down: function (x, y) { if (Math.hypot(x - S.tx, y - S.ty) < 76) { S.drag = true; S.ox = x - S.tx; S.oy = y - S.ty; return true; } return false; },
+      move: function (x, y) { if (!S.drag) return; S.tx = cl(x - S.ox, 40, W - 40); S.ty = cl(y - S.oy, 70, H - 20); S.hover = padAt(S.tx, S.ty); },
+      up: function () {
+        if (!S.drag) return; S.drag = false; S.hover = null;
+        var p = padAt(S.tx, S.ty);
+        if (!p || p.k === S.st) { home(); return; }
+        var key = S.st + '>' + p.k, nm = NAME[key];
+        cloud.setState(p.k); S.shown = { nm: nm, from: S.st, to: p.k }; S.ft = 0; S.st = p.k; home();
+        var wasNew = !seen[nm]; if (wasNew) { seen[nm] = 1; nseen++; }
+        logs.push('<b>' + nm + '</b> · ' + SN[S.shown.from] + ' → ' + SN[p.k] + ' · 입자 ' + cloud.count() + '개 그대로 · ' + WHY[key]);
+        if (nseen === 5 && wasNew) logs.push('다섯 가지 이름을 모두 찾았어요. 승화는 고체↔기체를 액체 없이 바로 오갈 때예요.');
+      },
+      draw: function (c) {
+        S.ft += 0;
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        /* 머리글 */
+        if (S.shown) { txt(c, S.shown.nm, 40, 74, '#ffd60a', 54, 'left', 900); txt(c, SN[S.shown.from] + ' → ' + SN[S.shown.to], 40 + c.measureText(S.shown.nm).width + 26, 74, '#e8eef6', 30, 'left', 800); }
+        else txt(c, '지금 상태: ' + SN[S.st], 40, 74, '#e8eef6', 40, 'left', 900);
+        txt(c, '시료를 다른 칸으로 끌어다 놓아요', 40, 118, '#aeb8c6', 22, 'left', 700);
+        /* 입자 상자 */
+        c.fillStyle = 'rgba(150,170,190,.07)'; rr(c, BOX.x0, BOX.y0, BOX.x1 - BOX.x0, BOX.y1 - BOX.y0, 14); c.fill();
+        cloud.draw(c);
+        c.strokeStyle = 'rgba(220,235,255,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(BOX.x0 - 4, BOX.y0 - 4); c.lineTo(BOX.x0 - 4, BOX.y1 + 4); c.lineTo(BOX.x1 + 4, BOX.y1 + 4); c.lineTo(BOX.x1 + 4, BOX.y0 - 4); c.stroke();
+        tagBox(c, '입자 ' + cloud.count() + '개', BOX.x0 + 78, BOX.y0 + 34, '#7cf29a', 24);
+        tagBox(c, '노란 테두리 = 같은 입자 하나', 440, BOX.y0 + 34, '#ffd60a', 20);
+        /* 칸 */
+        PAD.forEach(function (p) {
+          var cur = S.st === p.k, hv = S.hover === p;
+          c.fillStyle = cur ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.04)'; rr(c, p.x, p.y, p.w, p.h, 18); c.fill();
+          c.strokeStyle = hv ? '#ffffff' : (cur ? p.col : 'rgba(255,255,255,.28)'); c.lineWidth = hv ? 7 : (cur ? 5 : 2); rr(c, p.x, p.y, p.w, p.h, 18); c.stroke();
+          txt(c, SN[p.k], p.x + 26, p.y + 50, p.col, 38, 'left', 900);
+        });
+        sample(c, S.tx, S.ty, S.drag);
+        txt(c, '입자 크기·기체의 듬성한 정도는 과장했어요', W - 20, 748, 'rgba(255,255,255,.5)', 16, 'right', 600);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     사례 분류 : 생활 속 사례 카드를 상태 변화 이름 상자에 끌어 놓기
+     ===================================================================== */
+  function createSort() {
+    var W = 1120, H = 760;
+    var CARDS = [
+      { t: ['흘러내린 촛농이', '굳는다'], a: '응고', fr: '액체', to: '고체' },
+      { t: ['프라이팬 위에서', '버터가 녹는다'], a: '융해', fr: '고체', to: '액체' },
+      { t: ['운동 후 흘린', '땀이 마른다'], a: '기화', fr: '액체', to: '기체' },
+      { t: ['뜨거운 국물 앞에서', '안경에 김이 서린다'], c: '안경에 김이 서린다', a: '액화', fr: '기체', to: '액체' },
+      { t: ['드라이아이스가', '점점 작아진다'], a: '승화', fr: '고체', to: '기체' },
+      { t: ['겨울 유리창에', '성에가 생긴다'], a: '승화', fr: '기체', to: '고체' },
+      { t: ['처마 끝에', '고드름이 생긴다'], a: '응고', fr: '액체', to: '고체' },
+      { t: ['설탕이 물에', '녹아 퍼진다'], a: '없음' }
+    ];
+    var BOXES = ['융해', '응고', '기화', '액화', '승화', '없음'];
+    var BLAB = { 융해: '융해', 응고: '응고', 기화: '기화', 액화: '액화', 승화: '승화', 없음: '상태 변화가 아니에요' };
+    var BX = 30, BW = 340, BH = 148, BG = 20;
+    function boxRect(i) { return { x: BX + (i % 3) * (BW + BG), y: 352 + Math.floor(i / 3) * (BH + 18), w: BW, h: BH }; }
+    function cardHome(i) { return { x: 30 + (i % 4) * 270, y: 64 + Math.floor(i / 4) * 112 }; }
+    var CW = 258, CH = 98;
+    var S, logs = [], tried = 0, okN = 0;
+    function reset() { S = { c: CARDS.map(function (cd, i) { var h = cardHome(i); return { x: h.x, y: h.y, home: h, box: -1, shake: 0 }; }), drag: -1 }; okN = 0; }
+    reset();
+    function boxAt(x, y) { for (var i = 0; i < BOXES.length; i++) { var r = boxRect(i); if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) return i; } return -1; }
+    function countIn(bi) { var n = 0; S.c.forEach(function (c) { if (c.box === bi) n++; }); return n; }
+    function place(i, bi) { var k = countIn(bi), r = boxRect(bi); S.c[i].box = bi; S.c[i].x = r.x + 10; S.c[i].y = r.y + 50 + k * 46; }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: okN, m: tried }; },
+      step: function (dt) { S.c.forEach(function (c) { if (c.shake > 0) c.shake -= dt; }); },
+      down: function (x, y) {
+        for (var i = S.c.length - 1; i >= 0; i--) { var c = S.c[i]; if (c.box >= 0) continue; if (x > c.x && x < c.x + CW && y > c.y && y < c.y + CH) { S.drag = i; S.ox = x - c.x; S.oy = y - c.y; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag < 0) return; var c = S.c[S.drag]; c.x = cl(x - S.ox, 0, W - CW); c.y = cl(y - S.oy, 0, H - CH); },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, c = S.c[i], cd = CARDS[i]; S.drag = -1;
+        var bi = boxAt(c.x + CW / 2, c.y + CH / 2);
+        if (bi < 0) { c.x = c.home.x; c.y = c.home.y; return; }
+        tried++;
+        var name = BOXES[bi], text = cd.t.join(' ');
+        if (name === cd.a) {
+          place(i, bi); okN++;
+          logs.push('✅ <b>' + text + '</b> → ' + (cd.a === '없음' ? '상태 변화가 아니에요 · 설탕이 물에 골고루 섞이는 용해예요. 고체가 액체로 변하는 융해와 달라요.' : cd.a + ' · ' + cd.fr + ' → ' + cd.to));
+          if (okN === CARDS.length) logs.push('여덟 장을 모두 맞게 놓았어요. 승화는 두 방향(고체→기체, 기체→고체)이 있어요.');
+        } else {
+          c.x = c.home.x; c.y = c.home.y; c.shake = .5;
+          logs.push('❌ <b>' + text + '</b> → ' + BLAB[name] + ' · ' + (cd.a === '없음' ? '설탕이 물에 녹는 것은 물질의 상태가 바뀌는 것이 아니에요. 다시 생각해 봐요.' : '이 사례는 ' + cd.fr + '가 ' + cd.to + '로 바뀌어요. 다시 생각해 봐요.'));
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        txt(c, '카드를 알맞은 이름 상자에 끌어다 놓아요', 30, 38, '#e8eef6', 26, 'left', 800);
+        txt(c, '맞게 놓은 카드 ' + okN + ' / ' + CARDS.length, W - 30, 38, '#7cf29a', 24, 'right', 800);
+        BOXES.forEach(function (b, i) {
+          var r = boxRect(i), hv = S.drag >= 0 && boxAt(S.c[S.drag].x + CW / 2, S.c[S.drag].y + CH / 2) === i;
+          c.fillStyle = 'rgba(255,255,255,.05)'; rr(c, r.x, r.y, r.w, r.h, 16); c.fill();
+          c.strokeStyle = hv ? '#ffffff' : 'rgba(255,255,255,.3)'; c.lineWidth = hv ? 6 : 2; rr(c, r.x, r.y, r.w, r.h, 16); c.stroke();
+          txt(c, BLAB[b], r.x + 18, r.y + 36, b === '없음' ? '#ffb4a8' : '#ffd60a', b === '없음' ? 24 : 30, 'left', 900);
+        });
+        S.c.forEach(function (cd, i) {
+          var d = CARDS[i], inb = cd.box >= 0, sx = cd.shake > 0 ? Math.sin(cd.shake * 60) * 6 : 0, x = cd.x + sx, y = cd.y;
+          if (inb) { c.fillStyle = 'rgba(124,242,154,.18)'; rr(c, x, y, BW - 20, 40, 10); c.fill(); c.strokeStyle = '#7cf29a'; c.lineWidth = 2; rr(c, x, y, BW - 20, 40, 10); c.stroke(); txt(c, d.c || d.t.join(' '), x + 10, y + 28, '#f5f5f7', 17, 'left', 700); return; }
+          c.fillStyle = S.drag === i ? '#2f4a73' : '#223049'; rr(c, x, y, CW, CH, 14); c.fill(); c.strokeStyle = S.drag === i ? '#ffd60a' : 'rgba(255,255,255,.4)'; c.lineWidth = S.drag === i ? 4 : 2; rr(c, x, y, CW, CH, 14); c.stroke();
+          txt(c, d.t[0], x + CW / 2, y + 40, '#f5f5f7', 21, 'center', 800); txt(c, d.t[1], x + CW / 2, y + 74, '#f5f5f7', 21, 'center', 800);
+        });
+      }
+    };
+    return core;
+  }
+
+  window.ST4 = { createMap: createMap, createSort: createSort, phaseCloud: phaseCloud, NAME: NAME, N: N, RP: RP, PCOL: PCOL };
+})();
+
+/* 물질의 상태 변화 6차시 「열 흡수」 · 실험 핵심 (교사 화면·학생 태블릿이 같이 씀)
+   ST6.createHeat  : 얼음 중탕 — 얼음 컵(온도 센서가 얼어 있음)을 끌어 뜨거운 물에 넣으면 온도 그래프가 그려지고 입자 모형이 녹아 감
+   ST6.createCurve : 가열 곡선 읽기 — 이름 카드 다섯 장을 곡선의 알맞은 구간에 끌어 놓기
+   ST6.curveCloud  : 정리·개념 장면에서 같이 쓰는 가열 곡선 그림
+   과학 약속
+   - 입자는 36개 그대로(종류·수·크기 보존). 달라지는 것은 배열과 움직일 수 있는 범위뿐이다.
+   - 같은 온도에서는 입자의 평균 빠르기(떨림의 세기)가 같다. 녹는 동안 온도가 일정하므로 떨림의 세기도 그대로이고, 격자가 풀려 움직일 수 있는 범위만 늘어난다.
+     (지도서의 「0 °C 물이 0 °C 얼음보다 입자 운동이 활발」은 쓰지 않고 「움직일 수 있는 범위」로 표현 — 3차시와 같은 방식)
+   - 녹는 동안(구간 ②) 받은 열은 모두 배열을 바꾸는 데 쓰이고 온도는 일정하다. 다 녹은 뒤에야 온도가 다시 오른다.
+   - 결과(온도 숫자·그래프·입자 변화)는 얼음 컵을 물에 넣은 뒤에만 나온다. 넣기 전에는 숫자와 그래프가 비어 있다.
+   - 시간(빠르게)·입자 떨림의 세기 변화·열의 쓰임 막대는 모형값이며 과장(화면에 밝힘). 녹는점·끓는점이라는 말, 열량 계산, 비열, 분자는 쓰지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.02, w, px * 1.5, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+  function ball(c, x, y, r, fill, edge) { var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .15, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, fill); g.addColorStop(1, edge); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  var PCOL = ['#6fc0ff', '#1f5fa8'];
+  var N = 36, RP = 13, SV = 90;
+  function fmtT(v) { var s = (Math.round(v * 10) / 10).toFixed(1); return s === '-0.0' ? '0.0' : s; }
+  function fmtTime(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + '분 ' + (s < 10 ? '0' : '') + s + '초'; }
+
+  /* 가열 곡선 모양 (정규화 좌표 0~1) : 고체 오름 → 융해(일정) → 액체 오름 → 기화(일정) → 기체 오름 */
+  var CURVE = [[0, .08], [.2, .36], [.38, .36], [.58, .64], [.76, .64], [.94, .88]];
+  var SEGN = ['고체', '융해 중', '액체', '기화 중', '기체'];
+
+  /* =====================================================================
+     얼음 중탕 : 얼음 컵을 뜨거운 물에 넣고 온도·입자 변화를 지켜보기
+     ===================================================================== */
+  function createHeat() {
+    var W = 1120, H = 760;
+    var HOME = { x: 440, y: 190 }, IN = { x: 295, y: 550 }, CH = 280;
+    var BOX = { x0: 640, y0: 62, x1: 1050, y1: 312 }, SP = 40;
+    var TB = 60, KC = 1 / 800, CS = 1, CLQ = 1.5, LH = 24.75, TEND = 840, T0 = -15, SPD = 30, QMAX = 40;
+    var GX0 = 690, GX1 = 1075, GY0 = 516, GY1 = 676, TMIN = -20, TMAX = 20, XMAX = 14;
+    var S, P, logs = [], ms = 0, tm = 0;
+    function reset() {
+      S = { stage: 0, t: 0, T: T0, ph: 0, f: 0, qm: 0, ff: false, drag: false, cx: HOME.x, cy: HOME.y, ox: 0, oy: 0, QT: 0, QA: 0, gt: [], gT: [], tm0: -1, tm1: -1, hover: false, fl: {}, sd: 0 };
+      ms = 0;
+      var w6 = SP * 5, bx = (BOX.x0 + BOX.x1) / 2 - w6 / 2, by = BOX.y1 - RP - 6 - w6, i, j, mx = (BOX.x0 + BOX.x1) / 2, my = by + w6 / 2;
+      P = [];
+      for (j = 0; j < 6; j++) for (i = 0; i < 6; i++) P.push({ x: bx + i * SP, y: by + j * SP, hx: bx + i * SP, hy: by + j * SP, vx: gauss() * SV * .7, vy: gauss() * SV * .7, free: false, rank: 0 });
+      var ord = P.map(function (p, n) { return n; }).sort(function (a, b) { return (Math.hypot(P[b].hx - mx, P[b].hy - my) + gauss() * 6) - (Math.hypot(P[a].hx - mx, P[a].hy - my) + gauss() * 6); });
+      ord.forEach(function (n, k) { P[n].rank = k; });
+    }
+    reset();
+    function kT() { return .72 + .42 * cl((S.T + 15) / 32, 0, 1); }
+    function nFree() { var n = 0; P.forEach(function (p) { if (p.free) n++; }); return n; }
+    function timeLine(t) { return fmtTime(t); }
+    function mark(k, s) { if (!S.fl[k]) { S.fl[k] = 1; logs.push(s); ms++; } }
+    function adv(h) {
+      if (S.ph === 0) { var dT = KC * (TB - S.T) / CS * h; S.T += dT; S.QT += CS * dT; if (S.T >= 0) { S.QT -= CS * S.T; S.T = 0; S.ph = 1; S.tm0 = S.t; } }
+      else if (S.ph === 1) { var q = KC * TB; S.QA += q * h; S.qm += q * h; S.f = Math.min(1, S.qm / LH); if (S.f >= 1) { S.ph = 2; S.tm1 = S.t; } }
+      else { var d2 = KC * (TB - S.T) / CLQ * h; S.T += d2; S.QT += CLQ * d2; }
+      S.t += h;
+      if (S.t - S.sd >= 2) { S.sd = S.t; S.gt.push(S.t); S.gT.push(S.T); }
+    }
+    function milestones() {
+      var nf = nFree();
+      if (S.t >= 90 && S.ph === 0) mark('a', '<b>' + timeLine(S.t) + ' · 녹기 전</b> · 온도 ' + fmtT(S.T) + ' °C ▲ 올라가는 중 · 얼음은 아직 그대로(자리에 있는 입자 ' + (N - nf) + '개)');
+      if (S.ph >= 1) mark('b', '<b>' + timeLine(S.tm0) + ' · 녹기 시작</b> · 온도 0.0 °C · 얼음이 녹기 시작했어요. 열은 계속 받고 있어요.');
+      if (S.ph === 1 && S.f >= .5) mark('c', '<b>' + timeLine(S.t) + ' · 녹는 중</b> · 온도 ' + fmtT(S.T) + ' °C <b>(그대로)</b> · 열을 계속 받는데 온도는 안 올라요 · 움직이는 입자 ' + nf + '개, 자리에 있는 입자 ' + (N - nf) + '개 · 합계 ' + N + '개');
+      if (S.ph >= 2) mark('d', '<b>' + timeLine(S.tm1) + ' · 모두 녹았어요</b> · 녹는 동안 온도는 계속 0.0 °C였어요. 받은 열은 입자 배열을 불규칙하게 만드는 데 쓰였어요.');
+      if (S.ph === 2 && S.T >= 6) mark('e', '<b>' + timeLine(S.t) + ' · 다시 올라가요</b> · 온도 ' + fmtT(S.T) + ' °C ▲ · 모두 녹은 뒤에는 받은 열이 온도를 높여요.');
+      if (S.t >= TEND && S.stage === 1) { S.stage = 2; mark('f', '<b>관찰 끝</b> · 온도가 오르다 → 0 °C에서 일정 → 다시 오르는 모양이에요. 입자는 처음부터 끝까지 ' + N + '개였어요.'); }
+    }
+    function pstep(dt) {
+      var tgt = S.ph === 0 ? 0 : S.ph === 1 ? Math.round(N * S.f) : N;
+      P.forEach(function (p) { if (!p.free && p.rank < tgt) { p.free = true; } });
+      var n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n, s, a, b, dx, dy, d, f, k = kT(), F = P.map(function () { return [0, 0]; });
+      for (s = 0; s < n; s++) {
+        for (a = 0; a < P.length; a++) { F[a][0] = 0; F[a][1] = 0; }
+        for (a = 0; a < P.length; a++) for (b = a + 1; b < P.length; b++) { dx = P[b].x - P[a].x; dy = P[b].y - P[a].y; d = Math.hypot(dx, dy); if (d < 34 && d > 1e-4) { f = 900 * (34 - d) / d; F[a][0] -= f * dx; F[a][1] -= f * dy; F[b][0] += f * dx; F[b][1] += f * dy; } }
+        for (a = 0; a < P.length; a++) { var p = P[a], gs, sv = SV * k;
+          if (p.free) { gs = 6; p.vx += (F[a][0] - gs * p.vx) * h + Math.sqrt(2 * gs * sv * sv * h) * gauss(); p.vy += (F[a][1] + 1200 - gs * p.vy) * h + Math.sqrt(2 * gs * sv * sv * h) * gauss(); }
+          else { gs = 2.5; p.vx += (-1000 * (p.x - p.hx) - gs * p.vx + F[a][0] * .25) * h + Math.sqrt(2 * gs * sv * sv * h) * gauss(); p.vy += (-1000 * (p.y - p.hy) - gs * p.vy + F[a][1] * .25) * h + Math.sqrt(2 * gs * sv * sv * h) * gauss(); }
+          p.x += p.vx * h; p.y += p.vy * h;
+          if (p.x < BOX.x0 + RP) { p.x = BOX.x0 + RP; p.vx = Math.abs(p.vx); } if (p.x > BOX.x1 - RP) { p.x = BOX.x1 - RP; p.vx = -Math.abs(p.vx); }
+          if (p.y < BOX.y0 + RP) { p.y = BOX.y0 + RP; p.vy = Math.abs(p.vy); } if (p.y > BOX.y1 - RP) { p.y = BOX.y1 - RP; p.vy = -Math.abs(p.vy); }
+        }
+      }
+    }
+    function inBath(x, y) { return y + CH / 2 > 480 && x > 120 && x < 470; }
+
+    /* ---------- 그리기 ---------- */
+    function drawCup(c) {
+      var x = S.cx, y = S.cy, top = y - CH / 2, base = y + CH / 2, f = S.stage ? S.f : 0, ih = (1 - f) * 190, hw = f * 172;
+      var cupP = function () { c.beginPath(); c.moveTo(x - 80, top); c.lineTo(x + 80, top); c.lineTo(x + 62, base); c.lineTo(x - 62, base); c.closePath(); };
+      /* 컵 속: 물 → 얼음 */
+      c.save(); cupP(); c.clip();
+      c.fillStyle = 'rgba(190,225,250,.10)'; c.fillRect(x - 90, top, 180, CH);
+      if (hw > 1) { c.fillStyle = 'rgba(70,150,230,.5)'; c.fillRect(x - 90, base - hw, 180, hw); }
+      if (ih > 2) { var iy = base - hw - ih, g = c.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, '#f3fbff'); g.addColorStop(1, '#a6d3ee'); c.fillStyle = g; rr(c, x - 64 + 4 * f, iy, 128 - 8 * f, ih, 12); c.fill();
+        c.strokeStyle = 'rgba(100,150,190,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 20, iy + 6); c.lineTo(x - 8, iy + ih * .4); c.lineTo(x - 26, iy + ih * .8); c.moveTo(x + 24, iy + 10); c.lineTo(x + 14, iy + ih * .55); c.stroke(); }
+      c.restore();
+      c.strokeStyle = 'rgba(235,245,255,.9)'; c.lineWidth = 5; cupP(); c.stroke();
+      c.strokeStyle = 'rgba(235,245,255,.9)'; c.lineWidth = 6; c.beginPath(); c.moveTo(x - 86, top); c.lineTo(x + 86, top); c.stroke();
+      /* 온도 센서 (끝부분이 얼음 가운데) */
+      c.strokeStyle = '#9aa3af'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, top - 44); c.lineTo(x, base - 100); c.stroke();
+      c.fillStyle = '#ff9f0a'; c.beginPath(); c.arc(x, base - 100, 8, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+      /* 선 */
+      c.strokeStyle = '#6b7380'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, top - 44); c.bezierCurveTo(x, top - 90, 360, 90, 332, 124); c.stroke();
+    }
+    function drawBath(c) {
+      /* 뜨거운 물이 담긴 수조 */
+      var g = c.createLinearGradient(0, 440, 0, 696); g.addColorStop(0, 'rgba(240,150,100,.55)'); g.addColorStop(1, 'rgba(220,100,70,.62)');
+      c.fillStyle = g; c.fillRect(94, 440, 402, 256);
+      c.strokeStyle = 'rgba(230,240,255,.9)'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(90, 380); c.lineTo(90, 700); c.lineTo(500, 700); c.lineTo(500, 380); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(96, 440); c.lineTo(494, 440); c.stroke();
+    }
+    function drawGraph(c) {
+      var gw = GX1 - GX0, gh = GY1 - GY0, X = function (m) { return GX0 + gw * m / XMAX; }, Y = function (v) { return GY1 - gh * (v - TMIN) / (TMAX - TMIN); }, i;
+      txt(c, '온도 (°C)', 640, 496, '#cfe0f5', 20, 'left', 800);
+      c.fillStyle = 'rgba(255,255,255,.05)'; rr(c, GX0 - 6, GY0 - 6, gw + 12, gh + 12, 10); c.fill();
+      c.lineWidth = 1.5;
+      for (i = -20; i <= 20; i += 10) { c.strokeStyle = i === 0 ? 'rgba(255,214,10,.55)' : 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(GX0, Y(i)); c.lineTo(GX1, Y(i)); c.stroke(); txt(c, String(i), GX0 - 10, Y(i) + 6, i === 0 ? '#ffd60a' : '#aeb8c6', 17, 'right', 700); }
+      for (i = 0; i <= XMAX; i += 2) { c.strokeStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(X(i), GY0); c.lineTo(X(i), GY1); c.stroke(); txt(c, String(i), X(i), GY1 + 26, '#aeb8c6', 17, 'center', 700); }
+      txt(c, '시간 (분)', GX1, GY1 + 56, '#cfe0f5', 18, 'right', 800);
+      if (S.stage && S.tm0 >= 0) { var e = S.tm1 >= 0 ? S.tm1 : S.t; c.fillStyle = 'rgba(255,214,10,.2)'; c.fillRect(X(S.tm0 / 60), GY0, X(e / 60) - X(S.tm0 / 60), gh);
+        if (S.tm1 >= 0) { tagBox(c, '얼음이 녹는 구간', (X(S.tm0 / 60) + X(S.tm1 / 60)) / 2, GY0 + 34, '#ffd60a', 19); tagBox(c, '온도 일정', (X(S.tm0 / 60) + X(S.tm1 / 60)) / 2, GY0 + 66, '#ffd60a', 19); } }
+      if (S.gt.length > 1) { c.strokeStyle = '#ff9f0a'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); S.gt.forEach(function (t, k) { var px = X(t / 60), py = Y(S.gT[k]); if (k) c.lineTo(px, py); else c.moveTo(px, py); }); c.lineTo(X(S.t / 60), Y(S.T)); c.stroke(); }
+      if (S.stage) { c.fillStyle = '#fff'; c.strokeStyle = '#ff9f0a'; c.lineWidth = 4; c.beginPath(); c.arc(X(S.t / 60), Y(S.T), 8, 0, TAU); c.fill(); c.stroke(); }
+      else txt(c, '컵을 물에 넣으면 그래프가 그려져요', (GX0 + GX1) / 2, (GY0 + GY1) / 2, 'rgba(255,255,255,.5)', 22, 'center', 700);
+    }
+    function drawBars(c) {
+      txt(c, '받은 열은 어디에 쓰일까?', 600, 392, '#cfe0f5', 20, 'left', 800);
+      [['온도를 높이는 데', S.QT, '#ff9f0a', 422], ['배열을 바꾸는 데', S.QA, '#bf5af2', 456]].forEach(function (b) {
+        txt(c, b[0], 600, b[3] + 5, '#e8eef6', 19, 'left', 800);
+        c.fillStyle = 'rgba(255,255,255,.1)'; rr(c, 790, b[3] - 14, 295, 26, 8); c.fill();
+        var w = 295 * cl(b[1] / QMAX, 0, 1); if (w > 1) { c.fillStyle = b[2]; rr(c, 790, b[3] - 14, Math.max(14, w), 26, 8); c.fill(); } });
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: ms, d: S.stage === 2 }; },
+      step: function (dt) {
+        tm += dt;
+        if (S.stage === 1) { var sdt = dt * SPD * (S.ff ? 4 : 1), n = Math.max(1, Math.ceil(sdt / 1)), h = sdt / n, i; for (i = 0; i < n && S.stage === 1; i++) { adv(h); milestones(); } if (S.t >= TEND) { S.t = TEND; } }
+        pstep(Math.min(dt, .05));
+      },
+      down: function (x, y) {
+        if (S.stage === 1 && x > 30 && x < 270 && y > 262 && y < 318) { S.ff = !S.ff; return false; }
+        if (S.stage === 0 && Math.abs(x - S.cx) < 96 && Math.abs(y - S.cy) < CH / 2 + 10) { S.drag = true; S.ox = x - S.cx; S.oy = y - S.cy; return true; }
+        return false;
+      },
+      move: function (x, y) { if (!S.drag) return; S.cx = cl(x - S.ox, 90, 540); S.cy = cl(y - S.oy, 160, 600); S.hover = inBath(S.cx, S.cy); },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        if (inBath(S.cx, S.cy)) { S.cx = IN.x; S.cy = IN.y; S.stage = 1; S.hover = false; logs.push('<b>0초 · 컵을 넣었어요</b> · 온도 센서 ' + fmtT(S.T) + ' °C · 얼음 속 입자 ' + N + '개는 규칙적으로 늘어서 제자리에서 떨어요.'); ms++; S.gt.push(0); S.gT.push(S.T); }
+        else { S.cx = HOME.x; S.cy = HOME.y; S.hover = false; }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        /* 센서 표시창 */
+        c.fillStyle = '#0a0f16'; rr(c, 30, 80, 300, 118, 14); c.fill(); c.strokeStyle = 'rgba(220,235,255,.6)'; c.lineWidth = 3; rr(c, 30, 80, 300, 118, 14); c.stroke();
+        txt(c, '온도 센서', 48, 112, '#aeb8c6', 20, 'left', 800);
+        txt(c, S.stage ? fmtT(S.T) + ' °C' : '— °C', 48, 176, '#7cf29a', 54, 'left', 900);
+        if (S.stage) {
+          txt(c, '시간 ' + fmtTime(S.t), 30, 236, '#e8eef6', 22, 'left', 800);
+          txt(c, '(시간은 빠르게 보여 줘요)', 30, 262 - 2, 'rgba(255,255,255,.55)', 16, 'left', 600);
+          c.fillStyle = S.ff ? '#ff9f0a' : 'rgba(255,255,255,.12)'; rr(c, 30, 274, 240, 50, 14); c.fill(); c.strokeStyle = '#ff9f0a'; c.lineWidth = 3; rr(c, 30, 274, 240, 50, 14); c.stroke();
+          txt(c, S.ff ? '빠르게 보는 중 ×4' : '빨리 감기 ×4', 150, 307, '#fff', 20, 'center', 800);
+        } else txt(c, '얼음 컵을 끌어서 뜨거운 물에 넣어요', 30, 236, '#ffd60a', 20, 'left', 800);
+        drawBath(c);
+        if (S.drag && S.hover) { c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.setLineDash([12, 9]); rr(c, 100, 384, 392, 312, 12); c.stroke(); c.setLineDash([]); }
+        drawCup(c);
+        /* 물에 잠긴 부분은 물색이 겹침 */
+        if (S.stage) { c.fillStyle = 'rgba(235,130,90,.20)'; c.fillRect(96, 440, 398, 254); }
+        txt(c, '뜨거운 물', 104, 672, '#ffd0bd', 20, 'left', 900);
+        if (S.stage) { var nm = S.ph === 0 ? '얼음(고체)' : S.ph === 1 ? '녹는 중' : '물(액체)'; if (S.stage === 2) nm += ' · 관찰 끝'; tagBox(c, '지금: ' + nm, 215, 366, '#ffd60a', 21); }
+        /* 입자 모형 */
+        c.fillStyle = 'rgba(150,170,190,.07)'; rr(c, BOX.x0, BOX.y0, BOX.x1 - BOX.x0, BOX.y1 - BOX.y0, 14); c.fill();
+        var nf = nFree();
+        P.forEach(function (p) { ball(c, p.x, p.y, RP, PCOL[0], PCOL[1]); });
+        c.strokeStyle = 'rgba(220,235,255,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(BOX.x0 - 4, BOX.y0 - 4); c.lineTo(BOX.x0 - 4, BOX.y1 + 4); c.lineTo(BOX.x1 + 4, BOX.y1 + 4); c.lineTo(BOX.x1 + 4, BOX.y0 - 4); c.stroke();
+        txt(c, '컵 속 입자 모형 (36개)', 600, 52, '#cfe0f5', 20, 'left', 800);
+        tagBox(c, '자리에 있는 입자 ' + (N - nf) + '개 · 움직이는 입자 ' + nf + '개', (BOX.x0 + BOX.x1) / 2, BOX.y1 + 32, '#7cf29a', 17);
+        drawBars(c);
+        drawGraph(c);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     가열 곡선 읽기 : 이름 카드를 곡선의 구간에 끌어 놓기
+     ===================================================================== */
+  function curvePts(x0, y0, w, h) { return CURVE.map(function (p) { return [x0 + p[0] * w, y0 + h - p[1] * h]; }); }
+  /* 카드 위 작은 입자 모형 (k: 0 고체 1 융해 2 액체 3 기화 4 기체) */
+  function miniModel(c, x, y, w, h, k) {
+    var i, j, r = Math.min(w, h) / 18, pts = [];
+    var seeds = [[.12, .2], [.78, .15], [.4, .3], [.62, .08], [.25, .55], [.9, .45], [.5, .62], [.08, .8], [.7, .78], [.35, .9], [.93, .9], [.55, .38]];
+    if (k === 0) { for (j = 0; j < 3; j++) for (i = 0; i < 4; i++) pts.push([.2 + i * .2, .5 + j * .2]); }
+    else if (k === 1) { for (j = 0; j < 2; j++) for (i = 0; i < 3; i++) pts.push([.14 + i * .16, .62 + j * .2]); [[.68, .84], [.8, .66], [.9, .86], [.74, .5], [.58, .9], [.88, .5]].forEach(function (q) { pts.push(q); }); }
+    else if (k === 2) { var L = [[.12, .86], [.3, .88], [.5, .84], [.7, .88], [.88, .85], [.2, .68], [.4, .7], [.6, .66], [.8, .7], [.3, .5], [.52, .52], [.72, .5]]; L.forEach(function (q) { pts.push(q); }); }
+    else if (k === 3) { [[.14, .88], [.34, .86], [.54, .9], [.74, .86], [.9, .88], [.24, .72], [.5, .7], [.78, .72]].forEach(function (q) { pts.push(q); }); [[.2, .3], [.6, .22], [.84, .4], [.4, .5]].forEach(function (q) { pts.push(q); }); }
+    else { seeds.forEach(function (q) { pts.push(q); }); }
+    pts.forEach(function (q) { ball(c, x + q[0] * w, y + q[1] * h - h * .08, r, PCOL[0], PCOL[1]); });
+  }
+  function createCurve() {
+    var W = 1120, H = 760, PX = 90, PY = 110, PW = 700, PH = 400;
+    var pts = curvePts(PX, PY, PW, PH);
+    var CARDS = [0, 1, 2, 3, 4], ORD = [3, 0, 4, 1, 2];
+    var CW = 200, CHh = 112, TRY = 618;
+    var S, logs = [], placedN = 0;
+    var SEGT = [
+      ['고체 구간', '온도 ▲ 올라가요 · 입자는 규칙적으로 늘어선 채 떨림이 커져요'],
+      ['융해 구간', '온도 <b>일정</b> · 열을 흡수하는데 온도는 안 올라요. 받은 열이 입자 배열을 불규칙하게 만들어요'],
+      ['액체 구간', '온도 ▲ 올라가요 · 모두 녹은 뒤에는 받은 열이 온도를 높여요'],
+      ['기화 구간', '온도 <b>일정</b> · 열을 흡수하는데 온도는 안 올라요. 받은 열이 입자 사이를 멀어지게 해요'],
+      ['기체 구간', '온도 ▲ 올라가요 · 모두 기체가 된 뒤에는 받은 열이 온도를 높여요']];
+    function slot(k) { var a = pts[k], b = pts[k + 1]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; }
+    function home(i) { return { x: 30 + ORD.indexOf(i) * (CW + 12), y: TRY }; }
+    function reset() { S = { c: CARDS.map(function (k) { var h = home(k); return { k: k, x: h.x, y: h.y, put: -1, shake: 0 }; }), drag: -1, ox: 0, oy: 0, msg: '', mt: 0, hov: -1 }; placedN = 0; }
+    reset();
+    function nearSlot(x, y) { var best = -1, bd = 1e9; for (var k = 0; k < 5; k++) { var s = slot(k), d = Math.hypot(x - s.x, y - s.y); if (d < bd) { bd = d; best = k; } } return bd < 95 ? best : -1; }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: placedN }; },
+      step: function (dt) { S.c.forEach(function (cd) { if (cd.shake > 0) cd.shake -= dt; }); if (S.mt > 0) S.mt -= dt; },
+      down: function (x, y) {
+        for (var i = S.c.length - 1; i >= 0; i--) { var cd = S.c[i]; if (cd.put < 0 && x > cd.x && x < cd.x + CW && y > cd.y && y < cd.y + CHh) { S.drag = i; S.ox = x - cd.x; S.oy = y - cd.y; var t = S.c.splice(i, 1)[0]; S.c.push(t); S.drag = S.c.length - 1; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag < 0) return; var cd = S.c[S.drag]; cd.x = cl(x - S.ox, 0, W - CW); cd.y = cl(y - S.oy, 70, H - CHh); S.hov = nearSlot(cd.x + CW / 2, cd.y + CHh / 2); },
+      up: function () {
+        if (S.drag < 0) return; var cd = S.c[S.drag]; S.drag = -1; var s = nearSlot(cd.x + CW / 2, cd.y + CHh / 2); S.hov = -1;
+        if (s < 0) { var h = home(cd.k); cd.x = h.x; cd.y = h.y; return; }
+        var occupied = S.c.some(function (o) { return o !== cd && o.put === s; });
+        if (s === cd.k && !occupied) { cd.put = s; placedN++; logs.push('<b>' + SEGT[s][0] + '</b> · ' + SEGT[s][1]); S.msg = ''; if (placedN === 5) { logs.push('온도가 일정한 구간은 두 곳, 융해와 기화예요. 열을 흡수하는데도 온도가 오르지 않아요.'); } }
+        else { cd.shake = .5; var h2 = home(cd.k); cd.x = h2.x; cd.y = h2.y; S.msg = (s === 1 || s === 3) ? '평평한 구간이에요. 온도가 일정할 때는 입자 배열이 어떻게 되고 있을까요?' : '온도가 오르는 구간이에요. 입자 모형이 한 가지 상태로만 되어 있는지 살펴봐요.'; S.mt = 4; }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        txt(c, '카드를 끌어 곡선의 알맞은 자리에 놓아요', 30, 52, '#e8eef6', 28, 'left', 900);
+        c.fillStyle = 'rgba(255,255,255,.05)'; rr(c, PX - 10, PY - 20, PW + 40, PH + 70, 12); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.beginPath(); c.moveTo(PX, PY - 10); c.lineTo(PX, PY + PH + 14); c.lineTo(PX + PW + 22, PY + PH + 14); c.stroke();
+        txt(c, '온도', PX + 8, PY - 26, '#cfe0f5', 20, 'left', 800); txt(c, '열을 일정하게 받은 시간', PX + PW + 20, PY + PH + 46, '#cfe0f5', 20, 'right', 800);
+        var k;
+        for (k = 0; k < 5; k++) { var a = pts[k], b = pts[k + 1], on = S.c.some(function (o) { return o.put === k; }), flat = k === 1 || k === 3;
+          c.lineCap = 'round'; c.strokeStyle = on ? (flat ? '#ffd60a' : '#7cf29a') : 'rgba(255,255,255,.75)'; c.lineWidth = on ? 10 : 6; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+        for (k = 0; k < 5; k++) { var s = slot(k), pl = S.c.filter(function (o) { return o.put === k; })[0], hv = S.hov === k, flat2 = k === 1 || k === 3;
+          if (pl) { var lbl = SEGN[k]; c.font = '900 22px Pretendard Variable, system-ui'; var tw = c.measureText(lbl).width + 26, ty = flat2 ? s.y - 44 : s.y + 52; c.fillStyle = 'rgba(10,14,22,.92)'; rr(c, s.x - tw / 2, ty - 26, tw, 40, 12); c.fill(); c.strokeStyle = flat2 ? '#ffd60a' : '#7cf29a'; c.lineWidth = 3; rr(c, s.x - tw / 2, ty - 26, tw, 40, 12); c.stroke(); txt(c, lbl, s.x, ty + 4, flat2 ? '#ffd60a' : '#7cf29a', 22, 'center', 900); }
+          else { c.fillStyle = hv ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(s.x, s.y, 30, 0, TAU); c.fill(); c.strokeStyle = hv ? '#fff' : 'rgba(255,255,255,.6)'; c.lineWidth = hv ? 5 : 3; c.setLineDash([8, 6]); c.beginPath(); c.arc(s.x, s.y, 30, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, '?', s.x, s.y + 11, '#fff', 32, 'center', 900); } }
+        if (S.mt > 0 && S.msg) tagBox(c, S.msg, 570, 594, '#ffb4a8', 20);
+        if (placedN === 5) { tagBox(c, '열을 흡수하는 구간 2곳은 온도가 일정해요', PX + 330, PY + PH + 110, '#ffd60a', 22); }
+        /* 카드 */
+        txt(c, '이름 카드', 30, TRY - 14, '#aeb8c6', 18, 'left', 800);
+        S.c.forEach(function (cd) {
+          if (cd.put >= 0) return;
+          var sh = cd.shake > 0 ? Math.sin(cd.shake * 60) * 6 : 0, x = cd.x + sh, y = cd.y, flat = cd.k === 1 || cd.k === 3, lift = S.drag >= 0 && S.c[S.drag] === cd;
+          c.fillStyle = 'rgba(0,0,0,.3)'; rr(c, x + 3, y + 5, CW, CHh, 14); c.fill();
+          c.fillStyle = lift ? '#2b3a52' : '#1b2638'; rr(c, x, y, CW, CHh, 14); c.fill(); c.strokeStyle = lift ? '#fff' : (flat ? 'rgba(255,214,10,.8)' : 'rgba(124,242,154,.7)'); c.lineWidth = lift ? 5 : 3; rr(c, x, y, CW, CHh, 14); c.stroke();
+          txt(c, SEGN[cd.k], x + 12, y + 32, '#fff', 24, 'left', 900);
+          miniModel(c, x + 10, y + 40, CW - 20, CHh - 46, cd.k);
+        });
+      }
+    };
+    return core;
+  }
+
+  /* ---------- 정리·개념에서 같이 쓰는 그림 : 가열 곡선 + 움직이는 점 ---------- */
+  function curveCloud(o) {
+    /* o: {x0,y0,w,h}  draw(c, u, opt) u: 0~1 진행(점의 위치) opt: {labels, hi:[구간 번호], axes} */
+    return {
+      draw: function (c, u, opt) {
+        opt = opt || {}; var p = curvePts(o.x0, o.y0, o.w, o.h), k;
+        if (opt.axes !== false) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(o.x0, o.y0 - 6); c.lineTo(o.x0, o.y0 + o.h + 6); c.lineTo(o.x0 + o.w + 14, o.y0 + o.h + 6); c.stroke(); }
+        for (k = 0; k < 5; k++) { var hi = opt.hi && opt.hi.indexOf(k) >= 0, flat = k === 1 || k === 3;
+          c.lineCap = 'round'; c.strokeStyle = hi ? (flat ? '#ffd60a' : '#7cf29a') : 'rgba(255,255,255,.6)'; c.lineWidth = hi ? 9 : 5; c.beginPath(); c.moveTo(p[k][0], p[k][1]); c.lineTo(p[k + 1][0], p[k + 1][1]); c.stroke(); }
+        if (opt.labels) { [['고체', 0], ['융해', 1], ['액체', 2], ['기화', 3], ['기체', 4]].forEach(function (l) { var a = p[l[1]], b = p[l[1] + 1], fl = l[1] === 1 || l[1] === 3; txt(c, l[0], (a[0] + b[0]) / 2 + (fl ? 0 : 18), (a[1] + b[1]) / 2 + (fl ? -16 : 34), fl ? '#ffd60a' : '#7cf29a', opt.fs || 22, 'center', 900); }); }
+        if (u != null) { var tot = 0, ls = [], s; for (k = 0; k < 5; k++) { s = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1]); ls.push(s); tot += s; } var d = cl(u, 0, 1) * tot, q = 0;
+          for (k = 0; k < 5; k++) { if (d <= q + ls[k] || k === 4) { var f = cl((d - q) / ls[k], 0, 1); var x = p[k][0] + (p[k + 1][0] - p[k][0]) * f, y = p[k][1] + (p[k + 1][1] - p[k][1]) * f; c.fillStyle = '#fff'; c.strokeStyle = '#ff9f0a'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 11, 0, TAU); c.fill(); c.stroke(); return k; } q += ls[k]; } }
+        return -1;
+      },
+      pts: function () { return curvePts(o.x0, o.y0, o.w, o.h); }
+    };
+  }
+
+  window.ST6 = { createHeat: createHeat, createCurve: createCurve, curveCloud: curveCloud, miniModel: miniModel, SEGN: SEGN, CURVE: CURVE };
+})();
+
+/* 물질의 상태 변화 6차시 「열 흡수」 · 장면 그림과 실험 연결
+   실험: st6-core.js 의 ST6.createHeat (얼음 중탕) · ST6.createCurve (가열 곡선 읽기). 개념·정리는 ST3.stateCloud · ST4.phaseCloud · ST6.curveCloud
+   과학 약속: 입자는 36개 그대로. 열을 흡수하는 변화(융해·기화·고체→기체 승화) 동안 받은 열은 배열을 바꾸는 데 쓰여 온도가 일정하다. 다 변하면 온도가 다시 오른다.
+   같은 온도에서 입자의 평균 빠르기는 같다 → 녹는 동안 「움직일 수 있는 범위」만 늘어난다(지도서의 「0 °C 물이 더 활발」 문장은 쓰지 않음).
+   결과(온도 숫자·그래프)는 컵을 물에 넣은 뒤에만. 도입·표지에는 온도 숫자·그래프·열 쓰임 표시를 그리지 않는다. 과장은 화면에 밝힌다. 분자·비열·열량 계산·녹는점·끓는점 용어는 쓰지 않는다.
+   이 차시에서 다루지 않음: 열 방출·응고·냉각 곡선·주위 온도 변화(7차시), 열 이용 사례(8차시).
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 줄인 만큼 그림 속 글자(30px 이하)는 ×1.28 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.28):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-heat','#heatCv','#heatLog','#heatRe',function(){return ST6.createHeat()});
+bindLab('sc-curve','#curveCv','#curveLog','#curveRe',function(){return ST6.createCurve()});
+}catch(e){console.error(e)}
+
+try{
+var TAU2=6.2832;
+function cl6(v,a,b){return Math.max(a,Math.min(b,v))}
+/* 불꽃 (아래가 불 쪽) */
+function flame6(c,x,y,s,t){
+  for(var i=0;i<3;i++){var big=i===1,w=(big?1:.62)*s,h=(big?2.0:1.4)*s*(1+.12*Math.sin(t*9+i*2.1)),fx=x+(i-1)*s*.62+Math.sin(t*5+i)*s*.05;
+    c.fillStyle=big?'#ff9f0a':'#ff6a1a';c.beginPath();c.moveTo(fx-w*.5,y);c.quadraticCurveTo(fx-w*.6,y-h*.55,fx+Math.sin(t*7+i)*s*.1,y-h);c.quadraticCurveTo(fx+w*.6,y-h*.55,fx+w*.5,y);c.closePath();c.fill();
+    c.fillStyle='#ffe27a';c.beginPath();c.moveTo(fx-w*.26,y);c.quadraticCurveTo(fx-w*.3,y-h*.35,fx,y-h*.62);c.quadraticCurveTo(fx+w*.3,y-h*.35,fx+w*.26,y);c.closePath();c.fill()}
+}
+function burner6(c,x,y,s){c.fillStyle='#2d3440';rr(c,x-s*1.6,y,s*3.2,s*.5,8);c.fill();c.fillStyle='#4a5260';rr(c,x-s*1.2,y-s*.18,s*2.4,s*.26,6);c.fill();
+  c.fillStyle='#3a4250';c.fillRect(x-s*.12,y+s*.5,s*.24,s*.5)}
+/* 국자 (림 중심 x,y) · u: 녹은 정도 0~1 · mode: 'sugar' | 'ice' */
+function ladle6(c,x,y,s,u,mode,t){
+  var rx=150*s,ry=64*s,i;
+  /* 손잡이 */
+  c.strokeStyle='#8a929e';c.lineWidth=16*s;c.lineCap='round';c.beginPath();c.moveTo(x+rx*.82,y+2*s);c.lineTo(x+rx*2.5,y-rx*.9);c.stroke();
+  c.strokeStyle='#5a3d28';c.lineWidth=22*s;c.beginPath();c.moveTo(x+rx*2.0,y-rx*.62);c.lineTo(x+rx*2.85,y-rx*1.06);c.stroke();
+  c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI,false);c.closePath();c.clip();
+  var g=c.createLinearGradient(0,y,0,y+ry);g.addColorStop(0,'#c9d1db');g.addColorStop(1,'#7d8795');c.fillStyle=g;c.fillRect(x-rx,y,rx*2,ry);
+  var hl=ry*.5*u;
+  if(mode==='sugar'){
+    if(hl>1){c.fillStyle='rgba(222,150,50,.92)';c.fillRect(x-rx,y+ry-hl,rx*2,hl+2);c.fillStyle='rgba(255,215,130,.5)';c.fillRect(x-rx,y+ry-hl,rx*2,3*s)}
+    for(i=0;i<30;i++){var gx=x+(((i*37)%100)/100-.5)*rx*1.5,mound=1-Math.abs(gx-x)/(rx*.85),gy=y+ry*.86-(((i*53)%100)/100)*ry*.55*Math.max(.1,mound)-hl*.2,th=(((i*29)%100)/100)*.78,sc=1-cl6((u-th)/.18,0,1);
+      if(sc<=.02)continue;var z=13*s*sc;c.fillStyle='#fffdf5';rr(c,gx-z/2,gy-z/2,z,z,z*.25);c.fill();c.strokeStyle='rgba(190,175,140,.9)';c.lineWidth=1.5;rr(c,gx-z/2,gy-z/2,z,z,z*.25);c.stroke()}
+  }else{
+    if(hl>1){c.fillStyle='rgba(110,180,240,.7)';c.fillRect(x-rx,y+ry-hl*1.4,rx*2,hl*1.4+2)}
+    var iz=118*s*Math.cbrt(Math.max(.02,1-u));if(u<.98){var ig=c.createLinearGradient(x-iz/2,y,x+iz/2,y+ry);ig.addColorStop(0,'#ffffff');ig.addColorStop(1,'#b3d9f2');c.fillStyle=ig;rr(c,x-iz/2,y+ry*.9-iz*.8-hl*.3,iz,iz*.8,iz*.14);c.fill();c.strokeStyle='rgba(110,160,200,.8)';c.lineWidth=2;rr(c,x-iz/2,y+ry*.9-iz*.8-hl*.3,iz,iz*.8,iz*.14);c.stroke()}
+  }
+  c.restore();
+  c.strokeStyle='#e2e8f0';c.lineWidth=7*s;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI,false);c.stroke();
+  c.strokeStyle='#f4f7fb';c.lineWidth=5*s;c.beginPath();c.moveTo(x-rx,y);c.lineTo(x+rx,y);c.stroke();
+}
+function melt6(t,per,hold){var u=(t%(per+hold))/per;return cl6(u,0,1)}
+
+/* ---------- 도입 · 달고나 국자 (온도 숫자·그래프 없음) ---------- */
+(function(){
+  var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
+  function draw(t){now=t;c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16202e');g.addColorStop(1,'#0d1520');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#232b39';c.fillRect(0,722,W,60);
+    var ice=st>=4,u=st<2?0:melt6(t,13,3.5);
+    flame6(c,440,698,34,t);burner6(c,440,698,50);
+    ladle6(c,440,520,1.06,u,ice?'ice':'sugar',t);
+    if(st>=2&&!ice)tag(c,'설탕이 녹아 액체가 돼요',520,170,'#ffd60a',32);
+    if(st>=3&&!ice)tag(c,'가열하는 동안 열은 어떻게 쓰일까?',520,236,'#7cf29a',30);
+    if(ice)tag(c,'얼음을 가열하면 온도는?',520,200,'#ffd60a',34);
+    label(c,'시간은 빠르게 보여 줘요',W-20,H-14,'rgba(255,255,255,.55)',20,'right',600);
+    c.restore()}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});
+})();
+
+/* ---------- 개념 · 열 흡수 · 배열 · 가열 곡선 ---------- */
+(function(){
+  var cv=$('#concCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,lt=0,st=0,t=0,M=null;
+  var BX=[{x:40,k:'solid',n:'고체',col:'#9fd3ff'},{x:410,k:'liquid',n:'액체',col:'#ffd60a'},{x:780,k:'gas',n:'기체',col:'#7cf29a'}],BW=300,BY=84,BH=250;
+  var CC=ST6.curveCloud({x0:100,y0:470,w:860,h:180});
+  function make(){M=BX.map(function(b){return ST3.stateCloud({x0:b.x+8,y0:BY+8,x1:b.x+BW-8,y1:BY+BH-8},b.k)})}
+  make();
+  function frame(x,w,nm,col){c.strokeStyle='rgba(220,235,255,.85)';c.lineWidth=6;c.beginPath();c.moveTo(x,BY-6);c.lineTo(x,BY+BH);c.lineTo(x+w,BY+BH);c.lineTo(x+w,BY-6);c.stroke();label(c,nm,x+w/2,BY-26,col,38,'center',900)}
+  function heatArrow(x0,x1,y,nm,col){arrow(c,x0,y,x1,y,'#ff9f0a',8);label(c,nm,(x0+x1)/2,y-22,col||'#ff9f0a',27,'center',900);label(c,'열 흡수',(x0+x1)/2,y+44,'#ff9f0a',27,'center',900)}
+  function draw(){c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
+    BX.forEach(function(b,i){c.fillStyle='rgba(150,170,190,.07)';rr(c,b.x,BY,BW,BH,14);c.fill();
+      if(b.k==='liquid'){c.fillStyle='rgba(70,150,230,.16)';c.fillRect(b.x+4,M[i].top,BW-8,BY+BH-4-M[i].top)}
+      M[i].draw(c);frame(b.x,BW,b.n,b.col)});
+    if(st<=2){heatArrow(BX[0].x+BW+8,BX[1].x-8,BY+BH/2,'융해');heatArrow(BX[1].x+BW+8,BX[2].x-8,BY+BH/2,'기화')}
+    if(st===1){label(c,'고체에서 기체로 바로 변하는 승화도 열을 흡수해요',W/2,400,'#ff9f0a',32,'center',900);label(c,'열을 흡수하는 변화 : 융해 · 기화 · 고체→기체 승화',W/2,460,'#e8eef6',30,'center',800)}
+    if(st===2){[['규칙적 배열','#9fd3ff'],['불규칙한 배열','#ffd60a'],['매우 불규칙한 배열','#7cf29a']].forEach(function(q,i){label(c,q[0],BX[i].x+BW/2,BY+BH+44,q[1],26,'center',900)});
+      label(c,'열을 흡수하면 배열이 불규칙해지고 움직일 수 있는 범위가 늘어요',W/2,470,'#bf5af2',30,'center',900);label(c,'입자의 수·크기는 그대로예요 (36개)',W/2,520,'#e8eef6',26,'center',700)}
+    if(st>=3){var ds=(t%9)/9;label(c,'가열 곡선 : 가열 시간에 따른 온도를 나타낸 그래프',W/2,404,'#e8eef6',26,'center',800);
+      label(c,'온도',100,452,'#aeb8c6',20,'left',700);label(c,'가열 시간',970,690,'#aeb8c6',20,'right',700);
+      var seg=CC.draw(c,st===3?null:ds,{labels:true,hi:st===3?[1,3]:[0,2,4],fs:24});
+      if(st===3){label(c,'열을 받는데도 온도가 일정한 구간',W/2,740,'#ffd60a',27,'center',900)}
+      else{label(c,'모두 변한 뒤에는 온도가 다시 올라가요',W/2,740,'#7cf29a',27,'center',900)}}
+    if(st<3)label(c,'입자 크기·기체의 듬성한 정도는 과장했어요',W-20,H-12,'rgba(255,255,255,.5)',17,'right',600)}
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;t+=dt;M.forEach(function(m){m.step(dt)});draw();rf=requestAnimationFrame(lp)}
+  draw();reg('sc-conc',{enter:function(){lt=0;make();cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw()}});
+})();
+
+/* ---------- 표지: 달고나 국자 위에서 설탕이 녹음 (숫자·그래프·온도계 없음) ---------- */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#101a28');g.addColorStop(1,'#1e2c40');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#252e3d';c.fillRect(0,720,W,360);
+  var u=melt6(t,11,2.5);
+  flame6(c,1330,700,58,t);burner6(c,1330,700,84);
+  ladle6(c,1330,410,1.75,u,'sugar',t);
+  var sh=c.createLinearGradient(0,0,W*.62,0);sh.addColorStop(0,'rgba(8,12,20,.78)');sh.addColorStop(1,'rgba(8,12,20,0)');c.fillStyle=sh;c.fillRect(0,0,W*.62,H);
+};
+
+/* ---------- 정리 카드 ---------- */
+var EP=[null,null,null],ET4=[0,0,0];
+function endCloud(i,w,h,sp){if(!EP[i]){EP[i]=ST4.phaseCloud({x0:12,y0:62,x1:w-12,y1:h-10,sp:sp},'solid')}return EP[i]}
+function endDt(i,t){var dt=Math.min(.05,Math.max(0,t-ET4[i]));ET4[i]=t;return dt}
+var KN={solid:'고체',liquid:'액체',gas:'기체'};
+function endBox(c,w,h){c.strokeStyle='rgba(220,235,255,.7)';c.lineWidth=4;c.beginPath();c.moveTo(12,58);c.lineTo(12,h-6);c.lineTo(w-12,h-6);c.lineTo(w-12,58);c.stroke()}
+var ECC=null;
+END=[
+ function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var m=endCloud(0,w,h);
+   var ph=Math.floor(t/3.6)%3,k=['solid','liquid','gas'][ph];m.setState(k);m.step(endDt(0,t));m.draw(c);endBox(c,w,h);
+   label(c,KN[k],w*.2,36,k==='solid'?'#9fd3ff':k==='liquid'?'#ffd60a':'#7cf29a',Math.round(w*.05),'center',900);
+   if(ph>0){var a=.55+.45*Math.sin(t*4);c.globalAlpha=a;label(c,'열 흡수 ▶',w*.66,36,'#ff9f0a',Math.round(w*.05),'center',900);c.globalAlpha=1}
+   else label(c,'열을 받으면?',w*.66,36,'#ff9f0a',Math.round(w*.045),'center',900)},
+ function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var m=endCloud(1,w,h);
+   var ph=Math.floor(t/4.2)%2,k=ph?'liquid':'solid';m.setState(k);m.step(endDt(1,t));m.draw(c);endBox(c,w,h);
+   /* 온도 막대는 변하지 않음 */
+   c.fillStyle='rgba(255,255,255,.14)';rr(c,w-70,70,26,h-130,12);c.fill();c.fillStyle='#ff9f0a';rr(c,w-70,70+(h-130)*.45,26,(h-130)*.55,12);c.fill();
+   label(c,'온도',w-57,h-40,'#ff9f0a',Math.round(w*.032),'center',900);
+   label(c,'온도 일정 · 배열은 불규칙하게',w*.46,36,'#ffd60a',Math.round(w*.04),'center',900)},
+ function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');if(!ECC)ECC=ST6.curveCloud({x0:40,y0:96,w:w-110,h:h-190});
+   var u=(t%8)/8,seg=ECC.draw(c,u,{labels:true,hi:[0,2,4],fs:Math.round(w*.04)});
+   label(c,'다 변하면 온도가 다시 ▲',w*.5,36,'#7cf29a',Math.round(w*.045),'center',900);
+   label(c,'온도',24,h-16,'#aeb8c6',Math.round(w*.028),'left',700);label(c,'가열 시간',w-24,h-16,'#aeb8c6',Math.round(w*.028),'right',700)}
+];
+window.END_ENTER=function(){EP=[null,null,null];ET4=[0,0,0];ECC=null};
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="state-games.js?v=20261220c"></script>
+<script src="../../coverfx.js?v=20261220c"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261220c"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
