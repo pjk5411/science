@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>수권과 해수의 순환 2차시 · 수자원과 지하수</title>
+<meta name="lesson" content="ocean-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 수권과 해수의 순환 단원 2차시 · g3/ocean/tools/build_ocean.py 가 만든 파일이에요. 고칠 때는 g3/ocean/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 2차시 수자원과 지하수">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅲ. 수권과 해수의 순환 · 2차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">물은 왜<br>소중한 자원일까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">수도꼭지에서 나오는 물은 어디에서 왔을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">비가 내리는 마을이에요. 땅을 잘라서 옆에서 본 모습이에요. 빗물이 땅으로 스며들고 있어요. 우리가 수도꼭지를 틀면 나오는 물은 어디에서 왔을까요? 그리고 그 물을 앞으로도 계속 쓰려면 어떻게 해야 할까요? 오늘은 물이 어디에 쓰이는지, 땅속에 있는 지하수는 어떻게 지켜야 하는지 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">바닷물은 짜서 수자원으로 쓸 수 없다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">바로 쓸 수 있는 담수 가운데 지하수가 하천수와 호수보다 훨씬 많다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">지하수는 빗물이 스며들어 채워지므로 아무리 많이 퍼 올려도 줄지 않는다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">빗물은 하늘에서 내린 물이므로 그대로 마셔도 깨끗하다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">물은 왜 소중한 자원이고, 지하수는 어떻게 지킬까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">물이 쓰이는 사례를 들어 자원으로서 물의 가치를 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">지하수의 특징을 알고 지속가능하게 쓰는 방법을 계획할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 물은 왜 소중한 자원이고, 지하수는 어떻게 지킬까? (1단계) 첫째, 물이 쓰이는 사례를 들어 자원으로서 물의 가치를 설명할 수 있다. (2단계) 둘째, 지하수의 특징을 알고 지속가능하게 쓰는 방법을 계획할 수 있다.</div>
+</section>
+
+<!-- ============ 2. 도입 · 틀어 둔 수돗물 ============ -->
+<section class="scene s-dark" id="sc-tap" data-title="2 · 도입 · 틀어 둔 수돗물" data-sec="2">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 생각 열기</div><h1>물을 아껴 써야 하는 까닭은 무엇일까?</h1></div>
+  <canvas id="tapCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#9fd3ff">①</b> 양치하는 동안 물을 틀어 두면 그 물은 그대로 흘러가 버려요. 여러분은 어떻게 하나요?</div></div><div class="abs card st" data-s="2" style="left:1110px;top:382px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffd60a">②</b> 지난 시간: 지구의 물 1만 방울 가운데 우리가 가장 쉽게 쓰는 하천·호수의 물은 1방울쯤이었어요.</div></div><div class="abs card st" data-s="3" style="left:1110px;top:572px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#7cf29a">③</b> 오늘의 궁금증: 우리는 물을 어디에 쓰고, 땅속의 물은 어떻게 지킬까요?</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세면대 앞이에요. 양치하는 동안 수도꼭지를 틀어 두면 물이 그대로 흘러가 버려요. (1단계) 여러분은 양치할 때 물을 틀어 두나요, 컵에 받아 쓰나요? (2단계) 지난 시간에 지구의 물 1만 방울을 나눠 봤어요. 우리가 가장 쉽게 쓰는 하천과 호수의 물은 1만 방울 중 1방울쯤이었어요. (3단계) 그래서 물을 아껴 써야 해요. 오늘은 물을 어디에 쓰는지, 그리고 땅속에 있는 지하수는 어떻게 쓰고 지켜야 하는지 알아봐요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">수도꼭지에서 흘러나오는 물은 마실 수 있게 깨끗하게 만든 물이에요.</div></div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="2 · 예상하기 · 물은 어디에 쓰이고, 지하수는 어떻게 될까" data-sec="2" data-push="predict-res">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 예상하기</div><h1>물은 어디에 쓰이고, 지하수는 어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">짠 바닷물은</span><span class="qa acc" style="font-size:34px">수자원이다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">바로 쓸 수 있는 담수(지하수·하천수·호수) 가운데 가장 많은 것은</span><span class="qa acc" style="font-size:34px">지하수</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">채워지는 양보다 지하수를 많이 퍼 올리면 지하수면은</span><span class="qa acc" style="font-size:34px">점점 내려간다</span></div><div class="lv" data-k="C"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">D</b><span style="flex:1">빗물 저금통에 모은 빗물은</span><span class="qa acc" style="font-size:34px">마시려면 깨끗하게 거르는 과정이 필요하다</span></div><div class="lv" data-k="D"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험하기 전에 먼저 예상해 봐요. 짠 바닷물도 수자원일까요? 바로 쓸 수 있는 담수 가운데 무엇이 가장 많을까요? 지하수를 채워지는 양보다 많이 퍼 올리면 지하수면은 어떻게 될까요? 빗물을 모은 물은 바로 마셔도 될까요? 태블릿에서 카드마다 하나씩 골라 주세요. (정답 보기는 실험이 끝난 뒤에 눌러요.)</div>
+</section>
+
+
+<!-- ============ 2. 개념 · 수자원 ============ -->
+<section class="scene s-dark" id="sc-res" data-title="2 · 개념 · 수자원" data-sec="2">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 개념</div><h1>물은 어디에 쓰일까?</h1></div>
+  <canvas id="resCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:10px 16px;display:flex;align-items:center;gap:14px"><svg width="96" height="96" viewBox="0 0 96 96" style="flex:none"><path d="M48 10C64 34 72 48 72 60a24 24 0 0 1-48 0c0-12 8-26 24-50z" fill="#3a86d6"/><path d="M34 62l10 10 18-22" stroke="#ffd60a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dasharray" values="0 80;80 0" dur="1.6s" repeatCount="indefinite"/></path></svg><div style="font-size:25px;line-height:1.35"><b style="color:#ffd60a">수자원</b> · 사람이 살아가는 데 활용할 수 있는 물을 수자원이라고 해요.</div></div><div class="abs card st" data-s="2" style="left:1110px;top:382px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffd60a">②</b> 가정에서 쓰는 물은 <b>생활 용수</b>, 농사에 쓰는 물은 <b>농업 용수</b>, 공장에서 쓰는 물은 <b>공업 용수</b>라고 해요.</div></div><div class="abs card st" data-s="3" style="left:1110px;top:572px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#9fd3ff">③</b> 짠 해수도 수자원이에요. 발전소의 기계를 식히는 냉각수로 쓰고, 짠맛을 없애면(<b>해수 담수화</b>) 담수가 부족한 곳에서 써요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">마을 그림을 보며 물이 어디에 쓰이는지 찾아봐요. (1단계) 사람이 살아가는 데 활용할 수 있는 물을 수자원이라고 해요. (2단계) 물은 쓰는 곳에 따라 이름이 있어요. 집에서 마시고 씻는 물은 생활 용수, 논밭에서 농사짓는 물은 농업 용수, 공장에서 제품을 만들거나 기계를 식히는 물은 공업 용수예요. 농업 용수가 가장 많이 쓰여요. (3단계) 짠 바닷물은 쓸모가 없을까요? 아니에요. 바닷가 발전소에서는 바닷물로 뜨거워진 기계를 식혀요. 그리고 바닷물의 짠맛을 없애는 해수 담수화를 하면 담수가 부족한 곳에서 쓸 수 있어요. 그래서 해수도 수자원이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">마을을 비스듬히 본 그림이에요. 건물 크기는 과장했어요.</div></div>
+</section>
+
+<!-- ============ 2. 실험 · 물 쓰임 지도 ============ -->
+<section class="scene s-dark" id="sc-uses" data-title="2 · 실험 · 물 쓰임 지도" data-sec="2" data-push="sim-uses">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 탐구</div><h1>이 물은 어디에 쓰일까?</h1></div>
+  <canvas id="usesCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 아래 물 카드를 끌어 마을의 쓰는 곳에 놓아요.<br>② 놓으면 쓰이는지 바로 나와요.<br>③ 카드는 여러 번 쓸 수 있어요. 해수도 꼭 놓아 봐요.<br>④ 쌓인 기록을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="usesRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="usesClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="usesLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">해수, 빙하, 지하수, 하천수, 호수 카드를 끌어 마을의 쓰는 곳에 놓아 봐요. 놓으면 그곳에서 그 물이 쓰이는지, 왜 그런지가 기록에 쌓여요. 카드는 여러 번 쓸 수 있어요. (1단계) 힌트예요. 짠 해수도 쓰는 곳이 있어요. 발전소와 담수화 시설에 놓아 보세요. (2단계) 물은 마시고 씻는 데만 쓰는 게 아니라 농사, 공장, 전기를 만드는 데도 쓰여요. 짠 해수도 기계를 식히는 냉각수로 쓰고, 짠맛을 없애면 마실 물로도 쓸 수 있어요. 그래서 해수도 수자원이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">쓰는 곳이 여러 군데인 물도 있어요. 「✗」는 바로는 쓰기 어렵다는 뜻이에요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">물은 마시는 데만이 아니라 농사·공장·전기에도 쓰여요. 해수도 냉각수·담수화로 쓰는 수자원이에요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 짠 해수도 쓰는 곳이 있어요. 발전소와 담수화 시설에 놓아 봐요.</div></div></div></div>
+</section>
+
+<!-- ============ 2. 실험 · 바로 쓸 수 있는 담수 ============ -->
+<section class="scene s-dark" id="sc-fresh" data-title="2 · 실험 · 바로 쓸 수 있는 담수" data-sec="2">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 탐구</div><h1>바로 쓸 수 있는 담수, 어디에 많을까?</h1></div>
+  <canvas id="freshCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 빙하를 빼고, 지하수·하천수·호수를 합쳐 100칸이에요.<br>② 칸을 누르거나 끌어 하천·호수 몫을 정해요.<br>③ [정답 보기]로 실제와 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="freshRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="freshClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="freshLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">빙하는 얼음이라 녹여야 쓸 수 있어요. 그래서 빙하를 빼고, 바로 쓸 수 있는 담수인 지하수, 하천수, 호수를 합쳐 100칸으로 나타냈어요. 칸을 누르거나 끌어서 하천과 호수가 몇 칸쯤일지 예상해 보세요. 그다음 정답 보기를 눌러요. (1단계) 힌트예요. 지난 시간 1만 방울 실험에서 지하수는 76방울, 하천과 호수는 1방울이었어요. (2단계) 바로 쓸 수 있는 담수 가운데 약 98.7 퍼센트가 지하수예요. 하천과 호수는 약 1.3 퍼센트뿐이에요. 땅 위에 보이는 물보다 땅속의 물이 훨씬 많아요. 그래서 지하수는 아주 소중한 수자원이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">빙하는 녹여야 쓸 수 있어서 뺐어요. 칸은 모형이에요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">바로 쓸 수 있는 담수의 약 98.7 %가 지하수예요. 하천·호수는 약 1.3 %뿐이에요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 지난 시간 1만 방울에서 지하수는 76방울, 하천·호수는 1방울이었어요.</div></div></div></div>
+</section>
+
+<!-- ============ 2. 실험 · 마을 우물 ============ -->
+<section class="scene s-dark" id="sc-well" data-title="2 · 실험 · 마을 우물" data-sec="2" data-push="sim-well">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 탐구</div><h1>지하수를 계속 퍼 올리면 어떻게 될까?</h1></div>
+  <canvas id="wellCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 위에서 비와 땅 표면을 골라요.<br>② 노란 펌프 손잡이를 위로 끌어 퍼 올릴 양을 정해요.<br>③ [10년 흐르게 하기]를 눌러요.<br>④ 조건을 바꿔 다시 하고 기록을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="wellRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="wellClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="wellLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">마을 땅을 잘라 본 모습이에요. 점선은 지하수면이에요. 위에서 비가 많은 해, 보통인 해, 가뭄 가운데 하나를 고르고, 땅 표면도 흙과 풀, 스며드는 보도블록, 아스팔트 가운데 골라요. 노란 펌프 손잡이를 위로 끌면 우물에서 퍼 올리는 물이 많아져요. 10년 흐르게 하기를 눌러 지하수면이 어떻게 되는지 봐요. 조건을 바꿔 여러 번 해 보고 기록을 비교해요. (1단계) 힌트예요. 지하수면이 내려간 때는 스며드는 빗물과 퍼 올리는 물 가운데 무엇이 더 많았나요? 아래 막대를 보세요. (2단계) 지하수는 빗물이 땅으로 스며들어 채워져요. 그래서 채워지는 만큼만 쓰면 계속 쓸 수 있어요. 하지만 채워지는 양보다 많이 퍼 올리면 지하수면이 계속 내려가고, 우물이 마르고, 강물도 줄어요. 지하수면이 오래 낮으면 땅이 천천히 내려앉을 수도 있어요. 아스팔트로 덮인 곳은 빗물이 잘 스며들지 못해 지하수가 채워지기 어려워요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">시간은 빨리 감기, 양은 단위 없는 모형이에요. 땅이 내려앉는 모습은 과장했어요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">지하수는 빗물이 스며들어 채워져요. 채워지는 양보다 많이 퍼 올리면 지하수면이 계속 내려가고 우물이 말라요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 지하수면이 내려간 때, 스며드는 빗물과 퍼 올리는 물 가운데 무엇이 더 많았나요?</div></div></div></div>
+</section>
+
+<!-- ============ 2. 실험 · 오염 물질 ============ -->
+<section class="scene s-dark" id="sc-spill" data-title="2 · 실험 · 오염 물질" data-sec="2" data-push="sim-spill">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 또 다른 실험</div><h1>땅속 물이 더러워지면 어떻게 될까?</h1></div>
+  <canvas id="spillCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 오염 물질 통을 끌어 하천에 놓아요.<br>② 다시 끌어 땅 위에도 놓아요.<br>③ 두 곳에서 퍼지는 빠르기와 남아 있는 시간을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="spillRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="spillClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="spillLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오염 물질이 물에 들어가면 어떻게 될까요? 왼쪽은 하천을 위에서 본 모습, 오른쪽은 땅속을 잘라 본 모습이에요. 오염 물질 통을 끌어 하천에 한 번, 땅 위에 한 번 놓아 보고 퍼지는 빠르기를 비교해요. 시간은 빨리 감기예요. 실제로 오염 물질을 버리면 절대 안 돼요. (1단계) 힌트예요. 지하수는 흙 알갱이 사이의 작은 틈을 따라 아주 느리게 움직여요. (2단계) 하천의 오염 물질은 물에 실려 빨리 흘러가요. 대신 아래쪽 마을의 물을 더럽힐 수 있어요. 지하수는 아주 느리게 움직여서 오염 물질이 오래 남고, 땅속에 있어 오염된 것을 알아차리기도 어려워요. 한번 오염되면 깨끗해지기까지 아주 오래 걸리니 미리 막는 것이 가장 중요해요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">시간은 빨리 감기(예시)예요. 실제로 오염 물질을 버리면 안 돼요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">지하수는 한번 오염되면 깨끗해지기까지 아주 오래 걸려요. 오염되지 않게 미리 막아야 해요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 지하수는 흙 알갱이 사이 작은 틈을 따라 아주 느리게 움직여요.</div></div></div></div>
+</section>
+
+<!-- ============ 2. 개념 · 지속가능하게 쓰기 ============ -->
+<section class="scene s-dark" id="sc-keep" data-title="2 · 개념 · 지속가능하게 쓰기" data-sec="2">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 개념</div><h1>물을 오래도록 쓰려면?</h1></div>
+  <canvas id="keepCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#9fd3ff">①</b> 수자원은 양이 한정되어 있어요. 물을 아끼고, 지하수는 <b>채워지는 만큼만</b> 쓰고, 오염되지 않게 지켜요.</div></div><div class="abs card st" data-s="2" style="left:1110px;top:402px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffd60a">②</b> 빗물을 모아 화단·청소에 쓰면 수돗물을 아낄 수 있어요.</div></div><div class="abs card st" data-s="3" style="left:1110px;top:562px;width:700px;padding:12px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ff8a80">③</b> 빗물에는 먼지와 대기 오염 물질이 섞여 있어요. 마시려면 깨끗하게 거르는 과정이 꼭 필요해요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">물을 오래도록 쓰려면 어떻게 해야 할까요? (1단계) 수자원은 양이 한정되어 있어요. 그래서 물을 아끼고, 지하수는 채워지는 만큼만 쓰고, 오염되지 않게 지켜야 해요. 이렇게 앞으로도 계속 쓸 수 있게 쓰는 것을 지속가능하게 쓴다고 해요. (2단계) 빗물 저금통에 빗물을 모아 화단에 물을 주거나 청소할 때 쓰면 수돗물을 아낄 수 있어요. (3단계) 그런데 빗물은 하늘에서 왔으니 깨끗할까요? 빗물에는 공기 중의 먼지와 대기 오염 물질이 섞여 내려요. 그래서 빗물을 마시려면 반드시 깨끗하게 거르는 과정을 거쳐야 해요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">빗물 속 먼지는 크게 그렸어요.</div></div>
+</section>
+
+<!-- ============ 2. 실천 공유판 ============ -->
+<section class="scene s-dark" id="sc-share" data-title="2 · 실천 공유판 · 지속가능한 수자원 활용" data-sec="2" data-push="share-water">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 해 보기</div><h1>나만의 물 지키기 계획을 모아요</h1></div>
+  <div class="abs card" style="left:120px;top:226px;width:540px;padding:22px 30px"><div style="font-size:30px;line-height:1.5">① 기기로 지속가능하게 물을 쓰는 방법을 찾아봐요.<br>② <b>내가</b> 실천할 방법 하나를 써요.<br>③ <b>학교·마을이 함께</b> 할 방법 하나를 써요.<br>④ 까닭도 한 줄씩 써요. TV에 이름 없이 모여요.</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:600px;width:540px;padding:20px 28px"><div style="font-size:28px;line-height:1.45"><b>따져 볼 점</b><br>나라가 정하는 법도 중요하지만, 나 한 사람이 날마다 하는 일도 중요해요.</div></div>
+  <div class="abs card st" data-s="2" style="left:120px;top:800px;width:540px;padding:18px 28px"><div style="font-size:27px;line-height:1.45">아끼기뿐 아니라 <b>빗물 재활용</b>, <b>오염 막기</b>도 좋은 방법이에요.</div></div>
+  <div class="abs card nonav" style="left:700px;top:226px;width:1100px;height:740px;padding:18px 24px;overflow:hidden">
+    <div class="mute" style="font-size:26px">모인 계획 · 카드를 누르면 크게, ×를 누르면 숨겨요</div>
+    <div class="mute shnolive" style="font-size:28px;line-height:1.5;margin-top:40px">학생에게 보내고 [결과 보기]를 누르면 학생이 쓴 계획이 이름 없이 여기에 모여요.<br>위 줄은 내가 실천할 방법, 아래 줄은 학교·마을이 함께 할 방법이에요.</div>
+    <div class="lv" data-k="share" style="height:680px"></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지속가능하게 물을 쓰는 방법을 태블릿으로 찾아보고, 내가 실천할 방법 하나와 학교나 마을이 함께 할 방법 하나를 써 주세요. 그렇게 하면 왜 좋은지 까닭도 한 줄씩 써요. 제출하면 이름 없이 이 판에 모여요. (1단계) 따져 볼 점이 있어요. 나라가 법을 정하는 것도 중요하지만, 나 한 사람이 날마다 하는 일도 중요해요. 양치할 때 컵 쓰기, 설거지 통 쓰기처럼요. (2단계) 물을 아끼는 것뿐 아니라 빗물을 모아 다시 쓰기, 기름이나 세제를 함부로 버리지 않아 물이 오염되지 않게 하기도 좋은 방법이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-sea ============ -->
+<section class="scene s-dark" id="sc-q-sea" data-title="2 · 문제로 확인하기 · 해수의 활용" data-sec="2" data-push="q-sea">
+  <div class="head"><div class="tag">확인 문제</div><h1>바닷물은 어디에 쓰일까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">해수에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 짜서 어디에도 쓸 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 발전소에서 뜨거워진 기계를 식히는 데 쓰인다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 논에 바로 대어 벼를 키우는 데 가장 많이 쓴다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 짠맛을 없애도 마실 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">해수도 수자원이에요. 냉각수 같은 공업 용수로 쓰고, 짠맛을 없애면(해수 담수화) 담수가 부족한 곳에서 마실 물로도 써요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">물 쓰임 지도에서 해수 카드를 어디에 놓았을 때 쓰인다고 나왔나요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-well ============ -->
+<section class="scene s-dark" id="sc-q-well" data-title="2 · 문제로 확인하기 · 지하수를 퍼 올리면" data-sec="2" data-push="q-well">
+  <div class="head"><div class="tag">확인 문제</div><h1>이 마을에 무슨 일이?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:34px;line-height:1.45">어느 마을이 해마다 빗물로 채워지는 양보다 더 많은 지하수를 퍼 올렸다. 이 마을에서 일어날 수 있는 일로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 지하수면이 점점 높아진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 우물물이 줄거나 마를 수 있고, 땅이 내려앉을 수도 있다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 지하수가 많아져 강물도 늘어난다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 지하수는 땅속 강에서 곧바로 다시 채워진다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">채워지는 양보다 많이 퍼 올리면 지하수면이 계속 내려가요. 우물이 마르고, 강물도 줄고, 땅이 천천히 내려앉을 수 있어요. 지하수는 땅속 강이 아니라 흙 틈의 물이라 아주 천천히 채워져요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">마을 우물 실험에서 펌프 손잡이를 많이 올렸을 때 지하수면이 어떻게 됐는지 떠올려 보세요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-rain ============ -->
+<section class="scene s-dark" id="sc-q-rain" data-title="2 · 문제로 확인하기 · 빗물 저금통" data-sec="2" data-push="q-rain" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>빗물을 모아 쓰면?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">빗물 저금통에 모은 빗물에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm">① 하늘에서 온 물이라 그대로 마셔도 된다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 화단에 물을 주거나 청소할 때 쓰면 수돗물을 아낄 수 있다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 빗물에는 먼지가 섞일 수 없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 빗물을 모아 쓰는 것은 물 절약과 관계없다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:27px;line-height:1.45">모은 빗물을 화단·청소에 쓰면 수돗물을 아낄 수 있어요. 빗물에는 먼지와 대기 오염 물질이 섞여 있어서 마시려면 깨끗하게 거르는 과정이 필요해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">빗물 저금통 그림에서 돋보기로 본 빗물 속에 무엇이 있었는지 떠올려 보세요.</div>
+</section>
+
+
+  <style>.wxfoot{display:flex;flex-direction:column;gap:8px}
+  .wxfoot>.mute{font-size:22px!important;line-height:1.3!important}
+  .wxstack{display:grid;grid-template-columns:1fr!important}
+  .wxstack>.card{grid-area:1/1;align-self:start}
+  .wxstack>.card>div{font-size:26px!important;line-height:1.32!important}
+  .wxstack>.card.st.on~.card.st.on{opacity:0!important;pointer-events:none}</style>
+<!-- ============ 게임 · 마을 우물 지키기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="2 · 게임 마을 우물 지키기" data-sec="2" data-tries="1,2,3" data-game="well">
+  <div class="head"><div class="tag">2 수자원과 지하수 · 게임</div><h1><span class="mtag">GAME</span>마을 우물 지키기</h1></div>
+  <div class="abs nonav gm" data-game="well" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 여러분은 6년 동안 마을 우물을 맡았어요. 해마다 그해의 비와 마을에 필요한 물이 나와요. 오른쪽 큰 펌프 단추를 꾹 누르고 있으면 퍼 올릴 양이 올라가요. 알맞을 때 손을 떼면 1년이 흘러요. 마을에 필요한 물을 댈수록 점수를 얻고, 그해가 끝날 때 지하수면이 안전선 위에 있으면 점수를 더 얻어요. 우물이 마르면 점수를 잃어요. 비가 적은 해에는 어떻게 해야 할까요? 먼저 연습 두 해를 하고, 본 게임은 6년이에요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="2 · 서술 · 도전" data-sec="2">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:580px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">빗물을 받아 모아 두는 빗물 저금통을 설치하면 좋은 점을 수자원의 양과 관련지어 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">수자원은 양이 한정되어 있고, 비는 여름에 몰려 내려요. 빗물을 모아 두었다가 화단·청소에 쓰면 수돗물(하천수·지하수)을 덜 쓰게 되고, 비가 적어 물이 부족할 때에 대비할 수 있어요.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:580px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">도전 · 바닷물의 짠맛을 없애는 해수 담수화 시설을 많이 지으면 물 부족 문제가 모두 해결될까? 까닭과 함께 써 보자.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">모두 해결되지는 않아요. 짠맛을 없애는 데 전기 에너지가 아주 많이 들어 화석 연료를 더 쓰게 되고, 남은 아주 짠 물이 바다 밑 생물에 해를 줄 수 있어요. 물을 아끼고 빗물·지하수를 지켜 쓰는 일이 함께 필요해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">바닷물은 짜서 수자원으로 쓸 수 없다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">바로 쓸 수 있는 담수 가운데 지하수가 하천수와 호수보다 훨씬 많다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">지하수는 빗물이 스며들어 채워지므로 아무리 많이 퍼 올려도 줄지 않는다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">빗물은 하늘에서 내린 물이므로 그대로 마셔도 깨끗하다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:36px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 물은 수자원</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>사람이 살아가는 데 쓰는 물이 수자원이에요. 해수도 냉각수·담수화로 쓰는 수자원이에요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 대부분 지하수</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>바로 쓸 수 있는 담수의 약 98.7 %가 지하수예요. 빗물이 스며들어 채워져요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 채워지는 만큼</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>지하수는 채워지는 만큼만 쓰고 오염을 막아요. 줄거나 오염되면 되돌리기 어려워요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">바닷물의 온도는 어디나 같을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 사람이 살아가는 데 활용할 수 있는 물이 수자원이에요. 물은 생활 용수, 농업 용수, 공업 용수로 쓰이고, 짠 해수도 냉각수로 쓰거나 짠맛을 없애 담수로 써요. (2단계) 바로 쓸 수 있는 담수의 약 98.7 퍼센트가 지하수예요. 지하수는 빗물이 땅으로 스며들어 채워져요. (3단계) 그래서 지하수는 채워지는 만큼만 쓰고, 오염되지 않게 지켜야 해요. 한번 지나치게 줄거나 오염되면 되돌리기가 아주 어려워요. (4단계) 다음 시간에는 바다로 가 볼 거예요. 바닷물의 온도는 어디나 같을까요?</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"2": "수자원과 지하수"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   수권과 해수의 순환 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 수권과 해수의 순환 2차시 「수자원과 지하수」 · 실험 핵심 (교사 화면·학생 태블릿이 같이 씀)
+   OC2.createUses  : 물 쓰임 지도 — 다섯 가지 물 카드를 마을의 쓰는 곳(집·논·공장·발전소·담수화 시설·생수 공장)에 끌어 잇기, 결과가 쌓임
+   OC2.createFresh : 바로 쓸 수 있는 담수(지하수·하천수·호수) 100칸 — 칸을 끌어 하천·호수 몫을 예상 → [정답 보기] 98.7 : 1.3
+   OC2.createWell  : 마을 우물 단면 — 비(장마·보통·가뭄)·땅 표면(흙·아스팔트·물이 스며드는 보도블록)·펌프 손잡이 → 10년 동안 지하수면
+   OC2.createSpill : 오염 물질 떨어뜨리기 — 하천(위에서 본 모습)과 땅속(잘라 본 모습)에 떨어뜨려 퍼지는 빠르기 비교
+   OC2.village     : 마을 그림(개념 장면·물 쓰임 지도가 같이 씀) · OC2.icon : 다섯 가지 물 그림(1차시 OC1.icon 과 같은 모양)
+   OC2.wellModel   : 지하수 물 셈(게임이 같이 씀)
+   과학 약속 (지도서 2·3차시)
+   - 수자원: 사람이 살아가는 데 활용할 수 있는 물. 해수도 냉각수 같은 공업 용수로 쓰이고, 짠맛을 없애면(담수화) 담수가 부족한 곳에서 쓸 수 있다.
+     해수를 바로 마시거나 논에 대지는 않는다. 담수(빙하·지하수·하천수·호수)는 짠맛을 없앨 필요가 없다.
+   - 바로 쓸 수 있는 담수 100 % = 지하수 98.70 % + 하천수와 호수 1.30 % (지도서 그림 3-3). 1차시 1만 방울의 76 : 1 과 같은 비.
+   - 지하수 물 셈(모형): 지하수 변화 = 스며든 빗물 − 퍼 올린 물 − 강으로 빠져나간 물. 스며드는 몫은 땅 표면에 따라 다름
+     (흙·풀 > 스며드는 보도블록 > 아스팔트). 채워지는 만큼보다 많이 퍼 올리면 지하수면이 계속 내려가고 우물이 마를 수 있다.
+     지하수면이 오래 낮으면 땅이 천천히 내려앉을 수 있다(지반 침하, 과장해 그림). 다시 물이 차도 내려앉은 땅은 돌아오지 않는다.
+     도시의 갑작스러운 땅꺼짐(싱크홀)은 다른 원인도 많아 그리지 않는다.
+   - 지하수는 동굴 속 강이 아니라 흙 알갱이 사이 틈을 채운 물이며 아주 느리게 움직인다. 오염되면 정화되는 데 아주 오래 걸린다.
+   - 양은 단위 없는 막대(모형)로만 보이고, 시간은 빨리 감기(예시). 결과는 조작한 뒤에만 보인다. 색만으로 구분하지 않고 이름을 함께 쓴다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2, W = 1120, H = 760;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function inB(b, x, y) { return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function btn(c, b, s, hot, px) {
+    c.fillStyle = hot ? '#0A84FF' : 'rgba(255,255,255,.12)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill();
+    if (!hot) { c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; rr(c, b.x, b.y, b.w, b.h, 14); c.stroke(); }
+    txt(c, s, b.x + b.w / 2, b.y + b.h / 2 + 9, '#fff', px || 24, 'center', 800);
+  }
+  function chip(c, b, s, on, px) {
+    c.fillStyle = on ? '#ffd60a' : 'rgba(255,255,255,.1)'; rr(c, b.x, b.y, b.w, b.h, 12); c.fill();
+    c.strokeStyle = on ? '#ffd60a' : 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr(c, b.x, b.y, b.w, b.h, 12); c.stroke();
+    txt(c, s, b.x + b.w / 2, b.y + b.h / 2 + 8, on ? '#000' : '#fff', px || 21, 'center', 800);
+  }
+  function arrowL(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
+    c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.lineCap = 'butt'; c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.closePath(); c.fill(); }
+
+  /* ---------- 다섯 가지 물 그림 (1차시 OC1.icon 과 같은 모양 · 학생 태블릿은 이 파일만 불러서 따로 둠) ---------- */
+  var NAMES = { sea: '해수', ice: '빙하', ground: '지하수', river: '하천수', lake: '호수' };
+  var IDS = ['sea', 'ice', 'ground', 'river', 'lake'];
+  function icon(c, id, x, y, s, t) {
+    if (window.OC1 && OC1.icon) { OC1.icon(c, id, x, y, s, t); return; }
+    t = t || 0; c.save(); c.translate(x, y); c.scale(s || 1, s || 1);
+    c.save(); rr(c, -60, -42, 120, 84, 14); c.clip();
+    if (id === 'sea') {
+      var g = c.createLinearGradient(0, -42, 0, 42); g.addColorStop(0, '#9fd3ff'); g.addColorStop(.38, '#cfe9ff'); g.addColorStop(.4, '#2f7fd0'); g.addColorStop(1, '#14427a'); c.fillStyle = g; c.fillRect(-60, -42, 120, 84);
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3;
+      for (var k = 0; k < 3; k++) { c.beginPath(); for (var xx = -60; xx <= 60; xx += 4) { var yy = -6 + k * 16 + Math.sin(xx * .12 + t * 2 + k) * 3; if (xx === -60) c.moveTo(xx, yy); else c.lineTo(xx, yy); } c.stroke(); }
+    } else if (id === 'ice') {
+      c.fillStyle = '#8ec9ff'; c.fillRect(-60, -42, 120, 84);
+      c.fillStyle = '#f4fbff'; c.beginPath(); c.moveTo(-60, 42); c.lineTo(-38, -10); c.lineTo(-22, -26); c.lineTo(-4, -4); c.lineTo(12, -34); c.lineTo(34, -8); c.lineTo(60, -18); c.lineTo(60, 42); c.closePath(); c.fill();
+      c.fillStyle = '#bfe2f7'; c.beginPath(); c.moveTo(-22, -26); c.lineTo(-14, 42); c.lineTo(-38, 42); c.closePath(); c.fill(); c.beginPath(); c.moveTo(12, -34); c.lineTo(24, 42); c.lineTo(4, 42); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(40,110,190,.8)'; c.fillRect(-60, 30, 120, 12);
+    } else if (id === 'ground') {
+      c.fillStyle = '#7bb661'; c.fillRect(-60, -42, 120, 12); c.fillStyle = '#b98d5a'; c.fillRect(-60, -30, 120, 30); c.fillStyle = '#8f6a40'; c.fillRect(-60, 0, 120, 42);
+      for (var j = 0; j < 30; j++) { var gx = -56 + (j * 23) % 112, gy = 4 + ((j * 13) % 36); c.fillStyle = '#c8a06c'; c.beginPath(); c.arc(gx, gy, 5, 0, TAU); c.fill(); }
+      c.fillStyle = 'rgba(70,160,255,.75)'; for (var q = 0; q < 14; q++) { c.beginPath(); c.arc(-50 + (q * 37) % 104 + Math.sin(t + q) * 1.5, 8 + (q * 11) % 30, 3, 0, TAU); c.fill(); }
+      c.strokeStyle = 'rgba(120,200,255,.9)'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(-60, 0); c.lineTo(60, 0); c.stroke(); c.setLineDash([]);
+    } else if (id === 'river') {
+      c.fillStyle = '#7bb661'; c.fillRect(-60, -42, 120, 84);
+      c.fillStyle = '#3f8fe0'; c.beginPath(); c.moveTo(-60, -20); c.bezierCurveTo(-20, -30, -10, 10, 20, 0); c.bezierCurveTo(40, -6, 50, 20, 60, 24); c.lineTo(60, 42); c.bezierCurveTo(46, 34, 36, 14, 18, 18); c.bezierCurveTo(-12, 26, -26, -8, -60, 0); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; for (var r = 0; r < 3; r++) { var u = ((t * .4 + r / 3) % 1); var px = -54 + u * 108, py = -12 + Math.sin(u * 5) * 10 + u * 22; c.beginPath(); c.moveTo(px - 6, py); c.lineTo(px + 6, py + 1); c.stroke(); }
+    } else if (id === 'lake') {
+      c.fillStyle = '#7bb661'; c.fillRect(-60, -42, 120, 84); c.fillStyle = '#5c9a4c'; for (var tr = 0; tr < 5; tr++) { c.beginPath(); c.arc(-50 + tr * 26, -32, 10, 0, TAU); c.fill(); }
+      c.fillStyle = '#3a86d6'; c.beginPath(); c.ellipse(0, 8, 46, 24, 0, 0, TAU); c.fill(); c.strokeStyle = '#d9c28f'; c.lineWidth = 4; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-20 + Math.sin(t) * 3, 4); c.lineTo(-6 + Math.sin(t) * 3, 4); c.moveTo(6, 14); c.lineTo(22, 14); c.stroke();
+    }
+    c.restore(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.5; rr(c, -60, -42, 120, 84, 14); c.stroke();
+    c.restore();
+  }
+
+  /* ---------- 마을의 물 쓰는 곳 (건물 그림) ---------- */
+  var PLACES = [
+    { id: 'plant', name: '발전소', use: '공업 용수 · 냉각수', x: 150, y: 300 },
+    { id: 'desal', name: '담수화 시설', use: '짠맛 없애기', x: 330, y: 300 },
+    { id: 'factory', name: '공장', use: '공업 용수', x: 510, y: 300 },
+    { id: 'home', name: '집', use: '생활 용수', x: 690, y: 300 },
+    { id: 'farm', name: '논', use: '농업 용수', x: 870, y: 300 },
+    { id: 'bottle', name: '생수 공장', use: '먹는 샘물', x: 1040, y: 300 }
+  ];
+  function building(c, id, x, y, t, s) {
+    s = s || 1; c.save(); c.translate(x, y); c.scale(s, s);
+    if (id === 'home') {
+      c.fillStyle = '#e9dcc6'; c.fillRect(-46, -40, 92, 62); c.fillStyle = '#c0533f'; c.beginPath(); c.moveTo(-58, -38); c.lineTo(0, -84); c.lineTo(58, -38); c.closePath(); c.fill();
+      c.fillStyle = '#7fc4ff'; c.fillRect(-34, -26, 22, 20); c.fillRect(12, -26, 22, 20); c.fillStyle = '#6b4a2e'; c.fillRect(-10, -2, 20, 24);
+      c.strokeStyle = '#ccd'; c.lineWidth = 4; c.beginPath(); c.moveTo(30, -60); c.lineTo(30, -76); c.stroke();
+    } else if (id === 'farm') {
+      c.fillStyle = '#6b8f3a'; c.beginPath(); c.moveTo(-64, 22); c.lineTo(-48, -30); c.lineTo(48, -30); c.lineTo(64, 22); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(90,170,240,.55)'; c.beginPath(); c.moveTo(-58, 16); c.lineTo(-45, -24); c.lineTo(45, -24); c.lineTo(58, 16); c.closePath(); c.fill();
+      c.strokeStyle = '#a9d86e'; c.lineWidth = 3; for (var i = -4; i <= 4; i++) for (var j = 0; j < 4; j++) { var px = i * 12 * (1 + j * .12), py = -18 + j * 10; c.beginPath(); c.moveTo(px, py + 6); c.lineTo(px - 3, py - 4 + Math.sin(t * 2 + i) * 1.2); c.moveTo(px, py + 6); c.lineTo(px + 3, py - 4); c.stroke(); }
+    } else if (id === 'factory') {
+      c.fillStyle = '#8a94a3'; c.fillRect(-58, -36, 116, 58); c.fillStyle = '#6c7582'; c.beginPath(); c.moveTo(-58, -36); for (var k = 0; k < 4; k++) { c.lineTo(-58 + k * 29, -56); c.lineTo(-58 + k * 29 + 29, -36); } c.closePath(); c.fill();
+      c.fillStyle = '#596270'; c.fillRect(34, -84, 14, 48); c.fillStyle = 'rgba(220,220,230,.5)'; for (var q = 0; q < 3; q++) { var u = (t * .3 + q / 3) % 1; c.beginPath(); c.arc(41 + u * 26, -90 - u * 40, 8 + u * 10, 0, TAU); c.fill(); }
+      c.fillStyle = '#ffd36b'; c.fillRect(-46, -20, 16, 14); c.fillRect(-20, -20, 16, 14); c.fillRect(6, -20, 16, 14);
+    } else if (id === 'plant') {
+      c.fillStyle = '#b9c2cc'; c.beginPath(); c.moveTo(-50, 22); c.quadraticCurveTo(-38, -20, -46, -66); c.lineTo(-6, -66); c.quadraticCurveTo(-14, -20, -2, 22); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(240,244,250,.55)'; for (var m = 0; m < 3; m++) { var v = (t * .25 + m / 3) % 1; c.beginPath(); c.arc(-26 + v * 18, -74 - v * 36, 12 + v * 12, 0, TAU); c.fill(); }
+      c.fillStyle = '#8d97a5'; c.fillRect(6, -30, 54, 52); c.fillStyle = '#ffd36b'; c.beginPath(); c.moveTo(30, -22); c.lineTo(22, -2); c.lineTo(31, -2); c.lineTo(26, 14); c.lineTo(42, -8); c.lineTo(32, -8); c.lineTo(38, -22); c.closePath(); c.fill();
+    } else if (id === 'desal') {
+      c.fillStyle = '#9fb3c8'; c.fillRect(-60, -30, 70, 52); c.fillStyle = '#7f93a8'; c.fillRect(-60, -38, 70, 10);
+      c.fillStyle = '#d9e6f2'; c.beginPath(); c.ellipse(36, -10, 22, 30, 0, 0, TAU); c.fill(); c.fillRect(14, -10, 44, 32); c.strokeStyle = '#5b7a99'; c.lineWidth = 3; c.beginPath(); c.moveTo(10, 6); c.lineTo(-2, 6); c.stroke();
+      c.fillStyle = '#3a86d6'; for (var d = 0; d < 3; d++) { c.beginPath(); c.arc(-46 + d * 20, -8, 5, 0, TAU); c.fill(); }
+    } else if (id === 'bottle') {
+      c.fillStyle = '#c7d3df'; c.fillRect(-56, -30, 112, 52); c.fillStyle = '#a8b6c4'; c.fillRect(-56, -40, 112, 12);
+      for (var b = 0; b < 4; b++) { var bx = -42 + b * 28; c.fillStyle = 'rgba(160,215,255,.9)'; rr(c, bx - 8, -22, 16, 34, 5); c.fill(); c.fillStyle = '#2f7fd0'; c.fillRect(bx - 4, -28, 8, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(bx - 6, -8, 12, 7); }
+    }
+    c.restore();
+  }
+  /* 마을 그림: 왼쪽 바다 → 해안(발전소·담수화 시설) → 공장 · 집 · 논 → 오른쪽 산(빙하)과 생수 공장. 하천이 산에서 바다로, 호수 하나.
+     o.labels: 건물 이름표 · o.dim: 흐리게 할 건물 id 목록 */
+  function village(c, Wd, Hd, t, o) {
+    o = o || {};
+    var sk = c.createLinearGradient(0, 0, 0, 260); sk.addColorStop(0, '#2a4e7a'); sk.addColorStop(1, '#a6cdec'); c.fillStyle = sk; c.fillRect(0, 0, Wd, Hd);
+    c.fillStyle = 'rgba(255,255,255,.85)'; [[260, 60], [640, 44], [900, 74]].forEach(function (p, i) { var x = p[0] + Math.sin(t * .2 + i) * 12; c.beginPath(); c.ellipse(x, p[1], 50, 16, 0, 0, TAU); c.ellipse(x - 28, p[1] + 5, 28, 12, 0, 0, TAU); c.ellipse(x + 30, p[1] + 5, 30, 12, 0, 0, TAU); c.fill(); });
+    /* 산과 빙하 (오른쪽 위) */
+    c.fillStyle = '#6a6460'; c.beginPath(); c.moveTo(900, 260); c.lineTo(1010, 120); c.lineTo(1060, 150); c.lineTo(1120, 100); c.lineTo(1120, 260); c.closePath(); c.fill();
+    c.fillStyle = '#f2faff'; c.beginPath(); c.moveTo(985, 152); c.lineTo(1010, 120); c.lineTo(1060, 150); c.lineTo(1120, 100); c.lineTo(1120, 150); c.quadraticCurveTo(1060, 170, 1030, 178); c.quadraticCurveTo(1005, 160, 985, 152); c.closePath(); c.fill();
+    /* 땅 */
+    c.fillStyle = '#7fb35f'; c.fillRect(200, 250, Wd - 200, Hd - 250);
+    var gg = c.createLinearGradient(0, 330, 0, Hd); gg.addColorStop(0, '#6fa553'); gg.addColorStop(1, '#5a8c43'); c.fillStyle = gg; c.fillRect(200, 330, Wd - 200, Hd - 330);
+    /* 바다 */
+    var sg = c.createLinearGradient(0, 250, 0, Hd); sg.addColorStop(0, '#3a86d6'); sg.addColorStop(1, '#173f73'); c.fillStyle = sg;
+    c.beginPath(); c.moveTo(0, 250); c.lineTo(70, 250); c.quadraticCurveTo(60, 420, 90, Hd); c.lineTo(0, Hd); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; for (var w = 0; w < 5; w++) { var wy = 280 + w * 70; c.beginPath(); c.moveTo(8, wy + Math.sin(t + w) * 3); c.lineTo(46, wy + 2 + Math.sin(t + w) * 3); c.stroke(); }
+    c.fillStyle = '#d8c79a'; c.beginPath(); c.moveTo(70, 250); c.lineTo(200, 250); c.lineTo(200, Hd); c.lineTo(90, Hd); c.quadraticCurveTo(60, 420, 70, 250); c.closePath(); c.fill();
+    /* 하천: 산 → 바다 (아래쪽을 지나 왼쪽 바다로) */
+    c.strokeStyle = '#3f8fe0'; c.lineWidth = 16; c.lineCap = 'round'; c.beginPath(); c.moveTo(1040, 185); c.bezierCurveTo(980, 300, 1060, 380, 900, 420); c.bezierCurveTo(700, 470, 520, 420, 360, 470); c.bezierCurveTo(240, 505, 170, 470, 80, 500); c.stroke(); c.lineCap = 'butt';
+    c.fillStyle = 'rgba(255,255,255,.65)'; for (var f = 0; f < 8; f++) { var u = (t * .06 + f / 8) % 1; var px, py; if (u < .5) { px = 900 - u * 2 * 540; py = 430 + Math.sin(u * 9) * 18; } else { px = 360 - (u - .5) * 2 * 280; py = 470 + (u - .5) * 40; } c.fillRect(px - 6, py - 1, 12, 3); }
+    /* 호수 */
+    c.fillStyle = '#3a86d6'; c.beginPath(); c.ellipse(700, 560, 90, 34, 0, 0, TAU); c.fill(); c.strokeStyle = '#d9c28f'; c.lineWidth = 4; c.stroke();
+    /* 땅속 지하수가 있는 곳 (작은 단면 창) */
+    c.save(); rr(c, 880, 470, 200, 110, 14); c.clip(); c.fillStyle = '#b98d5a'; c.fillRect(880, 470, 200, 110); c.fillStyle = '#7d6a55'; c.fillRect(880, 520, 200, 60); c.fillStyle = 'rgba(60,140,230,.5)'; c.fillRect(880, 520, 200, 60);
+    for (var g = 0; g < 40; g++) { c.fillStyle = 'rgba(215,180,130,.85)'; c.beginPath(); c.arc(886 + (g * 47.7) % 190, 474 + (g * 31.3) % 104, 5, 0, TAU); c.fill(); }
+    c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(880, 520); c.lineTo(1080, 520); c.stroke(); c.setLineDash([]); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; rr(c, 880, 470, 200, 110, 14); c.stroke();
+    tagBox(c, '땅속 (지하수)', 980, 462, '#9fe0ff', 16);
+    /* 건물 */
+    var dim = o.dim || [];
+    PLACES.forEach(function (p) { c.globalAlpha = dim.indexOf(p.id) >= 0 ? .35 : 1; building(c, p.id, p.x, p.y - 30, t); c.globalAlpha = 1;
+      if (o.labels) tagBox(c, p.name, p.x, p.y + 30, '#fff', 19); });
+  }
+
+  /* =====================================================================
+     물 쓰임 지도 : 물 카드를 끌어 쓰는 곳에 놓으면 그 자리에서 판단 → 기록이 쌓임
+     ===================================================================== */
+  var USE = { /* [맞음?, 설명] */
+    sea: { plant: [1, '뜨거워진 기계를 바닷물로 식혀요(냉각수, 공업 용수).'], desal: [1, '짠맛을 없애면 담수가 부족한 곳에서 마시고 쓸 수 있어요.'], factory: [1, '바닷가 공장에서 기계를 식히는 공업 용수로 써요.'],
+      home: [0, '짜서 바로 마시거나 씻지는 않아요. 담수화 시설을 거치면 쓸 수 있어요.'], farm: [0, '짠물은 벼가 자라기 어려워 논에 바로 대지 않아요.'], bottle: [0, '바로는 안 돼요. 짠맛을 없앤 뒤에야 먹는 물로 쓸 수 있어요.'] },
+    ice: { plant: [1, '높은 산의 빙하가 녹은 물이 강과 호수로 흘러 공업 용수·냉각수로도 쓰여요.'], desal: [0, '빙하는 이미 짠맛이 거의 없는 담수라 짠맛을 없앨 필요가 없어요.'], factory: [1, '빙하가 녹은 물이 강으로 흘러 공업 용수로 쓰여요.'],
+      home: [1, '빙하를 녹이거나 빙하가 녹은 물을 담수가 부족한 고산 지대에서 생활 용수로 써요.'], farm: [1, '빙하가 녹은 물이 강으로 흘러 농업 용수로 쓰여요.'], bottle: [1, '빙하가 녹아 생긴 지하수를 먹는 샘물로 쓰기도 해요.'] },
+    ground: { plant: [1, '지하수를 끌어 올려 기계를 식히는 데 쓰기도 해요.'], desal: [0, '지하수는 대부분 짠맛이 거의 없는 담수라 짠맛을 없앨 필요가 없어요.'], factory: [1, '지하수를 공업 용수로 써요.'],
+      home: [1, '지하수를 끌어 올려 마시고 씻는 생활 용수로 써요. 수질이 비교적 깨끗해요.'], farm: [1, '지하수를 끌어 올려 논밭에 대요(농업 용수). 가뭄 때 특히 쓸모가 있어요.'], bottle: [1, '깊은 땅속에서 끌어 올린 지하수를 먹는 샘물로 만들어요.'] },
+    river: { plant: [1, '댐에 물을 가두어 떨어지는 물로 전기를 만들고(수력 발전), 기계를 식히는 데도 써요.'], desal: [0, '하천수는 짠맛이 거의 없는 담수라 짠맛을 없앨 필요가 없어요.'], factory: [1, '하천수를 공업 용수로 써요.'],
+      home: [1, '정수장에서 깨끗하게 걸러 수돗물(생활 용수)로 써요.'], farm: [1, '하천수를 논에 대요(농업 용수). 농업 용수는 쓰임 가운데 가장 많아요.'], bottle: [0, '하천수는 정수해 수돗물로 쓰고, 먹는 샘물은 주로 지하수로 만들어요.'] },
+    lake: { plant: [1, '저수지·호수의 물을 수력 발전이나 기계를 식히는 데 써요.'], desal: [0, '호수는 대부분 담수라 짠맛을 없앨 필요가 없어요(짠 호수는 일부예요).'], factory: [1, '호수의 물을 공업 용수로 써요.'],
+      home: [1, '저수지·호수의 물을 정수해 생활 용수로 써요.'], farm: [1, '저수지에 가둔 물을 가뭄 때 논에 대요(농업 용수).'], bottle: [0, '먹는 샘물은 주로 지하수로 만들어요.'] }
+  };
+  function createUses() {
+    var TRAY = IDS.map(function (id, i) { return { id: id, x: 112 + i * 224, y: 690 }; });
+    var S, logs = [], done = {}, nOk = 0, seaOk = {}, T = 0;
+    function reset() { S = { drag: null, dx: 0, dy: 0, at: {}, flash: null, hot: null }; }
+    reset();
+    function placeAt(x, y) { for (var i = 0; i < PLACES.length; i++) { var p = PLACES[i]; if (Math.abs(x - p.x) < 88 && y > p.y - 130 && y < p.y + 70) return p; } return null; }
+    function card(c, id, x, y, s) { icon(c, id, x, y - 10, s || .82, T); txt(c, NAMES[id], x, y + 44, '#fff', 22, 'center', 900); }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: nOk, sea: Object.keys(seaOk).length }; },
+      step: function (dt) { T += dt; if (S.flash) { S.flash.t -= dt; if (S.flash.t <= 0) S.flash = null; } },
+      down: function (x, y) { for (var i = 0; i < TRAY.length; i++) { var b = TRAY[i]; if (Math.abs(x - b.x) < 80 && Math.abs(y - b.y) < 66) { S.drag = b.id; S.dx = x; S.dy = y; return true; } } return false; },
+      move: function (x, y) { if (!S.drag) return; S.dx = x; S.dy = y; var p = placeAt(x, y); S.hot = p ? p.id : null; },
+      up: function () {
+        if (!S.drag) return; var id = S.drag, p = placeAt(S.dx, S.dy); S.drag = null; S.hot = null; if (!p) return;
+        var r = USE[id][p.id], key = id + '>' + p.id;
+        S.flash = { place: p.id, ok: !!r[0], t: 1.6 };
+        if (r[0]) { S.at[p.id] = S.at[p.id] || []; if (S.at[p.id].indexOf(id) < 0) S.at[p.id].push(id); if (!done[key]) { done[key] = 1; nOk++; if (id === 'sea') seaOk[p.id] = 1; } }
+        logs.push('<b>' + NAMES[id] + ' → ' + p.name + '</b> ' + (r[0] ? '✓ ' : '✗ ') + r[1]);
+        if (nOk === 6) logs.push('여섯 가지를 이었어요. 물은 마시는 데만이 아니라 농사·공장·전기에도 쓰여요.');
+        if (id === 'sea' && r[0] && Object.keys(seaOk).length === 1 && !done._sea) { done._sea = 1; logs.push('짠 바닷물도 쓰임이 있어요. 해수도 <b>수자원</b>이에요.'); }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        c.save(); rr(c, 0, 0, W, 600, 18); c.clip(); village(c, W, 600, T, {}); c.restore();
+        PLACES.forEach(function (p) {
+          var hot = S.hot === p.id, fl = S.flash && S.flash.place === p.id;
+          c.strokeStyle = fl ? (S.flash.ok ? '#30d158' : '#ff6b6b') : hot ? '#ffd60a' : 'rgba(255,255,255,.35)'; c.lineWidth = fl || hot ? 5 : 2; if (!fl && !hot) c.setLineDash([10, 8]);
+          rr(c, p.x - 84, p.y - 128, 168, 196, 16); c.stroke(); c.setLineDash([]);
+          tagBox(c, p.name, p.x, p.y + 24, '#ffd60a', 20);
+          var got = S.at[p.id] || []; got.slice(0, 5).forEach(function (id, i) { var gx = p.x - 64 + (i % 3) * 64, gy = p.y + 52 + Math.floor(i / 3) * 0; if (i >= 3) gx = p.x - 32 + (i - 3) * 64; tagBox(c, NAMES[id], gx, gy + (i >= 3 ? 30 : 0), '#9fe0ff', 15); });
+          if (fl) tagBox(c, S.flash.ok ? '✓ 쓰여요' : '✗ 바로는 안 돼요', p.x, p.y - 140, S.flash.ok ? '#30d158' : '#ff8a80', 19);
+        });
+        txt(c, '물 카드를 끌어 쓰는 곳에 놓아요 · 카드는 여러 번 쓸 수 있어요', 20, 628, '#c8d2dc', 20, 'left', 800);
+        TRAY.forEach(function (b) { c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, b.x - 80, b.y - 58, 160, 120, 14); c.fill(); if (S.drag !== b.id) card(c, b.id, b.x, b.y); });
+        if (S.drag) card(c, S.drag, S.dx, S.dy, .9);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     바로 쓸 수 있는 담수 100칸 : 칸을 눌러(끌어) 하천·호수 몫을 정해 예상 → [정답 보기]
+     ===================================================================== */
+  var FRESH = { ground: 98.7, surf: 1.3 };
+  function createFresh() {
+    var GX = 60, GY = 110, CS = 52, RB = { x: 680, y: 560, w: 400, h: 62 }, CB = { x: 680, y: 640, w: 400, h: 62 };
+    var S, logs = [], nrev = 0, T = 0;
+    function reset() { S = { k: 50, moved: false, drag: false, rev: false, revT: 0, cmp: false }; }
+    reset();
+    function idxAt(x, y) { var i = Math.floor((x - GX) / CS), j = Math.floor((y - GY) / CS); if (i < 0 || i > 9 || j < 0 || j > 9) return -1; return j * 10 + i; }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: nrev }; },
+      step: function (dt) { T += dt; if (S.rev) S.revT += dt; },
+      down: function (x, y) {
+        if (!S.rev && S.moved && inB(RB, x, y)) { S.rev = true; S.revT = 0; nrev++; logs.push('내 예상: 지하수 <b>' + (100 - S.k) + '칸</b> · 하천·호수 <b>' + S.k + '칸</b> → 실제는 지하수 <b>98.7칸</b> · 하천·호수 <b>1.3칸</b>이에요.'); return true; }
+        if (S.rev && S.revT > 1.6 && inB(CB, x, y)) { S.cmp = !S.cmp; if (S.cmp && !S._c) { S._c = 1; logs.push('1차시 1만 방울에서 지하수 76방울, 하천·호수 1방울이었어요. 77방울 가운데 76방울이 지하수 → 약 98.7 %로 같아요.'); } return true; }
+        if (S.rev) return false;
+        var i = idxAt(x, y); if (i < 0) return false; S.drag = true; S.k = 100 - i; S.moved = true; return true;
+      },
+      move: function (x, y) { if (!S.drag) return; var i = idxAt(cl(x, GX, GX + CS * 10 - 1), cl(y, GY, GY + CS * 10 - 1)); if (i >= 0) S.k = 100 - i; },
+      up: function () { S.drag = false; },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        txt(c, '바로 쓸 수 있는 담수(지하수 + 하천수 + 호수) = 100칸', 20, 44, '#fff', 25, 'left', 900);
+        txt(c, S.rev ? '실제 비율' : '칸을 누르거나 끌어 하천·호수 몫을 정해요 (뒤에서부터 칠해져요)', 20, 84, S.rev ? '#ffd60a' : '#c8d2dc', 21, 'left', 800);
+        var u = S.rev ? Math.min(1, S.revT / 1.4) : 0, kk = S.rev ? S.k + (FRESH.surf - S.k) * u : S.k;
+        for (var j = 0; j < 10; j++) for (var i = 0; i < 10; i++) {
+          var n = j * 10 + i, x = GX + i * CS, y = GY + j * CS, fromEnd = 100 - n;  /* 이 칸 뒤에 남은 칸 수 */
+          var part = cl(kk - (fromEnd - 1), 0, 1);  /* 하천·호수가 이 칸을 차지한 몫 */
+          c.fillStyle = '#b07a3f'; rr(c, x + 2, y + 2, CS - 4, CS - 4, 6); c.fill();
+          if (part > 0) { c.save(); rr(c, x + 2, y + 2, CS - 4, CS - 4, 6); c.clip(); c.fillStyle = '#2fd0c0'; c.fillRect(x + 2 + (CS - 4) * (1 - part), y + 2, (CS - 4) * part, CS - 4); c.restore(); }
+        }
+        c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.strokeRect(GX, GY, CS * 10, CS * 10);
+        /* 범례 + 칸 수 */
+        var LX = 680;
+        c.fillStyle = '#b07a3f'; rr(c, LX, 130, 44, 44, 8); c.fill(); txt(c, '지하수', LX + 60, 162, '#fff', 26, 'left', 800);
+        c.fillStyle = '#2fd0c0'; rr(c, LX, 200, 44, 44, 8); c.fill(); txt(c, '하천수와 호수', LX + 60, 232, '#fff', 26, 'left', 800);
+        txt(c, S.rev ? '실제' : '내 예상', LX, 300, S.rev ? '#ffd60a' : '#fff', 24, 'left', 900);
+        if (!S.rev) { txt(c, '지하수 ' + (100 - S.k) + '칸', LX, 344, '#f0c890', 30, 'left', 900); txt(c, '하천·호수 ' + S.k + '칸', LX, 388, '#9ff5ea', 30, 'left', 900); }
+        else if (S.revT > 1.4) { txt(c, '지하수 약 98.7 %', LX, 344, '#f0c890', 30, 'left', 900); txt(c, '하천·호수 약 1.3 %', LX, 388, '#9ff5ea', 30, 'left', 900); txt(c, '(내 예상: 하천·호수 ' + S.k + '칸)', LX, 424, 'rgba(255,255,255,.7)', 20, 'left', 700); }
+        if (S.rev && S.revT > 1.4) { /* 마지막 두 칸을 크게 */
+          var zx = 820, zy = 478; c.strokeStyle = '#ffd60a'; c.lineWidth = 3; rr(c, GX + 8 * CS, GY + 9 * CS, CS * 2, CS, 6); c.stroke();
+          c.fillStyle = '#b07a3f'; rr(c, zx, zy, 120, 60, 8); c.fill(); c.save(); rr(c, zx, zy, 120, 60, 8); c.clip(); c.fillStyle = '#2fd0c0'; c.fillRect(zx + 120 * .7, zy, 120 * .3, 60); c.restore();
+          c.fillStyle = '#2fd0c0'; rr(c, zx + 130, zy, 120, 60, 8); c.fill();
+          txt(c, '마지막 두 칸 크게: 하천·호수 1.3칸', zx, zy - 10, 'rgba(255,255,255,.75)', 17, 'left', 700);
+        }
+        if (S.cmp && S.revT > 1.6) txt(c, '1만 방울에서: 지하수 76 : 하천·호수 1', 60, 680, '#ffd60a', 24, 'left', 900);
+        if (!S.rev) { if (S.moved) btn(c, RB, '정답 보기', true); }
+        else if (S.revT > 1.6) btn(c, CB, S.cmp ? '1만 방울 비교 닫기' : '1차시 1만 방울과 비교', false);
+        txt(c, '자료: 지도서 그림(지하수·하천수·호수의 비율) · 칸은 모형', 60, H - 14, 'rgba(255,255,255,.55)', 16, 'left', 700);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     지하수 물 셈 (모형 · 단위 없음) — 우물 단면과 게임이 같이 씀
+     h: 마을 아래 지하수면 높이(0 = 암석층, 10 = 땅 표면), 1년 단위
+     ===================================================================== */
+  var RAIN = { wet: { name: '장마철처럼 비가 많은 해', short: '장마', r: 3.0 }, mid: { name: '보통인 해', short: '보통', r: 1.6 }, dry: { name: '가뭄', short: '가뭄', r: .45 } };
+  var SURF = { soil: { name: '흙·풀', f: .6 }, block: { name: '스며드는 보도블록', f: .42 }, asph: { name: '아스팔트', f: .05 } };
+  var WM = { H0: 8.2, RIV: 7.4, K: 1.0, S: .32, BOT: 4.7, CONE: .35, SAFE: 6.4, SUB: 6.2, TOP: 9.6, PMAX: 2.0 };
+  function wellModel(st, rain, surf, P, dt) {
+    /* st: {h, sub, dryT} · 반환: {inf, out, riv, dry} (이번 dt 동안의 평균 흐름, 1년당) */
+    var inf = RAIN[rain].r * SURF[surf].f, hw = st.h - WM.CONE * P, dry = hw < WM.BOT, out = dry ? 0 : P;
+    var riv = Math.max(0, WM.K * (st.h - WM.RIV));
+    st.h = cl(st.h + (inf - out - riv) / WM.S * dt, 2.2, WM.TOP);
+    if (st.h < WM.SUB) st.sub = Math.min(1, st.sub + (WM.SUB - st.h) * .035 * dt);
+    if (dry) st.dryT = (st.dryT || 0) + dt;
+    return { inf: inf, out: out, riv: riv, dry: dry };
+  }
+
+  /* =====================================================================
+     마을 우물 단면 : 비·땅 표면 고르기, 펌프 손잡이 끌기, [10년 흐르게 하기]
+     ===================================================================== */
+  var GY0 = 300, GPX = 34;                                   /* 땅 표면 y, 지하수 높이 1칸 = 34px */
+  function levY(h) { return GY0 + (10 - h) * GPX; }          /* h=10 → 300, h=0 → 640 */
+  function createWell() {
+    var RAINB = [{ k: 'wet', x: 20, y: 14, w: 120, h: 50 }, { k: 'mid', x: 148, y: 14, w: 120, h: 50 }, { k: 'dry', x: 276, y: 14, w: 120, h: 50 }];
+    var SURFB = [{ k: 'soil', x: 420, y: 14, w: 120, h: 50 }, { k: 'block', x: 548, y: 14, w: 196, h: 50 }, { k: 'asph', x: 752, y: 14, w: 140, h: 50 }];
+    var GO = { x: 900, y: 14, w: 204, h: 50 };
+    var WX = 330, LEV = { x: 130, top: 140, bot: 262 };       /* 우물 자리 · 펌프 손잡이 (위로 올릴수록 많이 퍼 올림) */
+    var S, logs = [], runs = 0, combos = {}, T = 0, P = [];
+    function reset() { S = { rain: 'mid', surf: 'soil', P: 0, h: WM.H0, sub: 0, dryT: 0, run: false, yr: 0, used: false, drag: false, f: { inf: 0, out: 0, riv: 0, dry: false }, h0: WM.H0, ch: false, everDry: false, minH: WM.H0 }; P = []; }
+    reset();
+    function finishRun() {
+      S.run = false; runs++; combos[S.rain + S.surf] = 1;
+      var d = S.h - S.h0, trend = d > .3 ? '<b>올라감</b>' : d < -.3 ? '<b>내려감</b>' : '<b>거의 그대로</b>';
+      var lv = '▮'.repeat(Math.round(S.P * 4)) || '0';
+      var line = '<b>' + RAIN[S.rain].short + ' · ' + SURF[S.surf].name + ' · 퍼 올리기 ' + lv + (S.ch ? ' (중간에 바꿈)' : '') + '</b> → 10년 뒤 지하수면 ' + trend;
+      if (S.everDry) line += ' · <span style="color:#ff8a80">우물이 마른 때가 있었어요</span>';
+      if (S.h < WM.RIV + .05) line += ' · 강물이 줄었어요';
+      if (S.sub > .04) line += ' · 땅이 조금 내려앉았어요(과장)';
+      logs.push(line);
+      if (runs === 3) logs.push('기록을 비교해 봐요. 지하수면이 내려간 때는 스며드는 물과 퍼 올리는 물 가운데 무엇이 더 많았나요?');
+    }
+    function rainDrops(c, t) { var n = Math.round(RAIN[S.rain].r * 14); c.strokeStyle = 'rgba(190,225,255,.7)'; c.lineWidth = 2; for (var i = 0; i < n; i++) { var x = (i * 97.3) % 800 + 20, y = 110 + ((t * 300 + i * 61) % 180); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 14); c.stroke(); } }
+    function surfDraw(c, x0, x1, y, kind) {
+      if (kind === 'asph') { c.fillStyle = '#3d4046'; c.fillRect(x0, y - 4, x1 - x0, 14); c.strokeStyle = '#e6e6e6'; c.setLineDash([24, 18]); c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y + 3); c.lineTo(x1, y + 3); c.stroke(); c.setLineDash([]); }
+      else if (kind === 'block') { c.fillStyle = '#9aa1a8'; c.fillRect(x0, y - 4, x1 - x0, 14); c.fillStyle = '#6b5a45'; for (var x = x0; x < x1; x += 26) c.fillRect(x, y - 4, 4, 14); }
+      else { c.fillStyle = '#6fae55'; c.fillRect(x0, y - 4, x1 - x0, 10); c.strokeStyle = '#8fcc6a'; c.lineWidth = 2; for (var g = x0; g < x1; g += 9) { c.beginPath(); c.moveTo(g, y - 3); c.lineTo(g - 2, y - 10); c.stroke(); } }
+    }
+    function tableY(x) { /* 지하수면 모양: 마을 쪽 h, 강 쪽으로 강물 높이에 가까워짐, 우물 둘레는 깔때기 */
+      var hr = Math.min(S.h, WM.RIV + .6), u = cl((x - 600) / 340, 0, 1), base = S.h + (hr - S.h) * u * u;
+      var cone = WM.CONE * S.P * (S.f.dry ? .4 : 1) * Math.exp(-Math.pow((x - WX) / 70, 2));
+      return levY(base - cone) + (x < 820 ? S.sub * 14 : 0);
+    }
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: runs, k: Object.keys(combos).length }; },
+      state: function () { return S; },
+      step: function (dt) {
+        T += dt;
+        if (S.run) {
+          var yd = dt * 1.0;   /* 1초 = 1년 (빨리 감기) */
+          var f = wellModel(S, S.rain, S.surf, S.P, yd); S.f = f; if (f.dry) S.everDry = true; S.yr += yd;
+          if (S.yr >= 10) { S.yr = 10; finishRun(); }
+        }
+        /* 흐름 점: 스며드는 물(아래로) · 퍼 올리는 물(관을 따라 위로) · 강으로 빠져나가는 물(땅속에서 오른쪽으로) */
+        if (S.run) {
+          var fi = S.f;
+          if (Math.random() < fi.inf * dt * 9) P.push({ k: 'in', x: 60 + Math.random() * 520, y: GY0 + 8, v: 26 + Math.random() * 10 });
+          if (Math.random() < RAIN[S.rain].r * (1 - SURF[S.surf].f) * dt * 5) P.push({ k: 'run', x: 80 + Math.random() * 500, y: GY0 - 6 });
+          if (fi.out > 0 && Math.random() < fi.out * dt * 9) P.push({ k: 'up', x: WX, y: tableY(WX) - 2 });
+          if (fi.riv > 0 && Math.random() < fi.riv * dt * 8) P.push({ k: 'riv', x: 640 + Math.random() * 120, y: tableY(700) + 14 + Math.random() * 40 });
+        }
+        for (var i = P.length - 1; i >= 0; i--) { var p = P[i];
+          if (p.k === 'in') { p.y += p.v * dt; if (p.y >= tableY(p.x)) P.splice(i, 1); }
+          else if (p.k === 'run') { p.x += 160 * dt; if (p.x > 880) P.splice(i, 1); }
+          else if (p.k === 'up') { p.y -= 120 * dt; if (p.y < 196) P.splice(i, 1); }
+          else { p.x += 24 * dt; if (p.x > 880) P.splice(i, 1); } }
+        if (P.length > 260) P.splice(0, P.length - 260);
+      },
+      down: function (x, y) {
+        for (var i = 0; i < 3; i++) { if (inB(RAINB[i], x, y)) { if (S.run && S.rain !== RAINB[i].k) S.ch = true; S.rain = RAINB[i].k; return true; } if (inB(SURFB[i], x, y)) { if (S.run && S.surf !== SURFB[i].k) S.ch = true; S.surf = SURFB[i].k; return true; } }
+        if (inB(GO, x, y) && !S.run) { S.run = true; S.yr = 0; S.h0 = S.h; S.ch = false; S.everDry = false; S.used = true; return true; }
+        if (Math.abs(x - LEV.x) < 60 && y > LEV.top - 40 && y < LEV.bot + 40) { S.drag = true; this.move(x, y); return true; }
+        return false;
+      },
+      move: function (x, y) { if (!S.drag) return; var u = cl((LEV.bot - y) / (LEV.bot - LEV.top), 0, 1), np = Math.round(u * WM.PMAX * 4) / 4; if (S.run && np !== S.P) S.ch = true; S.P = np; },
+      up: function () { S.drag = false; },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        /* 하늘 */
+        c.save(); rr(c, 0, 76, W, 590, 16); c.clip();
+        var sk = c.createLinearGradient(0, 76, 0, GY0); sk.addColorStop(0, S.rain === 'dry' ? '#4f86b8' : '#3a4d63'); sk.addColorStop(1, S.rain === 'dry' ? '#c4dcef' : '#8aa3b8'); c.fillStyle = sk; c.fillRect(0, 76, W, GY0 - 76);
+        if (S.rain === 'dry') { c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(1040, 130, 30, 0, TAU); c.fill(); }
+        c.fillStyle = S.rain === 'dry' ? 'rgba(255,255,255,.6)' : 'rgba(200,210,222,.95)'; var nc = S.rain === 'wet' ? 6 : S.rain === 'mid' ? 4 : 2;
+        for (var k = 0; k < nc; k++) { var cxp = 90 + k * 150 + Math.sin(T * .3 + k) * 10, cyp = 104 + (k % 2) * 10; c.beginPath(); c.ellipse(cxp, cyp, 64, 20, 0, 0, TAU); c.ellipse(cxp - 34, cyp + 6, 34, 15, 0, 0, TAU); c.ellipse(cxp + 36, cyp + 6, 38, 15, 0, 0, TAU); c.fill(); }
+        if (S.run && S.rain !== 'dry') rainDrops(c, T); else if (S.run) rainDrops(c, T);
+        /* 땅 (마을 쪽은 내려앉은 만큼 내려감) */
+        var sd = S.sub * 14;
+        c.fillStyle = '#c69a62'; c.beginPath(); c.moveTo(0, GY0 + sd); c.lineTo(820, GY0 + sd); c.lineTo(840, GY0); c.lineTo(W, GY0); c.lineTo(W, 640); c.lineTo(0, 640); c.closePath(); c.fill();
+        /* 흙 알갱이 */
+        for (var g = 0; g < 260; g++) { var gx = (g * 53.7) % W, gy = GY0 + 14 + (g * 31.3) % 320; if (gy > 636) continue; c.fillStyle = 'rgba(225,190,140,.7)'; c.beginPath(); c.arc(gx, gy + (gx < 820 ? sd : 0), 3 + (g % 3), 0, TAU); c.fill(); }
+        /* 지하수가 찬 층 (지하수면 아래) */
+        c.save(); c.beginPath(); c.moveTo(0, 640); for (var xs = 0; xs <= W; xs += 8) c.lineTo(xs, tableY(xs)); c.lineTo(W, 640); c.closePath(); c.clip();
+        c.fillStyle = 'rgba(45,115,220,.6)'; c.fillRect(0, 280, W, 380);
+        for (var g2 = 0; g2 < 260; g2++) { var hx = (g2 * 53.7) % W, hy = GY0 + 14 + (g2 * 31.3) % 320; c.fillStyle = 'rgba(225,190,140,.85)'; c.beginPath(); c.arc(hx, hy + (hx < 820 ? sd : 0), 3 + (g2 % 3), 0, TAU); c.fill(); }
+        c.restore();
+        c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); for (var xt = 0; xt <= W; xt += 8) { var yt = tableY(xt); if (!xt) c.moveTo(xt, yt); else c.lineTo(xt, yt); } c.stroke(); c.setLineDash([]);
+        tagBox(c, '지하수면', 470, tableY(470) - 14, '#9fe0ff', 17);
+        /* 처음 지하수면 (실험 시작 때) */
+        if (S.used) { c.strokeStyle = 'rgba(255,214,10,.55)'; c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(20, levY(S.h0)); c.lineTo(180, levY(S.h0)); c.stroke(); c.setLineDash([]); txt(c, '시작 때', 186, levY(S.h0) + 6, 'rgba(255,214,10,.8)', 15, 'left', 800); }
+        /* 암석층 */
+        c.fillStyle = '#5b5550'; c.fillRect(0, 640, W, 30);
+        /* 강 (오른쪽) */
+        var rq = S.run || S.used ? S.f.riv : WM.K * (WM.H0 - WM.RIV), rd = cl(6 + rq * 22, 3, 40);
+        var RB0 = levY(WM.RIV) + 6, RQ = 2 * RB0 - GY0; c.fillStyle = '#8f6a40'; c.beginPath(); c.moveTo(900, GY0); c.quadraticCurveTo(990, RQ, 1080, GY0); c.closePath(); c.fill();
+        c.save(); c.beginPath(); c.moveTo(900, GY0); c.quadraticCurveTo(990, RQ, 1080, GY0); c.closePath(); c.clip(); c.fillStyle = '#3f8fe0'; c.fillRect(880, RB0 - rd, 220, 120); c.restore();
+        tagBox(c, rq < .05 ? '강 (물이 줄었어요)' : '강', 990, GY0 - 14, '#bfe3ff', 18);
+        /* 땅 표면 (마을 쪽) */
+        surfDraw(c, 0, 820, GY0 + sd, S.surf); surfDraw(c, 840, 900, GY0, 'soil'); surfDraw(c, 1080, W, GY0, 'soil');
+        /* 집 두 채 · 논 */
+        [[520, 1], [660, 1]].forEach(function (h) { building(c, 'home', h[0], GY0 + sd - 24, T, .62); });
+        /* 우물: 관 + 펌프 + 물탱크 */
+        var wy = tableY(WX); c.fillStyle = 'rgba(180,190,200,.9)'; c.fillRect(WX - 7, 196 + sd, 14, levY(WM.BOT) - 196 - sd + 6); c.strokeStyle = '#4b5563'; c.lineWidth = 2; c.strokeRect(WX - 7, 196 + sd, 14, levY(WM.BOT) - 196 - sd + 6);
+        c.fillStyle = '#4b5563'; c.fillRect(WX - 18, levY(WM.BOT) + 2, 36, 8); txt(c, '우물 바닥', WX + 26, levY(WM.BOT) + 10, 'rgba(255,255,255,.75)', 15, 'left', 800);
+        if (!S.f.dry && S.P > 0) { c.fillStyle = 'rgba(70,160,255,.85)'; c.fillRect(WX - 5, Math.max(196 + sd, wy), 10, levY(WM.BOT) - Math.max(196 + sd, wy)); }
+        c.fillStyle = '#6b7280'; rr(c, WX - 30, 176 + sd, 60, 30, 8); c.fill(); c.fillStyle = '#9ca3af'; rr(c, WX + 30, 140 + sd, 70, 52, 8); c.fill(); txt(c, '물탱크', WX + 65, 172 + sd, '#111', 16, 'center', 900);
+        /* 펌프 손잡이 (위로 올릴수록 많이 퍼 올림) */
+        c.fillStyle = 'rgba(12,14,20,.55)'; rr(c, LEV.x - 26, LEV.top - 28, 52, LEV.bot - LEV.top + 56, 14); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 3; c.beginPath(); c.moveTo(LEV.x, LEV.top); c.lineTo(LEV.x, LEV.bot); c.stroke();
+        for (var nt = 0; nt <= 8; nt++) { var ny = LEV.bot - (LEV.bot - LEV.top) * nt / 8; c.beginPath(); c.moveTo(LEV.x - 8, ny); c.lineTo(LEV.x + 8, ny); c.stroke(); }
+        var ky = LEV.bot - (LEV.bot - LEV.top) * S.P / WM.PMAX; c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(LEV.x, ky, 20, 0, TAU); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 3; c.beginPath(); c.moveTo(LEV.x - 8, ky); c.lineTo(LEV.x + 8, ky); c.stroke();
+        c.fillStyle = 'rgba(255,214,10,.45)'; c.fillRect(LEV.x - 4, ky + 20, 8, Math.max(0, LEV.bot - ky - 20));
+        tagBox(c, '펌프 손잡이', LEV.x, LEV.top - 42, '#ffd60a', 17);
+        if (!S.used) tagBox(c, '노란 손잡이를 위로 끌어요', LEV.x + 40, LEV.bot + 54, '#ffd60a', 17);
+        /* 흐름 점 */
+        P.forEach(function (p) { c.fillStyle = p.k === 'run' ? 'rgba(190,225,255,.9)' : p.k === 'up' ? '#7cc4ff' : '#bfe7ff'; c.beginPath(); c.arc(p.x, p.y, p.k === 'riv' ? 3 : 3.5, 0, TAU); c.fill(); });
+        if (S.f.dry) tagBox(c, '우물이 말랐어요!', WX, levY(WM.BOT) + 46, '#ff8a80', 20);
+        if (S.sub > .04) tagBox(c, '땅이 천천히 내려앉음 (과장)', 600, GY0 + sd + 34, '#ffb4a8', 17);
+        c.restore();
+        /* 위 단추 */
+        RAINB.forEach(function (b) { chip(c, b, RAIN[b.k].short, S.rain === b.k); }); SURFB.forEach(function (b) { chip(c, b, SURF[b.k].name, S.surf === b.k, 19); });
+        if (!S.run) btn(c, GO, S.used ? '10년 더 흐르게' : '10년 흐르게 하기', true, 21);
+        else { c.fillStyle = 'rgba(255,255,255,.08)'; rr(c, GO.x, GO.y, GO.w, GO.h, 14); c.fill(); txt(c, Math.floor(S.yr) + '년째 (빨리 감기)', GO.x + GO.w / 2, GO.y + 34, '#ffd60a', 21, 'center', 900); }
+        /* 아래 막대: 실험을 시작한 뒤에만 */
+        var BY = 690; txt(c, '1년 동안의 물 (모형 · 단위 없음)', 20, BY - 6, '#c8d2dc', 17, 'left', 800);
+        if (S.used) { var f = S.f, items = [['스며드는 빗물 ↓', f.inf, '#7cc4ff'], ['퍼 올리는 물 ↑', f.out, '#ffd60a'], ['강으로 나가는 물 →', f.riv, '#2fd0c0']];
+          items.forEach(function (it, i) { var bx = 20 + i * 366; txt(c, it[0], bx, BY + 28, '#fff', 19, 'left', 800); c.fillStyle = 'rgba(255,255,255,.1)'; rr(c, bx, BY + 40, 340, 20, 8); c.fill(); c.fillStyle = it[2]; rr(c, bx, BY + 40, Math.max(0, 340 * Math.min(1, it[1] / 2.2)), 20, 8); c.fill(); }); }
+        else txt(c, '[10년 흐르게 하기]를 누르면 나와요', 20, BY + 40, 'rgba(255,255,255,.5)', 19, 'left', 700);
+        txt(c, '잘라 본 모습 · 크기 과장', W - 16, 690 - 6, 'rgba(255,255,255,.5)', 15, 'right', 700);
+      }
+    };
+    return core;
+  }
+
+  /* =====================================================================
+     오염 물질 떨어뜨리기 : 하천(위에서 본 모습) / 땅속(잘라 본 모습)
+     시간은 함께 흐름(예시): 처음 며칠은 천천히, 그 뒤 해(년) 단위로 빨리 감기
+     ===================================================================== */
+  function clockText(s) { /* s: 떨어뜨린 뒤 흐른 시간(초) → 글 */
+    if (s < 1.5) return '며칠';
+    if (s < 3) return '몇 주';
+    if (s < 4.5) return '몇 달';
+    var y = Math.floor((s - 4.5) * 2) + 1; return y + '년';
+  }
+  function createSpill() {
+    var CAN = { x: 560, y: 690 }, RIV = { x: 20, y: 96, w: 520, h: 520 }, GND = { x: 580, y: 96, w: 520, h: 520 };
+    var S, logs = [], did = {}, T = 0;
+    function reset() { S = { drag: false, dx: CAN.x, dy: CAN.y, r: null, g: null, fast: false }; }
+    reset();
+    var GWT = 300, WELLX = 400;   /* 땅속 패널 안: 지하수면 y(패널 좌표), 우물 x */
+    var core = {
+      reset: function () { reset(); },
+      take: function () { var o = logs; logs = []; return o; },
+      info: function () { return { n: (did.r ? 1 : 0) + (did.g ? 1 : 0) }; },
+      step: function (dt) {
+        T += dt; var k = S.fast ? 3 : 1;
+        if (S.r) { S.r.t += dt * k; var r = S.r; if (r.t > 3 && !r.logd) { r.logd = 1; logs.push('<b>하천</b>에 떨어뜨림 → <b>몇 주</b> 만에 물에 실려 아래쪽으로 흘러가며 옅어졌어요. 대신 아래쪽 마을의 물을 더럽힐 수 있어요.'); } }
+        if (S.g) { S.g.t += dt * k; var g = S.g;
+          if (!g.m1 && g.t > 5) { g.m1 = 1; logs.push('<b>땅</b>에 떨어뜨림 → 흙 틈으로 아주 천천히 스며들어 <b>' + clockText(g.t) + '</b>쯤 뒤 지하수면에 닿았어요(시간은 예시).'); }
+          if (!g.m2 && g.t > 11) { g.m2 = 1; logs.push('오염된 지하수가 틈을 따라 느리게 퍼져 <b>' + clockText(g.t) + '</b>쯤 뒤 우물에 닿았어요. 우물물을 쓸 수 없어요.'); }
+          if (!g.m3 && g.t > 17) { g.m3 = 1; logs.push('<b>' + clockText(g.t) + '</b>이 지나도 땅속에 남아 있어요. 지하수는 한번 오염되면 깨끗해지기까지 아주 오래 걸려요.'); } }
+      },
+      down: function (x, y) {
+        if (x > 900 && y > 650) { S.fast = !S.fast; return true; }
+        if (Math.hypot(x - CAN.x, y - CAN.y) < 70) { S.drag = true; S.dx = x; S.dy = y; return true; } return false;
+      },
+      move: function (x, y) { if (!S.drag) return; S.dx = x; S.dy = y; },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        if (inB(RIV, S.dx, S.dy)) { S.r = { x: S.dx - RIV.x, y: S.dy - RIV.y, t: 0 }; did.r = 1; }
+        else if (inB(GND, S.dx, S.dy) && S.dy - GND.y < 140) { S.g = { x: cl(S.dx - GND.x, 40, GND.w - 40), t: 0 }; did.g = 1; }
+        else if (inB(GND, S.dx, S.dy)) { logs.push('땅 위(풀이 있는 곳)에 놓아요. 땅속에는 직접 넣지 않아요.'); }
+        S.dx = CAN.x; S.dy = CAN.y;
+      },
+      draw: function (c) {
+        c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+        /* ---- 하천 (위에서 본 모습) ---- */
+        txt(c, '하천 · 위에서 본 모습', RIV.x, 80, '#fff', 22, 'left', 900);
+        c.save(); rr(c, RIV.x, RIV.y, RIV.w, RIV.h, 16); c.clip(); c.translate(RIV.x, RIV.y);
+        c.fillStyle = '#6fa553'; c.fillRect(0, 0, RIV.w, RIV.h);
+        c.fillStyle = '#3f8fe0'; c.beginPath(); c.moveTo(0, 170); c.bezierCurveTo(160, 140, 300, 260, RIV.w, 220); c.lineTo(RIV.w, 360); c.bezierCurveTo(300, 400, 160, 290, 0, 320); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; for (var f = 0; f < 10; f++) { var u = (T * .25 + f / 10) % 1, fx = u * RIV.w, fy = 245 + Math.sin(u * 6 + f) * 26 + (u > .5 ? 20 : 0); c.beginPath(); c.moveTo(fx - 10, fy); c.lineTo(fx + 10, fy); c.stroke(); }
+        arrowL(c, 360, 450, 480, 450, 'rgba(255,255,255,.8)', 4); txt(c, '물이 흐르는 방향', 420, 484, 'rgba(255,255,255,.85)', 17, 'center', 800);
+        if (S.r) { var r = S.r, mv = Math.min(r.t, 4) * 150, spread = 18 + r.t * 34, a = Math.max(0, .85 - r.t * .22); if (a > 0) { var g = c.createRadialGradient(r.x + mv, 250, 2, r.x + mv, 250, spread); g.addColorStop(0, 'rgba(120,80,20,' + a + ')'); g.addColorStop(1, 'rgba(120,80,20,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(r.x + mv, 255, spread * 1.6, spread * .7, 0, 0, TAU); c.fill(); } }
+        c.restore();
+        /* ---- 땅속 (잘라 본 모습) ---- */
+        txt(c, '땅속 · 잘라 본 모습', GND.x, 80, '#fff', 22, 'left', 900);
+        c.save(); rr(c, GND.x, GND.y, GND.w, GND.h, 16); c.clip(); c.translate(GND.x, GND.y);
+        c.fillStyle = '#8fb8de'; c.fillRect(0, 0, GND.w, 110); c.fillStyle = '#c69a62'; c.fillRect(0, 110, GND.w, GND.h - 110);
+        c.fillStyle = '#6fae55'; c.fillRect(0, 104, GND.w, 10);
+        for (var q = 0; q < 160; q++) { c.fillStyle = 'rgba(225,190,140,.75)'; c.beginPath(); c.arc((q * 53.7) % GND.w, 120 + (q * 31.3) % 390, 3 + (q % 3), 0, TAU); c.fill(); }
+        c.fillStyle = 'rgba(50,120,215,.5)'; c.fillRect(0, GWT, GND.w, GND.h - GWT);
+        c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); c.moveTo(0, GWT); c.lineTo(GND.w, GWT); c.stroke(); c.setLineDash([]); txt(c, '지하수면', 12, GWT - 8, '#9fe0ff', 16, 'left', 800);
+        /* 우물 */
+        c.fillStyle = 'rgba(180,190,200,.9)'; c.fillRect(WELLX - 7, 60, 14, 380); c.fillStyle = '#6b7280'; rr(c, WELLX - 26, 54, 52, 24, 6); c.fill(); txt(c, '우물', WELLX, 46, '#fff', 18, 'center', 900);
+        if (S.g) { var gg = S.g, d = Math.min(1, gg.t / 5), y = 112 + d * (GWT - 112 + 20), sp = 16 + gg.t * 4, side = gg.t > 5 ? Math.min(1, (gg.t - 5) / 6) : 0;
+          c.fillStyle = 'rgba(120,80,20,.65)'; c.beginPath(); c.ellipse(gg.x, (112 + y) / 2, sp * .6, (y - 112) / 2 + 10, 0, 0, TAU); c.fill();
+          if (gg.t > 5) { var tx = gg.x + (WELLX - gg.x) * side; c.beginPath(); c.moveTo(gg.x - 20, GWT + 6); c.quadraticCurveTo((gg.x + tx) / 2, GWT + 60, tx + (tx > gg.x ? 20 : -20), GWT + 30); c.quadraticCurveTo((gg.x + tx) / 2, GWT + 10, gg.x + 20, GWT + 6); c.closePath(); c.fill(); }
+          if (gg.t > 11) tagBox(c, '우물물 오염', WELLX, 140, '#ff8a80', 18); }
+        c.restore();
+        c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; rr(c, RIV.x, RIV.y, RIV.w, RIV.h, 16); c.stroke(); rr(c, GND.x, GND.y, GND.w, GND.h, 16); c.stroke();
+        /* 시계 */
+        if (S.r) txt(c, S.r.t > 3.5 ? '몇 주 만에 흘러가 옅어졌어요' : '흐른 시간 ' + clockText(S.r.t), RIV.x + 14, RIV.y + 34, '#ffd60a', 22, 'left', 900);
+        if (S.g) txt(c, '흐른 시간 ' + clockText(S.g.t), GND.x + 14, GND.y + 34, '#ffd60a', 22, 'left', 900);
+        /* 오염 물질 통 */
+        var cx2 = S.drag ? S.dx : CAN.x, cy2 = S.drag ? S.dy : CAN.y;
+        c.fillStyle = '#7c5a2a'; rr(c, cx2 - 30, cy2 - 38, 60, 70, 10); c.fill(); c.fillStyle = '#d6a24a'; c.fillRect(cx2 - 30, cy2 - 14, 60, 18); txt(c, '오염 물질', cx2, cy2 + 1, '#2a1a05', 14, 'center', 900);
+        if (!S.drag) txt(c, '통을 끌어 하천이나 땅 위에 놓아요', cx2 - 60, cy2 + 6, '#ffd60a', 19, 'right', 800);
+        chip(c, { x: 910, y: 658, w: 190, h: 56 }, S.fast ? '빨리 감기 ×3 켬' : '빨리 감기 ×3', S.fast, 19);
+        txt(c, '시간은 빨리 감기(예시) · 퍼지는 모양은 모형', 20, H - 12, 'rgba(255,255,255,.55)', 16, 'left', 700);
+      }
+    };
+    return core;
+  }
+
+  window.OC2 = { createUses: createUses, createFresh: createFresh, createWell: createWell, createSpill: createSpill, village: village, building: building, icon: icon, NAMES: NAMES, IDS: IDS, PLACES: PLACES, USE: USE,
+    wellModel: wellModel, WM: WM, RAIN: RAIN, SURF: SURF };
+})();
+
+/* 수권과 해수의 순환 2차시 「수자원과 지하수」 · 장면 그림과 실험 연결
+   실험: oc2-core.js 의 OC2.createUses(물 쓰임 지도) · createFresh(바로 쓸 수 있는 담수 100칸) · createWell(마을 우물 단면) · createSpill(오염 물질)
+   과학 약속: 수자원 = 사람이 살아가는 데 활용할 수 있는 물, 해수도 수자원(냉각수·담수화). 바로 쓸 수 있는 담수 중 지하수 98.7 %, 하천·호수 1.3 %.
+   지하수는 빗물이 스며들어 채워지지만 채워지는 만큼보다 많이 쓰거나 오염되면 회복이 어렵다. 빗물은 바로 마시면 안 된다(먼지·대기 오염 물질).
+   지하수는 흙 알갱이 사이 틈의 물(동굴 속 강 아님). 지반 침하는 천천히 내려앉는 모습만(과장), 싱크홀은 그리지 않음. 결과는 조작한 뒤에만.
+   표지: 비 오는 마을을 잘라 본 모습 · 빗물이 스며드는 모습만, 지하수면 변화·화살표·답 없음.
+   이 차시에서 다루지 않음: 대수층·자분정 용어, 물 부족 지수·1인당 수자원량 숫자, 물 발자국·가상수 숫자, 담수화 원리, 해양 에너지 상세, 수온·염분·해류.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 줄인 만큼 그림 속 글자(30px 이하)는 ×1.28 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.28):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-uses','#usesCv','#usesLog','#usesRe',function(){return OC2.createUses()});
+bindLab('sc-fresh','#freshCv','#freshLog','#freshRe',function(){return OC2.createFresh()});
+bindLab('sc-well','#wellCv','#wellLog','#wellRe',function(){return OC2.createWell()});
+bindLab('sc-spill','#spillCv','#spillLog','#spillRe',function(){return OC2.createSpill()});
+}catch(e){console.error(e)}
+
+try{
+var TAU2=6.2832;
+/* ---------- 표지 · 비 오는 마을을 잘라 본 모습 (빗물이 땅으로 스며듦 · 답·화살표 없음) ---------- */
+COVER=function(c,W,H,t){
+  var sk=c.createLinearGradient(0,0,0,560);sk.addColorStop(0,'#141c28');sk.addColorStop(1,'#43566c');c.fillStyle=sk;c.fillRect(0,0,W,H);
+  /* 구름 */
+  for(var k=0;k<7;k++){var x=180+k*270+Math.sin(t*.15+k)*20,y=70+(k%2)*30;c.fillStyle='rgba(120,135,155,.9)';c.beginPath();c.ellipse(x,y,150,44,0,0,TAU2);c.ellipse(x-90,y+18,90,34,0,0,TAU2);c.ellipse(x+90,y+18,100,34,0,0,TAU2);c.fill()}
+  /* 비 */
+  c.strokeStyle='rgba(190,220,255,.55)';c.lineWidth=2;for(var i=0;i<150;i++){var rx=(i*137.7)%W,ry=110+((t*420+i*53)%460);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+18);c.stroke()}
+  var GY=560;
+  /* 땅 단면 */
+  c.fillStyle='#8f6a40';c.fillRect(0,GY,W,H-GY);
+  for(var g=0;g<520;g++){var gx=((g*.6180339)%1)*W,gy=GY+16+((g*.7548777)%1)*(H-GY-20);var gr=c.createRadialGradient(gx-2,gy-2,1,gx,gy,7);gr.addColorStop(0,'#e2c08c');gr.addColorStop(1,'#9c7444');c.fillStyle=gr;c.beginPath();c.arc(gx,gy,5+(g%3),0,TAU2);c.fill()}
+  /* 아래쪽은 흙 틈이 물로 참 */
+  c.fillStyle='rgba(50,120,215,.42)';c.fillRect(0,820,W,H-820);
+  c.strokeStyle='rgba(140,210,255,.8)';c.lineWidth=3;c.setLineDash([14,10]);c.beginPath();c.moveTo(0,820);c.lineTo(W,820);c.stroke();c.setLineDash([]);
+  /* 풀 */
+  c.fillStyle='#5f9e48';c.fillRect(0,GY-8,W,14);c.strokeStyle='#7fc35f';c.lineWidth=3;for(var q=0;q<W;q+=10){c.beginPath();c.moveTo(q,GY-6);c.lineTo(q-3,GY-18-(q%30)/6);c.stroke()}
+  /* 마을 집 (오른쪽) */
+  function house(x,s){c.save();c.translate(x,GY-8);c.scale(s,s);c.fillStyle='#e9dcc6';c.fillRect(-60,-80,120,80);c.fillStyle='#b04a38';c.beginPath();c.moveTo(-76,-78);c.lineTo(0,-140);c.lineTo(76,-78);c.closePath();c.fill();
+    c.fillStyle='#ffd77a';c.fillRect(-42,-62,30,26);c.fillRect(14,-62,30,26);c.fillStyle='#6b4a2e';c.fillRect(-12,-36,24,36);c.restore()}
+  house(1180,1.1);house(1420,1.25);house(1660,1);
+  /* 빗물이 흙 틈으로 스며드는 모습 (천천히 아래로) */
+  for(var p=0;p<90;p++){var px=(p*211.7)%W,u=((t*.05+p*.137)%1),py=GY+10+u*250;c.globalAlpha=Math.min(1,(1-u)*2);c.fillStyle='#9fd8ff';c.beginPath();c.arc(px+Math.sin(u*12+p)*6,py,4,0,TAU2);c.fill()}c.globalAlpha=1;
+  label(c,'잘라 본 모습 · 흙 알갱이 크기는 과장',W-30,1040,'rgba(255,255,255,.45)',20,'right',600);
+};
+
+/* ---------- 도입 · 틀어 둔 수돗물 ---------- */
+(function(){
+  var cv=$('#tapCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
+  function draw(t){now=t;c.save();rr(c,0,0,W,H,18);c.clip();
+    c.fillStyle='#1a2330';c.fillRect(0,0,W,H);c.fillStyle='#d9dee5';c.fillRect(0,0,W,470);c.fillStyle='#c4cad3';for(var i=0;i<W;i+=70)c.fillRect(i,0,2,470);
+    c.save();c.translate(0,150);
+    /* 세면대 */
+    c.fillStyle='#eef2f6';rr(c,180,330,520,110,30);c.fill();c.fillStyle='#b7c3cf';c.beginPath();c.ellipse(440,350,200,40,0,0,TAU2);c.fill();c.fillStyle='#6b7a89';c.beginPath();c.ellipse(440,358,18,7,0,0,TAU2);c.fill();
+    c.fillStyle='#cfd6de';c.fillRect(420,440,40,240);
+    /* 수도꼭지 */
+    c.fillStyle='#9aa7b4';rr(c,404,200,72,40,10);c.fill();c.fillRect(456,220,70,22);c.fillStyle='#7d8b99';rr(c,506,236,24,30,6);c.fill();c.fillStyle='#c0392b';rr(c,416,182,48,18,6);c.fill();
+    /* 흐르는 물 (계속 틀어 둠) */
+    var g=c.createLinearGradient(512,266,530,266);g.addColorStop(0,'rgba(150,210,255,.6)');g.addColorStop(.5,'rgba(220,240,255,.95)');g.addColorStop(1,'rgba(150,210,255,.6)');c.fillStyle=g;c.fillRect(510,266,20,80);
+    for(var k=0;k<8;k++){var u=(t*2+k/8)%1;c.fillStyle='rgba(230,245,255,.8)';c.fillRect(512,266+u*80,16,6)}
+    c.fillStyle='rgba(150,210,255,.5)';c.beginPath();c.ellipse(520,350,40+Math.sin(t*6)*4,8,0,0,TAU2);c.fill();
+    /* 칫솔과 컵 */
+    c.fillStyle='rgba(160,210,255,.35)';c.beginPath();c.moveTo(600,300);c.lineTo(660,300);c.lineTo(652,380);c.lineTo(608,380);c.closePath();c.fill();c.strokeStyle='#eaf4ff';c.lineWidth=3;c.stroke();
+    c.save();c.translate(260,300);c.rotate(-.5);c.fillStyle='#3aa0ff';rr(c,-6,-70,12,110,5);c.fill();c.fillStyle='#fff';c.fillRect(-7,-86,14,18);c.restore();
+    c.restore();
+    if(st>=2){/* 1만 방울 가운데 1방울 */
+      c.fillStyle='rgba(0,0,0,.55)';rr(c,740,40,350,330,16);c.fill();c.fillStyle='#2f6fd0';c.fillRect(780,90,250,250);c.fillStyle='#e6f3ff';c.fillRect(780,90,250,4.4);c.fillStyle='#b07a3f';c.fillRect(780,94,250,1.9);
+      c.fillStyle='#2fd0c0';c.fillRect(1026,336,4,4);c.strokeStyle='#ffd60a';c.lineWidth=3;c.beginPath();c.arc(1028,338,14+Math.sin(t*4)*2,0,TAU2);c.stroke();
+      label(c,'지구의 물 1만 방울',905,74,'#fff',22,'center',800);label(c,'하천·호수 1방울',920,364,'#9ff5ea',20,'center',800)}
+    label(c,'세면대 앞 · 물을 틀어 둔 채 양치하는 모습',20,H-20,'rgba(255,255,255,.6)',20,'left',700);
+    c.restore()}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-tap',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});
+})();
+
+/* ---------- 개념 · 수자원 (마을 그림에 용도 이름표) ---------- */
+(function(){
+  var cv=$('#resCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
+  function draw(t){now=t;c.save();rr(c,0,0,W,H,18);c.clip();
+    var dim=st===2?['plant','desal','bottle']:st===3?['factory','home','farm','bottle']:[];
+    OC2.village(c,W,H,t,{labels:st>=1,dim:dim});
+    if(st===2){tag(c,'공업 용수',510,382,'#ffd60a',20);tag(c,'생활 용수',690,382,'#ffd60a',20);tag(c,'농업 용수',870,382,'#ffd60a',20)}
+    if(st===3){/* 바다에서 발전소·담수화 시설로 들어가는 바닷물 (물이 가는 방향) */
+      arrow(c,40,330,100,296,'#9fd3ff',6);arrow(c,50,450,280,346,'#9fd3ff',6);
+      tag(c,'냉각수',150,376,'#9fd3ff',20);tag(c,'짠맛 없애기',330,376,'#9fd3ff',20)}
+    c.restore()}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-res',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});
+})();
+
+/* ---------- 개념 · 지속가능하게 쓰기 (빗물 저금통과 돋보기) ---------- */
+(function(){
+  var cv=$('#keepCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
+  function draw(t){now=t;c.save();rr(c,0,0,W,H,18);c.clip();
+    var sk=c.createLinearGradient(0,0,0,420);sk.addColorStop(0,'#3a4d63');sk.addColorStop(1,'#93aabf');c.fillStyle=sk;c.fillRect(0,0,W,H);
+    c.strokeStyle='rgba(200,225,255,.6)';c.lineWidth=2;for(var i=0;i<70;i++){var rx=(i*97.3)%W,ry=((t*300+i*61)%420);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-4,ry+14);c.stroke()}
+    c.fillStyle='#6fa553';c.fillRect(0,520,W,H-520);
+    /* 집 + 홈통 + 빗물 저금통 */
+    c.fillStyle='#e9dcc6';c.fillRect(120,300,300,220);c.fillStyle='#b04a38';c.beginPath();c.moveTo(90,304);c.lineTo(270,170);c.lineTo(450,304);c.closePath();c.fill();
+    c.fillStyle='#ffd77a';c.fillRect(160,350,70,60);c.fillRect(310,350,70,60);c.fillStyle='#6b4a2e';c.fillRect(240,430,50,90);
+    c.strokeStyle='#8c97a3';c.lineWidth=12;c.beginPath();c.moveTo(450,304);c.lineTo(470,304);c.lineTo(470,430);c.stroke();
+    c.fillStyle='#2f7f62';rr(c,440,430,110,110,14);c.fill();c.fillStyle='rgba(120,190,255,.7)';var lvl=30+20*Math.sin(t*.3);c.fillRect(448,532-lvl,94,lvl);c.fillStyle='#d3e6dd';c.fillRect(440,430,110,10);
+    label(c,'빗물 저금통',495,575,'#fff',22,'center',800);
+    /* 화단에 물 주기 */
+    if(st>=1){c.fillStyle='#4f7f3a';for(var f=0;f<6;f++){c.beginPath();c.arc(640+f*34,540,16,0,TAU2);c.fill()}c.fillStyle='#ff8ab0';for(var f2=0;f2<6;f2++){c.beginPath();c.arc(640+f2*34,526,7,0,TAU2);c.fill()}
+      c.strokeStyle='#ffd60a';c.lineWidth=5;c.beginPath();c.moveTo(550,500);c.quadraticCurveTo(600,470,640,510);c.stroke();label(c,'화단·청소에 써요',740,600,'#ffd60a',22,'center',800)}
+    /* 돋보기: 빗물 속 먼지 */
+    if(st>=2){var zx=880,zy=250,zr=150;c.save();c.beginPath();c.arc(zx,zy,zr,0,TAU2);c.clip();c.fillStyle='#5f9be0';c.fillRect(zx-zr,zy-zr,zr*2,zr*2);
+      for(var d=0;d<40;d++){var dx=zx-zr+((d*71+t*12)%(zr*2)),dy=zy-zr+((d*47)%(zr*2));c.fillStyle=d%3?'#5b4a3a':'#2b2b2b';c.beginPath();c.arc(dx,dy,3+(d%3),0,TAU2);c.fill()}
+      c.restore();c.strokeStyle='#ffd60a';c.lineWidth=8;c.beginPath();c.arc(zx,zy,zr,0,TAU2);c.stroke();c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(zx-zr*.72,zy+zr*.72);c.lineTo(zx-zr*1.05,zy+zr*1.05);c.stroke();c.lineCap='butt';
+      tag(c,'빗물 속 먼지·대기 오염 물질 (크게 그림)',zx,zy+zr+40,'#ffd60a',19)}
+    c.restore()}
+  function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  draw(0);reg('sc-keep',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});
+})();
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+  function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);
+    OC2.building(c,'home',100,150,t,.9);OC2.building(c,'farm',250,150,t,.9);OC2.building(c,'factory',400,150,t,.9);
+    label(c,'생활',100,215,'#fff',20,'center',800);label(c,'농업',250,215,'#fff',20,'center',800);label(c,'공업',400,215,'#fff',20,'center',800);
+    OC2.icon(c,'sea',110,262,.45,t);arrow(c,150,262,330,262,'#9fd3ff',4);OC2.building(c,'plant',400,272,t,.5);label(c,'해수도 수자원',250,250,'#9fd3ff',18,'center',800)},
+  function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);var u=Math.min(1,t/1.5),X=30,Y=110,BW=436,BH=80;
+    c.fillStyle='rgba(255,255,255,.1)';rr(c,X,Y,BW,BH,12);c.fill();c.fillStyle='#9a6a35';c.fillRect(X,Y,BW*.987*u,BH);c.fillStyle='#2fd0c0';c.fillRect(X+BW*.987,Y,BW*.013*u+1,BH);
+    label(c,'지하수 약 98.7 %',X+BW*.45,Y+50,'#fff',26,'center',900);label(c,'하천·호수 약 1.3 %',X+BW,Y+BH+40,'#9ff5ea',22,'right',800);arrow(c,X+BW-60,Y+BH+16,X+BW-6,Y+BH+2,'#9ff5ea',3);
+    label(c,'바로 쓸 수 있는 담수',X,Y-18,'rgba(255,255,255,.75)',20,'left',800)},
+  function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);c.fillStyle='#c69a62';c.fillRect(0,120,w,h-120);c.fillStyle='rgba(50,120,215,.5)';c.fillRect(0,200,w,h-200);
+    c.strokeStyle='#9fe0ff';c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();c.moveTo(0,200);c.lineTo(w,200);c.stroke();c.setLineDash([]);
+    for(var i=0;i<6;i++){var u=(t*.4+i/6)%1;dot(c,60+i*24,120+u*78,4,'#9fd8ff')}label(c,'스며드는 빗물',110,100,'#9fd8ff',18,'center',800);
+    c.fillStyle='#9aa7b4';c.fillRect(360,40,14,190);for(var j=0;j<4;j++){var v=(t*.5+j/4)%1;dot(c,367,220-v*170,4,'#ffd60a')}label(c,'퍼 올리는 물',367,30,'#ffd60a',18,'center',800);
+    label(c,'채워지는 만큼만 쓰면 지하수면이 지켜져요',w/2,268,'#fff',19,'center',800)}
+];
+}catch(e){console.error(e)}
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="ocean-games.js?v=20261220o2"></script>
+<script src="../../coverfx.js?v=20261220o2"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261220o2"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

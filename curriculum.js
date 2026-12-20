@@ -207,6 +207,7 @@ export const UNITS = [
     // 8차시 구성(선생님 결정 2026-12-20). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'ocean-1', n: 1, title: '수권의 분포', std: ['9과18-01'], page: 'lesson1.html' },
+      { id: 'ocean-2', n: 2, title: '수자원과 지하수', std: ['9과18-01'], page: 'lesson2.html' },
     ],
   },
   {
