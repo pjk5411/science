@@ -275,7 +275,7 @@
     }
     return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
       take: function () { var o = logs; logs = []; return o; },
-      info: function () { return { n: (flags.sat ? 1 : 0) + (flags.soil ? 1 : 0) + (flags.stirred ? 1 : 0) + (flags.still ? 1 : 0), sat: flags.sat, soil: flags.soil }; } };
+      info: function () { return { n: (flags.sat ? 1 : 0) + (flags.soil ? 1 : 0), sat: flags.sat, soil: flags.soil, stirred: flags.stirred, still: flags.still }; }   /* n: 포화까지 넣기·흙 넣기 중 한 수(학생 태블릿은 n 만 보냄) */ };
   }
 
   /* =====================================================================

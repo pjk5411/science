@@ -1114,7 +1114,7 @@ function loadPr(k) {
   if (!PR_LOAD[k]) {
     PR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/property/pr' + k + '-core.js?v=20261220p3';
+      sc.src = './g2/property/pr' + k + '-core.js?v=20261220p4';
       sc.onload = res; sc.onerror = () => { PR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
