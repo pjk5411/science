@@ -98,6 +98,7 @@ export const UNITS = [
       { id: 'state-4', n: 4, title: '상태 변화의 종류', std: ['9과04-03'] },
       { id: 'state-5', n: 5, title: '질량과 부피', std: ['9과04-03'] },
       { id: 'state-6', n: 6, title: '열 흡수', std: ['9과04-04'] },
+      { id: 'state-7', n: 7, title: '열 방출', std: ['9과04-04'] },
     ],
   },
   {
