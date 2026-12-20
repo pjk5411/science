@@ -159,6 +159,7 @@ export const UNITS = [
     // 8차시 구성(선생님 결정 2026-12-20). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'property-1', n: 1, title: '물질의 특성과 밀도', std: ['9과08-01'], page: 'lesson1.html' },
+      { id: 'property-2', n: 2, title: '용해와 용해도', std: ['9과08-01'], page: 'lesson2.html' },
     ],
   },
   {

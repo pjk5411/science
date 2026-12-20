@@ -88,7 +88,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '물의 양을 바꾸며 질량·부피·끓는 온도 재기, 물질의 특성의 뜻, 크기가 다른 철 조각과 알루미늄의 질량·부피·1 cm³당 질량(질량–부피 그래프), 밀도의 뜻, 통나무·쇠못·얼음을 물에 넣고 식용유 붓기 · 게임 미지 물질 수사대(사건 추리) · 서술 통나무와 쇠못 · 도전 가열한 철 · 정리 카드'}
+DESC = {1: '물의 양을 바꾸며 질량·부피·끓는 온도 재기, 물질의 특성의 뜻, 크기가 다른 철 조각과 알루미늄의 질량·부피·1 cm³당 질량(질량–부피 그래프), 밀도의 뜻, 통나무·쇠못·얼음을 물에 넣고 식용유 붓기 · 게임 미지 물질 수사대(사건 추리) · 서술 통나무와 쇠못 · 도전 가열한 철 · 정리 카드',
+        2: '황산 구리(Ⅱ)·흙을 물에 넣고 저어 보기(입자 모형), 용해·용매·용질·용액, 포화·불포화 용액, 질산 칼륨 시험관을 식히며 고체가 생기기 시작하는 온도 재기, 용해도의 뜻, 물질 카드로 용해도 곡선 그리기와 석출 · 게임 포화 딱 맞추기(손맛 조준) · 서술 더 녹지 않는 설탕 · 도전 (가)·(다)의 비율 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'property' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
