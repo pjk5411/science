@@ -68,9 +68,7 @@ function lamp(c,x,y,s,t){c.fillStyle='#3b414c';rr(c,x-s*.32,y,s*.64,s*.4,8);c.fi
 function dewar(c,x,y,s,t){var g=c.createLinearGradient(x-s*.4,0,x+s*.4,0);g.addColorStop(0,'#8c96a3');g.addColorStop(.5,'#e3e8ef');g.addColorStop(1,'#7d8794');c.fillStyle=g;rr(c,x-s*.4,y-s,s*.8,s,18);c.fill();
   c.fillStyle='#5d6470';rr(c,x-s*.16,y-s-s*.16,s*.32,s*.18,6);c.fill();
   for(var k=0;k<7;k++){var u=(t*.25+k/7)%1;c.fillStyle='rgba(235,245,255,'+(.25*(1-u))+')';c.beginPath();c.arc(x+(hs4(k)-.5)*s*.2+u*s*.2,y-s*1.12-u*s*.3,s*.05+u*s*.08,0,TAU4);c.fill()}}
-}catch(e){console.error(e)}
-
-try{
+/* (그림 도구와 장면을 한 블록에 둠: 'use strict' 에서는 try 블록 안 function 이 블록 밖에서 안 보임) */
 /* ---------- 도입 · 갈륨 (정답 문구·숫자 없음) ---------- */
 concept4('sc-intro','#introCv',function(c,W,H,st,t){
   PR4.bench(c,W,H,600);

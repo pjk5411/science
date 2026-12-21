@@ -119,6 +119,11 @@
     c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 60 * s, by - 26 * s); c.lineTo(x - 18 * s, by - 150 * s); c.stroke();
   }
   /* 가지 (목 오른쪽에서 오른쪽 아래로) */
+  /* 고무관: 가지 끝 → 찬물 속 시험관 입구. 기체 입자는 관 가운데 선(hosePt)으로만 움직임 (관 밖으로 나가지 않게, 2026-12-21) */
+  function hosePt(arm, tx, ttop, s, w) { s = s || 1; var p0x = arm[0], p0y = arm[1], p1x = arm[0] + 60 * s, p1y = arm[1] + 10 * s, p2x = tx - 10 * s, p2y = ttop - 110 * s, p3x = tx, p3y = ttop + 6 * s, v = 1 - w;
+    return [v * v * v * p0x + 3 * v * v * w * p1x + 3 * v * w * w * p2x + w * w * w * p3x, v * v * v * p0y + 3 * v * v * w * p1y + 3 * v * w * w * p2y + w * w * w * p3y]; }
+  function hose(c, arm, tx, ttop, s, wd) { s = s || 1; wd = wd || 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(arm[0], arm[1]); c.bezierCurveTo(arm[0] + 60 * s, arm[1] + 10 * s, tx - 10 * s, ttop - 110 * s, tx, ttop + 6 * s);
+    c.strokeStyle = '#7a4a3a'; c.lineWidth = wd; c.stroke(); c.strokeStyle = 'rgba(22,30,42,.88)'; c.lineWidth = wd * .62; c.stroke(); }
   function sideArm(c, x, by, s, L) { s = s || 1; L = L || 110; var y0 = by - 258 * s; c.strokeStyle = 'rgba(225,240,255,.92)'; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 22 * s, y0 - 8 * s); c.lineTo(x + 22 * s + L * s, y0 + 28 * s - 8 * s); c.moveTo(x + 22 * s, y0 + 8 * s); c.lineTo(x + 22 * s + L * s, y0 + 28 * s + 8 * s); c.stroke(); return [x + 22 * s + L * s, y0 + 28 * s]; }
   function testTube(c, x, top, h, lv, col, w) { w = w || 32; var by = top + h; c.save(); c.beginPath(); c.moveTo(x - w / 2, top); c.lineTo(x - w / 2, by - w / 2); c.arc(x, by - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, top); c.closePath(); c.clip(); if (lv > 0) { c.fillStyle = col; c.fillRect(x - w, by - lv, 2 * w, lv); } c.restore();
     c.strokeStyle = 'rgba(225,240,255,.9)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - w / 2, top); c.lineTo(x - w / 2, by - w / 2); c.arc(x, by - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, top); c.stroke(); }
@@ -231,8 +236,8 @@
       c.fillStyle = '#5a4a3a'; rr(c, HX - 26, FB - 318, 52, 26, 5); c.fill(); c.fillStyle = '#c8ccd2'; c.fillRect(HX - 3, FB - 350, 6, 92); c.beginPath(); c.arc(HX, FB - 258, 6, 0, TAU); c.fill(); c.fillStyle = '#2d3138'; rr(c, HX - 9, FB - 372, 18, 26, 4); c.fill();
       tagBox(c, (S.fl ? Math.round(S.Th) : 20) + ' °C', HX - 70, FB - 330, '#ffb06b', 17); txt(c, '온도 센서', HX - 70, FB - 360, '#c7d2e0', 14, 'center', 700);
       /* 고무관 */
-      c.strokeStyle = '#7a4a3a'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(arm[0], arm[1]); c.bezierCurveTo(arm[0] + 60, arm[1] + 10, TX - 10, TTOP - 110, TX, TTOP + 6); c.stroke();
-      if (S.v >= 1 && S.boil && S.cur >= 0) { for (var dd = 0; dd < 4; dd++) { var w2 = (t * 1.5 + dd / 4) % 1; c.fillStyle = 'rgba(230,240,255,.6)'; c.beginPath(); c.arc(arm[0] + (TX - arm[0]) * w2, arm[1] + (TTOP - arm[1]) * w2 * w2 - 40 * Math.sin(w2 * Math.PI) + 10, 3, 0, TAU); c.fill(); } }
+      hose(c, arm, TX, TTOP, 1, 13);
+      if (S.v >= 1 && S.boil && S.cur >= 0) { for (var dd = 0; dd < 4; dd++) { var w2 = (t * 1.5 + dd / 4) % 1, hp = hosePt(arm, TX, TTOP, 1, w2); c.fillStyle = 'rgba(230,240,255,.75)'; c.beginPath(); c.arc(hp[0], hp[1], 3, 0, TAU); c.fill(); } }
       /* 찬물 비커 + 시험관 */
       c.fillStyle = 'rgba(150,200,245,.28)'; c.fillRect(TX - 73, BY - 150, 146, 148); for (var k3 = 0; k3 < 4; k3++) ice(c, TX - 66 + k3 * 34, BY - 148 + (k3 % 2) * 8, 22);
       var Tc = S.cur >= 0 ? S.tubes[S.cur] : null;
@@ -398,6 +403,6 @@
   }
 
   window.PR7 = { createStill: createStill, createLiquate: createLiquate, tb: tb, yv: yv, mixCurve: mixCurve, ME: ME, MW: MW,
-    flask: flask, flaskPath: flaskPath, sideArm: sideArm, testTube: testTube, ice: ice, hotplate: hotplate, beakerGlass: beakerGlass, bubble: bubble,
+    flask: flask, flaskPath: flaskPath, sideArm: sideArm, hose: hose, hosePt: hosePt, testTube: testTube, ice: ice, hotplate: hotplate, beakerGlass: beakerGlass, bubble: bubble,
     pk: pk, cloud: cloud, axes: axes, mark: mark, trace: trace, lens: lens, fit: fit, tagBox: tagBox, bench: bench };
 })();

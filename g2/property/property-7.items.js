@@ -1,5 +1,5 @@
 // 물질의 특성 7차시 「끓는점·녹는점 차를 이용한 분리」에서 학생 기기로 보내는 활동과 정답 (g2/property/tools/build_property.py 가 g2/property/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261221p8';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261221r1';
 
 export const LESSON_ID = 'property-7';
 export const LESSON_TITLE = '물질의 특성 7차시 · 끓는점·녹는점 차를 이용한 분리';

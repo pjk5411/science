@@ -213,9 +213,9 @@ COVER=function(c,W,H,t){
   for(var i=0;i<30;i++){var u=(t*.05+hsh(i*3))%1;c.globalAlpha=.18;PR3.bubble(c,W*.45+hsh(i*7)*W*.55,H*(1-u),4+8*hsh(i*5));c.globalAlpha=1}
   c.fillStyle='#232b36';c.fillRect(0,740,W,340);
   /* 어항 */
-  var top=tank(c,1000,742,520,330,.86);weed(c,800,732,170,t);weed(c,1210,732,200,t+1.5);
-  fish(c,1000+Math.sin(t*.5)*150,top+110+Math.sin(t*.8)*20,1.3,Math.cos(t*.5)>0?1:-1,t,.3+.3*Math.sin(t*4));
-  fish(c,980+Math.sin(t*.4+2)*120,top+200,.9,Math.cos(t*.4+2)>0?1:-1,t+1,.2,['#ffd166','#f4a261']);
+  var top=tank(c,1090,742,500,330,.86);weed(c,900,732,170,t);weed(c,1290,732,200,t+1.5);
+  fish(c,1090+Math.sin(t*.5)*140,top+110+Math.sin(t*.8)*20,1.3,Math.cos(t*.5)>0?1:-1,t,.3+.3*Math.sin(t*4));
+  fish(c,1070+Math.sin(t*.4+2)*110,top+200,.9,Math.cos(t*.4+2)>0?1:-1,t+1,.2,['#ffd166','#f4a261']);
   /* 탄산음료 병 · 뚜껑은 옆에 */
   bottle(c,1520,742,600,.62,1,t,60,false);
   for(var j=0;j<10;j++){var v=(t*.7+j/10)%1;PR3.bubble(c,1520-14+hsh(j)*28,742-600-v*90,3+3*hsh(j*3),.7*(1-v))}

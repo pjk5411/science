@@ -202,7 +202,7 @@ COVER=function(c,W,H,t){
   c.fillStyle='rgba(40,120,220,.2)';c.fillRect(x0,ys,x1-x0,y1-ys);
   /* 실험대와 끓는 플라스크 */
   c.fillStyle='#252e3d';c.fillRect(0,720,W,360);
-  c.save();c.translate(760,712);c.scale(1.2,1.2);plate1(c,0,0,true);PR1.flask(c,0,0,.55,{bub:true,t:t});c.restore();
+  c.save();c.translate(760,712);c.scale(1.02,1.02);plate1(c,0,0,true);PR1.flask(c,0,0,.55,{bub:true,t:t});c.restore();
   var sh=c.createLinearGradient(0,0,W*.55,0);sh.addColorStop(0,'rgba(8,12,20,.8)');sh.addColorStop(1,'rgba(8,12,20,0)');c.fillStyle=sh;c.fillRect(0,0,W*.55,H);
 };
 

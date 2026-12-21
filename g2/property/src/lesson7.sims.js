@@ -53,10 +53,11 @@ function still7(c,x,by,s,t,vap,fe,lv){
   if(vap)for(var b=0;b<10;b++){var u=(t*(1.2+hs7(b))+hs7(b*5))%1;PR7.bubble(c,x-50*s+hs7(b*3)*100*s,fb-8-u*80*s,2+2*hs7(b*7))}
   c.fillStyle='#5a4a3a';rr(c,x-26*s,fb-318*s,52*s,26*s,5);c.fill();c.fillStyle='#c8ccd2';c.fillRect(x-3,fb-350*s,6,92*s);c.beginPath();c.arc(x,fb-258*s,6,0,TAU7);c.fill();
   var tx=x+300*s,ttop=by-205*s;
-  c.strokeStyle='#7a4a3a';c.lineWidth=11*s;c.lineCap='round';c.beginPath();c.moveTo(arm[0],arm[1]);c.bezierCurveTo(arm[0]+60*s,arm[1]+10*s,tx-10*s,ttop-110*s,tx,ttop+6*s);c.stroke();
+  PR7.hose(c,arm,tx,ttop,s,22*s);
   c.fillStyle='rgba(150,200,245,.28)';c.fillRect(tx-73*s,by-150*s,146*s,148*s);for(var k=0;k<4;k++)PR7.ice(c,tx-66*s+k*34*s,by-148*s+(k%2)*8*s,22*s);
   PR7.testTube(c,tx,ttop,185*s,(vap?70:0)*s,'rgba(170,215,245,.78)',34*s);PR7.beakerGlass(c,tx,by,150*s,190*s);
-  if(vap){for(var i=0;i<7;i++){var w=(t*.45+i/7)%1,px=arm[0]+(tx-arm[0])*w,py=arm[1]+(ttop-arm[1])*w*w-40*s*Math.sin(w*Math.PI)+10*s;if(fe==null){c.fillStyle='rgba(235,245,255,.55)';c.beginPath();c.arc(px,py-16*s,7*s,0,TAU7);c.fill()}else PR7.pk(c,hs7(i*3)<fe?1:0,px,py-16*s,8*s)}
+  /* 기체 입자는 고무관 가운데 선을 따라서만 (관 밖으로 나가지 않게) */
+  if(vap){for(var i=0;i<7;i++){var w=(t*.45+i/7)%1,hp=PR7.hosePt(arm,tx,ttop,s,w),px=hp[0],py=hp[1];if(fe==null){c.fillStyle='rgba(235,245,255,.7)';c.beginPath();c.arc(px,py,5*s,0,TAU7);c.fill()}else PR7.pk(c,hs7(i*3)<fe?1:0,px,py,5.5*s)}
     var dr=(t*1.6)%1;c.fillStyle='rgba(200,230,255,.9)';c.beginPath();c.arc(tx,ttop+14*s+dr*60*s,4*s,0,TAU7);c.fill()}
   return {arm:arm,tx:tx,ttop:ttop,fb:fb};
 }
@@ -98,8 +99,8 @@ concept7('sc-intro','#introCv',function(c,W,H,s,t){
 concept7('sc-boilsep','#boilsepCv',function(c,W,H,s,t){
   PR7.bench(c,W,H,690);
   var g=s>=3,sc=g?.82:1,bx=g?150:260;var A=still7(c,bx,690,sc,t,s>=1,.75,90);
-  if(s>=1){label(c,'기체 속 ▲ 에탄올이 ○ 물보다 많아요',g?300:520,40,'#ffd60a',26,'center',800)}
-  if(s>=2){c.strokeStyle='#7cf29a';c.lineWidth=4;c.beginPath();c.arc(A.tx,A.ttop+70*sc,52,0,TAU7);c.stroke();label(c,'찬물에서 액화',A.tx+(g?0:110),A.ttop+(g?-30:60),'#7cf29a',24,g?'center':'left',800)}
+  if(s>=1){label(c,'기체 속 ▲ 에탄올이 ○ 물보다 많아요',g?300:520,62,'#ffd60a',26,'center',800)}
+  if(s>=2){c.strokeStyle='#7cf29a';c.lineWidth=4;c.beginPath();c.arc(A.tx,A.ttop+70*sc,52,0,TAU7);c.stroke();label(c,'찬물에서 액화',A.tx+(g?0:110),g?734:A.ttop+60,'#7cf29a',24,g?'center':'left',800)}
   if(g){var G={x:690,y:110,w:370,h:300},Y=function(v){return G.y+G.h-(v-70)/35*G.h},X=function(u){return G.x+u/50*G.w};
     ax7(c,G,0,50,70,105,10,5,'끓어 나온 양(mL)','가지 쪽 온도(°C)');
     c.setLineDash([14,8]);c.strokeStyle='#7cf29a';c.lineWidth=4;c.beginPath();c.moveTo(X(0),Y(78.3));c.lineTo(X(46),Y(78.3));c.stroke();c.setLineDash([4,6]);c.strokeStyle='#7cb6ff';c.beginPath();c.moveTo(X(0),Y(100));c.lineTo(X(46),Y(100));c.stroke();c.setLineDash([]);
@@ -196,7 +197,7 @@ COVER=function(c,W,H,t){
   c.fillStyle='#1a2230';rr(c,1560,170,110,560,14);c.fill();rr(c,1700,300,70,430,10);c.fill();for(var k=0;k<7;k++){c.fillStyle='rgba(255,210,120,'+(.3+.3*Math.sin(t*2+k))+')';c.fillRect(1580,220+k*70,10,6);c.fillRect(1640,250+k*70,10,6)}
   for(var i=0;i<8;i++){var u=(t*.05+i/8)%1;c.fillStyle='rgba(200,210,230,'+(.12*(1-u))+')';c.beginPath();c.arc(1615+Math.sin(t+i)*20,160-u*140,20+30*u,0,TAU7);c.fill()}
   var by=730;c.fillStyle='#1c1f25';c.fillRect(0,by,W,H-by);c.fillStyle='#2c313a';c.fillRect(0,by,W,8);
-  c.save();c.translate(560,0);still7(c,0,by,1.55,t,true,null,95);c.restore();
+  c.save();c.translate(1075,0);still7(c,0,by,1.2,t,true,null,95);c.restore();
   for(var j=0;j<24;j++){var x=(hs7(j)*W+t*14*(hs7(j*3)-.5)+W)%W,y=hs7(j*7)*H*.55+Math.sin(t*.4+j)*18;c.globalAlpha=.08+.12*hs7(j*5);PR7.pk(c,j%3?0:1,x,y,6+8*hs7(j*9));c.globalAlpha=1}
   var sh=c.createLinearGradient(0,0,W*.5,0);sh.addColorStop(0,'rgba(6,9,13,.92)');sh.addColorStop(1,'rgba(6,9,13,0)');c.fillStyle=sh;c.fillRect(0,0,W*.5,H);
 };

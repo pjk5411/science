@@ -74,9 +74,7 @@ function egg6(c,x,y,s,old){var EW=70*s,EH=92*s,g=c.createRadialGradient(x-EW*.2,
   c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x,y-EH*.36,EW*(old?.32:.16),EH*(old?.14:.06),0,0,TAU6);c.fill()}
 function beak6(c,x,by,w,h,lv,col){c.fillStyle=col;c.fillRect(x-w/2+2,by-lv,w-4,lv-2);c.fillStyle='rgba(220,240,255,.5)';c.fillRect(x-w/2+2,by-lv,w-4,2);PR6.beakerGlass(c,x,by,w,h)}
 function cryst6(c,x,y,w,n,seed){for(var i=0;i<n;i++){var px=x-w/2+8+hs6(i*3+seed)*(w-16),py=y-4-hs6(i*7+seed)*Math.min(30,4+n*.4);c.save();c.translate(px,py);c.rotate(hs6(i*11)*3);c.fillStyle='rgba(246,248,252,.95)';c.fillRect(-8,-1.8,16,3.6);c.restore()}}
-}catch(e){console.error(e)}
-
-try{
+/* (그림 도구와 장면을 한 블록에 둠: 'use strict' 에서는 try 블록 안 function 이 블록 밖에서 안 보임) */
 /* ---------- 도입 · 국에 뜬 기름 (정답 없음) ---------- */
 concept6('sc-intro','#introCv',function(c,W,H,st,t){
   var s=Math.max(1,st);
@@ -162,7 +160,7 @@ concept6('sc-solsep','#solsepCv',function(c,W,H,st,t){
     PR6.lens(c,860,260,150,function(){PR6.cloud(c,720,120,280,280,[[13,22]],0,t,3,13)});label(c,'◆ 질산 칼륨만 모인 결정',860,450,'#e8eef6',24,'center',800);
     PR6.lens(c,860,600,100,function(){PR6.cloud(c,764,504,192,192,[[0,14],[12,2],[13,4]],1,t,9,11)});label(c,'○ 물 · ■ · ◆ 녹아 있음',860,735,'#e8eef6',22,'center',800)}
   if(s===4){curves(c);[[PR6.KNO3,'rgba(255,214,10,.55)'],[PR6.CUSO4,'rgba(90,160,255,.55)']].forEach(function(q){c.strokeStyle=q[1];c.lineWidth=14;c.lineCap='round';c.beginPath();for(var T=0;T<=30;T++){T?c.lineTo(X(T),Y(PR6.solv(q[0],T))):c.moveTo(X(T),Y(PR6.solv(q[0],T)))}c.stroke()});
-    tag(c,'온도에 따라 크게 변해요',X(14),Y(38),'#ffd60a',22);tag(c,'조금 변해요',X(60),Y(34)+10,'#9fd3ff',22);
+    tag(c,'온도에 따라 크게 변해요',X(19),Y(38),'#ffd60a',22);tag(c,'조금 변해요',X(60),Y(34)+10,'#9fd3ff',22);
     c.fillStyle='rgba(255,255,255,.06)';rr(c,700,90,390,480,18);c.fill();
     ['녹였다가 식히면','온도에 따른 용해도 차가','큰 물질이 먼저','결정으로 나와요.','','조금 섞인 물질은','녹아 있는 채로 남아','거름으로 나눌 수 있어요.'].forEach(function(l,i){label(c,l,895,150+i*52,i<4?'#ffd60a':'#e8eef6',26,'center',900)})}
 });
@@ -200,7 +198,7 @@ COVER=function(c,W,H,t){
   for(var i=0;i<26;i++){var x=(hs6(i)*W+t*10*(hs6(i*3)-.5)+W)%W,y=hs6(i*7)*H*.6+Math.sin(t*.4+i)*20;c.globalAlpha=.1+.15*hs6(i*5);PR6.oilDrop(c,x,y,6+10*hs6(i*9));c.globalAlpha=1}
   var by=720;c.fillStyle='#2a2622';c.fillRect(0,by,W,H-by);c.fillStyle='#3a342e';c.fillRect(0,by,W,8);
   pot6(c,1380,by,560,330,.8,t);
-  beak6(c,880,by,200,280,200,'rgba(120,180,240,.3)');for(var k=0;k<14;k++)PR6.chip(c,k%3,810+hs6(k*3)*140,by-30-hs6(k*7)*150+Math.sin(t+k)*5,12,k+t*.2);
+  beak6(c,1000,by,170,260,190,'rgba(120,180,240,.3)');for(var k=0;k<14;k++)PR6.chip(c,k%3,940+hs6(k*3)*120,by-30-hs6(k*7)*150+Math.sin(t+k)*5,12,k+t*.2);
   beak6(c,1760,by,150,220,150,'rgba(70,140,255,.42)');
   var sh=c.createLinearGradient(0,0,W*.5,0);sh.addColorStop(0,'rgba(8,10,14,.9)');sh.addColorStop(1,'rgba(8,10,14,0)');c.fillStyle=sh;c.fillRect(0,0,W*.5,H);
 };

@@ -233,7 +233,7 @@
   function createLens() {
     var W = 1120, H = 760, BY = 640, TOP = 160, CW = 150, ZX = 905, ZY = 210, ZR = 165;
     var S, logs = [], drag = false;
-    function reset() { S = { lx: 905, ly: 520, at: null, recs: {}, clock: 0, seen: false, pairs: {} }; drag = false; }
+    function reset() { S = { lx: 560, ly: 100, /* 처음 자리: 기록 표를 가리지 않게 시료 위 빈 곳 (2026-12-21) */ at: null, recs: {}, clock: 0, seen: false, pairs: {} }; drag = false; }
     reset();
     function spot(x, y) {
       for (var i = 0; i < LENS.length; i++) { var L = LENS[i]; if (Math.abs(x - L.x) < CW / 2 - 4 && y > TOP + 6 && y < BY - 6) {
@@ -313,7 +313,7 @@
     }
     function table(c) {
       var x0 = 728, y0 = 470, w = 376; c.fillStyle = 'rgba(255,255,255,.05)'; rr(c, x0, y0, w, 280, 14); c.fill();
-      txt(c, '본 곳 기록', x0 + 14, y0 + 28, '#c7d2e0', 17, 'left', 800); txt(c, '물:소금 · 흙 알갱이 · 질소:산소 · 석영:장석:흑운모', x0 + w - 12, y0 + 28, 'rgba(255,255,255,.5)', 12, 'right', 600);
+      txt(c, '본 곳 기록', x0 + 14, y0 + 28, '#c7d2e0', 17, 'left', 800); fit(c, '물:소금 · 흙 알갱이 · 질소:산소 · 석영:장석:흑운모', x0 + w / 2, y0 + 266, w - 24, 'rgba(255,255,255,.6)', 14, 'center', 600); /* 제목과 겹치지 않게 표 아래로 (2026-12-21) */
       LENS.forEach(function (L, i) { var y = y0 + 64 + i * 52; txt(c, L.n, x0 + 14, y, '#fff', 19, 'left', 800);
         for (var z = 0; z < 3; z++) { var bx = x0 + 104 + z * 90; c.fillStyle = S.recs[i + '-' + z] ? 'rgba(10,132,255,.28)' : 'rgba(255,255,255,.05)'; rr(c, bx, y - 24, 84, 36, 8); c.fill();
           fit(c, S.recs[i + '-' + z] ? short(i, z) : L.zones[z], bx + 42, y, 78, S.recs[i + '-' + z] ? '#fff' : 'rgba(255,255,255,.35)', 15, 'center', 700); } });

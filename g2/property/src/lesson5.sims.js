@@ -67,9 +67,7 @@ function egg5(c,x,y,s){var EW=70*s,EH=92*s,g=c.createRadialGradient(x-EW*.2,y-EH
 function boilPts(salt,tEnd){var T=22,wat=100,pts=[[0,22]],Tb=function(){var s=salt/wat*100;return 100+.16*s+.0015*s*s},P=9500;
   for(var k=1;k<=tEnd*10;k++){var dm=.1,Cp=wat*4.18+salt*.88;if(T<Tb()-.01)T=Math.min(Tb(),T+P*dm/Cp);else{wat=Math.max(40,wat-P*.65*dm/2260);T=Tb()}pts.push([k/10,T])}return pts}
 function part5(p,u){return p.slice(0,Math.max(2,Math.round(p.length*cl5(u,0,1))))}
-}catch(e){console.error(e)}
-
-try{
+/* (그림 도구와 장면을 한 블록에 둠: 'use strict' 에서는 try 블록 안 function 이 블록 밖에서 안 보임) */
 /* ---------- 도입 · 순금 반지와 14 K 금반지 (정답 없음) ---------- */
 concept5('sc-intro','#introCv',function(c,W,H,st,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1420');g.addColorStop(1,'#0d0c14');c.fillStyle=g;c.fillRect(0,0,W,H);

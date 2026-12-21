@@ -502,7 +502,7 @@
         txt(c, p === 0 ? '고체' : p === 1 ? '액체' : p === 2 ? '기체' : p === .5 ? '녹는 중' : '끓는 중', cx4 + 170, y + 56, p === 0 ? '#ffd166' : p === 1 ? '#7cf29a' : p === 2 ? '#9fd3ff' : '#ffb4a8', 24, 'center', 900);
       });
       txt(c, '1기압 · 녹는점·끓는점 단위 °C (지도서 표) · 입자 크기는 과장', X0 + 8, H - 20, 'rgba(255,255,255,.5)', 15, 'left', 600);
-      if (!S.seen) txt(c, '손잡이를 위아래로 끌어 봐요', SX, SY0 - 26 + 6, '#ffd60a', 15, 'center', 700);
+      if (!S.seen) { var hy = yOf(S.T); txt(c, '손잡이를', SX + 78, hy + 46, '#ffd60a', 17, 'center', 800); txt(c, '위아래로 끌어요', SX + 78, hy + 68, '#ffd60a', 17, 'center', 800); } /* 제목 「온도(°C)」와 겹치지 않게 노란 표 아래에 (2026-12-21) */
     }
     return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
       take: function () { var o = logs; logs = []; return o; },

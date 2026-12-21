@@ -117,7 +117,15 @@ def q_scene(m, qid, last):
     for i, o in enumerate(q['opts']):
         ok = i == q['a']
         mark = '<span class="hl qa"></span><span class="mark qa">정답</span>' if ok else ''
-        opts += f'<div class="opt sm"{ost}>{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
+        # 보기 글이 칸을 넘어 두 줄로 겹치거나 「정답」 표시와 닿지 않게 글자 크기를 줄임 (2026-12-21)
+        import re as _re
+        plain = _re.sub(r'<[^>]+>', '', o)
+        est = sum(.56 if (c.isascii() or c in '·–—°³') else 1.0 for c in plain)
+        fs0 = 36 if big else 34
+        avail = (832 if grid else 1680) - 88 - (240 if ok else 130)
+        fs = fs0 if est * fs0 <= avail else max(26, int(fs0 * avail / (est * fs0)))
+        ost_i = ost if fs == fs0 else f' style="font-size:{fs}px"'
+        opts += f'<div class="opt sm"{ost_i}>{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
     lay = 'display:grid;grid-template-columns:1fr 1fr;gap:16px' if grid else 'display:flex;flex-direction:column;gap:14px'
     return f'''
 <!-- ============ 확인 문제 · {qid} ============ -->

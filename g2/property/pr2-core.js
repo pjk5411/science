@@ -405,7 +405,7 @@
       txt(c, '물', 40, 544, '#e8eef6', 19, 'left', 800); btn(c, CB.wm, '−', false, 26); txt(c, t4.w + ' g', 247, 544, '#fff', 22, 'center', 800); btn(c, CB.wp, '+', false, 26);
       txt(c, '용질', 40, 600, '#e8eef6', 19, 'left', 800); btn(c, CB.mm, '−', false, 26); txt(c, t4.m + ' g', 247, 600, '#fff', 22, 'center', 800); btn(c, CB.mp, '+', false, 26);
       btn(c, CB.sw, '용질: ' + t4.sol + ' (눌러 바꾸기)', false, 17);
-      if (!on) { c.fillStyle = 'rgba(12,20,32,.7)'; rr(c, CP.x, CP.y + 34, CP.w, CP.h - 34, 12); c.fill(); txt(c, '시험관대로 돌려놓으면 바꿀 수 있어요', CP.x + CP.w / 2, CP.y + 128, '#c7d2e0', 16, 'center', 700); }
+      if (!on) { c.fillStyle = 'rgba(12,20,32,.95)'; rr(c, CP.x, CP.y + 34, CP.w, CP.h - 34, 12); c.fill(); txt(c, '(라) 시험관을 시험관대로', CP.x + CP.w / 2, CP.y + 112, '#c7d2e0', 18, 'center', 700); txt(c, '돌려놓으면 바꿀 수 있어요', CP.x + CP.w / 2, CP.y + 138, '#c7d2e0', 18, 'center', 700); } /* 아래 물·용질 줄이 비쳐 글자와 겹쳐 보이지 않게 거의 가림 (2026-12-21) */
       /* 가운데: 물중탕 */
       heater(c, BATH.x, BATH.y + 22, BATH.w + 30, true);
       c.save(); c.beginPath(); c.rect(BATH.x - BATH.w / 2 + 3, BATH.y - BATH.h * .7, BATH.w - 6, BATH.h * .7); c.clip();
