@@ -165,6 +165,7 @@ export const UNITS = [
       { id: 'property-5', n: 5, title: '순물질과 혼합물', std: ['9과08-02'], page: 'lesson5.html' },
       { id: 'property-6', n: 6, title: '밀도·용해도 차를 이용한 분리', std: ['9과08-03'], page: 'lesson6.html' },
       { id: 'property-7', n: 7, title: '끓는점·녹는점 차를 이용한 분리', std: ['9과08-03'], page: 'lesson7.html' },
+      { id: 'property-8', n: 8, title: '혼합물 분리 실험 설계', std: ['9과08-02', '9과08-03'], page: 'lesson8.html' },
     ],
   },
   {

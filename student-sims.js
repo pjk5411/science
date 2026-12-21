@@ -1114,7 +1114,7 @@ function loadPr(k) {
   if (!PR_LOAD[k]) {
     PR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/property/pr' + k + '-core.js?v=20261221r1';
+      sc.src = './g2/property/pr' + k + '-core.js?v=20261221r2';
       sc.onload = res; sc.onerror = () => { PR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1206,6 +1206,7 @@ export const SIMS = {
   'sim-pr-plastic': prSim(6, 'createPlastic', '조각 봉지를 끌어 비커에 넣고, 뜬 조각은 뜰채로 건져 그릇에 담아요. 소금 숟가락이나 에탄올 병을 끌어 넣어 액체의 밀도를 바꿔 봐요.'),
   'sim-pr-still': prSim(7, 'createStill', '플라스크를 끌어 가열 장치에 올리고 끓임쪽을 넣은 뒤 불 세기 손잡이를 끌어요. 시험관이 차면 빈 시험관을 찬물 비커로 끌어 바꿔요. 순물질 플라스크도 끓여 그래프를 비교해요.'),
   'sim-pr-liquate': prSim(7, 'createLiquate', '혼합물 봉지를 끌어 기울어진 판에 붓고, 가열 장치 손잡이로 온도를 바꿔요. 녹아 흐르는 것이 모이면 컵을 끌어 바꿔 받아요.'),
+  'sim-pr-design': prSim(8, 'createDesign', '위 선반의 도구를 끌어 그릇에 놓고, 노란 기울이기 손잡이를 끌어 따라요. 증발 접시는 불 세기 손잡이로 데워요. 카놀라유·녹말·소금을 각각 모아 봐요.'),
   'sim-pr-recry': prSim(6, 'createRecry', '혼합물 접시를 비커로 끌어 넣고, 비커를 물중탕·얼음물로 옮겨 녹이고 식혀요. 결정이 생기면 거름 장치로 끌어 걸러요.'),
   'sim-wx-layers': wxSim(14, 'createLayers', '지도 가운데 노란 칸막이를 좌우로 끌어 일기도와 위성·레이더 영상을 겹쳐요. 위 단추로 오른쪽 자료를 바꿔요. 노란 관측 핀을 도시에 놓고 기압·구름·비를 모두 읽은 뒤 맑음·흐림·비를 골라요. 세 곳 이상!'),
   'sim-wx-ftank': wxSim(12, 'createTank', '주황 손잡이를 위아래로 끌어 두 물의 온도를 정하고, 가운데 칸막이를 위로 끌어 빼요. 파란 찬물이 어디로 가는지 봐요. 온도 차를 바꿔 다시 해 봐요.'), 'sim-wx-front': wxSim(12, 'createFront', '위 단추로 찬 공기나 따뜻한 공기가 밀고 들어올 때를 고르고, 손잡이를 끌어 공기를 밀어요. 마을 A·B를 모두 지나게 하고 비가 온 때와 넓이, 기온을 비교해요.'), 'sim-wx-occ': wxSim(12, 'createOcc', '따라잡기에서는 한랭 전선을 온난 전선까지 밀고, 힘겨루기에서는 두 화살표 끝을 끌어 미는 힘을 비슷하게 맞춰요. 폐색 전선과 정체 전선을 모두 만들어요.'),
