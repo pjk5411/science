@@ -163,6 +163,7 @@ export const UNITS = [
       { id: 'property-3', n: 3, title: '기체의 용해도', std: ['9과08-01'], page: 'lesson3.html' },
       { id: 'property-4', n: 4, title: '녹는점과 끓는점', std: ['9과08-01'], page: 'lesson4.html' },
       { id: 'property-5', n: 5, title: '순물질과 혼합물', std: ['9과08-02'], page: 'lesson5.html' },
+      { id: 'property-6', n: 6, title: '밀도·용해도 차를 이용한 분리', std: ['9과08-03'], page: 'lesson6.html' },
     ],
   },
   {
