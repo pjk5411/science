@@ -101,8 +101,8 @@ EQSUM = '''<!-- ============ 8. 정리 · 힘의 평형 ============ -->
 <section class="scene s-black" id="sc-eqsum" data-title="8 · 정리 · 힘의 평형" data-sec="8">
   <div class="head"><div class="tag">정리</div><h1>힘의 평형 정리 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
   <div class="abs" style="left:120px;top:250px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">''' + \
-    _eq_card(1, '힘의 평형 조건', '크기가 같고<br>방향이 반대 · 한 직선 위') + \
-    _eq_card(2, '평형일 때 운동 상태', '정지는 계속 정지<br>운동은 같은 빠르기로 계속') + \
+    _eq_card(1, '힘의 평형 조건', '크기가 <span style="white-space:nowrap"><span class="blank bk" data-s="1"><i class="no">32</i><b class="ans">같고</b></span></span><br>방향이 <span style="white-space:nowrap"><span class="blank bk" data-s="1"><i class="no">33</i><b class="ans">반대</b></span></span><br>한 <span style="white-space:nowrap"><span class="blank bk" data-s="1"><i class="no">34</i><b class="ans">직선</b></span> 위</span>') + \
+    _eq_card(2, '평형일 때 운동 상태', '가만히 있던 물체는<br>계속 <span style="white-space:nowrap"><span class="blank bk" data-s="2"><i class="no">35</i><b class="ans">정지</b></span></span><br>움직이던 물체는<br>같은 <span style="white-space:nowrap"><span class="blank bk" data-s="2"><i class="no">36</i><b class="ans">빠르기</b></span>로</span> 계속') + \
     _eq_card(3, '평형인 두 힘의 예', '중력 ↔ 떠받치는 힘 · 부력<br>당기는 힘 ↔ 마찰력') + '''</div>
   @@COPY@@
   <div class="script">힘의 평형을 정리해요. (1단계) 두 힘이 평형을 이루려면 크기가 같고, 방향이 반대이고, 한 직선 위에 있어야 해요. 알짜힘은 0이에요. (2단계) 평형이면 운동 상태가 변하지 않아요. 정지해 있던 물체는 계속 정지하고, 운동하던 물체는 같은 빠르기로 계속 운동해요. (3단계) 책에 작용하는 중력과 떠받치는 힘, 풍선의 중력과 부력, 일정한 속력으로 끌리는 상자의 당기는 힘과 마찰력이 평형인 두 힘의 예예요.</div>

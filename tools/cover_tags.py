@@ -26,7 +26,7 @@ BLANKS_ON = True
 #   ② 아직 열지 않은 정답이 같은 장면 캔버스 글자에 있으면 ①②③ 번호로 가린다(data-nomask 를 단 빈칸은 가리지 않음).
 BKAUTO = ('<script id="bkauto">window.BKREG=function(id,sc,o){if(!sc.querySelector(".blank.bk"))return;var f=o.step||function(){},ls=-1,lt=-1;'
           'o.step=function(s,i){var b=BK(id,s),same=b.st===lt&&s>ls;ls=s;lt=b.st;'
-          'sc._bk=[].map.call(sc.querySelectorAll(".blank.bk:not([data-nomask])"),function(e){var n=e.querySelector(".no").textContent;return b.ok(n)?null:[e.querySelector(".ans").textContent,String.fromCharCode(9311+ +n)]}).filter(Boolean);'
+          'sc._bk=[].map.call(sc.querySelectorAll(".blank.bk:not([data-nomask])"),function(e){var n=e.querySelector(".no").textContent;return b.ok(n)?null:[e.querySelector(".ans").textContent,String.fromCharCode(+n<21?9311+ +n:+n<36?12860+ +n:12941+ +n)]}).filter(Boolean);'
           'if(!same)f.call(o,b.st,i)}};'
           '(function(P){function m(c,s){var v=c.canvas,k;if(v._sc===undefined&&v.isConnected)v._sc=v.closest("section.scene");k=v._sc&&v._sc._bk;if(k&&k.length){s=String(s);k.forEach(function(a){s=s.split(a[0]).join(a[1])})}return s}'
           '["fillText","strokeText","measureText"].forEach(function(n){var g=P[n];P[n]=function(s){var a=[].slice.call(arguments);a[0]=m(this,s);return g.apply(this,a)}})})(CanvasRenderingContext2D.prototype)</script>')

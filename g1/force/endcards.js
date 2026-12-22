@@ -167,11 +167,11 @@
   var EQ = [
     function (c, w, h, t) { var u = (t % 6) / 6, g = sm(u * 4); ground(c, 210, 10, 462); block(c, 186, 146, 100, 64, '물체');
       arrow(c, 186, 178, 186 - 100 * g, 178, C.b, 7); arrow(c, 286, 178, 286 + 100 * g, 178, C.b, 7);
-      [['크기 같다', 80], ['방향 반대', 236], ['한 직선', 392]].forEach(function (a, i) { var al = sm((u - .3 - i * .12) * 8); c.globalAlpha = al; chip(c, a[0], a[1], 40, C.y); c.globalAlpha = 1; });
+      [[bkOpen(0) ? '크기 같다' : '크기 ?', 80], [bkOpen(1) ? '방향 반대' : '방향 ?', 236], [bkOpen(2) ? '한 직선' : '위치 ?', 392]].forEach(function (a, i) { var al = sm((u - .3 - i * .12) * 8); c.globalAlpha = al; chip(c, a[0], a[1], 40, C.y); c.globalAlpha = 1; });
       if (u > .7) T(c, '알짜힘 0 → 평형', 236, 108, C.w, 26); },
     function (c, w, h, t) {
-      T(c, '정지는 계속 정지', 12, 24, C.y, 22, 'left'); c.fillStyle = '#3a3a3c'; c.fillRect(10, 112, 452, 8); block(c, 186, 52, 100, 60); arrow(c, 186, 82, 146, 82, C.b, 6); arrow(c, 286, 82, 326, 82, C.b, 6);
-      T(c, '운동은 같은 빠르기로 계속', 12, 140, C.y, 22, 'left'); c.fillStyle = '#3a3a3c'; c.fillRect(10, 232, 452, 8); var x = 40 + 70 * (t % 5); block(c, x, 172, 100, 60); arrow(c, x, 202, x - 40, 202, C.b, 6); arrow(c, x + 100, 202, x + 140, 202, C.b, 6);
+      T(c, bkOpen(3) ? '정지는 계속 정지' : '가만히 있던 물체', 12, 24, C.y, 22, 'left'); c.fillStyle = '#3a3a3c'; c.fillRect(10, 112, 452, 8); block(c, 186, 52, 100, 60); arrow(c, 186, 82, 146, 82, C.b, 6); arrow(c, 286, 82, 326, 82, C.b, 6);
+      T(c, bkOpen(4) ? '운동은 같은 빠르기로 계속' : '움직이던 물체', 12, 140, C.y, 22, 'left'); c.fillStyle = '#3a3a3c'; c.fillRect(10, 232, 452, 8); var x = 40 + 70 * (t % 5); block(c, x, 172, 100, 60); arrow(c, x, 202, x - 40, 202, C.b, 6); arrow(c, x + 100, 202, x + 140, 202, C.b, 6);
       for (var k = 1; k < 4; k++) { var tx = x - 70 * .5 * k; if (tx > 8) circ(c, tx + 50, 164, 4, 'rgba(245,245,247,.4)'); } },
     function (c, w, h, t) { var P = 3.2, k = Math.floor(t / P) % 3, u = (t % P) / P, al = Math.min(sm(u * 8), sm((1 - u) * 8)); c.globalAlpha = al;
       if (k === 0) { ground(c, 150, 70, 402); rr(c, 100, 150, 272, 14, 3, '#6e6e73'); block(c, 186, 84, 100, 66); T(c, '책', 158, 117, C.w, 24); arrow(c, 236, 117, 236, 117 + 70, C.r, 7); arrow(c, 236, 150, 236, 150 - 62, C.b, 7); T(c, '중력', 290, 190, C.r, 24, 'left'); T(c, '떠받치는 힘', 290, 70, C.b, 24, 'left'); }
@@ -250,6 +250,8 @@
 
   /* ---------- 실행: 정리 장면이 열려 있는 동안만 그린다 ---------- */
   var meta = document.querySelector('meta[name="lesson"]'), lid = meta ? meta.content : '';
+  /* 정리 그림의 글씨는 번호 빈칸이 열린 뒤에만 답을 보여 줌 (빈칸이 없으면 늘 보임) */
+  function bkOpen(i) { var e = document.querySelectorAll('#sc-eqsum .blank.bk')[i]; return !e || e.classList.contains('on'); }
   var sets = [['sc-end', D[lid]], ['sc-eqsum', D[lid + '-eq']]].filter(function (s) { return s[1] && document.getElementById(s[0]); });
   if (!sets.length) return;
   function hi(cv) { var w = +cv.dataset.w, h = +cv.dataset.h, d = Math.min(2, window.devicePixelRatio || 1) * 1.25; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c; }
