@@ -1,5 +1,5 @@
 // 물질의 특성 5차시 「순물질과 혼합물」에서 학생 기기로 보내는 활동과 정답 (g2/property/tools/build_property.py 가 g2/property/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261221r1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261222f1';
 
 export const LESSON_ID = 'property-5';
 export const LESSON_TITLE = '물질의 특성 5차시 · 순물질과 혼합물';
