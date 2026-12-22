@@ -212,6 +212,7 @@ export const UNITS = [
       { id: 'crust-5', n: 5, title: '변성암과 암석의 쓰임', std: ['9과09-02', '9과09-03'], page: 'lesson5.html' },
       { id: 'crust-6', n: 6, title: '암석의 순환', std: ['9과09-03'], page: 'lesson6.html' },
       { id: 'crust-7', n: 7, title: '풍화와 토양', std: ['9과09-04'], page: 'lesson7.html' },
+      { id: 'crust-8', n: 8, title: '대륙의 옛 모습', std: ['9과09-05'], page: 'lesson8.html' },
     ],
   },
   {
