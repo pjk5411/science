@@ -175,7 +175,7 @@ lab('sc-qn',{init:function(){return {T:[-1,-1],g:null,msg:''}},
     if(HY[i][1]===g.k){if(S.T[i]<0)S.T[i]=0;S.msg=''}else S.msg='가설 '+'①②'[i]+' 은 다른 도구로 확인해 보세요'},
   draw:function(c,S,t,dt){
     var k=S.T.filter(function(v){return v>=2}).length;
-    if(k===2)guide(c,'두 가설 모두 탈락! 이런 상태를 「중첩」이라 해요','「세로 아니면 가로」로 미리 정해졌다는 단순한 설명만으로는 안 돼요','세로와 가로의 몫을 함께 가진 45° 라는 하나의 상태');
+    if(k===2)guide(c,'두 가설 모두 탈락! 이런 상태를 「중첩」이라 해요','「세로 아니면 가로」로 미리 정해졌다는 단순한 설명만으로는 안 돼요','세로·가로 기준으로 나눠 볼 수 있는 45° 라는 하나의 상태');
     else guide(c,'① 왼쪽 도구를 끌어 가설을 하나씩 시험해요',S.msg||'45° 광자는 정말 무엇일까요? ('+k+'/2 확인)','어느 도구로 확인할 수 있을지 골라요');
     plate(c,TOOL[0][0],TOOL[0][1],60,45);tx(c,'45° 판',100,420,30,'#64D2FF');
     [-38,38].forEach(function(d){box(c,100+d-32,528,64,64,'#48484a',12);dot(c,100+d,560,15,'#1c1c1e')});tx(c,'검출기 2개',100,640,30,'#64D2FF');
@@ -195,6 +195,87 @@ lab('sc-qn',{init:function(){return {T:[-1,-1],g:null,msg:''}},
     if(S.g){if(S.g.k===0)plate(c,S.g.x,S.g.y,60,45);else[-38,38].forEach(function(d){box(c,S.g.x+d-32,S.g.y-32,64,64,'#64D2FF',12)})}
     note(c,'「세로 아니면 가로」 모형만 확인한 거예요 · 다른 숨은 설명은 다음 장')},
   done:function(S){return S.T.every(function(v){return v>=2})}});
+
+/* 3장 새 장면: 화살표를 두 갈래로 (2장의 화살표 그림자 도구를 이어 씀) */
+function varr(c,x1,y1,x2,y2,col,w){ln(c,x1,y1,x2,y2,col,w);var a=Math.atan2(y2-y1,x2-x1),h=Math.max(10,w*2.3);
+  ln(c,x2,y2,x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h,col,w);ln(c,x2,y2,x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h,col,w)}
+/* 세로축(파랑)·가로축(보라) 위에 화살표를 두 성분으로 나눠 그린다. th = 세로에서 기울어진 각 */
+function splitFig(c,th,cx,cy,R,showTag){
+  var sx=Math.sin(th*RAD),cs=Math.cos(th*RAD),ax=cx+R*sx,ay=cy-R*cs;
+  ln(c,cx,cy+R*.2,cx,cy-R*1.1,'rgba(100,210,255,.45)',3);ln(c,cx-R*1.1,cy,cx+R*1.1,cy,'rgba(191,90,242,.45)',3);
+  c.setLineDash([8,8]);ln(c,ax,ay,cx,ay,'rgba(255,255,255,.5)',3);ln(c,ax,ay,ax,cy,'rgba(255,255,255,.5)',3);c.setLineDash([]);
+  if(R*cs>3)ln(c,cx-9,cy,cx-9,ay,'#64D2FF',10);if(R*sx>3)ln(c,cx,cy+9,ax,cy+9,'#BF5AF2',10);
+  varr(c,cx,cy,ax,ay,'#FFD60A',7);dot(c,cx,cy,7,'#fff');
+  if(showTag){tx(c,'세로',cx-22,cy-R*1.1+6,24,'#64D2FF','right');tx(c,'가로',cx+R*1.1-6,cy+40,24,'#BF5AF2','right')}
+  return [ax,ay]}
+var TS=[0,30,45,60,90],TCX=290,TCY=450,TR=230;
+lab('sc-qt1',{init:function(){return {th:20,rec:[],msg:0}},
+  act:function(a,S){if(a[0]==='a'){S.th=+a.slice(1);return}
+    if(a==='rec'){var k=-1;TS.forEach(function(d){if(Math.abs(d-S.th)<=2)k=d});
+      if(k<0){S.msg=2.8;return}if(S.rec.some(function(r){return r.d===k}))return;S.rec.push({d:k,v:Math.cos(k*RAD),h:Math.sin(k*RAD)})}},
+  grab:function(S,x,y){return x<590&&y>110},
+  drag:function(S,x,y){var dx=x-TCX,dy=TCY-y;if(Math.hypot(dx,dy)<24)return;S.th=Math.max(0,Math.min(90,Math.round(Math.atan2(dx,dy)/RAD)))},
+  draw:function(c,S,t,dt){
+    var v=Math.cos(S.th*RAD),h=Math.sin(S.th*RAD);if(S.msg>0)S.msg-=dt;
+    tx(c,'화살표 끝을 잡고 돌려요',TCX,64,28,'#d2d9e4');
+    var p=splitFig(c,S.th,TCX,TCY,TR,true);dot(c,p[0],p[1],24,'rgba(255,214,10,.28)');c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(p[0],p[1],24,0,TAU);c.stroke();
+    tx(c,'지금 각도 '+S.th+'°',TCX,TCY+TR*.2+62,32,'#fff');tx(c,'노란 화살표 = 길이 1',TCX,TCY+TR*.2+102,24,'#FFD60A');
+    tx(c,'세로 성분',620,84,26,'#64D2FF','left');box(c,620,98,440,28,'#05070a',6);box(c,620,98,Math.max(2,440*v),28,'#64D2FF',6);tx(c,v.toFixed(2),1090,84,28,'#64D2FF','right');
+    tx(c,'가로 성분',620,166,26,'#BF5AF2','left');box(c,620,180,440,28,'#05070a',6);box(c,620,180,Math.max(2,440*h),28,'#BF5AF2',6);tx(c,h.toFixed(2),1090,166,28,'#BF5AF2','right');
+    if(S.msg>0)tx(c,'0°·30°·45°·60°·90° 중 하나에 맞춰요',855,240,24,'#FF9F0A');
+    var X=[640,800,900,1040];['각도','세로','가로','제곱의 합'].forEach(function(q,i){tx(c,q,X[i],270,22,'#8e8e93',i?'center':'left')});
+    for(var i=0;i<5;i++){var y=284+i*60,r=S.rec[i];box(c,624,y,470,54,'#111a26',10);
+      if(!r){if(!i)tx(c,'기록하기를 누르면 쌓여요',860,y+36,22,'#636366');continue}
+      tx(c,r.d+'°',X[0],y+38,30,'#fff','left');tx(c,r.v.toFixed(2),X[1],y+38,30,'#64D2FF');tx(c,r.h.toFixed(2),X[2],y+38,30,'#BF5AF2');
+      tx(c,(r.v*r.v+r.h*r.h).toFixed(2),X[3],y+38,30,'#FFD60A')}
+    if(S.rec.length>=5){tx(c,'세로² + 가로² = 늘 1',860,640,30,'#FFD60A');tx(c,'(통과하거나 막히거나, 둘 중 하나는 꼭 일어나요)',860,680,22,'#d2d9e4')}
+    note(c,'화살표는 흔들림 방향을 나타낸 모형 · 이상적인 판')},
+  done:function(S){return S.rec.length>=5}});
+
+/* 6-1 · 섞음과 중첩 한눈에 */
+lab('sc-qn1',{init:function(){return {on:{}}},
+  act:function(a,S){S.on[a]=1},
+  draw:function(c,S,t,dt){
+    var C1=270,C2=690,CW=400;
+    tx(c,'섞은 상자',C1+CW/2,62,32,'#d2d9e4');tx(c,'45° 상자',C2+CW/2,62,32,'#64D2FF');
+    [C1,C2].forEach(function(x,k){box(c,x,80,CW,130,'#111a26',14);for(var j=0;j<5;j++)photon(c,x+44+j*78,145,k?45:(j%2?90:0),26)});
+    var rows=[['r1','광자 하나하나'],['r2','세로 판으로 재면'],['r3','45° 판으로 재면']];
+    rows.forEach(function(r,i){var y=240+i*150,on=S.on[r[0]];tx(c,r[1],150,y+80,28,'#fff');
+      box(c,C1,y,CW,134,'#111a26',12);box(c,C2,y,CW,134,'#111a26',12);
+      if(!on){tx(c,'눌러 보기 전',C1+CW/2,y+78,24,'#48484a');tx(c,'눌러 보기 전',C2+CW/2,y+78,24,'#48484a');return}
+      if(i===0){tx(c,'광자마다 세로 아니면',C1+CW/2,y+52,26);tx(c,'가로로 이미 달라요',C1+CW/2,y+92,26);
+        tx(c,'광자 모두가',C2+CW/2,y+52,26,'#64D2FF');tx(c,'같은 45° 상태예요',C2+CW/2,y+92,26,'#64D2FF')}
+      else{var a=i===1?.5:.5,b=i===1?.5:1;
+        [[C1,a],[C2,b]].forEach(function(e){box(c,e[0]+24,y+22,CW-48,30,'#05070a',6);box(c,e[0]+24,y+22,Math.max(2,(CW-48)*e[1]),30,e[1]>.9?'#30D158':'#FFD60A',6);
+          tx(c,e[1]>.9?'전부 통과':'약 절반 통과',e[0]+CW/2,y+100,28,e[1]>.9?'#30D158':'#f5f5f7')})}});
+    if(S.on.r1&&S.on.r2&&S.on.r3){tx(c,'재는 방향을 바꾸면 달라져요',690,712,28,'#FFD60A')}
+    note(c,'이상적인 판 · 양자역학 예측으로 만든 설명 그림')},
+  done:function(S){return !!(S.on.r1&&S.on.r2&&S.on.r3)}});
+
+/* 7-1 · 재면 왜 바뀔까 (4단계) */
+lab('sc-qr1',{init:function(){return {p1:0,p2:false,log:[]}},
+  act:function(a,S){if(a==='p1'&&!S.p1)S.p1=.001;if(a==='p2'&&S.p1&&S.log.length<4){S.p2=true;var k=0;for(var i=0;i<100;i++)if(Math.random()<.5)k++;S.log.push(k)}},
+  draw:function(c,S,t,dt){
+    if(S.p1>0)S.p1+=dt;
+    var P=[[20,50,'①','판 앞',['45° 화살표를','세로·가로로','나눠 봐요']],[570,50,'②','세로 판을 만나면',['세로 성분만','통과시켜요','(통과 확률 0.5)']],
+           [20,380,'③','통과한 광자',['화살표는 세로','하나만 남아요','가로 성분은 없어요']],[570,380,'④','45° 판에 보내면',['세로 화살표를','새로 나눠요','다시 절반!']]];
+    P.forEach(function(q,i){var x=q[0],y=q[1],on=i===0||(i===1&&S.p1>0)||(i===2&&S.p1>.9)||(i===3&&S.p2);
+      box(c,x,y,530,310,'#111a26',14);tx(c,q[2]+' '+q[3],x+265,y+40,28,on?'#FFD60A':'#48484a');
+      if(!on){tx(c,'눌러 보기 전',x+265,y+170,24,'#48484a');return}
+      var cx=x+140,cy=y+185,R=85;
+      q[4].forEach(function(l,j){tx(c,l,x+400,y+110+j*44,24,'#f5f5f7')});
+      if(i===0)splitFig(c,45,cx,cy,R,false);
+      if(i===1){plate(c,x+52,cy-62,30,0);ln(c,cx,cy+R*.2,cx,cy-R*1.1,'rgba(100,210,255,.45)',3);ln(c,cx-R*1.1,cy,cx+R*1.1,cy,'rgba(191,90,242,.45)',3);
+        ln(c,cx-9,cy,cx-9,cy-R*.71,'#64D2FF',10);ln(c,cx,cy+9,cx+R*.71,cy+9,'rgba(191,90,242,.35)',10);
+        varr(c,cx,cy,cx+R*.71,cy-R*.71,'rgba(255,214,10,.4)',6);tx(c,'✕',cx+R*.71+26,cy+40,34,'#ff6b60')}
+      if(i===2){ln(c,cx,cy+R*.2,cx,cy-R*1.1,'rgba(100,210,255,.45)',3);ln(c,cx-R*1.1,cy,cx+R*1.1,cy,'rgba(191,90,242,.45)',3);varr(c,cx,cy,cx,cy-R,'#64D2FF',8);dot(c,cx,cy,7,'#fff')}
+      if(i===3){c.save();c.translate(cx,cy);c.rotate(45*RAD);ln(c,0,R*.2,0,-R*1.1,'rgba(100,210,255,.45)',3);ln(c,-R*1.1,0,R*1.1,0,'rgba(191,90,242,.45)',3);c.restore();
+        var u=Math.cos(45*RAD)*R;c.setLineDash([8,8]);ln(c,cx,cy-R,cx+u*Math.sin(45*RAD),cy-u*Math.cos(45*RAD)*(1)+0,'rgba(255,255,255,.5)',3);c.setLineDash([]);
+        varr(c,cx,cy,cx,cy-R,'#FFD60A',7);dot(c,cx,cy,7,'#fff');tx(c,'45° 축',cx+R*.78,cy-R*.95,20,'#8e8e93','left')}});
+    tx(c,'④에서 45° 판에 보낸 결과',40,732,24,'#d2d9e4','left');
+    S.log.forEach(function(k,i){var x=470+i*160;box(c,x,704,150,40,'#05070a',8);tx(c,'100개 중 '+k,x+75,733,22,'#FFD60A')});
+    note(c,'이상적인 판 · 양자역학 예측으로 만든 설명 그림')},
+  done:function(S){return S.p1>.9&&S.log.length>=1}});
 
 /* r · 광원을 켜고, 세로 판을 끼워 보기 */
 var RY=360,RS=430;
@@ -269,7 +350,7 @@ lab('sc-qg',{init:function(){var S={deg:0,score:0,left:60,run:false,msg:'',g:nul
   done:function(S){return S.score>=3||S.left<=0}});
 
 /* e · 카드를 끌어 문장 완성 */
-var EQ=[{y:190,head:'45° 광자는',o:['세로·가로 중 하나인데 모르는 것','세로·가로의 몫을 가진 한 상태','둘로 쪼개진 광자'],a:1,h:'섞은 상자와 45° 판 결과가 같았나요?'},
+var EQ=[{y:190,head:'45° 광자는',o:['세로·가로 중 하나인데 모르는 것','세로·가로 기준으로 나눠 볼 수 있는 한 상태','둘로 쪼개진 광자'],a:1,h:'섞은 상자와 45° 판 결과가 같았나요?'},
         {y:330,head:'왜냐하면',o:['세로 판에서 절반만 지나서','눈에 보이지 않아서','45° 판에서 섞은 것과 달라서'],a:2,h:'두 상자가 달라 보인 판은?'}];
 lab('sc-qe',{init:function(){return {k:0,g:null,msg:''}},
   grab:function(S,x,y){if(S.k>1)return false;var i=Math.floor((y-478)/90);if(i<0||i>2)return false;S.g={i:i,x:x,y:y};return true},
