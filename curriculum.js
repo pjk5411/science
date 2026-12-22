@@ -106,6 +106,7 @@ export const UNITS = [
     lessons: [
       { id: 'life-1', n: 1, title: '세포 관찰', std: ['9과02-01'], page: 'lesson1.html' },
       { id: 'life-2', n: 2, title: '세포의 구조와 기능', std: ['9과02-01'], page: 'lesson2.html' },
+      { id: 'life-3', n: 3, title: '생물의 구성 단계', std: ['9과02-02'], page: 'lesson3.html' },
     ],
   },
   {

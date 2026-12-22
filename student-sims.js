@@ -1130,14 +1130,15 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261222c1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261222e1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return LF_LOAD[k];
 }
-const lfSim = (k, make, hint) => rxSim(k, make, hint, () => loadLf(k).then(() => window['LF' + k]));
+// 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
+const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
 /* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
@@ -1168,6 +1169,9 @@ export const SIMS = {
   'sim-lf-explore': lfSim(2, 'createExplore', '돋보기를 끌어 두 세포 위에 잠시 대 봐요. 찾은 구조가 표에 쌓여요. 모형 그림이에요.'),
   'sim-lf-press': lfSim(2, 'createPress', '노란 손잡이를 아래로 끌어 두 세포를 같은 힘으로 눌러요. 손을 떼면 기록이 남아요.'),
   'sim-lf-job': lfSim(2, 'createJob', '아래 세포를 끌어 세 가지 일에 넣어 봐요. 일마다 알맞은 세포를 찾아요.'),
+  'sim-lf-zoom': lfSim(3, 'createZoom', '노란 손잡이를 위로 끌어 점점 멀어져 봐요. 멈추는 곳마다 잠시 기다리면 표가 채워져요. 식물로도 바꿔 봐요.'),
+  'sim-lf-build': lfSim(3, 'createBuild', '조직 조각을 끌어 위에 넣고, 음식을 넣어 봐요. 한 조직만 넣은 위와 비교해요.'),
+  'sim-lf-stem': lfSim(3, 'createStem', '하는 일을 보고 조직계를 자른 면에 붙여요. 다 붙이면 노란 고리를 잎과 뿌리로 옮겨요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
