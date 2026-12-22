@@ -1140,14 +1140,14 @@ function loadLf(k) {
 // 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
 const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
-/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
 function loadCr(k) {
   if (window['CR' + k]) return Promise.resolve();
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222m1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222p1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1163,6 +1163,9 @@ export const SIMS = {
   'sim-cr-streak': crSim(2, 'createStreak', '광물 조각을 끌어 조흔판에 문지르며 긁어요. 겉색과 가루 색을 비교해요. 위의 단추로 색이 다른 석영도 긁어 봐요.'),
   'sim-cr-scratch': crSim(2, 'createScratch', '석영과 방해석을 번갈아 끌어 서로 문지르고, 묻은 가루를 닦아 표면을 살펴봐요.'),
   'sim-cr-test': crSim(2, 'createTest', '보안경과 장갑을 착용하고 스포이트를 광물 위로 끌어 놓아요. 광물을 클립에도 대어 봐요.'),
+  'sim-cr-cool': crSim(3, 'createCool', '손잡이를 끌어 물 온도를 정하고, 녹인 스테아르산 접시를 물에 띄워요. 온도를 바꿔 여러 번 해 보고 결정 크기를 비교해요.'),
+  'sim-cr-deep': crSim(3, 'createDeep', '마그마를 고르고, 덩어리를 위아래로 끌어 식을 곳을 정한 뒤 [식히기]를 눌러요. 얕은 곳과 깊은 곳을 비교해요.'),
+  'sim-cr-class': crSim(3, 'createClass', '돋보기를 암석 위로 끌어 알갱이를 살펴보고, 암석을 색과 결정 크기에 맞는 칸에 놓아요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),

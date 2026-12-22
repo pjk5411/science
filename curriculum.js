@@ -205,6 +205,7 @@ export const UNITS = [
     lessons: [
       { id: 'crust-1', n: 1, title: '지구계와 지권의 층상 구조', std: ['9과09-01'], page: 'lesson1.html' },
       { id: 'crust-2', n: 2, title: '광물의 특성', std: ['9과09-02'], page: 'lesson2.html' },
+      { id: 'crust-3', n: 3, title: '화성암', std: ['9과09-03'], page: 'lesson3.html' },
     ],
   },
   {
