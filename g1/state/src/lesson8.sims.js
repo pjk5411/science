@@ -55,7 +55,7 @@ function cl8(v,a,b){return Math.max(a,Math.min(b,v))}
   var CARD=[
     [0,0,'pack','아이스팩','융해','abs'],[1,0,'rail','선로에 뿌린 물','기화','abs'],[2,0,'dry','드라이아이스','승화(고체→기체)','abs'],
     [0,1,'igloo','이글루에 뿌린 물','응고','rel'],[1,1,'orchard','과수원에 뿌린 물','응고','rel'],[2,1,'plate','찬 접시의 수증기','액화','rel']];
-  var CWd=356,CHd=316;
+  var CWd=356,CHd=304;
   function cx_(col){return 24+col*372}
   function cy_(row){return 58+row*342}
   function draw(){c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
