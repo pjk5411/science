@@ -1130,7 +1130,7 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261222e1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261222s1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1178,6 +1178,9 @@ export const SIMS = {
   'sim-lf-zoom': lfSim(3, 'createZoom', '노란 손잡이를 위로 끌어 점점 멀어져 봐요. 멈추는 곳마다 잠시 기다리면 표가 채워져요. 식물로도 바꿔 봐요.'),
   'sim-lf-build': lfSim(3, 'createBuild', '조직 조각을 끌어 위에 넣고, 음식을 넣어 봐요. 한 조직만 넣은 위와 비교해요.'),
   'sim-lf-stem': lfSim(3, 'createStem', '하는 일을 보고 조직계를 자른 면에 붙여요. 다 붙이면 노란 고리를 잎과 뿌리로 옮겨요.'),
+  'sim-lf-clam': lfSim(4, 'createClam', '돋보기를 끌어 바지락 위에 잠시 대 봐요. 색과 무늬를 비교해요.'),
+  'sim-lf-rabbit': lfSim(4, 'createRabbit', '강을 끌어 가운데에 놓고, 시간 손잡이를 끌었다가 놓아 두 곳의 털색 수를 비교해요.'),
+  'sim-lf-banana': lfSim(4, 'createBanana', '보라색 병을 끌어 두 밭에 하나씩 놓고 남은 그루를 비교해요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
