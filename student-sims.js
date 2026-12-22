@@ -1140,14 +1140,14 @@ function loadLf(k) {
 // 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
 const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
-/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) / 6차시 돌의 여행 · 순환 고리 만들기 (CR6) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) / 6차시 돌의 여행 · 순환 고리 만들기 (CR6) / 7차시 얼음사탕 · 바위틈의 물 · 바위를 바꾸는 것 · 바위에서 흙까지 (cr7-core.js → window.CR7) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
 function loadCr(k) {
   if (window['CR' + k]) return Promise.resolve();
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222t1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222u1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1176,6 +1176,10 @@ export const SIMS = {
   'sim-cr-use': crSim(5, 'createUse', '재료를 끌어 알맞은 물건에 놓아요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-cr-journey': crSim(6, 'createJourney', '위에서 처음 돌을 고르고, 돌을 끌어 지표·바다 밑·땅속 깊은 곳·아주 뜨거운 곳에 놓아요. 바뀐 것을 또 다른 곳에 놓아 봐요.'),
   'sim-cr-ring': crSim(6, 'createRing', '시작할 암석을 누르고, 끌어 다음에 될 것 위에 놓은 뒤 과정을 골라요. 처음 암석으로 돌아오면 고리예요.'),
+  'sim-cr-candy': crSim(7, 'createCandy', '막자를 끌어 얼음사탕을 살살 누르고 문질러요. 조각의 수와 전체 질량을 살펴봐요.'),
+  'sim-cr-ice': crSim(7, 'createIce', '물병을 끌어 바위틈에 붓고, 온도 손잡이를 0 ℃ 아래와 위로 여러 번 끌어요.'),
+  'sim-cr-agent': crSim(7, 'createAgent', '씨앗·공기·빗물을 끌어 바위에 놓고, 세월 손잡이를 오른쪽으로 밀어요. 짝을 바꿔 가며 해 봐요.'),
+  'sim-cr-soil': crSim(7, 'createSoil', '세월 손잡이를 끝까지 민 뒤, 카드를 끌어 생긴 순서대로 놓아요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
