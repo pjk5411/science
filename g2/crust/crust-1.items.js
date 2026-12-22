@@ -1,5 +1,5 @@
 // 지권의 변화 1차시 「지구계와 지권의 층상 구조」에서 학생 기기로 보내는 활동과 정답 (g2/crust/tools/build_crust.py 가 g2/crust/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222c2';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261222d1';
 
 export const LESSON_ID = 'crust-1';
 export const LESSON_TITLE = '지권의 변화 1차시 · 지구계와 지권의 층상 구조';

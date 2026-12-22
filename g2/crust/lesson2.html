@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>지권의 변화 2차시 · 광물의 특성</title>
+<meta name="lesson" content="crust-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 지권의 변화 단원 2차시 · g2/crust/tools/build_crust.py 가 만든 파일이에요. 고칠 때는 g2/crust/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 2차시 광물의 특성">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅱ. 지권의 변화 · 2차시</div>
+    <div style="font-size:104px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">비슷해 보이는<br>광물, 어떻게<br>구별할까</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">노랗게 반짝이는 두 돌, 어느 쪽이 진짜 금일까? 눈으로만 보고 알 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">동굴 속 바위에 여러 가지 돌이 있어요. 가운데에는 노랗게 반짝이는 돌이 두 개 있어요. 둘 중 하나가 금이라면 눈으로만 보고 고를 수 있을까요? 오늘은 암석을 이루는 알갱이인 광물의 여러 특성을 알아보고, 비슷해 보이는 광물을 구별해 봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">같은 종류의 광물은 색이 항상 똑같다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">겉색이 비슷한 광물도 가루 색(조흔색)은 다를 수 있다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">다이아몬드는 가장 단단하므로 망치로 세게 쳐도 깨지지 않는다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">방해석에 묽은 염산을 떨어뜨리면 거품이 생긴다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">겉모습이 비슷한 광물은 어떻게 구별할까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">광물의 색, 조흔색, 굳기, 염산 반응, 자성을 관찰하고 기록할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">광물의 특성을 이용해 여러 광물을 구별할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 겉모습이 비슷한 광물은 어떻게 구별할까? (1단계) 첫째, 광물의 색, 조흔색, 굳기, 염산 반응, 자성을 관찰하고 기록할 수 있다. (2단계) 둘째, 광물의 특성을 이용해 여러 광물을 구별할 수 있다.</div>
+</section>
+
+<!-- ============ 도입 · 암석 속 알갱이 ============ -->
+<section class="scene s-dark" id="sc-rock" data-title="2 · 도입 · 암석 속 알갱이" data-sec="2">
+  <div class="head"><div class="tag">2 광물의 특성 · 개념</div><h1>암석을 자세히 보면 무엇이 보일까?</h1></div>
+  <canvas id="rockCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">①</b> 길에서 주운 <b>암석</b>이에요. 온통 한 가지 색일까요?</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">②</b> 돋보기로 보면 색과 모양이 다른 <b>알갱이</b>들이 모여 있어요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">③</b> 암석을 이루는 이런 기본 알갱이를 <b>광물</b>이라고 해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffb4a8">④</b> 광물 중 암석을 주로 이루는 것을 <b>조암 광물</b>이라고 해요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 길에서 흔히 보는 암석을 하나 주웠어요. 암석은 한 가지 물질로만 되어 있을까요? (2단계) 돋보기로 자세히 보면 색이 다른 알갱이들이 섞여 있는 것이 보여요. 여러분도 주변의 암석에서 이런 알갱이를 본 적이 있나요? (3단계) 암석을 이루는 이런 기본 알갱이를 광물이라고 해요. (4단계) 광물 중에서 암석을 주로 이루는 것들을 조암 광물이라고 해요. 석영, 장석, 흑운모, 각섬석, 휘석, 감람석이 대표적이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">암석 그림은 화강암을 단순하게 나타낸 것이에요. 알갱이 크기는 과장했어요.</div></div>
+</section>
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="2 · 예상하기 · 광물은 어떤 특성이 있을까" data-sec="2" data-push="predict-crust2">
+  <div class="head"><div class="tag">2 광물의 특성 · 예상하기</div><h1>광물은 어떤 특성이 있을까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">석영은 색이 몇 가지일까?</span><span class="qa acc" style="font-size:34px">여러 가지</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">검은 광물을 긁으면 가루 색은 모두 검은색일까?</span><span class="qa acc" style="font-size:34px">광물마다 달라요</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">석영과 방해석을 서로 긁으면 흠집이 나는 쪽은?</span><span class="qa acc" style="font-size:34px">방해석</span></div><div class="lv" data-k="C"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">D</b><span style="flex:1">묽은 염산을 떨어뜨리면 거품이 생기는 광물은?</span><span class="qa acc" style="font-size:34px">방해석</span></div><div class="lv" data-k="D"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험하기 전에 먼저 예상해 봐요. 석영은 색이 한 가지일까요? 검은 광물을 긁으면 가루도 검을까요? 석영과 방해석을 서로 긁으면 어느 쪽에 흠집이 날까요? 묽은 염산에 거품이 나는 광물은 무엇일까요? 생각을 정한 뒤 실험에서 확인해요. 정답은 이 화면으로 돌아와 정답 보기를 눌러 확인해요.</div>
+</section>
+
+
+<!-- ============ 실험 · 색과 조흔색 ============ -->
+<section class="scene s-dark" id="sc-streak" data-title="2 · 실험 · 색과 조흔색" data-sec="2" data-push="sim-streak">
+  <div class="head"><div class="tag">2 광물의 특성 · 탐구</div><h1>광물을 조흔판에 긁어 봐요</h1></div>
+  <canvas id="strkCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 광물 조각을 끌어 조흔판에 대요.<br>② 문지르며 끌면 가루가 남아요.<br>③ 겉색과 가루 색을 비교해요.<br>④ 위 단추로 석영도 긁어 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="strkRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="strkClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="strkLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">첫 번째 실험이에요. 광물 조각을 끌어 조흔판에 대고 문지르면, 지나간 길에 광물 가루가 남아요. 이 가루 색을 조흔색이라고 해요. 겉으로 보이는 색과 가루 색을 비교해 봐요. 특히 검은 광물 셋의 가루 색을 살펴봐요. 그다음 위의 단추를 눌러 색이 서로 다른 석영들도 긁어 봐요. 조흔판을 닦으면 다시 깨끗해져요. 석영처럼 조흔판만큼 단단한 광물은 가루가 아주 적게 남아요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">조흔판은 초벌구이한 도자기 판이에요. 실제 실험에서는 보안경을 쓰고, 세게 누르지 않아요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">겉색이 비슷해도 가루 색은 다를 수 있어요. 석영은 색이 달라도 가루는 흰색이에요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 겉색이 같은 광물의 가루 색도 같았나요? 색이 다른 석영의 가루는 어땠나요?</div></div></div></div>
+</section>
+
+<!-- ============ 개념 · 색과 조흔색 ============ -->
+<section class="scene s-dark" id="sc-cstreak" data-title="2 · 개념 · 색과 조흔색" data-sec="2">
+  <div class="head"><div class="tag">2 광물의 특성 · 개념</div><h1>색은 달라 보여도, 가루 색은?</h1></div>
+  <canvas id="cstCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">색 ·</b> 광물의 <b>겉으로 보이는 색</b>이에요. 석영·장석은 밝고, 흑운모·각섬석·휘석·감람석은 어두워요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">조흔색 ·</b> 광물을 조흔판에 긁었을 때 나타나는 <b>가루 색</b>이에요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">비슷한 겉색 ·</b> 검은 광물도 조흔색은 <b>검은색·적갈색·흰색</b>으로 다를 수 있어요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffb4a8">색이 여러 가지 ·</b> 석영은 색이 달라도 조흔색은 모두 <b>흰색</b>이에요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 광물을 눈으로 보았을 때의 색을 그냥 색이라고 해요. 석영과 장석은 밝은색, 흑운모, 각섬석, 휘석, 감람석은 어두운색이에요. (2단계) 광물을 조흔판에 긁었을 때 나타나는 가루의 색을 조흔색이라고 해요. (3단계) 자철석, 적철석, 흑운모는 겉으로는 모두 검게 보이지만 가루 색은 검은색, 적갈색, 흰색으로 서로 달라요. 그래서 조흔색으로 구별할 수 있어요. (4단계) 석영은 색이 여러 가지예요. 하지만 조흔색은 모두 흰색이에요. 그래서 색만 보고 광물을 정하면 틀릴 수 있어요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">색은 불순물 같은 여러 까닭으로 달라질 수 있어요. 색 하나만으로 광물을 정하지 않아요.</div></div>
+</section>
+
+<!-- ============ 실험 · 굳기 비교 ============ -->
+<section class="scene s-dark" id="sc-scratch" data-title="2 · 실험 · 굳기 비교" data-sec="2" data-push="sim-scratch">
+  <div class="head"><div class="tag">2 광물의 특성 · 탐구</div><h1>서로 문지르면 누가 긁힐까?</h1></div>
+  <canvas id="scrCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 석영을 끌어 방해석에 문질러요.<br>② 방해석을 끌어 석영에 문질러요.<br>③ [가루 닦기]를 눌러요.<br>④ 두 표면을 크게 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="scrRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="scrClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="scrLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">두 번째 실험이에요. 석영과 방해석을 서로 문질러 봐요. 한 번은 석영을 끌어 방해석에, 한 번은 방해석을 끌어 석영에 문질러요. 문지른 뒤 흰 자국이 남으면 닦기 단추를 눌러 확인해요. 닦아도 남는 자국이 진짜 흠집이에요. 아래 확대 그림에서 두 표면을 비교해 봐요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">석영과 방해석의 상대적인 단단함만 비교해요. 실제 실험에서는 면장갑을 끼고 손을 조심해요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">방해석에만 흠집이 남아요. 석영이 방해석보다 단단해요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 가루를 닦은 뒤에도 남아 있는 자국은 어느 광물에 있었나요?</div></div></div></div>
+</section>
+
+<!-- ============ 개념 · 굳기 ============ -->
+<section class="scene s-dark" id="sc-chard" data-title="2 · 개념 · 굳기" data-sec="2">
+  <div class="head"><div class="tag">2 광물의 특성 · 개념</div><h1>단단하고 무른 정도 · 굳기</h1></div>
+  <canvas id="chdCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">굳기 ·</b> 광물의 <b>단단하고 무른 정도</b>예요. 긁힘에 얼마나 견디는지를 나타내요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">비교 ·</b> 서로 긁으면 <b>무른 쪽에 흠집</b>이 나요. 석영이 방해석보다 단단해요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">쓰임 ·</b> 아주 단단한 <b>다이아몬드</b>는 자르고 가는 도구에 써요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffb4a8">주의 ·</b> 단단해도 <b>세게 치면 깨질 수</b> 있어요. 잘 안 긁히는 것과 안 깨지는 것은 달라요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 광물의 단단하고 무른 정도를 굳기라고 해요. 긁힘이나 닳음에 얼마나 견디는지를 나타내는 성질이에요. (2단계) 두 광물을 서로 긁으면 무른 쪽에 흠집이 나요. 석영과 방해석을 문지르면 방해석에 흠집이 나니까 석영이 더 단단해요. 둘은 겉색이 비슷해도 굳기로 구별할 수 있어요. (3단계) 다이아몬드는 가장 단단한 광물이라 유리나 돌을 자르고 가는 도구에 써요. (4단계) 하지만 단단하다고 깨지지 않는 것은 아니에요. 망치로 세게 치면 다이아몬드도 깨질 수 있어요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">흠집과 가루의 크기는 잘 보이게 과장했어요.</div></div>
+</section>
+
+<!-- ============ 실험 · 염산 반응과 자성 ============ -->
+<section class="scene s-dark" id="sc-test" data-title="2 · 실험 · 염산 반응과 자성" data-sec="2" data-push="sim-test">
+  <div class="head"><div class="tag">2 광물의 특성 · 탐구</div><h1>염산과 클립으로 알아보기</h1></div>
+  <canvas id="tstCv" class="abs pbx nonav" data-sc=".87" style="left:100px;top:208px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1110px;top:208px;width:700px;height:642px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:14px 16px"><div class="mid" style="font-size:27px;line-height:1.38">① 보안경·장갑을 눌러 착용해요.<br>② 스포이트를 광물 위에서 놓아요.<br>③ 광물을 아래 클립에 대 봐요.<br>④ 표의 빈칸을 모두 채워요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:26px;flex:1">관찰 기록</div><button class="btn ghost" id="tstRe" style="font-size:24px;padding:6px 18px">처음으로</button><button class="btn ghost" id="tstClr" style="font-size:24px;padding:6px 18px">기록 지우기</button></div><div id="tstLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+  </div>
+  
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 번째 실험이에요. 먼저 보안경과 실험용 장갑을 눌러 착용해요. 그런 다음 스포이트를 광물 위로 끌어다 놓으면 묽은 염산이 한 방울 떨어져요. 거품이 생기는지 살펴봐요. 그리고 광물을 아래 클립 가까이 끌어다 대 봐요. 클립이 붙는지 살펴봐요. 다섯 광물의 결과가 아래 표에 차례로 채워져요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">묽은 염산은 피부·눈에 닿지 않게 하고, 실제 실험에서는 보안경과 실험용 장갑을 꼭 착용해요.</div><div class="wxstack" style="gap:0"><div class="card st" data-s="2" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">방해석은 염산에 거품이 생기고, 자철석은 클립을 끌어당겨요.</div></div><div class="card st" data-s="1" style="padding:10px 16px"><div style="font-size:27px;line-height:1.35">힌트: 다른 광물과 결과가 달랐던 광물이 있었나요? 어떤 실험에서 그랬나요?</div></div></div></div>
+</section>
+
+<!-- ============ 개념 · 염산 반응과 자성 ============ -->
+<section class="scene s-dark" id="sc-cacid" data-title="2 · 개념 · 염산 반응과 자성" data-sec="2">
+  <div class="head"><div class="tag">2 광물의 특성 · 개념</div><h1>거품이 생기고, 쇠붙이를 끌어당겨요</h1></div>
+  <canvas id="cacCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffb4a8">염산 반응 ·</b> <b>방해석</b>에 묽은 염산을 떨어뜨리면 <b>거품(이산화 탄소 기체)</b>이 생겨요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">자성 ·</b> 물체가 <b>쇠붙이를 끌어당기는 성질</b>이에요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">자철석 ·</b> 자석처럼 <b>클립 같은 쇠붙이</b>를 끌어당겨요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">구별 ·</b> 비슷해 보여도 이런 반응이 있는지로 광물을 <b>가려낼</b> 수 있어요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 어떤 광물은 묽은 염산과 만나면 반응해요. 방해석에 묽은 염산을 떨어뜨리면 이산화 탄소 기체가 생겨 거품이 일어요. 석영은 같은 염산에도 거품이 없어요. (2단계) 물체가 쇠붙이를 끌어당기는 성질을 자성이라고 해요. (3단계) 자철석은 자석처럼 클립을 끌어당겨요. (4단계) 염산 반응과 자성도 광물을 구별하는 좋은 특성이에요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">거품과 클립의 크기는 잘 보이게 과장했어요. 적철석은 클립을 끌어당기지 않아요.</div></div>
+</section>
+
+<!-- ============ 개념 · 특성으로 광물 구별하기 ============ -->
+<section class="scene s-dark" id="sc-cid" data-title="2 · 개념 · 특성으로 광물 구별하기" data-sec="2">
+  <div class="head"><div class="tag">2 광물의 특성 · 개념</div><h1>특성을 차례로 확인해요</h1></div>
+  <canvas id="cidCv" class="abs" data-sc=".87" style="left:100px;top:208px;border-radius:18px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1110px;top:208px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#9fd3ff">① 색 ·</b> 밝은 광물과 어두운 광물로 <b>먼저 나눠</b> 봐요.</div></div>
+  <div class="abs card st" data-s="2" style="left:1110px;top:354px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffd60a">② 어두운 광물 ·</b> <b>클립</b>에 붙으면 자철석. 나머지는 <b>조흔색</b>으로 갈라요.</div></div>
+  <div class="abs card st" data-s="3" style="left:1110px;top:500px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#ffb4a8">③ 밝은 광물 ·</b> <b>염산</b>에 거품이 나면 방해석, 안 나면 다른 특성을 더 확인해요.</div></div>
+  <div class="abs card st" data-s="4" style="left:1110px;top:646px;width:700px;padding:12px 22px"><div style="font-size:27px;line-height:1.35"><b style="color:#7cf29a">④ 정리 ·</b> 한 가지 특성만으로 정하지 말고, <b>여러 특성</b>을 함께 확인해요.</div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 광물을 구별할 때는 먼저 색을 보고 밝은 것과 어두운 것으로 나눌 수 있어요. (2단계) 어두운 광물 중에서는 클립에 대어 끌어당기면 자철석이에요. 자철석이 아니면 조흔색을 확인해요. 적갈색이면 적철석, 흰색이면 흑운모예요. (3단계) 밝은 광물 중에서는 염산에 거품이 생기면 방해석이에요. 생기지 않으면 굳기 같은 다른 특성을 더 확인해요. (4단계) 한 가지 특성만으로 광물을 정하면 틀릴 수 있어요. 여러 특성을 함께 확인해요.</div>
+  <div class="abs nonav wxfoot" style="left:136px;top:875px;width:938px"><div class="mute">여기 순서는 한 가지 예예요. 광물과 특성에 따라 확인하는 순서는 달라질 수 있어요.</div></div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-streak ============ -->
+<section class="scene s-dark" id="sc-q-streak" data-title="2 · 문제로 확인하기 · 검은 광물 구별" data-sec="2" data-push="q-streak">
+  <div class="head"><div class="tag">확인 문제</div><h1>검은 광물 셋, 어떻게 나눌까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">겉색이 모두 검은 자철석, 적철석, 흑운모를 구별하기에 가장 알맞은 방법은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 겉색을 더 자세히 본다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 조흔판에 긁어 가루 색을 본다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 덩어리의 크기를 잰다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 묽은 염산을 떨어뜨린다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">조흔색은 자철석이 검은색, 적철석이 적갈색, 흑운모가 흰색으로 서로 달라요. 크기는 조각마다 다르고, 세 광물 모두 염산에 거품이 생기지 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 광물은 겉색이 비슷했어요. 그런데 어떤 실험에서는 결과가 셋 다 달랐나요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-hard ============ -->
+<section class="scene s-dark" id="sc-q-hard" data-title="2 · 문제로 확인하기 · 어느 쪽이 단단할까" data-sec="2" data-push="q-hard">
+  <div class="head"><div class="tag">확인 문제</div><h1>흠집이 난 쪽은 어느 쪽?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">광물 ㉠과 ㉡을 문지른 뒤 닦아 보니 ㉡에만 흠집이 있었어요. 알 수 있는 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① ㉡이 ㉠보다 단단하다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② ㉠이 ㉡보다 단단하다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ ㉠과 ㉡의 색이 같다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ ㉡에는 자성이 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">서로 긁으면 더 무른 쪽에 흠집이 나요. ㉡에 흠집이 났으니 ㉠이 더 단단해요. 석영과 방해석에서는 방해석에 흠집이 나요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">석영과 방해석을 문질렀을 때를 떠올려 봐요. 흠집이 난 쪽이 더 단단했나요, 더 물렀나요?</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-calcite ============ -->
+<section class="scene s-dark" id="sc-q-calcite" data-title="2 · 문제로 확인하기 · 석영과 방해석" data-sec="2" data-push="q-calcite" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>투명한 두 광물 구별하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">겉모습이 비슷한 석영과 방해석을 구별하는 방법으로 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 겉색을 비교한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 조흔색을 비교한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 묽은 염산을 떨어뜨려 거품을 본다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 클립에 대어 본다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">방해석은 묽은 염산에 거품(이산화 탄소 기체)이 생기고 석영은 생기지 않아요. 두 광물의 조흔색은 모두 흰색이고, 둘 다 클립을 끌어당기지 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">조흔판과 클립 실험에서 두 광물의 결과가 서로 같았는지 떠올려 봐요.</div>
+</section>
+
+
+  <style>.wxfoot{display:flex;flex-direction:column;gap:8px}
+  .wxfoot>.mute{font-size:22px!important;line-height:1.3!important}
+  .wxstack{display:grid;grid-template-columns:1fr!important}
+  .wxstack>.card{grid-area:1/1;align-self:start}
+  .wxstack>.card>div{font-size:26px!important;line-height:1.32!important}
+  .wxstack>.card.st.on~.card.st.on{opacity:0!important;pointer-events:none}</style>
+<!-- ============ 게임 · 광물 수사대 ============ -->
+<section class="scene s-black" id="sc-game" data-title="2 · 게임 광물 수사대" data-sec="2" data-tries="1,2,3" data-game="mineral">
+  <div class="head"><div class="tag">2 광물의 특성 · 게임</div><h1><span class="mtag">GAME</span>광물 수사대</h1></div>
+  <div class="abs nonav gm" data-game="mineral" data-big="1" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:190px;top:862px;width:1030px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 이름을 모르는 광물 X가 나와요. 후보 광물들의 특성표를 보고, 오른쪽 실험 카드 중 후보를 가장 잘 갈라 주는 실험을 골라 열어요. 실험을 적게 열고 맞힐수록 점수가 커요. 틀리면 1점이 깎여요. 먼저 연습 한 판을 하고, 본 게임은 60초예요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="2 · 서술 · 도전" data-sec="2">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">금처럼 노랗게 반짝이는 돌을 주웠어요. 눈으로만 보지 말고 단단한 판에 긁어 보면 좋은 까닭을 광물의 특성과 관련지어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">금과 황철석은 겉색이 비슷한 노란색이지만 조흔색은 금이 노란색, 황철석이 검은색으로 달라요. 그래서 가루 색을 보면 구별할 수 있어요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">다이아몬드는 가장 단단한 광물인데, 왜 망치로 세게 치면 깨질 수 있을까? 「굳기」가 무엇을 나타내는지와 관련지어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">굳기는 긁힘에 견디는 정도예요. 잘 긁히지 않는다는 것과 세게 치는 충격에 깨지지 않는다는 것은 다른 성질이라서, 다이아몬드도 세게 치면 깨질 수 있어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">같은 종류의 광물은 색이 항상 똑같다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">겉색이 비슷한 광물도 가루 색(조흔색)은 다를 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">다이아몬드는 가장 단단하므로 망치로 세게 쳐도 깨지지 않는다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">방해석에 묽은 염산을 떨어뜨리면 거품이 생긴다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 광물</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>암석을 이루는 기본 알갱이가 광물이에요. 석영·장석·흑운모 등이 조암 광물이에요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 색과 조흔색</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>겉색이 비슷해도 가루 색(조흔색)은 다를 수 있어요. 석영은 색이 여러 가지여도 조흔색은 흰색이에요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 굳기·염산·자성</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>석영은 방해석보다 단단해요. 방해석은 염산에 거품이 생기고 자철석은 클립을 끌어당겨요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">마그마가 식어 굳으면 광물 알갱이는 어떤 크기가 될까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 카드 세 장으로 정리해요. (1단계) 암석을 이루는 기본 알갱이를 광물이라고 하고, 그중 암석을 이루는 주된 광물을 조암 광물이라고 해요. (2단계) 겉색이 비슷해도 조흔판에 긁은 가루 색은 다를 수 있어요. 석영처럼 색이 여러 가지인 광물도 조흔색은 같아요. (3단계) 굳기, 염산 반응, 자성도 광물을 구별하는 특성이에요. 석영은 방해석보다 단단하고, 방해석은 묽은 염산에 거품이 생기고, 자철석은 클립을 끌어당겨요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"2": "광물의 특성"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   지권의 변화 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 지권의 변화 2차시 「광물의 특성」 · 실험 핵심 (교사 화면·학생 태블릿이 같이 씀)
+   CR2.createStreak  : 색과 조흔색 — 광물 조각을 조흔판에 끌어 긁으면 지나간 길에 광물 가루(조흔)가 남음. 「암석 속 광물」과 「색이 여러 가지인 석영」 두 묶음.
+   CR2.createScratch : 굳기 — 석영과 방해석을 서로 문지름. 문지른 만큼 흠집·가루가 생기고, 가루를 닦으면 흠집만 남음.
+   CR2.createTest    : 염산 반응과 자성 — 보안경·장갑을 쓰고 묽은 염산을 떨어뜨림 / 광물을 클립에 가져감. 결과가 아래 표에 차례로 쌓임.
+   과학 약속
+   - 조흔색: 석영·방해석·장석·흑운모 흰색, 자철석 검은색, 적철석 적갈색. 석영은 겉색이 여러 가지여도 조흔색은 흰색.
+     (석영은 조흔판보다 단단해 가루가 아주 적게 남음 → 흐리게 그림)
+   - 굳기: 지도서 유의점대로 석영과 방해석의 상대적 비교만. 석영이 방해석보다 단단함(방해석에 흠집). 방해석으로 석영을 문지르면 흰 가루가 묻을 뿐 흠집 없음.
+   - 염산 반응: 다섯 광물 중 방해석만 거품(이산화 탄소 기체). 자성: 자철석만 클립을 끌어당김(적철석은 끌어당기지 않음).
+   - 색만으로 구분하지 않고 이름·글을 함께 씀. 광물 모양·크기는 그림으로 단순하게.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = Math.PI * 2, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + F; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  function fit(c, s, x, y, mw, col, px, al, wt) { var p = px || 20; c.font = (wt || 700) + ' ' + p + F; while (p > 11 && c.measureText(s).width > mw) { p--; c.font = (wt || 700) + ' ' + p + F; } txt(c, s, x, y, col, p, al, wt); }
+  function pill(c, s, x, y, col, px, bg) { px = px || 19; c.font = '800 ' + px + F; var w = c.measureText(s).width + 30; c.fillStyle = bg || 'rgba(10,14,22,.9)'; rr(c, x - w / 2, y - px * 1.25, w, px * 1.9, 12); c.fill(); txt(c, s, x, y, col, px, 'center', 800); }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function hs(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function btn(c, b, s, on, col) { rr(c, b.x, b.y, b.w, b.h, 14); c.fillStyle = on ? (col || '#0a84ff') : '#1c2733'; c.fill(); c.strokeStyle = on ? '#9fd3ff' : '#4a5a6c'; c.lineWidth = 2.5; c.stroke(); fit(c, s, b.x + b.w / 2, b.y + b.h / 2 + 8, b.w - 18, '#fff', 21, 'center', 800); }
+  function inB(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function rgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function shade(h, f, a) { var v = rgb(h).map(function (k) { return Math.round(f >= 0 ? k + (255 - k) * f : k * (1 + f)); }); return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + (a == null ? 1 : a) + ')'; }
+
+  /* ================= 광물 자료 ================= */
+  var M = {
+    quartz: { n: '석영', col: '#d3e0e8', sty: 'glass', cn: '무색·흰색', st: '#fbfbf8', sn: '흰색', faint: true },
+    calcite: { n: '방해석', col: '#e4e2d4', sty: 'cleave', cn: '무색·흰색', st: '#fdfdfb', sn: '흰색' },
+    feld: { n: '장석', col: '#e3b8a6', sty: 'cleave', cn: '분홍색·흰색', st: '#fdfbf9', sn: '흰색' },
+    biotite: { n: '흑운모', col: '#342e29', sty: 'flaky', cn: '검은색', st: '#f4f2ee', sn: '흰색' },
+    magnetite: { n: '자철석', col: '#35373c', sty: 'metal', cn: '검은색', st: '#1f1e20', sn: '검은색' },
+    hematite: { n: '적철석', col: '#3c3538', sty: 'metal', cn: '검은색', st: '#93311f', sn: '적갈색' },
+    gold: { n: '금', col: '#dfae32', sty: 'gold', cn: '노란색', st: '#e2b63b', sn: '노란색' },
+    pyrite: { n: '황철석', col: '#cfae46', sty: 'gold', cn: '노란색', st: '#232c24', sn: '검은색' },
+    hornblende: { n: '각섬석', col: '#263029', sty: 'cleave', cn: '검은색', st: '#f4f2ee', sn: '흰색' },
+    augite: { n: '휘석', col: '#3b3d2b', sty: 'cleave', cn: '검은색', st: '#f4f2ee', sn: '흰색' },
+    olivine: { n: '감람석', col: '#667d2c', sty: 'glass', cn: '녹색', st: '#fbfbf8', sn: '흰색' },
+    q0: { n: '석영 (무색)', col: '#d6e6f0', sty: 'glass', cn: '무색', st: '#fbfbf8', sn: '흰색', faint: true },
+    q1: { n: '석영 (흰색)', col: '#eceae2', sty: 'glass', cn: '흰색', st: '#fbfbf8', sn: '흰색', faint: true },
+    q2: { n: '석영 (보라색)', col: '#8d63b5', sty: 'glass', cn: '보라색', st: '#fbfbf8', sn: '흰색', faint: true },
+    q3: { n: '석영 (갈색)', col: '#7b6352', sty: 'glass', cn: '갈색', st: '#fbfbf8', sn: '흰색', faint: true },
+    q4: { n: '석영 (분홍색)', col: '#dc9ba8', sty: 'glass', cn: '분홍색', st: '#fbfbf8', sn: '흰색', faint: true }
+  };
+
+  /* ================= 그림 도구 ================= */
+  /* 광물 덩어리: 꼭짓점 여러 개 + 면마다 다른 밝기(왼쪽 위에서 빛) + 종류별 무늬 */
+  function lump(c, x, y, r, key, seed, noShadow) {
+    var m = M[key] || { col: key, sty: 'plain' }, col = m.col, sty = m.sty, N = 9, P = [];
+    seed = seed || 1;
+    for (var i = 0; i < N; i++) { var a = -Math.PI / 2 + i * TAU / N + (hs(seed + i) - .5) * .34, k = r * (.86 + .26 * hs(seed * 3 + i * 7)); P.push([x + Math.cos(a) * k * 1.08, y + Math.sin(a) * k * .9]); }
+    if (!noShadow) { c.fillStyle = 'rgba(0,0,0,.33)'; c.beginPath(); c.ellipse(x + r * .12, y + r * .86, r * 1.02, r * .24, 0, 0, TAU); c.fill(); }
+    var cx = x - r * .12 + (hs(seed * 5) - .5) * r * .2, cy = y - r * .14;
+    var Q = P.map(function (p) { return [cx + (p[0] - cx) * .56, cy + (p[1] - cy) * .56]; });
+    var alpha = sty === 'glass' ? .93 : 1;
+    for (i = 0; i < N; i++) {
+      var j = (i + 1) % N, mx = (P[i][0] + P[j][0]) / 2 - cx, my = (P[i][1] + P[j][1]) / 2 - cy, L = Math.hypot(mx, my) || 1;
+      var light = -(mx * .6 + my * .8) / L, f = light * (sty === 'metal' || sty === 'gold' ? .34 : .22) + (hs(seed + i * 11) - .5) * .14;
+      c.fillStyle = shade(col, f, alpha); c.strokeStyle = shade(col, f - .18, .9); c.lineWidth = 1.2; c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[j][0], P[j][1]); c.lineTo(Q[j][0], Q[j][1]); c.lineTo(Q[i][0], Q[i][1]); c.closePath(); c.fill(); c.stroke();
+    }
+    var g = c.createLinearGradient(x - r, y - r, x + r * .6, y + r * .6); g.addColorStop(0, shade(col, .28, alpha)); g.addColorStop(1, shade(col, -.06, alpha));
+    c.fillStyle = g; c.beginPath(); Q.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); c.fill();
+    c.save(); c.beginPath(); P.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); c.clip();
+    if (sty === 'glass') {
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, r * .025); for (i = 0; i < 5; i++) { var bx = x + (hs(seed + i * 3) - .5) * r * 1.4, by = y + (hs(seed + i * 5) - .5) * r * 1.2; c.beginPath(); c.arc(bx, by, r * (.2 + .25 * hs(i + seed)), 3.5 + hs(i) , 5 + hs(i)); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(x - r * .62, y - r * .24); c.lineTo(x - r * .2, y - r * .66); c.lineTo(x - r * .08, y - r * .54); c.lineTo(x - r * .52, y - r * .14); c.closePath(); c.fill();
+    } else if (sty === 'cleave') {
+      c.strokeStyle = shade(col, -.2, .65); c.lineWidth = Math.max(1, r * .02); for (i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(x - r * 1.2, y + i * r * .3 - r * .35); c.lineTo(x + r * 1.2, y + i * r * .3 + r * .35); c.stroke(); }
+      c.strokeStyle = 'rgba(255,255,255,.5)'; for (i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(x + i * r * .46 - r * .2, y - r); c.lineTo(x + i * r * .46 + r * .2, y + r); c.stroke(); }
+    } else if (sty === 'flaky') {
+      c.lineWidth = Math.max(1, r * .028); for (i = -9; i <= 9; i++) { var yy = y + i * r * .11; c.strokeStyle = i % 3 === 0 ? 'rgba(196,160,110,.55)' : 'rgba(0,0,0,.45)'; c.beginPath(); c.moveTo(x - r * 1.2, yy + r * .1); c.lineTo(x - r * .2, yy - r * .04); c.lineTo(x + r * 1.2, yy + r * .02); c.stroke(); }
+      c.fillStyle = 'rgba(255,240,200,.28)'; c.beginPath(); c.ellipse(x - r * .25, y - r * .25, r * .42, r * .09, -.25, 0, TAU); c.fill();
+    } else if (sty === 'metal' || sty === 'gold') {
+      for (i = 0; i < 16; i++) { var sx = x + (hs(seed * 2 + i) - .5) * r * 1.7, sy = y + (hs(seed * 7 + i) - .5) * r * 1.4, s = r * (.03 + .07 * hs(i + seed)); c.fillStyle = sty === 'gold' ? 'rgba(255,246,190,.8)' : 'rgba(225,232,244,.5)'; c.beginPath(); c.moveTo(sx, sy - s); c.lineTo(sx + s * 1.5, sy); c.lineTo(sx, sy + s); c.lineTo(sx - s * 1.5, sy); c.closePath(); c.fill(); }
+    }
+    c.restore();
+    c.strokeStyle = shade(col, -.45, .85); c.lineWidth = 1.6; c.beginPath(); P.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); c.stroke();
+  }
+  /* 조흔판: 초벌구이 도자기 판 */
+  function plate(c, x, y, w, h) {
+    c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, x + 8, y + 14, w, h, 22); c.fill();
+    c.fillStyle = '#b9b5a8'; rr(c, x, y + 8, w, h, 22); c.fill();
+    var g = c.createLinearGradient(x, y, x + w * .5, y + h); g.addColorStop(0, '#ebe7dc'); g.addColorStop(1, '#d6d1c4'); c.fillStyle = g; rr(c, x, y, w, h, 22); c.fill();
+    for (var i = 0; i < 420; i++) dot(c, x + 10 + hs(i) * (w - 20), y + 10 + hs(i * 3.7) * (h - 20), .7 + 1.2 * hs(i * 5), hs(i * 9) > .5 ? 'rgba(120,112,96,.28)' : 'rgba(255,255,255,.55)');
+  }
+  /* 광물 가루 자국 한 토막 */
+  function powder(c, x0, y0, x1, y1, key, seed) {
+    var m = M[key], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 3));
+    for (var i = 0; i < n; i++) {
+      var u = (i + 1) / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, K = m.faint ? 4 : 9;
+      for (var k = 0; k < K; k++) {
+        var h1 = hs(seed + i * 17 + k * 3), h2 = hs(seed * 1.7 + i * 5 + k * 13), a = h1 * TAU, d = h2 * h2 * 13, r = .8 + 2.4 * hs(seed + k * 7 + i);
+        if (m.sn === '흰색') { dot(c, x + Math.cos(a) * d + 1.4, y + Math.sin(a) * d + 1.8, r, 'rgba(120,110,92,' + (m.faint ? .14 : .2) + ')'); dot(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r, 'rgba(255,255,255,' + (m.faint ? .7 : .95) + ')'); }
+        else dot(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r, shade(m.st, (h1 - .5) * .18, .62));
+      }
+    }
+  }
+  function swatch(col) { return '<span style="display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:-3px;margin:0 6px 0 2px;background:' + col + ';border:2px solid rgba(255,255,255,.7)"></span>'; }
+  /* 클립 */
+  function clip(c, x, y, a, s) {
+    c.save(); c.translate(x, y); c.rotate(a); c.scale(s || 1, s || 1); c.lineCap = 'round'; c.lineJoin = 'round';
+    function path() { c.beginPath(); c.moveTo(-10, -5); c.lineTo(14, -5); c.arc(14, 0, 5, -Math.PI / 2, Math.PI / 2); c.lineTo(-18, 5); c.arc(-18, -2, 7, Math.PI / 2, Math.PI * 1.5); c.lineTo(17, -9); c.arc(17, 0, 9, -Math.PI / 2, Math.PI / 2); c.lineTo(-8, 9); }
+    c.strokeStyle = '#59636f'; c.lineWidth = 4.2; path(); c.stroke(); c.strokeStyle = '#cfd8e2'; c.lineWidth = 2.2; path(); c.stroke(); c.restore();
+  }
+
+  /* ================= 1) 색과 조흔색 ================= */
+  function createStreak() {
+    var W = 1120, H = 760, PX = 24, PY = 216, PW = 760, PH = 424, NEED = 160;
+    var SETS = [['quartz', 'calcite', 'feld', 'biotite', 'magnetite', 'hematite'], ['q0', 'q1', 'q2', 'q3', 'q4']];
+    var TABS = [{ x: 20, y: 12, w: 300, h: 56, n: '암석 속 광물' }, { x: 336, y: 12, w: 420, h: 56, n: '색이 여러 가지인 석영' }];
+    var WIPE = { x: 830, y: 682, w: 266, h: 62 };
+    var S, logs = [], clock = 0, layer = document.createElement('canvas');
+    layer.width = PW * 2; layer.height = PH * 2; var lc = layer.getContext('2d');
+    function home(set, i) { var n = SETS[set].length, gap = 1120 / n; return { x: gap * (i + .5), y: 134 }; }
+    function mk(set) { return SETS[set].map(function (k, i) { var h = home(set, i); return { k: k, i: i, set: set, x: h.x, y: h.y, back: false }; }); }
+    function wipe() { lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, layer.width, layer.height); lc.setTransform(2, 0, 0, 2, 0, 0); S.dirty = false; }
+    function reset() { S = { tab: 0, it: [mk(0), mk(1)], drag: null, len: {}, done: {}, cur: null, seed: 1, msg: '광물 조각을 끌어 조흔판에 대고 문질러 긁어요', mt: 6 }; wipe(); }
+    function onPlate(x, y) { return x > PX + 14 && x < PX + PW - 14 && y > PY + 14 && y < PY + PH - 14; }
+    function step(dt) {
+      clock += dt; if (S.mt > 0) S.mt -= dt;
+      S.it[S.tab].forEach(function (s) { if (!s.back) return; var h = home(s.set, s.i); s.x += (h.x - s.x) * Math.min(1, dt * 10); s.y += (h.y - s.y) * Math.min(1, dt * 10); if (Math.hypot(h.x - s.x, h.y - s.y) < 2) { s.x = h.x; s.y = h.y; s.back = false; } });
+    }
+    function down(x, y) {
+      for (var t = 0; t < 2; t++) if (inB(TABS[t], x, y)) { if (S.tab !== t) { S.tab = t; S.cur = null; wipe(); S.msg = t ? '겉색이 서로 다른 석영을 하나씩 긁어 봐요' : '광물 조각을 끌어 조흔판에 긁어요'; S.mt = 4; } return false; }
+      if (inB(WIPE, x, y)) { wipe(); S.msg = '조흔판을 깨끗이 닦았어요'; S.mt = 2.5; return false; }
+      var list = S.it[S.tab];
+      for (var i = 0; i < list.length; i++) { var s = list[i]; if (Math.hypot(x - s.x, y - s.y) < 62) { S.drag = { s: s, dx: s.x - x, dy: s.y - y, px: null, py: null }; s.back = false; S.cur = s.k; return true; } }
+      return false;
+    }
+    function move(x, y) {
+      var d = S.drag; if (!d) return; var s = d.s; s.x = cl(x + d.dx, 50, W - 50); s.y = cl(y + d.dy, 50, H - 60);
+      /* 광물 조각의 아래쪽 끝이 판에 닿아 긁힘 */
+      var tx = s.x, ty = s.y + 40;
+      if (onPlate(tx, ty)) {
+        if (d.px != null) {
+          var seg = Math.hypot(tx - d.px, ty - d.py);
+          if (seg >= 2) {
+            S.seed++; powder(lc, d.px - PX, d.py - PY, tx - PX, ty - PY, s.k, S.seed * 7.3); S.dirty = true;
+            S.len[s.k] = (S.len[s.k] || 0) + Math.min(seg, 60); d.px = tx; d.py = ty;
+            if (!S.done[s.k] && S.len[s.k] >= NEED) { S.done[s.k] = 1; var m = M[s.k]; logs.push('<b>' + m.n + '</b> · 겉색 ' + swatch(m.col) + m.cn + ' → 가루 색 ' + swatch(m.st) + '<b>' + m.sn + '</b>'); }
+          }
+        } else { d.px = tx; d.py = ty; }
+      } else d.px = null;
+    }
+    function up() { if (!S.drag) return; S.drag.s.back = true; S.drag = null; }
+    function draw(c) {
+      c.clearRect(0, 0, W, H); c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+      TABS.forEach(function (b, t) { btn(c, b, (S.tab === t ? '● ' : '○ ') + b.n, S.tab === t); });
+      c.fillStyle = '#1b2634'; rr(c, 10, 78, 1100, 122, 16); c.fill();
+      var list = S.it[S.tab];
+      list.forEach(function (s) { var h = home(s.set, s.i); fit(c, M[s.k].n, h.x, 196, 1100 / list.length - 10, '#dfe8f2', 19, 'center', 800); });
+      plate(c, PX, PY, PW, PH);
+      c.drawImage(layer, PX, PY, PW, PH);
+      if (!S.dirty) txt(c, '조흔판', PX + PW / 2, PY + PH / 2 + 10, 'rgba(110,102,88,.75)', 30, 'center', 900);
+      /* 오른쪽: 지금 긁는 광물 */
+      var X = 806, Y = 216; c.fillStyle = '#16202c'; rr(c, X, Y, 296, 446, 16); c.fill();
+      if (S.cur) {
+        var m = M[S.cur];
+        fit(c, m.n, X + 148, Y + 46, 270, '#fff', 30, 'center', 900);
+        txt(c, '겉색', X + 24, Y + 96, '#a1a1a8', 20); lump(c, X + 90, Y + 170, 48, S.cur, list_seed(S.cur)); fit(c, m.cn, X + 215, Y + 178, 130, '#fff', 25, 'center', 800);
+        txt(c, '가루 색 (조흔색)', X + 24, Y + 276, '#a1a1a8', 20);
+        c.fillStyle = '#e4e0d4'; rr(c, X + 30, Y + 296, 120, 112, 14); c.fill();
+        if (S.done[S.cur]) { powder(c, X + 56, Y + 376, X + 126, Y + 326, S.cur, 31); fit(c, m.sn, X + 219, Y + 362, 126, '#ffd60a', 30, 'center', 900); }
+        else { txt(c, '?', X + 90, Y + 376, '#8a8474', 56, 'center', 900); txt(c, '더 긁어 봐요', X + 219, Y + 360, '#a1a1a8', 19, 'center'); }
+      } else { txt(c, '광물 조각을', X + 148, Y + 200, '#a1a1a8', 24, 'center'); txt(c, '끌어 보세요', X + 148, Y + 240, '#a1a1a8', 24, 'center'); }
+      btn(c, WIPE, '조흔판 닦기', false);
+      list.forEach(function (s) { if (!S.drag || S.drag.s !== s) lump(c, s.x, s.y, 44, s.k, list_seed(s.k), Math.abs(s.y - 134) > 4); });
+      if (S.drag) lump(c, S.drag.s.x, S.drag.s.y, 46, S.drag.s.k, list_seed(S.drag.s.k), true);
+      if (S.mt > 0) pill(c, S.msg, 405, 716, '#ffe27a', 19);
+      else txt(c, '광물 모양은 그림으로 단순하게 나타냈어요', 24, 724, '#6f7b88', 15, 'left', 700);
+    }
+    reset();
+    return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, take: function () { var o = logs; logs = []; return o; }, info: function () { return { n: Object.keys(S.done).length }; }, _: function () { return S; } };
+  }
+  function list_seed(k) { return ({ quartz: 3, calcite: 8, feld: 14, biotite: 22, magnetite: 31, hematite: 47, gold: 55, pyrite: 63, q0: 3, q1: 11, q2: 19, q3: 27, q4: 39 })[k] || 5; }
+
+  /* ================= 2) 굳기: 석영과 방해석 ================= */
+  function createScratch() {
+    var W = 1120, H = 760, R = 108, NEED = 260;
+    var HOME = { quartz: [270, 208], calcite: [850, 208] };
+    var WIPE = { x: 452, y: 372, w: 216, h: 64 };
+    var S, logs = [], clock = 0;
+    function reset() { S = { p: { quartz: { x: 270, y: 208, g: [], d: [], back: false }, calcite: { x: 850, y: 208, g: [], d: [], back: false } }, drag: null, rub: { qc: 0, cq: 0 }, done: {}, wiped: false, msg: '한 광물을 끌어 다른 광물에 대고 문질러요', mt: 6, k: 0 }; }
+    function step(dt) { clock += dt; if (S.mt > 0) S.mt -= dt; ['quartz', 'calcite'].forEach(function (k) { var s = S.p[k]; if (!s.back) return; var h = HOME[k]; s.x += (h[0] - s.x) * Math.min(1, dt * 9); s.y += (h[1] - s.y) * Math.min(1, dt * 9); if (Math.hypot(h[0] - s.x, h[1] - s.y) < 2) { s.x = h[0]; s.y = h[1]; s.back = false; } }); }
+    function down(x, y) {
+      if (inB(WIPE, x, y)) {
+        var had = S.p.quartz.d.length > 0;
+        S.p.quartz.d = []; S.p.calcite.d = [];
+        if (had && !S.done.wipe) { S.done.wipe = 1; logs.push('가루를 닦고 보니 <b>석영에는 흠집이 없어요</b>.'); }
+        S.msg = '묻은 가루를 닦았어요. 표면을 다시 살펴봐요'; S.mt = 3; return false;
+      }
+      var ks = ['quartz', 'calcite'];
+      for (var i = 0; i < 2; i++) { var s = S.p[ks[i]]; if (Math.hypot(x - s.x, y - s.y) < R) { S.drag = { k: ks[i], dx: s.x - x, dy: s.y - y }; s.back = false; return true; } }
+      return false;
+    }
+    function add(list, v, max) { list.push(v); if (list.length > max) list.shift(); }
+    function move(x, y) {
+      var d = S.drag; if (!d) return; var a = S.p[d.k], ok = d.k === 'quartz' ? 'calcite' : 'quartz', b = S.p[ok];
+      var nx = cl(x + d.dx, R, W - R), ny = cl(y + d.dy, R, 380), mv = Math.hypot(nx - a.x, ny - a.y), vx = nx - a.x, vy = ny - a.y; a.x = nx; a.y = ny;
+      var gap = Math.hypot(a.x - b.x, a.y - b.y);
+      if (gap < R * 1.55 && mv > .5) {
+        var u = [(a.x - b.x) / (gap || 1), (a.y - b.y) / (gap || 1)], key = d.k === 'quartz' ? 'qc' : 'cq';
+        S.rub[key] += Math.min(mv, 50); S.k++;
+        var lx = (a.x - b.x) / 2 + (hs(S.k) - .5) * 30, ly = (a.y - b.y) / 2 + (hs(S.k * 3) - .5) * 30, dirx = vx / mv, diry = vy / mv, L = 14 + 16 * hs(S.k * 7);
+        lx = cl(lx, -R * .6, R * .6); ly = cl(ly, -R * .5, R * .5);
+        if (d.k === 'quartz') {
+          /* 방해석(b)에 흠집 + 방해석 가루 */
+          if (S.k % 3 === 0) add(b.g, [lx, ly, lx + dirx * L, ly + diry * L], 46);
+          if (S.k % 2 === 0) add(b.d, [lx + (hs(S.k * 9) - .5) * 26, ly + (hs(S.k * 11) - .5) * 26], 70);
+        } else {
+          /* 석영(b)에는 방해석 가루만 묻고, 끄는 방해석(a) 모서리에 흠집 */
+          if (S.k % 2 === 0) add(b.d, [lx + dirx * L * hs(S.k), ly + diry * L * hs(S.k)], 110);
+          var ax = cl(-u[0] * R * .5 + (hs(S.k * 13) - .5) * 34, -R * .6, R * .6), ay = cl(-u[1] * R * .42 + (hs(S.k * 17) - .5) * 34, -R * .5, R * .5);
+          if (S.k % 3 === 0) add(a.g, [ax, ay, ax + dirx * L, ay + diry * L], 46);
+        }
+        if (S.rub[key] >= NEED && !S.done[key]) {
+          S.done[key] = 1;
+          logs.push(key === 'qc' ? '<b>석영으로 방해석</b>을 문질렀더니 → 방해석에 <b>흠집</b>이 생겼어요.' : '<b>방해석으로 석영</b>을 문질렀더니 → 석영에 <b>흰 자국</b>이 생기고, 방해석 모서리에 흠집이 났어요.');
+          if (key === 'cq') { S.msg = '흰 자국이 흠집일까요? [닦기]를 눌러 확인해요'; S.mt = 5; }
+        }
+      }
+    }
+    function up() { if (!S.drag) return; S.p[S.drag.k].back = true; S.drag = null; }
+    function marks(c, s, sc, ox, oy) {
+      s.g.forEach(function (g) { c.lineCap = 'round'; c.strokeStyle = 'rgba(70,66,56,.85)'; c.lineWidth = 2.6 * sc * .8; c.beginPath(); c.moveTo(ox + g[0] * sc, oy + g[1] * sc); c.lineTo(ox + g[2] * sc, oy + g[3] * sc); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.2 * sc; c.beginPath(); c.moveTo(ox + g[0] * sc + 2, oy + g[1] * sc + 2.4); c.lineTo(ox + g[2] * sc + 2, oy + g[3] * sc + 2.4); c.stroke(); });
+      s.d.forEach(function (p, i) { dot(c, ox + p[0] * sc + 1, oy + p[1] * sc + 1.5, (2.2 + 2 * hs(i)) * sc * .9, 'rgba(120,110,95,.3)'); dot(c, ox + p[0] * sc, oy + p[1] * sc, (2.2 + 2 * hs(i)) * sc * .9, 'rgba(255,255,255,.93)'); });
+    }
+    function lens(c, k, x, y, r) {
+      var s = S.p[k], m = M[k];
+      c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+      var g = c.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, shade(m.col, .24)); g.addColorStop(1, shade(m.col, -.12)); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+      for (var i = 0; i < 14; i++) { c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - r + hs(i + 2) * 2 * r, y - r + hs(i * 3) * 2 * r); c.lineTo(x - r + hs(i + 2) * 2 * r + 30, y - r + hs(i * 3) * 2 * r + (k === 'calcite' ? 10 : -16)); c.stroke(); }
+      marks(c, s, 1.45, x, y);
+      c.restore(); c.strokeStyle = '#c3ccd6'; c.lineWidth = 7; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.strokeStyle = '#5a6674'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.stroke();
+    }
+    function draw(c) {
+      c.clearRect(0, 0, W, H); c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+      var g = c.createLinearGradient(0, 270, 0, 350); g.addColorStop(0, '#6a513a'); g.addColorStop(1, '#3f2f22'); c.fillStyle = g; c.fillRect(0, 296, W, 56);
+      var order = S.drag && S.drag.k === 'calcite' ? ['quartz', 'calcite'] : ['calcite', 'quartz'];
+      order.forEach(function (k) { var s = S.p[k]; lump(c, s.x, s.y, R, k, list_seed(k), Math.abs(s.y - HOME[k][1]) > 6); marks(c, s, 1, s.x, s.y); });
+      order.forEach(function (k) { var s = S.p[k]; pill(c, M[k].n, s.x, Math.max(48, s.y - R - 6), '#fff', 24); });
+      btn(c, WIPE, '묻은 가루 닦기', false);
+      lens(c, 'quartz', 270, 570, 138); lens(c, 'calcite', 850, 570, 138);
+      txt(c, '석영 표면 (크게 보기)', 270, 744, '#cfd8e3', 20, 'center', 800); txt(c, '방해석 표면 (크게 보기)', 850, 744, '#cfd8e3', 20, 'center', 800);
+      txt(c, '면장갑을 끼고', 560, 540, '#8e99a8', 18, 'center'); txt(c, '손을 조심해요', 560, 572, '#8e99a8', 18, 'center');
+      if (S.mt > 0) pill(c, S.msg, 560, 40, '#ffe27a', 19);
+    }
+    reset();
+    return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, take: function () { var o = logs; logs = []; return o; }, info: function () { return { n: (S.done.qc ? 1 : 0) + (S.done.cq ? 1 : 0) }; }, _: function () { return S; } };
+  }
+
+  /* ================= 3) 염산 반응과 자성 ================= */
+  function createTest() {
+    var W = 1120, H = 760, KEYS = ['quartz', 'calcite', 'feld', 'magnetite', 'hematite'];
+    var GOG = { x: 20, y: 14, w: 228, h: 60 }, GLV = { x: 262, y: 14, w: 250, h: 60 };
+    var BOT = [1020, 92], PILE = [560, 446];
+    var S, logs = [], clock = 0;
+    function hx(i) { return 116 + i * 222; }
+    function reset() {
+      S = { it: KEYS.map(function (k, i) { return { k: k, i: i, x: hx(i), y: 250, back: false, drop: 0, fizz: 0, b: [], acid: null, mag: null, near: 0 }; }), gog: false, glv: false, drag: null, fall: null, dx: BOT[0], dy: BOT[1], dback: false,
+        cl: [], msg: '보안경과 장갑을 먼저 쓰고, 스포이트를 끌어 광물 위에서 놓아요', mt: 7 };
+      for (var i = 0; i < 17; i++) S.cl.push({ hx: PILE[0] - 150 + (i % 6) * 58 + (hs(i) - .5) * 26, hy: PILE[1] + Math.floor(i / 6) * 30 + (hs(i * 3) - .5) * 18, x: 0, y: 0, a: (hs(i * 5) - .5) * 2.4, on: null, ox: 0, oy: 0 });
+      S.cl.forEach(function (q) { q.x = q.hx; q.y = q.hy; });
+    }
+    function step(dt) {
+      clock += dt; if (S.mt > 0) S.mt -= dt;
+      S.it.forEach(function (s) {
+        if (s.back) { s.x += (hx(s.i) - s.x) * Math.min(1, dt * 9); s.y += (250 - s.y) * Math.min(1, dt * 9); if (Math.hypot(hx(s.i) - s.x, 250 - s.y) < 2) { s.x = hx(s.i); s.y = 250; s.back = false; } }
+        if (s.fizz > 0) { s.fizz -= dt; if (Math.random() < dt * 90 * Math.min(1, s.fizz / 2)) s.b.push({ x: (Math.random() - .5) * 58, y: -34 + Math.random() * 18, r: 4 + Math.random() * 7, l: .6 + Math.random() * .7, t: 0 }); }
+        s.b.forEach(function (b) { b.t += dt; b.y -= dt * 34; }); s.b = s.b.filter(function (b) { return b.t < b.l; });
+      });
+      if (S.dback) { S.dx += (BOT[0] - S.dx) * Math.min(1, dt * 7); S.dy += (BOT[1] - S.dy) * Math.min(1, dt * 7); if (Math.hypot(BOT[0] - S.dx, BOT[1] - S.dy) < 2) { S.dx = BOT[0]; S.dy = BOT[1]; S.dback = false; } }
+      if (S.fall) { S.fall.t += dt; if (S.fall.t > .3) { var s = S.it[S.fall.i]; s.drop = 1; S.fall = null; var bub = s.k === 'calcite'; if (bub) s.fizz = 7; if (s.acid == null) { s.acid = bub; logs.push('<b>' + M[s.k].n + '</b> + 묽은 염산 → ' + (bub ? '<b style="color:#7cf29a">거품이 생겨요</b>' : '거품이 생기지 않아요')); } S.dback = true; } }
+      /* 클립: 자철석에만 끌려감 */
+      var mg = S.it[3];
+      S.cl.forEach(function (q, i) {
+        if (q.on) { q.x += (mg.x + q.ox - q.x) * Math.min(1, dt * 22); q.y += (mg.y + q.oy - q.y) * Math.min(1, dt * 22); return; }
+        var d = Math.hypot(mg.x - q.x, mg.y + 40 - q.y), held = S.drag && S.drag.s === mg;
+        if (held && d < 120) {
+          var pull = (120 - d) / 120; q.x += (mg.x - q.x) * pull * dt * 16; q.y += (mg.y + 40 - q.y) * pull * dt * 16;
+          if (d < 62) { q.on = true; var a = .25 + hs(i * 7) * (Math.PI - .5); q.ox = Math.cos(a) * (46 + 14 * hs(i)) ; q.oy = Math.sin(a) * (40 + 12 * hs(i * 2)); }
+        } else { q.x += (q.hx - q.x) * Math.min(1, dt * 1.2); q.y += (q.hy - q.y) * Math.min(1, dt * 1.2); }
+      });
+      /* 클립에 가져가 본 기록 */
+      if (S.drag && S.drag.s) {
+        var s = S.drag.s, over = Math.abs(s.x - PILE[0]) < 210 && s.y + 40 > PILE[1] - 30 && s.y < PILE[1] + 80;
+        if (over) { s.near += dt; var stuck = s.k === 'magnetite' && S.cl.some(function (q) { return q.on; });
+          if (s.mag == null && (stuck || (s.k !== 'magnetite' && s.near > .6))) { s.mag = stuck; logs.push('<b>' + M[s.k].n + '</b>을 클립에 댔더니 → ' + (stuck ? '<b style="color:#7cf29a">클립이 붙어요</b>' : '클립이 붙지 않아요')); }
+        } else s.near = 0;
+      }
+    }
+    function down(x, y) {
+      if (inB(GOG, x, y)) { S.gog = !S.gog; return false; }
+      if (inB(GLV, x, y)) { S.glv = !S.glv; return false; }
+      if (Math.abs(x - S.dx) < 46 && Math.abs(y - S.dy) < 76) {
+        if (!S.gog || !S.glv) { S.msg = '먼저 보안경과 실험용 장갑을 눌러 착용해요'; S.mt = 3.5; return false; }
+        if (S.fall) return false; S.drag = { dr: true, dx: S.dx - x, dy: S.dy - y }; S.dback = false; return true;
+      }
+      for (var i = 0; i < S.it.length; i++) { var s = S.it[i]; if (Math.hypot(x - s.x, y - s.y) < 74) { S.drag = { s: s, dx: s.x - x, dy: s.y - y }; s.back = false; s.near = 0; s.b = []; s.fizz = 0; s.drop = 0; return true; } }
+      return false;
+    }
+    function move(x, y) { var d = S.drag; if (!d) return; if (d.dr) { S.dx = cl(x + d.dx, 40, W - 40); S.dy = cl(y + d.dy, 80, 330); if (Math.hypot(S.dx - BOT[0], S.dy - BOT[1]) > 14) d.moved = true; } else { d.s.x = cl(x + d.dx, 70, W - 70); d.s.y = cl(y + d.dy, 150, 500); } }
+    function up() {
+      var d = S.drag; if (!d) return; S.drag = null;
+      if (d.dr) {
+        if (!d.moved) { S.dback = true; return; }
+        var hit = -1; S.it.forEach(function (s, i) { if (Math.abs(S.dx - s.x) < 72 && S.dy + 66 < s.y + 30 && S.dy + 66 > s.y - 150) hit = i; });
+        if (hit >= 0) S.fall = { i: hit, t: 0, x: S.dx, y: S.dy + 66 }; else { S.dback = true; S.msg = '스포이트 끝을 광물 바로 위에 두고 놓아요'; S.mt = 3; }
+      } else d.s.back = true;
+    }
+    function dropper(c, x, y) {
+      c.fillStyle = '#c0392b'; rr(c, x - 17, y - 66, 34, 40, 15); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; rr(c, x - 10, y - 60, 8, 24, 4); c.fill();
+      c.fillStyle = '#2b333d'; rr(c, x - 21, y - 30, 42, 12, 4); c.fill();
+      c.fillStyle = 'rgba(215,235,255,.22)'; c.strokeStyle = 'rgba(230,242,255,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 11, y - 18); c.lineTo(x - 11, y + 36); c.lineTo(x - 3, y + 62); c.lineTo(x + 3, y + 62); c.lineTo(x + 11, y + 36); c.lineTo(x + 11, y - 18); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(190,230,255,.6)'; c.fillRect(x - 8, y + 8, 16, 28);
+    }
+    function draw(c) {
+      c.clearRect(0, 0, W, H); c.fillStyle = '#0d1520'; c.fillRect(0, 0, W, H);
+      btn(c, GOG, (S.gog ? '✓ 보안경 착용' : '○ 보안경 쓰기'), S.gog, '#1f7a46'); btn(c, GLV, (S.glv ? '✓ 실험용 장갑 착용' : '○ 실험용 장갑 끼기'), S.glv, '#1f7a46');
+      txt(c, '묽은 염산', BOT[0] - 40, 64, '#ffb4a8', 20, 'right', 800);
+      S.it.forEach(function (s) {
+        var x = hx(s.i);
+        c.fillStyle = 'rgba(190,220,255,.1)'; c.beginPath(); c.ellipse(x, 296, 98, 26, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(210,232,255,.7)'; c.lineWidth = 2.5; c.stroke();
+        c.beginPath(); c.ellipse(x, 290, 98, 26, 0, 0, TAU); c.stroke();
+        pill(c, M[s.k].n, x, 356, '#fff', 22, '#1b2634');
+      });
+      /* 클립 더미 */
+      c.fillStyle = 'rgba(255,255,255,.05)'; rr(c, PILE[0] - 200, PILE[1] - 30, 400, 110, 20); c.fill();
+      txt(c, '클립 ▶', PILE[0] - 214, PILE[1] + 34, '#cfd8e3', 22, 'right', 800);
+      txt(c, '광물을 끌어다 대 봐요', PILE[0] + 214, PILE[1] + 34, '#8e99a8', 17, 'left', 700);
+      S.cl.forEach(function (q) { if (!q.on) clip(c, q.x, q.y, q.a, 1); });
+      S.it.forEach(function (s) {
+        lump(c, s.x, s.y, 56, s.k, list_seed(s.k), Math.abs(s.y - 250) > 6);
+        if (s.fizz > 0) { c.fillStyle = 'rgba(240,250,255,' + (.85 * Math.min(1, s.fizz / 2)) + ')'; for (var f = 0; f < 16; f++) dot(c, s.x + (hs(f) - .5) * 52, s.y - 34 + (hs(f * 3) - .5) * 14, 3 + 4 * hs(f * 5) + Math.sin(clock * 14 + f), c.fillStyle); }
+        if (s.drop) { c.fillStyle = 'rgba(195,232,255,.62)'; c.beginPath(); c.ellipse(s.x, s.y - 32, 24, 10, 0, 0, TAU); c.fill(); dot(c, s.x - 8, s.y - 35, 3, 'rgba(255,255,255,.95)'); }
+        s.b.forEach(function (b) { var a = 1 - b.t / b.l; c.strokeStyle = 'rgba(255,255,255,' + (.95 * a) + ')'; c.lineWidth = 2.6; c.fillStyle = 'rgba(220,242,255,' + (.6 * a) + ')'; c.beginPath(); c.arc(s.x + b.x, s.y + b.y, b.r, 0, TAU); c.fill(); c.stroke(); });
+      });
+      S.cl.forEach(function (q) { if (q.on) clip(c, q.x, q.y, q.a, 1); });
+      if (S.fall) { var u = S.fall.t / .3, t = S.it[S.fall.i], yy = S.fall.y + (t.y - 34 - S.fall.y) * u * u; c.fillStyle = 'rgba(200,235,255,.95)'; c.beginPath(); c.arc(S.fall.x + (t.x - S.fall.x) * u, yy, 7, 0, TAU); c.fill(); }
+      dropper(c, S.dx, S.dy);
+      /* 표 */
+      var ty = 572; c.fillStyle = '#16202c'; rr(c, 6, ty, 1108, 182, 16); c.fill();
+      txt(c, '염산', 24, ty + 56, '#ffb4a8', 22, 'left', 900); txt(c, '거품?', 24, ty + 88, '#ffb4a8', 18, 'left', 700);
+      txt(c, '클립', 24, ty + 136, '#9fd3ff', 22, 'left', 900); txt(c, '붙나?', 24, ty + 168, '#9fd3ff', 18, 'left', 700);
+      S.it.forEach(function (s) {
+        var x = 190 + s.i * 204;
+        fit(c, M[s.k].n, x, ty + 30, 180, '#fff', 20, 'center', 800);
+        [[s.acid, '생겨요', '없어요', 46], [s.mag, '붙어요', '안 붙어요', 118]].forEach(function (r) {
+          var v = r[0]; c.fillStyle = v == null ? 'rgba(255,255,255,.07)' : v ? '#1f5c37' : '#2c3644'; rr(c, x - 92, ty + r[3], 184, 58, 10); c.fill();
+          fit(c, v == null ? '?' : v ? '○ ' + r[1] : '× ' + r[2], x, ty + r[3] + 38, 170, v == null ? '#7d8794' : '#fff', 22, 'center', 800);
+        });
+      });
+      if (S.mt > 0) pill(c, S.msg, 560, 118, '#ffe27a', 19);
+    }
+    reset();
+    return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, take: function () { var o = logs; logs = []; return o; }, info: function () { return { n: S.it.reduce(function (a, s) { return a + (s.acid != null ? 1 : 0) + (s.mag != null ? 1 : 0); }, 0) }; }, _: function () { return S; } };
+  }
+
+  window.CR2 = { createStreak: createStreak, createScratch: createScratch, createTest: createTest, M: M, lump: lump, plate: plate, powder: powder, clip: clip, rr: rr, hs: hs, shade: shade, seed: list_seed };
+})();
+
+/* 지권의 변화 2차시 「광물의 특성」 · 장면 그림과 실험 연결
+   실험: cr2-core.js 의 CR2.createStreak (색과 조흔색) · CR2.createScratch (굳기: 석영과 방해석) · CR2.createTest (염산 반응과 자성)
+   과학 약속: 표지·도입·예상 화면에는 결과(조흔색·흠집·거품·클립)를 그리지 않는다. 광물 모양은 단순하게 그리고 크기·가루·거품은 과장이라 밝힌다.
+   석영·방해석·장석·흑운모 조흔색 흰색, 자철석 검은색, 적철석 적갈색. 거품은 방해석, 클립은 자철석만. 굳기는 석영·방해석의 상대 비교.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make,onStep){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  /* 캔버스를 줄인 만큼 그림 속 글자(30px 이하)는 ×1.2 */
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  core.draw(c);
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s,instant){if(onStep)onStep(core,s,instant);core.draw(c)}});
+  return core;
+}
+bindLab('sc-streak','#strkCv','#strkLog','#strkRe',function(){return CR2.createStreak()});
+bindLab('sc-scratch','#scrCv','#scrLog','#scrRe',function(){return CR2.createScratch()});
+bindLab('sc-test','#tstCv','#tstLog','#tstRe',function(){return CR2.createTest()});
+}catch(e){console.error(e)}
+
+try{
+var TAU=6.28318,hs=CR2.hs,lump=CR2.lump,M=CR2.M;
+function cl1(v,a,b){return Math.max(a,Math.min(b,v))}
+function concept2(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;t0=0;frame(0)}});
+}
+function name(c,k,x,y,px){tag(c,M[k].n,x,y,'#fff',px||26,'#1b2634')}
+/* 화강암: 덩어리 모양 안에 석영(반투명 회색)·장석(분홍·흰)·흑운모(검은 판) 알갱이 */
+function graniteShape(c,x,y,rx,ry,seed){c.beginPath();for(var i=0;i<14;i++){var a=i*TAU/14,k=.9+.18*hs(seed+i);var px=x+Math.cos(a)*rx*k,py=y+Math.sin(a)*ry*k;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+function grains(c,x,y,w,h,s,seed){var cols=['#c9ced4','#d9a999','#2b2724','#efe6df','#d9a999','#bfc6cc'],nx=Math.ceil(w/s)+1,ny=Math.ceil(h/s)+1;
+  c.fillStyle='#cdbdb2';c.fillRect(x,y,w,h);
+  for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var id=i*31+j*17+seed,gx=x+i*s+(j%2)*s*.5+(hs(id)-.5)*s*.6,gy=y+j*s+(hs(id*3)-.5)*s*.6,kind=Math.floor(hs(id*5)*6),n=6;
+    c.fillStyle=cols[kind];c.beginPath();for(var k=0;k<n;k++){var a=k*TAU/n+hs(id+k)*.7,r=s*(.5+.28*hs(id*7+k));var px=gx+Math.cos(a)*r,py=gy+Math.sin(a)*r*(kind===2?.55:1);k?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fill();
+    c.strokeStyle='rgba(70,55,48,.35)';c.lineWidth=1.2;c.stroke();
+    if(kind===0||kind===5){c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(gx-s*.12,gy-s*.14,s*.09,0,TAU);c.fill()}
+    if(kind===2){c.strokeStyle='rgba(210,180,120,.6)';c.beginPath();c.moveTo(gx-s*.3,gy);c.lineTo(gx+s*.3,gy-s*.04);c.stroke()}}}
+function granite(c,x,y,rx,ry,s){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+rx*.1,y+ry*.92,rx*1.02,ry*.2,0,0,TAU);c.fill();
+  c.save();graniteShape(c,x,y,rx,ry,4);c.clip();grains(c,x-rx*1.2,y-ry*1.2,rx*2.4,ry*2.4,s,9);var g=c.createRadialGradient(x-rx*.4,y-ry*.5,10,x,y,rx*1.2);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(0,0,0,.42)');c.fillStyle=g;c.fillRect(x-rx*1.2,y-ry*1.2,rx*2.4,ry*2.4);c.restore();
+  c.strokeStyle='rgba(40,32,28,.8)';c.lineWidth=2;graniteShape(c,x,y,rx,ry,4);c.stroke()}
+function lens(c,x,y,r,t){c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();grains(c,x-r,y-r,2*r,2*r,r*.3,21);c.restore();
+  c.strokeStyle='#3a434f';c.lineWidth=16;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.strokeStyle='#aeb9c6';c.lineWidth=7;c.stroke();
+  c.strokeStyle='#8a6a45';c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(x+r*.74,y+r*.74);c.lineTo(x+r*1.2,y+r*1.2);c.stroke()}
+function plateS(c,x,y,w,h,k,seed){CR2.plate(c,x,y,w,h);if(k)CR2.powder(c,x+w*.2,y+h*.68,x+w*.8,y+h*.34,k,seed||5)}
+function dropperS(c,x,y){c.fillStyle='#c0392b';rr(c,x-16,y-62,32,38,14,'#c0392b');c.fillStyle='#2b333d';rr(c,x-20,y-28,40,11,4,'#2b333d');c.fillStyle='rgba(215,235,255,.25)';c.strokeStyle='rgba(230,242,255,.95)';c.lineWidth=3;c.beginPath();c.moveTo(x-10,y-17);c.lineTo(x-10,y+34);c.lineTo(x-3,y+58);c.lineTo(x+3,y+58);c.lineTo(x+10,y+34);c.lineTo(x+10,y-17);c.closePath();c.fill();c.stroke()}
+function bubbles(c,x,y,w,t,n){for(var i=0;i<n;i++){var u=(t*(.5+.5*hs(i))+hs(i*7))%1,bx=x+(hs(i*3)-.5)*w,by=y-u*80;c.strokeStyle='rgba(255,255,255,'+(1-u)+')';c.fillStyle='rgba(220,242,255,'+(.3*(1-u))+')';c.lineWidth=2;c.beginPath();c.arc(bx,by,2+7*hs(i*5),0,TAU);c.fill();c.stroke()}}
+function clips(c,x,y,n,spread,seed){for(var i=0;i<n;i++)CR2.clip(c,x+(hs(seed+i)-.5)*spread,y+(hs(seed+i*3)-.5)*spread*.35,(hs(seed+i*5)-.5)*2.6,1)}
+function clingClips(c,x,y,r){for(var i=0;i<11;i++){var a=.15+i/11*(TAU*.55)+hs(i)*.15;CR2.clip(c,x+Math.cos(a)*r*1.02,y+Math.sin(a)*r*.86,a,1)}}
+
+/* ---------- 도입: 암석 속 알갱이 ---------- */
+concept2('sc-rock','#rockCv',function(c,W,H,st,t){
+  var s=Math.max(1,st);
+  if(s<=3){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2a3c');g.addColorStop(1,'#0d1520');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#3a332b';c.beginPath();c.ellipse(560,720,700,160,0,0,TAU);c.fill();
+    for(var i=0;i<60;i++)dot(c,hs(i)*W,640+hs(i*3)*110,3+5*hs(i*5),['#6b5d4f','#8a7b6a','#544a40'][i%3]);
+    if(s===1){granite(c,560,410,300,230,34);tag(c,'암석',560,110,'#ffd60a',34);label(c,'온통 한 가지 색일까?',560,700,'#fff',30,'center',900)}
+    else{granite(c,270,440,220,180,26);var cx=760,cy=370,r=250;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.moveTo(320,390);c.lineTo(cx-r*.93,cy-r*.3);c.moveTo(330,480);c.lineTo(cx-r*.75,cy+r*.66);c.stroke();c.setLineDash([]);
+      c.beginPath();c.arc(320,435,48,0,TAU);c.stroke();lens(c,cx,cy,r,t);
+      if(s===3){tag(c,'석영 · 반투명',560,110,'#fff',26,'#46525f');tag(c,'장석 · 분홍·흰색',830,110,'#fff',26,'#7a4a3c');tag(c,'흑운모 · 검은색',1000,690,'#fff',26,'#211d1a');
+        [[560,126,700,290],[830,126,800,300],[990,662,860,480]].forEach(function(p){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke();dot(c,p[2],p[3],7,'#fff')});
+        tag(c,'이 알갱이 하나하나가 광물',300,700,'#ffd60a',30)}
+      else tag(c,'색이 다른 알갱이가 모여 있어요',430,700,'#7cf29a',30)}}
+  else{tag(c,'조암 광물 · 암석을 주로 이루는 광물',560,62,'#ffd60a',32);
+    c.fillStyle='rgba(255,255,255,.08)';rr(c,30,100,330,630,18);c.fill();c.fillStyle='rgba(0,0,0,.35)';rr(c,380,100,710,630,18);c.fill();
+    label(c,'밝은색',195,150,'#fff8d8',34,'center',900);label(c,'어두운색',735,150,'#9fb6cc',34,'center',900);
+    [['quartz',195,270],['feld',195,540],['biotite',500,270],['hornblende',735,270],['augite',970,270],['olivine',735,540]].forEach(function(p,i){lump(c,p[1],p[2],p[0]==='olivine'?92:88,p[0],CR2.seed(p[0])+i);name(c,p[0],p[1],p[2]+132,28)})}
+});
+
+/* ---------- 개념 · 색과 조흔색 ---------- */
+concept2('sc-cstreak','#cstCv',function(c,W,H,st,t){
+  var s=Math.max(1,st);
+  if(s===1){tag(c,'색 · 눈에 보이는 색',560,70,'#ffd60a',32);
+    [['quartz',180,250],['feld',420,250],['biotite',660,250],['hornblende',900,250],['augite',300,530],['olivine',780,530]].forEach(function(p){lump(c,p[1],p[2],90,p[0],CR2.seed(p[0]));name(c,p[0],p[1],p[2]+130);tag(c,p[0]==='quartz'||p[0]==='feld'?'밝은색':'어두운색',p[1],p[2]-108,p[0]==='quartz'||p[0]==='feld'?'#fff3b0':'#9fb6cc',22)})}
+  else if(s===2){var u=(t*.35)%1.3,uu=cl1(u,0,1),x=260+uu*560,y=520-uu*200;CR2.plate(c,120,190,880,480);if(uu>.02)CR2.powder(c,260,560,x,y+40,'hematite',5);lump(c,x,y,80,'hematite',47);
+    tag(c,'조흔판에 긁으면 광물 가루가 남아요',560,80,'#ffd60a',32);tag(c,'이 가루 색 = 조흔색',560,730,'#fff',28)}
+  else if(s===3){tag(c,'겉색은 모두 검게 보여도…',560,62,'#fff',30);
+    [['magnetite',0],['hematite',1],['biotite',2]].forEach(function(p){var x=200+p[1]*360;lump(c,x,220,92,p[0],CR2.seed(p[0]));name(c,p[0],x,360);arrow(c,x,390,x,450,'#ffd60a',7);plateS(c,x-140,470,280,190,p[0],p[1]*9+3);tag(c,M[p[0]].sn,x,720,p[0]==='hematite'?'#ff9d86':'#fff',30)})}
+  else{tag(c,'색이 여러 가지인 석영',560,62,'#fff',30);
+    ['q0','q1','q2','q3','q4'].forEach(function(k,i){var x=140+i*210;lump(c,x,200,80,k,CR2.seed(k));tag(c,M[k].cn,x,330,'#fff',24,'#1b2634');arrow(c,x,350,x,410,'#ffd60a',6)});
+    CR2.plate(c,40,430,1040,200);['q0','q1','q2','q3','q4'].forEach(function(k,i){var x=140+i*210;CR2.powder(c,x-60,575,x+60,490,k,i*7+2)});tag(c,'조흔색은 모두 흰색',560,700,'#ffd60a',34)}
+});
+
+/* ---------- 개념 · 굳기 ---------- */
+function groove(c,x,y,n){for(var i=0;i<n;i++){var gx=x-70+hs(i)*110,gy=y-40+hs(i*3)*70;c.strokeStyle='rgba(70,66,56,.9)';c.lineWidth=3.4;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+38,gy+12);c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.6;c.beginPath();c.moveTo(gx+2,gy+3);c.lineTo(gx+40,gy+15);c.stroke()}}
+function gem(c,x,y,s){var P=[[-1,-.25],[-.55,-.7],[.55,-.7],[1,-.25],[0,1]];c.fillStyle='#dff4ff';c.beginPath();P.forEach(function(p,i){i?c.lineTo(x+p[0]*s,y+p[1]*s):c.moveTo(x+p[0]*s,y+p[1]*s)});c.closePath();c.fill();
+  [[[-1,-.25],[-.35,-.25],[0,1],'#9fd2f2'],[[-.35,-.25],[.35,-.25],[0,1],'#c9ecff'],[[.35,-.25],[1,-.25],[0,1],'#7fbfe6'],[[-.55,-.7],[-.35,-.25],[-1,-.25],'#eefaff'],[[-.55,-.7],[.55,-.7],[.35,-.25],'#b7e2fb'],[[-.55,-.7],[.35,-.25],[-.35,-.25],'#ffffff'],[[.55,-.7],[1,-.25],[.35,-.25],'#d8f1ff']].forEach(function(f){c.fillStyle=f[3];c.beginPath();for(var i=0;i<3;i++)i?c.lineTo(x+f[i][0]*s,y+f[i][1]*s):c.moveTo(x+f[i][0]*s,y+f[i][1]*s);c.closePath();c.fill();c.strokeStyle='rgba(70,120,160,.7)';c.lineWidth=1.5;c.stroke()})}
+concept2('sc-chard','#chdCv',function(c,W,H,st,t){
+  var s=Math.max(1,st);
+  if(s===1){lump(c,700,450,190,'calcite',8);groove(c,690,440,Math.min(9,Math.floor((t*3)%12)));var x=520+Math.sin(t*3)*90;lump(c,x,330,120,'quartz',3);
+    tag(c,'석영',x,180,'#fff',28,'#1b2634');tag(c,'방해석',860,680,'#fff',28,'#1b2634');tag(c,'긁힘에 얼마나 견딜까? → 굳기',560,80,'#ffd60a',32)}
+  else if(s===2){lump(c,290,360,170,'quartz',3);lump(c,830,360,170,'calcite',8);groove(c,830,350,10);name(c,'quartz',290,590,30);name(c,'calcite',830,590,30);
+    tag(c,'흠집 없음',290,150,'#7cf29a',30);tag(c,'흠집이 생김',830,150,'#ffb4a8',30);tag(c,'석영이 방해석보다 단단해요',560,700,'#ffd60a',34)}
+  else if(s===3){c.fillStyle='#8a8f97';rr(c,150,520,820,150,14,'#8a8f97');for(var i=0;i<150;i++)dot(c,160+hs(i)*800,530+hs(i*3)*130,2+2*hs(i*5),'#6c7078');
+    var cx=560,cy=360,R=180;c.save();c.translate(cx,cy);c.rotate(t*4);c.fillStyle='#c5cdd6';c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.fillStyle='#7d8793';c.beginPath();c.arc(0,0,44,0,TAU);c.fill();
+    for(var k=0;k<20;k++){var a=k*TAU/20;c.save();c.rotate(a);gem(c,R+6,0,15);c.restore()}c.restore();
+    for(var j=0;j<18;j++){var u=(t*2+hs(j))%1;dot(c,600+u*240+hs(j)*40,520-Math.sin(u*3.14)*90*hs(j*3),3*(1-u)+1,'#ffd27a')}
+    tag(c,'다이아몬드를 박은 톱날로 돌을 잘라요',560,80,'#ffd60a',32);tag(c,'아주 단단해서 잘 닳지 않아요',560,730,'#fff',28)}
+  else{var u2=(t%3)/3,hit=u2>.35,a2=hit?0:-.9+u2/.35*.9;
+    c.fillStyle='#4a3a2c';rr(c,200,600,720,60,10,'#4a3a2c');
+    if(!hit)gem(c,540,510,90);else{[[-100,30,-.5],[95,42,.6],[0,0,0]].forEach(function(p,i){c.save();c.translate(540+p[0],520+p[1]);c.rotate(p[2]);gem(c,0,0,i===2?52:42);c.restore()});c.strokeStyle='#ffd60a';c.lineWidth=5;for(var m=0;m<7;m++){var an=-Math.PI+m*Math.PI/6;c.beginPath();c.moveTo(540+Math.cos(an)*120,500+Math.sin(an)*110);c.lineTo(540+Math.cos(an)*165,500+Math.sin(an)*150);c.stroke()}}
+    c.save();c.translate(900,420);c.rotate(a2);c.fillStyle='#9a6b3d';rr(c,-330,-18,340,36,14,'#9a6b3d');c.fillStyle='#6d7682';rr(c,-390,-66,90,140,14,'#6d7682');c.fillStyle='rgba(255,255,255,.25)';rr(c,-378,-56,18,118,8,'rgba(255,255,255,.25)');c.restore();
+    tag(c,'세게 치면 깨질 수 있어요',560,80,'#ffb4a8',34);tag(c,'단단하다 ≠ 안 깨진다',560,730,'#ffd60a',30)}
+});
+
+/* ---------- 개념 · 염산 반응과 자성 ---------- */
+concept2('sc-cacid','#cacCv',function(c,W,H,st,t){
+  var s=Math.max(1,st);
+  if(s===1){lump(c,560,500,200,'calcite',8);var u=(t*.9)%1;dropperS(c,540,190);if(u<.5){c.fillStyle='rgba(200,235,255,.95)';c.beginPath();c.arc(540,250+u*2*120,9,0,TAU);c.fill()}
+    c.fillStyle='rgba(195,232,255,.55)';c.beginPath();c.ellipse(540,375,60,18,0,0,TAU);c.fill();bubbles(c,540,372,130,t,28);name(c,'calcite',560,700,32);tag(c,'묽은 염산',740,190,'#ffb4a8',28);tag(c,'거품(이산화 탄소)',860,330,'#7cf29a',28)}
+  else if(s===2){/* 막대자석 + 클립 */
+    var mx=400,my=300;c.fillStyle='#c0392b';rr(c,mx-200,my-45,200,90,10,'#c0392b');c.fillStyle='#2f6fd6';rr(c,mx,my-45,200,90,10,'#2f6fd6');label(c,'N',mx-100,my+12,'#fff',36,'center',900);label(c,'S',mx+100,my+12,'#fff',36,'center',900);
+    var p=Math.min(1,(t*.6)%1.6);for(var i=0;i<6;i++){var x0=660+hs(i)*260,y0=480+hs(i*3)*140,x1=mx+206+hs(i*5)*26,y1=my-40+i*16;CR2.clip(c,x0+(x1-x0)*p,y0+(y1-y0)*p,(hs(i)-.5)*2*(1-p)+.1,1.6)}
+    tag(c,'쇠붙이를 끌어당기는 성질 = 자성',560,90,'#ffd60a',32);tag(c,'자석의 예',mx,460,'#fff',26)}
+  else if(s===3){lump(c,560,370,200,'magnetite',31);clingClips(c,560,370,200);clips(c,560,660,7,360,3);name(c,'magnetite',560,110,32);tag(c,'클립이 달라붙어요',560,730,'#ffd60a',30)}
+  else{[['calcite',290,'염산에 거품 ○'],['magnetite',830,'클립이 붙음 ○']].forEach(function(p,i){c.fillStyle='rgba(255,255,255,.06)';rr(c,p[1]-250,40,500,450,20,'rgba(255,255,255,.06)');lump(c,p[1],250,130,p[0],CR2.seed(p[0]));if(i===0){bubbles(c,p[1],160,120,t,18)}else clingClips(c,p[1],250,130);name(c,p[0],p[1],430,28);tag(c,p[2],p[1],90,'#7cf29a',30)});
+    c.fillStyle='rgba(255,255,255,.06)';rr(c,40,520,1040,200,20,'rgba(255,255,255,.06)');label(c,'거품 ×, 클립 ×',210,630,'#c7d0da',28,'center',800);['quartz','feld','hematite'].forEach(function(k,i){var x=500+i*200;lump(c,x,600,62,k,CR2.seed(k));name(c,k,x,700,22)})}
+});
+
+/* ---------- 개념 · 특성으로 구별하기 ---------- */
+function box(c,x,y,w,h,line1,line2,col){rr(c,x-w/2,y-h/2,w,h,16,col||'#1b2634');c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2.5;c.stroke();if(line2){label(c,line1,x,y-6,'#fff',26,'center',900);label(c,line2,x,y+30,'#cfd8e3',21,'center',700)}else label(c,line1,x,y+10,'#fff',28,'center',900)}
+function link(c,x1,y1,x2,y2,s,col){arrow(c,x1,y1,x2,y2,col||'#8fa3b8',5);if(s)tag(c,s,(x1+x2)/2,(y1+y2)/2+8,'#ffd60a',22)}
+concept2('sc-cid','#cidCv',function(c,W,H,st,t){
+  var s=Math.max(1,st);
+  box(c,560,66,300,76,'광물 조각');
+  link(c,500,106,330,196,'어두운색');link(c,620,106,860,196,'밝은색');
+  box(c,330,234,270,72,'어두운 광물');box(c,860,234,270,72,'밝은 광물');
+  if(s>=2){link(c,330,272,330,330);box(c,330,368,330,72,'클립에 붙을까?',null,'#24405e');link(c,200,406,130,500,'예');link(c,430,406,460,500,'아니요');
+    lump(c,130,580,56,'magnetite',31);name(c,'magnetite',130,690,24);box(c,460,538,240,70,'조흔색은?',null,'#24405e');
+    link(c,400,574,350,640,'적갈색');link(c,520,574,570,640,'흰색');lump(c,350,688,40,'hematite',47);lump(c,570,688,40,'biotite',22);tag(c,'적철석',350,748,'#fff',20,'#1b2634');tag(c,'흑운모',570,748,'#fff',20,'#1b2634')}
+  if(s>=3){link(c,860,272,860,330);box(c,860,368,340,72,'염산에 거품?',null,'#5a2f2a');link(c,780,406,740,500,'예');link(c,950,406,990,500,'아니요');
+    lump(c,740,576,56,'calcite',8);name(c,'calcite',740,690,24);lump(c,945,576,46,'quartz',3);lump(c,1045,576,46,'feld',14);tag(c,'석영·장석',995,664,'#fff',22,'#1b2634');label(c,'다른 특성 더 확인',995,706,'#cfd8e3',19,'center',700)}
+  if(s>=4)tag(c,'여러 특성 확인!',170,70,'#7cf29a',26);
+});
+
+/* ---------- 표지: 동굴 벽의 결정과 노랗게 반짝이는 두 돌 (어느 쪽이 금인지 보이지 않게 같은 모양·색) ---------- */
+function prism(c,x,y,w,h,a,col){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=CR2.shade(col,-.12,.93);c.beginPath();c.moveTo(-w/2,0);c.lineTo(-w/2,-h);c.lineTo(0,-h-w*.7);c.lineTo(0,0);c.closePath();c.fill();c.fillStyle=CR2.shade(col,.2,.93);c.beginPath();c.moveTo(0,0);c.lineTo(0,-h-w*.7);c.lineTo(w/2,-h);c.lineTo(w/2,0);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(-w/2,-h);c.lineTo(0,-h+w*.2);c.lineTo(w/2,-h);c.moveTo(0,-h+w*.2);c.lineTo(0,0);c.stroke();c.restore()}
+function glint(c,x,y,r){c.strokeStyle='rgba(255,250,210,.95)';c.lineWidth=3;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke();dot(c,x,y,r*.18,'#fff')}
+COVER=function(c,W,H,t){
+  c.fillStyle='#04070d';c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(1440,420,60,1440,420,900);g.addColorStop(0,'#4a3b30');g.addColorStop(.55,'#231b18');g.addColorStop(1,'#04070d');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(var i=0;i<130;i++){var x=940+hs(i)*1000,y=hs(i*3)*720,r=14+46*hs(i*5);c.fillStyle='rgba('+(70+40*hs(i*7)|0)+','+(56+30*hs(i*9)|0)+','+(46+26*hs(i*11)|0)+',.35)';c.beginPath();for(var k=0;k<7;k++){var a=k*TAU/7+hs(i+k),rd=r*(.7+.5*hs(i*13+k));k?c.lineTo(x+Math.cos(a)*rd,y+Math.sin(a)*rd*.7):c.moveTo(x+Math.cos(a)*rd,y+Math.sin(a)*rd*.7)}c.fill()}
+  [[1090,300,46,110,-.5,'#d6e6f0'],[1140,290,56,150,-.12,'#d6e6f0'],[1192,305,40,90,.35,'#d6e6f0'],[1660,230,50,120,-.2,'#8d63b5'],[1718,238,62,160,.16,'#8d63b5'],[1776,250,40,86,.55,'#8d63b5'],[1800,640,44,96,.3,'#e7e5da'],[1010,640,38,82,-.4,'#e7e5da']].forEach(function(p){prism(c,p[0],p[1],p[2],p[3],p[4],p[5])});
+  /* 바위 선반 */
+  c.fillStyle='#4a3c31';c.beginPath();c.moveTo(980,620);c.lineTo(1100,566);c.lineTo(1420,584);c.lineTo(1800,560);c.lineTo(1880,620);c.lineTo(1760,700);c.lineTo(1080,708);c.closePath();c.fill();c.fillStyle='#62503f';c.beginPath();c.moveTo(980,620);c.lineTo(1100,566);c.lineTo(1420,584);c.lineTo(1800,560);c.lineTo(1880,620);c.lineTo(1420,634);c.closePath();c.fill();
+  lump(c,1220,500,105,'gold',55);lump(c,1640,500,105,'gold',71);
+  glint(c,1170,440,20+10*Math.sin(t*3));glint(c,1272,524,14+8*Math.sin(t*3+2));glint(c,1592,446,20+10*Math.sin(t*3+4));glint(c,1696,520,14+8*Math.sin(t*3+1));
+  c.fillStyle='rgba(255,214,10,'+(.75+.2*Math.sin(t*2))+')';c.font='900 170px Pretendard Variable';c.textAlign='center';c.fillText('?',1430,520);
+  var sh=c.createLinearGradient(0,0,1100,0);sh.addColorStop(0,'rgba(4,7,13,1)');sh.addColorStop(.72,'rgba(4,7,13,.88)');sh.addColorStop(1,'rgba(4,7,13,0)');c.fillStyle=sh;c.fillRect(0,0,1100,H);
+};
+
+/* ---------- 정리 카드 ---------- */
+END=[
+ function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);granite(c,140,h/2,110,96,18);[['quartz',298],['feld',374],['biotite',456]].forEach(function(p,i){lump(c,p[1],h/2-20,36,p[0],CR2.seed(p[0]));label(c,M[p[0]].n,p[1],h/2+52,'#fff',21,'center',800)});arrow(c,232,h/2-4,262,h/2-12,'#ffd60a',4);label(c,'암석을 이루는 알갱이 = 광물',w/2,h-24,'#ffd60a',23,'center',900)},
+ function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);[['magnetite',0],['hematite',1],['biotite',2]].forEach(function(p){var x=90+p[1]*158;lump(c,x,70,42,p[0],CR2.seed(p[0]));plateS(c,x-66,135,132,96,p[0],p[1]*9+3);label(c,M[p[0]].sn,x,268,'#fff',22,'center',900)})},
+ function(c,w,h,t){c.fillStyle='#0d1520';c.fillRect(0,0,w,h);lump(c,90,110,52,'calcite',8);groove(c,104,116,4);label(c,'방해석에 흠집',90,215,'#fff',20,'center',800);lump(c,250,120,52,'calcite',8);bubbles(c,250,82,56,t,10);label(c,'염산에 거품',250,215,'#fff',20,'center',800);lump(c,412,100,48,'magnetite',31);clingClips(c,412,100,48);label(c,'클립이 붙음',412,215,'#fff',20,'center',800);label(c,'굳기 · 염산 반응 · 자성',w/2,h-30,'#ffd60a',23,'center',900)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="crust-games.js?v=20261222d1"></script>
+<script src="../../coverfx.js?v=20261222d1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261222d1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
