@@ -1147,7 +1147,7 @@ function loadCr(k) {
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222q1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222r1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1166,6 +1166,9 @@ export const SIMS = {
   'sim-cr-cool': crSim(3, 'createCool', '손잡이를 끌어 물 온도를 정하고, 녹인 스테아르산 접시를 물에 띄워요. 온도를 바꿔 여러 번 해 보고 결정 크기를 비교해요.'),
   'sim-cr-deep': crSim(3, 'createDeep', '마그마를 고르고, 덩어리를 위아래로 끌어 식을 곳을 정한 뒤 [식히기]를 눌러요. 얕은 곳과 깊은 곳을 비교해요.'),
   'sim-cr-class': crSim(3, 'createClass', '돋보기를 암석 위로 끌어 알갱이를 살펴보고, 암석을 색과 결정 크기에 맞는 칸에 놓아요.'),
+  'sim-cr-flow': crSim(4, 'createFlow', '섞인 퇴적물 바가지를 강물 위로 끌어 부어요. 아래 손잡이로 강물 빠르기를 바꿔 여러 번 해 보고, 알갱이가 쌓이는 곳을 비교해요.'),
+  'sim-cr-make': crSim(4, 'createMake', '퇴적물을 층층이 붓고, 손잡이를 위로 끌어 눌러 준 뒤 광물 성분이 녹은 물을 붓고 꺼내 봐요.'),
+  'sim-cr-kind': crSim(4, 'createKind', '돋보기로 알갱이를 살펴보고, 보안경·장갑을 착용해 묽은 염산도 떨어뜨린 뒤 암석을 알맞은 상자에 넣어요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
