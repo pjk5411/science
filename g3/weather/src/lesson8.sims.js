@@ -107,7 +107,7 @@ function thermo(c,x,y,h,u,col){rr(c,x-11,y,22,h,11,'rgba(255,255,255,.85)');rr(c
         dot(c,mx,my,5,'#ffcc80');c.strokeStyle='rgba(255,204,128,.7)';c.lineWidth=2;c.beginPath();c.moveTo(mx,my);c.lineTo(mx-Math.cos(ang)*20*sp,my-Math.sin(ang)*20*sp);c.stroke()});
       [0,1,2,3].forEach(function(k){var a=k*Math.PI/2+.4;arrow(c,x+Math.cos(a)*(R+6),yb+Math.sin(a)*(R+6),x+Math.cos(a)*(R+34),yb+Math.sin(a)*(R+34),'#ffb340',4)});
       thermo(c,760,140,200,1-.7*u,u>.6?'#64d2ff':'#ff6b6b');label(c,u>.6?'온도↓':'온도',760,100,'#fff',24,'center',900);
-      if(st>=3)tag(c,'단열 팽창',x,yb-R-24,'#ffb340',24)}
+      if(st>=3)tag(c,'단열 팽창',x,Math.max(30,yb-R-24),'#ffb340',24)}
     /* 응결핵과 물방울 */
     if(st>=4){var bx=880,by=420;rr(c,bx-80,by-120,300,300,18,'rgba(8,12,20,.8)');label(c,'크게 본 모습',bx+70,by-84,'#c7c7cc',20,'center',800);
       NUC.forEach(function(p,i){var nx=bx-40+p[0]*220,ny=by-50+p[1]*190,g=sm((t*.5)%1.4);dot(c,nx,ny,4+10*g,'rgba(191,230,255,.85)');dot(c,nx,ny,4,'#8d6e63')});

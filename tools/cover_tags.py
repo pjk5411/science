@@ -18,14 +18,35 @@ BLANK = ('<style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px
          'return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script>')
 
 
+# 번호 빈칸 전체 켬/끔. False 로 바꾸고 각 단원을 다시 빌드하면 빈칸이 모두 사라지고 정답이 굵은 글씨로 보인다.
+BLANKS_ON = True
+
+# 장면 그림(sims)이 BK 를 직접 쓰지 않는 차시용 자동 맞춤 (2026-12-22)
+#   ① 그림에는 빈칸을 빼고 센 단계 번호(열린 카드 수)를 넘겨 그림이 밀리지 않게 하고
+#   ② 아직 열지 않은 정답이 같은 장면 캔버스 글자에 있으면 ①②③ 번호로 가린다(data-nomask 를 단 빈칸은 가리지 않음).
+BKAUTO = ('<script id="bkauto">window.BKREG=function(id,sc,o){if(!sc.querySelector(".blank.bk"))return;var f=o.step||function(){},ls=-1,lt=-1;'
+          'o.step=function(s,i){var b=BK(id,s),same=b.st===lt&&s>ls;ls=s;lt=b.st;'
+          'sc._bk=[].map.call(sc.querySelectorAll(".blank.bk:not([data-nomask])"),function(e){var n=e.querySelector(".no").textContent;return b.ok(n)?null:[e.querySelector(".ans").textContent,String.fromCharCode(9311+ +n)]}).filter(Boolean);'
+          'if(!same)f.call(o,b.st,i)}};'
+          '(function(P){function m(c,s){var v=c.canvas,k;if(v._sc===undefined&&v.isConnected)v._sc=v.closest("section.scene");k=v._sc&&v._sc._bk;if(k&&k.length){s=String(s);k.forEach(function(a){s=s.split(a[0]).join(a[1])})}return s}'
+          '["fillText","strokeText","measureText"].forEach(function(n){var g=P[n];P[n]=function(s){var a=[].slice.call(arguments);a[0]=m(this,s);return g.apply(this,a)}})})(CanvasRenderingContext2D.prototype)</script>')
+REG = "if(s)s._sim=o}"
+
+
 def add(html, v):
-    html = html.replace(HEAD, '').replace(BLANK, '')
+    html = html.replace(HEAD, '').replace(BLANK, '').replace(BKAUTO, '')
+    if not BLANKS_ON:
+        html = re.sub(r'<span class="blank bk"[^>]*><i class="no">\d+</i><b class="ans">(.*?)</b></span>', r'<b>\1</b>', html)
+    auto = 'class="blank bk"' in html and 'BK(scId' not in html
+    if auto:
+        assert html.count(REG) == 1
+        html = html.replace(REG, "if(s){s._sim=o;if(window.BKREG)BKREG(id,s,o)}}")
     html = re.sub(r'<script src="\.\./\.\./coverfx\.js\?v=[0-9a-z]+"></script>\n', '', html)
     tag = '<script type="module" src="../../live-tv.js'
     i = html.rindex(tag)
     html = html[:i] + '<script src="../../coverfx.js?v=%s"></script>\n' % v + html[i:]
     html = ink_tag(html)
-    return html.replace('</head>', HEAD + (BLANK if 'class="blank bk"' in html else '') + '</head>', 1)
+    return html.replace('</head>', HEAD + (BLANK if 'class="blank bk"' in html else '') + (BKAUTO if auto else '') + '</head>', 1)
 
 
 def ink_tag(html):
