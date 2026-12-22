@@ -208,6 +208,7 @@ export const UNITS = [
       { id: 'crust-2', n: 2, title: '광물의 특성', std: ['9과09-02'], page: 'lesson2.html' },
       { id: 'crust-3', n: 3, title: '화성암', std: ['9과09-03'], page: 'lesson3.html' },
       { id: 'crust-4', n: 4, title: '퇴적암', std: ['9과09-03'], page: 'lesson4.html' },
+      { id: 'crust-5', n: 5, title: '변성암과 암석의 쓰임', std: ['9과09-02', '9과09-03'], page: 'lesson5.html' },
     ],
   },
   {

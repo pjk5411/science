@@ -1140,14 +1140,14 @@ function loadLf(k) {
 // 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
 const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
-/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
 function loadCr(k) {
   if (window['CR' + k]) return Promise.resolve();
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222r1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222s2';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1169,6 +1169,10 @@ export const SIMS = {
   'sim-cr-flow': crSim(4, 'createFlow', '섞인 퇴적물 바가지를 강물 위로 끌어 부어요. 아래 손잡이로 강물 빠르기를 바꿔 여러 번 해 보고, 알갱이가 쌓이는 곳을 비교해요.'),
   'sim-cr-make': crSim(4, 'createMake', '퇴적물을 층층이 붓고, 손잡이를 위로 끌어 눌러 준 뒤 광물 성분이 녹은 물을 붓고 꺼내 봐요.'),
   'sim-cr-kind': crSim(4, 'createKind', '돋보기로 알갱이를 살펴보고, 보안경·장갑을 착용해 묽은 염산도 떨어뜨린 뒤 암석을 알맞은 상자에 넣어요.'),
+  'sim-cr-press': crSim(5, 'createPress', '누름판을 끌어 색점토를 눌러요. 위아래와 양옆, 두 방향에서 눌러 알갱이 모양을 비교해요.'),
+  'sim-cr-deep2': crSim(5, 'createDeep', '암석을 끌어 땅속에 놓고 오랜 시간이 지나길 기다려요. 깊이를 바꿔 어떻게 변하는지 비교해요.'),
+  'sim-cr-sort3': crSim(5, 'createSort', '돋보기로 살펴보고 보안경·장갑을 착용해 묽은 염산도 떨어뜨린 뒤, 암석을 알맞은 상자에 넣어요.'),
+  'sim-cr-use': crSim(5, 'createUse', '재료를 끌어 알맞은 물건에 놓아요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
