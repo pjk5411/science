@@ -55,6 +55,10 @@ sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 # 실험 core(src/crN-core.js, 전역 CRN)는 sims 에서 그 이름을 쓸 때만 넣는다
 core = ''.join((SRC / f'cr{k}-core.js').read_text(encoding='utf-8') + '\n'
                for k in range(1, 20) if (SRC / f'cr{k}-core.js').exists() and re.search(rf'\bCR{k}\b', sims))
+# 정밀 그림 도구(src/cr-art.js, 전역 CRA)와 세계 해안선(src/cr-world.js, 전역 CRW): core 나 sims 가 CRA 를 쓸 때만 앞에 넣는다
+ART = (SRC / 'cr-world.js').read_text(encoding='utf-8') + '\nwindow.CRW=CRW;\n' + (SRC / 'cr-art.js').read_text(encoding='utf-8') + '\nwindow.CRA=CRA;\n'
+if 'CRA.' in core or 'CRA.' in sims:
+    core = ART + core
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (지권의 변화 단원 게임 모음 crust-games.js)
@@ -77,8 +81,9 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); im
 out = cover_tags.add(out, V)
 (R / 'g2' / 'crust' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('crust/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
-for _f in SRC.glob('*-core.js'):
-    (R / 'g2' / 'crust' / _f.name).write_text(_f.read_text(encoding='utf-8'), encoding='utf-8')
+for _f in SRC.glob('cr[0-9]*-core.js'):
+    _t = _f.read_text(encoding='utf-8')
+    (R / 'g2' / 'crust' / _f.name).write_text((ART + _t) if 'CRA.' in _t else _t, encoding='utf-8')
 
 # ---------- 게임 모음 crust-games.js = 공통 엔진(앞) + src/games/*.js + 장면 연결(뒤) ----------
 _G = sorted((SRC / 'games').glob('*.js'))
@@ -88,7 +93,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '여행지 풍경에서 지구를 이루는 것을 지권·수권·기권·생물권·외권으로 나누기(빙하·지하수·사람), 현상 카드로 지구계 요소 사이의 상호작용 잇기, 시추·화산 분출물·지진파로 지구 속을 알아내는 방법, 탐사 장치를 끌어 지구 중심까지 내려가며 층·깊이·상태 찾기(대륙·해양 지각, 실제 비율), 지권의 층상 구조 · 게임 깊이 조준(손맛 조준) · 서술 삶은 달걀과 지권 · 도전 시추공을 1 m 지구에 그리면 · 정리 카드', 2: '암석 속 알갱이(광물·조암 광물), 조흔판에 긁어 색과 조흔색 비교(색이 여러 가지인 석영), 석영과 방해석을 서로 문지르고 가루 닦아 굳기 비교(다이아몬드는 깨질 수 있음), 보안경·장갑을 쓰고 염산 반응과 클립으로 자성 확인, 특성으로 광물 구별하기 · 게임 광물 수사대(사건 추리) · 서술 금과 황철석 · 도전 다이아몬드와 굳기 · 정리 카드'}
+DESC = {1: '여행지 풍경에서 지구를 이루는 것을 지권·수권·기권·생물권·외권으로 나누기(빙하·지하수·사람), 현상 카드로 지구계 요소 사이의 상호작용 잇기, 시추·화산 분출물·지진파로 지구 속을 알아내는 방법, 탐사 장치를 끌어 지구 중심까지 내려가며 층·깊이·상태 찾기(대륙·해양 지각, 실제 비율), 지권의 층상 구조 · 게임 지구 속 봉인 풀기(반 협동 보스전) · 서술 삶은 달걀과 지권 · 도전 시추공을 1 m 지구에 그리면 · 정리 카드', 2: '암석 속 알갱이(광물·조암 광물), 조흔판에 긁어 색과 조흔색 비교(색이 여러 가지인 석영), 석영과 방해석을 서로 문지르고 가루 닦아 굳기 비교(다이아몬드는 깨질 수 있음), 보안경·장갑을 쓰고 염산 반응과 클립으로 자성 확인, 특성으로 광물 구별하기 · 게임 광물 수사대(사건 추리) · 서술 금과 황철석 · 도전 다이아몬드와 굳기 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'crust' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
