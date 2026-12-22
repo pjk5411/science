@@ -33,10 +33,10 @@ try{
 var TAU=6.28318;
 function cl1(v,a,b){return Math.max(a,Math.min(b,v))}
 function concept1(scId,cvId,draw){
-  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
-  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t);c.restore()}
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return true};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
   function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
-  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;t0=0;frame(0)}});
+  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=BK(scId,s),same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
 }
 /* 움직이지 않는 세포 그림은 한 번만 그려 두고 다시 씀 */
 var CA1={};
@@ -67,13 +67,13 @@ concept1('sc-parts','#partsCv',function(c,W,H,st,t){
   if(s===5){lead(c,P.x+P.w/2,P.y+10,P.x+P.w/2,118,'세포벽','#ffd60a');tag(c,'동물 세포에는 없어요',A.x,660,'#ff9f8a',30)}
 });
 /* ---------- 개념: 엽록체가 없는 식물 세포 ---------- */
-concept1('sc-onion','#onionCv',function(c,W,H,st,t){
+concept1('sc-onion','#onionCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st);
   label(c,'잎의 세포',290,80,'#d5ecb0',34,'center',900);put(c,'ol',60,120,460,460,function(q){LF2.plant(q,10,10,440,440,{t:30})});
   if(s>=2){label(c,'양파 표피세포',830,80,'#ffb0ba',34,'center',900);put(c,'oo',600,120,460,460,function(q){LF2.plant(q,10,10,440,440,{t:30,noChl:true})})}
   if(s===1)tag(c,'엽록체가 있어요',290,660,'#7cf29a',32);
   if(s===2)tag(c,'엽록체가 없어요',830,660,'#ffd60a',32);
-  if(s===3){var p=.5+.5*Math.sin(t*3);[60,600].forEach(function(x){c.strokeStyle='rgba(255,214,10,'+(.4+.6*p)+')';c.lineWidth=7;c.beginPath();c.roundRect(x+4,124,452,452,56);c.stroke()});tag(c,'둘 다 세포벽이 있는 식물 세포',W/2,660,'#ffd60a',34)}
+  if(s===3){var p=.5+.5*Math.sin(t*3);[60,600].forEach(function(x){c.strokeStyle='rgba(255,214,10,'+(.4+.6*p)+')';c.lineWidth=7;c.beginPath();c.roundRect(x+4,124,452,452,56);c.stroke()});tag(c,ok(4)?'둘 다 세포벽이 있는 식물 세포':'노란 테두리는 무엇일까요?',W/2,660,'#ffd60a',34)}
 });
 /* ---------- 개념: 모양과 일 ---------- */
 concept1('sc-shape','#shapeCv',function(c,W,H,st,t){

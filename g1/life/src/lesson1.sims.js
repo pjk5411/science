@@ -34,10 +34,10 @@ try{
 var TAU=6.28318;
 function cl1(v,a,b){return Math.max(a,Math.min(b,v))}
 function concept1(scId,cvId,draw){
-  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
-  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t);c.restore()}
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return true};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
   function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
-  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;t0=0;frame(0)}});
+  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=BK(scId,s),same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
 }
 /* 움직이지 않는 세포 그림은 한 번만 그려 두고 다시 씀 */
 var CA1={};
@@ -79,13 +79,13 @@ var OW=[0,0],ON=[0,0],OB1=[0,0];
 var CB=(function(){var k=CK[4],P=LF1.cheekPts(k[3],k[2]*1.62),b=null;P.forEach(function(p,i){var q=P[(i+1)%P.length],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];if(!b||m[1]>b[1])b=m});return [256+k[0]+b[0],256+k[1]+b[1]]})();
 (function(){var i=2,j=0,RW=66,h=LF1.hs,h2=function(a,b){return h(a*157.31+b*311.7+.37)},yb=function(i,x){return i*RW+(h(i*1.31)-.5)*14+5*Math.sin(x/260+i*1.7)+3*Math.sin(x/97+i*2.9)},xe=function(i,j){return j*290+h(i*2.17)*290+(h2(i,j)-.5)*110},sl=(h2(i+40,j)-.5)*60;
   var a=xe(i,j),b=xe(i,j+1),fx=.2+.6*h2(i+11,j),fy=h2(i+23,j)<.5?.3:.68,nx=a+sl*fy+(b-a)*fx,ny=yb(i,nx)+RW*fy;OW=[nx+18,ny-14];ON=[256+18*512/316,256-14*512/316];var bx=OW[0]-84,by=yb(i-1,bx);OB1=[256-(bx-OW[0])*512/316,256-(by-OW[1])*512/316]})();
-concept1('sc-comp','#compCv',function(c,W,H,st,t){
+concept1('sc-comp','#compCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st),L=30,R=578,Y=96,k=s===4;
   [[L,'cheek','입안 상피세포','#9fc4ff'],[R,'onion','양파 표피세포','#ffb0ba']].forEach(function(p,i){
     if(k){c.save();c.beginPath();c.arc(p[0]+256,Y+256,256,0,TAU);c.clip();put(c,p[1]+0,p[0],Y,512,512,function(q){(i?onionView:cheekView)(q,0)});var u=.5-.5*Math.cos(cl1((t%7)/2.4,0,1)*3.14159);c.beginPath();c.rect(p[0],Y,512*u,512);c.clip();c.clearRect(p[0],Y,512,512);put(c,p[1]+1,p[0],Y,512,512,function(q){(i?onionView:cheekView)(q,1)});c.restore();if(u>.02&&u<.98){c.strokeStyle='#ffd60a';c.lineWidth=4;var hh=Math.sqrt(Math.max(0,1-Math.pow(2*u-1,2)))*256;c.beginPath();c.moveTo(p[0]+512*u,Y+256-hh);c.lineTo(p[0]+512*u,Y+256+hh);c.stroke()}}
     else put(c,p[1]+1,p[0],Y,512,512,function(q){(i?onionView:cheekView)(q,1)});
     ring(c,p[0]+256,Y+256,256);label(c,p[2],p[0]+256,58,p[3],34,'center',900)});
-  if(s===1){var n=cheekNuc();lead(c,L+n[0],Y+n[1],L+256,Y+560,'핵','#ffd60a');lead(c,R+ON[0],Y+ON[1],R+256,Y+560,'핵','#ffd60a');
+  if(s===1){var n=cheekNuc();lead(c,L+n[0],Y+n[1],L+256,Y+560,ok(1)?'핵':'①','#ffd60a');lead(c,R+ON[0],Y+ON[1],R+256,Y+560,ok(1)?'핵':'①','#ffd60a');
     lead(c,L+CB[0],Y+CB[1],L+96,Y+592,'세포의 경계','#7cf29a','#1f9d4d');lead(c,R+OB1[0],Y+OB1[1],R+424,Y+592,'세포의 경계','#7cf29a','#1f9d4d')}
   if(s===2){tag(c,'모양이 제각각',L+256,664,'#ffd60a',30);tag(c,'길쭉하고 비슷한 모양',R+256,664,'#ffd60a',30)}
   if(s===3){tag(c,'흩어져 보여요',L+256,664,'#ffd60a',30);tag(c,'빈틈없이 나란히',R+256,664,'#ffd60a',30)}
@@ -96,7 +96,7 @@ concept1('sc-comp','#compCv',function(c,W,H,st,t){
 function brickW(c,x,y,w,h){c.save();c.beginPath();c.roundRect(x,y,w,h,16);c.clip();c.fillStyle='#d9c9b8';c.fillRect(x,y,w,h);for(var r=0;r<h/44+1;r++)for(var k=-1;k<w/96+1;k++){c.fillStyle=['#b5573f','#a94c37','#c0634a'][(r*3+k*5+30)%3];c.fillRect(x+4+k*96+(r%2)*48,y+4+r*44,90,38)}c.restore()}
 function tissueW(c,x,y,w,h,key,sz){put(c,key,x,y,w,h,function(q){q.save();q.beginPath();q.roundRect(0,0,w,h,16);q.clip();q.fillStyle='#c9756d';q.fillRect(0,0,w,h);LF1.meshCells(0,0,w,h,sz||34,0).forEach(function(m){LF1.tissue(q,m)});q.restore()})}
 function onionW(c,x,y,w,h,key,k){put(c,key,x,y,w,h,function(q){q.save();q.beginPath();q.roundRect(0,0,w,h,16);q.clip();q.fillStyle='#f3f0df';q.fillRect(0,0,w,h);q.scale(k,k);LF1.onion(q,0,0,w/k,h/k,Math.max(k,.7),1);q.restore()})}
-concept1('sc-cell','#cellCv',function(c,W,H,st,t){
+concept1('sc-cell','#cellCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st);
   if(s===1){tissueW(c,30,90,515,540,'ts1');onionW(c,575,90,515,540,'on1',.86);label(c,'사람 · 볼 안쪽 표면',288,58,'#ffd0c8',32,'center',900);label(c,'양파 · 표피',832,58,'#e4ecc8',32,'center',900);tag(c,'모두 세포로 이루어져 있어요',W/2,700,'#ffd60a',34)}
   else if(s===2){brickW(c,30,90,515,540);tissueW(c,575,90,515,540,'ts1');label(c,'벽돌',288,58,'#ffb4a8',32,'center',900);label(c,'세포',832,58,'#7cf29a',32,'center',900);
@@ -106,7 +106,7 @@ concept1('sc-cell','#cellCv',function(c,W,H,st,t){
   else if(s===3){put(c,'bigck',30,70,520,560,function(q){q.fillStyle='#eeede2';q.beginPath();q.roundRect(0,0,520,560,18);q.fill();LF1.cheekCell(q,260,285,196,5.2,1)});
     put(c,'bigon',570,70,520,560,function(q){q.save();q.beginPath();q.roundRect(0,0,520,560,18);q.clip();q.fillStyle='#f3f0df';q.fillRect(0,0,520,560);bigOnion(q,false);q.restore()});
     label(c,'입안 상피세포',290,50,'#9fc4ff',30,'center',900);label(c,'양파 표피세포',830,50,'#ffb0ba',30,'center',900);
-    tag(c,'둘 다 세포막으로 둘러싸여 있어요',W/2,700,'#ffd60a',34)}
+    tag(c,ok(2)?'둘 다 세포막으로 둘러싸여 있어요':'둘 다 무엇으로 둘러싸여 있을까요?',W/2,700,'#ffd60a',34)}
   else{put(c,'zoom',60,70,1000,570,function(q){q.save();q.beginPath();q.roundRect(0,0,1000,570,18);q.clip();q.fillStyle='#fbf3ea';q.fillRect(0,0,1000,570);
       /* 두 세포가 맞닿은 곳: 세포질 | 세포막 | 세포벽 | 세포벽 | 세포막 | 세포질 */
       q.fillStyle='#f6cdd0';q.fillRect(0,0,1000,212);q.fillRect(0,358,1000,212);q.fillStyle='#c9d49a';q.fillRect(0,226,1000,118);q.strokeStyle='#8fa05c';q.lineWidth=2;for(var i=0;i<34;i++){q.beginPath();q.moveTo(i*32-40,226);q.lineTo(i*32+20,344);q.stroke()}

@@ -7,14 +7,25 @@ HEAD = ('<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwai
         '@keyframes cvwait{to{opacity:1}}</style>')   # 줄바꿈 없음: 열·태양계 빌드가 틀을 줄 번호로 읽는다
 
 
+# 설명 카드 속 번호 빈칸(<span class="blank bk">)의 모양과, 그림이 쓰는 도구 window.BK (2026-12-22)
+# stepFix 가 빈칸 정답을 다음 단계로 나누면 단계 번호가 밀리므로, 그림은 BK(장면id, 단계) 로
+#   .st = 열린 설명 카드 수(그림의 예전 단계 번호), .ok(n) = 빈칸 n 이 열렸는지 를 읽는다.
+BLANK = ('<style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}'
+         '.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style>'
+         '<script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};'
+         'c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});'
+         'c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});'
+         'return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script>')
+
+
 def add(html, v):
-    html = html.replace(HEAD, '')
+    html = html.replace(HEAD, '').replace(BLANK, '')
     html = re.sub(r'<script src="\.\./\.\./coverfx\.js\?v=[0-9a-z]+"></script>\n', '', html)
     tag = '<script type="module" src="../../live-tv.js'
     i = html.rindex(tag)
     html = html[:i] + '<script src="../../coverfx.js?v=%s"></script>\n' % v + html[i:]
     html = ink_tag(html)
-    return html.replace('</head>', HEAD + '</head>', 1)
+    return html.replace('</head>', HEAD + (BLANK if 'class="blank bk"' in html else '') + '</head>', 1)
 
 
 def ink_tag(html):
