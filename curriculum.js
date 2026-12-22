@@ -117,6 +117,7 @@ export const UNITS = [
       { id: 'life-3', n: 3, title: '생물의 구성 단계', std: ['9과02-02'], page: 'lesson3.html' },
       { id: 'life-4', n: 4, title: '변이와 생물다양성', std: ['9과02-03'], page: 'lesson4.html' },
       { id: 'life-5', n: 5, title: '생물 분류와 종', std: ['9과02-04'], page: 'lesson5.html' },
+      { id: 'life-6', n: 6, title: '생물의 5계', std: ['9과02-04'], page: 'lesson6.html' },
     ],
   },
   {

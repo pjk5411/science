@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 5차시 「생물 분류와 종」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222u1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261223f1';
 
 export const LESSON_ID = 'life-5';
 export const LESSON_TITLE = '생물 분류와 종';
