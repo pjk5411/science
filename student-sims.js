@@ -1123,7 +1123,26 @@ function loadPr(k) {
 }
 const prSim = (k, make, hint) => rxSim(k, make, hint, () => loadPr(k).then(() => window['PR' + k]));
 
+/* 1학년 생물의 구성과 다양성 : 1차시 표본 만들기 · 현미경 관찰 · 왜 낱개로 보였을까 (lf1-core.js → window.LF1) · 교사 화면과 같은 core 를 씀 */
+const LF_LOAD = {};
+function loadLf(k) {
+  if (window['LF' + k]) return Promise.resolve();
+  if (!LF_LOAD[k]) {
+    LF_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261222b1';
+      sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return LF_LOAD[k];
+}
+const lfSim = (k, make, hint) => rxSim(k, make, hint, () => loadLf(k).then(() => window['LF' + k]));
+
 export const SIMS = {
+  'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
+  'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
+  'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
