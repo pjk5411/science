@@ -137,7 +137,7 @@ lab('sc-ql',{init:function(){return {c:[1,0,1,1],hist:[]}},
     cells(c,S,190,false);
     var X0=420,WD=620,lx=X0+WD*.75;tx(c,'고전 한계 75%',lx,350,25,'#FFD60A');c.setLineDash([8,8]);ln(c,lx,358,lx,672,'#FFD60A',3);c.setLineDash([]);
     if(!n)tx(c,'결과 막대가 여기에 쌓여요',560,500,30,'#636366');
-    S.hist.forEach(function(h,i){var y=364+i*62;fitTx(c,h.t,30,y+34,380,25,'#d2d9e4','left');bar(c,X0,y+8,WD,30,h.r,h.r>.755?'#ff6b60':'#2997ff');tx(c,Math.round(h.r*100)+'%',1090,y+36,30,'#f5f5f7','right')});
+    S.hist.forEach(function(h,i){var y=364+i*62;fitTx(c,h.t,30,y+34,380,25,'#d2d9e4','left');bar(c,X0,y+8,WD,30,h.r,h.r>.795?'#ff6b60':'#2997ff');tx(c,Math.round(h.r*100)+'%',1090,y+36,30,'#f5f5f7','right')});
     note(c,'답안지 모형 모의계산')},
   done:function(S){return (S.runs||0)>=3}});
 
@@ -162,6 +162,86 @@ lab('sc-qq',{init:function(){return {runs:0,res:null,T:9}},
     if(!R)tx(c,'아직 보내지 않았어요',560,360,30,'#636366');
     note(c,'양자역학 예측대로 만든 모의실험 · 이 상태와 설정에서의 값')},
   done:function(S){return S.runs>=2}});
+
+/* p · 답안지 모형이 지키는 세 가지 약속 (카드를 눌러 어기면 어떻게 되는지 따져 보기) */
+var PRM=[['① 미리 정해져 있다','재기 전에 이미 답이|정해져 있어요','① 미리 정해짐을 어기면','재는 순간에야 답이 정해져요 → 답안지 모형이 아니에요'],
+ ['② 멀리서 서로 몰라요','한쪽의 선택이 다른 쪽|결과에 영향을 주지 않아요','② 서로 모름을 어기면','B가 A의 설정을 알면 칸을 바꿔 네 조건을 모두 맞출 수 있어요'],
+ ['③ 설정은 자유 선택','판 각도는 답안지와|상관없이 골라요','③ 자유 선택을 어기면','답안지에 맞는 설정만 골라지면 늘 잘 맞는 조합만 나와요']];
+function pOpen(S,i){if(!S.open[i]){S.open[i]=1;S.order.push(i)}S.last=i}
+lab('sc-qp',{init:function(){return {open:{},order:[],last:-1}},
+  act:function(a,S){pOpen(S,(+a.slice(1))-1)},
+  grab:function(S,x,y){var i=Math.floor((x-20)/365);if(y>=190&&y<=400&&i>=0&&i<3&&(x-20)-i*365<350)pOpen(S,i);return false},drag:function(){},
+  draw:function(c,S){var n=S.order.length;
+    if(!n)guide(c,'① 답안지 모형이 맞으려면 세 약속이 필요해요','「몰래 정한 답」 모형은 이 세 가지를 당연하게 깔고 있어요','카드를 누르거나 「어기면?」 버튼을 눌러 봐요');
+    else if(n<3)guide(c,'② 약속을 어기면 어떻게 될까? ('+n+'/3)','어긴 결과가 아래 기록에 쌓여요','남은 약속도 눌러 봐요');
+    else guide(c,'③ 세 약속을 지키는 설명이면 75% 한계가 적용돼요','하나라도 어기면 한계는 없어져요','그래서 이 약속들이 중요해요');
+    for(var i=0;i<3;i++){var x=20+i*365,y=190,op=S.open[i],col=i===S.last?'#FFD60A':op?'#8a7a2a':'#3a4a60';
+      box(c,x,y,350,200,'#111a26',16);ring0(c,x,y,350,200,col);fitTx(c,PRM[i][0],x+175,y+54,325,32,'#f5f5f7');
+      PRM[i][1].split('|').forEach(function(t,k){fitTx(c,t,x+175,y+108+k*38,325,27,'#d2d9e4')});
+      tx(c,op?'따져 봤어요':'눌러서 어기면?',x+175,y+182,24,op?'#30D158':'#2997ff')}
+    tx(c,'따져 본 기록',40,446,28,'#d2d9e4','left');
+    if(!n)tx(c,'아직 따져 보지 않았어요',560,580,30,'#636366');
+    S.order.forEach(function(i,k){var y=462+k*80;box(c,20,y,1080,72,'#111a26',12);ring0(c,20,y,1080,72,'#6b5d1a');
+      fitTx(c,PRM[i][2],36,y+30,1040,28,'#FFD60A','left');fitTx(c,PRM[i][3],36,y+60,1040,26,'#f5f5f7','left')});
+    note(c,'답안지 모형이 깔고 있는 약속 · 설명 장면')},
+  done:function(S){return S.order.length>=3}});
+
+/* k · 더 똑똑한 답안지: 세 약속을 지키는 방법은 75% 이하, 약속을 어기면 100% */
+var KL={a1:'주사위로 칸 정하기',a2:'가장 좋은 답안지 하나',a3:'좋은 답안지 12가지 섞기',x1:'반칙: B가 A 설정을 안다',x2:'반칙: 설정을 답안지에 맞춤'};
+function kRun(a){var n=1600,w=0,good=[];
+  for(var k=0;k<16;k++){var cc=[k&1,(k>>1)&1,(k>>2)&1,(k>>3)&1];if(hitsOf(cc)===3)good.push(cc)}
+  var best=good[0];
+  var ok=[[0,0],[0,1],[1,0],[1,1]].filter(function(p){return (best[p[0]]===best[2+p[1]])===!!TG[p[0]][p[1]]});
+  for(var t=0;t<n;t++){var i=Math.random()<.5?0:1,j=Math.random()<.5?0:1,hit;
+    if(a==='a1'){var cc2=[0,1,2,3].map(function(){return Math.random()<.5?1:0});hit=(cc2[i]===cc2[2+j])===!!TG[i][j]}
+    else if(a==='a2'){hit=(best[i]===best[2+j])===!!TG[i][j]}
+    else if(a==='a3'){var g=good[Math.floor(Math.random()*good.length)];hit=(g[i]===g[2+j])===!!TG[i][j]}
+    else if(a==='x1'){var A=Math.random()<.5,B=TG[i][j]?A:!A;hit=(A===B)===!!TG[i][j]}
+    else{var p=ok[Math.floor(Math.random()*ok.length)];hit=(best[p[0]]===best[2+p[1]])===!!TG[p[0]][p[1]]}
+    if(hit)w++}
+  return w/n}
+lab('sc-qk',{init:function(){return {hist:[],nn:{},nf:{},T:9,last:''}},
+  act:function(a,S){var r=kRun(a);S.hist.push({a:a,r:r,e:2*Math.sqrt(r*(1-r)/1600)});if(S.hist.length>5)S.hist.shift();
+    if(a[0]==='a')S.nn[a]=1;else S.nf[a]=1;S.last=a;S.T=0},
+  grab:function(){return false},drag:function(){},
+  draw:function(c,S,t,dt){S.T+=dt;var f=Math.min(1,S.T/1),n1=Object.keys(S.nn).length,n2=Object.keys(S.nf).length,L=S.hist.length&&S.hist[S.hist.length-1];
+    if(n1>=3&&n2>=1)guide(c,'③ 약속을 어기면 100%도 가능해요','세 약속을 지키는 방법은 모두 75% 근처(±우연 오차)에서 멈춰요','그래서 75% 한계는 세 약속을 지키는 설명에만 적용돼요');
+    else if(n1>=3)guide(c,'② 어떤 방법도 75%를 넘지 못했어요','이제 약속을 일부러 어겨 볼게요','반칙 스위치를 눌러 봐요');
+    else if(L)guide(c,'맞은 조건 평균 '+Math.round(L.r*100)+'%','75% 선과 비교해 봐요','다른 방법도 눌러 봐요 (방법 '+n1+'/3)');
+    else guide(c,'① 약속은 지키면서 더 똑똑한 답안지를 만들어 봐요','주사위, 가장 좋은 답안지, 섞기 — 75%를 넘을까?','세 가지를 눌러 막대를 쌓아 봐요');
+    var st=S.last[0]==='x'?(S.last==='x1'?1:2):-1;
+    for(var i=0;i<3;i++){var x=20+i*365,y=186,bad=i===st,ok=!!S.last;
+      box(c,x,y,350,86,'#111a26',14);ring0(c,x,y,350,86,bad?'#ff6b60':'#3a4a60');fitTx(c,PRM[i][0],x+175,y+36,325,28,'#f5f5f7');
+      if(ok)tx(c,bad?'어김':'지킴',x+175,y+72,26,bad?'#ff6b60':'#30D158')}
+    var X0=420,WD=540,lx=X0+WD*.75;tx(c,'고전 한계 75%',lx,322,25,'#FFD60A');c.setLineDash([8,8]);ln(c,lx,330,lx,640,'#FFD60A',3);c.setLineDash([]);
+    if(!S.hist.length)tx(c,'결과 막대가 여기에 쌓여요',560,470,30,'#636366');
+    S.hist.forEach(function(h,i){var y=346+i*58,last=i===S.hist.length-1,v=h.r*(last?f:1),foul=h.a[0]==='x';
+      fitTx(c,KL[h.a],30,y+32,380,25,foul?'#ffb060':'#d2d9e4','left');bar(c,X0,y+6,WD,30,v,foul?'#ff9f0a':'#2997ff');
+      tx(c,Math.round(h.r*100)+'%'+(h.e>.005?' ±'+Math.round(h.e*100):''),1090,y+34,28,'#f5f5f7','right')});
+    note(c,'모의실험 · 쌍 1600개씩')},
+  done:function(S){return Object.keys(S.nn).length>=3&&Object.keys(S.nf).length>=1}});
+
+/* r · 쌍 수를 늘리면: 오차 가로선은 줄고 막대는 75% 선 위 */
+lab('sc-qr',{init:function(){return {hist:[],sz:{},T:9}},
+  act:function(a,S){var n=+a.slice(1),m=n/4,ps=[],tot=0,v=0;
+    for(var i=0;i<2;i++)for(var j=0;j<2;j++){var w=0;for(var k=0;k<m;k++){var o=qmPair(SA[i],SB[j]);if((o[0]===o[1])===!!TG[i][j])w++}var p=w/m;ps.push(p);tot+=p;v+=p*(1-p)/m}
+    var r=tot/4;S.hist.push({n:n,r:r,e:2*Math.sqrt(v)/4});if(S.hist.length>5)S.hist.shift();S.sz[n]=1;S.T=0},
+  grab:function(){return false},drag:function(){},
+  draw:function(c,S,t,dt){S.T+=dt;var f=Math.min(1,S.T/1),ns=Object.keys(S.sz).length,L=S.hist.length&&S.hist[S.hist.length-1];
+    if(ns>=3)guide(c,'③ 쌍이 많을수록 흔들림이 줄어요','흔들리는 폭을 넘어서도 막대는 75% 선 위에 있어요','그래서 약 85%는 우연 때문만은 아니에요');
+    else if(L)guide(c,'맞은 비율 '+Math.round(L.r*100)+'% ±'+(Math.round(L.e*1000)/10)+'%p','막대 끝 가로선은 우연으로 흔들리는 폭이에요','다른 쌍 수도 눌러 봐요 ('+ns+'/3)');
+    else guide(c,'① 같은 실험을 쌍 수를 바꿔 해 봐요','쌍이 적으면 우연 때문에 결과가 조금 흔들릴 수 있어요','400쌍 · 1600쌍 · 6400쌍을 눌러 봐요');
+    var X0=420,WD=620,lo=.6,mp=function(v){return X0+WD*(v-lo)/(1-lo)},lx=mp(.75);
+    tx(c,'60%',X0,214,24,'#8e8e93');tx(c,'100%',X0+WD,214,24,'#8e8e93');tx(c,'고전 한계 75%',lx,214,25,'#FFD60A');
+    c.setLineDash([8,8]);ln(c,lx,224,lx,630,'#FFD60A',3);c.setLineDash([]);
+    if(!S.hist.length)tx(c,'결과 막대가 여기에 쌓여요',560,420,30,'#636366');
+    S.hist.forEach(function(h,i){var y=236+i*78,last=i===S.hist.length-1,v=lo+(h.r-lo)*(last?f:1),ex=mp(Math.min(1,h.r+h.e)),ex0=mp(h.r-h.e);
+      box(c,20,y,1080,66,'#111a26',12);tx(c,h.n+'쌍',36,y+44,30,'#f5f5f7','left');
+      box(c,X0,y+16,Math.max(30,mp(v)-X0),32,'#2997ff',16);
+      if(!last||f>=1){ln(c,ex0,y+32,ex,y+32,'#fff',4);ln(c,ex0,y+20,ex0,y+44,'#fff',4);ln(c,ex,y+20,ex,y+44,'#fff',4)}
+      tx(c,Math.round(h.r*100)+'% ±'+(Math.round(h.e*1000)/10),1090,y+44,28,'#f5f5f7','right')});
+    note(c,'양자역학 예측대로 만든 모의실험 · 가로선은 우연으로 흔들리는 폭(약 95%)')},
+  done:function(S){return Object.keys(S.sz).length>=3}});
 
 /* g · 한계 넘기: B 두 판의 각도를 맞춰 75%를 넘겨 보기 */
 var GBEST5=0,G5Y=440,G5X=[300,800];
