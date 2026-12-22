@@ -40,6 +40,9 @@ function concept2(scId,cvId,draw){
   frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
 }
 function backdrop(c,W,H){var g=c.createRadialGradient(W*.45,H*.3,40,W*.5,H*.55,W*.8);g.addColorStop(0,'#26374f');g.addColorStop(1,'#0a111b');c.fillStyle=g;c.fillRect(0,0,W,H)}
+/* 개념 화면 약속: 카드 하나 = 요소 하나, 그림에서 지금 그 부분만 밝게 (퍼지는 고리 · 나머지는 흐리게) */
+function pulse(c,x,y,r,t,col){for(var k=0;k<2;k++){var u=(t*.8+k*.5)%1;c.globalAlpha=(1-u)*.95;c.strokeStyle=col||'#ffd60a';c.lineWidth=6;c.beginPath();c.arc(x,y,r*(.82+.34*u),0,TAU);c.stroke()}c.globalAlpha=1}
+function spot(c,x,y,r){var g=c.createRadialGradient(x,y,r*.2,x,y,r*1.35);g.addColorStop(0,'rgba(255,226,120,.34)');g.addColorStop(1,'rgba(255,226,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.35,0,TAU);c.fill()}
 function name(c,k,x,y,px){tag(c,M[k].n,x,y,'#fff',px||28,'rgba(27,38,52,.95)')}
 function table(c,y,W,H){CRA.table(c,0,y,W,H-y);var g=c.createLinearGradient(0,y,0,H);g.addColorStop(0,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,y,W,H-y);c.fillStyle='rgba(255,230,190,.35)';c.fillRect(0,y,W,3)}
 function plateS(c,x,y,w,h,k,seed){CR2.plate(c,x,y,w,h);if(k)CR2.powder(c,x+w*.2,y+h*.68,x+w*.8,y+h*.34,k,seed||5)}
@@ -63,8 +66,9 @@ concept2('sc-rock','#rockCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st);
   if(s<=3){if(s===1){var k=760/460;c.save();c.translate(-150,0);c.scale(k,k);CRA.scene(c,t,{wind:false,flowerAt:[[170,0],[205,1],[240,2],[560,0],[600,1]]});c.restore()}else table(c,560,W,H);
     if(s===1){lump(c,610,500,205,'granite',5);tag(c,'암석',610,250,'#ffd60a',38);tag(c,'온통 한 가지 색일까?',560,724,'#fff',34)}
-    else{lump(c,250,440,180,'granite',5);var cx=760,cy=345,r=270;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.moveTo(290,388);c.lineTo(cx-r*.82,cy-r*.58);c.moveTo(300,470);c.lineTo(cx-r*.82,cy+r*.58);c.stroke();c.setLineDash([]);c.beginPath();c.arc(295,430,46,0,TAU);c.stroke();lens(c,cx,cy,r);
-      if(s===3){[['석영 · 반투명',430,60,640,230,'#46525f',0],['장석 · 분홍·흰색',890,60,860,250,'#8a5548',1],['흑운모 · 검은색',930,720,840,520,'#211d1a',3]].forEach(function(p){var q=grainSpot(cx,cy,r,p[3],p[4],p[6]);c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(p[1],p[2]+(p[2]<300?14:-42));c.lineTo(q[0],q[1]);c.stroke();dot(c,q[0],q[1],8,'#fff');dot(c,q[0],q[1],4,'#e0245e');tag(c,p[0],p[1],p[2],'#fff',28,p[5])});
+    else{c.globalAlpha=.5;lump(c,250,440,180,'granite',5);c.globalAlpha=1;var cx=760,cy=345,r=270;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([9,8]);c.beginPath();c.moveTo(290,388);c.lineTo(cx-r*.82,cy-r*.58);c.moveTo(300,470);c.lineTo(cx-r*.82,cy+r*.58);c.stroke();c.setLineDash([]);c.beginPath();c.arc(295,430,46,0,TAU);c.stroke();lens(c,cx,cy,r);
+      if(s===2)pulse(c,cx,cy,r+12,t);
+      if(s===3){[['석영 · 반투명',430,60,640,230,'#46525f',0],['장석 · 분홍·흰색',890,60,860,250,'#8a5548',1],['흑운모 · 검은색',930,720,840,520,'#211d1a',3]].forEach(function(p){var q=grainSpot(cx,cy,r,p[3],p[4],p[6]);c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(p[1],p[2]+(p[2]<300?14:-42));c.lineTo(q[0],q[1]);c.stroke();pulse(c,q[0],q[1],34,t);dot(c,q[0],q[1],8,'#fff');dot(c,q[0],q[1],4,'#e0245e');tag(c,p[0],p[1],p[2],'#fff',28,p[5])});
         tag(c,'알갱이 하나하나가 광물',270,700,'#ffd60a',30)}
       else tag(c,'색이 다른 알갱이가 모여 있어요',400,700,'#7cf29a',30)}}
   else{tag(c,ok(1)?'조암 광물 · 암석을 주로 이루는 광물':'암석을 주로 이루는 광물 여섯 가지',560,56,'#ffd60a',32);
@@ -76,12 +80,14 @@ concept2('sc-rock','#rockCv',function(c,W,H,st,t,ok){
 /* ---------- 개념 · 색과 조흔색 ---------- */
 concept2('sc-cstreak','#cstCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st);
-  if(s===1){tag(c,'색 · 눈에 보이는 색',560,58,'#ffd60a',34);
-    [['quartz',180,255,'밝은색'],['feld',420,255,'밝은색'],['biotite',690,255,'어두운색'],['hornblende',940,255,'어두운색'],['augite',310,555,'어두운색'],['olivine',800,555,'어두운색']].forEach(function(p){lump(c,p[1],p[2],105,p[0],CR2.seed(p[0]));name(c,p[0],p[1],p[2]+160);tag(c,p[3],p[1],p[2]-128,p[3]==='밝은색'?'#fff3b0':'#a9c2da',24)})}
-  else if(s===2){var u=cl1((t*.35)%1.35,0,1),x=260+u*600,y=520-u*210;CR2.plate(c,90,150,940,530);if(u>.02)CR2.powder(c,260,575,x,y+55,'hematite',5);lump(c,x,y,110,'hematite',CR2.seed('hematite'));
+  if(s<=2){tag(c,s===1?'색 · 눈에 보이는 색 — 밝은 광물':'색 · 눈에 보이는 색 — 어두운 광물',560,58,'#ffd60a',34);
+    [['quartz',180,232,1],['feld',420,232,1],['biotite',690,232,2],['hornblende',940,232,2],['augite',310,578,2],['olivine',800,578,2]].forEach(function(p){var on=p[3]===s;if(on)spot(c,p[1],p[2],130);c.globalAlpha=on?1:.22;lump(c,p[1],p[2],on?112:96,p[0],CR2.seed(p[0]));name(c,p[0],p[1],p[2]+150);if(on||s===2)tag(c,p[3]===1?'밝은색':'어두운색',p[1],p[2]-132,p[3]===1?'#fff3b0':'#a9c2da',26);c.globalAlpha=1})}
+  else if(s===3){var u=cl1((t*.35)%1.35,0,1),x=260+u*600,y=520-u*210;CR2.plate(c,90,150,940,530);if(u>.02)CR2.powder(c,260,575,x,y+55,'hematite',5);lump(c,x,y,110,'hematite',CR2.seed('hematite'));
     tag(c,'조흔판에 긁으면 광물 가루가 남아요',560,66,'#ffd60a',34);tag(c,ok(2)?'이 가루 색 = 조흔색':'이 가루 색을 무엇이라고 할까?',560,734,'#fff',30)}
-  else if(s===3){tag(c,'겉색은 모두 검게 보여도…',560,50,'#fff',32);
-    ['magnetite','hematite','biotite'].forEach(function(k,i){var x=200+i*360;lump(c,x,208,108,k,CR2.seed(k));name(c,k,x,362);arrow(c,x,392,x,452,'#ffd60a',7);plateS(c,x-150,470,300,200,k,i*9+3);tag(c,M[k].sn,x,728,k==='hematite'?'#ff9d86':'#fff',34)})}
+  else if(s<=6){tag(c,'겉색은 모두 검게 보여도…',560,50,'#fff',32);var cur=s-4;
+    ['magnetite','hematite','biotite'].forEach(function(k,i){var x=200+i*360,on=i===cur;if(on)spot(c,x,210,140);c.globalAlpha=i>cur?.2:on?1:.4;lump(c,x,208,on?118:100,k,CR2.seed(k));name(c,k,x,362);
+      if(i<=cur){arrow(c,x,392,x,452,'#ffd60a',7);var v=on?cl1(t*.8,0,1):1;CR2.plate(c,x-150,470,300,200);if(v>.03)CR2.powder(c,x-90,606,x-90+180*v,538-0,k,i*9+3);tag(c,M[k].sn,x,728,k==='hematite'?'#ff9d86':'#fff',on?38:30)}c.globalAlpha=1;
+      if(on){c.strokeStyle='#ffd60a';c.lineWidth=6;rr(c,x-158,462,316,218,24);c.stroke()}})}
   else{tag(c,'색이 여러 가지인 석영',560,50,'#fff',32);
     ['q0','q1','q2','q3','q4'].forEach(function(k,i){var x=130+i*215;lump(c,x,205,92,k,CR2.seed(k));tag(c,M[k].cn,x,355,'#fff',28,'rgba(27,38,52,.95)');arrow(c,x,380,x,440,'#ffd60a',6)});
     CR2.plate(c,30,462,1060,200);['q0','q1','q2','q3','q4'].forEach(function(k,i){var x=130+i*215;CR2.powder(c,x-70,615,x+70,515,k,i*7+2)});tag(c,'조흔색은 모두 흰색',560,730,'#ffd60a',36)}
@@ -98,7 +104,7 @@ concept2('sc-chard','#chdCv',function(c,W,H,st,t,ok){
   var s=Math.max(1,st);
   if(s===1){table(c,590,W,H);lump(c,720,450,210,'calcite',8);groove(c,700,420,Math.min(9,Math.floor((t*3)%12)));var x=470+Math.sin(t*3)*100;lump(c,x,330,140,'quartz',3);
     tag(c,'석영',x,160,'#fff',30,'rgba(27,38,52,.95)');tag(c,'방해석',880,668,'#fff',30,'rgba(27,38,52,.95)');tag(c,ok(3)?'긁힘에 얼마나 견딜까? → 굳기':'긁힘에 얼마나 견딜까?',560,58,'#ffd60a',34)}
-  else if(s===2){table(c,520,W,H);lump(c,295,370,185,'quartz',3);lump(c,830,380,205,'calcite',8);groove(c,830,350,12);name(c,'quartz',295,660,32);name(c,'calcite',830,660,32);
+  else if(s===2){table(c,520,W,H);spot(c,830,380,215);c.globalAlpha=.42;lump(c,295,370,185,'quartz',3);c.globalAlpha=1;lump(c,830,380,205,'calcite',8);groove(c,830,350,12);pulse(c,816,352,130,t);name(c,'quartz',295,660,32);name(c,'calcite',830,660,32);
     tag(c,'흠집 없음',295,100,'#7cf29a',34);tag(c,'흠집이 생김',830,100,'#ffb4a8',34);tag(c,'석영이 방해석보다 단단해요',560,736,'#ffd60a',34)}
   else if(s===3){var cx=560,cy=330,R=200;lump(c,560,640,250,'rock',9);saw(c,cx,cy,R,t*5);
     for(var j=0;j<28;j++){var u=(t*2.2+hs(j))%1;dot(c,600+u*300+hs(j)*40,535-Math.sin(u*3.14)*120*hs(j*3),4*(1-u)+1,j%2?'#ffd27a':'#fff2c0')}
@@ -126,17 +132,17 @@ concept2('sc-cacid','#cacCv',function(c,W,H,st,t,ok){
 /* ---------- 개념 · 특성으로 구별하기 ---------- */
 function box(c,x,y,w,h,line1,col){var g=c.createLinearGradient(0,y-h/2,0,y+h/2);g.addColorStop(0,col||'#2a3a50');g.addColorStop(1,'#141e2b');rr(c,x-w/2,y-h/2,w,h,18,g);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2.5;c.stroke();label(c,line1,x,y+11,'#fff',31,'center',900)}
 function link(c,x1,y1,x2,y2,s){arrow(c,x1,y1,x2,y2,'#93a9c0',6);if(s)tag(c,s,(x1+x2)/2,(y1+y2)/2+10,'#ffd60a',25)}
-concept2('sc-cid','#cidCv',function(c,W,H,st){
-  var s=Math.max(1,st);
-  box(c,560,52,310,76,'광물 조각');
-  link(c,480,94,330,176,'어두운색');link(c,640,94,860,176,'밝은색');
-  box(c,330,216,290,76,'어두운 광물');box(c,860,216,290,76,'밝은 광물');
-  if(s>=2){link(c,330,256,330,316);box(c,330,356,350,76,'클립에 붙을까?','#2b5078');link(c,190,396,125,486,'예');link(c,440,396,470,486,'아니요');
-    lump(c,128,572,82,'magnetite',CR2.seed('magnetite'));name(c,'magnetite',128,702,27);box(c,470,526,250,72,'조흔색은?','#2b5078');
-    link(c,400,564,352,628,'적갈색');link(c,540,564,590,628,'흰색');lump(c,352,676,52,'hematite',CR2.seed('hematite'));lump(c,592,676,56,'biotite',CR2.seed('biotite'));name(c,'hematite',352,744,23);name(c,'biotite',592,744,23)}
-  if(s>=3){link(c,860,256,860,316);box(c,860,356,360,76,'염산에 거품?','#6b342d');link(c,770,396,745,486,'예');link(c,950,396,995,486,'아니요');
-    lump(c,745,572,82,'calcite',8);name(c,'calcite',745,702,27);lump(c,948,568,62,'quartz',3);lump(c,1052,576,58,'feld',14);tag(c,'석영·장석',1000,678,'#fff',25,'rgba(27,38,52,.95)');label(c,'다른 특성 더 확인',962,724,'#dbe3ec',23,'center',700)}
-  if(s>=4)tag(c,'여러 특성 확인!',165,62,'#7cf29a',30);
+concept2('sc-cid','#cidCv',function(c,W,H,st,t){
+  var s=Math.max(1,st),all=s>=5;
+  function A(n){c.globalAlpha=(all||s===n)?1:.26}
+  if(!all){if(s===1)spot(c,560,150,330);else if(s===2)spot(c,200,520,210);else if(s===3)spot(c,480,630,230);else spot(c,870,520,270)}
+  A(1);box(c,560,52,310,76,'광물 조각');link(c,480,94,330,176,'어두운색');link(c,640,94,860,176,'밝은색');box(c,330,216,290,76,'어두운 광물');box(c,860,216,290,76,'밝은 광물');
+  if(s>=2){A(2);link(c,330,256,330,316);box(c,330,356,350,76,'클립에 붙을까?','#2b5078');link(c,190,396,125,486,'예');lump(c,128,572,s===2?96:82,'magnetite',CR2.seed('magnetite'));if(s===2)clingClips(c,128,572,92);name(c,'magnetite',128,702,27)}
+  if(s>=3){A(3);link(c,440,396,470,486,'아니요');box(c,470,526,250,72,'조흔색은?','#2b5078');link(c,400,564,352,628,'적갈색');link(c,540,564,590,628,'흰색');lump(c,352,676,52,'hematite',CR2.seed('hematite'));lump(c,592,676,56,'biotite',CR2.seed('biotite'));name(c,'hematite',352,744,23);name(c,'biotite',592,744,23)}
+  if(s>=4){A(4);link(c,860,256,860,316);box(c,860,356,360,76,'염산에 거품?','#6b342d');link(c,770,396,745,486,'예');link(c,950,396,995,486,'아니요');
+    lump(c,745,572,82,'calcite',8);if(s===4){foam(c,740,500,90,t);bubbles(c,740,502,90,t,16)}name(c,'calcite',745,702,27);lump(c,948,568,62,'quartz',3);lump(c,1052,576,58,'feld',14);tag(c,'석영·장석',1000,678,'#fff',25,'rgba(27,38,52,.95)');label(c,'다른 특성 더 확인',962,724,'#dbe3ec',23,'center',700)}
+  c.globalAlpha=1;
+  if(all)tag(c,'여러 특성 확인!',165,62,'#7cf29a',30);
 });
 
 /* ---------- 표지: 동굴 벽의 결정과 노랗게 반짝이는 두 돌 (어느 쪽이 금인지 보이지 않게 같은 모양·색) ---------- */
