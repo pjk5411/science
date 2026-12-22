@@ -1,5 +1,5 @@
 // 물질의 상태 변화 8차시 「열의 이용·정리」에서 학생 기기로 보내는 활동과 정답 (g1/state/tools/build_state.py 가 g1/state/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261220t';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261222f1';
 
 export const LESSON_ID = 'state-8';
 export const LESSON_TITLE = '물질의 상태 변화 8차시 · 열의 이용과 단원 정리';
