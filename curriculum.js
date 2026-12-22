@@ -108,6 +108,7 @@ export const UNITS = [
       { id: 'life-2', n: 2, title: '세포의 구조와 기능', std: ['9과02-01'], page: 'lesson2.html' },
       { id: 'life-3', n: 3, title: '생물의 구성 단계', std: ['9과02-02'], page: 'lesson3.html' },
       { id: 'life-4', n: 4, title: '변이와 생물다양성', std: ['9과02-03'], page: 'lesson4.html' },
+      { id: 'life-5', n: 5, title: '생물 분류와 종', std: ['9과02-04'], page: 'lesson5.html' },
     ],
   },
   {

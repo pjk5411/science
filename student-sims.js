@@ -1130,7 +1130,7 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261222s1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261222u1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1192,6 +1192,9 @@ export const SIMS = {
   'sim-lf-clam': lfSim(4, 'createClam', '돋보기를 끌어 바지락 위에 잠시 대 봐요. 색과 무늬를 비교해요.'),
   'sim-lf-rabbit': lfSim(4, 'createRabbit', '강을 끌어 가운데에 놓고, 시간 손잡이를 끌었다가 놓아 두 곳의 털색 수를 비교해요.'),
   'sim-lf-banana': lfSim(4, 'createBanana', '보라색 병을 끌어 두 밭에 하나씩 놓고 남은 그루를 비교해요.'),
+  'sim-lf-sort': lfSim(5, 'createSort', '생물 카드를 끌어 두 상자에 넣어요. 위의 단추로 기준을 바꿔 다시 나눠 봐요.'),
+  'sim-lf-mate': lfSim(5, 'createMate', '동물을 끌어 짝에게 데려가고, 태어난 자손을 파란 칸으로 옮겨요. 세 짝을 모두 확인해요.'),
+  'sim-lf-ladder': lfSim(5, 'createLadder', '노란 손잡이를 위로 끌어 종에서 계까지 올라가며 같은 무리의 생물을 살펴봐요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
