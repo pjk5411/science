@@ -112,7 +112,7 @@ lab('sc-qs',{init:function(){return {d:0,run:null,log:[],h:''}},
   drop:function(S){newRun(S,S.d,S.d,100,'qm')},
   draw:function(c,S,t,dt){stepRun(S,dt);var R=S.run,L=S.log.length,ok=L>=3&&distinct(S.log,function(l){return l.a})>=2;
     if(busy(S))guide(c,'광자 쌍이 날아가는 중…','두 판 모두 '+R.a+'°',R.sent+'쌍 보냈어요');
-    else if(ok)guide(c,'③ 어떤 각도로 맞춰도 늘 같았어요','각자는 반반인데, 두 쪽은 늘 같아요 = 얽힘','이 관계를 「얽혀 있다」고 한다');
+    else if(ok)guide(c,'③ 어떤 각도로 맞춰도 늘 같았어요','각자는 반반인데, 두 쪽은 늘 같아요 = 짝지은 광자','이 관계를 일단 「짝지은 광자」라고 불러요');
     else if(L)guide(c,'같은 결과 '+S.log[L-1].same+'쌍 / '+S.log[L-1].n+'쌍','A 쪽 통과 '+S.log[L-1].ta+', B 쪽 통과 '+S.log[L-1].tb+' (각자는 반반)','다른 각도로도 해 봐요 ('+L+'/3)');
     else guide(c,'① 파란 점을 끌어 두 판을 같은 각도로 돌려요','놓으면 광자 쌍 100개를 보내요','두 판은 늘 같은 각도로 함께 돌아요');
     rig(c,S,{a:S.d,b:S.d,kA:true,kB:true});tally(c,S);
@@ -128,7 +128,7 @@ lab('sc-qu',{init:function(){return {d:0,run:null,log:[],h:''}},
   drop:function(S){newRun(S,S.d,0,200,'qm',70)},
   draw:function(c,S,t,dt){stepRun(S,dt);var R=S.run,L=S.log.length,ok=L>=4&&distinct(S.log,function(l){return l.a})>=3;
     if(busy(S))guide(c,'광자 쌍이 날아가는 중…','A 판 '+R.a+'° · B 판 0°(세로, 고정)','B 쪽 사람은 자기 결과만 봐요');
-    else if(ok)guide(c,'③ A 판을 어떻게 돌려도 B 쪽은 늘 반반','A 쪽에서 B 쪽으로 보낸 것은 없어요','그래서 얽힘으로 빠른 신호를 보낼 수 없어요');
+    else if(ok)guide(c,'③ A 판을 어떻게 돌려도 B 쪽은 늘 반반','A 쪽에서 B 쪽으로 보낸 것은 없어요','그래서 짝지은 광자로 빠른 신호를 보낼 수 없어요');
     else if(L)guide(c,'B 쪽 통과 '+S.log[L-1].tb+' / '+S.log[L-1].n,'A 판을 바꿨는데 B 쪽 숫자가 달라졌나요?','다른 각도로 더 해 봐요 ('+L+'/4)');
     else guide(c,'① A 판 파란 점을 끌어 돌리고 놓아요','B 쪽 사람이 보는 통과 수만 따로 봐요','B 판은 세로로 고정이에요');
     rig(c,S,{a:S.d,b:0,kA:true});tally(c,S,'B','「B 쪽 사람이 보는 것」 통과 수');
@@ -183,6 +183,63 @@ lab('sc-qh',{init:function(){return {d:0,run:null,log:[],h:''}},
     rows(c,S.log.map(function(l){var dd=angDist(l.a,l.b);return '차이각 '+dd+'° · 몰래 답안 다른 결과 '+Math.round((1-l.same/l.n)*100)+'% · 양자 예측 '+Math.round(l.q*100)+'%'}),540);
     note(c,'몰래 답안 모형과 양자역학 예측 비교 · 모의실험')},
   done:function(S){return S.log.length>=3&&distinct(S.log,function(l){return angDist(l.a,l.b)})>=3&&S.log.filter(function(l){return angDist(l.a,l.b)>0}).length>=2}});
+
+
+/* o · 양말 두 짝과 광자 쌍 (세 줄을 눌러 비교) */
+function cnt(n,p){var k=0;for(var i=0;i<n;i++)if(Math.random()<p)k++;return k}
+lab('sc-qo',{init:function(){return {rows:[]}},
+  act:function(a,S){if(S.rows.some(function(r){return r.k===a}))return;
+    var r={k:a};
+    if(a==='r1'){r.t='한쪽만 100번 보면';r.s='양말 왼쪽 '+cnt(100,.5)+'번 · 오른쪽 나머지';r.p='광자 통과 '+cnt(100,.5)+'번 · 막힘 나머지';r.v='둘 다 제멋대로 반반'}
+    if(a==='r2'){r.t='같은 각도로 두 쪽을 보면';r.s='양말 100쌍 중 짝이 맞은 쌍 100';r.p='광자 100쌍 중 같은 결과 100';r.v='둘 다 늘 맞아요'}
+    if(a==='r3'){r.t='한쪽을 바꿔도 반대쪽은';r.s='양말 왼쪽 '+cnt(100,.5)+'번 (그대로 반반)';r.p='광자 통과 '+cnt(100,.5)+'번 (그대로 반반)';r.v='둘 다 달라지지 않아요'}
+    S.rows.push(r)},
+  draw:function(c,S,t,dt){var done=S.rows.length;
+    tx(c,'양말 두 짝',270,52,32,'#d2d9e4');tx(c,'광자 쌍',830,52,32,'#d2d9e4');
+    [[130,0],[270,1]].forEach(function(b){var x=b[0]+0;box(c,x-60+(b[1]?60:-20),90,124,90,'#2c3648',12);tx(c,'?',x+(b[1]?60:-20),150,52,'#8e8e93')});
+    tx(c,'상자 두 개에 한 짝씩',270,210,24,'#8e8e93');
+    dot(c,770,130,10,'#FFD60A');dot(c,890,130,10,'#FFD60A');tx(c,'멀리 보낸 광자 쌍',830,210,24,'#8e8e93');
+    box(c,40,236,1040,52,'#111a26',12);tx(c,'비교',70,271,24,'#8e8e93','left');tx(c,'양말',470,271,24,'#d2d9e4','left');tx(c,'광자 쌍',790,271,24,'#d2d9e4','left');
+    S.rows.forEach(function(r,i){var y=296+i*118;box(c,40,y,1040,108,'#18233a',14);
+      tx(c,r.t,60,y+36,26,'#f5f5f7','left');tx(c,r.v,60,y+84,24,'#30D158','left');
+      tx(c,r.s,420,y+40,22,'#d2d9e4','left');tx(c,r.p,740,y+40,22,'#d2d9e4','left')});
+    if(!done)tx(c,'아래 단추를 눌러 한 줄씩 비교해요',560,420,30,'#636366');
+    if(done>=3)tx(c,'세 줄 모두 같아요 → 아직 구별이 안 돼요',560,700,30,'#FFD60A');
+    note(c,'양자역학 예측대로 만든 모의실험')},
+  done:function(S){return S.rows.length>=3}});
+
+/* c · 몰래 정한 각도 하나 모형 대 실제 광자 쌍 */
+var CX0=110,CX1=600,CY0=470,CY1=210;
+function cX(d){return CX0+(CX1-CX0)*d/90}
+function cY(f){return CY0-(CY0-CY1)*f}
+lab('sc-qc',{init:function(){return {d:30,run:null,pts:[],curve:0,drag:0}},
+  act:function(a,S){if(a==='curve'&&distinct(S.pts,function(p){return p.d})>=3)S.curve=1},
+  grab:function(S,x,y){return y>490&&y<580&&x>CX0-40&&x<CX1+40},
+  drag:function(S,x,y){S.d=Math.max(0,Math.min(90,Math.round((x-CX0)/(CX1-CX0)*90/15)*15))},
+  drop:function(S){var d=S.d;if(S.pts.some(function(p){return p.d===d}))return;S.run={d:d,t:0};},
+  draw:function(c,S,t,dt){
+    if(S.run){S.run.t+=dt;if(S.run.t>1){var d=S.run.d;S.pts.push({d:d,h:simDiff('hid',0,d,200),q:simDiff('qm',0,d,200)});S.run=null}}
+    var np=distinct(S.pts,function(p){return p.d});
+    if(S.run)guide(c,'광자 쌍을 보내는 중…','두 판의 각도 차 '+S.run.d+'°','몰래 각도 모형 200쌍 · 실제 광자 쌍 200쌍');
+    else if(S.curve)guide(c,'③ 각도를 벌리면 두 선이 갈라져요','같은 각도(0°), 반반(45°), 완전히 달라지는 각도(90°)에서는 만나요','그 사이에서 평범한 짝(몰래 각도)은 실제와 달라요');
+    else if(np>=3)guide(c,'② 점이 세 가지 각도에서 쌓였어요','「정답 곡선 보기」를 눌러 두 선을 비교해요','');
+    else guide(c,'① 파란 점을 끌어 각도 차를 정하고 놓아요','놓으면 두 가지를 보내 비교해요','서로 다른 각도로 세 번 해 봐요 ('+np+'/3)');
+    ln(c,CX0,CY0,CX1,CY0,'#8e8e93',2);ln(c,CX0,CY0,CX0,CY1-10,'#8e8e93',2);
+    [0,15,30,45,60,75,90].forEach(function(v){tx(c,v+'°',cX(v),CY0+26,20,'#8e8e93')});
+    [0,50,100].forEach(function(v){tx(c,v+'%',CX0-8,cY(v/100)+7,20,'#8e8e93','right')});
+    tx(c,'다른 결과의 비율',CX0+4,CY1-30,22,'#d2d9e4','left');
+    if(S.curve){c.strokeStyle='#FFD60A';c.lineWidth=4;c.beginPath();for(var a=0;a<=90;a+=2){var py=cY(Math.pow(Math.sin(a*RAD),2));a?c.lineTo(cX(a),py):c.moveTo(cX(a),py)}c.stroke();
+      c.strokeStyle='#FF9F0A';c.lineWidth=4;c.setLineDash([10,8]);ln(c,cX(0),cY(0),cX(90),cY(1),'#FF9F0A',4);c.setLineDash([])}
+    S.pts.forEach(function(p){dot(c,cX(p.d),cY(p.h),9,'#FF9F0A');dot(c,cX(p.d),cY(p.q),9,'#30D158')});
+    /* 각도 손잡이 */
+    box(c,CX0,528,CX1-CX0,16,'#2c3648',8);dot(c,cX(S.d),536,26,'#64D2FF');ring(c,cX(S.d),536,26,'#fff',4);tx(c,'↔',cX(S.d),546,28,'#000');tx(c,'각도 차 '+S.d+'°',CX0,590,26,'#64D2FF','left');
+    /* 표 */
+    box(c,640,200,450,50,'#18233a',12);tx(c,'각도 차',700,234,22,'#8e8e93');tx(c,'몰래 각도',840,234,22,'#FF9F0A');tx(c,'실제 쌍',1010,234,22,'#30D158');
+    S.pts.slice(-6).forEach(function(p,i){var y=258+i*54;box(c,640,y,450,48,'#111a26',10);tx(c,p.d+'°',700,y+33,26);tx(c,Math.round(p.h*100)+'%',840,y+33,26,'#FF9F0A');tx(c,Math.round(p.q*100)+'%',1010,y+33,26,'#30D158')});
+    if(!S.pts.length)tx(c,'기록이 여기에 쌓여요',865,300,26,'#636366');
+    tx(c,S.curve?'● 점: 몰래 각도(주황)·실제(초록) · 선: 정답 곡선':'점을 놓으면 아래 표와 그림에 쌓여요',CX0,650,22,'#8e8e93','left');
+    note(c,'몰래 각도 하나 모형만 비교한 모의실험이에요')},
+  done:function(S){return S.curve&&distinct(S.pts,function(p){return p.d})>=3}});
 
 /* g · 쌍둥이 알아맞히기 (사건 추리: 적게 시험할수록 높은 점수) */
 var GBEST=0,GKX=190,GKY=430;
