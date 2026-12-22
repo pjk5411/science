@@ -33,10 +33,10 @@ try{
 var TAU=6.28318;
 function cl1(v,a,b){return Math.max(a,Math.min(b,v))}
 function concept1(scId,cvId,draw){
-  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
-  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t);c.restore()}
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return true};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
   function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
-  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;t0=0;frame(0)}});
+  frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=BK(scId,s),same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
 }
 /* 움직이지 않는 세포 그림은 한 번만 그려 두고 다시 씀 */
 var CA1={};
@@ -66,14 +66,14 @@ concept1('sc-intro','#introCv',function(c,W,H,st,t){
   if(s>=3)label(c,'?',590,440+6*Math.sin(t*2),'#ffd60a',110,'center',900)});
 
 /* ---------- 개념: 단계 그림 (한 단계씩 이어짐) ---------- */
-function ladder(c,K,upto,t,H){var X=[118,340,562,784,1002],i;for(i=0;i<5;i++){if(i>upto)break;var on=i===upto,x=X[i];rr(c,x-104,150,208,430,16,on?'rgba(255,214,10,.13)':'rgba(255,255,255,.05)');if(on){c.strokeStyle='#ffd60a';c.lineWidth=4;c.stroke()}
+function ladder(c,K,upto,t,H,nm){var X=[118,340,562,784,1002],i;for(i=0;i<5;i++){if(i>upto)break;var on=i===upto,x=X[i];rr(c,x-104,150,208,430,16,on?'rgba(255,214,10,.13)':'rgba(255,255,255,.05)');if(on){c.strokeStyle='#ffd60a';c.lineWidth=4;c.stroke()}
     c.save();rr(c,x-104,150,208,330,16);c.clip();var w=[.5,.44,K==='A'?.42:.44,K==='A'?.4:.24,.56][i];LF3.lv(c,K,i,x,316,w);c.restore();
-    label(c,LF3.NM[K][i],x,516,on?'#ffd60a':'#fff',30,'center',900);label(c,LF3.EX[K][i],x,556,'#b9c6d8',18,'center',700);if(i<upto)ar(c,x+94,606,x+128,606)}}
-concept1('sc-animal','#animalCv',function(c,W,H,st,t){var s=Math.max(1,st);label(c,'동물의 구성 단계',W/2,92,'#ffd0c8',36,'center',900);ladder(c,'A',s,t,H);
+    label(c,nm&&nm[i]||LF3.NM[K][i],x,516,on?'#ffd60a':'#fff',30,'center',900);label(c,nm&&nm[i]?'':LF3.EX[K][i],x,556,'#b9c6d8',18,'center',700);if(i<upto)ar(c,x+94,606,x+128,606)}}
+concept1('sc-animal','#animalCv',function(c,W,H,st,t,ok){var s=Math.max(1,st);label(c,'동물의 구성 단계',W/2,92,'#ffd0c8',36,'center',900);ladder(c,'A',s,t,H,{2:ok(1)?'':'①',3:ok(2)?'':'②'});
   tag(c,['','비슷한 세포끼리','여러 가지 조직이 함께','관련된 기관끼리','하나의 생물'][s],W/2,690,'#ffe27a',30)});
 
 /* ---------- 개념: 위벽의 네 조직 ---------- */
-concept1('sc-organ','#organCv',function(c,W,H,st,t){var s=Math.max(1,st);
+concept1('sc-organ','#organCv',function(c,W,H,st,t,ok){var s=Math.max(1,st);
   c.save();c.translate(30,170);c.scale(.98,.98);LF3.stomach(c,true);c.restore();label(c,'위 (기관)',262,96,'#ffd0c8',36,'center',900);
   c.strokeStyle='rgba(255,214,10,.7)';c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.moveTo(372,300);c.lineTo(520,130);c.moveTo(372,430);c.lineTo(520,700);c.stroke();c.setLineDash([]);
   var B=[[0,130,150,'상피조직','#ffb4a8'],[3,292,90,'결합조직','#f3dca6'],[1,394,130,'근육조직','#ff8f8a'],[2,536,60,'신경조직','#ffd97a'],[1,608,92,'','#ff8f8a']],on=[0,1,2,3][s-1];
@@ -82,21 +82,21 @@ concept1('sc-organ','#organCv',function(c,W,H,st,t){var s=Math.max(1,st);
     if(hot){c.strokeStyle='#ffd60a';c.lineWidth=5;rr(c,523,b[1]+2,554,b[2]-4,10);c.stroke()}});
   if(s===1)for(var i=0;i<12;i++){var p=(t*.35+hs3(i))%1;dot(c,545+i*45,150-0+(-p*0)+8-p*24+10,5,'rgba(205,240,140,'+(1-p)+')')}
   c.restore();c.strokeStyle='#5b6b80';c.lineWidth=3;rr(c,520,130,560,570,18);c.stroke();label(c,'위벽을 자른 모습 (위쪽이 안쪽)',800,100,'#c7d2e0',26,'center',800);
-  B.forEach(function(b){if(b[3]&&[0,1,2,3].indexOf(b[0])<=s-1)tag(c,b[3],800,b[1]+b[2]/2+10,b[4],26,'rgba(8,12,18,.88)')});});
+  B.forEach(function(b){if(b[3]&&[0,1,2,3].indexOf(b[0])<=s-1)tag(c,b[0]===1&&!ok(3)?'③':b[3],800,b[1]+b[2]/2+10,b[4],26,'rgba(8,12,18,.88)')});});
 
 /* ---------- 개념: 사람의 기관계 ---------- */
-concept1('sc-system','#systemCv',function(c,W,H,st,t){var s=Math.max(1,st),Z=[['소화계',['digest'],'#f0b59a'],['순환계',['vessels'],'#ff8f8a'],['호흡계',['lungs'],'#ee9fa6'],['배설계',['kidneys'],'#e6c36e']],k=9.1;
+concept1('sc-system','#systemCv',function(c,W,H,st,t,ok){var s=Math.max(1,st),Z=[['소화계',['digest'],'#f0b59a'],['순환계',['vessels'],'#ff8f8a'],['호흡계',['lungs'],'#ee9fa6'],['배설계',['kidneys'],'#e6c36e']],k=9.1;
   if(s===5){body3(c,470,-90,15.8,['vessels','kidneys','digest','lungs','heart']);label(c,'기관계는 서로 도우며 함께 일해요',W/2,68,'#9fd3ff',34,'center',900);
     c.strokeStyle='#ffd60a';c.lineWidth=4;c.beginPath();c.moveTo(560,330);c.lineTo(740,300);c.stroke();dot(c,560,330,8,'#ffd60a');label(c,'폐의 두 가지 일',900,262,'#ffd60a',30,'center',900);label(c,'산소를 받아들여요',900,312,'#fff',26,'center',800);label(c,'이산화 탄소를 내보내요',900,360,'#fff',26,'center',800);return}
   Z.forEach(function(z,i){var x=150+i*273,on=i<s;rr(c,x-128,120,256,520,18,i===s-1?'rgba(255,214,10,.12)':'rgba(255,255,255,.05)');if(i===s-1){c.strokeStyle='#ffd60a';c.lineWidth=4;c.stroke()}
     c.save();rr(c,x-128,120,256,520,18);c.clip();c.save();c.translate(x,72);c.scale(k,k);c.beginPath();c.rect(-14,14.4,28,38.2);c.clip();LF3.person(c,true);if(on)LF3.SYS[z[1][0]](c);c.restore();c.restore();
-    label(c,on?z[0]:'?',x,606,on?z[2]:'#6f7f95',34,'center',900)})});
+    label(c,!on?'?':i===1&&!ok(4)?'④':z[0],x,606,on?z[2]:'#6f7f95',34,'center',900)})});
 
 /* ---------- 개념: 식물의 구성 단계와 비교 ---------- */
 function rowT(c,K,y,cmp,same,t){label(c,K==='A'?'동물':'식물',62,y+126,K==='A'?'#ffd0c8':'#d5ecb0',32,'center',900);for(var i=0;i<5;i++){var x=212+i*202,sp=cmp&&i===(K==='A'?3:2),sm=same&&!(i===(K==='A'?3:2));rr(c,x-94,y,188,236,14,sp?'rgba(255,214,10,.22)':sm?'rgba(159,211,255,.16)':'rgba(255,255,255,.06)');if(sp||sm){c.strokeStyle=sp?'#ffd60a':'#9fd3ff';c.lineWidth=4;c.stroke()}
     c.save();rr(c,x-94,y,188,176,14);c.clip();LF3.lv(c,K,i,x,y+90,[.31,.3,K==='A'?.3:.32,K==='A'?.29:.2,.31][i]);c.restore();label(c,LF3.NM[K][i],x,y+216,sp?'#ffd60a':sm?'#9fd3ff':'#fff',28,'center',900);if(i<4)ar(c,x+90,y+110,x+113,y+110,'#c7d2e0')}}
-concept1('sc-plant','#plantCv',function(c,W,H,st,t){var s=Math.max(1,st);
-  if(s<=2){label(c,'식물의 구성 단계',W/2,92,'#d5ecb0',36,'center',900);ladder(c,'P',s===1?2:4,t,H);tag(c,s===1?'여러 조직이 모여 이어져 있어요':'조직계가 모여 기관, 기관이 모여 개체',W/2,690,'#ffe27a',30);return}
+concept1('sc-plant','#plantCv',function(c,W,H,st,t,ok){var s=Math.max(1,st);
+  if(s<=2){label(c,'식물의 구성 단계',W/2,92,'#d5ecb0',36,'center',900);ladder(c,'P',s===1?2:4,t,H,{2:ok(5)?'':'⑤'});tag(c,s===1?'여러 조직이 모여 이어져 있어요':'조직계가 모여 기관, 기관이 모여 개체',W/2,690,'#ffe27a',30);return}
   rowT(c,'A',110,s===3,s===4,t);rowT(c,'P',410,s===3,s===4,t);tag(c,s===3?'이름과 자리가 달라요':'네 단계는 똑같이 있어요',W/2,716,s===3?'#ffd60a':'#9fd3ff',30)});
 
 /* ---------- 표지: 떠다니는 세포들이 사람 윤곽 둘레로 (단계 이름·순서는 보이지 않음) ---------- */
