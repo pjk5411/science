@@ -155,6 +155,44 @@ lab('sc-q7',{init:function(){return {got:{},at:{}}},
     note(c,'이상적인 편광판 기준')},
   done:function(S){return Object.keys(S.got).length===5}});
 
+/* 화살표 그림자 도구 (7-1 · 9-1 공통): 판의 통과 방향은 세로선, 화살표(길이 1)는 세로에서 th°만큼 기울어 있다 */
+function arr(c,x1,y1,x2,y2,col,w){ln(c,x1,y1,x2,y2,col,w);var a=Math.atan2(y2-y1,x2-x1),h=Math.max(10,w*2.3);
+  ln(c,x2,y2,x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h,col,w);ln(c,x2,y2,x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h,col,w)}
+function shadowFig(c,th,cx,cy,R,lab){
+  var sx=Math.sin(th*RAD),cs=Math.cos(th*RAD),tx0=cx+R*sx,ty0=cy-R*cs,py=cy-R*cs;
+  ln(c,cx,cy+R*.25,cx,cy-R*1.12,'#64D2FF',4);tx(c,'판의 통과 방향',cx,cy-R*1.12-14,26,'#64D2FF');
+  ln(c,cx-R*1.05,cy,cx+R*1.05,cy,'rgba(142,142,147,.35)',2);
+  c.setLineDash([8,8]);ln(c,tx0,ty0,cx,py,'rgba(255,255,255,.55)',3);c.setLineDash([]);
+  if(R*cs>3)ln(c,cx-10,cy,cx-10,py,'#30D158',10);
+  arr(c,cx,cy,tx0,ty0,'#FFD60A',7);dot(c,cx,cy,8,'#fff');
+  dot(c,tx0,ty0,26,'rgba(255,214,10,.28)');c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(tx0,ty0,26,0,TAU);c.stroke();
+  tx(c,lab||'그림자',cx-26,(cy+py)/2+8,26,'#30D158','right')}
+function shadowDrag(S,x,y,cx,cy){var dx=x-cx,dy=cy-y;if(Math.hypot(dx,dy)<24)return;S.th=Math.max(0,Math.min(90,Math.round(Math.atan2(dx,dy)/RAD)))}
+
+/* 7-1 · 화살표의 그림자 */
+var SA=[0,30,45,60,90],SCX=300,SCY=420,SR=240;
+lab('sc-q7a',{init:function(){return {th:65,rec:[],msg:0}},
+  act:function(a,S){if(a[0]==='a'){S.th=+a.slice(1);return}
+    if(a==='rec'){var k=-1;SA.forEach(function(d){if(Math.abs(d-S.th)<=2)k=d});
+      if(k<0){S.msg=2.8;return}if(S.rec.some(function(r){return r.d===k}))return;S.rec.push({d:k,L:Math.cos(k*RAD)})}},
+  grab:function(S,x,y){return x<620&&y>120},
+  drag:function(S,x,y){shadowDrag(S,x,y,SCX,SCY)},
+  draw:function(c,S,t,dt){
+    var L=Math.cos(S.th*RAD);if(S.msg>0)S.msg-=dt;
+    tx(c,'화살표 끝을 잡고 돌려요',SCX,70,28,'#d2d9e4');
+    shadowFig(c,S.th,SCX,SCY,SR);
+    tx(c,'지금 각도 '+S.th+'°',SCX,SCY+SR*.25+62,32,'#fff');tx(c,'노란 화살표 = 빛의 흔들림(길이 1)',SCX,SCY+SR*.25+104,24,'#FFD60A');tx(c,'초록 = 판 방향의 그림자',SCX,SCY+SR*.25+136,24,'#30D158');
+    tx(c,'그림자 길이',650,82,26,'#d2d9e4','left');box(c,650,98,430,34,'#05070a',6);box(c,650,98,Math.max(2,430*L),34,'#30D158',6);tx(c,L.toFixed(2),1080,70,32,'#30D158','right');
+    if(S.msg>0)tx(c,'0°·30°·45°·60°·90° 중 하나에 맞춰요',860,170,24,'#FF9F0A');
+    var X=[660,830,940,1060];['각도','그림자','제곱','7번 밝기'].forEach(function(h,i){tx(c,h,X[i],212,22,'#8e8e93',i?'center':'left')});
+    for(var i=0;i<5;i++){var y=232+i*64,r=S.rec[i];box(c,640,y,450,56,'#111a26',10);
+      if(!r){if(!i)tx(c,'기록하기를 누르면 쌓여요',865,y+38,22,'#636366');continue}
+      tx(c,r.d+'°',X[0],y+39,30,'#fff','left');tx(c,r.L.toFixed(2),X[1],y+39,30,'#30D158');
+      tx(c,(r.L*r.L).toFixed(2),X[2],y+39,30,'#FFD60A');tx(c,String(Math.round(r.L*r.L*100)),X[3],y+39,30,'#f5f5f7')}
+    if(S.rec.length>=5)tx(c,'제곱한 값 × 100 = 7번의 밝기',865,590,28,'#FFD60A');
+    note(c,'이상적인 편광판 · 화살표는 흔들림 방향을 나타낸 모형')},
+  done:function(S){return S.rec.length>=5}});
+
 /* 8 · 광자 하나 */
 lab('sc-q8',{init:function(){return {q:0,p:-1,pass:false,log:[]}},
   act:function(a,S){if(S.q+S.log.length<20)S.q++},
@@ -176,6 +214,27 @@ lab('sc-q8',{init:function(){return {q:0,p:-1,pass:false,log:[]}},
     note(c,'양자역학 예측대로 만든 모의실험 · 빠르기는 느리게')},
   done:function(S){return S.log.length>=5}});
 
+/* 8-1 · 하나는 몰라도 비율은 정해져요 */
+lab('sc-q8a',{init:function(){return {tr:[]}},
+  act:function(a,S){if(S.tr.length>=24)return;var n=+a.slice(1),k=0;for(var i=0;i<n;i++)if(Math.random()<.5)k++;S.tr.push({n:n,k:k})},
+  draw:function(c,S,t,dt){
+    var GX=110,GY=70,GW=560,GH=380,NS=[1,10,100,1000];
+    tx(c,'45° 판을 지난 비율',GX,50,26,'#d2d9e4','left');
+    box(c,GX,GY,GW,GH,'#05070a',8);
+    [0,25,50,75,100].forEach(function(v){var y=GY+GH-GH*v/100;ln(c,GX,y,GX+GW,y,v===50?'rgba(255,214,10,.6)':'rgba(142,142,147,.3)',v===50?3:1.5);tx(c,v+' %',GX-12,y+8,22,v===50?'#FFD60A':'#8e8e93','right')});
+    NS.forEach(function(n,i){tx(c,n+'개',GX+GW*(i+.5)/4,GY+GH+34,24,'#d2d9e4')});
+    var cnt={};S.tr.forEach(function(r){var i=NS.indexOf(r.n),j=cnt[i]=(cnt[i]||0)+1;
+      var x=GX+GW*(i+.5)/4+((j%7)-3)*14,y=GY+GH-GH*r.k/r.n;dot(c,x,y,10,'#FFD60A');c.strokeStyle='#05070a';c.lineWidth=2;c.beginPath();c.arc(x,y,10,0,TAU);c.stroke()});
+    if(!S.tr.length)tx(c,'눌러 보기 전',GX+GW/2,GY+GH/2,30,'#48484a');
+    box(c,720,GY,370,GH,'#111a26',12);tx(c,'물결 모형',905,GY+50,28,'#d2d9e4');
+    if(S.tr.length){box(c,760,GY+90,290,36,'#05070a',6);box(c,760,GY+90,145,36,'#64D2FF',6);tx(c,'밝기는 늘 딱 절반',905,GY+170,28,'#64D2FF');tx(c,'(많은 빛을 연속된 물결로 본 모형)',905,GY+212,21,'#8e8e93');
+      tx(c,'광자 모형',905,GY+280,28,'#d2d9e4');tx(c,'개수가 적으면 들쭉날쭉,',905,GY+322,24,'#FFD60A');tx(c,'많아지면 50 % 근처',905,GY+354,24,'#FFD60A')}
+    else tx(c,'눌러 보기 전',905,GY+190,26,'#48484a');
+    tx(c,'기록',40,520,26,'#d2d9e4','left');if(S.tr.length)tx(c,'기록 '+S.tr.length+'번',1080,520,24,'#8e8e93','right');
+    S.tr.slice(-12).forEach(function(r,i){var x=30+(i%3)*358,y=536+Math.floor(i/3)*52;box(c,x,y,346,46,'#111a26',10);tx(c,r.n+'개 중 '+r.k+'개',x+14,y+33,24,'#f5f5f7','left');tx(c,Math.round(r.k/r.n*100)+' %',x+332,y+33,26,'#FFD60A','right')});
+    note(c,'양자역학 예측대로 만든 모의실험 · 판은 이상적')},
+  done:function(S){return S.tr.length>=4&&S.tr.some(function(r){return r.n===1000})&&S.tr.some(function(r){return r.n<=10})}});
+
 /* 9 · 광자 1000개 */
 lab('sc-q9',{init:function(){return {r:{}}},
   act:function(a,S){var d=+a.slice(1),p=Math.pow(Math.cos(d*RAD),2),l=[];for(var i=0;i<1000;i++)l.push(Math.random()<p);S.r[d]={l:l,n:0,k:0}},
@@ -189,6 +248,30 @@ lab('sc-q9',{init:function(){return {r:{}}},
       for(var g=1;g<4;g++){ln(c,260+200*g,y+80,260+200*g,y+136,'#8e8e93',2);tx(c,String(g*250),260+200*g,y+165,20,'#8e8e93')}});
     note(c,'양자역학 예측대로 만든 모의실험')},
   done:function(S){return [30,45,60].every(function(d){return S.r[d]&&S.r[d].n>=1000})}});
+
+/* 9-1 · 제곱이 확률이에요 */
+lab('sc-q9a',{init:function(){return {th:30,show:false,log:[],ph:-1,pass:false}},
+  act:function(a,S){if(a==='show'){S.show=true;return}
+    if(a==='send'&&S.show&&S.ph<0&&S.log.length<8){var L=Math.cos(S.th*RAD);S.pass=Math.random()<L*L;S.ph=0;S.sd=S.th}},
+  grab:function(S,x,y){return x<560&&y>110},
+  drag:function(S,x,y){shadowDrag(S,x,y,270,430)},
+  draw:function(c,S,t,dt){
+    var L=Math.cos(S.th*RAD),q=L*L;
+    tx(c,'화살표 끝을 잡고 돌려요',270,66,26,'#d2d9e4');
+    shadowFig(c,S.th,270,430,190,'길이');tx(c,'각도 '+S.th+'°',270,580,30,'#fff');tx(c,'노란 화살표 = 길이 1',270,620,22,'#FFD60A');
+    if(S.ph>=0){S.ph+=dt;if(S.ph>1.1){S.log.push({d:S.sd,q:Math.cos(S.sd*RAD)*Math.cos(S.sd*RAD),p:S.pass});S.ph=-1}}
+    box(c,560,60,530,190,'#111a26',14);tx(c,'빛을 많이 비추면',825,102,28,'#64D2FF');
+    tx(c,'길이² = 밝기 비율',825,142,26,'#d2d9e4');
+    box(c,590,164,470,30,'#05070a',6);if(S.show){box(c,590,164,Math.max(2,470*q),30,'#64D2FF',6);tx(c,(q*100).toFixed(0)+' %',825,226,30,'#fff')}else tx(c,'?',825,228,30,'#48484a');
+    box(c,560,270,530,190,'#111a26',14);tx(c,'광자 하나를 보내면',825,312,28,'#FFD60A');
+    tx(c,'길이² = 통과할 확률',825,352,26,'#d2d9e4');
+    box(c,590,374,470,30,'#05070a',6);if(S.show){box(c,590,374,Math.max(2,470*q),30,'#FFD60A',6);tx(c,(q*100).toFixed(0)+' %',825,436,30,'#fff')}else tx(c,'?',825,438,30,'#48484a');
+    if(S.ph>=0){var p=Math.min(1,S.ph/.6);dot(c,590+p*470,500,14,'#FFD60A');if(S.ph>.6)tx(c,S.pass?'통과!':'막힘!',900,510,30,S.pass?'#30D158':'#ff6b60')}
+    tx(c,'보낸 광자',590,520,24,'#d2d9e4','left');
+    S.log.slice(-6).forEach(function(r,i){var y=534+i*34;tx(c,r.d+'° · 확률 '+r.q.toFixed(2),590,y+24,24,'#f5f5f7','left');tx(c,r.p?'통과':'막힘',1080,y+24,24,r.p?'#30D158':'#ff6b60','right')});
+    if(!S.log.length&&S.ph<0)tx(c,S.show?'광자를 보내 보세요':'두 카드를 펼쳐요',825,590,24,'#636366');
+    note(c,'양자역학 예측대로 만든 모의실험 · 광자는 하나씩')},
+  done:function(S){return S.show&&S.log.length>=3}});
 
 /* 10 · 세 장 */
 lab('sc-q10',{init:function(){return {mode:'',T:0,got:{}}},
