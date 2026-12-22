@@ -1139,7 +1139,26 @@ function loadLf(k) {
 }
 const lfSim = (k, make, hint) => rxSim(k, make, hint, () => loadLf(k).then(() => window['LF' + k]));
 
+/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) · 교사 화면과 같은 core 를 씀 */
+const CR_LOAD = {};
+function loadCr(k) {
+  if (window['CR' + k]) return Promise.resolve();
+  if (!CR_LOAD[k]) {
+    CR_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222c2';
+      sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return CR_LOAD[k];
+}
+const crSim = (k, make, hint) => rxSim(k, make, hint, () => loadCr(k).then(() => window['CR' + k]));
+
 export const SIMS = {
+  'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
+  'sim-cr-link': crSim(1, 'createLink', '현상 카드를 끌어, 서로 영향을 주고받는 두 요소 사이의 선에 놓아요.'),
+  'sim-cr-dive': crSim(1, 'createDive', '노란 탐사 장치를 끌어 지구 중심까지 내려가요. 대륙과 바다에서 각각 출발해 지각의 두께도 비교해요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
