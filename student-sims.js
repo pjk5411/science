@@ -1140,22 +1140,22 @@ function loadLf(k) {
 // 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
 const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
-/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) / 6차시 돌의 여행 · 순환 고리 만들기 (CR6) / 7차시 얼음사탕 · 바위틈의 물 · 바위를 바꾸는 것 · 바위에서 흙까지 (cr7-core.js → window.CR7) / 8차시 대륙 조각 맞추기 · 빙하 흔적 · 시간 손잡이 (cr8-core.js → window.CR8) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) / 6차시 돌의 여행 · 순환 고리 만들기 (CR6) / 7차시 얼음사탕 · 바위틈의 물 · 바위를 바꾸는 것 · 바위에서 흙까지 (cr7-core.js → window.CR7) / 8차시 대륙 조각 맞추기 · 빙하 흔적 · 시간 손잡이 (cr8-core.js → window.CR8) / 9차시 지진과 화산 지도 · 선 겹치기 · 동그라미 조사 · 지질공원 해설판 (cr9-core.js → window.CR9) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
 function loadCr(k) {
   if (window['CR' + k]) return Promise.resolve();
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222w1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222x1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return CR_LOAD[k];
 }
-// 6차시 core 는 5차시의 암석 그림(CR5)을 빌려 쓰므로 먼저 부름
-const crSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 6 ? loadCr(5) : Promise.resolve()).then(() => loadCr(k)).then(() => window['CR' + k]));
+// 6차시 core 는 5차시의 암석 그림(CR5)을, 9차시는 4·5차시의 지층·암석 그림(CR4·CR5)을 빌려 쓰므로 먼저 부름
+const crSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 6 ? loadCr(5) : k === 9 ? loadCr(4).then(() => loadCr(5)) : Promise.resolve()).then(() => loadCr(k)).then(() => window['CR' + k]));
 
 export const SIMS = {
   'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
@@ -1183,6 +1183,10 @@ export const SIMS = {
   'sim-cr-puzzle': crSim(8, 'createPuzzle', '아래의 대륙을 끌어 아프리카 둘레에 놓고, 노란 손잡이로 돌려 해안선과 화석이 이어지게 맞춰요.'),
   'sim-cr-glacier': crSim(8, 'createGlacier', '얼음 표시를 끌어 빙하 흔적이 흘러나온 곳을 찾아요. 아래 손잡이로 「지금 자리」와 「모아 놓은 모습」을 비교해요.'),
   'sim-cr-drift': crSim(8, 'createDrift', '아래에서 대륙 이름을 누르고, 시간 손잡이를 옛날까지 끌었다가 지금으로 돌아와요.'),
+  'sim-cr-quake': crSim(9, 'createQuake', '노란 손잡이를 끌어 큰 지진 기록을 쌓고, 화산 겹치기를 눌러요.'),
+  'sim-cr-over': crSim(9, 'createOverlay', '노란 손잡이를 오른쪽 끝까지 끌어, 드러나는 선과 점을 비교해요.'),
+  'sim-cr-probe': crSim(9, 'createProbe', '이름을 누르거나 동그라미를 지도에 끌어 놓고, 지진과 화산 수를 비교해요.'),
+  'sim-cr-park': crSim(9, 'createPark', '카드를 끌어 알 수 있는 지난 일에 놓아요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-lf-slide': lfSim(1, 'createSlide', '면봉·핀셋으로 시료를 올리고 염색액을 떨어뜨려요. 덮개 유리는 받침 유리에 대고 아래로 천천히 끌어 덮어요. 거름종이로 닦으면 완성이에요.'),
   'sim-lf-scope': lfSim(1, 'createScope', '표본을 재물대에 놓고 초점 나사를 돌려요. 대물렌즈를 바꾸고 받침 유리를 끌어 잘 보이는 곳을 찾아 사진을 찍어요.'),
   'sim-lf-peel': lfSim(1, 'createPeel', '면봉으로 볼 안쪽 표면을 문질러 받침 유리에 묻히고, 핀셋으로 양파 표피를 벗겨 옮겨요. 위와 아래를 비교해요.'),
