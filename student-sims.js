@@ -1157,14 +1157,14 @@ function loadCr(k) {
 // 6차시 core 는 5차시의 암석 그림(CR5)을, 9차시는 4·5차시의 지층·암석 그림(CR4·CR5)을 빌려 쓰므로 먼저 부름
 const crSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 6 ? loadCr(5) : k === 9 ? loadCr(4).then(() => loadCr(5)) : Promise.resolve()).then(() => loadCr(k)).then(() => window['CR' + k]));
 
-/* 2학년 빛과 파동 : 1차시 거울에 빛 비추기 · 물에 빛 비추기 (lt1-core.js → window.LT1) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 빛과 파동 : 1차시 거울에 빛 비추기 · 물에 빛 비추기 (lt1-core.js → window.LT1) / 2차시 가림판 · 빛의 길 그리기 (lt2-core.js → window.LT2) · 교사 화면과 같은 core 를 씀 */
 const LT_LOAD = {};
 function loadLt(k) {
   if (window['LT' + k]) return Promise.resolve();
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261223a1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261223g1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1176,6 +1176,8 @@ const ltSim = (k, make, hint) => rxSim(k, make, hint, () => loadLt(k).then(() =>
 export const SIMS = {
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
   'sim-lt-water': ltSim(1, 'createWater', '빈 접시에 먼저 비춰 보고, [물 붓기]를 누른 뒤 광원 장치를 끌어 여러 각도로 비춰요.'),
+  'sim-lt-shade': ltSim(2, 'createShade', '[전등 켜기]를 누르고 가림판을 끌어 여러 곳에 놓아요. 공이 언제 안 보이는지 비교해요.'),
+  'sim-lt-path': ltSim(2, 'createPath', '위에서 상황을 고르고, 노란 점에서 다음 노란 점까지 끌어 빛의 길을 그린 뒤 [확인하기]를 눌러요.'),
   'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-cr-link': crSim(1, 'createLink', '현상 카드를 끌어, 서로 영향을 주고받는 두 요소 사이의 선에 놓아요.'),
   'sim-cr-dive': crSim(1, 'createDive', '노란 탐사 장치를 끌어 지구 중심까지 내려가요. 대륙과 바다에서 각각 출발해 지각의 두께도 비교해요.'),

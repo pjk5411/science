@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '불 끈 방과 켠 방(광원), 광원 장치를 끌어 거울에 비춘 빛의 각 비교, 반원형 접시에 물을 붓고 빛이 꺾이는 모습 비교, 반사(입사각·반사각·법선)와 굴절 · 게임 빛 배달(손맛 조준) · 서술 입사각 늘리기 · 도전 둥근 면에서 꺾이지 않는 까닭 · 정리 카드'}
+DESC = {1: '불 끈 방과 켠 방(광원), 광원 장치를 끌어 거울에 비춘 빛의 각 비교, 반원형 접시에 물을 붓고 빛이 꺾이는 모습 비교, 반사(입사각·반사각·법선)와 굴절 · 게임 빛 배달(손맛 조준) · 서술 입사각 늘리기 · 도전 둥근 면에서 꺾이지 않는 까닭 · 정리 카드', 2: '캄캄한 방의 화면, 가림판을 옮겨 공이 안 보이는 곳 찾기, 네 가지 상황의 빛의 길 화살표로 그리기, 반사 법칙·여러 방향으로 반사·안경과 물속 조약돌의 굴절 · 게임 보일까? 빛 탐정(사건 추리) · 서술 꽃을 보는 길 · 도전 물속 조약돌 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'light' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
