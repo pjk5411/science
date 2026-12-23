@@ -15,7 +15,7 @@ function LN_Q(kind, seed) {
     const o = c[2] === '거울' ? shuf(['pm', 'cm', 'vm']) : shuf(['cl', 'vl']);
     return { kind, k, u: c[1], q: '양초를 ' + c[3] + ' 이렇게 보여요', sub: '어느 ' + c[2] + '일까? (점선은 실제 크기)', opts: o.map((x) => NM[x]), ans: o.indexOf(k), why: '볼록 거울·오목 렌즈는 늘 작고 바로, 오목 거울·볼록 렌즈는 거리에 따라 달라요.', hint: '바로 섰는지, 크기가 어떤지 차례로 봐요.' }; }
   if (kind === 'use') { const u = [['cm', '굽은 길의 안전 거울'], ['pm', '전신 거울'], ['vm', '치과에서 이를 크게 보는 거울'], ['cl', '작은 글씨를 키워 보는 확대경'], ['vl', '근시용 안경'], ['cm', '자동차 옆 거울'], ['cl', '현미경의 렌즈']][I(7)], k = u[0];
-    return Object.assign({ kind, q: u[1], sub: '무엇을 쓸까?', use: u[1], why: '넓게 보면 볼록 거울, 가까이 크게 보면 오목 거울·볼록 렌즈예요.', hint: '넓게 보려는지, 크게 보려는지 생각해요.' }, make(k, k === 'cl' || k === 'vl' ? ['cl', 'vl', 'cm', 'pm'] : ['pm', 'cm', 'vm', 'vl'])); }
+    return Object.assign({ kind, q: '이것에는 무엇이 쓰일까?', sub: '넓게 볼까, 크게 볼까, 그대로 볼까?', use: u[1], why: '넓게 보면 볼록 거울, 가까이 크게 보면 오목 거울·볼록 렌즈예요.', hint: '넓게 보려는지, 크게 보려는지 생각해요.' }, make(k, k === 'cl' || k === 'vl' ? ['cl', 'vl', 'cm', 'pm'] : ['pm', 'cm', 'vm', 'vl'])); }
   const moving = I(2) === 0, good = moving ? '오목 거울, 볼록 렌즈' : '볼록 거울, 오목 렌즈', opts = shuf(['오목 거울, 볼록 렌즈', '볼록 거울, 오목 렌즈', '오목 거울, 오목 렌즈']);
   return { kind: 'fin', moving, q: moving ? '가까이선 크고 바로, 멀리선 거꾸로' : '가까이서도 멀리서도 작고 바로', sub: '이런 상이 보이는 것끼리 고르면?', opts, ans: opts.indexOf(good), why: '실험 기록처럼 두 무리로 나뉘어요.', hint: '돋보기와 근시 안경을 떠올려 봐요.' };
 }
@@ -66,6 +66,8 @@ const LNG = { gate: true, id: 'lens', n: 4, title: '요술 거울 대소동', li
     const g = cx.createLinearGradient(-30, -50, 30, 40); g.addColorStop(0, '#cfe8ff'); g.addColorStop(1, '#6e4bb0'); cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, -6, 35, 45, 0, 0, 6.2832); cx.fill();
     cx.fillStyle = '#1c1c1e'; [-13, 13].forEach((a) => { cx.beginPath(); cx.arc(a, -14, 5, 0, 6.2832); cx.fill(); });
     cx.strokeStyle = '#1c1c1e'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-23, -30); cx.lineTo(-6, -22); cx.moveTo(23, -30); cx.lineTo(6, -22); cx.moveTo(-14, 12); cx.quadraticCurveTo(0, 24, 14, 12); cx.stroke(); cx.restore(); },
+  /* 둥근 틀 안에 보이는 모습: m>0 바로, m<0 거꾸로, 크기는 |m| × 실제 양초(높이 104) */
+  round1(x, y, R, col, m) { const h = 104 * Math.abs(m); cx.save(); cx.beginPath(); cx.arc(x, y, R, 0, 6.2832); cx.fillStyle = '#1d3552'; cx.fill(); cx.clip(); cx.translate(x, y); if (m < 0) cx.scale(1, -1); window.LT3.candle(cx, 0, h / 2, h, true); cx.restore(); cx.strokeStyle = col; cx.lineWidth = 10; cx.beginPath(); cx.arc(x, y, R, 0, 6.2832); cx.stroke(); },
   draw() { const k = W / 1100; cx.clearRect(0, 0, W, H); cx.save(); cx.scale(k, k);
     cx.fillStyle = '#0d1520'; cx.fillRect(0, 0, 1100, 619);
     const q = this.q, L = window.LT4; if (!q || !L) { cx.restore(); return; }
@@ -79,9 +81,12 @@ const LNG = { gate: true, id: 'lens', n: 4, title: '요술 거울 대소동', li
     text(q.q, 550, 204, '#fff', 34, 'center'); text(q.sub, 550, 248, '#ffd60a', 28, 'center');
     cx.fillStyle = '#16253a'; LN_RR(140, 268, 820, 196, 16); cx.fill();
     if (q.kind === 'shape') L.prof(cx, q.k, 550, 366, 168);
-    else if (q.kind === 'img') { L.view(cx, q.k, q.u, 440, 366, 86, 64); cx.save(); cx.setLineDash([9, 8]); cx.strokeStyle = 'rgba(255,255,255,.65)'; cx.lineWidth = 3; cx.strokeRect(660, 330, 34, 72); cx.restore(); window.LT3.candle(cx, 677, 399, 64, true, .45); text('실제 크기', 677, 442, '#cfe0ff', 22, 'center'); }
+    else if (q.kind === 'img') { const near = q.u < 200, sz = (m) => Math.sign(m) * Math.max(.46, Math.min(1.5, Math.abs(m)));
+      this.round1(400, 366, 94, q.k === 'cl' || q.k === 'vl' ? '#d6efff' : '#c9a46a', near ? sz(1.3) : sz(q.k === 'cm' || q.k === 'vl' ? .45 : -.55));
+      cx.save(); cx.setLineDash([9, 8]); cx.strokeStyle = 'rgba(255,255,255,.65)'; cx.lineWidth = 3; cx.strokeRect(640, 310, 56, 112); cx.restore(); window.LT3.candle(cx, 668, 418, 104, true, .45); text('실제 크기', 668, 452, '#cfe0ff', 22, 'center'); }
     else if (q.kind === 'use') text(q.use, 550, 378, '#cfe0ff', 40, 'center');
-    else { window.LT3.candle(cx, 320, 420, 100, true); text('가까이', 320, 450, '#cfe0ff', 24, 'center'); window.LT3.candle(cx, 780, 420, 100, true, .5); text('멀리', 780, 450, '#cfe0ff', 24, 'center'); text('◀ ▶', 550, 380, '#cfe0ff', 40, 'center'); }
+    else { this.round1(330, 352, 76, '#8fa4c2', q.moving ? 1.15 : .62); this.round1(770, 352, 76, '#8fa4c2', q.moving ? -.55 : .46);
+      text('가까이', 330, 456, '#cfe0ff', 24, 'center'); text('멀리', 770, 456, '#cfe0ff', 24, 'center'); text('▶', 550, 364, '#cfe0ff', 40, 'center'); }
     for (let i = 0; i < q.opts.length; i++) { const bt = this.btn(i), isS = i === this.sel;
       let bg = 'rgba(255,255,255,.12)', bd = 'rgba(255,255,255,.3)';
       if (this.fb && isS) { bg = this.fb.ok ? 'rgba(48,209,88,.45)' : 'rgba(255,69,58,.4)'; bd = this.fb.ok ? '#30d158' : '#ff453a'; }
