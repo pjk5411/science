@@ -307,6 +307,7 @@ export const UNITS = [
       { id: 'animal-5', n: 5, title: '혈관과 혈액', std: ['9과13-02'], page: 'lesson5.html' },
       { id: 'animal-6', n: 6, title: '혈액이 순환하는 경로', std: ['9과13-02'], page: 'lesson6.html' },
       { id: 'animal-7', n: 7, title: '호흡계와 기체 교환', std: ['9과13-03'], page: 'lesson7.html' },
+      { id: 'animal-8', n: 8, title: '호흡운동의 원리', std: ['9과13-03'], page: 'lesson8.html' },
     ],
   },
   {

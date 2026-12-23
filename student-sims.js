@@ -1212,14 +1212,14 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261224p1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261224q1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return AN_LOAD[k];
 }
-const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : k === 7 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
+const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : k === 7 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)) : k === 8 ? loadAn(2).then(() => loadAn(4)) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
 
 export const SIMS = {
   'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
@@ -1234,6 +1234,8 @@ export const SIMS = {
   'sim-an-beat': anSim(4, 'createBeat', '[심방 조이기]와 [심실 조이기]를 꾹 눌러요. 그다음 [문 없애 보기]를 누르고 심실을 다시 조여요.'),
   'sim-an-thread': anSim(4, 'createThread', '빨간 실 끝을 끌어 혈액이 지나는 차례대로 이어요. 대정맥에서 시작하는 길과 폐정맥에서 시작하는 길을 모두 해요.'),
   'sim-an-path': anSim(3, 'createPath', '영양소를 고르고, 구슬을 끌어 입 → 위 → 작은창자에 차례로 놓아요. 녹말·단백질·지방을 모두 해요.'),
+  'sim-an-lungmodel': anSim(8, 'createModel', '병 아래의 노란 고리를 아래로 당기고, 위로도 밀어 올려요. 손을 멈추면 공기가 어떻게 되는지도 봐요.'),
+  'sim-an-chest': anSim(8, 'createChest', '노란 동그라미(가로막)와 초록 동그라미(갈비뼈)를 끌어, 공기가 들어오는 자세와 나가는 자세를 둘 다 만들어요.'),
   'sim-an-fold': anSim(3, 'createFold', '아래 손잡이로 벽을 접고 돌기를 세운 뒤 [영양소 흘려보내기]를 눌러요. 서로 다른 모양 세 가지를 견줘요.'),
   'sim-an-route': anSim(2, 'createRoute', '주먹밥을 끌어 입부터 길을 따라가고, 옆의 기관도 눌러 액이 가는 곳을 봐요. 여섯 곳 넘게 해요.'),
   'sim-an-saliva': anSim(2, 'createSaliva', '[보안경·장갑] → 가설 → 증류수·침 희석액 넣기 → 35~40 ℃ → 녹말 검출 → 당 검출 → 80~90 ℃ 순서로 끌어 실험해요.'),
