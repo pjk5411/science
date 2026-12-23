@@ -473,7 +473,7 @@ lab('sc-qa',{init:function(){return {fall:{},hold:0,hy:0}},
   drag:function(S,x,y){if(S.hold)S.hy=Math.max(LV[S.hold],Math.min(LV[2],y))},
   drop:function(S){var n=S.hold;S.hold=0;if(n&&S.hy>LV[2]-90)document.querySelector('#sc-qa [data-a="n'+n+'"]').click()},
   draw:function(c,S,t,dt){
-    tx(c,'수소 원자 속 전자의 에너지 칸',290,60,28,'#d2d9e4');
+    tx(c,'수소 원자 속 전자의 에너지 칸',290,60,28,'#d2d9e4');tx(c,'네온 대신 가장 간단한 수소로 봐요',290,92,22,'#8e8e93');
     [2,3,4,5].forEach(function(n){ln0(c,90,LV[n],500,LV[n]);tx(c,n+'칸',520,LV[n]+9,26,'#d2d9e4','left')});
     tx(c,'↑ 에너지가 높다',90,120,22,'#8e8e93','left');tx(c,'전자를 끌어 2칸에 놓아요',290,700,26,'#64D2FF');
     box(c,620,70,460,140,'#05070a',16);c.save();c.font='700 104'+FONT;c.textAlign='center';c.shadowColor='#ff5a1f';c.shadowBlur=30;c.lineJoin='round';c.strokeStyle='#ff7a45';c.lineWidth=7;c.strokeText('OPEN',850,178);c.shadowBlur=8;c.lineWidth=2;c.strokeStyle='#ffd9c2';c.strokeText('OPEN',850,178);c.restore();tx(c,'네온사인',850,240,24,'#d2d9e4');
