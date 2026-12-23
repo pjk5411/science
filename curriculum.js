@@ -301,6 +301,7 @@ export const UNITS = [
     // 10차시 구성(2026-12-23 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'animal-1', n: 1, title: '음식물 속 영양소', std: ['9과13-01'], page: 'lesson1.html' },
+      { id: 'animal-2', n: 2, title: '소화계와 침의 작용', std: ['9과13-01'], page: 'lesson2.html' },
     ],
   },
   {

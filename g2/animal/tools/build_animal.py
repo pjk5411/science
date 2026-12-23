@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '우유의 영양 성분, 12홈판에서 녹말·단백질·지방 검출, 베네딕트 용액과 뜨거운 물로 당 검출, 영양소의 종류와 하는 일 · 게임 수상한 음료 감식반(사건 추리) · 서술 두 컵 구별 · 도전 설탕물 · 정리 카드'}
+DESC = {1: '우유의 영양 성분, 12홈판에서 녹말·단백질·지방 검출, 베네딕트 용액과 뜨거운 물로 당 검출, 영양소의 종류와 하는 일 · 게임 수상한 음료 감식반(사건 추리) · 서술 두 컵 구별 · 도전 설탕물 · 정리 카드', 2: '소화가 필요한 까닭, 소화관과 소화샘, 주먹밥의 길 따라가기, 침의 소화 작용 탐구(녹말·당 검출), 아밀레이스 · 게임 꿀꺽! 여기서 멈춰(손맛 조준) · 서술 꼭꼭 씹기 · 도전 얼음물 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'animal' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
