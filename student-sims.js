@@ -1212,14 +1212,14 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261224r1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261224s1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return AN_LOAD[k];
 }
-const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : k === 7 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)) : k === 8 ? loadAn(2).then(() => loadAn(4)) : k === 9 ? loadAn(5) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
+const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : k === 7 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)) : k === 8 ? loadAn(2).then(() => loadAn(4)) : k === 9 ? loadAn(5) : k === 10 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)).then(() => loadAn(7)).then(() => loadAn(9)) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
 
 export const SIMS = {
   'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
@@ -1236,6 +1236,9 @@ export const SIMS = {
   'sim-an-path': anSim(3, 'createPath', '영양소를 고르고, 구슬을 끌어 입 → 위 → 작은창자에 차례로 놓아요. 녹말·단백질·지방을 모두 해요.'),
   'sim-an-lungmodel': anSim(8, 'createModel', '병 아래의 노란 고리를 아래로 당기고, 위로도 밀어 올려요. 손을 멈추면 공기가 어떻게 되는지도 봐요.'),
   'sim-an-chest': anSim(8, 'createChest', '노란 동그라미(가로막)와 초록 동그라미(갈비뼈)를 끌어, 공기가 들어오는 자세와 나가는 자세를 둘 다 만들어요.'),
+  'sim-an-run': anSim(10, 'createRun', '아래 활동 카드를 끌어 사람 그림에 놓아요. 세 가지 활동을 모두 재고 값을 견주어요.'),
+  'sim-an-cell': anSim(10, 'createCell', '영양소나 산소를 세포 속으로 끌어요. 하나씩만 넣어 보고(사이에 [세포 속 비우기]), 둘 다도 넣어 봐요.'),
+  'sim-an-deliver': anSim(10, 'createMap', '아래에서 물질을 고르고, 다음에 갈 곳으로 한 칸씩 끌어요. 여섯 가지를 모두 날라요.'),
   'sim-an-sieve': anSim(9, 'createSieve', '혈액 속 알갱이를 하나씩 벽 아래(보먼주머니)로 끌어 보세요. 일곱 가지를 모두 해요.'),
   'sim-an-sample': anSim(9, 'createSample', '스포이트를 ⓐ 혈액, ⓑ 보먼주머니, ⓒ 오줌에 끌어 놓고 표의 값을 견주어요.'),
   'sim-an-urine': anSim(9, 'createRoute', '아래에서 물질을 고르고, 노란 점선 동그라미 중 갈 곳에 끌어 놓아요. 다섯 길을 모두 그려요.'),

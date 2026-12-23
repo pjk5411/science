@@ -309,6 +309,7 @@ export const UNITS = [
       { id: 'animal-7', n: 7, title: '호흡계와 기체 교환', std: ['9과13-03'], page: 'lesson7.html' },
       { id: 'animal-8', n: 8, title: '호흡운동의 원리', std: ['9과13-03'], page: 'lesson8.html' },
       { id: 'animal-9', n: 9, title: '배설계와 오줌이 만들어지는 과정', std: ['9과13-04'], page: 'lesson9.html' },
+      { id: 'animal-10', n: 10, title: '세포호흡과 기관계의 통합', std: ['9과13-05'], page: 'lesson10.html' },
     ],
   },
   {
