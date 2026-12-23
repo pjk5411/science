@@ -1164,14 +1164,14 @@ function loadLt(k) {
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261223u1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261223v1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return LT_LOAD[k];
 }
-const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : k === 4 ? loadLt(2).then(() => loadLt(3)) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
+const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : k === 4 ? loadLt(2).then(() => loadLt(3)) : k === 10 ? loadLt(9) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
 
 /* 2학년 물질의 구성 : 1~4차시 (전류 흘리기 · 원소 기호 · 식 쓰기 · 원자 만들기와 심사대) (el1-core.js → window.EL1) · 교사 화면과 같은 core 를 씀 */
 const EL_LOAD = {};
@@ -1216,6 +1216,8 @@ export const SIMS = {
   'sim-lt-echo': ltSim(8, 'createEcho', '배를 끌어 옮기며 신호를 보내 바다 바닥을 알아내요.'),
   'sim-lt-count': ltSim(9, 'createCount', '떨기 빠르기를 고르고 [1초 재기]를 눌러 횟수를 세어요.'),
   'sim-lt-scope': ltSim(9, 'createScope', '악기·세기·음 가운데 한 가지만 바꿔 소리를 내고 모양을 비교해요.'),
+  'sim-lt-bars': ltSim(10, 'createBars', '길이가 다른 막대를 두드려 소리를 듣고 마루 사이 거리를 비교해요.'),
+  'sim-lt-score': ltSim(10, 'createScore', '(나)를 보고 (가)와 (다)의 모양을 주황 점을 끌어 그려요.'),
   'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-cr-link': crSim(1, 'createLink', '현상 카드를 끌어, 서로 영향을 주고받는 두 요소 사이의 선에 놓아요.'),
   'sim-cr-dive': crSim(1, 'createDive', '노란 탐사 장치를 끌어 지구 중심까지 내려가요. 대륙과 바다에서 각각 출발해 지각의 두께도 비교해요.'),
