@@ -264,6 +264,7 @@ export const UNITS = [
       { id: 'element-5', n: 5, title: '주기율표의 배치', std: ['9과11-03'], page: 'lesson5.html' },
       { id: 'element-6', n: 6, title: '같은 족 원소의 성질', std: ['9과11-03'], page: 'lesson6.html' },
       { id: 'element-7', n: 7, title: '원자, 분자, 이온과 이온의 형성', std: ['9과11-04'], page: 'lesson7.html' },
+      { id: 'element-8', n: 8, title: '이온의 이동', std: ['9과11-04'], page: 'lesson8.html' },
     ],
   },
   {

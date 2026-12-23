@@ -1180,14 +1180,14 @@ function loadEl(k) {
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261223x1';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261224b1';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return EL_LOAD[k];
 }
-const elSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadEl(1) : Promise.resolve()).then(() => (k === 6 ? loadEl(5) : k === 7 ? loadEl(4) : null)).then(() => loadEl(k)).then(() => window['EL' + k]));
+const elSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadEl(1) : Promise.resolve()).then(() => (k === 6 ? loadEl(5) : k === 7 ? loadEl(4) : k === 8 ? loadEl(4).then(() => loadEl(7)) : null)).then(() => loadEl(k)).then(() => window['EL' + k]));
 
 export const SIMS = {
   'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
@@ -1205,6 +1205,9 @@ export const SIMS = {
   'sim-el-particle': elSim(7, 'createSort', '물질 모형 카드를 끌어 세 상자에 넣어요. 원자가 붙어 있는지, (+)·(−) 표시가 있는지 살펴요.'),
   'sim-el-shift': elSim(7, 'createShift', '원자를 고르고 전자를 끌어 전자 곳간으로 떼거나, 곳간에서 가져와 붙여요. 원자 4가지 이상 해 봐요.'),
   'sim-el-form': elSim(7, 'createForm', '모형의 양성자 수와 전자 수를 보고 원소 기호, 수, +·− 조각을 놓은 뒤 [확인하기]를 눌러요.'),
+  'sim-el-probe': elSim(8, 'createProbe', '전기 검사기를 끌어 컵에 담가 봐요. 불이 켜지는 컵의 알갱이를 확대 창에서 견주어요.'),
+  'sim-el-konjac': elSim(8, 'createKonjac', '물질을 곤약 가운데에 올리고 빨간 (+) 집게와 검은 (−) 집게를 양쪽 클립에 끌어 연결한 뒤 전원을 켜요. 두 물질을 모두 관찰해요.'),
+  'sim-el-go': elSim(8, 'createGo', '알갱이 카드의 전하를 보고 (−)극 쪽, 쏠리지 않음, (+)극 쪽 칸에 끌어 넣어요.'),
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
   'sim-lt-water': ltSim(1, 'createWater', '빈 접시에 먼저 비춰 보고, [물 붓기]를 누른 뒤 광원 장치를 끌어 여러 각도로 비춰요.'),
   'sim-lt-shade': ltSim(2, 'createShade', '[전등 켜기]를 누르고 가림판을 끌어 여러 곳에 놓아요. 공이 언제 안 보이는지 비교해요.'),
