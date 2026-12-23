@@ -118,6 +118,7 @@ export const UNITS = [
       { id: 'life-4', n: 4, title: '변이와 생물다양성', std: ['9과02-03'], page: 'lesson4.html' },
       { id: 'life-5', n: 5, title: '생물 분류와 종', std: ['9과02-04'], page: 'lesson5.html' },
       { id: 'life-6', n: 6, title: '생물의 5계', std: ['9과02-04'], page: 'lesson6.html' },
+      { id: 'life-7', n: 7, title: '생물다양성보전의 필요성', std: ['9과02-05'], page: 'lesson7.html' },
     ],
   },
   {
