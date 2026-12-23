@@ -1228,7 +1228,7 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261224y1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261224z1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1238,6 +1238,8 @@ function loadSr(k) {
 const srSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSr(1) : Promise.resolve()).then(() => loadSr(k)).then(() => window['SR' + k]));
 
 export const SIMS = {
+  'sim-sr-balloon': srSim(7, 'createBalloon', '손잡이를 끌어 풍선 크기를 정하고 [거리 재기]를 눌러요. 기준 딱지 두 개를 두 크기에서 재요.'),
+  'sim-sr-view': srSim(7, 'createView', '은하를 눌러 볼 곳을 정하고 시간 손잡이를 끈 뒤 [기록하기]를 눌러요. 세 곳 넘게 해요.'),
   'sim-sr-neb': srSim(6, 'createCloud', '구름과 별의 종류를 고르고 별을 끌어 옮긴 뒤 [관측하기]를 눌러요. 보이는 모습 세 가지를 찾아요.'),
   'sim-sr-cluster': srSim(6, 'createCluster', '노란 원을 별 무리에 끌어 놓고 [살펴보기]를 눌러요. 두 종류를 넣어 세 곳 넘게 조사해요.'),
   'sim-sr-tele': srSim(5, 'createTele', '노란 망원경 원을 점선 자리에 끌어 놓고 [망원경으로 보기]를 눌러요. 세 곳 넘게 조사해요.'),

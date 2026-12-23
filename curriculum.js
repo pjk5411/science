@@ -348,6 +348,7 @@ export const UNITS = [
       { id: 'star-4', n: 4, title: '별의 색과 표면 온도', std: ['9과15-01'], page: 'lesson4.html' },
       { id: 'star-5', n: 5, title: '태양계가 있는 우리은하', std: ['9과15-02'], page: 'lesson5.html' },
       { id: 'star-6', n: 6, title: '성운과 성단', std: ['9과15-02'], page: 'lesson6.html' },
+      { id: 'star-7', n: 7, title: '팽창하는 우주', std: ['9과15-03'], page: 'lesson7.html' },
     ],
   },
   {
