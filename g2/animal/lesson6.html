@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>동물과 에너지 6차시 · 돌아오는 두 갈래 길</title>
+<meta name="lesson" content="animal-6">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 동물과 에너지 단원 6차시 · g2/animal/tools/build_animal.py 가 만든 파일이에요. 고칠 때는 g2/animal/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 6차시 돌아오는 두 갈래 길">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅵ. 동물과 에너지 · 6차시</div>
+    <div style="font-size:112px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">돌아오는 길</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">심장을 떠난 혈액은 어디를 지나 다시 돌아올까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">4차시의 심장, 5차시의 혈관을 떠올려요. 심장을 떠난 혈액은 어떤 길로 돌아올까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">심장에서 나간 혈액은 몸에서 모두 쓰여 없어진다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">폐를 지난 혈액은 곧바로 온몸으로 가지 않고 심장으로 돌아온다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">동맥이라는 이름의 혈관에는 늘 산소가 많은 혈액만 흐른다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">온몸의 모세혈관을 지나면 혈액 속 산소가 줄어든다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">심장에서 나간 혈액은 어떤 길을 지나 다시 제자리로 돌아올까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">혈액이 심장에서 나가 돌아오는 두 길을 차례대로 말할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">두 길에서 혈액 속 산소가 어떻게 달라지는지 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 심장에서 나간 혈액은 어떤 길을 지나 다시 제자리로 돌아올까? (1단계) 첫째, 혈액이 심장에서 나가 돌아오는 두 길을 차례대로 말할 수 있다. (2단계) 둘째, 두 길에서 혈액 속 산소가 어떻게 달라지는지 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+<section class="scene s-dark" id="sc-look" data-title="6 · 도입 · 떠난 혈액" data-sec="1">
+  <div class="head"><div class="tag">1 도입</div><h1>떠난 혈액은 어디로?</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 쉬지 않고</b> 어른의 심장은 1분에 약 5 L를 내보내요. 몸속 혈액 전체와 비슷한 양이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">② 새로 만들까?</b> 1분마다 5 L를 새로 만들어 버릴 수는 없어요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 순환 버스</b> 정해진 길을 돌아 제자리로 오는 버스처럼, 혈액도 돌아와요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 질문</b> 어디를 들러서 돌아올까? 가는 길에 무엇을 싣고 내릴까?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">5 L는 어른이 쉴 때의 대략값이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 4차시 도전 문제를 떠올려요. (2단계) 다 쓰고 새로 만들 수 있을까? (3단계) 버스 비유. 승객은 무엇일까? (4단계) 생각만 해 보고 넘어가요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="6 · 예상하기 · 먼저 예상해 볼까" data-sec="6" data-push="predict-animal6">
+  <div class="head"><div class="tag">6 돌아오는 두 갈래 길 · 예상하기</div><h1>먼저 예상해 볼까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">좌심실을 떠난 혈액이 좌심실로 다시 오기까지 심장을 몇 번 거칠까?</span><span class="qa acc" style="font-size:34px">두 번</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">폐동맥에 흐르는 혈액은?</span><span class="qa acc" style="font-size:34px">산소가 적은 혈액</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">온몸의 모세혈관을 지난 혈액의 산소는?</span><span class="qa acc" style="font-size:34px">줄어든다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 오늘 길을 직접 따라가며 확인해요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-c1" data-title="6 · 개념 · 왼쪽에서 출발" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>심장 왼쪽 아래에서 출발</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">① 출발</b> 좌심실에서 나간 혈액은 대동맥을 지나 온몸으로 가요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd9a8">② 주고받기</b> 온몸의 모세혈관에서 세포에 산소와 영양소를 주고, 이산화 탄소와 노폐물을 받아요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#f0a0c0">③ 돌아오기</b> 그 혈액은 대정맥을 지나 우심방으로 들어와요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 이름</b> 좌심실에서 우심방까지의 이 길을 <span style="white-space:nowrap"><span class="blank bk" data-s="4" data-nomask=""><i class="no">1</i><b class="ans">온몸순환</b></span>이라고</span> 해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">마주 본 사람의 심장이에요. 다른 갈래의 혈관은 줄여 그렸어요. 밝은 빨강은 산소가 많고, 어두운 빨강은 적은 혈액이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 좌심실과 대동맥. (2단계) 온몸에서 주고받기. (3단계) 대정맥과 우심방. (4단계) 이름.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="6 · 개념 · 오른쪽에서 출발" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>심장 오른쪽 아래에서 출발</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#f0a0c0">① 다시 출발</b> 우심방에 온 혈액은 우심실로 가서 폐동맥을 지나 폐로 가요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffc4d8">② 폐에서</b> 폐의 모세혈관에서 이산화 탄소를 내보내고 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">산소</b></span>를</span> 받아요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">③ 돌아오기</b> 그 혈액은 폐정맥을 지나 좌심방으로 들어와요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 이름</b> 우심실에서 좌심방까지의 이 길을 <span style="white-space:nowrap"><span class="blank bk" data-s="4" data-nomask=""><i class="no">3</i><b class="ans">허파순환</b></span>(폐순환)이라고</span> 해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">폐는 순우리말로 허파예요. 왼쪽·오른쪽 폐를 한 상자로 모아 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 우심실과 폐동맥. (2단계) 폐에서 바꾸기. (3단계) 폐정맥과 좌심방. (4단계) 이름.</div>
+</section>
+<section class="scene s-dark" id="sc-loop" data-title="6 · 탐구 · 적혈구의 한 바퀴" data-sec="1" data-push="sim-an-loop">
+  <div class="head"><div class="tag">1 탐구</div><h1>적혈구를 데리고 한 바퀴</h1></div>
+  <canvas id="lpCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 좌심실의 <b>적혈구</b>를 끌어요.<br>② 흰 점을 따라 처음 자리까지 가요.<br>③ 산소가 언제 달라지는지 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="lpRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="lpClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="lpLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">심장에 두 번 돌아왔나요? 어느 쪽 방이었나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 흰 점은 다음에 갈 방향이에요. 천천히 따라가요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">적혈구 하나를 크게 그린 모형이에요. 점선은 대동맥이 심장 뒤를 지나는 곳이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">끌면서 지나는 곳의 이름을 소리 내어 읽어요.</div>
+</section>
+<section class="scene s-dark" id="sc-c4" data-title="6 · 개념 · 이어진 한 바퀴" data-sec="1">
+  <div class="head"><div class="tag">1 결과 정리</div><h1>두 길은 따로일까?</h1></div>
+  <canvas id="c4Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 이어진 길</b> 온몸순환을 마친 혈액은 이어서 허파순환을 해요. 끝나면 다시 온몸으로 가요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">② 심장</b> 그래서 한 바퀴를 도는 동안 심장을 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">4</i><b class="ans">두 번</b></span></span> 거쳐요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">③ 밀어 주는 방</b> 한 번은 우심실이 폐로, 한 번은 좌심실이 온몸으로 밀어요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd9a8">④ 배달</b> 소화계에서 흡수한 영양소도 혈액에 실려 온몸순환으로 세포에 전해져요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">두 순환은 동시에 일어나요. 그림은 혈액 한 부분을 따라간 순서로 읽어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 끊어지지 않은 한 길. (2단계) 심장 두 번. (3단계) 두 심실. (4단계) 지난 시간의 영양소.</div>
+</section>
+<section class="scene s-dark" id="sc-probe" data-title="6 · 탐구 · 네 혈관의 산소" data-sec="1" data-push="sim-an-probe">
+  <div class="head"><div class="tag">1 탐구</div><h1>네 혈관에 센서를!</h1></div>
+  <canvas id="pbCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>산소 센서</b>를 끌어 노란 동그라미에 대요.<br>② 네 혈관을 모두 재요.<br>③ 이름과 산소의 양을 견주어요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="pbRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="pbClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="pbLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">‘동맥’이면 늘 산소가 많고, ‘정맥’이면 늘 적었나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 각 혈관의 혈액은 방금 어디를 지나왔을까요?</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">실제 몸에 센서를 꽂는 실험이 아니라, 값의 많고 적음을 견주는 모형이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">재기 전에 많을지 적을지 먼저 말해 보게 해요.</div>
+</section>
+<section class="scene s-dark" id="sc-c3" data-title="6 · 개념 · 혈관 이름과 혈액" data-sec="1">
+  <div class="head"><div class="tag">1 결과 정리</div><h1>이름이 헷갈릴 때</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 혈관 이름</b> 동맥과 정맥은 <b>흐르는 방향</b>으로 정해요. 심장에서 나가면 동맥, 들어오면 정맥.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff8a80">② 산소가 많은 혈액</b> 선홍색이고 동맥혈이라고도 해요. 폐정맥과 대동맥에 흘러요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#f0a0c0">③ 산소가 적은 혈액</b> 암적색이고 정맥혈이라고도 해요. 대정맥과 폐동맥에 흘러요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 그러니까</b> 폐동맥은 ‘동맥’이지만 산소가 적고, 폐정맥은 ‘정맥’이지만 산소가 많아요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">암적색도 붉은색이에요. 파란 피는 없어요. 산소가 적은 혈액에도 산소는 남아 있어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 방향. (2단계) 산소가 많은 쪽. (3단계) 적은 쪽. (4단계) 폐의 두 혈관. 용어보다 뜻을 먼저.</div>
+</section>
+
+<!-- ============ 확인 문제 · q-path ============ -->
+<section class="scene s-dark" id="sc-q-path" data-title="6 · 문제로 확인하기 · 온몸을 다녀오는 길" data-sec="6" data-push="q-path">
+  <div class="head"><div class="tag">확인 문제</div><h1>차례를 찾아라</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">온몸순환의 차례로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 우심실 → 폐동맥 → 폐의 모세혈관 → 폐정맥 → 좌심방<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 좌심실 → 대동맥 → 온몸의 모세혈관 → 대정맥 → 우심방<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 우심방 → 대정맥 → 온몸의 모세혈관 → 대동맥 → 좌심실<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 좌심실 → 폐동맥 → 온몸의 모세혈관 → 폐정맥 → 우심방<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">온몸순환은 좌심실에서 시작해 온몸의 모세혈관을 지나 우심방에서 끝나요. ①은 허파순환이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">어느 방에서 출발했는지부터 봐요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-lung ============ -->
+<section class="scene s-dark" id="sc-q-lung" data-title="6 · 문제로 확인하기 · 폐동맥과 폐정맥" data-sec="6" data-push="q-lung">
+  <div class="head"><div class="tag">확인 문제</div><h1>왜 다를까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">폐정맥의 혈액이 폐동맥의 혈액보다 산소가 많은 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 정맥에는 늘 산소가 많은 혈액이 흐르므로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 심장이 혈액 속에 산소를 만들어 넣으므로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 폐의 모세혈관을 지나며 산소를 받았으므로<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 온몸의 세포에서 산소를 받아 왔으므로<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">폐동맥의 혈액이 폐의 모세혈관을 지나며 산소를 받고 이산화 탄소를 내보낸 뒤 폐정맥으로 가요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">두 혈관 사이에 무엇이 있는지 떠올려요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-blood ============ -->
+<section class="scene s-dark" id="sc-q-blood" data-title="6 · 문제로 확인하기 · 산소가 많은 혈액" data-sec="6" data-push="q-blood" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어디에 흐를까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">산소가 많은 혈액이 흐르는 혈관끼리 짝지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 대동맥, 폐동맥<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 대정맥, 폐정맥<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 대정맥, 폐동맥<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 대동맥, 폐정맥<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">폐에서 산소를 받은 혈액이 폐정맥으로 심장에 들어와 대동맥으로 나가요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">폐를 지난 직후부터 따라가 봐요.</div>
+</section>
+
+
+<!-- ============ 게임 · 적혈구 특급 배송 ============ -->
+<section class="scene s-black" id="sc-game" data-title="6 · 게임 적혈구 특급 배송" data-sec="6" data-tries="1,2,3" data-game="rbcgo">
+  <div class="head"><div class="tag">6 돌아오는 두 갈래 길 · 게임</div><h1><span class="mtag">GAME</span>적혈구 특급 배송</h1></div>
+  <div class="abs nonav gm" data-game="rbcgo" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">주문을 읽고 화면을 꾹 누르면 적혈구가 길을 따라가요. 알맞은 곳에서 손을 떼요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="6 · 서술 · 도전" data-sec="6">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">내가 적혈구라면? 좌심실에서 출발해 다시 좌심실에 올 때까지의 여행을 이야기로 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">좌심실 → 대동맥 → 온몸(산소를 건넴) → 대정맥 → 우심방 → 우심실 → 폐동맥 → 폐(산소를 받음) → 폐정맥 → 좌심방 → 좌심실</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">좌심실과 우심실 사이 벽에 구멍이 있다면 온몸으로 가는 산소는 어떻게 될까? 까닭도 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">두 쪽 혈액이 섞일 수 있어요. 대동맥으로 가야 할 혈액 일부가 우심실로 새면, 온몸에 가는 산소가 줄 수 있어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">심장에서 나간 혈액은 몸에서 모두 쓰여 없어진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">폐를 지난 혈액은 곧바로 온몸으로 가지 않고 심장으로 돌아온다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">동맥이라는 이름의 혈관에는 늘 산소가 많은 혈액만 흐른다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">온몸의 모세혈관을 지나면 혈액 속 산소가 줄어든다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 온몸순환</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>좌심실 → 대동맥 → 온몸 → 대정맥 → 우심방. 산소·영양소를 줘요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 허파순환</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>우심실 → 폐동맥 → 폐 → 폐정맥 → 좌심방. 산소를 받아요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 이어진 한 바퀴</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>두 길이 번갈아 이어져요. 폐동맥에는 산소가 적은 혈액!</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">온몸에 나눠 줄 산소는 폐에서 받아요. 공기 속 산소는 어떤 길로 폐에 들어올까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 온몸순환. (2단계) 허파순환. (3단계) 이어진 한 바퀴.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"1": "돌아오는 두 갈래 길"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   동물과 에너지 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 동물과 에너지 1차시 「음식물 속 영양소」 · 그림 도구와 실험 (전역 AN1)
+   과학 약속
+   - 검출 결과는 용액의 색 변화로만 판단한다. 증류수 칸이 「반응이 없을 때의 색」의 기준이다.
+   - 당 검출(베네딕트 용액)은 뜨거운 물(80~90 ℃)에 담근 뒤에야 색이 달라진다. 설탕은 반응하지 않는다.
+   - 식용유와 검출 용액(물에 녹인 것)은 섞이지 않는다. 용액은 방울이 되어 기름 아래에 가라앉는다.
+   - 음료 속 영양소는 지도서의 예시 결과이며 제품마다 다를 수 있다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) { c.font = (wt || 800) + ' ' + (px || 30) + 'px ' + F; c.textAlign = al || 'center'; c.fillStyle = col || '#fff'; var w = c.measureText(s).width; if (max && w > max) { c.save(); c.translate(x, y); c.scale(max / w, 1); c.fillText(s, 0, 0); c.restore(); } else c.fillText(s, x, y); }
+  function box(c, x, y, w, h, r, fill, line, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function lg(c, x1, y1, x2, y2, st) { var g = c.createLinearGradient(x1, y1, x2, y2); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function btn(c, b, label, on, col, off) { box(c, b.x, b.y, b.w, b.h, 18, off ? '#2a3340' : (on ? (col || '#0a84ff') : '#27364d'), off ? '#55606e' : '#9fb6d6', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 11, off ? '#8b95a3' : '#fff', 31, 'center', 800, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function el(c, x, y, rx, ry, rot, fill, line, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function shadow(c, x, y, rx, ry) { c.fillStyle = rg(c, x, y, 2, rx, [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']]); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.restore(); c.fill(); }
+
+  /* ================= 음식 그림 ================= : (x,y) = 바닥 가운데 */
+  function riceBall(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 20);
+    function path() { c.beginPath(); c.moveTo(-28, -170); c.bezierCurveTo(-8, -192, 14, -192, 34, -170); c.bezierCurveTo(66, -128, 104, -74, 108, -42); c.bezierCurveTo(112, -8, 84, 2, 50, 2); c.lineTo(-50, 2); c.bezierCurveTo(-88, 2, -112, -10, -106, -44); c.bezierCurveTo(-100, -78, -60, -132, -28, -170); c.closePath(); }
+    path(); c.fillStyle = rg(c, -28, -120, 10, 190, [[0, '#ffffff'], [.6, '#f3efe2'], [1, '#cfc7b0']]); c.fill();
+    c.save(); path(); c.clip(); var r = rnd(21), i;
+    for (i = 0; i < 260; i++) { var px = -110 + r() * 220, py = -188 + r() * 192; el(c, px, py, 8, 4.4, r() * 3.14, i % 3 ? '#fffefa' : '#e9e3d0', 'rgba(150,140,110,.35)', 1); }
+    c.beginPath(); c.moveTo(-48, 6); c.lineTo(-44, -66); c.quadraticCurveTo(0, -76, 44, -66); c.lineTo(48, 6); c.closePath(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#0f2418'], [.4, '#25503a'], [1, '#0b1a12']]); c.fill();
+    for (i = 0; i < 70; i++) { c.fillStyle = r() > .5 ? 'rgba(120,180,130,.25)' : 'rgba(0,0,0,.3)'; c.fillRect(-42 + r() * 84, -66 + r() * 68, 3 + r() * 6, 2 + r() * 3); }
+    c.restore(); c.restore();
+  }
+  function boiledEgg(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 18);
+    function half(px, py, rot) {
+      c.save(); c.translate(px, py); c.rotate(rot);
+      c.beginPath(); c.moveTo(0, -62); c.bezierCurveTo(40, -58, 56, -8, 52, 18); c.bezierCurveTo(46, 58, -46, 58, -52, 18); c.bezierCurveTo(-56, -8, -40, -58, 0, -62); c.closePath();
+      c.fillStyle = rg(c, -10, -10, 8, 80, [[0, '#ffffff'], [1, '#dcd8c8']]); c.fill(); c.strokeStyle = 'rgba(140,130,100,.5)'; c.lineWidth = 2; c.stroke();
+      el(c, 0, 10, 29, 28, 0, rg(c, -8, 2, 3, 36, [[0, '#ffe27a'], [.7, '#f4b526'], [1, '#d99310']]));
+      el(c, -9, 0, 8, 5, -.6, 'rgba(255,255,255,.55)');
+      c.restore();
+    }
+    half(-48, -54, -.18); half(52, -48, .24); c.restore();
+  }
+  function bread(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 115, 18);
+    function path(o) { c.beginPath(); c.moveTo(-72 + o, -4); c.lineTo(-78 + o, -92); c.bezierCurveTo(-112 + o, -112, -92 + o, -170, -40 + o, -162); c.bezierCurveTo(-18 + o, -180, 30 + o, -180, 48 + o, -160); c.bezierCurveTo(96 + o, -170, 114 + o, -116, 80 + o, -94); c.lineTo(72 + o, -4); c.quadraticCurveTo(o, 6, -72 + o, -4); c.closePath(); }
+    path(14); c.fillStyle = '#9a5f23'; c.fill();
+    path(0); c.fillStyle = '#c4813a'; c.fill();
+    c.save(); c.translate(0, -84); c.scale(.87, .87); c.translate(0, 84); path(0); c.fillStyle = rg(c, -10, -90, 10, 130, [[0, '#fff0c8'], [1, '#ecca88']]); c.fill(); c.clip();
+    var r = rnd(8); for (var i = 0; i < 90; i++) el(c, -90 + r() * 180, -170 + r() * 170, 2 + r() * 5, 1.5 + r() * 3, r() * 3, r() > .4 ? 'rgba(185,135,65,.45)' : 'rgba(255,250,225,.8)');
+    c.restore(); c.restore();
+  }
+  function milk(c, x, y, k, col, name) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 8, 0, 100, 18);
+    /* 옆면 */
+    c.beginPath(); c.moveTo(52, 0); c.lineTo(86, -18); c.lineTo(86, -212); c.lineTo(52, -200); c.closePath(); c.fillStyle = '#b9c3cf'; c.fill();
+    c.beginPath(); c.moveTo(52, -200); c.lineTo(86, -212); c.lineTo(40, -250); c.lineTo(8, -244); c.closePath(); c.fillStyle = '#cfd8e2'; c.fill();
+    box(c, -58, -202, 110, 202, 4, lg(c, -58, 0, 52, 0, [[0, '#dfe6ee'], [.3, '#ffffff'], [1, '#e3e9f0']]));
+    c.beginPath(); c.moveTo(-58, -200); c.lineTo(52, -200); c.lineTo(8, -244); c.lineTo(-30, -244); c.closePath(); c.fillStyle = '#eef3f8'; c.fill(); c.strokeStyle = '#c4ced8'; c.lineWidth = 1.5; c.stroke();
+    box(c, -30, -258, 40, 16, 3, '#e8eef5', '#c4ced8', 1.5);
+    c.fillStyle = col; c.fillRect(-58, -150, 110, 66); c.beginPath(); c.moveTo(52, -150); c.lineTo(86, -164); c.lineTo(86, -98); c.lineTo(52, -84); c.closePath(); c.globalAlpha = .75; c.fill(); c.globalAlpha = 1;
+    T(c, name || '우유', -3, -105, '#fff', 36, 'center', 900, 104);
+    c.fillStyle = col; c.globalAlpha = .35; c.beginPath(); c.moveTo(-58, -34); c.bezierCurveTo(-20, -64, 14, -14, 52, -44); c.lineTo(52, -20); c.bezierCurveTo(14, 8, -20, -40, -58, -12); c.fill(); c.globalAlpha = 1;
+    c.restore();
+  }
+  function oilBottle(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 16);
+    function path() { c.beginPath(); c.moveTo(-48, -6); c.lineTo(-48, -150); c.bezierCurveTo(-48, -186, -18, -188, -18, -214); c.lineTo(-18, -236); c.lineTo(18, -236); c.lineTo(18, -214); c.bezierCurveTo(18, -188, 48, -186, 48, -150); c.lineTo(48, -6); c.quadraticCurveTo(0, 8, -48, -6); c.closePath(); }
+    path(); c.fillStyle = 'rgba(220,240,255,.18)'; c.fill();
+    c.save(); path(); c.clip(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#c98a00'], [.3, '#ffd94d'], [.65, '#f4bb12'], [1, '#b87800']]); c.fillRect(-60, -184, 120, 200); el(c, 0, -184, 40, 6, 0, '#ffe680');
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-36, -225, 10, 218); c.restore();
+    path(); c.strokeStyle = 'rgba(235,248,255,.8)'; c.lineWidth = 3; c.stroke();
+    box(c, -22, -262, 44, 28, 6, lg(c, -22, 0, 22, 0, [[0, '#1d6b34'], [.4, '#4fbf6b'], [1, '#17522a']]));
+    box(c, -46, -118, 92, 56, 8, '#fff8e0'); T(c, '식용유', 0, -80, '#6b4a00', 28, 'center', 900, 86);
+    c.restore();
+  }
+  function meat(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 110, 16);
+    function path() { c.beginPath(); c.moveTo(-92, -40); c.bezierCurveTo(-96, -96, -30, -108, 20, -92); c.bezierCurveTo(70, -104, 108, -62, 90, -30); c.bezierCurveTo(70, 8, -20, -2, -46, 0); c.bezierCurveTo(-78, 2, -90, -14, -92, -40); c.closePath(); }
+    path(); c.fillStyle = lg(c, -90, -100, 60, 0, [[0, '#e8766a'], [1, '#a83a34']]); c.fill(); c.strokeStyle = '#f6e3c8'; c.lineWidth = 9; c.stroke();
+    c.save(); path(); c.clip(); c.strokeStyle = 'rgba(255,225,205,.8)'; c.lineCap = 'round'; var r = rnd(3); for (var i = 0; i < 16; i++) { var px = -70 + r() * 150, py = -86 + r() * 70; c.lineWidth = 1.5 + r() * 3; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 14, py - 8, px + 26 + r() * 14, py + 4); c.stroke(); } c.restore(); c.restore();
+  }
+  function beans(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14); var r = rnd(17);
+    [[-50, -18], [-10, -16], [32, -20], [58, -12], [-32, -46], [8, -48], [42, -48], [-8, -76], [22, -72]].forEach(function (p) { var a = (r() - .5) * 1.2; el(c, p[0], p[1], 25, 20, a, rg(c, p[0] - 8, p[1] - 8, 3, 30, [[0, '#fbe6a4'], [1, '#c9973c']]), '#8d6420', 1.5); el(c, p[0] + 7, p[1] + 2, 3, 9, a, '#8a6a3a'); });
+    c.restore();
+  }
+  function nuts(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 14); var r = rnd(29);
+    [[-44, -20, -.5], [2, -18, .2], [46, -22, .7], [-20, -52, .4], [26, -52, -.6]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]); c.beginPath(); c.moveTo(-32, 0); c.bezierCurveTo(-24, -26, 24, -24, 34, 0); c.bezierCurveTo(24, 22, -24, 26, -32, 0); c.fillStyle = lg(c, 0, -22, 0, 22, [[0, '#c98a4e'], [1, '#7a4a22']]); c.fill(); c.strokeStyle = 'rgba(70,38,14,.55)'; c.lineWidth = 1.2; for (var i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-28, i * 3); c.quadraticCurveTo(0, i * 9 + (r() - .5) * 3, 30, i * 2); c.stroke(); } c.restore();
+    });
+    c.restore();
+  }
+  function potato(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    c.beginPath(); c.moveTo(-74, -34); c.bezierCurveTo(-72, -84, -10, -96, 30, -84); c.bezierCurveTo(84, -76, 90, -28, 62, -10); c.bezierCurveTo(24, 10, -74, 6, -74, -34); c.fillStyle = rg(c, -20, -62, 8, 110, [[0, '#ecca8e'], [1, '#a9783f']]); c.fill();
+    var r = rnd(41); for (var i = 0; i < 40; i++) el(c, -60 + r() * 130, -76 + r() * 68, 1.5 + r() * 2.5, 1 + r() * 1.5, r() * 3, 'rgba(100,66,28,.5)'); c.restore();
+  }
+  function glass(c, x, y, k, liquid, level) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 70, 12);
+    function path() { c.beginPath(); c.moveTo(-52, -166); c.lineTo(-40, -6); c.quadraticCurveTo(0, 8, 40, -6); c.lineTo(52, -166); }
+    c.save(); path(); c.clip(); var ly = -166 + 166 * (1 - (level || .76)); c.fillStyle = liquid || 'rgba(150,210,255,.45)'; c.fillRect(-60, ly, 120, 180); el(c, 0, ly, 48, 7, 0, 'rgba(255,255,255,.35)'); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-36, -160, 9, 150); c.restore();
+    path(); c.strokeStyle = 'rgba(230,246,255,.85)'; c.lineWidth = 3.5; c.stroke(); el(c, 0, -166, 52, 9, 0, null, 'rgba(230,246,255,.85)', 3); c.restore();
+  }
+  function anchovy(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    [[0, -18, 0], [14, -46, -.12], [-10, -72, .1]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]);
+      c.beginPath(); c.moveTo(-78, 0); c.bezierCurveTo(-56, -20, 20, -18, 58, -3); c.lineTo(80, -16); c.lineTo(74, 0); c.lineTo(80, 16); c.lineTo(58, 3); c.bezierCurveTo(20, 17, -56, 18, -78, 0); c.fillStyle = lg(c, 0, -15, 0, 14, [[0, '#56707f'], [.45, '#c9d7de'], [1, '#eef3f4']]); c.fill(); c.strokeStyle = '#46606f'; c.lineWidth = 1.2; c.stroke();
+      el(c, -60, -3, 5, 5, 0, '#10181d'); el(c, -61.5, -4.5, 1.6, 1.6, 0, '#fff'); c.strokeStyle = 'rgba(60,80,95,.6)'; c.beginPath(); c.moveTo(-46, -10); c.quadraticCurveTo(-40, 0, -46, 10); c.stroke(); c.restore();
+    });
+    c.restore();
+  }
+  function orange(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    el(c, -26, -52, 52, 50, 0, rg(c, -44, -72, 6, 72, [[0, '#ffc466'], [1, '#e0770a']])); var r = rnd(61); for (var i = 0; i < 60; i++) { var a = r() * TAU, d = Math.sqrt(r()) * 45; el(c, -26 + Math.cos(a) * d, -52 + Math.sin(a) * d, 1.2, 1.2, 0, 'rgba(160,70,0,.35)'); }
+    el(c, -30, -100, 6, 4, 0, '#4d7a2a');
+    el(c, 44, -34, 38, 38, 0, '#f28c18'); el(c, 44, -34, 32, 32, 0, '#fff0cf');
+    for (i = 0; i < 9; i++) { var a1 = i * TAU / 9; c.beginPath(); c.moveTo(44, -34); c.arc(44, -34, 27, a1 + .07, a1 + TAU / 9 - .07); c.closePath(); c.fillStyle = '#ffb03a'; c.fill(); }
+    c.restore();
+  }
+
+  function broccoli(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 13);
+    c.beginPath(); c.moveTo(-20, -2); c.bezierCurveTo(-12, -30, -16, -48, -46, -74); c.lineTo(-30, -86); c.quadraticCurveTo(-14, -68, -8, -62); c.lineTo(-10, -92); c.lineTo(10, -92); c.lineTo(10, -62); c.quadraticCurveTo(22, -72, 32, -88); c.lineTo(48, -74); c.bezierCurveTo(20, -50, 14, -32, 22, -2); c.quadraticCurveTo(0, 8, -20, -2); c.closePath();
+    c.fillStyle = lg(c, -30, 0, 34, 0, [[0, '#b9d98a'], [.5, '#a3c96c'], [1, '#6f9a44']]); c.fill(); c.strokeStyle = 'rgba(60,95,35,.6)'; c.lineWidth = 1.5; c.stroke();
+    var r = rnd(33);
+    [[-56, -88, 30], [56, -90, 30], [-30, -116, 34], [32, -118, 34], [2, -134, 36], [-4, -102, 32], [-44, -96, 26], [42, -100, 26]].forEach(function (p) {
+      el(c, p[0], p[1], p[2], p[2] * .82, 0, '#2f6b2a');
+      for (var i = 0; i < 90; i++) { var a = r() * TAU, d = Math.sqrt(r()) * p[2], px = p[0] + Math.cos(a) * d, py = p[1] + Math.sin(a) * d * .82, lit = (p[1] - py) / p[2] + (p[0] - px) / p[2] * .5; el(c, px, py, 3.6, 3.3, 0, lit > .35 ? '#79b858' : lit > -.25 ? '#4f9339' : '#356f2b'); }
+    });
+    c.restore();
+  }
+  function pipette(c, x, y, col, k) { /* (x,y) = 뾰족한 끝 */
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.fillStyle = 'rgba(225,242,255,.28)'; c.fill();
+    c.beginPath(); c.moveTo(-1.5, -4); c.lineTo(1.5, -4); c.lineTo(7, -34); c.lineTo(7, -74); c.lineTo(-7, -74); c.lineTo(-7, -34); c.closePath(); c.fillStyle = col; c.fill();
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.strokeStyle = 'rgba(240,250,255,.9)'; c.lineWidth = 2; c.stroke();
+    box(c, -15, -130, 30, 12, 4, '#20262e'); el(c, 0, -154, 19, 29, 0, lg(c, -19, 0, 19, 0, [[0, '#8a2f2a'], [.4, '#e0695c'], [1, '#6e201c']]));
+    c.restore();
+  }
+
+  /* ================= 실험 도구 그림 ================= */
+  var SAMPLES = [
+    { k: 'water', n: '증류수', col: 'rgba(170,215,245,.38)', solid: '#8fbbd8' },
+    { k: 'rice', n: '쌀 음료수', col: 'rgba(240,232,208,.92)', solid: '#e9e0c4' },
+    { k: 'soy', n: '두유', col: 'rgba(240,221,176,.98)', solid: '#e8d2a0' },
+    { k: 'oil', n: '식용유', col: 'rgba(244,196,40,.88)', solid: '#eebd2a' }
+  ];
+  /* 지도서 예시 결과 */
+  var HAS = { water: {}, rice: { starch: 1, sugar: 1 }, soy: { protein: 1, fat: 1 }, oil: { fat: 1 } };
+  var REAG = {
+    starch: { n: '녹말 검출', f: '아이오딘-아이오딘화 칼륨', col: '#b8862c', pos: '#1f2668', name: '청람색' },
+    protein: { n: '단백질 검출', f: '수산화 나트륨+황산 구리', col: '#6fb7e8', pos: '#7a3a9c', name: '보라색' },
+    fat: { n: '지방 검출', f: '수단 Ⅲ', col: '#c23a2e', pos: '#e8433c', name: '선홍색' }
+  };
+  /* 홈(위에서 본 모습): 가운데 (x,y), 반지름 R. p = 반응 진행 0~1 */
+  function well(c, x, y, R, sk, rk, p) {
+    var S = SAMPLES.filter(function (s) { return s.k === sk; })[0];
+    el(c, x, y, R + 10, R + 10, 0, rg(c, x - R * .4, y - R * .4, 4, R * 1.6, [[0, '#ffffff'], [1, '#b9c4cf']]), '#8895a3', 2);
+    el(c, x, y, R, R, 0, '#dfe7ee');
+    el(c, x, y, R - 3, R - 3, 0, S.col);
+    if (rk && p > 0) {
+      var R2 = REAG[rk], pos = !!HAS[sk][rk], a = Math.min(1, p), i, r = rnd(sk.length * 13 + rk.length);
+      c.save(); c.beginPath(); c.arc(x, y, R - 3, 0, TAU); c.clip();
+      if (rk === 'fat') {
+        if (pos) { c.globalAlpha = a * (sk === 'oil' ? .9 : .68); el(c, x, y, R, R, 0, rg(c, x, y, 2, R, [[0, '#ff5a50'], [1, '#d92f36']])); }
+        else { /* 물·물이 대부분인 음료: 붉은 알갱이가 녹지 않고 떠 있다가 가라앉음 */
+          c.globalAlpha = (1 - .72 * a) * .5; el(c, x, y, R * .7, R * .7, 0, '#d9463c'); c.globalAlpha = .9;
+          for (i = 0; i < 16; i++) el(c, x + (r() - .5) * R * 1.25, y + (r() - .5) * R * .9 + a * R * .3, 2.6, 2.6, 0, '#a02620');
+        }
+      } else if (sk === 'oil') { /* 섞이지 않는 방울 */
+        [[-.24, .12, .24], [.2, .28, .18], [.18, -.2, .13]].forEach(function (d) { el(c, x + d[0] * R, y + d[1] * R, d[2] * R * (.5 + .5 * a), d[2] * R * (.5 + .5 * a), 0, R2.col, 'rgba(255,255,255,.6)', 1.5); });
+      } else {
+        var rad = R * (.25 + .85 * a);
+        if (pos) { c.globalAlpha = .96; el(c, x, y, rad, rad, 0, rg(c, x, y, 2, rad, [[0, R2.pos], [1, R2.pos]])); }
+        else { c.globalAlpha = sk === 'water' ? .72 : .42; el(c, x, y, rad, rad, 0, R2.col); }
+      }
+      c.restore();
+    }
+    el(c, x - R * .35, y - R * .45, R * .3, R * .14, -.6, 'rgba(255,255,255,.55)');
+  }
+  /* 점적병: 바닥 가운데 (x,y) */
+  function bottle(c, x, y, col, k) {
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    box(c, -36, -84, 72, 84, 12, 'rgba(215,235,250,.22)', 'rgba(235,248,255,.85)', 3);
+    box(c, -31, -58, 62, 53, 8, col);
+    box(c, -18, -104, 36, 22, 4, '#20262e');
+    c.fillStyle = lg(c, -13, 0, 13, 0, [[0, '#333a44'], [.45, '#8b95a3'], [1, '#2a3039']]); el(c, 0, -123, 14, 22, 0, c.fillStyle);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-27, -76, 7, 68);
+    c.restore();
+  }
+  function drop(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, y - r * 1.8); c.bezierCurveTo(x + r * .3, y - r, x + r, y - r * .5, x + r, y); c.arc(x, y, r, 0, Math.PI); c.bezierCurveTo(x - r, y - r * .5, x - r * .3, y - r, x, y - r * 1.8); c.fill(); }
+  /* 시험관: 윗입구 가운데 (x,y). layers: [[색, 높이비율(아래부터)]] */
+  function tube(c, x, y, w, h, layers, ppt) {
+    function path() { c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y + h - w / 2); c.arc(x, y + h - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, y); }
+    c.save(); path(); c.clip(); var yy = y + h;
+    layers.forEach(function (l) { var hh = h * l[1]; c.fillStyle = l[0]; c.fillRect(x - w / 2, yy - hh, w, hh); yy -= hh; });
+    if (ppt > 0) { var r = rnd(5); c.globalAlpha = ppt; el(c, x, y + h - 8, w * .55, 18, 0, '#a8361a'); for (var i = 0; i < 24; i++) el(c, x + (r() - .5) * w * .8, y + h - 14 - r() * h * .3, 3, 3, 0, '#b8431c'); c.globalAlpha = 1; }
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - w * .34, y, w * .13, h);
+    c.restore();
+    path(); c.strokeStyle = 'rgba(230,244,255,.9)'; c.lineWidth = 3.5; c.stroke(); el(c, x, y, w / 2 + 3, 6, 0, null, 'rgba(230,244,255,.9)', 3);
+  }
+  function goggles(c, x, y, on) {
+    c.save(); c.translate(x, y); c.strokeStyle = on ? '#7cf29a' : '#dbe9f8'; c.lineWidth = 5;
+    box(c, -46, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5); box(c, 6, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5);
+    c.beginPath(); c.moveTo(-6, -4); c.quadraticCurveTo(0, -11, 6, -4); c.moveTo(-46, -6); c.lineTo(-60, -12); c.moveTo(46, -6); c.lineTo(60, -12); c.stroke(); c.restore();
+  }
+  function msgBox(c, s, x, y) { if (!s) return; c.font = '800 29px ' + F; var w = c.measureText(s).width + 36; box(c, x - w / 2, y - 36, w, 54, 14, 'rgba(10,14,20,.95)', '#ff9d8f', 2); T(c, s, x, y, '#ff9d8f', 29); }
+
+  /* ================= 실험 1: 12홈판 (녹말 · 단백질 · 지방) ================= */
+  function createPlate() {
+    var S, out = [], done = {}, KEYS = ['starch', 'protein', 'fat'];
+    var SAFE = { x: 40, y: 640, w: 330, h: 84 }, CX = [360, 560, 760, 960], CY = [196, 340, 484], R = 52;
+    function home(i) { return { x: 500 + i * 220, y: 718 }; }
+    function reset() { S = { safe: false, w: {}, drag: null, t: 0, msg: '', mt: 0 }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        for (var i = 0; i < 3; i++) { var h = home(i); if (Math.abs(x - h.x) < 70 && y > h.y - 150 && y < h.y + 20) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { i: i, x: x, y: y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        var rk = KEYS[d.i], ci = -1, ri = -1, i;
+        for (i = 0; i < 4; i++) if (Math.abs(d.x - CX[i]) < 90) ci = i;
+        for (i = 0; i < 3; i++) if (Math.abs(d.y + 40 - CY[i]) < 80) ri = i;
+        if (ci < 0 || ri < 0) return;
+        if (ri !== d.i) { say('이 병은 「' + REAG[rk].n + '」 줄에 떨어뜨려요'); return; }
+        var key = SAMPLES[ci].k + ':' + rk; if (!S.w[key]) S.w[key] = { p: 0, fall: .45, ci: ci, ri: ri };
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        Object.keys(S.w).forEach(function (key) {
+          var w = S.w[key]; if (w.fall > 0) { w.fall -= dt; return; }
+          if (w.p < 1) {
+            w.p = Math.min(1, w.p + dt / 1.6);
+            if (w.p >= 1) {
+              var a = key.split(':'), sn = SAMPLES[w.ci].n, pos = !!HAS[a[0]][a[1]]; done[key] = 1;
+              out.push('<b>' + sn + '</b> · ' + REAG[a[1]].n + ' → ' + (pos ? '<b style="color:#ffd60a">' + REAG[a[1]].name + '으로 달라졌어요</b>' : a[0] === 'water' ? '용액의 색 그대로 (비교 기준)' : '색이 달라지지 않았어요'));
+            }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 1080, 560, 24, lg(c, 0, 20, 0, 580, [[0, '#f4f7fa'], [1, '#d8e0e8']]), '#94a3b3', 3);
+        SAMPLES.forEach(function (s, i) { box(c, CX[i] - 92, 40, 184, 62, 14, '#203247'); T(c, s.n, CX[i], 82, '#fff', 34); });
+        KEYS.forEach(function (k, j) {
+          var y = CY[j]; box(c, 40, y - 62, 232, 124, 16, '#203247', REAG[k].col, 4);
+          T(c, REAG[k].n.split(' ')[0], 156, y - 4, '#fff', 40, 'center', 900, 210); T(c, '검출 줄', 156, y + 40, '#cfe0ff', 30, 'center', 800, 210);
+          SAMPLES.forEach(function (s, i) { var w = S.w[s.k + ':' + k]; well(c, CX[i], y, R, s.k, k, w ? w.p : 0); if (w && w.fall > 0) { var f = 1 - w.fall / .45; drop(c, CX[i], y - 62 + f * 62, 9, REAG[k].col); } });
+        });
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        KEYS.forEach(function (k, i) { var h = home(i); if (!(S.drag && S.drag.i === i)) bottle(c, h.x, h.y - 12, REAG[k].col, .92); T(c, REAG[k].n + ' 용액', h.x, h.y + 26, '#fff', 28); });
+        T(c, '병을 끌어 홈에 떨어뜨려요', 205, 612, 'rgba(255,255,255,.75)', 27, 'center', 700);
+        msgBox(c, S.msg, 660, 556);
+        if (S.drag) { var k = KEYS[S.drag.i]; bottle(c, S.drag.x, S.drag.y + 40 - 90, REAG[k].col, .9); drop(c, S.drag.x, S.drag.y + 40 - 90 + 26, 8, REAG[k].col); }
+      }
+    };
+  }
+
+  /* ================= 실험 2: 당 검출 (베네딕트 용액 + 뜨거운 물) ================= */
+  function createSugar() {
+    var S, out = [], done = {}, TX = [96, 236, 376, 516], TY = 190, TW = 74, TH = 300;
+    var BATH = { x: 620, y: 300, w: 470, h: 300 }, BX = [682, 798, 914, 1030], BY = 190, SAFE = { x: 40, y: 640, w: 330, h: 84 }, BOT = { x: 420, y: 742 };
+    function reset() { S = { safe: false, tb: [0, 1, 2, 3].map(function () { return { r: false, inb: false, h: 0, done: false }; }), drag: null, t: 0, msg: '', mt: 0, fall: null }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    function pos(i) { var t = S.tb[i]; return t.inb ? { x: BX[i], y: BY } : { x: TX[i], y: TY }; }
+    function mix(a, b, f) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }).join(',') + ')'; }
+    function hot(f, a) { var st = [a, [70, 160, 110], [205, 180, 40], [208, 82, 28]], n = Math.min(2, Math.floor(f * 3)); return mix(st[n], st[n + 1], Math.min(1, f * 3 - n)); }
+    function layers(i) {
+      var s = SAMPLES[i], t = S.tb[i];
+      if (!t.r) return [[s.col, .62]];
+      if (s.k === 'oil') return [['#3f9fd8', .09], [s.col, .57]];
+      var blue = { water: [105, 180, 235], rice: [150, 195, 220], soy: [178, 196, 196] }[s.k];
+      return [[s.k === 'rice' ? hot(t.h, blue) : mix(blue, blue, 0), .65]];
+    }
+    function drawTube(c, i, x, y) {
+      var t = S.tb[i]; tube(c, x, y, TW, TH, layers(i), i === 1 ? Math.max(0, t.h - .55) / .45 * .9 : 0);
+      box(c, x - 56, y - 62, 112, 46, 10, '#fff'); T(c, SAMPLES[i].n, x, y - 29, '#111', 26, 'center', 900, 102);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        if (Math.abs(x - BOT.x) < 70 && y > BOT.y - 150 && y < BOT.y + 30) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'bottle', x: x, y: y }; return true; }
+        for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(x - p.x) < 58 && y > p.y - 64 && y < p.y + TH + 8) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'tube', i: i, x: x, y: y, dx: p.x - x, dy: p.y - y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        if (d.type === 'bottle') {
+          for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(d.x - p.x) < 62 && d.y > 40 && d.y < p.y + TH) { if (S.tb[i].inb) { say('뜨거운 물에 담그기 전에 넣어요'); return; } if (!S.tb[i].r) { S.tb[i].r = true; S.fall = { i: i, t: .4 }; } return; } }
+          return;
+        }
+        var t = S.tb[d.i], nx = d.x + d.dx;
+        if (nx > 590) { if (!t.r) { say('먼저 베네딕트 용액을 넣어요'); return; } t.inb = true; } else t.inb = false;
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        if (S.fall) { S.fall.t -= dt; if (S.fall.t <= 0) S.fall = null; }
+        S.tb.forEach(function (t, i) {
+          if (t.inb && !t.done && !(S.drag && S.drag.type === 'tube' && S.drag.i === i)) {
+            t.h = Math.min(1, t.h + dt / 5);
+            if (t.h >= 1) { t.done = true; done[i] = 1; out.push('<b>' + SAMPLES[i].n + '</b> · 베네딕트 용액 + 뜨거운 물 → ' + (i === 1 ? '<b style="color:#ff9a5c">황적색으로 달라졌어요</b>' : i === 0 ? '푸른색 그대로 (비교 기준)' : '황적색이 되지 않았어요')); }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 560, 580, 24, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.28)', 3); T(c, '시험관대', 300, 72, '#cfe0ff', 30);
+        box(c, 40, 430, 530, 34, 10, lg(c, 0, 430, 0, 464, [[0, '#c99b6a'], [1, '#7a5433']])); box(c, 40, 500, 530, 26, 10, '#6d4a2d');
+        box(c, 600, 20, 500, 600, 24, 'rgba(255,140,60,.07)', 'rgba(255,190,140,.45)', 3); T(c, '80~90 ℃의 뜨거운 물', 850, 72, '#ffd2b0', 30);
+        /* 비커 뒤 */
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, 'rgba(130,190,250,.14)');
+        S.tb.forEach(function (t, i) { if (S.drag && S.drag.type === 'tube' && S.drag.i === i) return; var p = pos(i); drawTube(c, i, p.x, p.y); });
+        /* 비커 앞: 물과 유리 */
+        c.fillStyle = 'rgba(120,185,250,.16)'; c.fillRect(BATH.x, BATH.y + 60, BATH.w, BATH.h - 60);
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, null, 'rgba(225,240,255,.85)', 4);
+        c.strokeStyle = 'rgba(225,240,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(BATH.x, BATH.y + 60); c.quadraticCurveTo(BATH.x + BATH.w / 2, BATH.y + 70, BATH.x + BATH.w, BATH.y + 60); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 4; c.lineCap = 'round'; for (var s = 0; s < 4; s++) { var sx = 650 + s * 130, f = (S.t * .35 + s * .27) % 1; c.globalAlpha = 1 - f; c.beginPath(); c.moveTo(sx, 298 - f * 90); c.bezierCurveTo(sx + 18, 280 - f * 90, sx - 18, 262 - f * 90, sx, 244 - f * 90); c.stroke(); } c.globalAlpha = 1;
+        var busy = S.tb.filter(function (t) { return t.inb && !t.done; });
+        if (busy.length) { var m = Math.min.apply(null, busy.map(function (t) { return t.h; })); box(c, 660, 640, 380, 20, 10, '#27364d'); box(c, 660, 640, Math.max(20, 380 * m), 20, 10, '#ffb04a'); T(c, '데우는 중이에요', 850, 696, '#ffd2b0', 29); }
+        else T(c, '시험관을 끌어 물에 담가요', 850, 668, 'rgba(255,255,255,.75)', 28, 'center', 700);
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        if (!(S.drag && S.drag.type === 'bottle')) bottle(c, BOT.x, BOT.y, '#3f9fd8', .9);
+        T(c, '베네딕트 용액', 548, 696, '#fff', 27, 'center', 800, 200);
+        if (S.fall) { var fp = pos(S.fall.i), ff = 1 - S.fall.t / .4; drop(c, fp.x, fp.y - 20 + ff * (TH * .4), 9, '#3f9fd8'); }
+        msgBox(c, S.msg, 560, 572);
+        if (S.drag) { if (S.drag.type === 'tube') drawTube(c, S.drag.i, S.drag.x + S.drag.dx, S.drag.y + S.drag.dy); else { bottle(c, S.drag.x, S.drag.y + 40, '#3f9fd8', .9); } }
+      }
+    };
+  }
+
+  window.AN1 = { T: T, box: box, lg: lg, rg: rg, rnd: rnd, el: el, shadow: shadow, riceBall: riceBall, boiledEgg: boiledEgg, bread: bread, milk: milk, oilBottle: oilBottle, meat: meat, beans: beans, nuts: nuts, potato: potato, glass: glass, anchovy: anchovy, orange: orange, broccoli: broccoli, pipette: pipette, bottle: bottle, drop: drop, well: well, tube: tube, goggles: goggles, SAMPLES: SAMPLES, HAS: HAS, REAG: REAG, createPlate: createPlate, createSugar: createSugar };
+})();
+
+/* 동물과 에너지 4차시 「심장의 구조와 판막」 · 심장 그림과 실험 (전역 AN4, 글씨·상자 도구는 AN1)
+   AN4.heart(c, o)     : 앞에서 잘라 본 심장 (640×760 좌표). o = {a, v, av, sl, valves, hl, flow, t}
+   AN4.outside(c, t)   : 겉에서 본 심장 (표지용, 안쪽·판막은 그리지 않음)
+   AN4.createBeat      : 심방·심실을 꾹 눌러 짜며 혈액과 판막 보기 · 판막을 없앤 모형과 견주기
+   AN4.createThread    : 혈액이 지나는 곳을 실로 차례차례 잇기
+   과학 약속
+   - 마주 본 사람의 심장이다. 그 사람의 오른쪽(우심방·우심실)이 화면 왼쪽이다.
+   - 벽 두께: 심방 < 우심실 < 좌심실(우심실의 약 3배). 좌우 심실 사이 벽도 두껍다.
+   - 방실 판막(심방–심실)은 심실 쪽으로만, 반달 판막(심실–동맥)은 동맥 쪽으로만 열린다.
+   - 혈액은 어느 곳에서나 붉은색이다(파란색으로 칠하지 않는다). 알갱이 수는 늘 같다.
+   - 알갱이·빠르기·크기는 흐름을 보이려는 모형이다. 심장박동의 원리와 주기는 다루지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185;
+  function A() { return window.AN1; }
+  function T(c, s, x, y, col, px, al, wt, max) { A().T(c, s, x, y, col, px, al, wt, max); }
+  function box(c, x, y, w, h, r, f, l, lw) { A().box(c, x, y, w, h, r, f, l, lw); }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+  /* ---------- 모양 자료 : [x, y, 조일 때 움직이는 정도] ---------- */
+  var RA = [[148, 392, 0], [120, 352, .8], [113, 292, 1], [132, 244, .6], [164, 224, 0], [208, 224, 0], [246, 252, .7], [262, 308, 1], [252, 366, .5], [232, 392, 0]];
+  var LA = [[385, 374, 0], [374, 322, .7], [388, 272, .9], [436, 248, 1], [490, 258, .6], [516, 286, 0], [514, 336, 0], [492, 364, .5], [466, 374, 0]];
+  var RV = [[148, 393, 0], [232, 393, 0], [241, 385, 0], [290, 385, 0], [300, 430, .15], [308, 500, .25], [334, 570, .25], [385, 642, .1], [318, 633, .7], [226, 577, 1], [168, 501, 1], [148, 436, .6]];
+  var LV = [[316, 373, 0], [358, 373, 0], [385, 374, 0], [466, 374, 0], [483, 430, .8], [482, 510, 1], [462, 592, .8], [432, 652, .2], [398, 602, .3], [374, 535, .5], [356, 462, .45], [326, 410, .15]];
+  var OUT = [[182, 368, 0], [300, 356, 0], [378, 360, 0], [472, 362, 0], [536, 386, .3], [560, 470, .8], [556, 560, .9], [522, 650, .7], [458, 713, .2], [400, 706, .2], [306, 660, .7], [214, 597, 1], [145, 523, 1], [126, 452, .7], [134, 392, .2]];
+  var CEN = { RA: [190, 310], LA: [442, 318], RV: [240, 480], LV: [420, 500], OUT: [360, 500] };
+
+  function squeeze(P, cen, s, k) { return P.map(function (p) { var f = 1 - s * k * p[2]; return [cen[0] + (p[0] - cen[0]) * f, cen[1] + (p[1] - cen[1]) * f, p[2]]; }); }
+  /* 부드러운 닫힌 곡선. 움직이지 않는 이웃끼리(판막 자리)는 곧게 */
+  function path(c, P) {
+    var n = P.length, i; c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+    for (i = 0; i < n; i++) {
+      var p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      if (p1[2] === 0 && p2[2] === 0) { c.lineTo(p2[0], p2[1]); continue; }
+      c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+    }
+    c.closePath();
+  }
+  function chambers(a, v) {
+    return { RA: squeeze(RA, CEN.RA, a, .34), LA: squeeze(LA, CEN.LA, a, .34), RV: squeeze(RV, CEN.RV, v, .36), LV: squeeze(LV, CEN.LV, v, .4), OUT: squeeze(OUT, CEN.OUT, v, .07) };
+  }
+
+  /* ---------- 혈관 (가운데 선) ---------- */
+  var VS = {
+    svc: { p: [[184, 46], [184, 140], [186, 252]], w: 54 },
+    ivc: { p: [[90, 712], [90, 560], [92, 420], [156, 350]], w: 52 },
+    pv1: { p: [[628, 246], [570, 262], [496, 290]], w: 38 },
+    pv2: { p: [[630, 350], [572, 338], [494, 326]], w: 38 },
+    paR: { p: [[388, 238], [310, 204], [222, 186], [62, 184]], w: 42 },
+    pa: { p: [[265, 386], [266, 322], [300, 280], [398, 236], [446, 213], [510, 190], [630, 190]], w: 52 },
+    ao: { p: [[337, 374], [322, 290], [322, 232], [322, 198], [326, 100], [452, 88], [474, 190]], w: 58 },
+    desc: { p: [[474, 188], [486, 236], [486, 300], [484, 420]], w: 48 },
+    br1: { p: [[352, 130], [344, 92], [336, 44]], w: 26 },
+    br2: { p: [[394, 116], [392, 80], [392, 42]], w: 24 },
+    br3: { p: [[436, 126], [446, 90], [452, 46]], w: 24 }
+  };
+  function vpath(c, P) {
+    c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+    if (P.length === 7) { c.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]); c.bezierCurveTo(P[4][0], P[4][1], P[5][0], P[5][1], P[6][0], P[6][1]); }
+    else if (P.length === 4) c.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]); else c.quadraticCurveTo(P[1][0], P[1][1], P[2][0], P[2][1]);
+  }
+  var WALL = '#d98b84', WALLD = '#7c3732', LUM = '#5a1820';
+  function tubeWall(c, k, hl) { var s = VS[k]; c.lineCap = 'butt'; vpath(c, s.p); c.strokeStyle = hl ? '#ffd60a' : WALLD; c.lineWidth = s.w + (hl ? 10 : 4); c.stroke(); vpath(c, s.p); c.strokeStyle = WALL; c.lineWidth = s.w; c.stroke(); }
+  function tubeLum(c, k) { var s = VS[k]; c.lineCap = 'butt'; vpath(c, s.p); c.strokeStyle = LUM; c.lineWidth = s.w - (s.w > 30 ? 16 : 11); c.stroke(); }
+  function group(c, keys, hl) { keys.forEach(function (k) { tubeWall(c, k, hl); }); keys.forEach(function (k) { c.lineCap = 'round'; tubeLum(c, k); }); }
+
+  function muscle(c) { var g = c.createLinearGradient(130, 360, 560, 700); g.addColorStop(0, '#c4645c'); g.addColorStop(.55, '#b14c48'); g.addColorStop(1, '#8c3436'); return g; }
+
+  /* ---------- 판막 ---------- */
+  var AV = [{ k: 'tri', a: [148, 393], b: [232, 393], pap: [[190, 522]] }, { k: 'mit', a: [385, 375], b: [466, 375], pap: [[436, 522]] }];
+  var SL = [{ k: 'pv', a: [241, 385], b: [290, 385] }, { k: 'av', a: [316, 373], b: [358, 373] }];
+  function mix(p, q, t) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }
+  function leaf(c, hinge, ctrl, tip, col) {
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(hinge[0], hinge[1]); c.quadraticCurveTo(ctrl[0], ctrl[1], tip[0], tip[1]); c.strokeStyle = '#6a2f28'; c.lineWidth = 11; c.stroke();
+    c.strokeStyle = col || '#ffe3c4'; c.lineWidth = 6.5; c.stroke();
+  }
+  function avValve(c, V, o, v, hl) {
+    var w = V.b[0] - V.a[0], mx = (V.a[0] + V.b[0]) / 2, y = V.a[1];
+    var tipA = mix([mx - 2, y + 4], [V.a[0] + w * .2, y + 62], o), tipB = mix([mx + 2, y + 4], [V.b[0] - w * .2, y + 62], o);
+    var cA = mix([V.a[0] + w * .25, y - 12], [V.a[0] + w * .05, y + 34], o), cB = mix([V.b[0] - w * .25, y - 12], [V.b[0] - w * .05, y + 34], o);
+    var pm = [V.pap[0][0] + (V.k === 'tri' ? 1 : -1) * 0, V.pap[0][1] - v * 14];
+    /* 힘줄 같은 줄과 그 끝의 근육 돌기: 판막이 심방 쪽으로 뒤집히지 않게 잡아 줌 */
+    c.strokeStyle = 'rgba(255,232,210,.85)'; c.lineWidth = 2.2;
+    [tipA, tipB].forEach(function (t, i) { [-9, 0, 9].forEach(function (d) { c.beginPath(); c.moveTo(t[0] + (i ? -1 : 1) * Math.abs(d) * .7 + d * .3, t[1] - Math.abs(d) * .25); c.quadraticCurveTo((t[0] + pm[0]) / 2 + d, (t[1] + pm[1]) / 2 + 6, pm[0] + d * .35, pm[1]); c.stroke(); }); });
+    var side = V.k === 'tri' ? -1 : 1, base = V.k === 'tri' ? [170, 556] : [478, 548];
+    c.lineCap = 'round'; c.strokeStyle = '#a84844'; c.lineWidth = 19; c.beginPath(); c.moveTo(base[0], base[1]); c.quadraticCurveTo(pm[0] + side * 14, pm[1] + 26, pm[0], pm[1] + 4); c.stroke();
+    leaf(c, V.a, cA, tipA, hl ? '#ffd60a' : null); leaf(c, V.b, cB, tipB, hl ? '#ffd60a' : null);
+  }
+  function slValve(c, V, o, hl) {
+    var w = V.b[0] - V.a[0], mx = (V.a[0] + V.b[0]) / 2, y = V.a[1];
+    [[V.a, -1], [V.b, 1]].forEach(function (q) {
+      var h = q[0], s = q[1];
+      var tip = mix([mx + s * 1.5, y - 9], [h[0] - s * w * .09, y - 34], o), ctr = mix([h[0] - s * w * .16, y + 14], [h[0] - s * w * .2, y - 12], o);
+      leaf(c, h, ctr, tip, hl ? '#ffd60a' : null);
+    });
+  }
+
+  /* ---------- 심장 ---------- */
+  var hlOn = function (o, k) { return !!(o.hl && o.hl.indexOf(k) >= 0); };
+  function heart(c, o) {
+    o = o || {}; var a = o.a || 0, v = o.v || 0, t = o.t || 0, C = chambers(a, v), pulse = .55 + .45 * Math.sin(t * 4);
+    var av = o.av == null ? (v < .08 ? 1 : 0) : o.av, sl = o.sl == null ? 0 : o.sl;
+    c.save(); c.lineJoin = 'round';
+    /* 뒤쪽 혈관 */
+    group(c, ['desc'], hlOn(o, 'ao')); group(c, ['paR'], hlOn(o, 'pa')); group(c, ['ivc'], hlOn(o, 'vc')); group(c, ['pv1', 'pv2'], hlOn(o, 'pv'));
+    /* 심실 벽 */
+    path(c, C.OUT); c.fillStyle = muscle(c); c.fill(); c.strokeStyle = '#63282a'; c.lineWidth = 4; c.stroke();
+    c.save(); path(c, C.OUT); c.clip(); c.strokeStyle = 'rgba(80,18,22,.22)'; c.lineWidth = 3;
+    for (var i = 0; i < 16; i++) { c.beginPath(); c.moveTo(100, 350 + i * 30); c.bezierCurveTo(240, 420 + i * 30, 420, 400 + i * 30, 590, 300 + i * 34); c.stroke(); }
+    c.restore();
+    /* 심방 벽 (얇음) */
+    [C.RA, C.LA].forEach(function (P) { path(c, P); c.strokeStyle = '#63282a'; c.lineWidth = 30; c.stroke(); path(c, P); c.strokeStyle = '#bd5d58'; c.lineWidth = 23; c.stroke(); });
+    /* 방 속 */
+    ['RA', 'LA', 'RV', 'LV'].forEach(function (k) { path(c, C[k]); c.fillStyle = LUM; c.fill(); c.strokeStyle = 'rgba(255,190,170,.35)'; c.lineWidth = 2; c.stroke(); });
+    /* 심방과 혈관이 이어지는 곳 */
+    c.lineCap = 'round'; c.strokeStyle = LUM;
+    function mouth(x1, y1, x2, y2, w) { c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+    group(c, ['svc'], hlOn(o, 'vc')); mouth(185, 228, 188, 268, 37); mouth(153, 353, 168, 342, 34); mouth(508, 287, 484, 298, 22); mouth(508, 327, 484, 322, 22);
+    /* 대동맥 → 폐동맥 (폐동맥이 앞) */
+    group(c, ['br1', 'br2', 'br3'], hlOn(o, 'ao')); group(c, ['ao'], hlOn(o, 'ao'));
+    c.lineCap = 'round'; c.strokeStyle = LUM; mouth(337, 376, 336, 362, 40);
+    if (o.under) o.under(c);
+    group(c, ['pa'], hlOn(o, 'pa'));
+    c.lineCap = 'round'; c.strokeStyle = LUM; mouth(265, 388, 265, 374, 36);
+    /* 강조 */
+    ['RA', 'LA', 'RV', 'LV'].forEach(function (k) { if (!hlOn(o, k)) return; path(c, C[k]); c.fillStyle = 'rgba(255,214,10,' + (.16 + .14 * pulse) + ')'; c.fill(); c.strokeStyle = '#ffd60a'; c.lineWidth = 6; c.stroke(); });
+    if (hlOn(o, 'wallA')) [C.RA, C.LA].forEach(function (P) { path(c, P); c.strokeStyle = 'rgba(255,214,10,' + (.55 + .4 * pulse) + ')'; c.lineWidth = 9; c.stroke(); });
+    if (o.over) o.over(c);
+    if (o.valves !== false) {
+      AV.forEach(function (V) { avValve(c, V, av, v, hlOn(o, 'avv')); });
+      SL.forEach(function (V) { slValve(c, V, sl, hlOn(o, 'slv')); });
+    } else {
+      c.setLineDash([4, 7]); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 3;
+      AV.concat(SL).forEach(function (V) { c.beginPath(); c.moveTo(V.a[0], V.a[1]); c.lineTo(V.b[0], V.b[1]); c.stroke(); }); c.setLineDash([]);
+    }
+    c.restore();
+    return C;
+  }
+  /* 이름표: (x,y) 가운데. 작은 화면에서 글자가 커져도 상자가 따라 커짐 */
+  function name(c, s, x, y, px, col, line) {
+    c.font = '900 ' + px + 'px Pretendard Variable, system-ui'; var z = parseFloat((/([\d.]+)px/.exec(c.font) || [0, px])[1]), w = c.measureText(s).width + 20;
+    box(c, x - w / 2, y - z * .74, w, z * 1.45, 10, 'rgba(8,12,20,.9)', line || 'rgba(255,255,255,.35)', 2);
+    c.textAlign = 'center'; c.fillStyle = col || '#fff'; c.fillText(s, x, y + z * .34);
+  }
+
+  /* ---------- 겉에서 본 심장 (표지) ---------- */
+  function outside(c, t) {
+    var beat = Math.pow(Math.max(0, Math.sin(t * 4.2)), 6), k = 1 - .035 * beat;
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    function tube(P, w) { vpath(c, P); c.strokeStyle = '#6e2a2b'; c.lineWidth = w + 5; c.stroke(); vpath(c, P); c.strokeStyle = '#cf7a73'; c.lineWidth = w; c.stroke(); vpath(c, P); c.strokeStyle = 'rgba(255,214,200,.28)'; c.lineWidth = w * .3; c.stroke(); }
+    tube(VS.ivc.p, 52); tube(VS.pv1.p, 36); tube(VS.pv2.p, 36); tube(VS.paR.p, 42); tube(VS.desc.p, 46); tube([[184, 46], [184, 200], [190, 336]], 54);
+    tube(VS.br1.p, 26); tube(VS.br2.p, 24); tube(VS.br3.p, 24); tube(VS.ao.p, 58);
+    c.translate(350, 460); c.scale(k, k); c.translate(-350, -460);
+    function shade(P, x, y, r, st) { path(c, P); var g = c.createRadialGradient(x, y, 10, x, y, r); g.addColorStop(0, st[0]); g.addColorStop(.6, st[1]); g.addColorStop(1, st[2]); c.fillStyle = g; c.fill(); c.strokeStyle = '#4d171c'; c.lineWidth = 3.5; c.stroke(); }
+    /* 심방 (뒤·위): 심실 뒤에 낮게 자리잡음 */
+    shade([[196, 290], [258, 314], [272, 380], [214, 426], [134, 444], [118, 378], [134, 316]], 180, 330, 140, ['#bd6c6a', '#984246', '#682a30']);
+    shade([[462, 296], [522, 314], [536, 372], [484, 396], [416, 380], [408, 332]], 468, 330, 110, ['#bd6c6a', '#984246', '#682a30']);
+    /* 심실 덩어리 */
+    shade([[128, 440, 1], [200, 408, 1], [270, 360, 1], [350, 350, 1], [430, 370, 1], [530, 372, 1], [566, 460, 1], [556, 572, 1], [516, 662, 1], [446, 716, 1], [330, 672, 1], [216, 598, 1], [146, 520, 1]], 268, 440, 320, ['#d9786b', '#ac4341', '#6f2429']);
+    /* 폐동맥 줄기: 심실에서 올라와 대동맥 앞을 지남 */
+    var pg = c.createLinearGradient(0, 430, 0, 330); pg.addColorStop(0, 'rgba(207,122,115,0)'); pg.addColorStop(1, '#cf7a73');
+    vpath(c, [[282, 436], [262, 400], [265, 370], [268, 330]]); c.strokeStyle = pg; c.lineWidth = 54; c.lineCap = 'butt'; c.stroke(); c.lineCap = 'round';
+    tube([[265, 352], [272, 300], [304, 280], [398, 236], [446, 213], [510, 190], [630, 190]], 52);
+    /* 심장 겉의 혈관과 지방 */
+    function co(P, w, col) { c.beginPath(); c.moveTo(P[0], P[1]); c.bezierCurveTo(P[2], P[3], P[4], P[5], P[6], P[7]); c.strokeStyle = 'rgba(70,14,20,.55)'; c.lineWidth = w + 4; c.stroke(); c.strokeStyle = col || '#e39a80'; c.lineWidth = w; c.stroke(); }
+    co([136, 440, 196, 440, 236, 380, 292, 376], 13, '#e8c27a'); co([346, 372, 410, 366, 466, 396, 530, 380], 13, '#e8c27a');
+    co([330, 390, 380, 470, 380, 580, 434, 694], 12, '#e8c27a'); co([330, 390, 378, 470, 378, 580, 432, 692], 7);
+    co([360, 466, 420, 488, 462, 536, 500, 600], 5); co([374, 540, 338, 576, 332, 606, 318, 646], 4);
+    co([140, 442, 190, 446, 200, 520, 262, 566], 6); co([204, 430, 234, 468, 274, 484, 300, 540], 4); co([470, 388, 506, 420, 536, 440, 548, 492], 5);
+    /* 심방 끝의 귀 모양 주머니(심이): 큰 혈관 뿌리를 옆에서 감쌈 */
+    function ear(P, x0, x1) { path(c, P); var e = c.createLinearGradient(x0, 340, x1, 390); e.addColorStop(0, '#96424a'); e.addColorStop(1, '#c26d6b'); c.fillStyle = e; c.fill(); c.strokeStyle = 'rgba(77,23,28,.85)'; c.lineWidth = 3; c.stroke(); }
+    ear([[140, 356], [186, 336], [232, 332], [270, 350, 1], [258, 364], [266, 378], [246, 382], [246, 396], [220, 390], [190, 404], [152, 398]], 140, 270);
+    ear([[528, 344], [486, 330], [436, 334], [392, 366, 1], [410, 372], [408, 386], [430, 384], [440, 398], [462, 388], [492, 396], [522, 380]], 530, 392);
+    c.restore();
+  }
+
+  /* ================= 실험 1: 심장을 눌러 보기 ================= */
+  var OX = 14, OY = 4, SC = .99; /* 캔버스 1120×760 안의 심장 자리 */
+  var PATH = {
+    R: {
+      vein: [[[184, 30], [185, 150], [186, 250]], [[90, 730], [90, 540], [96, 420], [130, 372], [166, 338]]],
+      gate: [190, 394], semi: [265, 385],
+      art: [[[266, 330], [296, 284], [345, 258], [398, 236], [455, 203], [530, 190], [650, 190]], [[266, 330], [296, 284], [345, 258], [396, 236], [310, 204], [220, 186], [40, 184]]]
+    },
+    L: {
+      vein: [[[646, 244], [570, 262], [498, 290]], [[650, 352], [570, 338], [496, 326]]],
+      gate: [425, 376], semi: [337, 374],
+      art: [[[322, 290], [322, 215], [334, 150], [372, 118], [392, 80], [392, 20]], [[322, 290], [322, 215], [334, 150], [392, 112], [448, 126], [476, 190], [486, 250], [486, 300]]]
+    }
+  };
+  var SLOT = {
+    RA: [[160, 270], [200, 260], [232, 292], [140, 312], [182, 312], [222, 334], [152, 352], [196, 356], [176, 290]],
+    LA: [[410, 290], [448, 274], [486, 296], [402, 330], [444, 318], [484, 334], [420, 352], [462, 352], [430, 300]],
+    RV: [[175, 430], [218, 424], [262, 414], [196, 462], [242, 458], [284, 450], [178, 494], [222, 496], [268, 492], [204, 530], [250, 528], [292, 532], [236, 562], [276, 566], [312, 590], [290, 614], [326, 618], [356, 628]],
+    LV: [[345, 400], [395, 410], [440, 414], [372, 440], [420, 446], [466, 450], [378, 480], [424, 482], [468, 488], [396, 514], [440, 520], [470, 530], [404, 552], [446, 556], [414, 588], [450, 592], [426, 620], [440, 570]]
+  };
+  function createBeat() {
+    var S, out = [], done = {};
+    var BT = { a: { x: 700, y: 280, w: 390, h: 120 }, v: { x: 700, y: 420, w: 390, h: 120 } }, VB = { x: 700, y: 620, w: 390, h: 92 };
+    function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+    function reset(keep) {
+      var valves = keep && S ? S.valves : true;
+      S = { a: 0, v: 0, hold: null, valves: valves, av: 1, sl: 0, t: 0, side: {}, ep: null, msg: '' };
+      ['R', 'L'].forEach(function (k) {
+        var sd = S.side[k] = { A: [], V: [], ps: [], wait: [] }, i;
+        function mk(x, y, where) { var p = { x: x, y: y, where: where, q: [], n: 0, al: 1 }; sd.ps.push(p); return p; }
+        var an = k + 'A', vn = k + 'V';
+        for (i = 0; i < 9; i++) sd.A.push(mk(SLOT[k === 'R' ? 'RA' : 'LA'][i][0], SLOT[k === 'R' ? 'RA' : 'LA'][i][1], 'A'));
+        for (i = 0; i < 14; i++) sd.V.push(mk(SLOT[k === 'R' ? 'RV' : 'LV'][i][0], SLOT[k === 'R' ? 'RV' : 'LV'][i][1], 'V'));
+        for (i = 0; i < 17; i++) { var p = mk(-99, -99, 'W'); p.al = 0; sd.wait.push(p); }
+      });
+    }
+    reset();
+    function toVein(k, p) { var r = PATH[k].vein[p.n = (p.n + 1) % 2]; p.x = r[0][0]; p.y = r[0][1]; p.al = 1; p.where = 'vein'; p.q = r.slice(1); }
+    function toArt(k, p) { var i = (p.n = (p.n + 1) % 2); p.route = PATH[k].art[i]; p.where = 'art'; p.q = [PATH[k].semi].concat(p.route); }
+    function start(kind) {
+      if (S.hold) return;
+      S.hold = kind;
+      if (!S.ep || S.ep.kind !== kind) { flush(); S.ep = { kind: kind, valves: S.valves, fwd: 0, back: 0, peak: 0, idle: 0 }; } else S.ep.idle = 0;
+    }
+    function flush() {
+      var e = S.ep; if (!e) return; S.ep = null;
+      if (e.peak < .5) return;
+      var tag = e.valves ? '문 있음' : '문 없음';
+      if (e.kind === 'a') { out.push('<b style="color:#ffd60a">심방 조이기 · ' + tag + '</b> 심실로 ' + e.fwd + '개' + (e.back ? ' · 심방으로 되돌아옴 ' + e.back + '개' : '')); done['a' + e.valves] = 1; }
+      else { out.push('<b style="color:' + (e.valves ? '#7cf29a' : '#ff9d8f') + '">심실 조이기 · ' + tag + '</b> 동맥으로 ' + e.fwd + '개 · 거꾸로 ' + e.back + '개'); done['v' + e.valves] = 1; }
+    }
+    function step(dt) {
+      S.t += dt; var h = S.hold, pa = S.a, pv = S.v;
+      S.a = clamp(S.a + (h === 'a' ? dt / .9 : -dt / .6)); S.v = clamp(S.v + (h === 'v' ? dt / 1.1 : -dt / .8));
+      var vOn = S.v > .08, pushing = vOn && (h === 'v');
+      S.av += (((S.valves && vOn) ? 0 : 1) - S.av) * Math.min(1, dt * 14);
+      S.sl += ((pushing ? 1 : 0) - S.sl) * Math.min(1, dt * 14);
+      var e = S.ep; if (e) e.peak = Math.max(e.peak, e.kind === 'a' ? S.a : S.v);
+      S.acc = (S.acc || 0) + dt;
+      var tick = S.acc > .065; if (tick) S.acc = 0;
+      ['R', 'L'].forEach(function (k) {
+        var sd = S.side[k], vcap = Math.round(18 - 13 * S.v), acap = Math.round(9 - 6 * S.a), p;
+        if (tick) {
+          /* 심실: 조이면 밀려 나감 */
+          if (S.v > pv && sd.V.length > vcap) {
+            p = sd.V.pop();
+            if (!S.valves && Math.random() < .6) { p.where = 'back'; p.q = [PATH[k].gate]; p.to = 'A'; if (e && e.kind === 'v') e.back++; }
+            else { toArt(k, p); if (e && e.kind === 'v') e.fwd++; }
+          } else if (!vOn) {
+            /* 심실이 펴져 있을 때: 심방 → 심실. 판막이 없으면 동맥에서 거꾸로도 들어옴 */
+            var back = null;
+            if (!S.valves && sd.V.length < 14 && Math.random() < .5) for (var i = 0; i < sd.ps.length; i++) { var q = sd.ps[i]; if (q.where === 'art' && q.q.length >= q.route.length - 2) { back = q; break; } }
+            if (back) { back.where = 'back'; back.q = [PATH[k].semi]; back.to = 'V'; if (e && e.kind === 'v') e.back++; }
+            else if (sd.A.length && (sd.V.length < 14 || (sd.A.length > acap && sd.V.length < 18))) { p = sd.A.pop(); p.where = 'gate'; p.q = [PATH[k].gate]; p.to = 'V'; p.in = 1; if (e && e.kind === 'a') e.fwd++; sd.V.push(p); }
+          }
+          /* 심방: 비면 정맥에서 들어옴 */
+          var coming = 0; sd.ps.forEach(function (q) { if (q.where === 'vein') coming++; });
+          if (sd.A.length + coming < acap && sd.wait.length) toVein(k, sd.wait.shift());
+        }
+        /* 알갱이 움직이기 */
+        sd.ps.forEach(function (p) {
+          if (p.where === 'W') return;
+          var tx, ty;
+          if (p.q.length) { tx = p.q[0][0]; ty = p.q[0][1]; }
+          else if (p.where === 'A' || p.where === 'V') {
+            var key = (k === 'R' ? 'R' : 'L') + p.where, list = p.where === 'A' ? sd.A : sd.V, idx = list.indexOf(p), sl = SLOT[key][idx % SLOT[key].length], cen = CEN[key], sq = p.where === 'A' ? S.a * .32 : S.v * .36;
+            tx = cen[0] + (sl[0] - cen[0]) * (1 - sq) + Math.sin(S.t * 2 + idx) * 3; ty = cen[1] + (sl[1] - cen[1]) * (1 - sq) + Math.cos(S.t * 1.7 + idx * 2) * 3;
+          } else { tx = p.x; ty = p.y; }
+          var dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), sp = (p.q.length ? 420 : 160) * dt;
+          if (d <= sp) { p.x = tx; p.y = ty; if (p.q.length) { p.q.shift(); if (!p.q.length) arrive(k, sd, p); } }
+          else { p.x += dx / d * sp; p.y += dy / d * sp; }
+        });
+      });
+      if (e && !S.hold && S.a <= 0 && S.v <= 0) { e.idle += dt; if (e.idle > 1.3) flush(); }
+    }
+    function arrive(k, sd, p) {
+      if (p.where === 'vein') { p.where = 'A'; sd.A.push(p); }
+      else if (p.where === 'gate') p.where = 'V';
+      else if (p.where === 'back') { p.where = p.to; sd[p.to].push(p); }
+      else if (p.where === 'art') { p.where = 'W'; p.al = 0; sd.wait.push(p); }
+    }
+    function dots(c, k, front) {
+      S.side[k].ps.forEach(function (p) { if (p.where === 'W' || (k === 'L' && p.where === 'art' && p.x > 452 && p.y > 210)) return; A().el(c, p.x, p.y, 8.5, 8.5, 0, '#ff5a50', '#ffd0c8', 2); });
+    }
+    function btn(c, b, l1, l2, on, col) { box(c, b.x, b.y, b.w, b.h, 22, on ? col : '#1c2d45', on ? '#fff' : '#7f9cc4', 3); T(c, l1, b.x + b.w / 2, b.y + (l2 ? 56 : b.h / 2 + 13), '#fff', 40, 'center', 900, b.w - 24); if (l2) T(c, l2, b.x + b.w / 2, b.y + 100, on ? '#fff' : '#cfe0ff', 26, 'center', 800, b.w - 24); }
+    return {
+      reset: function () { flush(); out.length = 0; reset(true); },
+      info: function () { return { n: (done.atrue || done.afalse ? 1 : 0) + (done.vtrue ? 1 : 0) + (done.vfalse ? 1 : 0) }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(VB, x, y)) { if (!S.hold) { flush(); var nv = !S.valves; reset(); S.valves = nv; } return false; }
+        if (inb(BT.a, x, y)) { start('a'); return true; }
+        if (inb(BT.v, x, y)) { start('v'); return true; }
+        var hx = (x - OX) / SC, hy = (y - OY) / SC;
+        if (hx > 100 && hx < 560 && hy > 220 && hy <= 385) { start('a'); return true; }
+        if (hx > 125 && hx < 565 && hy > 385 && hy < 720) { start('v'); return true; }
+        return false;
+      },
+      move: function () {},
+      up: function () { S.hold = null; },
+      step: step,
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); c.translate(OX, OY); c.scale(SC, SC);
+        heart(c, { a: S.a, v: S.v, av: S.av, sl: S.sl, valves: S.valves, t: S.t, under: function (c) { dots(c, 'L'); }, over: function (c) { dots(c, 'R'); } });
+        name(c, '우심방', 186, 306, 26); name(c, '좌심방', 446, 312, 26); name(c, '우심실', 226, 470, 26); name(c, '좌심실', 424, 505, 26);
+        c.restore();
+        T(c, '꾹 누르는 동안 조여요', 895, 250, '#ffd60a', 32, 'center', 900, 390);
+        btn(c, BT.a, '심방 조이기', '누르고 있기', S.hold === 'a', '#0a66c2');
+        btn(c, BT.v, '심실 조이기', '누르고 있기', S.hold === 'v', '#0a66c2');
+        btn(c, VB, S.valves ? '문 없애 보기' : '문 다시 넣기', '', false, '');
+        T(c, S.valves ? '지금: 문 있음' : '지금: 문 없는 모형', 895, 596, S.valves ? '#7cf29a' : '#ff9d8f', 30, 'center', 900, 390);
+        T(c, '마주 본 사람의 심장', 895, 70, '#cfe0ff', 30, 'center', 800, 390);
+        T(c, '빨간 알갱이 = 혈액', 895, 122, '#ff9d8f', 30, 'center', 800, 390);
+        T(c, '나간 만큼 다시 들어와요', 895, 174, '#cfe0ff', 28, 'center', 700, 390);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 혈액이 지나는 길 실로 잇기 ================= */
+  var NODE = {
+    vc: { n: '대정맥', x: 184, y: 118 }, ra: { n: '우심방', x: 186, y: 300 }, rv: { n: '우심실', x: 222, y: 486 }, pa: { n: '폐동맥', x: 562, y: 190 },
+    pv: { n: '폐정맥', x: 576, y: 264 }, la: { n: '좌심방', x: 444, y: 312 }, lv: { n: '좌심실', x: 424, y: 508 }, ao: { n: '대동맥', x: 396, y: 108 }
+  };
+  var SEG = {
+    'vc>ra': [[184, 118], [186, 220], [186, 300]], 'ra>rv': [[186, 300], [192, 394], [222, 486]],
+    'rv>pa': [[222, 486], [262, 440], [265, 386], [266, 325], [296, 282], [345, 258], [398, 236], [455, 203], [562, 190]],
+    'pv>la': [[576, 264], [504, 288], [444, 312]], 'la>lv': [[444, 312], [426, 376], [424, 508]],
+    'lv>ao': [[424, 508], [372, 448], [337, 374], [324, 300], [322, 215], [336, 148], [396, 108]]
+  };
+  var ROUTE = [['vc', 'ra', 'rv', 'pa'], ['pv', 'la', 'lv', 'ao']];
+  var SAY = {
+    'vc>ra': '대정맥으로 온 혈액이 우심방에 들어와요', 'ra>rv': '우심방 → 판막 → 우심실', 'rv>pa': '우심실 → 판막 → 폐동맥',
+    'pv>la': '폐정맥으로 온 혈액이 좌심방에 들어와요', 'la>lv': '좌심방 → 판막 → 좌심실', 'lv>ao': '좌심실 → 판막 → 대동맥'
+  };
+  function createThread() {
+    var S, out = [], done = {};
+    function reset() { S = { got: [0, 0], drag: null, msg: '', mt: 0, t: 0 }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3.2; }
+    function where(k) { var r = ROUTE[0].indexOf(k) >= 0 ? 0 : 1; return { r: r, i: ROUTE[r].indexOf(k) }; }
+    function hit(x, y) { var hx = (x - OX) / SC, hy = (y - OY) / SC, best = null, bd = 46; Object.keys(NODE).forEach(function (k) { var d = Math.hypot(hx - NODE[k].x, hy - NODE[k].y); if (d < bd) { bd = d; best = k; } }); return best; }
+    function thread(c, pts) { c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); c.strokeStyle = '#fff'; c.lineWidth = 14; c.stroke(); c.strokeStyle = '#ff2d2d'; c.lineWidth = 8; c.stroke(); }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        var k = hit(x, y); if (!k) return false;
+        var w = where(k), g = S.got[w.r];
+        if (w.i === g && w.i < 3) { S.drag = { from: k, x: x, y: y }; return true; }
+        if (g === 0 && w.i > 0) say('길은 혈액이 심장으로 들어오는 혈관에서 시작해요'); else if (w.i === 3 && g === 3) say('이 길은 다 이었어요. 다른 길도 이어 봐요'); else say('지금 실이 끝난 곳에서 이어서 끌어요');
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        var k = hit(d.x, d.y); if (!k || k === d.from) return;
+        var f = where(d.from), t = where(k);
+        if (t.r !== f.r) { say('심장의 왼쪽과 오른쪽은 벽으로 막혀 있어요'); return; }
+        if (t.i < f.i) { say('거꾸로는 못 가요. 판막이 막아요'); return; }
+        if (t.i > f.i + 1) { say('한 곳을 건너뛰었어요'); return; }
+        S.got[f.r] = t.i; var key = d.from + '>' + k; done[key] = 1; S.msg = '';
+        out.push('<b style="color:#ff9d8f">' + NODE[d.from].n + ' → ' + NODE[k].n + '</b> ' + SAY[key]);
+        if (t.i === 3) out.push('<b style="color:#ffd60a">길 완성</b> ' + ROUTE[f.r].map(function (q) { return NODE[q].n; }).join(' → '));
+      },
+      step: function (dt) { S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; } },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); c.translate(OX, OY); c.scale(SC, SC);
+        heart(c, { av: 1, sl: .35, t: S.t });
+        ROUTE.forEach(function (R, r) { for (var i = 0; i < S.got[r]; i++) thread(c, SEG[R[i] + '>' + R[i + 1]]); });
+        if (S.drag) thread(c, [[NODE[S.drag.from].x, NODE[S.drag.from].y], [(S.drag.x - OX) / SC, (S.drag.y - OY) / SC]]);
+        Object.keys(NODE).forEach(function (k) {
+          var n = NODE[k], w = where(k), g = S.got[w.r], on = w.i <= g && g > 0, start = w.i === g && w.i < 3 && (g > 0 || w.i === 0);
+          if (start && !S.drag) { c.setLineDash([8, 7]); c.strokeStyle = '#ffd60a'; c.lineWidth = 4.5; c.beginPath(); c.arc(n.x, n.y, 30 + 3 * Math.sin(S.t * 4), 0, TAU); c.stroke(); c.setLineDash([]); }
+          A().el(c, n.x, n.y, 15, 15, 0, on ? '#ff2d2d' : '#fff', '#16324f', 4);
+        });
+        name(c, '대정맥', 112, 112, 26); name(c, '우심방', 186, 344, 26); name(c, '우심실', 222, 532, 26); name(c, '폐동맥', 570, 146, 26);
+        name(c, '폐정맥', 592, 306, 26); name(c, '좌심방', 448, 270, 26); name(c, '좌심실', 424, 554, 26); name(c, '대동맥', 482, 88, 26);
+        c.restore();
+        ROUTE.forEach(function (R, r) {
+          var y0 = 24 + r * 318;
+          box(c, 706, y0, 394, 300, 20, 'rgba(255,255,255,.06)', S.got[r] === 3 ? '#7cf29a' : 'rgba(255,255,255,.25)', S.got[r] === 3 ? 4 : 2);
+          T(c, (r ? '길 ②' : '길 ①') + (S.got[r] === 3 ? ' 완성 ✓' : ''), 903, y0 + 46, S.got[r] === 3 ? '#7cf29a' : '#cfe0ff', 32, 'center', 900);
+          for (var i = 0; i < 4; i++) { var see = i === 0 || i <= S.got[r]; box(c, 736, y0 + 66 + i * 56, 334, 48, 12, see ? '#27364d' : 'rgba(255,255,255,.05)', see ? '#9fb6d6' : 'rgba(255,255,255,.2)', 2); T(c, see ? NODE[R[i]].n : '?', 903, y0 + 101 + i * 56, see ? '#fff' : '#8b95a3', 32, 'center', 900); }
+        });
+        if (S.msg) { box(c, 20, 700, 660, 52, 14, 'rgba(5,10,18,.95)', '#ff9d8f', 3); T(c, S.msg, 350, 737, '#ff9d8f', 30, 'center', 900, 636); }
+      }
+    };
+  }
+
+  window.AN4 = { heart: heart, outside: outside, name: name, createBeat: createBeat, createThread: createThread };
+})();
+
+/* 동물과 에너지 5차시 「혈관과 혈액」 · 그림 도구와 실험 (전역 AN5, 글씨·상자 도구는 AN1)
+   AN5.rbc / wbc / plt        : 적혈구 · 백혈구 · 혈소판
+   AN5.cross(c,x,y,R,kind,t)  : 혈관 가로 단면 (art 동맥 · cap 모세혈관 · vein 정맥)
+   AN5.skin · network         : 도입 · 표지 그림
+   AN5.createVein             : 혈관을 눌러 판막 확인 (판막이 없는 모형과 견주기)
+   AN5.createSwap             : 모세혈관 벽을 건너는 방향 정하기
+   AN5.createSpin             : 혈액을 빠르게 돌려 나누고 돋보기로 보기 (이름은 말하지 않고 생김새만)
+   과학 약속
+   - 벽 두께: 동맥 > 정맥 > 모세혈관(세포 한 겹). 모세혈관은 실제로 훨씬 가늘어 크게 확대해 그린다.
+   - 혈액은 어느 혈관에서나 붉은색이다. 정맥이 살갗에서 푸르게 보이는 것은 살갗을 거쳐 보이는 모습이다.
+   - 적혈구: 가운데가 오목한 원반, 핵 없음. 백혈구: 적혈구보다 크고 핵 있음. 혈소판: 가장 작은 조각, 핵 없음.
+   - 백혈구·혈소판의 색은 알아보기 위해 칠한 색이다(현미경 염색처럼).
+   - 판막이 있는 정맥은 눌렀다 놓을 때마다 혈액이 심장 쪽으로만 간다. 알갱이는 생기거나 없어지지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185;
+  function A() { return window.AN1; }
+  function T(c, s, x, y, col, px, al, wt, max) { A().T(c, s, x, y, col, px, al, wt, max); }
+  function box(c, x, y, w, h, r, f, l, lw) { A().box(c, x, y, w, h, r, f, l, lw); }
+  function el(c, x, y, rx, ry, rot, f, l, lw) { A().el(c, x, y, rx, ry, rot, f, l, lw); }
+  function lg(c, a, b, d, e, st) { return A().lg(c, a, b, d, e, st); }
+  function rg(c, x, y, r0, r1, st) { return A().rg(c, x, y, r0, r1, st); }
+  function rnd(s) { return A().rnd(s); }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function tag(c, s, x, y, px, col, line) {
+    c.font = '900 ' + px + 'px Pretendard Variable, system-ui'; var z = parseFloat((/([\d.]+)px/.exec(c.font) || [0, px])[1]), w = c.measureText(s).width + 22;
+    box(c, x - w / 2, y - z * .76, w, z * 1.48, 10, 'rgba(8,12,20,.92)', line || 'rgba(255,255,255,.4)', 2); c.textAlign = 'center'; c.fillStyle = col || '#fff'; c.fillText(s, x, y + z * .34);
+  }
+
+  /* ---------- 혈구 ---------- */
+  /* 적혈구: sq = 1 이면 정면(가운데가 옅게 오목), 작을수록 기울어 보임 */
+  function rbc(c, x, y, r, ang, sq) {
+    sq = sq == null ? 1 : sq; c.save(); c.translate(x, y); c.rotate(ang || 0); c.scale(1, sq);
+    el(c, 0, 0, r, r, 0, rg(c, -r * .3, -r * .35, r * .1, r * 1.35, [[0, '#ff8a7c'], [.55, '#e2382f'], [1, '#8f1418']]), '#6d0c12', Math.max(1, r * .08));
+    el(c, r * .03, r * .04, r * .5, r * .5, 0, rg(c, r * .12, r * .14, r * .05, r * .56, [[0, 'rgba(255,165,150,.95)'], [.6, 'rgba(214,52,46,.75)'], [1, 'rgba(150,18,24,.45)']]));
+    c.strokeStyle = 'rgba(255,215,205,.55)'; c.lineWidth = Math.max(1, r * .1); c.beginPath(); c.arc(0, 0, r * .74, 3.5, 4.9); c.stroke();
+    c.restore();
+  }
+  /* 적혈구를 옆에서 반으로 자른 모양 (가운데가 얇음) */
+  function rbcSide(c, x, y, r) {
+    c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r, y - r * .52, x - r * .45, y - r * .42, x, y - r * .14); c.bezierCurveTo(x + r * .45, y - r * .42, x + r, y - r * .52, x + r, y);
+    c.bezierCurveTo(x + r, y + r * .52, x + r * .45, y + r * .42, x, y + r * .14); c.bezierCurveTo(x - r * .45, y + r * .42, x - r, y + r * .52, x - r, y); c.closePath();
+    c.fillStyle = lg(c, x, y - r * .5, x, y + r * .5, [[0, '#ff6f62'], [.6, '#d62f2a'], [1, '#8f1418']]); c.fill(); c.strokeStyle = '#6d0c12'; c.lineWidth = Math.max(1.5, r * .05); c.stroke();
+  }
+  function blob(c, x, y, r, seed, wob, t) {
+    var rd = rnd(seed), n = 11, P = [], i; for (i = 0; i < n; i++) { var a = i / n * TAU, k = r * (1 - wob / 2 + rd() * wob + Math.sin((t || 0) * 1.4 + i * 1.9) * wob * .18); P.push([x + Math.cos(a) * k, y + Math.sin(a) * k]); }
+    c.beginPath(); c.moveTo((P[0][0] + P[n - 1][0]) / 2, (P[0][1] + P[n - 1][1]) / 2);
+    for (i = 0; i < n; i++) { var p = P[i], q = P[(i + 1) % n]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } c.closePath();
+  }
+  function wbc(c, x, y, r, t) {
+    blob(c, x, y, r, 17, .12, t); c.fillStyle = rg(c, x - r * .3, y - r * .3, r * .1, r * 1.3, [[0, '#ffffff'], [.6, '#e3e4f4'], [1, '#aeb0d4']]); c.fill(); c.strokeStyle = '#6f719c'; c.lineWidth = Math.max(1.2, r * .05); c.stroke();
+    var rd = rnd(5), i; for (i = 0; i < 26; i++) { var a = rd() * TAU, d = Math.sqrt(rd()) * r * .82; el(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .045, r * .045, 0, 'rgba(130,110,175,.45)'); }
+    /* 여러 갈래로 잘록한 핵 */
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#6a47a0'; c.lineWidth = r * .12; c.beginPath(); c.moveTo(x - r * .34, y - r * .2); c.quadraticCurveTo(x + r * .1, y - r * .48, x + r * .3, y - r * .1); c.quadraticCurveTo(x + r * .34, y + r * .38, x - r * .06, y + r * .34); c.stroke();
+    [[-.34, -.18, .24, .2], [.3, -.12, .22, .26], [-.06, .33, .27, .21]].forEach(function (p) { el(c, x + p[0] * r, y + p[1] * r, p[2] * r, p[3] * r, .5, rg(c, x + p[0] * r - r * .06, y + p[1] * r - r * .06, 1, r * .3, [[0, '#9572c8'], [1, '#553389']])); });
+  }
+  function plt(c, x, y, r, seed) {
+    blob(c, x, y, r, seed || 9, .55, 0); c.fillStyle = rg(c, x - r * .2, y - r * .2, 1, r * 1.3, [[0, '#ffeaa8'], [1, '#d19a3c']]); c.fill(); c.strokeStyle = '#8a5d18'; c.lineWidth = Math.max(1, r * .1); c.stroke();
+    var rd = rnd((seed || 9) + 3), i; for (i = 0; i < 4; i++) el(c, x + (rd() - .5) * r * .9, y + (rd() - .5) * r * .9, r * .11, r * .11, 0, 'rgba(120,70,20,.5)');
+  }
+
+  /* ---------- 혈관 가로 단면 ---------- */
+  function ring(c, x, y, rx, ry, fill, line, lw) { el(c, x, y, rx, ry, 0, fill, line, lw); }
+  function cross(c, x, y, R, kind, t) {
+    var i, rd;
+    if (kind === 'art') {
+      var p = Math.pow(Math.max(0, Math.sin((t || 0) * 4.2)), 4), k = 1 + .035 * p, r = R * k, ri = R * (.5 + .09 * p);
+      ring(c, x, y, r, r, rg(c, x, y, r * .8, r, [[0, '#f1ccb0'], [1, '#c99074']]), '#7a4a3a', 3);
+      ring(c, x, y, r * .86, r * .86, rg(c, x, y, ri, r * .86, [[0, '#d65a52'], [1, '#a83438']]), '#7c2428', 2);
+      c.strokeStyle = 'rgba(255,220,205,.45)'; c.lineWidth = 2.4;
+      [.64, .73, .81].forEach(function (f) { var q = ri + (r * .86 - ri) * ((f - .64) / .24 + .18); c.beginPath(); for (i = 0; i <= 90; i++) { var a = i / 90 * TAU, d = q + Math.sin(a * 22) * R * .012; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } c.stroke(); });
+      c.beginPath(); for (i = 0; i <= 110; i++) { var a = i / 110 * TAU, d = ri + Math.sin(a * 17) * R * .022 * (1 - p); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } c.closePath(); c.fillStyle = '#5a1018'; c.fill(); c.strokeStyle = '#ffc2b4'; c.lineWidth = 4; c.stroke();
+      rd = rnd(4); for (i = 0; i < 16; i++) { var an = rd() * TAU, dd = Math.sqrt(rd()) * ri * .74; rbc(c, x + Math.cos(an) * dd, y + Math.sin(an) * dd, R * .085, rd() * 3, .45 + rd() * .55); }
+    } else if (kind === 'vein') {
+      var rx = R * 1.08, ry = R * .9;
+      ring(c, x, y, rx, ry, rg(c, x, y, ry * .7, rx, [[0, '#dcb7b4'], [1, '#a87b88']]), '#6b4658', 3);
+      ring(c, x, y, rx * .9, ry * .88, '#a8484c', '#7c2a30', 2);
+      blob(c, x, y, R * .83, 31, .09, 0); c.save(); c.translate(x, y); c.scale(1, .86); c.translate(-x, -y); c.fillStyle = '#5a1018'; c.fill(); c.strokeStyle = '#ffc2b4'; c.lineWidth = 3.5; c.stroke(); c.restore();
+      rd = rnd(12); for (i = 0; i < 30; i++) { var a2 = rd() * TAU, d2 = Math.sqrt(rd()) * R * .66; rbc(c, x + Math.cos(a2) * d2, y + Math.sin(a2) * d2 * .84, R * .085, rd() * 3, .45 + rd() * .55); }
+    } else {
+      /* 얇은 세포 한 겹: 세 개의 납작한 세포가 둥글게 이어짐 */
+      ring(c, x, y, R, R, '#f2b3a6', '#8a3a34', 3); ring(c, x, y, R * .88, R * .88, '#5a1018', '#ffd3c8', 2.5);
+      for (i = 0; i < 3; i++) { var a3 = i * TAU / 3 + .5; c.strokeStyle = '#8a3a34'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + Math.cos(a3) * R * .88, y + Math.sin(a3) * R * .88); c.lineTo(x + Math.cos(a3 + .12) * R, y + Math.sin(a3 + .12) * R); c.stroke(); }
+      /* 핵이 있는 곳은 조금 두툼함 */
+      c.save(); c.translate(x, y); c.rotate(-2.2); el(c, R * .9, 0, R * .1, R * .3, 0, '#f2b3a6', '#8a3a34', 2); el(c, R * .91, 0, R * .055, R * .2, 0, '#7a4a9c'); c.restore();
+      rbc(c, x, y, R * .7, .3 + Math.sin((t || 0) * 1.2) * .08, .96);
+    }
+  }
+
+  /* ---------- 도입: 살갗 아래를 자른 모습 ---------- */
+  function tube(c, y, r, fill, line, pulse) {
+    c.beginPath(); var x; for (x = 0; x <= 1120; x += 16) c[x ? 'lineTo' : 'moveTo'](x, y - r - pulse(x) + Math.sin(x / 190) * 9); for (x = 1120; x >= 0; x -= 16) c.lineTo(x, y + r + pulse(x) + Math.sin(x / 190) * 9); c.closePath();
+    c.fillStyle = fill; c.fill(); c.strokeStyle = line; c.lineWidth = 3; c.stroke();
+  }
+  function skin(c, t) {
+    var i, rd = rnd(7);
+    c.fillStyle = lg(c, 0, 0, 0, 170, [[0, '#14243a'], [1, '#223650']]); c.fillRect(0, 0, 1120, 170);
+    c.beginPath(); c.moveTo(0, 190); for (i = 0; i <= 1120; i += 20) c.lineTo(i, 182 + Math.sin(i / 47) * 5); c.lineTo(1120, 760); c.lineTo(0, 760); c.closePath();
+    c.fillStyle = lg(c, 0, 180, 0, 760, [[0, '#e2a983'], [.07, '#efc3a0'], [.3, '#e9a894'], [.6, '#efd08e'], [1, '#c9985c']]); c.fill();
+    c.strokeStyle = 'rgba(150,80,60,.55)'; c.lineWidth = 3; c.beginPath(); for (i = 0; i <= 1120; i += 14) c[i ? 'lineTo' : 'moveTo'](i, 228 + Math.sin(i / 22) * 8); c.stroke();
+    for (i = 0; i < 110; i++) el(c, rd() * 1120, 420 + rd() * 320, 20 + rd() * 16, 14 + rd() * 10, rd() * 3, 'rgba(255,230,160,.35)', 'rgba(150,100,40,.28)', 2);
+    /* 얕은 곳의 관 (살갗 가까이) */
+    tube(c, 318, 34, lg(c, 0, 280, 0, 356, [[0, '#8f7a9c'], [.5, '#6b5a86'], [1, '#54466c']]), '#40345a', function () { return 0; });
+    /* 깊은 곳의 관: 박동에 맞춰 부풀었다 되돌아옴 */
+    var pu = function (x) { return 13 * Math.pow(Math.max(0, Math.sin(t * 6 - x / 150)), 6); };
+    tube(c, 530, 46, lg(c, 0, 476, 0, 584, [[0, '#d9665c'], [.5, '#c23a3a'], [1, '#8e2028']]), '#6a141c', pu);
+    c.strokeStyle = 'rgba(255,205,190,.5)'; c.lineWidth = 3; [-24, 0, 24].forEach(function (d) { c.beginPath(); for (var x = 0; x <= 1120; x += 16) c[x ? 'lineTo' : 'moveTo'](x, 530 + d + Math.sin(x / 190) * 9); c.stroke(); });
+  }
+
+  /* ---------- 표지: 가지를 친 혈관과 흐르는 혈구 (이름표·두께 설명 없음) ---------- */
+  var NET = null;
+  function buildNet() {
+    var r = rnd(19), L = [];
+    function grow(x, y, a, len, w, d) {
+      var mx = x + Math.cos(a) * len * .5 + (r() - .5) * len * .35, my = y + Math.sin(a) * len * .5 + (r() - .5) * len * .35, ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+      L.push({ p: [x, y, mx, my, ex, ey], w: w, ph: r() });
+      if (d > 0) { grow(ex, ey, a - .35 - r() * .4, len * (.7 + r() * .18), w * .68, d - 1); grow(ex, ey, a + .35 + r() * .4, len * (.7 + r() * .18), w * .68, d - 1); }
+    }
+    grow(1960, 470, 3.2, 300, 70, 5); grow(1960, 40, 2.6, 220, 30, 4); grow(1920, 1100, 3.9, 250, 34, 4);
+    return L;
+  }
+  function network(c, t) {
+    if (!NET) NET = buildNet();
+    c.lineCap = 'round';
+    [['#5a1520', 1], ['#a12e36', .72], ['rgba(255,150,130,.3)', .24]].forEach(function (s) { NET.forEach(function (b) { var p = b.p; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.strokeStyle = s[0]; c.lineWidth = Math.max(2, b.w * s[1]); c.stroke(); }); });
+    NET.forEach(function (b, i) {
+      if (b.w < 9) return; var p = b.p, n = b.w > 30 ? 4 : 2, k;
+      for (k = 0; k < n; k++) { var u = (b.ph + k / n + t * .16) % 1, v = 1 - u, x = v * v * p[0] + 2 * v * u * p[2] + u * u * p[4], y = v * v * p[1] + 2 * v * u * p[3] + u * u * p[5];
+        rbc(c, x + Math.sin(k * 7 + i) * b.w * .14, y + Math.cos(k * 5 + i) * b.w * .14, Math.min(18, b.w * .24), k + i + t * .6, .55 + .4 * Math.abs(Math.sin(t + k * 2 + i))); }
+    });
+  }
+
+  /* ================= 실험 1: 혈관을 눌러 보기 (판막) ================= */
+  var V = { y: 340, h: 92, l: 390, r: 730, pc: 560 };   /* 혈관 가운데 · 반지름 · 두 판막 · 누르개 가운데 */
+  function halfH(x, s) { var d = (x - V.pc) / 125; return V.h * (1 - .78 * s * (Math.abs(d) < 1 ? Math.pow(Math.cos(d * Math.PI / 2), 2) : 0)); }
+  var XS = []; (function () { for (var x = -40; x <= 1160; x += 6) XS.push(x); })();
+  function cum(s) { var a = [0], i; for (i = 1; i < XS.length; i++) a[i] = a[i - 1] + 6 * halfH((XS[i] + XS[i - 1]) / 2, s) / V.h; return a; }
+  function at(a, x) { var i = clamp(Math.floor((x + 40) / 6), 0, XS.length - 2); return a[i] + (a[i + 1] - a[i]) * (x - XS[i]) / 6; }
+  function inv(a, q) { var lo = 0, hi = a.length - 1; if (q <= a[0]) return XS[0] + (q - a[0]); if (q >= a[hi]) return XS[hi] + (q - a[hi]); while (hi - lo > 1) { var m = (lo + hi) >> 1; if (a[m] <= q) lo = m; else hi = m; } return XS[lo] + 6 * (q - a[lo]) / (a[hi] - a[lo] || 1); }
+  function createVein(opt) {
+    var demo = !!(opt && opt.demo);
+    var S, out = [], done = {};
+    var VB = { x: 700, y: 640, w: 380, h: 92 }, PAD0 = V.y - V.h - 64;
+    function reset(keep) {
+      var valves = keep && S ? S.valves : true, r = rnd(6), i;
+      S = { s: 0, want: 0, drag: false, valves: valves, t: 0, ph: 0, fwd: 0, back: 0, in0: 0, in1: 0, peak: 0, oL: 0, oR: 0, ps: [] };
+      for (i = 0; i < 66; i++) S.ps.push({ x: -40 + (i + .5) * 1200 / 66, f: (r() - .5) * 1.5, a: r() * 3, k: .5 + r() * .5 });
+    }
+    reset();
+    function begin() { S.ph = 1; S.fwd = S.back = S.in0 = S.in1 = 0; S.peak = S.s; }
+    function step(dt) {
+      S.t += dt; var old = S.s, goal = S.drag ? S.want : 0, ds = clamp(goal - S.s, -dt * (S.drag ? 1.6 : .9), dt * 1.6);
+      S.s += ds; S.peak = Math.max(S.peak, S.s);
+      if (Math.abs(ds) > 1e-5) {
+        var sq = ds > 0, a0 = cum(old), a1 = cum(S.s);
+        /* 판막이 닫힌 쪽을 기준으로 부피를 지키며 옮김: 누를 때는 먼 쪽 판막, 놓을 때는 심장 쪽 판막. 판막이 없으면 양쪽으로 */
+        var anc = S.valves ? (sq ? V.l : V.r) : V.pc, q0 = at(a0, anc), q1 = at(a1, anc);
+        /* 판막 사이 구간의 부피 변화 = 드나든 혈액의 양 (알갱이 1개 분량 = 1200/66) */
+        var dm = ((at(a1, V.r) - at(a1, V.l)) - (at(a0, V.r) - at(a0, V.l))) * 66 / 1200;
+        if (sq) { if (S.valves) S.fwd -= dm; else { S.fwd -= dm / 2; S.back -= dm / 2; } }
+        else { if (S.valves) S.in0 += dm; else { S.in0 += dm / 2; S.in1 += dm / 2; } }
+        S.ps.forEach(function (p) {
+          var x = p.x;
+          if (S.valves && (sq ? x < V.l : x > V.r)) return;
+          var nx = inv(a1, q1 + (at(a0, x) - q0));
+          if (nx > 1160) nx -= 1200; if (nx < -40) nx += 1200; p.x = nx;
+        });
+      }
+      S.oL += ((S.valves ? (ds < -1e-5 ? 1 : 0) : 1) - S.oL) * Math.min(1, dt * 14);
+      S.oR += ((S.valves ? (ds > 1e-5 ? 1 : 0) : 1) - S.oR) * Math.min(1, dt * 14);
+      /* 다 놓아 처음 굵기로 돌아오면 한 번의 관찰을 적음 */
+      if (S.ph && !S.drag && S.s <= 0) {
+        if (S.peak > .45) {
+          var tag_ = S.valves ? '판막 있음' : '판막 없음';
+          out.push('<b style="color:' + (S.valves ? '#7cf29a' : '#ff9d8f') + '">눌렀을 때 · ' + tag_ + '</b> 심장 쪽으로 ' + Math.round(S.fwd) + '개 · 손 쪽으로 ' + Math.round(S.back) + '개');
+          out.push('<b style="color:' + (S.valves ? '#7cf29a' : '#ff9d8f') + '">놓았을 때 · ' + tag_ + '</b> 손 쪽에서 ' + Math.round(S.in0) + '개 · 심장 쪽에서 ' + Math.round(S.in1) + '개 들어옴');
+          done[S.valves ? 'on' : 'off'] = 1;
+        }
+        S.ph = 0;
+      }
+    }
+    function padY() { return PAD0 + S.s * halfDrop(); }
+    function halfDrop() { return V.h * .78; }
+    function wallPath(c, sign, off) { c.beginPath(); for (var x = -40; x <= 1160; x += 8) c[x > -40 ? 'lineTo' : 'moveTo'](x, V.y + sign * (halfH(x, S.s) + off)); }
+    function valve(c, x, o) {
+      var h = halfH(x, S.s);
+      [-1, 1].forEach(function (sg) {
+        var hy = V.y + sg * (h - 2), tx = x + 52 + 26 * o, ty = V.y + sg * (3 + o * h * .58);
+        c.lineCap = 'round'; c.beginPath(); c.moveTo(x, hy); c.quadraticCurveTo(x + 52, hy - sg * h * (.16 + .1 * o) , tx, ty); c.strokeStyle = '#6a2f28'; c.lineWidth = 15; c.stroke(); c.strokeStyle = '#ffe3c4'; c.lineWidth = 9; c.stroke();
+      });
+    }
+    return {
+      reset: function () { out.length = 0; reset(true); },
+      info: function () { return { n: (done.on ? 1 : 0) + (done.off ? 1 : 0) }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (x >= VB.x && x <= VB.x + VB.w && y >= VB.y && y <= VB.y + VB.h) { if (!S.drag && S.s <= 0) { var nv = !S.valves; reset(); S.valves = nv; } return false; }
+        if (Math.abs(x - V.pc) < 140 && y > padY() - 90 && y < V.y + 40) { begin(); S.drag = true; S.gy = y - padY(); S.want = S.s; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) S.want = clamp((y - S.gy - PAD0) / halfDrop(), 0, 1); },
+      up: function () { S.drag = false; },
+      step: step,
+      /* 정리 화면용: 누르지 않을 때 심장 쪽으로 천천히 흐름 (판막이 열림) */
+      flow: function (dt) { S.ps.forEach(function (p) { p.x += 55 * dt; if (p.x > 1160) p.x -= 1200; }); S.oL = S.oR = 1; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        /* 둘레 조직 */
+        box(c, 0, V.y - 150, 1120, 300, 0, lg(c, 0, V.y - 150, 0, V.y + 150, [[0, 'rgba(160,80,80,.05)'], [.5, 'rgba(190,100,90,.22)'], [1, 'rgba(160,80,80,.05)']]));
+        c.beginPath(); var x; for (x = -40; x <= 1160; x += 8) c[x > -40 ? 'lineTo' : 'moveTo'](x, V.y - halfH(x, S.s)); for (x = 1160; x >= -40; x -= 8) c.lineTo(x, V.y + halfH(x, S.s)); c.closePath();
+        c.fillStyle = lg(c, 0, V.y - V.h, 0, V.y + V.h, [[0, '#43101a'], [.5, '#6d1a24'], [1, '#43101a']]); c.fill();
+        S.ps.forEach(function (p) { var h = halfH(p.x, S.s) - 17; rbc(c, p.x, V.y + p.f * Math.max(0, h) * .9, 14, p.a, p.k); });
+        [-1, 1].forEach(function (sg) { c.lineJoin = 'round'; wallPath(c, sg, 9); c.strokeStyle = '#6b4658'; c.lineWidth = 24; c.stroke(); wallPath(c, sg, 9); c.strokeStyle = '#c4878c'; c.lineWidth = 17; c.stroke(); wallPath(c, sg, 2); c.strokeStyle = '#ffc2b4'; c.lineWidth = 3; c.stroke(); });
+        if (S.valves) { valve(c, V.l, S.oL); valve(c, V.r, S.oR); }
+        /* 누르개 */
+        var py = padY();
+        box(c, V.pc - 24, py - 120, 48, 84, 12, lg(c, V.pc - 24, 0, V.pc + 24, 0, [[0, '#6f7f92'], [.4, '#c9d6e4'], [1, '#5e6d80']]), '#2f3b4c', 3);
+        c.beginPath(); c.moveTo(V.pc - 105, py - 44); c.lineTo(V.pc + 105, py - 44); c.bezierCurveTo(V.pc + 102, py - 8, V.pc + 50, py, V.pc, py); c.bezierCurveTo(V.pc - 50, py, V.pc - 102, py - 8, V.pc - 105, py - 44); c.closePath();
+        c.fillStyle = lg(c, 0, py - 44, 0, py, [[0, '#ffd769'], [1, '#c98b12']]); c.fill(); c.strokeStyle = S.drag ? '#fff' : '#6d4a05'; c.lineWidth = 4; c.stroke();
+        if (demo) { tag(c, '← 손 쪽', 150, 510, 40, '#9fd3ff'); tag(c, '심장 쪽 →', 950, 510, 40, '#ff9d8f'); return; }
+        T(c, '끌어내려 누르기', V.pc, py - 138, '#ffd60a', 30, 'center', 900, 320);
+        tag(c, '← 손 쪽', 110, 510, 34, '#9fd3ff'); tag(c, '심장 쪽 →', 1000, 510, 34, '#ff9d8f');
+        T(c, '팔의 혈관 한 곳을 길게 자른 모형', 40, 590, '#cfe0ff', 30, 'left', 800, 620);
+        T(c, '둘레 근육이 누르는 것을 흉내 내요', 40, 638, '#cfe0ff', 28, 'left', 700, 620);
+        box(c, VB.x, VB.y, VB.w, VB.h, 22, '#1c2d45', '#7f9cc4', 3); T(c, S.valves ? '판막 없애 보기' : '판막 다시 넣기', VB.x + VB.w / 2, VB.y + 58, '#fff', 36, 'center', 900, VB.w - 24);
+        T(c, S.valves ? '지금: 판막 있음' : '지금: 판막 없는 가상 모형', 40, 696, S.valves ? '#7cf29a' : '#ff9d8f', 32, 'left', 900, 620);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 모세혈관 벽을 건너는 방향 ================= */
+  var SW = { top: 190, bot: 370 };
+  var KIND = [
+    { k: 'o2', n: '산소', col: '#ff6b5a', x: 170, to: 1, why: '온몸의 세포는 산소를 써요.' },
+    { k: 'co2', n: '이산화 탄소', col: '#9fb3c8', x: 430, to: -1, why: '세포에서 생긴 이산화 탄소는 혈액이 실어 가요.' },
+    { k: 'nu', n: '영양소', col: '#ffd60a', x: 700, to: 1, why: '세포는 영양소를 받아야 해요.' },
+    { k: 'ws', n: '노폐물', col: '#b58cff', x: 950, to: -1, why: '세포에서 생긴 노폐물은 혈액이 실어 가요.' }];
+  function mol(c, k, x, y, r, col) {
+    if (k === 'o2') { el(c, x - r * .55, y, r * .72, r * .72, 0, col, '#7c1f16', 2); el(c, x + r * .55, y, r * .72, r * .72, 0, col, '#7c1f16', 2); }
+    else if (k === 'co2') { el(c, x - r * .95, y, r * .55, r * .55, 0, '#ff8a7c', '#7c1f16', 2); el(c, x + r * .95, y, r * .55, r * .55, 0, '#ff8a7c', '#7c1f16', 2); el(c, x, y, r * .68, r * .68, 0, col, '#35465a', 2); }
+    else { var n = k === 'nu' ? 6 : 4, i; c.beginPath(); for (i = 0; i < n; i++) { var a = i / n * TAU + (k === 'nu' ? 0 : .785); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = k === 'nu' ? '#7a6200' : '#4a2a80'; c.lineWidth = 2.5; c.stroke(); }
+  }
+  function createSwap() {
+    var S, out = [];
+    function reset() { S = { t: 0, ok: {}, drag: null, msg: '', mt: 0, shake: {} }; }
+    reset();
+    var HOME = SW.bot + 4;
+    function hit(x, y) { var i; for (i = 0; i < 4; i++) { var d = KIND[i]; if (!S.ok[d.k] && Math.abs(x - d.x) < 105 && Math.abs(y - HOME) < 62) return d; } return null; }
+    function cells(c) {
+      var r = rnd(33), i;
+      [[0, 280], [280, 570], [570, 850], [850, 1120]].forEach(function (s, j) {
+        var x = s[0] + 6, w = s[1] - s[0] - 12;
+        box(c, x, 444, w, 250, 62, lg(c, 0, 444, 0, 694, [[0, '#f6c9a8'], [1, '#d99773']]), '#8a5238', 4);
+        el(c, x + w * (.4 + .2 * r()), 610, 46, 34, r(), '#9a6ab0', '#5f3a78', 3);
+        for (i = 0; i < 16; i++) el(c, x + 24 + r() * (w - 48), 470 + r() * 200, 4 + r() * 5, 4 + r() * 4, 0, 'rgba(150,80,60,.3)');
+      });
+      tag(c, '둘레의 세포', 1010, 725, 30, '#ffd9bd');
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(S.ok).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) { var d = hit(x, y); if (!d) return false; S.drag = { d: d, x: x, y: y }; return true; },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var g = S.drag; if (!g) return; S.drag = null; var d = g.d, dy = g.y - HOME;
+        if (Math.abs(dy) < 55) { S.msg = '혈액 속이나 세포 쪽으로 더 멀리 끌어요'; S.mt = 3; return; }
+        var dir = dy > 0 ? 1 : -1;
+        if (dir !== d.to) { S.msg = '다시 생각해요. ' + d.n + (d.to > 0 ? '은(는) 누가 쓸까요?' : '은(는) 어디에서 생길까요?'); S.mt = 4; S.shake[d.k] = .6; return; }
+        S.ok[d.k] = S.t || .001; S.msg = '';
+        out.push('<b style="color:' + d.col + '">' + d.n + '</b> ' + (d.to > 0 ? '혈액 → 세포' : '세포 → 혈액') + ' · ' + d.why);
+      },
+      step: function (dt) { S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; } for (var k in S.shake) if (S.shake[k] > 0) S.shake[k] -= dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        cells(c);
+        box(c, -10, SW.top, 1140, SW.bot - SW.top, 0, lg(c, 0, SW.top, 0, SW.bot, [[0, '#7a2430'], [.5, '#9a3038'], [1, '#7a2430']]));
+        var i; for (i = 0; i < 9; i++) { var x = ((i * 135 + S.t * 26) % 1210) - 45; rbc(c, x, (SW.top + SW.bot) / 2 + Math.sin(i * 2.3) * 22 - 6, 44, .25 * Math.sin(i), .92); }
+        [SW.top, SW.bot].forEach(function (y, j) {
+          box(c, -10, y - 9, 1140, 18, 9, '#f2b3a6', '#8a3a34', 3);
+          [150 + j * 120, 520 + j * 90, 900 - j * 60].forEach(function (x, m) { el(c, x, y + (j ? 4 : -4), 56, 13, 0, '#f2b3a6', '#8a3a34', 3); el(c, x, y + (j ? 4 : -4), 34, 8, 0, '#7a4a9c'); c.strokeStyle = '#8a3a34'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 150, y - 9); c.lineTo(x + 172, y + 9); c.stroke(); });
+        });
+        /* 맞힌 물질: 정한 방향으로 벽을 건너감 */
+        KIND.forEach(function (d) {
+          if (!S.ok[d.k]) return; var r = rnd(d.x), j;
+          for (j = 0; j < 7; j++) { var u = ((S.t - S.ok[d.k]) * .28 + j / 7) % 1, ya = 285, yb = 530, y = d.to > 0 ? ya + (yb - ya) * u : yb - (yb - ya) * u; if ((S.t - S.ok[d.k]) * .28 + j / 7 < 1 && u > (S.t - S.ok[d.k]) * .28) continue;
+            c.globalAlpha = Math.min(1, Math.min(u, 1 - u) * 6); mol(c, d.k, d.x + (r() - .5) * 130, y, 13, d.col); c.globalAlpha = 1; }
+          tag(c, d.n + (d.to > 0 ? ' ↓' : ' ↑'), d.x, 420, 30, d.col, '#7cf29a');
+        });
+        KIND.forEach(function (d) {
+          if (S.ok[d.k]) return; var x = d.x, y = HOME, g = S.drag && S.drag.d === d;
+          if (g) { x = S.drag.x; y = S.drag.y; } else if (S.shake[d.k] > 0) x += Math.sin(S.t * 45) * 9;
+          box(c, x - 100, y - 52, 200, 104, 22, 'rgba(10,16,28,.95)', g ? '#fff' : '#ffd60a', 4); mol(c, d.k, x, y - 20, 16, d.col); T(c, d.n, x, y + 36, '#fff', 30, 'center', 900, 184);
+        });
+        tag(c, '모세혈관 속 (혈액)', 190, 140, 32, '#ff9d8f');
+        T(c, '벽 위의 카드를 위(혈액)나 아래(세포)로 끌어요', 1090, 70, '#ffd60a', 30, 'right', 900, 690);
+        T(c, '어느 쪽으로 더 많이 옮겨 갈까요?', 1090, 122, '#cfe0ff', 28, 'right', 700, 690);
+        if (S.msg) { box(c, 200, 702, 620, 52, 14, 'rgba(5,10,18,.95)', '#ff9d8f', 3); T(c, S.msg, 510, 739, '#ff9d8f', 30, 'center', 900, 596); }
+      }
+    };
+  }
+
+  /* ================= 실험 3: 혈액 나누기 ================= */
+  var TB = { x: 520, top: 120, bot: 660, w: 150 };
+  var LAYER = [
+    { k: 'up', n: '위층', y0: 168, y1: 438, say: '노르스름한 액체예요. 대부분 물이고, 둥근 알갱이 세포는 거의 없어요.' },
+    { k: 'mid', n: '가운데 얇은 층', y0: 438, y1: 470, say: '핵이 있는 큰 세포와, 핵이 없는 아주 작은 조각이 보여요.' },
+    { k: 'low', n: '아래층', y0: 470, y1: 660, say: '가운데가 오목한 붉은 원반이 빽빽해요. 핵이 없어요.' }];
+  function tubePath(c, x, y0, y1, w) { c.beginPath(); c.moveTo(x - w / 2, y0); c.lineTo(x - w / 2, y1 - w / 2); c.arc(x, y1 - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, y0); }
+  function testTube(c, x, y0, y1, w, sep) {
+    c.save(); tubePath(c, x, y0, y1, w); c.closePath(); c.fillStyle = 'rgba(200,230,255,.1)'; c.fill(); c.clip();
+    var h = y1 - y0, top = y0 + h * .09;
+    if (!sep) { c.fillStyle = lg(c, x - w / 2, 0, x + w / 2, 0, [[0, '#6e0a14'], [.35, '#c4202a'], [1, '#5c0810']]); c.fillRect(x - w, top, w * 2, h); }
+    else {
+      var a = top + (y1 - top) * .53, b = a + h * .06;
+      c.fillStyle = lg(c, x - w / 2, 0, x + w / 2, 0, [[0, '#d9a93a'], [.35, '#f7dd86'], [1, '#c4932a']]); c.fillRect(x - w, top, w * 2, a - top);
+      c.fillStyle = '#e8e6da'; c.fillRect(x - w, a, w * 2, b - a);
+      c.fillStyle = lg(c, x - w / 2, 0, x + w / 2, 0, [[0, '#5c0810'], [.35, '#a8161f'], [1, '#48050c']]); c.fillRect(x - w, b, w * 2, y1);
+    }
+    el(c, x, top, w / 2, w * .07, 0, 'rgba(255,255,255,.22)'); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x - w * .34, y0, w * .09, h - w * .3);
+    c.restore();
+    tubePath(c, x, y0, y1, w); c.strokeStyle = 'rgba(230,244,255,.85)'; c.lineWidth = 4; c.stroke(); box(c, x - w / 2 - 9, y0 - 12, w + 18, 18, 6, '#c9d8e8', '#6a7c92', 2);
+  }
+  function view(c, k, x, y, R, t) {
+    c.save(); c.beginPath(); c.arc(x, y, R, 0, TAU); c.clip(); c.fillStyle = k === 'up' ? '#f6e3a0' : '#f4dfb0'; c.fillRect(x - R, y - R, R * 2, R * 2);
+    var r = rnd(k === 'up' ? 2 : k === 'mid' ? 8 : 14), i;
+    if (k === 'up') { for (i = 0; i < 60; i++) { var a = r() * TAU, d = Math.sqrt(r()) * R; el(c, x + Math.cos(a) * d + Math.sin(t + i) * 4, y + Math.sin(a) * d + Math.cos(t * .8 + i) * 4, 3, 3, 0, i % 2 ? 'rgba(90,140,200,.7)' : 'rgba(170,120,40,.7)'); } }
+    else if (k === 'mid') { wbc(c, x - 52, y - 30, 66, t); wbc(c, x + 80, y + 70, 56, t + 2); [[55, -92], [96, -40], [-96, 72], [-30, 96], [18, 40], [-118, -44], [30, -130], [118, 12]].forEach(function (p, j) { plt(c, x + p[0] + Math.sin(t + j) * 3, y + p[1] + Math.cos(t + j) * 3, 17, j + 3); }); }
+    else { for (i = 0; i < 26; i++) { var a2 = i * 2.4, d2 = Math.sqrt(i / 26) * R * .96; rbc(c, x + Math.cos(a2) * d2 + Math.sin(t + i) * 2, y + Math.sin(a2) * d2 + Math.cos(t + i) * 2, 36, r() * 3, .7 + r() * .3); } box(c, x - 88, y + 76, 176, 70, 14, 'rgba(255,255,255,.94)', '#8a5238', 2); rbcSide(c, x - 28, y + 111, 46); c.font = '800 28px Pretendard Variable, system-ui'; c.textAlign = 'center'; c.fillStyle = '#5a2a10'; c.fillText('옆', x + 56, y + 121); }
+    c.restore(); c.beginPath(); c.arc(x, y, R, 0, TAU); c.strokeStyle = '#dbe8f6'; c.lineWidth = 10; c.stroke();
+  }
+  function createSpin() {
+    var S, out = [], seen = {};
+    var HOME = { x: 160, y: 250 }, CF = { x: 640, y: 420, r: 215 }, LH = { x: 660, y: 700 };
+    function reset() { S = { t: 0, stage: 0, sp: 0, tx: HOME.x, ty: HOME.y, lx: LH.x, ly: LH.y, drag: null, at: null, msg: '' }; seen = {}; }
+    reset();
+    return {
+      reset: function () { out.length = 0; reset(); },
+      info: function () { return { n: (S.stage === 2 ? 1 : 0) + Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.stage === 0 && Math.abs(x - S.tx) < 90 && Math.abs(y - S.ty) < 190) { S.drag = 't'; S.dx = S.tx - x; S.dy = S.ty - y; return true; }
+        if (S.stage === 2 && Math.hypot(x - S.lx, y - S.ly) < 80) { S.drag = 'l'; S.dx = S.lx - x; S.dy = S.ly - y; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (S.drag === 't') { S.tx = x + S.dx; S.ty = y + S.dy; }
+        else if (S.drag === 'l') {
+          S.lx = x + S.dx; S.ly = y + S.dy;
+          if (Math.abs(S.lx - TB.x) < TB.w / 2 + 20) LAYER.forEach(function (L) { if (S.ly >= L.y0 && S.ly < L.y1) { S.at = L; } });
+        }
+      },
+      up: function () {
+        if (S.drag === 't') { if (Math.hypot(S.tx - CF.x, S.ty - CF.y) < CF.r) { S.stage = 1; S.sp = 0; out.push('<b style="color:#ffd60a">돌리기 전</b> 시험관 속은 온통 붉은색 한 가지로 보여요.'); } else { S.tx = HOME.x; S.ty = HOME.y; } }
+        else if (S.drag === 'l' && S.at && !seen[S.at.k] && Math.abs(S.lx - TB.x) < TB.w / 2 + 20 && S.ly >= S.at.y0 && S.ly < S.at.y1) { seen[S.at.k] = 1; out.push('<b style="color:#7cf29a">' + S.at.n + '</b> ' + S.at.say); }
+        S.drag = null;
+      },
+      step: function (dt) { S.t += dt; if (S.stage === 1) { S.sp += dt; if (S.sp > 3.6) { S.stage = 2; out.push('<b style="color:#ffd60a">돌린 뒤</b> 위는 노르스름한 액체, 아래는 붉은 층. 사이에 얇은 흰 층이 있어요.'); } } },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        if (S.stage < 2) {
+          /* 원심 분리기 (위에서 본 모습) */
+          box(c, CF.x - 260, CF.y - 260, 520, 520, 60, lg(c, CF.x - 260, CF.y - 260, CF.x + 260, CF.y + 260, [[0, '#aebccd'], [1, '#5c6b80']]), '#33415a', 4);
+          el(c, CF.x, CF.y, CF.r, CF.r, 0, '#1b2638', '#dbe8f6', 6);
+          var sp = S.stage === 1 ? Math.sin(Math.min(1, S.sp / 3.6) * Math.PI) : 0, ang = S.stage === 1 ? (S.sp - Math.sin(S.sp * TAU / 3.6) * 3.6 / TAU) * 17 : 0, i;
+          c.save(); c.translate(CF.x, CF.y); c.rotate(ang);
+          for (i = 0; i < 4; i++) { c.save(); c.rotate(i * TAU / 4); box(c, 30, -14, 150, 28, 14, '#8fa0b6', '#3b4a62', 2); if (S.stage === 1 && i % 2 === 0) { c.save(); c.translate(120, 0); c.rotate(-Math.PI / 2); testTube(c, 0, -62, 62, 34, false); c.restore(); } c.restore(); }
+          el(c, 0, 0, 42, 42, 0, '#c9d8e8', '#3b4a62', 4); c.restore();
+          if (sp > .2) { c.strokeStyle = 'rgba(200,225,255,' + sp * .5 + ')'; c.lineWidth = 5; [0, 2, 4].forEach(function (k) { c.beginPath(); c.arc(CF.x, CF.y, CF.r - 24, ang + k, ang + k + 1.1); c.stroke(); }); }
+          tag(c, S.stage === 1 ? '빠르게 돌리는 중…' : '빠르게 돌리는 장치', CF.x, 718, 34, '#cfe0ff');
+          if (S.stage === 0) {
+            testTube(c, S.tx, S.ty - 160, S.ty + 160, 84, false);
+            tag(c, '혈액 (모형)', S.tx, S.ty + 210, 32, '#ff9d8f');
+            T(c, '시험관을 장치로 끌어요 →', 40, 690, '#ffd60a', 34, 'left', 900, 330);
+          } else tag(c, '같은 무게를 마주 놓고 돌려요', 230, 380, 28, '#cfe0ff');
+          return;
+        }
+        testTube(c, TB.x, TB.top, TB.bot, TB.w, true);
+        LAYER.forEach(function (L, i) {
+          var y = [300, 455, 572][i], on = S.at === L;
+          c.strokeStyle = on ? '#ffd60a' : 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(TB.x - TB.w / 2 - 4, y); c.lineTo(342, y); c.stroke();
+          tag(c, L.n, 236, y, 32, on ? '#ffd60a' : '#fff', on ? '#ffd60a' : null);
+        });
+        if (S.at) { view(c, S.at.k, 890, 360, 190, S.t); tag(c, S.at.n + ' 확대', 890, 600, 32, '#ffd60a'); }
+        else { el(c, 890, 360, 190, 190, 0, 'rgba(255,255,255,.04)', 'rgba(255,255,255,.25)', 4); T(c, '돋보기를 층에', 890, 345, '#cfe0ff', 34, 'center', 800); T(c, '끌어 놓아요', 890, 395, '#cfe0ff', 34, 'center', 800); }
+        c.save(); c.translate(S.lx, S.ly); c.lineCap = 'round'; c.strokeStyle = '#7a5a32'; c.lineWidth = 20; c.beginPath(); c.moveTo(36, 30); c.lineTo(88, 40); c.stroke(); el(c, 0, 0, 47, 47, 0, 'rgba(190,225,255,.18)', '#ffd60a', 10); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 32, 3.6, 4.8); c.stroke(); c.restore();
+        T(c, '혈액 (모형)', TB.x, 78, '#ff9d8f', 34, 'center', 900);
+        T(c, '얇은 층은 잘 보이게 두껍게 그렸어요', 890, 90, '#cfe0ff', 28, 'center', 700, 430);
+      }
+    };
+  }
+
+  window.AN5 = { rbc: rbc, rbcSide: rbcSide, wbc: wbc, plt: plt, cross: cross, skin: skin, network: network, tag: tag, testTube: testTube, view: view, mol: mol, createVein: createVein, createSwap: createSwap, createSpin: createSpin };
+})();
+
+/* 동물과 에너지 6차시 「혈액이 순환하는 경로」 · 순환 그림과 실험 (전역 AN6)
+   심장 그림은 4차시 AN4.heart, 적혈구는 5차시 AN5.rbc, 글씨·상자 도구는 AN1 을 그대로 씀.
+   AN6.diagram(c, o)  : 폐(위) · 심장(가운데) · 온몸(아래)을 잇는 760×760 그림
+   AN6.createLoop     : 적혈구를 끌어 한 바퀴 돌기
+   AN6.createProbe    : 산소 센서를 네 혈관에 대 보기
+   과학 약속
+   - 마주 본 사람의 심장이다. 그 사람의 오른쪽(우심방·우심실)이 화면 왼쪽이다.
+   - 좌심실 → 대동맥 → 온몸의 모세혈관 → 대정맥 → 우심방 → 우심실 → 폐동맥 → 폐의 모세혈관 → 폐정맥 → 좌심방 → 좌심실
+   - 산소가 많은 혈액 = 밝은 빨강, 산소가 적은 혈액 = 어두운 빨강(파란색을 쓰지 않는다). 적어도 0은 아니다.
+   - 색과 함께 글자로도 알린다. 대동맥·대정맥 등의 다른 갈래는 줄이거나 잘라 그렸다. 크기·빠르기는 모형이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, K = .62, OX = 163, OY = 128;
+  function A() { return window.AN1; }
+  function T(c, s, x, y, col, px, al, wt, max) { A().T(c, s, x, y, col, px, al, wt, max); }
+  function box(c, x, y, w, h, r, f, l, lw) { A().box(c, x, y, w, h, r, f, l, lw); }
+  function el(c, x, y, rx, ry, rot, f, l, lw) { A().el(c, x, y, rx, ry, rot, f, l, lw); }
+  function tag(c, s, x, y, px, col, line) { window.AN4.name(c, s, x, y, px, col, line); }
+  function H(x, y) { return [OX + K * x, OY + K * y]; }
+
+  var RICH = '#ff3b30', POOR = '#8c1c46';
+  /* 길: 좌심실에서 시작해 한 바퀴 */
+  var SEGS = [
+    { k: 'lv', n: '좌심실', at: [430, 446], dur: .9, p: [H(425, 376), H(424, 470), H(404, 490), H(366, 436), H(337, 374)] },
+    { k: 'ao', n: '대동맥', at: [590, 598], dur: 1.4, p: [H(337, 374), H(324, 300), H(322, 215), H(336, 150), H(382, 108), H(442, 114), H(474, 188), H(486, 260), H(486, 430), H(496, 600), H(505, 690), [532, 604], [610, 634], [674, 674]] },
+    { k: 'body', n: '온몸의 모세혈관', at: [380, 650], dur: 1.3, p: [[674, 674], [580, 694], [380, 698], [190, 694], [96, 674]] },
+    { k: 'vc', n: '대정맥', at: [132, 520], dur: 1.2, p: [[96, 674], [150, 640], H(90, 712), H(90, 560), H(92, 420), H(110, 384), H(156, 350)] },
+    { k: 'ra', n: '우심방', at: [272, 318], dur: .9, p: [H(156, 350), H(186, 300), H(206, 330), H(192, 394)] },
+    { k: 'rv', n: '우심실', at: [300, 420], dur: .9, p: [H(192, 394), H(212, 470), H(250, 482), H(268, 436), H(265, 386)] },
+    { k: 'pa', n: '폐동맥', at: [112, 232], dur: 1.4, p: [H(265, 386), H(266, 322), H(294, 282), H(322, 244), H(304, 206), H(222, 186), H(130, 184), H(62, 184), [140, 218], [104, 166], [102, 92]] },
+    { k: 'lung', n: '폐의 모세혈관', at: [380, 116], dur: 1.3, p: [[102, 92], [200, 74], [380, 70], [560, 74], [660, 92]] },
+    { k: 'pv', n: '폐정맥', at: [650, 214], dur: 1.2, p: [[660, 92], [668, 170], [636, 244], H(628, 246), H(570, 262), H(496, 290)] },
+    { k: 'la', n: '좌심방', at: [446, 290], dur: .9, p: [H(496, 290), H(444, 312), H(428, 340), H(425, 376)] }
+  ];
+  var PTS = [], LEN = 0, BY = {};
+  (function () {
+    SEGS.forEach(function (s, si) {
+      s.s0 = LEN; var P = s.p, n = P.length;
+      for (var i = 0; i < n - 1; i++) {
+        var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n - 1, i + 2)];
+        var m = Math.max(4, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 4));
+        for (var j = 1; j <= m; j++) {
+          var t = j / m, t2 = t * t, t3 = t2 * t;
+          var q = [0, 1].map(function (d) { return .5 * (2 * p1[d] + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3); });
+          var last = PTS.length ? PTS[PTS.length - 1] : { x: P[0][0], y: P[0][1] };
+          if (!PTS.length) PTS.push({ x: P[0][0], y: P[0][1], s: 0, i: 0 });
+          LEN += Math.hypot(q[0] - last.x, q[1] - last.y);
+          PTS.push({ x: q[0], y: q[1], s: LEN, i: si });
+        }
+      }
+      s.s1 = LEN; BY[s.k] = s;
+    });
+  })();
+  var RICH_FROM = (BY.lung.s0 + BY.lung.s1) / 2, RICH_TO = (BY.body.s0 + BY.body.s1) / 2;
+  function wrap(s) { return ((s % LEN) + LEN) % LEN; }
+  function rich(s) { s = wrap(s); return s >= RICH_FROM || s < RICH_TO; }
+  function at(s) {
+    s = wrap(s); var lo = 0, hi = PTS.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (PTS[m].s < s) lo = m; else hi = m; }
+    var a = PTS[lo], b = PTS[hi], t = (s - a.s) / ((b.s - a.s) || 1);
+    return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
+  }
+  function segAt(s) { s = wrap(s); for (var i = 0; i < SEGS.length; i++) if (s < SEGS[i].s1) return SEGS[i]; return SEGS[0]; }
+  /* 심장 뒤를 지나는 대동맥 (점선으로 표시) */
+  function hidden(p) { return p.i === 1 && p.y > 392 && p.y < 560 && p.x < 486; }
+
+  function line(c, P, w, col) { c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length - 1; i++) c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); c.lineTo(P[P.length - 1][0], P[P.length - 1][1]); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+  function tube(c, P, w) { c.lineCap = 'round'; c.lineJoin = 'round'; line(c, P, w + 4, '#7c3732'); line(c, P, w, '#d98b84'); line(c, P, w - 13, '#5a1820'); }
+  function capill(c, y, x0, x1, mid) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    [-30, 26].forEach(function (d, j) {
+      var P = [[x0, mid], [x0 + 90, y + d], [(x0 + x1) / 2, y + d * .7], [x1 - 90, y + d], [x1, mid]];
+      line(c, P, 12, '#c9756e'); line(c, P, 6, '#5a1820');
+    });
+    [180, 290, 440, 560].forEach(function (x, i) { var P = [[x, y - 24], [x + 18, y], [x - 6, y + 20]]; line(c, P, 9, '#c9756e'); line(c, P, 4, '#5a1820'); });
+  }
+  function organs(c) {
+    box(c, 30, 8, 700, 130, 46, '#4a2a40', '#d8a0b8', 3);
+    var r = A().rnd(12), i; for (i = 0; i < 44; i++) { var x = 56 + r() * 648, y = 26 + r() * 92; el(c, x, y, 13 + r() * 5, 12 + r() * 4, 0, 'rgba(255,205,215,.13)', 'rgba(255,205,215,.28)', 1.5); }
+    box(c, 30, 624, 700, 128, 40, '#3c2c20', '#d8b48c', 3);
+    r = A().rnd(31); for (i = 0; i < 34; i++) { var x2 = 60 + r() * 640, y2 = 644 + r() * 90; el(c, x2, y2, 20, 15, r() * 3, 'rgba(240,190,150,.2)', 'rgba(240,190,150,.3)', 1.5); el(c, x2, y2, 5, 5, 0, 'rgba(160,110,200,.55)'); }
+    /* 바깥 혈관 */
+    tube(c, [H(70, 184), [140, 218], [104, 168], [100, 96]], 34);
+    tube(c, [[662, 96], [670, 172], [636, 244], H(612, 250)], 30);
+    tube(c, [H(486, 410), H(490, 520), H(500, 640), H(508, 690), [534, 606], [610, 634], [674, 676]], 34);
+    tube(c, [[96, 676], [148, 644], H(90, 726), H(90, 660)], 36);
+    capill(c, 72, 102, 660, 94); capill(c, 696, 96, 674, 674);
+  }
+  function heartAt(c, t) { c.save(); c.translate(OX, OY); c.scale(K, K); window.AN4.heart(c, { av: 1, sl: .35, t: t }); c.restore(); }
+  function trail(c, a, b, w, alpha) {
+    if (b - a < 1) return;
+    c.save(); c.globalAlpha = alpha == null ? .95 : alpha; c.lineCap = 'round'; c.lineJoin = 'round';
+    var prev = at(a), pr = rich(a), pi = 0;
+    for (var s = a + 4; ; s += 4) {
+      var e = Math.min(s, b), p = at(e), r = rich(e - 2), seg = segAt(e - 2), hd = hidden({ i: SEGS.indexOf(seg), x: p[0], y: p[1] });
+      pi++;
+      if (!hd || pi % 4 < 2) { c.beginPath(); c.moveTo(prev[0], prev[1]); c.lineTo(p[0], p[1]); c.strokeStyle = r ? RICH : POOR; c.lineWidth = hd ? w * .6 : w; c.stroke(); }
+      prev = p; if (e >= b) break;
+    }
+    c.restore();
+  }
+  function cell(c, x, y, r, isRich, ang) {
+    window.AN5.rbc(c, x, y, r, ang || 0, .85);
+    if (!isRich) el(c, x, y, r, r * .85, ang || 0, 'rgba(52,0,32,.55)');
+  }
+  function o2(c, x, y, r) { el(c, x, y, r, r, 0, '#fff', '#c21d14', 2); }
+  /* o = {t, flow:'all'|'body'|'lung'|null, names:{k:1}, hi:[k], organs:false}  */
+  function diagram(c, o) {
+    o = o || {}; var t = o.t || 0;
+    organs(c); heartAt(c, t);
+    if (o.flow) {
+      var list = o.flow === 'body' ? ['lv', 'ao', 'body', 'vc', 'ra'] : o.flow === 'lung' ? ['rv', 'pa', 'lung', 'pv', 'la'] : null;
+      var hi = o.hi || list;
+      if (hi) hi.forEach(function (k) { trail(c, BY[k].s0, BY[k].s1, 13, .9); });
+      else trail(c, 0, LEN, 9, .8);
+      var n = 34, i;
+      for (i = 0; i < n; i++) { var s = wrap(i * LEN / n + t * 90), seg = segAt(s); if (hi && hi.indexOf(seg.k) < 0) continue; var p = at(s); if (hidden({ i: SEGS.indexOf(seg), x: p[0], y: p[1] })) continue; cell(c, p[0], p[1], 9.5, rich(s), i); }
+    }
+    tag(c, '폐', 58, 34, 26, '#ffd9e4'); tag(c, '온몸', 76, 736, 26, '#ffe2c4');
+    if (o.names) SEGS.forEach(function (s) { if (o.names[s.k]) tag(c, s.n, s.at[0], s.at[1], 25, '#fff', o.hi && o.hi.indexOf(s.k) >= 0 ? '#ffd60a' : null); });
+  }
+
+  /* ================= 실험 1: 적혈구를 끌어 한 바퀴 ================= */
+  var SAY = {
+    ao: '좌심실에서 나온 혈액이 온몸으로 가요', body: '산소·영양소를 세포에 주고, 이산화 탄소·노폐물을 받아요', vc: '온몸을 돈 혈액이 심장으로 들어가요',
+    ra: '심장에 돌아왔어요', rv: '판막을 지나 아래 방으로 왔어요', pa: '심장에서 폐로 가요 · 산소가 적어요', lung: '이산화 탄소를 내보내고 산소를 받아요', pv: '심장으로 들어가요 · 산소가 많아요', la: '심장에 또 돌아왔어요', lv: '처음 자리! 한 바퀴를 돌았어요'
+  };
+  function createLoop() {
+    var S, out = [], seen = {};
+    var START = BY.lv.s0 + (BY.lv.s1 - BY.lv.s0) * .34, END = START + LEN;
+    function reset() { S = { p: START, drag: false, t: 0, k: 'lv', body: false, lung: false, done: false }; seen = {}; }
+    reset();
+    function enter(k) {
+      if (seen[k]) return; seen[k] = 1; var s = BY[k], col = k === 'body' ? '#ffd9a8' : k === 'lung' ? '#ffc4d8' : '#ffd60a';
+      out.push('<b style="color:' + col + '">' + s.n + '</b> ' + SAY[k]);
+    }
+    function forward(np) {
+      var p = S.p; while (p < np) { p = Math.min(np, p + 4); var k = p >= END - 2 ? 'lv' : segAt(p).k; if (k !== S.k) { S.k = k; enter(k); } }
+      S.p = np; if (np >= END - 1) S.done = true;
+    }
+    return {
+      reset: function () { out.length = 0; reset(); },
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) { var q = at(S.p); if (S.done || Math.hypot(x - q[0], y - q[1]) > 62) return false; S.drag = true; return true; },
+      move: function (x, y) {
+        if (!S.drag) return;
+        var best = S.p, bd = Math.hypot(x - at(S.p)[0], y - at(S.p)[1]);
+        for (var s = S.p + 4; s <= Math.min(END, S.p + 84); s += 4) { var q = at(s), d = Math.hypot(x - q[0], y - q[1]); if (d < bd) { bd = d; best = s; } }
+        if (bd < 130 && best > S.p) forward(best);
+      },
+      up: function () { S.drag = false; },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var gone = S.p - START, isR = rich(S.p), q = at(S.p);
+        diagram(c, { t: S.t });
+        /* 지나온 길: 색은 지난 뒤에만 */
+        trail(c, START, S.p, 12);
+        var vis = {}; Object.keys(seen).forEach(function (k) { vis[k] = 1; });
+        if (!S.done) for (var i = 1; i <= 4; i++) { var g = at(S.p + 14 + i * 17); el(c, g[0], g[1], 5.5 - i * .6, 5.5 - i * .6, 0, 'rgba(255,255,255,' + (.95 - i * .16) + ')'); }
+        cell(c, q[0], q[1], 21, isR);
+        if (isR) [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(function (o) { o2(c, q[0] + o[0], q[1] + o[1], 6.5); });
+        else o2(c, q[0] + 18, q[1] - 18, 6.5);
+        if (!S.done && !S.drag) { c.setLineDash([8, 7]); c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.beginPath(); c.arc(q[0], q[1], 34 + 3 * Math.sin(S.t * 4), 0, TAU); c.stroke(); c.setLineDash([]); }
+        SEGS.forEach(function (s) { if (vis[s.k]) tag(c, s.n, s.at[0], s.at[1], 24); });
+        /* 오른쪽 안내 칸 */
+        box(c, 750, 16, 356, 150, 18, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.25)', 2);
+        T(c, '지금 있는 곳', 928, 62, '#cfe0ff', 30, 'center', 800);
+        T(c, S.done ? '좌심실' : segAt(S.p).n, 928, 128, '#ffd60a', 44, 'center', 900, 330);
+        box(c, 750, 182, 356, 190, 18, 'rgba(255,255,255,.07)', isR ? RICH : '#c2557c', 3);
+        T(c, '적혈구가 실은 산소', 928, 228, '#cfe0ff', 30, 'center', 800, 330);
+        cell(c, 830, 292, 34, isR); if (isR) [[-30, -30], [30, -30], [-30, 30], [30, 30]].forEach(function (o) { o2(c, 830 + o[0], 292 + o[1], 9); }); else o2(c, 860, 262, 9);
+        T(c, isR ? '많아요' : '적어요', 990, 306, isR ? '#ff8a80' : '#f0a0c0', 46, 'center', 900, 210);
+        T(c, '흰 알갱이 = 산소 (모형)', 928, 354, '#cfe0ff', 24, 'center', 700, 330);
+        var hc = (seen.ra ? 1 : 0) + (seen.la ? 1 : 0);
+        box(c, 750, 388, 356, 140, 18, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.25)', 2);
+        T(c, '심장에 돌아온 횟수', 928, 434, '#cfe0ff', 30, 'center', 800, 330);
+        T(c, hc + '번', 928, 500, '#7cf29a', 52, 'center', 900);
+        T(c, S.done ? '한 바퀴 완성 ✓' : gone < 30 ? '적혈구를 끌어요' : '흰 점을 따라가요', 928, 578, S.done ? '#7cf29a' : '#ffd60a', 34, 'center', 900, 340);
+        T(c, '밝은 빨강: 산소 많음', 928, 640, '#ff8a80', 27, 'center', 800, 340);
+        T(c, '어두운 빨강: 산소 적음', 928, 682, '#f0a0c0', 27, 'center', 800, 340);
+        T(c, '마주 본 사람의 심장', 928, 730, '#cfe0ff', 26, 'center', 700, 340);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 산소 센서 대 보기 ================= */
+  var SPOT = [
+    { k: 'ao', n: '대동맥', x: 578, y: 624, lx: 590, ly: 570, rich: true },
+    { k: 'vc', n: '대정맥', x: 219, y: 500, lx: 130, ly: 500, rich: false },
+    { k: 'pa', n: '폐동맥', x: 103, y: 168, lx: 108, ly: 240, rich: false },
+    { k: 'pv', n: '폐정맥', x: 668, y: 170, lx: 650, ly: 246, rich: true }
+  ];
+  function createProbe() {
+    var S, out = [], seen = {}, HOME = { x: 920, y: 620 };
+    function reset() { S = { x: HOME.x, y: HOME.y, drag: false, at: null, t: 0, rt: 0 }; seen = {}; }
+    reset();
+    function bar(c, y, name, v, col, word) {
+      T(c, name, 772, y, '#cfe0ff', 28, 'left', 800, 210); T(c, word, 1086, y, col, 34, 'right', 900);
+      box(c, 772, y + 16, 314, 30, 10, 'rgba(255,255,255,.12)'); if (v) box(c, 772, y + 16, 314 * v, 30, 10, col);
+    }
+    /* 손잡이가 뻗는 방향: 폐 쪽 혈관에서는 위로 꺾어 이름표와 화면을 가리지 않게 */
+    function dir(x, y) { return y < 220 ? (x > 380 ? [-1, -1] : [1, -1]) : [1, 1]; }
+    function body(x, y) { var d = dir(x, y); return { x: x + (d[0] > 0 ? 26 : -118), y: y + (d[1] > 0 ? 26 : -88), w: 92, h: 62 }; }
+    function sensor(c, x, y) {
+      var d = S.drag ? [1, 1] : dir(x, y), b = S.drag ? { x: x + 26, y: y + 26, w: 92, h: 62 } : body(x, y);
+      c.lineCap = 'round'; c.strokeStyle = '#e8eef7'; c.lineWidth = 7; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34 * d[0], y + 34 * d[1]); c.stroke();
+      el(c, x, y, 9, 9, 0, '#ffd60a', '#6a4a00', 3);
+      box(c, b.x, b.y, b.w, b.h, 14, '#2b4a72', '#fff', 3); T(c, 'O₂', b.x + 46, b.y + 42, '#fff', 30, 'center', 900);
+    }
+    return {
+      reset: function () { out.length = 0; reset(); },
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) { var b = body(S.x, S.y); if (Math.hypot(x - S.x, y - S.y) < 46 || (x > b.x - 12 && x < b.x + b.w + 12 && y > b.y - 12 && y < b.y + b.h + 12)) { S.drag = true; S.dx = S.x - x; S.dy = S.y - y; S.at = null; return true; } return false; },
+      move: function (x, y) { if (S.drag) { S.x = x + S.dx; S.y = y + S.dy; } },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        var hit = null; SPOT.forEach(function (p) { if (Math.hypot(S.x - p.x, S.y - p.y) < 56) hit = p; });
+        if (!hit) { S.x = HOME.x; S.y = HOME.y; return; }
+        S.x = hit.x; S.y = hit.y; S.at = hit; S.rt = 0;
+        if (!seen[hit.k]) { seen[hit.k] = 1; out.push('<b style="color:' + (hit.rich ? '#ff8a80' : '#f0a0c0') + '">' + hit.n + '</b> 산소 ' + (hit.rich ? '많음' : '적음') + ' · 이산화 탄소 ' + (hit.rich ? '적음' : '많음')); }
+      },
+      step: function (dt) { S.t += dt; S.rt += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        diagram(c, { t: S.t });
+        SPOT.forEach(function (p) {
+          if (seen[p.k]) { el(c, p.x, p.y, 19, 19, 0, p.rich ? RICH : POOR, '#fff', 3); }
+          else { c.setLineDash([7, 6]); c.strokeStyle = '#ffd60a'; c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y, 25 + 2 * Math.sin(S.t * 4), 0, TAU); c.stroke(); c.setLineDash([]); }
+          tag(c, p.n + (seen[p.k] ? (p.rich ? ' 많음' : ' 적음') : ''), p.lx, p.ly, 24);
+        });
+        box(c, 750, 16, 356, 420, 18, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.25)', 2);
+        var h = S.at, g = h ? Math.min(1, S.rt / .7) : 0;
+        T(c, h ? h.n + ' 속 혈액' : '센서 화면', 928, 68, h ? '#ffd60a' : '#cfe0ff', 36, 'center', 900, 330);
+        bar(c, 130, '산소', h ? g * (h.rich ? 1 : .72) : 0, h && h.rich ? '#ff6b5a' : '#d0628c', h ? (h.rich ? '많음' : '적음') : '—');
+        bar(c, 240, '이산화 탄소', h ? g * (h.rich ? .82 : 1) : 0, '#9fb3c8', h ? (h.rich ? '적음' : '많음') : '—');
+        if (h) { cell(c, 850, 372, 34, h.rich); cell(c, 928, 372, 34, h.rich, 1); cell(c, 1006, 372, 34, h.rich, 2); }
+        else T(c, '혈관에 끝을 대 보세요', 928, 378, '#cfe0ff', 28, 'center', 700, 330);
+        T(c, '막대 길이는 견주기 위한 예시', 928, 476, '#cfe0ff', 24, 'center', 700, 340);
+        T(c, '‘적음’도 0은 아니에요', 928, 520, '#cfe0ff', 24, 'center', 700, 340);
+        T(c, '잰 곳 ' + Object.keys(seen).length + ' / 4', 928, 576, '#7cf29a', 32, 'center', 900);
+        sensor(c, S.x, S.y);
+      }
+    };
+  }
+
+  window.AN6 = { SEGS: SEGS, BY: BY, LEN: LEN, at: at, segAt: segAt, rich: rich, wrap: wrap, hidden: hidden, diagram: diagram, trail: trail, cell: cell, createLoop: createLoop, createProbe: createProbe };
+})();
+
+/* 동물과 에너지 6차시 「혈액이 순환하는 경로」 · 장면 그림과 실험 연결
+   실험·순환 그림: an6-core.js 의 AN6 (심장은 AN4.heart, 적혈구는 AN5.rbc).
+   과학 약속: 마주 본 심장, 산소가 많은 혈액은 밝은 빨강·적은 혈액은 어두운 빨강(파란색 ✗), 색과 글자를 함께 쓴다.
+   표지·도입에는 길 이름과 산소 표시를 그리지 않는다. 정답 이름은 번호 빈칸이 열린 뒤에 나온다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-loop','#lpCv','#lpLog','#lpRe',function(){return AN6.createLoop()});
+bindLab('sc-probe','#pbCv','#pbLog','#pbRe',function(){return AN6.createProbe()});
+}catch(e){console.error(e)}
+
+try{
+var P=AN1,H4=AN4,M=AN5,D=AN6,T=P.T,bx=P.box,lg=P.lg,el=P.el,tg=H4.name,TAU=6.28318;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
+}
+function panel(c,y,h,col){bx(c,750,y,356,h,18,'rgba(255,255,255,.07)',col||'rgba(255,255,255,.25)',3)}
+function lines(c,y,a,col,px){a.forEach(function(s,i){T(c,s,928,y+i*(px||32)*1.5,col||'#fff',px||32,'center',900,336)})}
+function legend(c){lines(c,690,['밝은 빨강: 산소 많음'],'#ff8a80',27);lines(c,730,['어두운 빨강: 산소 적음'],'#f0a0c0',27)}
+function names(a){var o={};a.forEach(function(k){o[k]=1});return o}
+function route(c,y,a,hi){a.forEach(function(n,i){var on=hi.indexOf(i)>=0;bx(c,768,y+i*78,320,56,14,on?'#27364d':'rgba(255,255,255,.05)',on?'#ffd60a':'rgba(255,255,255,.22)',on?4:2);T(c,n,928,y+39+i*78,on?'#fff':'#8b95a3',32,'center',900,300);if(i<a.length-1){c.fillStyle='#8b95a3';c.beginPath();c.moveTo(916,y+61+i*78);c.lineTo(940,y+61+i*78);c.lineTo(928,y+73+i*78);c.fill()}})}
+
+/* 도입: 심장을 떠나는 적혈구 */
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  var path=[[322,330],[318,200],[420,110],[620,150],[800,260],[1000,300]];
+  c.lineCap='round';c.lineJoin='round';
+  function tube(w,col){c.beginPath();c.moveTo(path[0][0],path[0][1]);for(var i=1;i<path.length-1;i++)c.quadraticCurveTo(path[i][0],path[i][1],(path[i][0]+path[i+1][0])/2,(path[i][1]+path[i+1][1])/2);c.lineTo(path[5][0],path[5][1]);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+  tube(62,'#7c3732');tube(54,'#d98b84');tube(38,'#5a1820');
+  c.save();c.translate(20,70);c.scale(.9,.9);H4.outside(c,t);c.restore();
+  function pt(u){var n=path.length-1,i=Math.min(n-1,Math.floor(u*n)),f=u*n-i;return [path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f]}
+  for(var i=0;i<4;i++){var u=(t*.1+i/4)%1;if(u>.5){var q=pt(u);M.rbc(c,q[0],q[1],17,i,.85)}}
+  T(c,'?',1050,330,'#ffd60a',90,'center',900);
+  if(s===1){tg(c,'1분에 약 5 L',830,110,40,'#ffd60a','#ffd60a')}
+  else if(s===2){tg(c,'매번 새로 만들 수 있을까?',790,110,38,'#ff9d8f','#ff9d8f')}
+  else if(s===3){
+    var cx=860,cy=560,rx=200,ry=110;c.setLineDash([14,12]);el(c,cx,cy,rx,ry,0,null,'#9fd3ff',6);c.setLineDash([]);
+    [0,1,2,3].forEach(function(k){var a=k*TAU/4;el(c,cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,15,15,0,'#fff','#0a66c2',5)});
+    var a2=t*.8,bxp=cx+Math.cos(a2)*rx,byp=cy+Math.sin(a2)*ry;bx(c,bxp-52,byp-34,104,56,16,'#ffd60a','#7a5a00',3);for(var w=0;w<3;w++)bx(c,bxp-40+w*30,byp-24,22,20,5,'#1d3350');el(c,bxp-28,byp+24,11,11,0,'#222','#ddd',3);el(c,bxp+28,byp+24,11,11,0,'#222','#ddd',3);
+    T(c,'순환 버스',cx,cy+12,'#9fd3ff',36,'center',900)}
+  else if(s>=4){bx(c,590,420,500,280,24,'rgba(6,10,16,.95)','#7cf29a',3);T(c,'어디를 들러서',840,520,'#fff',48,'center',900);T(c,'돌아올까?',840,600,'#ffd60a',48,'center',900)}
+});
+
+/* 개념 1: 좌심실에서 우심방까지 */
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  var hi=s===1?['lv','ao']:s===2?['body']:s===3?['vc','ra']:['lv','ao','body','vc','ra'];
+  var nm=s>=4?['lv','ao','body','vc','ra']:s===3?['lv','ao','vc','ra']:s>=1?['lv','ao'].concat(s>=2?['body']:[]):[];
+  D.diagram(c,{t:t,flow:s>=1?'body':null,hi:s>=1?hi:null,names:names(nm)});
+  if(s===2){panel(c,30,250,'#ffd9a8');lines(c,86,['세포에게 주기'],'#ffd9a8',34);lines(c,150,['산소 · 영양소','↓'],'#fff',34);panel(c,300,250,'#f0a0c0');lines(c,356,['세포에서 받기'],'#f0a0c0',34);lines(c,420,['↑','이산화 탄소 · 노폐물'],'#fff',34)}
+  else{panel(c,30,420);route(c,48,['좌심실','대동맥','온몸의 모세혈관','대정맥','우심방'],s===1?[0,1]:s===3?[3,4]:s>=4?[0,1,2,3,4]:[]);
+    if(s>=4){panel(c,480,120,'#7cf29a');lines(c,556,[ok(1)?'온몸순환':'이 길의 이름은?'],'#7cf29a',40)}}
+  legend(c);
+});
+
+/* 개념 2: 우심실에서 좌심방까지 */
+concept('sc-c2','#c2Cv',function(c,W,H,s,t,ok){
+  var hi=s===1?['ra','rv','pa']:s===2?['lung']:s===3?['pv','la']:['rv','pa','lung','pv','la'];
+  var nm=s>=4?['rv','pa','lung','pv','la']:s===3?['rv','pa','lung','pv','la']:s>=2?['ra','rv','pa','lung']:s>=1?['ra','rv','pa']:[];
+  D.diagram(c,{t:t,flow:s>=1?'lung':null,hi:s>=1?hi:null,names:names(nm)});
+  if(s===2){var got=ok(2);panel(c,30,240,'#ffc4d8');lines(c,86,['폐에서 내보내기'],'#ffc4d8',34);lines(c,150,['이산화 탄소','↑'],'#fff',34);panel(c,290,240,'#ff8a80');lines(c,346,['폐에서 받기'],'#ff8a80',34);lines(c,410,['↓',got?'산소':'무엇을?'],'#fff',34)}
+  else{panel(c,30,420);route(c,48,['우심실','폐동맥','폐의 모세혈관','폐정맥','좌심방'],s===1?[0,1]:s===3?[3,4]:s>=4?[0,1,2,3,4]:[]);
+    if(s>=4){panel(c,480,120,'#7cf29a');lines(c,556,[ok(3)?'허파순환':'이 길의 이름은?'],'#7cf29a',40)}}
+  if(ok(2))legend(c);
+});
+
+/* 개념: 이어진 한 바퀴 */
+concept('sc-c4','#c4Cv',function(c,W,H,s,t,ok){
+  D.diagram(c,{t:t,flow:'all',hi:s===3?['rv','pa','lv','ao']:s===4?['lv','ao','body']:null,names:names(s===3?['rv','pa','lv','ao']:s===4?['ao','body']:[])});
+  if(s===1){panel(c,60,420,'#ffd60a');lines(c,150,['온몸을 도는 길','↓','폐를 도는 길','↓','온몸을 도는 길'],'#fff',36)}
+  else if(s===2){panel(c,60,420,'#7cf29a');lines(c,140,['심장 오른쪽','①'],'#f0a0c0',36);lines(c,290,['심장 왼쪽','②'],'#ff8a80',36);lines(c,440,[ok(4)?'= 두 번':'= 몇 번?'],'#7cf29a',40)}
+  else if(s===3){panel(c,60,420,'#ff9d8f');lines(c,150,['우심실','→ 폐로'],'#f0a0c0',40);lines(c,340,['좌심실','→ 온몸으로'],'#ff8a80',40)}
+  else if(s>=4){panel(c,60,420,'#ffd9a8');lines(c,140,['작은창자에서','흡수한 영양소','↓','혈액','↓','온몸의 세포'],'#ffd9a8',36)}
+  else lines(c,300,['두 길을','이어 보면?'],'#cfe0ff',44);
+  legend(c);
+});
+
+/* 개념 3: 혈관 이름과 혈액 */
+concept('sc-c3','#c3Cv',function(c,W,H,s,t){
+  var X=[40,330,650],Wd=[280,310,430],hd=['혈관','흐르는 방향','속의 혈액'];
+  hd.forEach(function(h,i){bx(c,X[i],40,Wd[i],76,14,'#27364d');T(c,h,X[i]+Wd[i]/2,90,'#cfe0ff',34,'center',900,Wd[i]-16)});
+  [['대동맥','out',true],['폐정맥','in',true],['대정맥','in',false],['폐동맥','out',false]].forEach(function(r,i){
+    var y=134+i*124,see=(r[2]&&s>=2)||(!r[2]&&s>=3),mark=s>=4&&(r[0]==='폐동맥'||r[0]==='폐정맥'),pulse=mark?.5+.5*Math.sin(t*4):0;
+    bx(c,X[0],y,Wd[0],108,14,'#14263a',mark?'#ffd60a':'rgba(255,255,255,.2)',mark?4+2*pulse:2);T(c,r[0],X[0]+Wd[0]/2,y+70,'#fff',44,'center',900);
+    bx(c,X[1],y,Wd[1],108,14,'#14263a','rgba(255,255,255,.2)',2);T(c,s>=1?(r[1]==='out'?'심장에서 나감':'심장으로 들어옴'):'?',X[1]+Wd[1]/2,y+68,s>=1?'#ffd60a':'#8b95a3',34,'center',900,Wd[1]-20);
+    bx(c,X[2],y,Wd[2],108,14,see?(r[2]?'#5a1c1c':'#3c1430'):'#14263a','rgba(255,255,255,.2)',2);
+    if(see){for(var k=0;k<3;k++)D.cell(c,X[2]+44+k*46,y+54+Math.sin(t*2+k)*6,22,r[2],k);T(c,r[2]?'산소 많음':'산소 적음',X[2]+290,y+68,r[2]?'#ff9d95':'#f5b0cc',38,'center',900,230)}
+    else T(c,'?',X[2]+Wd[2]/2,y+70,'#8b95a3',40,'center',900);
+  });
+  bx(c,40,648,1040,80,18,'#14263a','#7cf29a',3);T(c,s>=4?'이름은 방향, 혈액의 색은 산소의 양!':s>=1?'동맥·정맥은 방향에 따른 이름':'혈관 이름과 산소의 양을 견주어요',560,700,'#7cf29a',38,'center',900,1000);
+});
+
+/* 표지: 큰 관을 흐르는 혈액 (길 이름·산소 표시·화살표 없음) */
+COVER=function(c,W,H,t){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#2a141c'],[.6,'#3a1a22'],[1,'#170b10']]);c.fillRect(0,0,W,H);
+  c.fillStyle=P.rg(c,1420,400,60,800,[[0,'rgba(255,120,100,.24)'],[1,'rgba(255,120,100,0)']]);c.fillRect(0,0,W,H);
+  var TB=[[[1400,260],[1500,-60],[2000,40],[1960,420],[1800,700],[1480,640]],[[1280,420],[1000,700],[640,720],[520,560],[760,420],[1300,330]]];
+  c.lineCap='round';
+  TB.forEach(function(p,j){
+    function path(){c.beginPath();c.moveTo(p[0][0],p[0][1]);c.bezierCurveTo(p[1][0],p[1][1],p[2][0],p[2][1],p[3][0],p[3][1]);c.bezierCurveTo(2*p[3][0]-p[2][0],2*p[3][1]-p[2][1],p[4][0],p[4][1],p[5][0],p[5][1])}
+    path();c.strokeStyle='#7c3732';c.lineWidth=76;c.stroke();path();c.strokeStyle='#b96a66';c.lineWidth=66;c.stroke();path();c.strokeStyle='#5a1820';c.lineWidth=48;c.stroke();
+    function bz(a,b,d,e,u){var v=1-u;return [0,1].map(function(k){return v*v*v*a[k]+3*v*v*u*b[k]+3*v*u*u*d[k]+u*u*u*e[k]})}
+    var m=[2*p[3][0]-p[2][0],2*p[3][1]-p[2][1]];
+    for(var i=0;i<22;i++){var u=((i/22+t*.04)%1)*2,q=u<1?bz(p[0],p[1],p[2],p[3],u):bz(p[3],m,p[4],p[5],u-1);M.rbc(c,q[0],q[1]+Math.sin(i*2.1)*9,16,i+t*.3,.7+.3*Math.sin(i+t))}
+  });
+  c.save();c.translate(1070,30);c.scale(.98,.98);H4.outside(c,t);c.restore();
+  c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(8,8,12,.85)'],[.44,'rgba(8,8,12,.55)'],[.62,'rgba(8,8,12,0)']]);c.fillRect(0,0,W,H);
+};
+function endBg(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d2f45');g.addColorStop(1,'#0b121c');c.fillStyle=g;c.fillRect(0,0,w,h)}
+function mini(c,flow,t){c.save();c.translate(102,2);c.scale(.388,.388);D.diagram(c,{t:t,flow:flow});c.restore()}
+END=[
+  function(c,w,h,t){endBg(c,w,h);mini(c,'body',t)},
+  function(c,w,h,t){endBg(c,w,h);mini(c,'lung',t)},
+  function(c,w,h,t){endBg(c,w,h);mini(c,'all',t)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="animal-games.js?v=20261224n1"></script>
+<script src="../../coverfx.js?v=20261224n1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261224n1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

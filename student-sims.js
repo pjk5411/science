@@ -1212,17 +1212,19 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261224m1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261224n1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return AN_LOAD[k];
 }
-const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
+const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
 
 export const SIMS = {
   'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
+  'sim-an-loop': anSim(6, 'createLoop', '적혈구를 흰 점을 따라 끌어, 좌심실로 돌아올 때까지 가 보세요. 산소가 언제 달라지는지 봐요.'),
+  'sim-an-probe': anSim(6, 'createProbe', '산소 센서를 끌어 네 혈관의 노란 동그라미에 하나씩 대 보세요.'),
   'sim-an-swap': anSim(5, 'createSwap', '벽 위의 카드를 혈액 쪽(위)이나 세포 쪽(아래)으로 끌어요. 네 가지를 모두 정해요.'),
   'sim-an-vein': anSim(5, 'createVein', '노란 누르개를 끌어내려 눌렀다 놓아요. [판막 없애 보기]를 누르고 다시 해 보세요.'),
   'sim-an-spin': anSim(5, 'createSpin', '시험관을 장치로 끌어 돌린 뒤, 돋보기를 위층 · 가운데 · 아래층에 끌어 놓아요.'),

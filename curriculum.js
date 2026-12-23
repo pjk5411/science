@@ -305,6 +305,7 @@ export const UNITS = [
       { id: 'animal-3', n: 3, title: '소화 과정과 영양소의 흡수', std: ['9과13-01'], page: 'lesson3.html' },
       { id: 'animal-4', n: 4, title: '심장의 구조와 판막', std: ['9과13-02'], page: 'lesson4.html' },
       { id: 'animal-5', n: 5, title: '혈관과 혈액', std: ['9과13-02'], page: 'lesson5.html' },
+      { id: 'animal-6', n: 6, title: '혈액이 순환하는 경로', std: ['9과13-02'], page: 'lesson6.html' },
     ],
   },
   {
