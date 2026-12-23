@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>동물과 에너지 3차시 · 작게, 그리고 몸속으로</title>
+<meta name="lesson" content="animal-3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 동물과 에너지 단원 3차시 · g2/animal/tools/build_animal.py 가 만든 파일이에요. 고칠 때는 g2/animal/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 3차시 작게, 그리고 몸속으로">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅵ. 동물과 에너지 · 3차시</div>
+    <div style="font-size:108px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">작게, 더 작게</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">주먹밥, 달걀, 견과, 사탕. 이것들은 어떻게 몸속까지 들어갈까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">식탁 위에 먹을거리가 있어요. 돋보기로 아무리 크게 봐도 아직은 덩어리예요. 이것이 몸속까지 들어가려면 무슨 일이 더 필요할까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">쓸개즙은 지방을 지방산으로 분해하는 소화효소이다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">녹말, 단백질, 지방은 모두 위에서 소화가 끝난다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">소화가 끝난 영양소는 대부분 큰창자에서 흡수된다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">작은창자 안쪽 벽의 주름과 돌기는 영양소를 흡수하기에 유리하다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">녹말, 단백질, 지방은 어디에서 무엇으로 바뀌고, 어떻게 몸속으로 들어갈까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">녹말·단백질·지방이 분해되는 곳과 결과를 소화효소와 관련지어 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">작은창자 안쪽의 생김새가 흡수에 유리한 까닭을 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 녹말, 단백질, 지방은 어디에서 무엇으로 바뀌고, 어떻게 몸속으로 들어갈까? (1단계) 첫째, 녹말·단백질·지방이 분해되는 곳과 결과를 소화효소와 관련지어 설명할 수 있다. (2단계) 둘째, 작은창자 안쪽의 생김새가 흡수에 유리한 까닭을 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+<section class="scene s-dark" id="sc-look" data-title="3 · 도입 · 주먹밥과 사탕" data-sec="1">
+  <div class="head"><div class="tag">1 도입</div><h1>주먹밥과 포도당 사탕</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 두 간식</b> 주먹밥에는 녹말이, 포도당 사탕에는 포도당이 들어 있어요. 둘 다 에너지원이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">② 지난 시간</b> 큰 영양소는 작게 분해되어야 흡수할 수 있었어요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">③ 질문</b> 두 간식이 몸속에 들어가기까지 거치는 일은 같을까?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">사탕 그림과 조각 모형은 크기를 과장했어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 두 간식 모두 에너지를 줘요. (2단계) 지난 시간 내용이에요. (3단계) 생각만 해 보고 넘어가요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="3 · 예상하기 · 어떻게 될까" data-sec="3" data-push="predict-animal3">
+  <div class="head"><div class="tag">3 작게, 그리고 몸속으로 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">포도당 사탕의 포도당은 흡수되기 전에?</span><span class="qa acc" style="font-size:34px">그대로 흡수된다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">식용유 같은 지방이 주로 분해되는 곳은?</span><span class="qa acc" style="font-size:34px">작은창자</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">영양소를 흡수하는 곳의 안쪽 벽은?</span><span class="qa acc" style="font-size:34px">주름지고 울퉁불퉁할 것이다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 오늘 실험으로 하나씩 확인해요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-c0" data-title="3 · 개념 · 소화액이 나오는 곳" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>침 말고도 액이 있어요</h1></div>
+  <canvas id="c0Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 위</b> 위액을 분비해요. 위액에는 염산도 있어서 음식 속 세균을 없애요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">② 간과 쓸개</b> 간이 만든 쓸개즙을 쓸개에 저장했다가 작은창자로 보내요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 이자</b> 이자액을 작은창자로 보내요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffe9a8">④ 이제 실험</b> 작은창자 벽에도 효소가 있어요. 이 액들을 만나면 영양소가 어떻게 될까?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">마주 본 모습이에요. 몸의 오른쪽이 화면 왼쪽이에요. 액이 흐르는 방울은 크게 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 위. (2단계) 간은 만들고 쓸개는 저장해요. (3단계) 이자. (4단계) 다음 화면에서 직접 확인해요.</div>
+</section>
+<section class="scene s-dark" id="sc-path" data-title="3 · 탐구 · 세 영양소의 길" data-sec="1" data-push="sim-path">
+  <div class="head"><div class="tag">1 탐구</div><h1>세 영양소를 보내 봐요</h1></div>
+  <canvas id="ptCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 위에서 <b>영양소</b>를 골라요.<br>② 구슬을 끌어 <b>입 → 위 → 작은창자</b>에 놓아요.<br>③ 돋보기에서 모양을 견줘요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="ptRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="ptClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="ptLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">세 영양소는 각각 어디에서 처음 잘리나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 점선 동그라미가 다음에 갈 곳이에요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">조각의 모양·크기·수는 이해를 돕는 모형이에요. 실제 분자는 훨씬 크고 복잡해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">녹말, 단백질, 지방을 차례로 보내요. 각 곳에서 결과를 말하게 하고, 조각 수가 그대로인지도 봐요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="3 · 개념 · 어디에서 무엇으로" data-sec="1">
+  <div class="head"><div class="tag">1 결과 정리</div><h1>어디에서, 무엇이 될까?</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 녹말</b> 입의 아밀레이스가 일부를 엿당으로, 작은창자에서 모두 <b>포도당</b>으로 분해해요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">② 단백질</b> 위액의 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">1</i><b class="ans">펩신</b></span>이</span> 처음 분해하고, 작은창자에서 트립신 등이 더 분해해 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">아미노산</b></span>이</span> 돼요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 지방</b> 작은창자에서 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">3</i><b class="ans">라이페이스</b></span>가</span> 지방산과 모노글리세리드로 분해해요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 다른 물질</b> 효소는 <b>다른 물질</b>로 바꿔요. 쓸개즙은 효소가 아니라 지방을 흩어 놓기만 해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">이 밖에도 여러 효소가 함께 일해요. 조각 그림은 모형이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 녹말. (2단계) 빈칸 두 개. (3단계) 지방. (4단계) 쓸개즙은 섞기 좋게 흩어 놓기만 해요.</div>
+</section>
+<section class="scene s-dark" id="sc-fold" data-title="3 · 탐구 · 안쪽 벽의 생김새" data-sec="1" data-push="sim-fold">
+  <div class="head"><div class="tag">1 탐구</div><h1>어떤 벽이 잘 흡수할까?</h1></div>
+  <canvas id="fdCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 아래 손잡이로 벽을 <b>접고</b> 돌기를 <b>세워요</b>.<br>② <b>영양소 흘려보내기</b>를 눌러요.<br>③ 모양 세 가지 넘게 견줘요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="fdRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="fdClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="fdLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">관의 길이는 같아요. 무엇이 달라졌나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 처음에는 매끈한 벽 그대로 흘려보내요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">벽의 모양과 숫자는 이해를 돕는 모형의 예시예요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">같은 길이의 관에서 벽 모양만 바꿔요. 같은 시간 동안 흡수한 수를 견줘요.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="3 · 개념 · 몸속으로" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>드디어 몸속으로</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 흡수하는 곳</b> 소화가 끝난 영양소는 주로 <b>작은창자</b> 벽을 지나 몸속으로 들어와요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">② 작은 돌기</b> 주름진 벽의 겉에 빽빽한 작은 돌기를 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">4</i><b class="ans">융털</b></span>이라고</span> 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 넓게 닿기</b> 주름과 돌기 덕분에 영양소와 닿는 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">5</i><b class="ans">표면적</b></span>이</span> 넓어요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 온몸으로</b> 돌기 속 <b>모세혈관</b>과 <b>암죽관</b>으로 흡수되고, 혈액에 실려 온몸의 세포로 가요.</div></div>
+    <div class="card st" data-s="5" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffe9a8">⑤ 남은 것</b> 물도 대부분 작은창자에서 흡수해요. 큰창자에서 물을 더 흡수하고, 남은 것은 항문으로 나가요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">돌기의 크기는 크게 과장했어요. 실제 높이는 1 mm 안팎이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 흡수하는 곳. (2단계) 돌기 이름. (3단계) 왜 유리할까요. (4단계) 속의 두 관. (5단계) 큰창자.</div>
+</section>
+
+<!-- ============ 확인 문제 · q-final ============ -->
+<section class="scene s-dark" id="sc-q-final" data-title="3 · 문제로 확인하기 · 마지막에 되는 물질" data-sec="3" data-push="q-final">
+  <div class="head"><div class="tag">확인 문제</div><h1>마지막에 무엇이 될까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">소화가 모두 끝난 뒤의 물질끼리 바르게 짝지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 녹말 → 아미노산<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 단백질 → 포도당<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 지방 → 지방산 · 모노글리세리드<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 지방 → 쓸개즙<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">녹말은 포도당, 단백질은 아미노산, 지방은 지방산과 모노글리세리드가 돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 영양소의 마지막 모습을 짝지어요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-bile ============ -->
+<section class="scene s-dark" id="sc-q-bile" data-title="3 · 문제로 확인하기 · 쓸개즙이 하는 일" data-sec="3" data-push="q-bile">
+  <div class="head"><div class="tag">확인 문제</div><h1>쓸개즙은 무엇을 할까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">쓸개즙이 작은창자에서 하는 일로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 지방 덩어리를 작게 흩어 라이페이스를 돕는다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 지방을 지방산으로 분해한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 단백질을 아미노산으로 분해한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 녹말을 엿당으로 분해한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">쓸개즙에는 소화효소가 없어요. 방울이 작아지면 라이페이스와 닿는 넓이가 늘어나요. 분해는 라이페이스가 해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">흩어 놓는 것과 분해하는 것을 나눠요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-area ============ -->
+<section class="scene s-dark" id="sc-q-area" data-title="3 · 문제로 확인하기 · 안쪽 벽의 생김새" data-sec="3" data-push="q-area" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>왜 울퉁불퉁할까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">작은창자 안쪽에 주름과 작은 돌기가 많아서 좋은 점은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 음식이 지나가지 못하게 막는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 영양소와 닿는 넓이가 넓어 흡수가 잘된다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 음식을 이로 씹듯이 부순다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 쓸개즙을 만든다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">같은 길이의 관이라도 벽이 접히고 돌기가 있으면 닿는 넓이가 훨씬 넓어져요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험의 숫자를 떠올려요.</div>
+</section>
+
+
+<!-- ============ 게임 · 분해될까? 확신 걸기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="3 · 게임 분해될까? 확신 걸기" data-sec="3" data-tries="1,2,3" data-game="lab">
+  <div class="head"><div class="tag">3 작게, 그리고 몸속으로 · 게임</div><h1><span class="mtag">GAME</span>분해될까? 확신 걸기</h1></div>
+  <div class="abs nonav gm" data-game="lab" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 시험관에 든 영양소와 붓는 액을 보고 결과를 내다봐요. 먼저 확신 1, 2, 3을 걸어요. 맞히면 건 만큼 얻고, 틀리면 건 수에서 1을 뺀 만큼 잃어요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="3 · 서술 · 도전" data-sec="3">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">식혜를 만들 때 엿기름(싹 튼 보리) 물을 밥에 붓고 따뜻하게 두면 밥알이 삭고 단맛이 나요. 까닭을 소화효소와 관련지어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">엿기름에는 아밀레이스가 들어 있어요. 이것이 밥알의 녹말을 엿당으로 분해해서 단맛이 나요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">어떤 사람은 작은창자 안쪽의 돌기가 낮아져, 잘 먹어도 영양이 모자랄 수 있어요. 까닭을 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">돌기가 낮아지면 영양소와 닿는 넓이가 줄어요. 소화가 되어도 흡수하는 양이 적어져요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">쓸개즙은 지방을 지방산으로 분해하는 소화효소이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">녹말, 단백질, 지방은 모두 위에서 소화가 끝난다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">소화가 끝난 영양소는 대부분 큰창자에서 흡수된다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">작은창자 안쪽 벽의 주름과 돌기는 영양소를 흡수하기에 유리하다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 X, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 분해되는 곳</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>녹말은 입·작은창자, 단백질은 위·작은창자, 지방은 작은창자</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 마지막 물질</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>포도당 · 아미노산 · 지방산과 모노글리세리드</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 흡수</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>주름과 융털이 닿는 넓이를 넓혀요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">흡수한 영양소를 온몸으로 밀어 보내는 펌프는 어떻게 생겼을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 분해되는 곳. (2단계) 마지막 물질. (3단계) 흡수.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"1": "작게, 그리고 몸속으로"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   동물과 에너지 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 동물과 에너지 1차시 「음식물 속 영양소」 · 그림 도구와 실험 (전역 AN1)
+   과학 약속
+   - 검출 결과는 용액의 색 변화로만 판단한다. 증류수 칸이 「반응이 없을 때의 색」의 기준이다.
+   - 당 검출(베네딕트 용액)은 뜨거운 물(80~90 ℃)에 담근 뒤에야 색이 달라진다. 설탕은 반응하지 않는다.
+   - 식용유와 검출 용액(물에 녹인 것)은 섞이지 않는다. 용액은 방울이 되어 기름 아래에 가라앉는다.
+   - 음료 속 영양소는 지도서의 예시 결과이며 제품마다 다를 수 있다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) { c.font = (wt || 800) + ' ' + (px || 30) + 'px ' + F; c.textAlign = al || 'center'; c.fillStyle = col || '#fff'; var w = c.measureText(s).width; if (max && w > max) { c.save(); c.translate(x, y); c.scale(max / w, 1); c.fillText(s, 0, 0); c.restore(); } else c.fillText(s, x, y); }
+  function box(c, x, y, w, h, r, fill, line, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function lg(c, x1, y1, x2, y2, st) { var g = c.createLinearGradient(x1, y1, x2, y2); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function btn(c, b, label, on, col, off) { box(c, b.x, b.y, b.w, b.h, 18, off ? '#2a3340' : (on ? (col || '#0a84ff') : '#27364d'), off ? '#55606e' : '#9fb6d6', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 11, off ? '#8b95a3' : '#fff', 31, 'center', 800, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function el(c, x, y, rx, ry, rot, fill, line, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function shadow(c, x, y, rx, ry) { c.fillStyle = rg(c, x, y, 2, rx, [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']]); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.restore(); c.fill(); }
+
+  /* ================= 음식 그림 ================= : (x,y) = 바닥 가운데 */
+  function riceBall(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 20);
+    function path() { c.beginPath(); c.moveTo(-28, -170); c.bezierCurveTo(-8, -192, 14, -192, 34, -170); c.bezierCurveTo(66, -128, 104, -74, 108, -42); c.bezierCurveTo(112, -8, 84, 2, 50, 2); c.lineTo(-50, 2); c.bezierCurveTo(-88, 2, -112, -10, -106, -44); c.bezierCurveTo(-100, -78, -60, -132, -28, -170); c.closePath(); }
+    path(); c.fillStyle = rg(c, -28, -120, 10, 190, [[0, '#ffffff'], [.6, '#f3efe2'], [1, '#cfc7b0']]); c.fill();
+    c.save(); path(); c.clip(); var r = rnd(21), i;
+    for (i = 0; i < 260; i++) { var px = -110 + r() * 220, py = -188 + r() * 192; el(c, px, py, 8, 4.4, r() * 3.14, i % 3 ? '#fffefa' : '#e9e3d0', 'rgba(150,140,110,.35)', 1); }
+    c.beginPath(); c.moveTo(-48, 6); c.lineTo(-44, -66); c.quadraticCurveTo(0, -76, 44, -66); c.lineTo(48, 6); c.closePath(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#0f2418'], [.4, '#25503a'], [1, '#0b1a12']]); c.fill();
+    for (i = 0; i < 70; i++) { c.fillStyle = r() > .5 ? 'rgba(120,180,130,.25)' : 'rgba(0,0,0,.3)'; c.fillRect(-42 + r() * 84, -66 + r() * 68, 3 + r() * 6, 2 + r() * 3); }
+    c.restore(); c.restore();
+  }
+  function boiledEgg(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 18);
+    function half(px, py, rot) {
+      c.save(); c.translate(px, py); c.rotate(rot);
+      c.beginPath(); c.moveTo(0, -62); c.bezierCurveTo(40, -58, 56, -8, 52, 18); c.bezierCurveTo(46, 58, -46, 58, -52, 18); c.bezierCurveTo(-56, -8, -40, -58, 0, -62); c.closePath();
+      c.fillStyle = rg(c, -10, -10, 8, 80, [[0, '#ffffff'], [1, '#dcd8c8']]); c.fill(); c.strokeStyle = 'rgba(140,130,100,.5)'; c.lineWidth = 2; c.stroke();
+      el(c, 0, 10, 29, 28, 0, rg(c, -8, 2, 3, 36, [[0, '#ffe27a'], [.7, '#f4b526'], [1, '#d99310']]));
+      el(c, -9, 0, 8, 5, -.6, 'rgba(255,255,255,.55)');
+      c.restore();
+    }
+    half(-48, -54, -.18); half(52, -48, .24); c.restore();
+  }
+  function bread(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 115, 18);
+    function path(o) { c.beginPath(); c.moveTo(-72 + o, -4); c.lineTo(-78 + o, -92); c.bezierCurveTo(-112 + o, -112, -92 + o, -170, -40 + o, -162); c.bezierCurveTo(-18 + o, -180, 30 + o, -180, 48 + o, -160); c.bezierCurveTo(96 + o, -170, 114 + o, -116, 80 + o, -94); c.lineTo(72 + o, -4); c.quadraticCurveTo(o, 6, -72 + o, -4); c.closePath(); }
+    path(14); c.fillStyle = '#9a5f23'; c.fill();
+    path(0); c.fillStyle = '#c4813a'; c.fill();
+    c.save(); c.translate(0, -84); c.scale(.87, .87); c.translate(0, 84); path(0); c.fillStyle = rg(c, -10, -90, 10, 130, [[0, '#fff0c8'], [1, '#ecca88']]); c.fill(); c.clip();
+    var r = rnd(8); for (var i = 0; i < 90; i++) el(c, -90 + r() * 180, -170 + r() * 170, 2 + r() * 5, 1.5 + r() * 3, r() * 3, r() > .4 ? 'rgba(185,135,65,.45)' : 'rgba(255,250,225,.8)');
+    c.restore(); c.restore();
+  }
+  function milk(c, x, y, k, col, name) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 8, 0, 100, 18);
+    /* 옆면 */
+    c.beginPath(); c.moveTo(52, 0); c.lineTo(86, -18); c.lineTo(86, -212); c.lineTo(52, -200); c.closePath(); c.fillStyle = '#b9c3cf'; c.fill();
+    c.beginPath(); c.moveTo(52, -200); c.lineTo(86, -212); c.lineTo(40, -250); c.lineTo(8, -244); c.closePath(); c.fillStyle = '#cfd8e2'; c.fill();
+    box(c, -58, -202, 110, 202, 4, lg(c, -58, 0, 52, 0, [[0, '#dfe6ee'], [.3, '#ffffff'], [1, '#e3e9f0']]));
+    c.beginPath(); c.moveTo(-58, -200); c.lineTo(52, -200); c.lineTo(8, -244); c.lineTo(-30, -244); c.closePath(); c.fillStyle = '#eef3f8'; c.fill(); c.strokeStyle = '#c4ced8'; c.lineWidth = 1.5; c.stroke();
+    box(c, -30, -258, 40, 16, 3, '#e8eef5', '#c4ced8', 1.5);
+    c.fillStyle = col; c.fillRect(-58, -150, 110, 66); c.beginPath(); c.moveTo(52, -150); c.lineTo(86, -164); c.lineTo(86, -98); c.lineTo(52, -84); c.closePath(); c.globalAlpha = .75; c.fill(); c.globalAlpha = 1;
+    T(c, name || '우유', -3, -105, '#fff', 36, 'center', 900, 104);
+    c.fillStyle = col; c.globalAlpha = .35; c.beginPath(); c.moveTo(-58, -34); c.bezierCurveTo(-20, -64, 14, -14, 52, -44); c.lineTo(52, -20); c.bezierCurveTo(14, 8, -20, -40, -58, -12); c.fill(); c.globalAlpha = 1;
+    c.restore();
+  }
+  function oilBottle(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 16);
+    function path() { c.beginPath(); c.moveTo(-48, -6); c.lineTo(-48, -150); c.bezierCurveTo(-48, -186, -18, -188, -18, -214); c.lineTo(-18, -236); c.lineTo(18, -236); c.lineTo(18, -214); c.bezierCurveTo(18, -188, 48, -186, 48, -150); c.lineTo(48, -6); c.quadraticCurveTo(0, 8, -48, -6); c.closePath(); }
+    path(); c.fillStyle = 'rgba(220,240,255,.18)'; c.fill();
+    c.save(); path(); c.clip(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#c98a00'], [.3, '#ffd94d'], [.65, '#f4bb12'], [1, '#b87800']]); c.fillRect(-60, -184, 120, 200); el(c, 0, -184, 40, 6, 0, '#ffe680');
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-36, -225, 10, 218); c.restore();
+    path(); c.strokeStyle = 'rgba(235,248,255,.8)'; c.lineWidth = 3; c.stroke();
+    box(c, -22, -262, 44, 28, 6, lg(c, -22, 0, 22, 0, [[0, '#1d6b34'], [.4, '#4fbf6b'], [1, '#17522a']]));
+    box(c, -46, -118, 92, 56, 8, '#fff8e0'); T(c, '식용유', 0, -80, '#6b4a00', 28, 'center', 900, 86);
+    c.restore();
+  }
+  function meat(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 110, 16);
+    function path() { c.beginPath(); c.moveTo(-92, -40); c.bezierCurveTo(-96, -96, -30, -108, 20, -92); c.bezierCurveTo(70, -104, 108, -62, 90, -30); c.bezierCurveTo(70, 8, -20, -2, -46, 0); c.bezierCurveTo(-78, 2, -90, -14, -92, -40); c.closePath(); }
+    path(); c.fillStyle = lg(c, -90, -100, 60, 0, [[0, '#e8766a'], [1, '#a83a34']]); c.fill(); c.strokeStyle = '#f6e3c8'; c.lineWidth = 9; c.stroke();
+    c.save(); path(); c.clip(); c.strokeStyle = 'rgba(255,225,205,.8)'; c.lineCap = 'round'; var r = rnd(3); for (var i = 0; i < 16; i++) { var px = -70 + r() * 150, py = -86 + r() * 70; c.lineWidth = 1.5 + r() * 3; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 14, py - 8, px + 26 + r() * 14, py + 4); c.stroke(); } c.restore(); c.restore();
+  }
+  function beans(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14); var r = rnd(17);
+    [[-50, -18], [-10, -16], [32, -20], [58, -12], [-32, -46], [8, -48], [42, -48], [-8, -76], [22, -72]].forEach(function (p) { var a = (r() - .5) * 1.2; el(c, p[0], p[1], 25, 20, a, rg(c, p[0] - 8, p[1] - 8, 3, 30, [[0, '#fbe6a4'], [1, '#c9973c']]), '#8d6420', 1.5); el(c, p[0] + 7, p[1] + 2, 3, 9, a, '#8a6a3a'); });
+    c.restore();
+  }
+  function nuts(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 14); var r = rnd(29);
+    [[-44, -20, -.5], [2, -18, .2], [46, -22, .7], [-20, -52, .4], [26, -52, -.6]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]); c.beginPath(); c.moveTo(-32, 0); c.bezierCurveTo(-24, -26, 24, -24, 34, 0); c.bezierCurveTo(24, 22, -24, 26, -32, 0); c.fillStyle = lg(c, 0, -22, 0, 22, [[0, '#c98a4e'], [1, '#7a4a22']]); c.fill(); c.strokeStyle = 'rgba(70,38,14,.55)'; c.lineWidth = 1.2; for (var i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-28, i * 3); c.quadraticCurveTo(0, i * 9 + (r() - .5) * 3, 30, i * 2); c.stroke(); } c.restore();
+    });
+    c.restore();
+  }
+  function potato(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    c.beginPath(); c.moveTo(-74, -34); c.bezierCurveTo(-72, -84, -10, -96, 30, -84); c.bezierCurveTo(84, -76, 90, -28, 62, -10); c.bezierCurveTo(24, 10, -74, 6, -74, -34); c.fillStyle = rg(c, -20, -62, 8, 110, [[0, '#ecca8e'], [1, '#a9783f']]); c.fill();
+    var r = rnd(41); for (var i = 0; i < 40; i++) el(c, -60 + r() * 130, -76 + r() * 68, 1.5 + r() * 2.5, 1 + r() * 1.5, r() * 3, 'rgba(100,66,28,.5)'); c.restore();
+  }
+  function glass(c, x, y, k, liquid, level) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 70, 12);
+    function path() { c.beginPath(); c.moveTo(-52, -166); c.lineTo(-40, -6); c.quadraticCurveTo(0, 8, 40, -6); c.lineTo(52, -166); }
+    c.save(); path(); c.clip(); var ly = -166 + 166 * (1 - (level || .76)); c.fillStyle = liquid || 'rgba(150,210,255,.45)'; c.fillRect(-60, ly, 120, 180); el(c, 0, ly, 48, 7, 0, 'rgba(255,255,255,.35)'); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-36, -160, 9, 150); c.restore();
+    path(); c.strokeStyle = 'rgba(230,246,255,.85)'; c.lineWidth = 3.5; c.stroke(); el(c, 0, -166, 52, 9, 0, null, 'rgba(230,246,255,.85)', 3); c.restore();
+  }
+  function anchovy(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    [[0, -18, 0], [14, -46, -.12], [-10, -72, .1]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]);
+      c.beginPath(); c.moveTo(-78, 0); c.bezierCurveTo(-56, -20, 20, -18, 58, -3); c.lineTo(80, -16); c.lineTo(74, 0); c.lineTo(80, 16); c.lineTo(58, 3); c.bezierCurveTo(20, 17, -56, 18, -78, 0); c.fillStyle = lg(c, 0, -15, 0, 14, [[0, '#56707f'], [.45, '#c9d7de'], [1, '#eef3f4']]); c.fill(); c.strokeStyle = '#46606f'; c.lineWidth = 1.2; c.stroke();
+      el(c, -60, -3, 5, 5, 0, '#10181d'); el(c, -61.5, -4.5, 1.6, 1.6, 0, '#fff'); c.strokeStyle = 'rgba(60,80,95,.6)'; c.beginPath(); c.moveTo(-46, -10); c.quadraticCurveTo(-40, 0, -46, 10); c.stroke(); c.restore();
+    });
+    c.restore();
+  }
+  function orange(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    el(c, -26, -52, 52, 50, 0, rg(c, -44, -72, 6, 72, [[0, '#ffc466'], [1, '#e0770a']])); var r = rnd(61); for (var i = 0; i < 60; i++) { var a = r() * TAU, d = Math.sqrt(r()) * 45; el(c, -26 + Math.cos(a) * d, -52 + Math.sin(a) * d, 1.2, 1.2, 0, 'rgba(160,70,0,.35)'); }
+    el(c, -30, -100, 6, 4, 0, '#4d7a2a');
+    el(c, 44, -34, 38, 38, 0, '#f28c18'); el(c, 44, -34, 32, 32, 0, '#fff0cf');
+    for (i = 0; i < 9; i++) { var a1 = i * TAU / 9; c.beginPath(); c.moveTo(44, -34); c.arc(44, -34, 27, a1 + .07, a1 + TAU / 9 - .07); c.closePath(); c.fillStyle = '#ffb03a'; c.fill(); }
+    c.restore();
+  }
+
+  function broccoli(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 13);
+    c.beginPath(); c.moveTo(-20, -2); c.bezierCurveTo(-12, -30, -16, -48, -46, -74); c.lineTo(-30, -86); c.quadraticCurveTo(-14, -68, -8, -62); c.lineTo(-10, -92); c.lineTo(10, -92); c.lineTo(10, -62); c.quadraticCurveTo(22, -72, 32, -88); c.lineTo(48, -74); c.bezierCurveTo(20, -50, 14, -32, 22, -2); c.quadraticCurveTo(0, 8, -20, -2); c.closePath();
+    c.fillStyle = lg(c, -30, 0, 34, 0, [[0, '#b9d98a'], [.5, '#a3c96c'], [1, '#6f9a44']]); c.fill(); c.strokeStyle = 'rgba(60,95,35,.6)'; c.lineWidth = 1.5; c.stroke();
+    var r = rnd(33);
+    [[-56, -88, 30], [56, -90, 30], [-30, -116, 34], [32, -118, 34], [2, -134, 36], [-4, -102, 32], [-44, -96, 26], [42, -100, 26]].forEach(function (p) {
+      el(c, p[0], p[1], p[2], p[2] * .82, 0, '#2f6b2a');
+      for (var i = 0; i < 90; i++) { var a = r() * TAU, d = Math.sqrt(r()) * p[2], px = p[0] + Math.cos(a) * d, py = p[1] + Math.sin(a) * d * .82, lit = (p[1] - py) / p[2] + (p[0] - px) / p[2] * .5; el(c, px, py, 3.6, 3.3, 0, lit > .35 ? '#79b858' : lit > -.25 ? '#4f9339' : '#356f2b'); }
+    });
+    c.restore();
+  }
+  function pipette(c, x, y, col, k) { /* (x,y) = 뾰족한 끝 */
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.fillStyle = 'rgba(225,242,255,.28)'; c.fill();
+    c.beginPath(); c.moveTo(-1.5, -4); c.lineTo(1.5, -4); c.lineTo(7, -34); c.lineTo(7, -74); c.lineTo(-7, -74); c.lineTo(-7, -34); c.closePath(); c.fillStyle = col; c.fill();
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.strokeStyle = 'rgba(240,250,255,.9)'; c.lineWidth = 2; c.stroke();
+    box(c, -15, -130, 30, 12, 4, '#20262e'); el(c, 0, -154, 19, 29, 0, lg(c, -19, 0, 19, 0, [[0, '#8a2f2a'], [.4, '#e0695c'], [1, '#6e201c']]));
+    c.restore();
+  }
+
+  /* ================= 실험 도구 그림 ================= */
+  var SAMPLES = [
+    { k: 'water', n: '증류수', col: 'rgba(170,215,245,.38)', solid: '#8fbbd8' },
+    { k: 'rice', n: '쌀 음료수', col: 'rgba(240,232,208,.92)', solid: '#e9e0c4' },
+    { k: 'soy', n: '두유', col: 'rgba(240,221,176,.98)', solid: '#e8d2a0' },
+    { k: 'oil', n: '식용유', col: 'rgba(244,196,40,.88)', solid: '#eebd2a' }
+  ];
+  /* 지도서 예시 결과 */
+  var HAS = { water: {}, rice: { starch: 1, sugar: 1 }, soy: { protein: 1, fat: 1 }, oil: { fat: 1 } };
+  var REAG = {
+    starch: { n: '녹말 검출', f: '아이오딘-아이오딘화 칼륨', col: '#b8862c', pos: '#1f2668', name: '청람색' },
+    protein: { n: '단백질 검출', f: '수산화 나트륨+황산 구리', col: '#6fb7e8', pos: '#7a3a9c', name: '보라색' },
+    fat: { n: '지방 검출', f: '수단 Ⅲ', col: '#c23a2e', pos: '#e8433c', name: '선홍색' }
+  };
+  /* 홈(위에서 본 모습): 가운데 (x,y), 반지름 R. p = 반응 진행 0~1 */
+  function well(c, x, y, R, sk, rk, p) {
+    var S = SAMPLES.filter(function (s) { return s.k === sk; })[0];
+    el(c, x, y, R + 10, R + 10, 0, rg(c, x - R * .4, y - R * .4, 4, R * 1.6, [[0, '#ffffff'], [1, '#b9c4cf']]), '#8895a3', 2);
+    el(c, x, y, R, R, 0, '#dfe7ee');
+    el(c, x, y, R - 3, R - 3, 0, S.col);
+    if (rk && p > 0) {
+      var R2 = REAG[rk], pos = !!HAS[sk][rk], a = Math.min(1, p), i, r = rnd(sk.length * 13 + rk.length);
+      c.save(); c.beginPath(); c.arc(x, y, R - 3, 0, TAU); c.clip();
+      if (rk === 'fat') {
+        if (pos) { c.globalAlpha = a * (sk === 'oil' ? .9 : .68); el(c, x, y, R, R, 0, rg(c, x, y, 2, R, [[0, '#ff5a50'], [1, '#d92f36']])); }
+        else { /* 물·물이 대부분인 음료: 붉은 알갱이가 녹지 않고 떠 있다가 가라앉음 */
+          c.globalAlpha = (1 - .72 * a) * .5; el(c, x, y, R * .7, R * .7, 0, '#d9463c'); c.globalAlpha = .9;
+          for (i = 0; i < 16; i++) el(c, x + (r() - .5) * R * 1.25, y + (r() - .5) * R * .9 + a * R * .3, 2.6, 2.6, 0, '#a02620');
+        }
+      } else if (sk === 'oil') { /* 섞이지 않는 방울 */
+        [[-.24, .12, .24], [.2, .28, .18], [.18, -.2, .13]].forEach(function (d) { el(c, x + d[0] * R, y + d[1] * R, d[2] * R * (.5 + .5 * a), d[2] * R * (.5 + .5 * a), 0, R2.col, 'rgba(255,255,255,.6)', 1.5); });
+      } else {
+        var rad = R * (.25 + .85 * a);
+        if (pos) { c.globalAlpha = .96; el(c, x, y, rad, rad, 0, rg(c, x, y, 2, rad, [[0, R2.pos], [1, R2.pos]])); }
+        else { c.globalAlpha = sk === 'water' ? .72 : .42; el(c, x, y, rad, rad, 0, R2.col); }
+      }
+      c.restore();
+    }
+    el(c, x - R * .35, y - R * .45, R * .3, R * .14, -.6, 'rgba(255,255,255,.55)');
+  }
+  /* 점적병: 바닥 가운데 (x,y) */
+  function bottle(c, x, y, col, k) {
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    box(c, -36, -84, 72, 84, 12, 'rgba(215,235,250,.22)', 'rgba(235,248,255,.85)', 3);
+    box(c, -31, -58, 62, 53, 8, col);
+    box(c, -18, -104, 36, 22, 4, '#20262e');
+    c.fillStyle = lg(c, -13, 0, 13, 0, [[0, '#333a44'], [.45, '#8b95a3'], [1, '#2a3039']]); el(c, 0, -123, 14, 22, 0, c.fillStyle);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-27, -76, 7, 68);
+    c.restore();
+  }
+  function drop(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, y - r * 1.8); c.bezierCurveTo(x + r * .3, y - r, x + r, y - r * .5, x + r, y); c.arc(x, y, r, 0, Math.PI); c.bezierCurveTo(x - r, y - r * .5, x - r * .3, y - r, x, y - r * 1.8); c.fill(); }
+  /* 시험관: 윗입구 가운데 (x,y). layers: [[색, 높이비율(아래부터)]] */
+  function tube(c, x, y, w, h, layers, ppt) {
+    function path() { c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y + h - w / 2); c.arc(x, y + h - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, y); }
+    c.save(); path(); c.clip(); var yy = y + h;
+    layers.forEach(function (l) { var hh = h * l[1]; c.fillStyle = l[0]; c.fillRect(x - w / 2, yy - hh, w, hh); yy -= hh; });
+    if (ppt > 0) { var r = rnd(5); c.globalAlpha = ppt; el(c, x, y + h - 8, w * .55, 18, 0, '#a8361a'); for (var i = 0; i < 24; i++) el(c, x + (r() - .5) * w * .8, y + h - 14 - r() * h * .3, 3, 3, 0, '#b8431c'); c.globalAlpha = 1; }
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - w * .34, y, w * .13, h);
+    c.restore();
+    path(); c.strokeStyle = 'rgba(230,244,255,.9)'; c.lineWidth = 3.5; c.stroke(); el(c, x, y, w / 2 + 3, 6, 0, null, 'rgba(230,244,255,.9)', 3);
+  }
+  function goggles(c, x, y, on) {
+    c.save(); c.translate(x, y); c.strokeStyle = on ? '#7cf29a' : '#dbe9f8'; c.lineWidth = 5;
+    box(c, -46, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5); box(c, 6, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5);
+    c.beginPath(); c.moveTo(-6, -4); c.quadraticCurveTo(0, -11, 6, -4); c.moveTo(-46, -6); c.lineTo(-60, -12); c.moveTo(46, -6); c.lineTo(60, -12); c.stroke(); c.restore();
+  }
+  function msgBox(c, s, x, y) { if (!s) return; c.font = '800 29px ' + F; var w = c.measureText(s).width + 36; box(c, x - w / 2, y - 36, w, 54, 14, 'rgba(10,14,20,.95)', '#ff9d8f', 2); T(c, s, x, y, '#ff9d8f', 29); }
+
+  /* ================= 실험 1: 12홈판 (녹말 · 단백질 · 지방) ================= */
+  function createPlate() {
+    var S, out = [], done = {}, KEYS = ['starch', 'protein', 'fat'];
+    var SAFE = { x: 40, y: 640, w: 330, h: 84 }, CX = [360, 560, 760, 960], CY = [196, 340, 484], R = 52;
+    function home(i) { return { x: 500 + i * 220, y: 718 }; }
+    function reset() { S = { safe: false, w: {}, drag: null, t: 0, msg: '', mt: 0 }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        for (var i = 0; i < 3; i++) { var h = home(i); if (Math.abs(x - h.x) < 70 && y > h.y - 150 && y < h.y + 20) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { i: i, x: x, y: y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        var rk = KEYS[d.i], ci = -1, ri = -1, i;
+        for (i = 0; i < 4; i++) if (Math.abs(d.x - CX[i]) < 90) ci = i;
+        for (i = 0; i < 3; i++) if (Math.abs(d.y + 40 - CY[i]) < 80) ri = i;
+        if (ci < 0 || ri < 0) return;
+        if (ri !== d.i) { say('이 병은 「' + REAG[rk].n + '」 줄에 떨어뜨려요'); return; }
+        var key = SAMPLES[ci].k + ':' + rk; if (!S.w[key]) S.w[key] = { p: 0, fall: .45, ci: ci, ri: ri };
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        Object.keys(S.w).forEach(function (key) {
+          var w = S.w[key]; if (w.fall > 0) { w.fall -= dt; return; }
+          if (w.p < 1) {
+            w.p = Math.min(1, w.p + dt / 1.6);
+            if (w.p >= 1) {
+              var a = key.split(':'), sn = SAMPLES[w.ci].n, pos = !!HAS[a[0]][a[1]]; done[key] = 1;
+              out.push('<b>' + sn + '</b> · ' + REAG[a[1]].n + ' → ' + (pos ? '<b style="color:#ffd60a">' + REAG[a[1]].name + '으로 달라졌어요</b>' : a[0] === 'water' ? '용액의 색 그대로 (비교 기준)' : '색이 달라지지 않았어요'));
+            }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 1080, 560, 24, lg(c, 0, 20, 0, 580, [[0, '#f4f7fa'], [1, '#d8e0e8']]), '#94a3b3', 3);
+        SAMPLES.forEach(function (s, i) { box(c, CX[i] - 92, 40, 184, 62, 14, '#203247'); T(c, s.n, CX[i], 82, '#fff', 34); });
+        KEYS.forEach(function (k, j) {
+          var y = CY[j]; box(c, 40, y - 62, 232, 124, 16, '#203247', REAG[k].col, 4);
+          T(c, REAG[k].n.split(' ')[0], 156, y - 4, '#fff', 40, 'center', 900, 210); T(c, '검출 줄', 156, y + 40, '#cfe0ff', 30, 'center', 800, 210);
+          SAMPLES.forEach(function (s, i) { var w = S.w[s.k + ':' + k]; well(c, CX[i], y, R, s.k, k, w ? w.p : 0); if (w && w.fall > 0) { var f = 1 - w.fall / .45; drop(c, CX[i], y - 62 + f * 62, 9, REAG[k].col); } });
+        });
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        KEYS.forEach(function (k, i) { var h = home(i); if (!(S.drag && S.drag.i === i)) bottle(c, h.x, h.y - 12, REAG[k].col, .92); T(c, REAG[k].n + ' 용액', h.x, h.y + 26, '#fff', 28); });
+        T(c, '병을 끌어 홈에 떨어뜨려요', 205, 612, 'rgba(255,255,255,.75)', 27, 'center', 700);
+        msgBox(c, S.msg, 660, 556);
+        if (S.drag) { var k = KEYS[S.drag.i]; bottle(c, S.drag.x, S.drag.y + 40 - 90, REAG[k].col, .9); drop(c, S.drag.x, S.drag.y + 40 - 90 + 26, 8, REAG[k].col); }
+      }
+    };
+  }
+
+  /* ================= 실험 2: 당 검출 (베네딕트 용액 + 뜨거운 물) ================= */
+  function createSugar() {
+    var S, out = [], done = {}, TX = [96, 236, 376, 516], TY = 190, TW = 74, TH = 300;
+    var BATH = { x: 620, y: 300, w: 470, h: 300 }, BX = [682, 798, 914, 1030], BY = 190, SAFE = { x: 40, y: 640, w: 330, h: 84 }, BOT = { x: 420, y: 742 };
+    function reset() { S = { safe: false, tb: [0, 1, 2, 3].map(function () { return { r: false, inb: false, h: 0, done: false }; }), drag: null, t: 0, msg: '', mt: 0, fall: null }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    function pos(i) { var t = S.tb[i]; return t.inb ? { x: BX[i], y: BY } : { x: TX[i], y: TY }; }
+    function mix(a, b, f) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }).join(',') + ')'; }
+    function hot(f, a) { var st = [a, [70, 160, 110], [205, 180, 40], [208, 82, 28]], n = Math.min(2, Math.floor(f * 3)); return mix(st[n], st[n + 1], Math.min(1, f * 3 - n)); }
+    function layers(i) {
+      var s = SAMPLES[i], t = S.tb[i];
+      if (!t.r) return [[s.col, .62]];
+      if (s.k === 'oil') return [['#3f9fd8', .09], [s.col, .57]];
+      var blue = { water: [105, 180, 235], rice: [150, 195, 220], soy: [178, 196, 196] }[s.k];
+      return [[s.k === 'rice' ? hot(t.h, blue) : mix(blue, blue, 0), .65]];
+    }
+    function drawTube(c, i, x, y) {
+      var t = S.tb[i]; tube(c, x, y, TW, TH, layers(i), i === 1 ? Math.max(0, t.h - .55) / .45 * .9 : 0);
+      box(c, x - 56, y - 62, 112, 46, 10, '#fff'); T(c, SAMPLES[i].n, x, y - 29, '#111', 26, 'center', 900, 102);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        if (Math.abs(x - BOT.x) < 70 && y > BOT.y - 150 && y < BOT.y + 30) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'bottle', x: x, y: y }; return true; }
+        for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(x - p.x) < 58 && y > p.y - 64 && y < p.y + TH + 8) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'tube', i: i, x: x, y: y, dx: p.x - x, dy: p.y - y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        if (d.type === 'bottle') {
+          for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(d.x - p.x) < 62 && d.y > 40 && d.y < p.y + TH) { if (S.tb[i].inb) { say('뜨거운 물에 담그기 전에 넣어요'); return; } if (!S.tb[i].r) { S.tb[i].r = true; S.fall = { i: i, t: .4 }; } return; } }
+          return;
+        }
+        var t = S.tb[d.i], nx = d.x + d.dx;
+        if (nx > 590) { if (!t.r) { say('먼저 베네딕트 용액을 넣어요'); return; } t.inb = true; } else t.inb = false;
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        if (S.fall) { S.fall.t -= dt; if (S.fall.t <= 0) S.fall = null; }
+        S.tb.forEach(function (t, i) {
+          if (t.inb && !t.done && !(S.drag && S.drag.type === 'tube' && S.drag.i === i)) {
+            t.h = Math.min(1, t.h + dt / 5);
+            if (t.h >= 1) { t.done = true; done[i] = 1; out.push('<b>' + SAMPLES[i].n + '</b> · 베네딕트 용액 + 뜨거운 물 → ' + (i === 1 ? '<b style="color:#ff9a5c">황적색으로 달라졌어요</b>' : i === 0 ? '푸른색 그대로 (비교 기준)' : '황적색이 되지 않았어요')); }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 560, 580, 24, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.28)', 3); T(c, '시험관대', 300, 72, '#cfe0ff', 30);
+        box(c, 40, 430, 530, 34, 10, lg(c, 0, 430, 0, 464, [[0, '#c99b6a'], [1, '#7a5433']])); box(c, 40, 500, 530, 26, 10, '#6d4a2d');
+        box(c, 600, 20, 500, 600, 24, 'rgba(255,140,60,.07)', 'rgba(255,190,140,.45)', 3); T(c, '80~90 ℃의 뜨거운 물', 850, 72, '#ffd2b0', 30);
+        /* 비커 뒤 */
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, 'rgba(130,190,250,.14)');
+        S.tb.forEach(function (t, i) { if (S.drag && S.drag.type === 'tube' && S.drag.i === i) return; var p = pos(i); drawTube(c, i, p.x, p.y); });
+        /* 비커 앞: 물과 유리 */
+        c.fillStyle = 'rgba(120,185,250,.16)'; c.fillRect(BATH.x, BATH.y + 60, BATH.w, BATH.h - 60);
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, null, 'rgba(225,240,255,.85)', 4);
+        c.strokeStyle = 'rgba(225,240,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(BATH.x, BATH.y + 60); c.quadraticCurveTo(BATH.x + BATH.w / 2, BATH.y + 70, BATH.x + BATH.w, BATH.y + 60); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 4; c.lineCap = 'round'; for (var s = 0; s < 4; s++) { var sx = 650 + s * 130, f = (S.t * .35 + s * .27) % 1; c.globalAlpha = 1 - f; c.beginPath(); c.moveTo(sx, 298 - f * 90); c.bezierCurveTo(sx + 18, 280 - f * 90, sx - 18, 262 - f * 90, sx, 244 - f * 90); c.stroke(); } c.globalAlpha = 1;
+        var busy = S.tb.filter(function (t) { return t.inb && !t.done; });
+        if (busy.length) { var m = Math.min.apply(null, busy.map(function (t) { return t.h; })); box(c, 660, 640, 380, 20, 10, '#27364d'); box(c, 660, 640, Math.max(20, 380 * m), 20, 10, '#ffb04a'); T(c, '데우는 중이에요', 850, 696, '#ffd2b0', 29); }
+        else T(c, '시험관을 끌어 물에 담가요', 850, 668, 'rgba(255,255,255,.75)', 28, 'center', 700);
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        if (!(S.drag && S.drag.type === 'bottle')) bottle(c, BOT.x, BOT.y, '#3f9fd8', .9);
+        T(c, '베네딕트 용액', 548, 696, '#fff', 27, 'center', 800, 200);
+        if (S.fall) { var fp = pos(S.fall.i), ff = 1 - S.fall.t / .4; drop(c, fp.x, fp.y - 20 + ff * (TH * .4), 9, '#3f9fd8'); }
+        msgBox(c, S.msg, 560, 572);
+        if (S.drag) { if (S.drag.type === 'tube') drawTube(c, S.drag.i, S.drag.x + S.drag.dx, S.drag.y + S.drag.dy); else { bottle(c, S.drag.x, S.drag.y + 40, '#3f9fd8', .9); } }
+      }
+    };
+  }
+
+  window.AN1 = { T: T, box: box, lg: lg, rg: rg, rnd: rnd, el: el, shadow: shadow, riceBall: riceBall, boiledEgg: boiledEgg, bread: bread, milk: milk, oilBottle: oilBottle, meat: meat, beans: beans, nuts: nuts, potato: potato, glass: glass, anchovy: anchovy, orange: orange, broccoli: broccoli, pipette: pipette, bottle: bottle, drop: drop, well: well, tube: tube, goggles: goggles, SAMPLES: SAMPLES, HAS: HAS, REAG: REAG, createPlate: createPlate, createSugar: createSugar };
+})();
+
+/* 동물과 에너지 2차시 「소화계와 침의 작용」 · 몸속 그림과 실험 (전역 AN2, 그림 도구는 AN1 을 빌림)
+   AN2.createRoute  : 삼킨 주먹밥을 끌어 소화관을 따라 보내고, 소화샘을 눌러 액이 가는 길 보기
+   AN2.createSaliva : 침의 소화 작용 탐구 (녹말 용액 + 증류수 / 침 희석액, 35~40 ℃, 녹말·당 검출)
+   과학 약속
+   - 몸은 마주 본 모습: 몸의 오른쪽 = 화면 왼쪽(간·쓸개·맹장), 몸의 왼쪽 = 화면 오른쪽(위·이자 꼬리). 머리는 옆모습.
+   - 음식은 소화관만 지난다. 간·쓸개·이자·침샘 속은 지나지 않고, 액만 흘러 들어온다.
+   - 그림의 길이·굵기·색은 알아보기 쉽게 단순화한 모형. 작은창자는 실제로 훨씬 길다.
+   - 아이오딘 용액: 녹말이 있으면 청람색. 베네딕트 용액: 당(엿당 등)이 있으면 데운 뒤 황적색.
+   - 실험 결과는 예시이고, 침 희석액을 넣은 시험관은 35~40 ℃에서 10분 뒤의 모습이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function A() { return window.AN1; }
+  function T(c, s, x, y, col, px, al, wt, max) { A().T(c, s, x, y, col, px, al, wt, max); }
+  function box(c, x, y, w, h, r, f, l, lw) { A().box(c, x, y, w, h, r, f, l, lw); }
+  function spl(c, P, closed, keep) {
+    var n = P.length, g = function (i) { return closed ? P[(i + n) % n] : P[Math.max(0, Math.min(n - 1, i))]; };
+    if (!keep) c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+    for (var i = 0; i < (closed ? n : n - 1); i++) { var a = g(i - 1), b = g(i), d = g(i + 1), e = g(i + 2); c.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]); }
+    if (closed) c.closePath();
+  }
+  function sample(P, m) {
+    var n = P.length, o = [], g = function (i) { return P[Math.max(0, Math.min(n - 1, i))]; };
+    for (var i = 0; i < n - 1; i++) for (var k = 0; k < m; k++) {
+      var t = k / m, a = g(i - 1), b = g(i), d = g(i + 1), e = g(i + 2), q = [0, 0];
+      for (var j = 0; j < 2; j++) q[j] = .5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t * t * t);
+      o.push(q);
+    }
+    o.push(P[n - 1]); return o;
+  }
+
+  /* ================= 몸 좌표 (폭 600 × 높이 900) ================= */
+  var HEAD = [[308, 20], [262, 34], [238, 68], [231, 100], [229, 116], [224, 126], [212, 142], [200, 156], [204, 163], [222, 167], [221, 178], [231, 188], [223, 197], [229, 210], [228, 224], [240, 240], [262, 248], [284, 252], [288, 268], [284, 296], [356, 298], [352, 262], [356, 236], [378, 206], [396, 165], [398, 112], [384, 64], [350, 30]];
+  var TORSO = [[286, 282], [282, 298], [236, 316], [176, 332], [126, 362], [98, 420], [82, 510], [70, 620], [62, 760], [52, 930], [128, 930], [132, 760], [140, 620], [152, 520], [162, 600], [176, 700], [164, 800], [150, 930], [470, 930], [456, 800], [444, 700], [458, 600], [468, 520], [480, 620], [488, 760], [492, 930], [568, 930], [558, 760], [550, 620], [538, 510], [522, 420], [494, 362], [444, 332], [384, 316], [358, 298], [354, 282]];
+  var PATH = {
+    mouth: [[232, 188], [256, 190], [284, 192], [304, 200], [314, 214]],
+    eso: [[314, 214], [316, 250], [314, 300], [310, 370], [312, 420], [320, 448], [330, 470]],
+    sto: [[330, 470], [352, 492], [384, 508], [400, 535], [388, 562], [356, 576], [320, 578], [284, 576]],
+    small: [[284, 576], [262, 574], [245, 581], [238, 602], [240, 628], [255, 645], [288, 649], [325, 640], [352, 630], [384, 650], [399, 694], [374, 714], [332, 702], [290, 718], [250, 704], [230, 720], [250, 736], [296, 730], [342, 742], [384, 730], [398, 750], [372, 766], [332, 754], [290, 772], [250, 758], [232, 772], [252, 790], [292, 786], [268, 800], [234, 794], [208, 770]],
+    large: [[208, 770], [197, 735], [192, 695], [196, 664], [216, 660], [250, 678], [310, 687], [372, 674], [412, 640], [430, 612], [446, 634], [444, 700], [438, 760], [418, 796], [382, 802], [350, 794], [326, 812], [310, 840], [303, 868], [302, 890]]
+  };
+  var ORDER = ['mouth', 'eso', 'sto', 'small', 'large', 'anus'];
+  var NAME = { mouth: '입', eso: '식도', sto: '위', small: '작은창자', large: '큰창자', anus: '항문', sal: '침샘', liver: '간', gall: '쓸개', panc: '이자' };
+  var DOES = {
+    mouth: '이로 잘게 부수고 침과 섞어요.', eso: '음식물을 위로 내려보내요.', sto: '음식물을 잠시 저장하고 위액을 분비해요.',
+    small: '영양소를 소화하고, 영양소와 대부분의 물을 흡수해요.', large: '흡수되고 남은 것에서 물을 흡수해요.', anus: '남은 것을 몸 밖으로 내보내요.',
+    sal: '침을 만들어 입안으로 보내요.', liver: '쓸개즙을 만들어 쓸개로 보내요.', gall: '쓸개즙을 저장했다가 작은창자로 보내요.', panc: '이자액을 만들어 작은창자로 보내요.'
+  };
+  /* 소화관 한 줄 길: 점과 누적 길이 */
+  var PTS = [], LEN = [], RANGE = {};
+  (function () {
+    var acc = 0, prev = null;
+    ['mouth', 'eso', 'sto', 'small', 'large'].forEach(function (k) {
+      var from = acc;
+      sample(PATH[k], 10).forEach(function (p) { if (prev) acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); PTS.push(p); LEN.push(acc); prev = p; });
+      RANGE[k] = [from, acc];
+    });
+    RANGE.anus = [acc - 14, acc]; RANGE.large[1] = acc - 14;
+  })();
+  var TOTAL = LEN[LEN.length - 1];
+  function at(s) { s = Math.max(0, Math.min(TOTAL, s)); var i = 1; while (i < LEN.length - 1 && LEN[i] < s) i++; var a = PTS[i - 1], b = PTS[i], f = (s - LEN[i - 1]) / Math.max(.001, LEN[i] - LEN[i - 1]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+  function organAt(s) { for (var i = 0; i < ORDER.length; i++) if (s <= RANGE[ORDER[i]][1] + .01) return ORDER[i]; return 'anus'; }
+
+  /* 소화샘 윤곽과 액이 흐르는 관 */
+  var LIVER = [[153, 530], [164, 482], [200, 456], [250, 446], [305, 454], [350, 466], [378, 480], [346, 494], [306, 510], [278, 534], [240, 556], [198, 578], [166, 592], [152, 570]];
+  var GALL = [[250, 536], [258, 548], [250, 566], [238, 584], [224, 588], [218, 576], [224, 560], [238, 546]];
+  var PANC = [[250, 598], [270, 596], [300, 604], [340, 598], [386, 580], [424, 562], [444, 564], [440, 578], [412, 594], [380, 610], [340, 624], [305, 630], [290, 644], [268, 644], [254, 628]];
+  var SALS = [[[316, 160], [330, 164], [334, 182], [326, 200], [314, 204], [306, 190], [308, 172]], [[284, 230], [302, 228], [310, 238], [298, 246], [282, 242]], [[248, 214], [268, 212], [278, 220], [264, 226], [250, 224]]];
+  var DUCT = {
+    sal: [[[312, 180], [290, 172], [268, 180], [262, 188]], [[290, 232], [270, 220], [254, 204]], [[262, 216], [252, 204]]],
+    liver: [[[268, 514], [262, 530], [252, 544], [240, 552]]],
+    gall: [[[240, 560], [258, 556], [262, 580], [256, 596], [242, 606]]],
+    panc: [[[430, 570], [380, 594], [320, 614], [280, 620], [260, 612], [242, 606]]]
+  };
+
+  /* ---------- 질감 있는 기관 ---------- */
+  function organ(c, P, c0, c1, c2, line, gx, gy, r) {
+    var sm = r < 60 ? .35 : 1;
+    spl(c, P, true); var g = c.createRadialGradient(gx, gy, 4, gx, gy, r); g.addColorStop(0, c0); g.addColorStop(.55, c1); g.addColorStop(1, c2); c.fillStyle = g; c.fill();
+    c.save(); spl(c, P, true); c.clip();
+    c.shadowColor = 'rgba(40,5,5,.55)'; c.shadowBlur = 16 * sm; c.shadowOffsetX = -7 * sm; c.shadowOffsetY = -8 * sm; c.lineWidth = 14 * sm; c.strokeStyle = 'rgba(60,10,10,.55)';
+    c.beginPath(); c.rect(-200, -200, 1000, 1300); spl(c, P, true, true); c.stroke(); c.restore();
+    spl(c, P, true); c.strokeStyle = line; c.lineWidth = 2.6; c.stroke();
+  }
+  function seg(c, a, b, w, col) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  function pline(c, S, off) { off = off || [0, 0]; c.beginPath(); S.forEach(function (p, i) { if (i) c.lineTo(p[0] + off[0], p[1] + off[1]); else c.moveTo(p[0] + off[0], p[1] + off[1]); }); }
+  /* 둥근 관: 조금씩 이어 그려 겹치는 곳이 위아래로 보이게 */
+  function pipe(c, S, w, edge, base, light, folds) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (var i = 0; i < S.length - 1; i += 8) {
+      var part = S.slice(i, i + 10);
+      c.lineCap = i ? 'butt' : 'round';
+      pline(c, part); c.strokeStyle = edge; c.lineWidth = w + 4; c.stroke();
+      c.lineCap = 'round';
+      pline(c, part); c.strokeStyle = base; c.lineWidth = w; c.stroke();
+      if (folds) { var a = part[4], b = part[5]; if (a && b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; c.strokeStyle = folds; c.lineWidth = 1.4; c.beginPath(); c.moveTo(a[0] - dy / L * w * .46, a[1] + dx / L * w * .46); c.quadraticCurveTo(a[0] + dx / L * 5, a[1] + dy / L * 5, a[0] + dy / L * w * .46, a[1] - dx / L * w * .46); c.stroke(); } }
+    }
+    c.save(); c.globalAlpha = .75; pline(c, S, [-w * .07, -w * .13]); c.strokeStyle = light; c.lineWidth = w * .26; c.lineCap = 'round'; c.stroke(); c.restore();
+  }
+  function colon(c) {
+    var S = sample(PATH.large, 16), acc = 0, i, B = [], G = [];
+    /* 맹장과 막창자꼬리 */
+    c.lineCap = 'round'; c.lineJoin = 'round'; var ap = sample([[204, 796], [212, 812], [226, 818], [230, 832]], 10); pline(c, ap); c.strokeStyle = '#7b3f2c'; c.lineWidth = 11; c.stroke(); pline(c, ap); c.strokeStyle = '#d8987a'; c.lineWidth = 7; c.stroke();
+    var up = [], low = []; S.forEach(function (p) { if (low.length || (p[1] > 806 && p[0] < 340)) low.push(p); else up.push(p); }); low.unshift(up[up.length - 1]);
+    var main = [[204, 788]].concat(up);
+    for (i = 1; i < main.length; i++) { var d = Math.hypot(main[i][0] - main[i - 1][0], main[i][1] - main[i - 1][1]); var before = acc; acc += d; if (Math.floor(acc / 23) > Math.floor(before / 23)) B.push({ p: main[i], q: main[i - 1] }); else if (Math.floor((acc + 11.5) / 23) > Math.floor((before + 11.5) / 23)) G.push({ p: main[i], q: main[i - 1] }); }
+    function layer(col, extra) {
+      c.fillStyle = col; c.strokeStyle = col;
+      pline(c, low); c.lineWidth = 21 + extra * 2; c.stroke(); pline(c, main); c.lineWidth = 31 + extra * 2; c.stroke();
+      G.forEach(function (g) { c.beginPath(); c.arc(g.p[0], g.p[1], 19 + extra, 0, TAU); c.fill(); });
+      c.beginPath(); c.arc(206, 782, 21 + extra, 0, TAU); c.fill();
+    }
+    layer('#7d452f', 2.6); layer('#d38e6d', 0);
+    c.save(); c.globalAlpha = .9; pline(c, main); c.strokeStyle = '#e2a482'; c.lineWidth = 24; c.stroke(); c.restore();
+    G.forEach(function (g) { var r = c.createRadialGradient(g.p[0] - 6, g.p[1] - 8, 1, g.p[0], g.p[1], 18); r.addColorStop(0, 'rgba(255,214,186,.95)'); r.addColorStop(1, 'rgba(255,214,186,0)'); c.fillStyle = r; c.beginPath(); c.arc(g.p[0], g.p[1], 18, 0, TAU); c.fill(); });
+    B.forEach(function (b) { var dx = b.p[0] - b.q[0], dy = b.p[1] - b.q[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, x = b.p[0], y = b.p[1]; c.strokeStyle = 'rgba(125,69,47,.75)'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x + nx * 16, y + ny * 16); c.quadraticCurveTo(x + dx / L * 6, y + dy / L * 6, x - nx * 16, y - ny * 16); c.stroke(); });
+    pline(c, main); c.strokeStyle = 'rgba(160,95,66,.45)'; c.lineWidth = 3.5; c.stroke();
+    pline(c, low, [-4, -1]); c.strokeStyle = 'rgba(255,214,186,.55)'; c.lineWidth = 5; c.stroke();
+  }
+  function bodyShape(c) {
+    var skin = c.createLinearGradient(60, 0, 560, 0); skin.addColorStop(0, '#b77f63'); skin.addColorStop(.25, '#e7b597'); skin.addColorStop(.6, '#f0c3a5'); skin.addColorStop(1, '#b47c61');
+    spl(c, TORSO, true); c.fillStyle = skin; c.fill(); c.strokeStyle = '#8a5540'; c.lineWidth = 2.4; c.stroke();
+    /* 속이 보이도록 몸통 안쪽을 옅게 */
+    c.save(); spl(c, TORSO, true); c.clip(); var g = c.createRadialGradient(310, 620, 40, 310, 620, 260); g.addColorStop(0, 'rgba(120,45,40,.55)'); g.addColorStop(.75, 'rgba(120,45,40,.32)'); g.addColorStop(1, 'rgba(120,45,40,0)'); c.fillStyle = g; c.fillRect(0, 300, 620, 620); c.restore();
+    c.strokeStyle = 'rgba(138,85,64,.55)'; c.lineWidth = 2.2; c.lineCap = 'round';
+    [[282, 322, 232, 330, 176, 340], [358, 322, 408, 330, 464, 340], [152, 520, 150, 470, 168, 430], [468, 520, 470, 470, 452, 430]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.quadraticCurveTo(q[2], q[3], q[4], q[5]); c.stroke(); });
+    /* 머리(옆모습) */
+    var hg = c.createRadialGradient(270, 110, 20, 310, 150, 190); hg.addColorStop(0, '#f6cdb0'); hg.addColorStop(1, '#d59c7e');
+    spl(c, HEAD, true); c.fillStyle = hg; c.fill(); c.strokeStyle = '#8a5540'; c.lineWidth = 2.4; c.stroke();
+    /* 머리카락 */
+    var hair = [[308, 16], [262, 30], [236, 64], [240, 76], [264, 62], [296, 66], [322, 84], [330, 112], [346, 118], [362, 132], [360, 168], [372, 196], [388, 190], [402, 150], [402, 100], [386, 56], [352, 26]];
+    spl(c, hair, true); var k = c.createLinearGradient(260, 20, 400, 180); k.addColorStop(0, '#5b4036'); k.addColorStop(1, '#2b1d18'); c.fillStyle = k; c.fill();
+    c.strokeStyle = 'rgba(160,125,105,.22)'; c.lineWidth = 1.4; for (var i = 0; i < 9; i++) { c.beginPath(); c.moveTo(252 + i * 5, 52 - i * 2); c.bezierCurveTo(300 + i * 8, 30 + i * 6, 366 + i * 3, 64 + i * 8, 368 + i * 3, 128 + i * 7); c.stroke(); }
+    /* 귀 · 눈 · 눈썹 · 콧구멍 */
+    c.beginPath(); c.ellipse(346, 144, 13, 22, .12, 0, TAU); c.fillStyle = '#e9b597'; c.fill(); c.strokeStyle = '#8a5540'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(350, 130); c.bezierCurveTo(336, 134, 340, 148, 346, 152); c.bezierCurveTo(350, 156, 346, 162, 342, 160); c.stroke();
+    c.beginPath(); c.moveTo(238, 124); c.quadraticCurveTo(250, 116, 262, 124); c.quadraticCurveTo(250, 130, 238, 124); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#3a2620'; c.beginPath(); c.arc(246, 123.5, 3.8, 0, TAU); c.fill();
+    c.strokeStyle = '#4a302a'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(236, 122); c.quadraticCurveTo(250, 113, 265, 124); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(233, 106); c.quadraticCurveTo(250, 98, 270, 106); c.stroke();
+    c.lineWidth = 1.8; c.beginPath(); c.moveTo(208, 160); c.quadraticCurveTo(216, 154, 222, 162); c.stroke();
+    /* 입안(잘라 본 모습): 입천장 · 혀 · 이 · 인두 */
+    spl(c, [[228, 184], [244, 172], [274, 168], [304, 176], [324, 196], [328, 220], [320, 236], [304, 226], [290, 214], [262, 214], [240, 206], [229, 194]], true); c.fillStyle = '#6e2a2c'; c.fill(); c.strokeStyle = '#a34e4c'; c.lineWidth = 2.4; c.stroke();
+    spl(c, [[240, 200], [256, 194], [282, 192], [300, 200], [310, 218], [306, 230], [290, 218], [262, 216], [244, 208]], true); var tg = c.createLinearGradient(0, 190, 0, 228); tg.addColorStop(0, '#ef8b8c'); tg.addColorStop(1, '#b8494f'); c.fillStyle = tg; c.fill();
+    c.fillStyle = '#fbf6ea'; c.strokeStyle = '#9b8f7c'; c.lineWidth = 1; [[232, 179, 6, 10], [240, 176, 7, 9], [249, 174, 8, 8], [233, 196, 6, -9], [241, 199, 7, -8]].forEach(function (t) { c.beginPath(); c.roundRect(t[0], t[3] < 0 ? t[1] + t[3] + 4 : t[1], t[2], Math.abs(t[3]), 2); c.fill(); c.stroke(); });
+  }
+  var LAYER = null;
+  function paintOrgans(c) {
+    bodyShape(c);
+    /* 식도 */
+    pipe(c, sample(PATH.eso, 16), 15, '#7e3b36', '#e08b7c', '#f0a999', null);
+    /* 이자(위 뒤) */
+    organ(c, PANC, '#ffe2a0', '#e9b95a', '#b98a33', '#7f5a1c', 300, 605, 150);
+    c.fillStyle = 'rgba(150,100,30,.32)'; var r = A().rnd(9), i; for (i = 0; i < 70; i++) { var x = 258 + r() * 180, y = 568 + r() * 68; c.save(); spl(c, PANC, true); c.clip(); c.beginPath(); c.arc(x, y, 2 + r() * 3, 0, TAU); c.fill(); c.restore(); }
+    /* 작은창자 · 큰창자 */
+    pipe(c, sample(PATH.small.slice(8), 16), 19, '#8a3f3c', '#eaa093', '#f6bdb1', 'rgba(150,65,60,.4)');
+    colon(c);
+    /* 위 */
+    var ST = [[320, 462], [344, 440], [386, 434], [422, 456], [434, 500], [426, 546], [398, 578], [356, 595], [310, 594], [282, 586], [281, 567], [310, 562], [344, 550], [360, 525], [352, 500], [326, 486]];
+    organ(c, ST, '#ffc4b4', '#e88580', '#b64e55', '#83333a', 402, 482, 135);
+    c.save(); spl(c, ST, true); c.clip(); c.strokeStyle = 'rgba(131,51,58,.28)'; c.lineWidth = 2; for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(336 + i * 16, 446 + i * 6); c.bezierCurveTo(390 + i * 9, 478 + i * 10, 388 + i * 5, 548 + i * 6, 318 + i * 9, 570 + i * 6); c.stroke(); } c.restore();
+    /* 십이지장(작은창자의 첫 부분) */
+    pipe(c, sample(PATH.small.slice(0, 10), 16), 22, '#8a3f3c', '#eaa093', '#f6bdb1', 'rgba(150,65,60,.4)');
+    /* 간 */
+    organ(c, LIVER, '#c4705a', '#9b4136', '#6b231f', '#4e1613', 215, 490, 165);
+    c.strokeStyle = 'rgba(255,205,190,.45)'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(292, 453); c.bezierCurveTo(286, 476, 296, 498, 290, 522); c.stroke();
+    /* 쓸개 · 관 */
+    organ(c, GALL, '#c8e58a', '#7fa93e', '#4c6b20', '#34501a', 236, 556, 46);
+    c.lineCap = 'round'; ['gall', 'panc'].forEach(function (k) { var S = sample(DUCT[k][0], 12); pline(c, S); c.strokeStyle = k === 'gall' ? '#4c6b20' : '#8a6420'; c.lineWidth = k === 'gall' ? 5 : 3.4; c.stroke(); if (k === 'gall') { pline(c, S); c.strokeStyle = '#a9cd5e'; c.lineWidth = 2.4; c.stroke(); } });
+    /* 침샘 */
+    SALS.forEach(function (s) { organ(c, s, '#fff0c4', '#f0cd78', '#c99a45', '#8d6a28', s[0][0], s[0][1] + 8, 44); c.fillStyle = 'rgba(150,108,40,.4)'; var rr = A().rnd(s[0][0]); for (var i = 0; i < 10; i++) { c.beginPath(); c.arc(s[0][0] - 8 + rr() * 22, s[0][1] + 4 + rr() * 26, 1.8, 0, TAU); c.save(); spl(c, s, true); c.clip(); c.beginPath(); c.arc(s[0][0] - 8 + rr() * 22, s[0][1] + 4 + rr() * 26, 2, 0, TAU); c.fill(); c.restore(); } });
+    DUCT.sal.forEach(function (d) { pline(c, sample(d, 10)); c.strokeStyle = 'rgba(214,170,80,.95)'; c.lineWidth = 2.6; c.stroke(); });
+  }
+  /* 몸 그림 (world 600×900 을 (x,y) 왼쪽 위, 배율 k) · 한 번만 계산해 둠 */
+  function body(c, x, y, k) {
+    if (!LAYER) { LAYER = document.createElement('canvas'); LAYER.width = 1200; LAYER.height = 1800; var g = LAYER.getContext('2d'); g.scale(2, 2); paintOrgans(g); }
+    c.drawImage(LAYER, x, y, 600 * k, 900 * k);
+  }
+  /* 강조: (몸 좌표계 안에서) 기관 하나를 노랗게 */
+  function glow(c, key, a) {
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = a == null ? 1 : a;
+    function ring(P) { spl(c, P, true); c.strokeStyle = 'rgba(255,214,10,.4)'; c.lineWidth = 14; c.stroke(); c.strokeStyle = '#ffd60a'; c.lineWidth = 4.5; c.stroke(); }
+    function line(S, w) { pline(c, S); c.strokeStyle = 'rgba(255,214,10,.42)'; c.lineWidth = w; c.stroke(); c.strokeStyle = '#fff2a0'; c.lineWidth = 4; c.stroke(); }
+    if (key === 'liver') ring(LIVER); else if (key === 'gall') ring(GALL); else if (key === 'panc') ring(PANC); else if (key === 'sal') SALS.forEach(ring);
+    else if (key === 'anus') { c.beginPath(); c.arc(302, 890, 14, 0, TAU); c.strokeStyle = '#ffd60a'; c.lineWidth = 5; c.stroke(); }
+    else line(sample(PATH[key], 8), { mouth: 20, eso: 22, sto: 44, small: 24, large: 34 }[key]);
+    c.restore();
+  }
+  /* 액이 흐르는 방울: p = 0~1 */
+  function juice(c, key, p) {
+    DUCT[key].forEach(function (d) { var S = sample(d, 14); for (var j = 0; j < 3; j++) { var q = p * 1.3 - j * .14; if (q < 0 || q > 1) continue; var pt = S[Math.round(q * (S.length - 1))]; c.fillStyle = key === 'sal' ? '#dff4ff' : key === 'panc' ? '#ffe27a' : '#c6f26a'; c.strokeStyle = '#1b2a10'; c.lineWidth = 1.5; c.beginPath(); c.arc(pt[0], pt[1], 6, 0, TAU); c.fill(); c.stroke(); } });
+  }
+  var GLANDPOS = { sal: [320, 184], liver: [198, 505], gall: [236, 566], panc: [372, 600] };
+  function glandAt(x, y) { /* 몸 좌표 */
+    var d = function (a, b) { return Math.hypot(x - a, y - b); };
+    if (d(236, 566) < 30) return 'gall';
+    if (d(320, 184) < 34 || d(295, 236) < 24 || d(262, 220) < 22) return 'sal';
+    if (x > 150 && x < 330 && y > 446 && y < 585 && !(x > 278 && y > 520)) return 'liver';
+    if (x > 250 && x < 448 && y > 566 && y < 644) return 'panc';
+    return null;
+  }
+
+  /* ================= 실험 1: 음식이 가는 길 ================= */
+  function createRoute() {
+    var S, out = [], seen = {}, K = .84, OX = 50, OY = -7;
+    function reset() { S = { s: 0, max: -1, drag: false, t: 0, cur: null, anim: null, got: {} }; }
+    reset();
+    function visit(k) {
+      if (S.got[k]) return; S.got[k] = 1; seen[k] = 1;
+      var gl = !RANGE[k];
+      out.push('<b style="color:' + (gl ? '#9fd3ff' : '#ffd60a') + '">' + (gl ? '소화샘 ' : '지나감 · ') + NAME[k] + '</b> ' + DOES[k]);
+    }
+    function P(x, y) { return [(x - OX) / K, (y - OY) / K]; }
+    function near(q) { var best = -1, bd = 1e9; for (var i = 0; i < PTS.length; i++) { if (LEN[i] < S.s - 50 || LEN[i] > S.s + 70) continue; var d = Math.hypot(PTS[i][0] - q[0], PTS[i][1] - q[1]); if (d < bd) { bd = d; best = i; } } return bd < 90 ? LEN[best] : null; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        var q = P(x, y), f = at(S.s);
+        if (Math.hypot(q[0] - f[0], q[1] - f[1]) < 52) { S.drag = true; S.cur = organAt(S.s); visit(S.cur); return true; }
+        var g = glandAt(q[0], q[1]); if (g) { visit(g); S.anim = { k: g, t: 0 }; S.cur = g; }
+        return false;
+      },
+      move: function (x, y) {
+        if (!S.drag) return; var s = near(P(x, y)); if (s == null) return;
+        S.s = s; S.cur = organAt(s); if (s >= TOTAL - 3) { S.cur = 'anus'; S.s = TOTAL; } visit(S.cur);
+      },
+      up: function () { S.drag = false; },
+      step: function (dt) { S.t += dt; if (S.anim) { S.anim.t += dt; if (S.anim.t > 2.4) S.anim = null; } },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); c.translate(OX, OY); c.scale(K, K);
+        body(c, 0, 0, 1);
+        if (S.anim) { glow(c, S.anim.k, .65 + .35 * Math.sin(S.t * 6)); juice(c, S.anim.k, (S.anim.t % 1.2) / 1.2); }
+        /* 지나온 길 */
+        if (S.s > 2) { var T0 = []; for (var i = 0; i < PTS.length && LEN[i] <= S.s; i++) T0.push(PTS[i]); pline(c, T0); c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([2, 10]); c.strokeStyle = '#fff7b0'; c.lineWidth = 4.5; c.stroke(); c.setLineDash([]); }
+        var f = at(S.s);
+        c.beginPath(); c.arc(f[0], f[1], 22 + 3 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = S.drag ? '#fff' : '#ffd60a'; c.lineWidth = 3; c.stroke();
+        A().riceBall(c, f[0], f[1] + 16, .19);
+        c.restore();
+        /* 오른쪽: 지금 있는 곳 */
+        var cur = S.cur;
+        box(c, 600, 24, 496, 250, 22, '#17283d', cur ? '#ffd60a' : 'rgba(255,255,255,.25)', 3);
+        if (!cur) { T(c, '주먹밥을 끌어', 848, 108, '#fff', 46, 'center', 900); T(c, '길을 따라 보내요', 848, 170, '#fff', 46, 'center', 900); T(c, '다른 기관은 눌러 보세요', 848, 236, '#9fd3ff', 33); }
+        else {
+          T(c, RANGE[cur] ? '음식이 지금 있는 곳' : '눌러 본 곳 (액만 보냄)', 848, 70, RANGE[cur] ? '#cfe0ff' : '#9fd3ff', 30, 'center', 700);
+          T(c, NAME[cur], 848, 148, '#ffd60a', 64, 'center', 900);
+          wrap(c, DOES[cur], 848, 206, 460, 31);
+        }
+        box(c, 600, 292, 496, 444, 22, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.2)', 2);
+        T(c, '음식이 지나간 순서', 848, 338, '#cfe0ff', 30, 'center', 800);
+        ORDER.forEach(function (k, i) { var y = 356 + i * 46, on = !!S.got[k]; box(c, 640, y, 190, 40, 10, on ? '#6b5200' : '#1b2a3e', on ? '#ffd60a' : 'rgba(255,255,255,.2)', 2); T(c, on ? NAME[k] : '?', 735, y + 30, on ? '#fff' : '#8b95a3', 28, 'center', 800); });
+        T(c, '눌러 본 곳', 966, 388, '#9fd3ff', 27, 'center', 800);
+        ['sal', 'liver', 'gall', 'panc'].forEach(function (k, i) { var y = 402 + i * 52, on = !!S.got[k]; box(c, 882, y, 170, 44, 10, on ? '#0f4a6e' : '#1b2a3e', on ? '#9fd3ff' : 'rgba(255,255,255,.2)', 2); T(c, on ? NAME[k] : '?', 967, y + 33, on ? '#fff' : '#8b95a3', 29, 'center', 800); });
+        T(c, '몸은 마주 본 모습 · 단순화한 모형', 848, 716, 'rgba(255,255,255,.6)', 24, 'center', 700);
+      }
+    };
+  }
+  function wrap(c, s, x, y, mw, px) {
+    c.font = '800 ' + px + F; var w = s.split(' '), line = '', L = [];
+    w.forEach(function (t) { var n = line ? line + ' ' + t : t; if (c.measureText(n).width > mw && line) { L.push(line); line = t; } else line = n; }); L.push(line);
+    L.forEach(function (l, i) { T(c, l, x, y + i * px * 1.25, '#fff', px, 'center', 800, mw); });
+  }
+
+  /* ================= 실험 2: 침의 소화 작용 ================= */
+  function createSaliva() {
+    var S, out = [], done = {}, TX = [130, 320], TY = 196, TW = 72, TH = 230;
+    var WARM = { x: 450, y: 252, w: 280, h: 230, sx: [520, 650] }, HOT = { x: 800, y: 252, w: 280, h: 230, sx: [875, 1005] }, BY = 190;
+    var SAFE = { x: 24, y: 648, w: 310, h: 92 }, DY = 540;
+    var BOT = [{ k: 'water', n: '증류수', col: 'rgba(170,215,245,.75)', x: 430 }, { k: 'saliva', n: '침 희석액', col: 'rgba(225,240,255,.9)', x: 600 }, { k: 'iod', n: '녹말 검출', col: '#b8862c', x: 800 }, { k: 'ben', n: '당 검출', col: '#3f9fd8', x: 990 }];
+    var GUESS = [['가', '(가)'], ['나', '(나)'], ['둘', '둘 다'], ['무', '둘 다 아님']];
+    function gb(i) { return { x: 400 + i * 176, y: 24, w: 164, h: 68 }; }
+    function reset() { S = { safe: false, guess: null, tb: [0, 1].map(function () { return { liq: null, where: 'rack', w: 0, done: false, dish: 0, iod: 0, ben: false, h: 0, res: false }; }), drag: null, t: 0, msg: '', mt: 0, drop: null }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3.2; }
+    function nm(i) { return i ? '(나)' : '(가)'; }
+    function liqName(t) { return t.liq === 'water' ? '녹말+증류수' : t.liq === 'saliva' ? '녹말+침 희석액' : '녹말 용액'; }
+    function tpos(i) { var t = S.tb[i]; return t.where === 'rack' ? { x: TX[i], y: TY } : { x: (t.where === 'warm' ? WARM : HOT).sx[i], y: BY + 30 }; }
+    function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+    function col(t) {
+      if (t.ben) { if (t.liq === 'saliva') { var st = [[120, 185, 232], [86, 165, 120], [208, 176, 46], [208, 86, 30]], f = t.h * 3, n = Math.min(2, Math.floor(f)), q = Math.min(1, f - n); return 'rgba(' + [0, 1, 2].map(function (j) { return Math.round(st[n][j] + (st[n + 1][j] - st[n][j]) * q); }).join(',') + ',.95)'; } return 'rgba(110,180,232,.92)'; }
+      return 'rgba(222,232,242,.55)';
+    }
+    function drawTube(c, i, x, y) {
+      var t = S.tb[i], L = t.liq ? [[col(t), .58]] : [[col(t), .3]];
+      A().tube(c, x, y, TW, TH, L, t.ben && t.liq === 'saliva' ? Math.max(0, t.h - .55) / .45 * .9 : 0);
+      box(c, x - 58, y - 56, 116, 42, 10, '#fff'); T(c, '시험관 ' + nm(i), x, y - 27, '#111', 25, 'center', 900, 108);
+    }
+    function tick(i, kind) {
+      var t = S.tb[i];
+      if (kind === 'iod') { done['i' + i] = 1; out.push('<b>' + nm(i) + ' ' + liqName(t) + '</b> · 녹말 검출 → ' + (t.liq === 'water' ? '<b style="color:#9aa8ff">청람색 (녹말 있음)</b>' : '청람색이 되지 않음')); }
+      else { done['b' + i] = 1; out.push('<b>' + nm(i) + ' ' + liqName(t) + '</b> · 당 검출 → ' + (t.liq === 'saliva' ? '<b style="color:#ff9a5c">황적색 (당 있음)</b>' : '푸른색 그대로')); }
+      if (Object.keys(done).length >= 4 && !S.told) { S.told = true; var sal = S.tb[0].liq === 'saliva' ? '가' : '나'; out.push('내 가설 <b>' + GUESS.filter(function (g) { return g[0] === S.guess; })[0][1] + '</b> · 당이 검출된 시험관 <b>(' + sal + ')</b> → ' + (S.guess === sal ? '가설과 같아요' : '가설과 달라요. 까닭을 이야기해요')); }
+    }
+    function next() {
+      var a = S.tb[0], b = S.tb[1];
+      if (!S.safe) return '먼저 보안경과 장갑을 착용해요';
+      if (!S.guess) return '당이 생길 시험관을 예상해 눌러요 (가설)';
+      if (!a.liq || !b.liq) return '증류수와 침 희석액을 시험관에 하나씩 끌어 넣어요';
+      if (!a.done || !b.done) return '두 시험관을 35~40 ℃ 물에 끌어 담가요';
+      if (a.where !== 'rack' && !a.ben || b.where !== 'rack' && !b.ben) return '시험관을 다시 시험관대로 끌어 와요';
+      if (!a.iod || !b.iod) return '녹말 검출 용액을 두 접시에 끌어 떨어뜨려요';
+      if (!a.ben || !b.ben) return '남은 용액의 시험관에 당 검출 용액을 끌어 넣어요';
+      if (!a.res || !b.res) return '두 시험관을 80~90 ℃ 물에 끌어 담가요';
+      return '두 시험관의 결과를 견주어 보세요';
+    }
+    return {
+      reset: function () { reset(); },
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        var i;
+        for (i = 0; i < 4; i++) if (inb(gb(i), x, y)) { if (!S.safe) say('먼저 보안경과 장갑을 착용해요'); else if (!S.tb[0].done && !S.tb[1].done) S.guess = GUESS[i][0]; return false; }
+        for (i = 0; i < 4; i++) { var b = BOT[i]; if (Math.abs(x - b.x) < 66 && y > 610 && y < 750) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } if (!S.guess) { say('먼저 가설을 골라요'); return false; } S.drag = { bot: i, x: x, y: y }; return true; } }
+        for (i = 0; i < 2; i++) { var p = tpos(i); if (Math.abs(x - p.x) < 58 && y > p.y - 58 && y < p.y + TH + 6) { if (!S.safe || !S.guess) { say(next()); return false; } S.drag = { tube: i, x: x, y: y, dx: p.x - x, dy: p.y - y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null; var i, t;
+        if (d.bot != null) {
+          var k = BOT[d.bot].k;
+          if (k === 'iod') { for (i = 0; i < 2; i++) if (Math.abs(d.x - TX[i]) < 80 && Math.abs(d.y - DY) < 90) { t = S.tb[i]; if (!t.dish) say('10분 반응시킨 뒤 접시에 덜어요'); else if (!t.iod) { t.iod = .01; } } return; }
+          for (i = 0; i < 2; i++) {
+            var p = tpos(i); if (!(Math.abs(d.x - p.x) < 66 && d.y > 60 && d.y < p.y + TH)) continue; t = S.tb[i];
+            if (k === 'ben') { if (!t.done) say('35~40 ℃에서 반응시킨 뒤에 넣어요'); else if (t.where !== 'rack') say('시험관대에서 넣어요'); else if (!t.iod) say('먼저 접시의 녹말 검출을 해요'); else t.ben = true; }
+            else if (t.liq) say('이 시험관에는 이미 넣었어요');
+            else if (t.where !== 'rack' || t.done) say('시험관대에서 넣어요');
+            else if (S.tb[1 - i].liq === k) say('두 시험관은 한 가지만 다르게 해요');
+            else t.liq = k;
+            return;
+          }
+          return;
+        }
+        t = S.tb[d.tube]; var nx = d.x + d.dx;
+        if (nx > WARM.x - 20 && nx < WARM.x + WARM.w + 20) {
+          if (!t.liq) say('먼저 증류수나 침 희석액을 넣어요'); else if (t.done) say('10분 반응은 끝났어요'); else t.where = 'warm';
+        } else if (nx >= HOT.x - 20) {
+          if (!t.ben) say(t.done ? '당 검출 용액을 넣은 뒤에 담가요' : '지금은 35~40 ℃ 물에 담가요'); else t.where = 'hot';
+        } else t.where = 'rack';
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        S.tb.forEach(function (t, i) {
+          var held = S.drag && S.drag.tube === i;
+          if (t.where === 'warm' && !t.done && !held) { t.w = Math.min(1, t.w + dt / 5); if (t.w >= 1) { t.done = true; } }
+          if (t.done && t.where === 'rack' && !held && t.dish < 1) t.dish = Math.min(1, t.dish + dt / .7);
+          if (t.iod && t.iod < 1) { t.iod = Math.min(1, t.iod + dt / 1.2); if (t.iod >= 1) tick(i, 'iod'); }
+          if (t.where === 'hot' && !held && t.h < 1) { t.h = Math.min(1, t.h + dt / 4); if (t.h >= 1) { t.res = true; tick(i, 'ben'); } }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var i;
+        T(c, '가설: 당이', 200, 54, '#ffd60a', 33, 'center', 900); T(c, '생기는 곳은?', 200, 94, '#ffd60a', 33, 'center', 900);
+        GUESS.forEach(function (g, i) { var b = gb(i), on = S.guess === g[0]; box(c, b.x, b.y, b.w, b.h, 14, on ? '#0a66c2' : '#1c2d45', on ? '#fff' : '#6f8aad', 3); T(c, g[1], b.x + b.w / 2, b.y + 45, '#fff', 30, 'center', 900, b.w - 14); });
+        /* 시험관대 */
+        box(c, 40, 118, 380, 500, 20, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.22)', 2);
+        box(c, 56, 372, 348, 26, 8, A().lg(c, 0, 372, 0, 398, [[0, '#c99b6a'], [1, '#7a5433']]));
+        /* 비커 */
+        [[WARM, '35~40 ℃의 물', '#8fd0ff'], [HOT, '80~90 ℃의 물', '#ffb08a']].forEach(function (q) {
+          var b = q[0]; box(c, b.x, b.y, b.w, b.h, 18, q[0] === HOT ? 'rgba(255,150,90,.12)' : 'rgba(130,200,255,.1)');
+          T(c, q[1], b.x + b.w / 2, b.y + b.h + 44, q[2], 30, 'center', 800);
+        });
+        for (i = 0; i < 2; i++) { if (S.drag && S.drag.tube === i) continue; var p = tpos(i); drawTube(c, i, p.x, p.y); }
+        [[WARM, 'warm'], [HOT, 'hot']].forEach(function (q) {
+          var b = q[0]; c.fillStyle = 'rgba(120,185,250,.16)'; c.fillRect(b.x, b.y + 50, b.w, b.h - 50); box(c, b.x, b.y, b.w, b.h, 18, null, 'rgba(225,240,255,.85)', 4);
+          c.strokeStyle = 'rgba(225,240,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(b.x, b.y + 50); c.quadraticCurveTo(b.x + b.w / 2, b.y + 58, b.x + b.w, b.y + 50); c.stroke();
+        });
+        /* 시간 */
+        var wm = S.tb.filter(function (t) { return t.where === 'warm' && !t.done; });
+        if (wm.length) { var m = Math.floor(Math.min.apply(null, wm.map(function (t) { return t.w; })) * 10); T(c, m + '분 (빨리 감기)', 590, 150, '#fff', 30, 'center', 800); }
+        /* 접시 */
+        for (i = 0; i < 2; i++) {
+          var t = S.tb[i], x = TX[i];
+          A().el(c, x, DY, 78, 42, 0, 'rgba(225,240,255,.16)', 'rgba(230,244,255,.85)', 3); A().el(c, x, DY + 3, 66, 33, 0, 'rgba(255,255,255,.9)');
+          if (t.done && t.where === 'rack') {
+            if (t.dish < 1) A().drop(c, x, DY - 110 + t.dish * 110, 9, 'rgba(180,200,220,.9)');
+            else { A().el(c, x, DY + 2, 30, 17, 0, 'rgba(188,208,228,.85)'); if (t.iod) { c.globalAlpha = Math.min(1, t.iod * 1.4); A().el(c, x, DY + 2, 20 + 22 * t.iod, 11 + 13 * t.iod, 0, t.liq === 'water' ? '#23286e' : '#b9872f'); c.globalAlpha = 1; } }
+          }
+          T(c, '접시 ' + nm(i), x, DY + 68, '#cfe0ff', 26, 'center', 800);
+        }
+        /* 병 · 보안경 */
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); A().goggles(c, SAFE.x + 72, SAFE.y + 46, true); T(c, '착용 완료', SAFE.x + 216, SAFE.y + 58, '#7cf29a', 31); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); A().goggles(c, SAFE.x + 72, SAFE.y + 46, false); T(c, '보안경·장갑', SAFE.x + 220, SAFE.y + 58, '#fff', 29, 'center', 900, 170); }
+        BOT.forEach(function (b, i) { if (!(S.drag && S.drag.bot === i)) A().bottle(c, b.x, 714, b.col, .76); T(c, b.n, b.x, 746, '#fff', 27, 'center', 800); });
+        /* 안내 */
+        var m2 = S.msg || next(); c.font = '800 29' + F; var mw = Math.min(650, c.measureText(m2).width + 40);
+        box(c, 764 - 340, 546, 680, 52, 14, 'rgba(10,14,20,.95)', S.msg ? '#ff9d8f' : '#6f8aad', 2); T(c, m2, 764, 582, S.msg ? '#ff9d8f' : '#fff', 29, 'center', 800, 656);
+        if (S.drag) { if (S.drag.bot != null) { var b = BOT[S.drag.bot]; A().bottle(c, S.drag.x, S.drag.y + 40, b.col, .82); } else drawTube(c, S.drag.tube, S.drag.x + S.drag.dx, S.drag.y + S.drag.dy); }
+      }
+    };
+  }
+
+  window.AN2 = { body: body, glow: glow, juice: juice, at: at, organAt: organAt, glandAt: glandAt, RANGE: RANGE, TOTAL: TOTAL, NAME: NAME, DOES: DOES, ORDER: ORDER, GLANDPOS: GLANDPOS, PTS: PTS, LEN: LEN, pline: pline, wrap: wrap, createRoute: createRoute, createSaliva: createSaliva };
+})();
+
+/* 동물과 에너지 3차시 「소화 과정과 영양소의 흡수」 · 그림과 실험 (전역 AN3, 그림 도구는 AN1 · 몸 그림은 AN2)
+   AN3.createPath : 영양소 모형을 끌어 입 → 위 → 작은창자로 보내며 분해되는 곳과 물질 보기
+   AN3.createFold : 작은창자 안쪽 벽을 접고 작은 돌기를 세워, 같은 시간에 흡수되는 양 견주기
+   과학 약속
+   - 녹말 조각(육각형)·아미노산(동그라미)·지방 분자의 수는 분해 전후에 같다. 새로 생기거나 사라지지 않는다.
+   - 녹말은 입에서 일부만 엿당이 되고, 작은창자에서 모두 포도당이 된다. 위액에는 녹말을 분해하는 효소가 없다.
+   - 쓸개즙은 효소가 아니다. 지방 덩어리를 작은 방울로 흩을 뿐 분자는 그대로다.
+   - 지방은 지방산 2개와 모노글리세리드 1개로 분해된다.
+   - 벽의 모양·길이·흡수 수는 이해를 돕는 모형(예시)이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function A() { return window.AN1; }
+  function T(c, s, x, y, col, px, al, wt, max) { A().T(c, s, x, y, col, px, al, wt, max); }
+  function box(c, x, y, w, h, r, f, l, lw) { A().box(c, x, y, w, h, r, f, l, lw); }
+  function ease(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
+
+  /* ---------- 분자 모형 ---------- */
+  var AA = ['#e58fd0', '#8fc8ff', '#9be08a', '#ffb066', '#c5a3ff', '#ff9d8f', '#7fe0d0', '#f2d35e'];
+  /* 조각 8개의 자리: cut = 덩어리별 개수. 덩어리끼리는 떨어지고 덩어리 안은 이어져 있음 */
+  function layout(cut) {
+    if (cut.length === 1) return { p: [[-154, 16], [-110, -14], [-66, 16], [-22, -14], [22, 16], [66, -14], [110, 16], [154, -14]], b: [0, 1, 2, 3, 4, 5, 6] };
+    var centers = cut.length === 3 ? [[-105, -62], [100, -40], [-10, 76]] : cut.length === 8 ?
+      [[-150, -80], [-48, -46], [52, -92], [148, -38], [-128, 52], [-30, 88], [66, 34], [146, 92]] : [[-100, -66], [92, -76], [0, 56]];
+    var p = [], b = [], i = 0;
+    cut.forEach(function (n, k) {
+      for (var j = 0; j < n; j++, i++) {
+        p.push([centers[k][0] + (j - (n - 1) / 2) * 46, centers[k][1] + (j % 2 ? -13 : 13) * (n > 1 ? 1 : 0)]);
+        if (j) b.push(i - 1);
+      }
+    });
+    return { p: p, b: b };
+  }
+  var CUTS = { starch: [[8], [2, 2, 4], [1, 1, 1, 1, 1, 1, 1, 1]], protein: [[8], [3, 3, 2], [1, 1, 1, 1, 1, 1, 1, 1]] };
+  function hexa(c, x, y, r) { c.beginPath(); for (var i = 0; i < 6; i++) { var a = i * TAU / 6; if (i) c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else c.moveTo(x + r, y); } c.closePath(); c.fillStyle = '#ffe9a8'; c.fill(); c.strokeStyle = '#8a6a20'; c.lineWidth = Math.max(1.5, r * .11); c.stroke(); }
+  /* 녹말·단백질: from 단계 → to 단계를 p(0~1)만큼 */
+  function chain(c, kind, x, y, k, from, to, p, t) {
+    var a = layout(CUTS[kind][from]), b = layout(CUTS[kind][to]), e = ease(p), P = [], i;
+    for (i = 0; i < 8; i++) P.push([x + (a.p[i][0] + (b.p[i][0] - a.p[i][0]) * e) * k + Math.sin((t || 0) * 1.6 + i) * 2.5 * k, y + (a.p[i][1] + (b.p[i][1] - a.p[i][1]) * e) * k + Math.cos((t || 0) * 1.3 + i) * 2.5 * k]);
+    var keep = e < .15 ? a.b : b.b;
+    c.lineWidth = 6 * k; c.lineCap = 'round'; c.strokeStyle = kind === 'starch' ? '#c9a23e' : '#cfd6e2';
+    keep.forEach(function (j) { c.beginPath(); c.moveTo(P[j][0], P[j][1]); c.lineTo(P[j + 1][0], P[j + 1][1]); c.stroke(); });
+    P.forEach(function (q, i) { if (kind === 'starch') hexa(c, q[0], q[1], 23 * k); else A().el(c, q[0], q[1], 21 * k, 21 * k, 0, AA[i], '#3b2c4a', 2 * k); });
+  }
+  /* 지방 분자 1개: 뼈대 + 지방산 꼬리 3개. split 0~1: 위·아래 꼬리 2개가 떨어져 지방산이 됨 */
+  function tail(c, x, y, len, k) {
+    c.strokeStyle = '#8a6a10'; c.lineCap = 'round'; c.lineJoin = 'round';
+    function z() { c.beginPath(); c.moveTo(x, y); for (var i = 1; i <= 5; i++) c.lineTo(x + len * i / 5 * k, y + (i % 2 ? -5 : 5) * k); c.stroke(); }
+    c.lineWidth = 11 * k; z(); c.strokeStyle = '#ffd84a'; c.lineWidth = 7 * k; z();
+    A().el(c, x, y, 7 * k, 7 * k, 0, '#ff8a5c', '#7a2e14', 1.5 * k);
+  }
+  function fat(c, x, y, k, split) {
+    var e = ease(split);
+    c.strokeStyle = '#8a3a5a'; c.lineWidth = 13 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 30 * k, y - 26 * k); c.lineTo(x - 30 * k, y + 26 * k); c.stroke();
+    c.strokeStyle = '#f08ab0'; c.lineWidth = 8 * k; c.stroke();
+    tail(c, x - 26 * k, y, 60, k);
+    tail(c, x - 26 * k + e * 34 * k, y - 24 * k - e * 26 * k, 60, k);
+    tail(c, x - 26 * k + e * 34 * k, y + 24 * k + e * 26 * k, 60, k);
+  }
+  var FATPOS = { lump: [[-52, -52], [34, 2], [-46, 56]], apart: [[-120, -80], [112, -30], [-40, 100]] };
+  /* stage: 0 덩어리 → 1 흩어진 작은 방울 → 2 분해 */
+  function fats(c, x, y, k, emul, split) {
+    var e = ease(emul), i;
+    if (e < .5) A().el(c, x, y, 132 * k * (1 - e * .5), 116 * k * (1 - e * .5), 0, 'rgba(255,214,70,.24)', 'rgba(255,224,110,.85)', 3 * k);
+    for (i = 0; i < 3; i++) {
+      var a = FATPOS.lump[i], b = FATPOS.apart[i], px = x + (a[0] + (b[0] - a[0]) * e) * k, py = y + (a[1] + (b[1] - a[1]) * e) * k;
+      if (e >= .5 && split <= 0) A().el(c, px, py, 70 * k, 58 * k, 0, 'rgba(255,214,70,.22)', 'rgba(255,224,110,.8)', 2.5 * k);
+      fat(c, px, py, k * .92, split);
+    }
+  }
+
+  /* ================= 실험 1: 세 영양소의 길 ================= */
+  var NUT = { starch: { n: '녹말', col: '#c99a1e' }, protein: { n: '단백질', col: '#a0509a' }, fat: { n: '지방', col: '#b8662a' } };
+  var ST = [{ k: 'mouth', n: '입', x: 190, y: 164, lx: 74, ly: 222 }, { k: 'sto', n: '위', x: 282, y: 420, lx: 410, ly: 372 }, { k: 'small', n: '작은창자', x: 236, y: 576, lx: 92, ly: 694 }];
+  var SAY = {
+    starch: ['침의 <b>아밀레이스</b>: 녹말 일부가 <b>엿당</b>으로', '위액에는 녹말을 분해하는 효소가 없어 <b>그대로</b>', '이자액과 작은창자의 효소: 모두 <b>포도당</b>으로'],
+    protein: ['침에는 단백질을 분해하는 효소가 없어 <b>그대로</b>', '위액의 <b>펩신</b>: 작은 조각들로 분해', '<b>트립신</b>(이자액)과 작은창자의 효소: <b>아미노산</b>으로'],
+    fat: ['침에는 지방을 분해하는 효소가 없어 <b>그대로</b>', '위에서는 <b>거의 그대로</b>', '<b>쓸개즙</b>이 흩고, <b>라이페이스</b>가 <b>지방산·모노글리세리드</b>로']
+  };
+  var LINE = {
+    starch: [['녹말 일부가 엿당이 됐어요', '침의 아밀레이스'], ['녹말은 그대로예요', '위액에는 분해하는 효소가 없어요'], ['모두 포도당이 됐어요', '이자액 · 작은창자의 효소']],
+    protein: [['그대로예요', '침에는 분해하는 효소가 없어요'], ['작은 조각들이 됐어요', '위액의 펩신'], ['아미노산이 됐어요', '트립신 · 작은창자의 효소']],
+    fat: [['그대로예요', '침에는 분해하는 효소가 없어요'], ['거의 그대로예요', '지방은 주로 다음 곳에서'], ['지방산 · 모노글리세리드', '쓸개즙이 흩고 라이페이스가 분해']]
+  };
+  function createPath() {
+    var S, out = [], done = {};
+    var PICK = [{ k: 'starch', x: 492 }, { k: 'protein', x: 694 }, { k: 'fat', x: 896 }], HOME = { x: 62, y: 74 };
+    function reset() { S = { nut: null, at: -1, anim: 1, drag: null, t: 0, msg: '', mt: 0 }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    function pos() { return S.at < 0 ? HOME : ST[S.at]; }
+    function bead(c, x, y, k) { A().el(c, x, y, 34, 34, 0, '#fff', NUT[k].col, 7); T(c, k === 'starch' ? '녹' : k === 'protein' ? '단' : '지', x, y + 11, '#111', 30, 'center', 900); }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 3; i++) if (x >= PICK[i].x && x <= PICK[i].x + 190 && y >= 24 && y <= 108) { S.nut = PICK[i].k; S.at = -1; S.anim = 1; S.msg = ''; return false; }
+        if (!S.nut) { say('먼저 위에서 영양소를 골라요'); return false; }
+        var p = pos(); if (Math.hypot(x - p.x, y - p.y) < 62) { if (S.anim < 1) return false; S.drag = { x: x, y: y }; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        for (var i = 0; i < 3; i++) if (Math.hypot(d.x - ST[i].x, d.y - ST[i].y) < 66) {
+          if (i === S.at) return;
+          if (i !== S.at + 1) { say(i > S.at ? '입 → 위 → 작은창자 순서로 지나요' : '음식은 거꾸로 가지 않아요'); return; }
+          S.at = i; S.anim = 0; S.msg = ''; return;
+        }
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        if (S.at >= 0 && S.anim < 1) {
+          S.anim = Math.min(1, S.anim + dt / (S.nut === 'fat' && S.at === 2 ? 3.4 : 1.8));
+          if (S.anim >= 1) { out.push('<b style="color:#ffd60a">' + NUT[S.nut].n + ' · ' + ST[S.at].n + '</b> ' + SAY[S.nut][S.at]); if (S.at === 2) done[S.nut] = 1; }
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var Q = window.AN2, i;
+        c.save(); c.translate(-20, 10); c.scale(.8, .8); Q.body(c, 0, 0, 1);
+        if (S.at >= 0) Q.glow(c, ST[S.at].k, .7 + .3 * Math.sin(S.t * 5));
+        if (S.at === 2 && S.anim < 1) { Q.juice(c, 'gall', (S.t % 1.2) / 1.2); Q.juice(c, 'panc', (S.t % 1.2) / 1.2); }
+        if (S.at === 0 && S.anim < 1) Q.juice(c, 'sal', (S.t % 1.2) / 1.2);
+        c.restore();
+        ST.forEach(function (s, i) {
+          if (S.nut && i === S.at + 1 && S.anim >= 1) { c.setLineDash([9, 8]); c.lineWidth = 4.5; c.strokeStyle = '#fff'; c.beginPath(); c.arc(s.x, s.y, 44 + 3 * Math.sin(S.t * 4), 0, TAU); c.stroke(); c.setLineDash([]); }
+          c.strokeStyle = '#cfe0ff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.lx, s.ly - 8); c.stroke();
+          var w = s.n.length > 2 ? 150 : 72; box(c, s.lx - w / 2, s.ly - 34, w, 46, 12, 'rgba(5,10,18,.95)', i === S.at ? '#ffd60a' : '#6f8aad', 2.5); T(c, s.n, s.lx, s.ly - 1, '#fff', 31, 'center', 900);
+        });
+        /* 영양소 고르기 */
+        PICK.forEach(function (p) { var on = S.nut === p.k; box(c, p.x, 24, 190, 84, 18, on ? '#0a66c2' : '#1c2d45', on ? '#fff' : '#6f8aad', 3); T(c, NUT[p.k].n, p.x + 95, 80, '#fff', 40, 'center', 900); if (done[p.k]) T(c, '✓', p.x + 168, 62, '#7cf29a', 34, 'center', 900); });
+        /* 돋보기 */
+        box(c, 476, 124, 624, 452, 24, '#14263a', '#8fb4dd', 3);
+        T(c, '크게 본 모형', 790, 164, '#cfe0ff', 28, 'center', 800);
+        var cx = 788, cy = 366;
+        if (!S.nut) { T(c, '영양소를 하나 골라', cx, 348, '#fff', 44, 'center', 900); T(c, '입부터 끌어 보내요', cx, 412, '#fff', 44, 'center', 900); }
+        else {
+          var at = S.at, a = S.anim;
+          if (S.nut === 'fat') fats(c, cx, cy - 22, 1.1, at === 2 ? Math.min(1, a / .45) : 0, at === 2 ? Math.max(0, (a - .55) / .45) : 0);
+          else {
+            var seq = S.nut === 'starch' ? [0, 1, 1, 2] : [0, 0, 1, 2];
+            chain(c, S.nut, cx, cy, S.nut ? 1.35 : 1, seq[Math.max(0, at)], seq[at + 1], at < 0 ? 1 : a, S.t);
+          }
+          if (S.nut === 'fat' && at === 2) T(c, a < .55 ? '① 쓸개즙: 작은 방울로 흩어져요' : '② 라이페이스: 분자가 분해돼요', cx, 552, '#ffd60a', 31, 'center', 900);
+          else if (S.nut === 'starch') T(c, '⬡ 는 포도당 한 개 크기의 조각', cx, 552, 'rgba(255,255,255,.65)', 25, 'center', 700);
+          else if (S.nut === 'protein') T(c, '○ 는 아미노산 한 개 크기의 조각', cx, 552, 'rgba(255,255,255,.65)', 25, 'center', 700);
+          else T(c, '꼬리 3개가 달린 지방 분자 3개', cx, 552, 'rgba(255,255,255,.65)', 25, 'center', 700);
+        }
+        /* 결과 */
+        box(c, 476, 592, 624, 148, 20, 'rgba(255,255,255,.06)', 'rgba(255,255,255,.22)', 2);
+        if (S.msg) T(c, S.msg, 788, 678, '#ff9d8f', 34, 'center', 900, 590);
+        else if (!S.nut) T(c, '녹말 · 단백질 · 지방을 차례로 해 봐요', 788, 678, '#cfe0ff', 32, 'center', 800, 590);
+        else if (S.at < 0) T(c, '동그라미를 끌어 「입」에 놓아요', 788, 678, '#fff', 34, 'center', 900, 590);
+        else if (S.anim < 1) T(c, ST[S.at].n + '에서 지켜봐요…', 788, 678, '#fff', 34, 'center', 900, 590);
+        else { var L = LINE[S.nut][S.at]; T(c, L[0], 788, 656, '#ffd60a', 38, 'center', 900, 596); T(c, L[1], 788, 712, '#fff', 30, 'center', 800, 596); }
+        /* 모형 구슬 */
+        if (S.nut) { var p = S.drag || pos(); if (!S.drag && S.at < 0) { box(c, 12, 118, 100, 40, 10, 'rgba(5,10,18,.9)'); T(c, '먹기 전', 62, 147, '#cfe0ff', 26, 'center', 800); } bead(c, p.x, p.y, S.nut); }
+      }
+    };
+  }
+
+  /* ================= 실험 2: 안쪽 벽의 모양과 흡수 ================= */
+  var X0 = 60, X1 = 1060, BASE = 450;
+  function wallY(x, fold) { return BASE - fold * 150 * Math.pow(.5 - .5 * Math.cos((x - X0) / (X1 - X0) * TAU * 4), 1.6); }
+  /* 벽 위의 점(길이 간격 d)과 법선, 전체 길이 */
+  function wallPts(fold, d) {
+    var o = [], acc = 0, next = d / 2, px = X0, py = wallY(X0, fold), x;
+    for (x = X0 + 2; x <= X1; x += 2) {
+      var y = wallY(x, fold), l = Math.hypot(x - px, y - py);
+      while (acc + l >= next) { var f = (next - acc) / l, nx = (y - py) / l, ny = -(x - px) / l; o.push([px + (x - px) * f, py + (y - py) * f, nx, ny]); next += d; }
+      acc += l; px = x; py = y;
+    }
+    return { p: o, len: acc };
+  }
+  function ratio(fold, vil) { var w = wallPts(fold, 20); return (w.len + w.p.length * 2 * 46 * vil) / (X1 - X0); }
+  function drawWall(c, fold, vil, t) {
+    var x, w = wallPts(fold, 20);
+    c.beginPath(); c.moveTo(X0, wallY(X0, fold)); for (x = X0; x <= X1; x += 4) c.lineTo(x, wallY(x, fold)); c.lineTo(X1, 500); c.lineTo(X0, 500); c.closePath();
+    c.fillStyle = '#c9645c'; c.fill();
+    if (vil > .02) w.p.forEach(function (q, i) {
+      var L = 46 * vil, bx = q[0], by = q[1], sway = Math.sin((t || 0) * 1.4 + i * .5) * 2 * vil, tx = bx + q[2] * L + sway, ty = by + q[3] * L;
+      c.lineCap = 'round'; c.strokeStyle = '#8a3f3c'; c.lineWidth = 15; c.beginPath(); c.moveTo(bx, by + 4); c.lineTo(tx, ty); c.stroke();
+      c.strokeStyle = '#f0a194'; c.lineWidth = 11; c.stroke();
+    });
+    c.beginPath(); for (x = X0; x <= X1; x += 4) { if (x === X0) c.moveTo(x, wallY(x, fold)); else c.lineTo(x, wallY(x, fold)); } c.strokeStyle = '#ffc0b0'; c.lineWidth = 5; c.stroke();
+    box(c, X0, 496, X1 - X0, 30, 6, '#8d4440'); T(c, '작은창자의 바깥쪽 벽', 560, 519, '#ffd9d0', 22, 'center', 700);
+  }
+  var SHAPE = function (f, v) { var a = f >= .35, b = v >= .35; return a && b ? '주름 + 돌기' : a ? '주름만' : b ? '돌기만' : '매끈한 벽'; };
+  function createFold() {
+    var S, out = [], done = {}, N = 60;
+    var SL = [{ k: 'fold', n: '벽 접기 (주름)', y: 612 }, { k: 'vil', n: '작은 돌기 세우기', y: 698 }], SX = 320, SW = 420, BTN = { x: 800, y: 586, w: 290, h: 148 };
+    function reset() { S = { fold: 0, vil: 0, drag: null, run: -1, res: null, t: 0 }; }
+    reset();
+    function set(k, x) { S[k] = Math.round(Math.max(0, Math.min(1, (x - SX) / SW)) * 20) / 20; S.run = -1; S.res = null; }
+    function targets() {
+      var w = wallPts(S.fold, 20), L = 46 * S.vil;
+      return w.p.map(function (q) { return [q[0] + q[2] * L * .7, q[1] + q[3] * L * .7]; });
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.run >= 0 && S.run < 1) return false;
+        for (var i = 0; i < 2; i++) if (x > SX - 40 && x < SX + SW + 40 && Math.abs(y - SL[i].y) < 40) { S.drag = SL[i].k; set(S.drag, x); return true; }
+        if (x >= BTN.x && x <= BTN.x + BTN.w && y >= BTN.y && y <= BTN.y + BTN.h) { S.run = 0; S.res = null; S.tg = targets(); S.r = ratio(S.fold, S.vil); S.abs = Math.min(56, Math.round(S.r * 6)); }
+        return false;
+      },
+      move: function (x) { if (S.drag) set(S.drag, x); },
+      up: function () { S.drag = null; },
+      step: function (dt) {
+        S.t += dt;
+        if (S.run >= 0 && S.run < 1) { S.run = Math.min(1, S.run + dt / 4.5); if (S.run >= 1) { var nm = SHAPE(S.fold, S.vil); S.res = { r: S.r, a: S.abs, n: nm }; done[nm] = 1; out.push('<b style="color:#ffd60a">' + nm + '</b> 닿는 길이 약 ' + S.r.toFixed(1) + '배 · 흡수 <b>' + S.abs + '</b> / ' + N); } }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, X0 - 20, 70, X1 - X0 + 40, 470, 22, '#1b2130');
+        T(c, '창자 속 (잘라 본 모형) · 영양소 →', 70, 112, '#cfe0ff', 28, 'left', 800);
+        drawWall(c, S.fold, S.vil, S.t);
+        /* 영양소 알갱이 */
+        var r = A().rnd(7), i, run = S.run;
+        for (i = 0; i < N; i++) {
+          var y = 138 + r() * 120, x0 = 80 + r() * 300, d = r(), x, yy = y, al = 1, hit = run >= 0 && (i * 37) % N < S.abs;
+          if (run < 0) { x = 76 + (i % 12) * 24; yy = 140 + Math.floor(i / 12) * 24 + Math.sin(S.t * 2 + i) * 2; }
+          else {
+            x = 76 + (i % 12) * 24 + Math.min(1, run * 1.4) * (600 * d + 40);
+            if (hit) { var tg = S.tg[Math.floor((x - X0) / (X1 - X0) * S.tg.length) % S.tg.length] || S.tg[0], e = ease((run - .25 - d * .35) / .4); var sx = x; x = sx + (tg[0] - sx) * e; yy = 140 + Math.floor(i / 12) * 24 + (tg[1] - (140 + Math.floor(i / 12) * 24)) * e; if (e >= 1) { x = tg[0]; yy = tg[1] + (run > .9 ? (run - .9) * 120 : 0); al = .95; } }
+            else { x += run * 260; yy = 140 + Math.floor(i / 12) * 24 + Math.sin(S.t * 2 + i) * 4; if (x > X1) al = Math.max(0, 1 - (x - X1) / 60); }
+          }
+          c.globalAlpha = al; A().el(c, x, yy, 7.5, 7.5, 0, '#8effb4', '#14452a', 2); c.globalAlpha = 1;
+        }
+        SL.forEach(function (s) {
+          var v = S[s.k]; T(c, s.n, 40, s.y + 10, '#fff', 30, 'left', 900, 250);
+          box(c, SX, s.y - 8, SW, 16, 8, '#2c3a4e'); box(c, SX, s.y - 8, SW * v + 1, 16, 8, '#0a84ff');
+          A().el(c, SX + SW * v, s.y, 26, 26, 0, '#fff', '#0a66c2', 5);
+        });
+        var busy = S.run >= 0 && S.run < 1;
+        box(c, BTN.x, BTN.y, BTN.w, BTN.h, 22, busy ? '#2c3a4e' : '#0a66c2', '#fff', 3);
+        T(c, busy ? '흐르는 중…' : '영양소', BTN.x + 145, BTN.y + (busy ? 88 : 62), '#fff', 40, 'center', 900); if (!busy) T(c, '흘려보내기', BTN.x + 145, BTN.y + 114, '#fff', 40, 'center', 900);
+        if (S.res) { box(c, 570, 82, 480, 122, 18, 'rgba(5,10,18,.95)', '#ffd60a', 3); T(c, '닿는 길이: 매끈한 벽의 약 ' + S.res.r.toFixed(1) + '배', 810, 132, '#fff', 29, 'center', 800, 456); T(c, '같은 시간 흡수 ' + S.res.a + ' / ' + N, 810, 182, '#ffd60a', 36, 'center', 900, 456); }
+      }
+    };
+  }
+
+  window.AN3 = { chain: chain, fats: fats, fat: fat, drawWall: drawWall, ratio: ratio, createPath: createPath, createFold: createFold };
+})();
+
+/* 동물과 에너지 3차시 「작게, 그리고 몸속으로」 · 장면 그림과 실험 연결
+   실험: an3-core.js 의 AN3.createPath · createFold (그림 도구는 AN1, 몸 그림은 AN2.body).
+   과학 약속: 표지·도입에는 분해 결과를 그리지 않는다. 정답 이름표는 번호 빈칸이 열린 뒤에 나온다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-path','#ptCv','#ptLog','#ptRe',function(){return AN3.createPath()});
+bindLab('sc-fold','#fdCv','#fdLog','#fdRe',function(){return AN3.createFold()});
+}catch(e){console.error(e)}
+
+try{
+var TAU=6.28318,P=AN1,Q=AN2,M=AN3,T=P.T,bx=P.box,lg=P.lg,el=P.el;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
+}
+function pill(c,s,x,y,col,px){c.font='800 '+px+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+30,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,px])[1]);c.fillStyle='rgba(5,10,18,.92)';rr(c,x-w/2,y-z*1.05,w,z*1.5,12);c.fill();c.fillStyle=col;c.textAlign='center';c.fillText(s,x,y)}
+/* 지금 설명하는 칸만 밝게 */
+function panelBox(c,x,y,w,h,on,col,t){bx(c,x,y,w,h,22,on?'#1b2f47':'#121d2b',on?col:'rgba(255,255,255,.14)',on?5:2);if(on){c.save();c.globalAlpha=.3+.3*Math.sin(t*3);bx(c,x-6,y-6,w+12,h+12,26,null,col,4);c.restore()}}
+function dim(c,x,y,w,h){bx(c,x,y,w,h,22,'rgba(8,13,22,.55)')}
+
+/* 녹말 = 포도당이 길게 이어진 모형(육각형) */
+function hexa(c,x,y,r,col){c.beginPath();for(var i=0;i<6;i++){var a=i*TAU/6;if(i)c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);else c.moveTo(x+r,y)}c.closePath();c.fillStyle=col||'#ffe9a8';c.fill();c.strokeStyle='#8a6a20';c.lineWidth=2.5;c.stroke()}
+function chain(c,x,y,n,r,t,col){var pts=[],i;for(i=0;i<n;i++)pts.push([x+i*r*2.05,y+Math.sin(i*.8+(t||0))*r*.5]);c.strokeStyle='#8a6a20';c.lineWidth=5;c.beginPath();pts.forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1])});c.stroke();pts.forEach(function(p){hexa(c,p[0],p[1],r,col)});return pts}
+
+
+/* 그림 도구: 포도당 사탕 · 돋보기 */
+function candy(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);el(c,0,4,110,16,0,'rgba(0,0,0,.35)');
+  [[-52,-34,-.25],[34,-30,.18],[-6,-82,.05]].forEach(function(v){c.save();c.translate(v[0],v[1]);c.rotate(v[2]);bx(c,-40,-30,80,60,18,lg(c,-40,-30,40,30,[[0,'#ffffff'],[.55,'#eef4f8'],[1,'#b9cad6']]),'#8fa3b3',2);bx(c,-26,-20,40,14,7,'rgba(255,255,255,.9)');c.restore()});c.restore()}
+function glass(c,x,y,r){c.strokeStyle='#6b4a2b';c.lineWidth=r*.22;c.lineCap='round';c.beginPath();c.moveTo(x+r*.72,y+r*.72);c.lineTo(x+r*1.6,y+r*1.6);c.stroke();el(c,x,y,r,r,0,null,'#dfe8f0',r*.12)}
+
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#2c2338'],[1,'#121a28']]);c.fillRect(0,0,W,H);
+  c.fillStyle=lg(c,0,350,0,400,[[0,'#c99b6a'],[1,'#7a5433']]);c.fillRect(0,350,W,44);
+  P.riceBall(c,300,352,1.5);candy(c,820,348,1.5);
+  pill(c,'주먹밥',300,450,'#ffe9a8',38);pill(c,'포도당 사탕',820,450,'#fff',38);
+  if(s>=1){pill(c,'녹말',300,520,'#ffd60a',36);pill(c,'포도당',820,520,'#ffd60a',36)}
+  if(s>=2){bx(c,60,560,1000,170,24,'rgba(255,255,255,.06)','rgba(255,255,255,.22)',2);M.chain(c,'starch',330,628,.95,0,0,0,t);M.chain(c,'starch',810,622,.38,2,2,1,t);T(c,'녹말은 큰 물질',330,712,'#cfe0ff',28);T(c,'포도당은 작은 물질',810,712,'#cfe0ff',28)}
+  if(s>=3){bx(c,0,0,W,H,0,'rgba(6,10,16,.94)');P.riceBall(c,330,420,1.5);candy(c,790,416,1.5);T(c,'몸속에 들어가기까지',560,560,'#fff',58,'center',900);T(c,'거치는 일이 같을까?',560,660,'#ffd60a',58,'center',900)}
+});
+
+/* 개념 0: 소화액이 나오는 곳 */
+concept('sc-c0','#c0Cv',function(c,W,H,s,t){
+  var K=.84,a=.7+.3*Math.sin(t*4);
+  c.save();c.translate(10,0);c.scale(K,K);Q.body(c,0,0,1);
+  if(s===1){Q.glow(c,'sto',a)}
+  if(s===2){['liver','gall'].forEach(function(k){Q.glow(c,k,a);Q.juice(c,k,(t*.45)%1)})}
+  if(s===3){Q.glow(c,'panc',a);Q.juice(c,'panc',(t*.45)%1)}
+  if(s>=4){Q.glow(c,'small',a)}
+  c.restore();
+  function card(y,name,what,col,on){bx(c,610,y,480,126,20,on?'#1b2f47':'#121d2b',on?col:'rgba(255,255,255,.14)',on?5:2);T(c,name,850,y+52,on?col:'#8b95a3',38,'center',900);T(c,what,850,y+102,on?'#fff':'#8b95a3',32,'center',800,450)}
+  if(s>=1)card(60,'위','위액 (염산 포함)','#ffd60a',s===1);
+  if(s>=2)card(210,'간 → 쓸개','쓸개즙','#7cf29a',s===2);
+  if(s>=3)card(360,'이자','이자액','#9fd3ff',s===3);
+  if(s>=4)card(510,'작은창자','벽에도 효소가 있어요','#ffe9a8',true);
+  if(!s){T(c,'액이 나오는 곳을 찾아요',850,390,'#cfe0ff',40)}
+});
+
+/* 개념 1: 세 영양소 × 세 곳 */
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#173049'],[1,'#101c2b']]);c.fillRect(0,0,W,H);
+  ['녹말','단백질','지방'].forEach(function(n,i){var x=20+i*365,on=s===i+1||s>=4,see=s>=i+1;
+    bx(c,x,20,350,720,22,on?'#1b2f47':'#121d2b',on?['#ffd60a','#ff9d8f','#9fd3ff'][i]:'rgba(255,255,255,.14)',on?4:2);
+    T(c,n,x+175,80,'#fff',44,'center',900);
+    var cx=x+175;
+    if(i===0){M.chain(c,'starch',cx,200,.82,0,0,0,t);if(see){M.chain(c,'starch',cx,590,.82,2,2,1,t)}}
+    else if(i===1){M.chain(c,'protein',cx,200,.82,0,0,0,t);if(see){M.chain(c,'protein',cx,590,.82,2,2,1,t)}}
+    else{M.fats(c,cx,215,.8,0,0);if(see){M.fats(c,cx,578,.6,1,1)}}
+    if(see){c.fillStyle='#fff';c.fillRect(cx-9,330,18,52);c.beginPath();c.moveTo(cx,422);c.lineTo(cx-28,380);c.lineTo(cx+28,380);c.fill();
+      var lab=i===0?'입 · 작은창자':i===1?'위 · 작은창자':'작은창자';pill(c,lab,cx,468,'#cfe0ff',30);
+      var res=i===0?'포도당':i===1?(ok(2)?'아미노산':'?'):'지방산 · 모노글리세리드';T(c,res,cx,716,'#ffd60a',i===2?29:40,'center',900,330)}
+    else{T(c,'?',cx,520,'rgba(255,255,255,.4)',90,'center',900)}
+  });
+});
+
+/* 개념 2: 주름 → 돌기 → 돌기 속 */
+function villus(c,x,y,h,w,t,inner){
+  c.beginPath();c.moveTo(x-w,y);c.bezierCurveTo(x-w,y-h*.55,x-w*.92,y-h,x,y-h);c.bezierCurveTo(x+w*.92,y-h,x+w,y-h*.55,x+w,y);c.closePath();
+  c.fillStyle=lg(c,x-w,0,x+w,0,[[0,'#d9776d'],[.4,'#f7b4a6'],[1,'#c4635b']]);c.fill();c.strokeStyle='#7e3b36';c.lineWidth=3;c.stroke();
+  if(!inner)return;
+  /* 겉의 세포 한 겹 */
+  c.strokeStyle='rgba(126,59,54,.5)';c.lineWidth=2;var i;
+  for(i=1;i<9;i++){var yy=y-h*.66*i/9;c.beginPath();c.moveTo(x-w,yy);c.lineTo(x-w+22,yy);c.moveTo(x+w,yy);c.lineTo(x+w-22,yy);c.stroke()}
+  c.beginPath();c.moveTo(x-w+22,y);c.bezierCurveTo(x-w+22,y-h*.9,x+w-22,y-h*.9,x+w-22,y);c.strokeStyle='rgba(126,59,54,.55)';c.lineWidth=2.5;c.stroke();
+  /* 암죽관 */
+  c.lineCap='round';c.strokeStyle='#6b7a2a';c.lineWidth=30;c.beginPath();c.moveTo(x,y+40);c.lineTo(x,y-h*.62);c.stroke();c.strokeStyle='#e9f2a8';c.lineWidth=22;c.stroke();
+  /* 모세혈관 그물 */
+  function vessel(dir,col){c.strokeStyle=col;c.lineWidth=8;c.beginPath();c.moveTo(x+dir*w*.42,y+40);c.bezierCurveTo(x+dir*w*.5,y-h*.4,x+dir*w*.5,y-h*.72,x,y-h*.76);c.stroke();
+    c.lineWidth=4;for(var k=1;k<5;k++){var yy=y-h*.15*k;c.beginPath();c.moveTo(x+dir*w*.44,yy);c.quadraticCurveTo(x+dir*w*.2,yy-28,x+dir*16,yy-8);c.stroke()}}
+  vessel(-1,'#d6453d');vessel(1,'#7a4a9a');
+  /* 흡수되어 올라타는 알갱이 */
+  for(i=0;i<6;i++){var f=(t*.22+i/6)%1,side=i%2?1:-1,px=f<.5?x+side*(w+40-f*2*(w*.55+40)):x+side*w*.45,py=f<.5?y-h*(.2+(i%3)*.18):y-h*(.2+(i%3)*.18)+(f-.5)*2*h*.4;el(c,px,py,9,9,0,'#8effb4','#14452a',2)}
+}
+function folds(c,x,y,w,h,t,hl){
+  bx(c,x,y,w,h,20,'#8d4440','#5a2826',4);
+  c.save();c.beginPath();c.roundRect(x,y,w,h,20);c.clip();c.fillStyle='#2a1720';c.fillRect(x,y+34,w,h-68);
+  [y+34,y+h-34].forEach(function(base,side){var d=side?-1:1,i;for(i=0;i<5;i++){var cx=x+26+i*(w-52)/4;c.beginPath();c.moveTo(cx-30,base);c.bezierCurveTo(cx-20,base+d*h*.36,cx+20,base+d*h*.36,cx+30,base);c.closePath();c.fillStyle='#e8958a';c.fill();c.strokeStyle='#ffc6b8';c.lineWidth=5;c.setLineDash(hl?[2,7]:[]);c.stroke();c.setLineDash([])}});
+  c.restore();
+}
+concept('sc-c2','#c2Cv',function(c,W,H,s,t,ok){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#173049'],[1,'#101c2b']]);c.fillRect(0,0,W,H);
+  T(c,'작은창자를 잘라 연 모형',270,50,'#cfe0ff',29);
+  folds(c,40,80,460,260,t,s>=2);
+  if(s>=2){c.strokeStyle='#ffd60a';c.lineWidth=4;c.beginPath();c.arc(270,306,42,0,TAU);c.stroke();c.setLineDash([9,8]);c.beginPath();c.moveTo(232,326);c.lineTo(60,430);c.moveTo(308,326);c.lineTo(480,430);c.stroke();c.setLineDash([]);
+    bx(c,40,430,460,300,20,'#22141c','#ffd60a',3);c.save();c.beginPath();c.roundRect(40,430,460,300,20);c.clip();var i;for(i=0;i<7;i++)villus(c,76+i*66,710,150+(i%3)*24,27,t,false);c.fillStyle='#c4635b';c.fillRect(40,704,460,30);c.restore();
+    pill(c,ok(4)?'융털':'?',270,480,'#ffd60a',40)}
+  if(s>=3){pill(c,ok(5)?'표면적 넓어짐':'닿는 ? 가 넓어짐',270,390,'#9fd3ff',34)}
+  if(s>=1&&s<4){var k;for(k=0;k<8;k++){var f=(t*.12+k/8)%1;el(c,50+f*440,190+Math.sin(k*2+t)*26,10,10,0,'#8effb4','#14452a',2)}}
+  if(s>=4){bx(c,530,20,570,720,22,'#1b2130','#7cf29a',3);villus(c,815,640,520,150,t,true);
+    pill(c,'암죽관',815,92,'#e9f2a8',34);c.strokeStyle='#e9f2a8';c.lineWidth=3;c.beginPath();c.moveTo(815,108);c.lineTo(815,330);c.stroke();
+    pill(c,'모세혈관',640,706,'#ff9d8f',34);c.strokeStyle='#ff9d8f';c.beginPath();c.moveTo(690,672);c.lineTo(745,600);c.stroke();pill(c,'세포 한 겹',1010,706,'#ffc6b8',30);c.strokeStyle='#ffc6b8';c.beginPath();c.moveTo(1000,672);c.lineTo(960,540);c.stroke()}
+  else if(s===1){pill(c,'영양소가 지나가는 길',815,210,'#8effb4',40);pill(c,'벽을 지나야 몸속',815,300,'#ffd60a',40)}
+  else if(s>=2){T(c,'돌기가 빽빽해요',815,400,'#cfe0ff',42);T(c,'벽을 덮고 있어요',815,462,'#cfe0ff',42)}
+  if(s>=5){bx(c,936,34,156,150,16,'rgba(5,10,18,.95)','#ffe9a8',3);T(c,'큰창자',1014,82,'#ffe9a8',31);T(c,'주로',1014,124,'#fff',29);T(c,'물 흡수',1014,164,'#fff',29,'center',800,140)}
+});
+
+/* 표지: 식탁 위 먹을거리와 돋보기 (분해 결과는 그리지 않음) */
+COVER=function(c,W,H,t){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#1f2a3d'],[.55,'#3b3346'],[1,'#2a1f1c']]);c.fillRect(0,0,W,H);
+  var i;c.fillStyle='rgba(255,255,255,.03)';for(i=0;i<16;i++)c.fillRect(i*130,0,60,520);
+  c.fillStyle=P.rg(c,1350,220,30,900,[[0,'rgba(255,224,165,.45)'],[1,'rgba(255,224,165,0)']]);c.fillRect(0,0,W,H);
+  c.fillStyle=lg(c,0,520,0,H,[[0,'#c28d5a'],[.5,'#9c683a'],[1,'#5f3f22']]);c.fillRect(0,520,W,H-520);
+  var r=P.rnd(12);c.strokeStyle='rgba(80,45,18,.3)';c.lineWidth=2;for(i=0;i<46;i++){var y=528+r()*540,x=r()*W;c.beginPath();c.moveTo(x-200,y);c.bezierCurveTo(x-60,y-8,x+80,y+8,x+220,y);c.stroke()}
+  function plate(x,y,w){el(c,x,y+16,w,w*.19,0,'rgba(0,0,0,.3)');el(c,x,y,w,w*.19,0,'#e9eef4','#8b97a6',4);el(c,x,y-3,w*.76,w*.13,0,'#f8fafc','#c3ccd6',2)}
+  plate(1180,640,200);plate(1610,650,210);plate(1420,510,190);
+  P.riceBall(c,1180,640,1.45);P.boiledEgg(c,1610,652,1.35);P.nuts(c,1352,512,1.15);candy(c,1500,512,.95);
+  /* 천천히 옮겨 다니는 돋보기: 속은 크게 본 음식 결 */
+  var gx=1390+Math.sin(t*.35)*250,gy=470+Math.sin(t*.7)*60;
+  c.save();c.beginPath();c.arc(gx,gy,112,0,TAU);c.clip();c.fillStyle='rgba(20,28,40,.25)';c.fillRect(gx-120,gy-120,240,240);
+  c.translate(gx,gy);c.scale(1.7,1.7);c.translate(-gx,-gy);P.riceBall(c,1180,640,1.45);P.boiledEgg(c,1610,652,1.35);P.nuts(c,1352,512,1.15);candy(c,1500,512,.95);c.restore();
+  glass(c,gx,gy,112);
+  c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(8,8,12,.7)'],[.42,'rgba(8,8,12,.3)'],[.58,'rgba(8,8,12,0)']]);c.fillRect(0,0,W,H);
+};
+function endBg(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d2f45');g.addColorStop(1,'#0b121c');c.fillStyle=g;c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg(c,w,h);var i=Math.floor(t/1.6)%3,K=.34;c.save();c.translate(0,-4);c.scale(K,K);Q.body(c,0,0,1);(i===0?['mouth','small']:i===1?['sto','small']:['small']).forEach(function(k){Q.glow(c,k,1)});c.restore();
+    ['녹말','단백질','지방'].forEach(function(n,k){var y=84+k*78,on=k===i;bx(c,270,y-40,200,56,12,on?'#6b5200':'#1b2a3e',on?'#ffd60a':'rgba(255,255,255,.25)',2);T(c,n,370,y,'#fff',34)})},
+  function(c,w,h,t){endBg(c,w,h);var p=Math.min(1,(t%5)/3);M.chain(c,'starch',130,82,.55,0,2,p,t);M.chain(c,'protein',372,82,.55,0,2,p,t);M.fats(c,130,208,.55,p,Math.max(0,(p-.5)*2));
+    T(c,'포도당',130,160,'#ffd60a',29);T(c,'아미노산',372,160,'#ffd60a',29);T(c,'지방산 ·',372,220,'#ffd60a',30);T(c,'모노글리세리드',372,262,'#ffd60a',28,'center',800,220)},
+  function(c,w,h,t){endBg(c,w,h);var i;c.save();c.beginPath();c.rect(0,0,w,h);c.clip();for(i=0;i<6;i++)villus(c,50+i*80,270,150+(i%2)*40,30,t,false);c.fillStyle='#c4635b';c.fillRect(0,266,w,34);for(i=0;i<10;i++){var f=(t*.18+i/10)%1;el(c,f*w,50+(i%3)*26+Math.sin(t+i)*8,8,8,0,'#8effb4','#14452a',2)}c.restore()}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="animal-games.js?v=20261224j1"></script>
+<script src="../../coverfx.js?v=20261224j1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261224j1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

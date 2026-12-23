@@ -1212,17 +1212,19 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261224i1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261224j1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return AN_LOAD[k];
 }
-const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => loadAn(k)).then(() => window['AN' + k]));
+const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
 
 export const SIMS = {
   'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
+  'sim-an-path': anSim(3, 'createPath', '영양소를 고르고, 구슬을 끌어 입 → 위 → 작은창자에 차례로 놓아요. 녹말·단백질·지방을 모두 해요.'),
+  'sim-an-fold': anSim(3, 'createFold', '아래 손잡이로 벽을 접고 돌기를 세운 뒤 [영양소 흘려보내기]를 눌러요. 서로 다른 모양 세 가지를 견줘요.'),
   'sim-an-route': anSim(2, 'createRoute', '주먹밥을 끌어 입부터 길을 따라가고, 옆의 기관도 눌러 액이 가는 곳을 봐요. 여섯 곳 넘게 해요.'),
   'sim-an-saliva': anSim(2, 'createSaliva', '[보안경·장갑] → 가설 → 증류수·침 희석액 넣기 → 35~40 ℃ → 녹말 검출 → 당 검출 → 80~90 ℃ 순서로 끌어 실험해요.'),
   'sim-an-sugar': anSim(1, 'createSugar', '[보안경·장갑 착용] 뒤에 베네딕트 용액을 시험관에 끌어 넣고, 시험관을 뜨거운 물에 끌어 담가요. 네 개를 모두 해요.'),
