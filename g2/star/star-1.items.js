@@ -1,5 +1,5 @@
 // 별과 우주 1차시 「닿지 않는 별까지의 거리」에서 학생 기기로 보내는 활동과 정답 (g2/star/tools/build_star.py 가 g2/star/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224u1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261224v1';
 
 export const LESSON_ID = 'star-1';
 export const LESSON_TITLE = '별과 우주 1차시 · 닿지 않는 별까지의 거리';

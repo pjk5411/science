@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>별과 우주 3차시 · 겉보기 등급과 절대 등급</title>
+<meta name="lesson" content="star-3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 별과 우주 단원 3차시 · g2/star/tools/build_star.py 가 만든 파일이에요. 고칠 때는 g2/star/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 3차시 별의 밝기 등급">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅷ. 별과 우주 · 3차시</div>
+    <div style="font-size:108px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">별에 붙이는<br>밝기 번호표</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">밤하늘 별의 밝기를 숫자로 적는다면, 어떤 규칙으로 적어야 할까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">별마다 밝기가 달라 보여요. 이 밝기를 누구나 똑같이 알아듣게 숫자로 적으려면 어떻게 해야 할까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">별의 등급은 숫자가 클수록 밝은 별이다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">1등급 별은 6등급 별보다 약 100배 밝다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">눈에 더 밝게 보이는 별이 실제로도 항상 더 밝은 별이다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">별의 등급에는 0보다 작은 값도 있다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">별의 밝기를 숫자로 어떻게 나타내고, 그 숫자로 무엇을 알 수 있을까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">별의 등급과 밝기의 관계를 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">두 가지 등급을 견주어 별까지의 거리를 비교할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 별의 밝기를 숫자로 어떻게 나타내고, 그 숫자로 무엇을 알 수 있을까? (1단계) 첫째, 별의 등급과 밝기의 관계를 설명할 수 있다. (2단계) 둘째, 두 가지 등급을 견주어 별까지의 거리를 비교할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+<section class="scene s-dark" id="sc-look" data-title="3 · 도입 · 별에 숫자 붙이기" data-sec="3">
+  <div class="head"><div class="tag">3 도입</div><h1>"밝다"를 숫자로 말한다면?</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 말로 하면</b> 지아는 "꽤 밝아", 도윤이는 "조금 밝아". 같은 별인데 말이 달라요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">② 숫자로 정하면</b> 누구나 같은 뜻으로 견줄 수 있어요. 별의 밝기를 나타내는 숫자를 <b>등급</b>이라고 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">③ 질문</b> 밝은 별에는 어떤 숫자를 붙였을까? 숫자 하나 차이는 밝기가 몇 배일까?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">별 가, 나, 다는 가상의 별이에요. 번짐의 크기는 별의 실제 크기가 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 말로만 하면 사람마다 달라요. (2단계) 그래서 숫자를 정해요. (3단계) 어떤 규칙일지 생각해 보고 넘어가요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="3 · 예상하기 · 어떻게 정했을까" data-sec="3" data-push="predict-star3">
+  <div class="head"><div class="tag">3 별의 밝기 등급 · 예상하기</div><h1>어떻게 정했을까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">더 밝은 별에 붙인 등급 숫자는?</span><span class="qa acc" style="font-size:34px">더 작은 숫자</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">1등급 별은 6등급 별보다 약 몇 배 밝을까?</span><span class="qa acc" style="font-size:34px">100배</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">눈에 더 밝게 보이면 실제로도 더 밝은 별일까?</span><span class="qa acc" style="font-size:34px">아닐 수도 있다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 맞히지 않아도 괜찮아요. 하나씩 확인해요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-ladder" data-title="3 · 탐구 · 등급 눈금" data-sec="3" data-push="sim-ladder">
+  <div class="head"><div class="tag">3 탐구</div><h1>숫자 한 칸의 비밀</h1></div>
+  <canvas id="ldCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>별</b>을 끌어 등급을 정해요.<br>② <b>빛 모으기</b>를 눌러요.<br>③ 6, 5, 4… 차례로 견줘요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="ldRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="ldClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="ldLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">1등급은 6등급의 몇 배인가요? 한 칸마다 더해지나요, 곱해지나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 6등급에서 한 칸씩 위로 올리며 눌러 봐요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">점의 개수는 빛의 양을 견주는 모형이에요. 개수는 어림한 값이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">6, 5, 4등급을 차례로 눌러 1, 2.5, 6.3개를 확인하고, 1등급까지 가 보게 해요. 0, −1등급도 눌러 봐요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="3 · 개념 · 등급과 밝기" data-sec="3">
+  <div class="head"><div class="tag">3 개념</div><h1>등급 숫자를 읽는 법</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 방향</b> 등급 숫자가 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">1</i><b class="ans">작을</b></span>수록</span> 밝은 별이에요. 1등급 별은 6등급 별보다 약 100배 밝아요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">② 한 칸</b> 1등급 차이마다 밝기는 약 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">2.5</b></span>배</span>예요. 5칸을 곱하면 약 100배가 돼요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">③ 넓히기</b> 1등급보다 밝으면 0등급, −1등급… 처럼 써요. 6등급보다 어두운 별은 7, 8등급… 이에요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">6등급보다 어두운 별은 맨눈으로 보기 어려워 망원경이 필요해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 작을수록 밝아요. (2단계) 더하는 것이 아니라 곱해요. 2등급 차는 5배가 아니라 약 6.3배예요. (3단계) 0과 음수.</div>
+</section>
+<section class="scene s-dark" id="sc-shift" data-title="3 · 탐구 · 10 pc에 세워 보기" data-sec="3" data-push="sim-shift">
+  <div class="head"><div class="tag">3 탐구</div><h1>같은 거리에 세워 볼까?</h1></div>
+  <canvas id="shCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 별을 고르고 <b>밝기 재기</b>.<br>② 별을 <b>10 pc 자리</b>로 끌어요.<br>③ 다시 <b>밝기 재기</b>.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="shRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="shClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="shLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">10 pc보다 가깝던 별을 10 pc로 옮기면 숫자가 어떻게 됐나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 2차시처럼, 멀어지면 같은 별도 어둡게 보여요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">별을 옮기는 것은 생각 속 실험이에요. 값은 어림이고, 베텔게우스는 밝기가 변하며 거리 측정값도 차이가 커요. 태양은 맨눈으로 보지 않아요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태양부터 해 봐요. 지금은 −26.7등급이지만 10 pc에 놓으면 4.8등급의 평범한 별이에요. 1 pc는 약 3.26광년이에요.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="3 · 개념 · 두 가지 등급" data-sec="3">
+  <div class="head"><div class="tag">3 개념</div><h1>등급이 두 가지인 까닭</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 지금 자리</b> 거리를 따지지 않고 눈에 보이는 밝기로 매긴 것이 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">3</i><b class="ans">겉보기 등급</b></span></span>이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">② 같은 거리</b> 별이 10 pc(약 32.6광년)에 있다고 했을 때의 등급은 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">4</i><b class="ans">절대 등급</b></span></span>이에요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">③ 견주기</b> 거리가 같으면 거리 탓이 없어져요. 그래서 별이 실제로 내는 밝기를 견줄 수 있어요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">중간에 빛을 막거나 흡수하는 것이 없다고 보고 따져요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 눈에 보이는 대로. (2단계) 모두 10 pc에 세웠다고 생각해요. (3단계) 그러면 실제 밝기를 견줄 수 있어요.</div>
+</section>
+<section class="scene s-dark" id="sc-zone" data-title="3 · 탐구 · 별은 어디에?" data-sec="3" data-push="sim-zone">
+  <div class="head"><div class="tag">3 탐구</div><h1>두 숫자로 거리를 가려내요</h1></div>
+  <canvas id="znCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 별 카드의 두 등급을 읽어요.<br>② 알맞은 거리에 <b>끌어 놓아요</b>.<br>③ <b>확인하기</b>를 눌러요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="znRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="znClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="znLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">별 라는 어둡게 보이는데도 왜 그 자리일까요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 10 pc로 옮겼을 때 숫자가 커지면 어두워진 거예요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">별 가~라는 가상의 별이에요. 그림의 거리는 실제 비율이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">한 별씩 까닭을 말하게 해요. 별 라처럼 어둡게 보이는 별도 가까이 있을 수 있어요.</div>
+</section>
+<section class="scene s-dark" id="sc-c3" data-title="3 · 개념 · 등급으로 거리 견주기" data-sec="3">
+  <div class="head"><div class="tag">3 개념</div><h1>두 등급을 견주면?</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 겉보기 &lt; 절대</b> 겉보기 등급 숫자가 더 작으면 10 pc보다 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">5</i><b class="ans">가까이</b></span></span> 있는 별이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">② 겉보기 = 절대</b> 두 숫자가 같으면 10 pc 거리에 있는 별이에요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 겉보기 &gt; 절대</b> 겉보기 등급 숫자가 더 크면 10 pc보다 먼 별이에요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffe9a8">④ 조심</b> 겉보기 등급 하나만으로는 거리를 알 수 없어요. 두 등급을 함께 봐요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">부등호는 등급 「숫자」의 크기를 견준 것이에요. 밝기의 크기는 그 반대예요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1~3단계) 세 경우. (4단계) 밝게 보인다고 가까운 것이 아니에요.</div>
+</section>
+
+<!-- ============ 확인 문제 · q-ratio ============ -->
+<section class="scene s-dark" id="sc-q-ratio" data-title="3 · 문제로 확인하기 · 등급 차이와 밝기" data-sec="3" data-push="q-ratio">
+  <div class="head"><div class="tag">확인 문제</div><h1>몇 배일까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">2등급 별은 4등급 별보다 약 몇 배 밝을까?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 2배<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 5배<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 약 6.3배<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 약 40배<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">2등급 차이예요. 한 칸에 약 2.5배씩이므로 2.5×2.5, 약 6.3배가 돼요. 더하는 것이 아니라 곱해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">몇 등급 차이인지 먼저 세게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-two ============ -->
+<section class="scene s-dark" id="sc-q-two" data-title="3 · 문제로 확인하기 · 두 별 견주기" data-sec="3" data-push="q-two">
+  <div class="head"><div class="tag">확인 문제</div><h1>같게 보이는 두 별</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">별 가는 겉보기 1등급, 절대 −4등급이고 별 나는 겉보기 1등급, 절대 5등급이다. 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 눈에 가가 나보다 밝게 보인다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 나가 실제로 더 밝은 별이다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 가가 실제로 더 밝고, 더 멀리 있다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 두 별까지의 거리는 같다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">겉보기 등급이 같으니 눈에는 똑같이 보여요. 절대 등급이 작은 가가 실제로 더 밝아요. 그런데도 같게 보이니 가가 더 멀어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">겉보기와 절대를 하나씩 따로 읽게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-dist ============ -->
+<section class="scene s-dark" id="sc-q-dist" data-title="3 · 문제로 확인하기 · 거리 비교" data-sec="3" data-push="q-dist" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 별이 10 pc보다 멀까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">겉보기 등급과 절대 등급이 다음과 같은 별 가운데, 10 pc보다 멀리 있는 별은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 겉보기 −1.5, 절대 1.4<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 겉보기 1.1, 절대 1.1<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 겉보기 2.0, 절대 −3.6<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 겉보기 0.0, 절대 0.6<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">겉보기 등급 숫자가 절대 등급보다 크면 10 pc보다 멀어요. 2.0은 −3.6보다 큰 수예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">음수의 크기 비교를 함께 확인해요. ①은 시리우스, ③은 북극성의 어림값이에요.</div>
+</section>
+
+
+<!-- ============ 게임 · 수배 중인 별 X ============ -->
+<section class="scene s-black" id="sc-game" data-title="3 · 게임 수배 중인 별 X" data-sec="3" data-tries="1,2,3" data-game="wanted">
+  <div class="head"><div class="tag">3 별의 밝기 등급 · 게임</div><h1><span class="mtag">GAME</span>수배 중인 별 X</h1></div>
+  <div class="abs nonav gm" data-game="wanted" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 용의 별 네 개 가운데 별 X를 찾아요. 단서 카드는 필요한 것만 열어요. 적게 열고 맞힐수록 점수가 높아요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="3 · 서술 · 도전" data-sec="3">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">태양은 하늘에서 가장 밝게 보이는데, 태양의 절대 등급은 약 4.8이다. 두 사실이 모두 맞는 까닭을 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">겉보기 등급은 눈에 보이는 밝기라서, 아주 가까운 태양은 가장 밝게 보여요. 절대 등급은 10 pc에 놓았다고 한 값이라, 그 거리에서 태양은 4.8등급의 그리 밝지 않은 별이에요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">겉보기 2등급인 별이 지금보다 4배 먼 곳에 있게 된다면, 겉보기 등급과 절대 등급은 각각 어떻게 될까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">4배 멀어지면 밝기는 1/16이에요. 2.5×2.5×2.5가 약 16이니 겉보기 등급은 약 3 커져 5등급쯤이 돼요. 절대 등급은 10 pc를 기준으로 하니 그대로예요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">별의 등급은 숫자가 클수록 밝은 별이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">1등급 별은 6등급 별보다 약 100배 밝다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">눈에 더 밝게 보이는 별이 실제로도 항상 더 밝은 별이다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">별의 등급에는 0보다 작은 값도 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 등급</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>숫자가 작을수록 밝아요. 5등급 차는 약 100배, 1등급 차는 약 2.5배예요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 두 가지 등급</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>겉보기는 눈에 보이는 밝기, 절대는 10 pc에 놓았을 때의 밝기예요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 거리 비교</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>겉보기 숫자가 절대보다 작으면 10 pc보다 가깝고, 크면 멀어요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">밤하늘의 별은 색이 왜 저마다 다를까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 등급. (2단계) 두 가지 등급. (3단계) 거리 비교.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"3": "별의 등급"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   별과 우주 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 별과 우주 1차시 「연주 시차로 구하는 별까지의 거리」 · 그림 도구와 실험 (전역 SR1)
+   SR1.createEyes  : 두 자리에서 본 풍선 — 거리·두 자리의 간격을 바꾸며 뒤 배경에 대한 위치 견주기
+   SR1.createOrbit : 지구를 옮기며 별 사진 두 장 찍어 겹치기
+   SR1.createPlace : 겹친 사진을 보고 별 세 개를 알맞은 거리에 놓기
+   과학 약속
+   - 별과 뒤쪽 별(배경별)은 움직이지 않는다. 달라지는 것은 보는 자리(지구·사진기)뿐이다.
+   - 겉보기 위치 차이는 보는 자리의 간격 ÷ 물체까지의 거리에 비례한다. 배경은 아주 멀어 움직이지 않는다.
+   - 별의 시차 = 6개월 간격 두 자리에서 본 위치 차이, 연주 시차 = 그 절반. 거리(pc) = 1 ÷ 연주 시차(″).
+   - 그림의 「위」를 보고 설 때 왼쪽 자리에서 보면 가까운 것은 배경의 오른쪽에, 오른쪽 자리에서 보면 왼쪽에 보인다.
+   - 별의 거리, 별·지구·태양의 크기, 사진 속 벌어짐은 크게 과장한 모형이다. 별 가·나·다는 가상의 별이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) { c.font = (wt || 800) + ' ' + (px || 32) + F; c.textAlign = al || 'center'; c.fillStyle = col || '#fff'; var w = c.measureText(s).width; if (max && w > max) { c.save(); c.translate(x, y); c.scale(max / w, 1); c.fillText(s, 0, 0); c.restore(); } else c.fillText(s, x, y); }
+  function box(c, x, y, w, h, r, fill, line, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function lg(c, x1, y1, x2, y2, st) { var g = c.createLinearGradient(x1, y1, x2, y2); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function disc(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); }
+  function line(c, x1, y1, x2, y2, col, w, dash) { c.beginPath(); c.setLineDash(dash || []); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w || 3; c.stroke(); c.setLineDash([]); }
+  function num(v) { return String(Math.round(v * 100) / 100); }
+  function btn(c, b, label, on, off) { box(c, b.x, b.y, b.w, b.h, 18, off ? '#2a3340' : (on ? '#0a84ff' : '#27507f'), off ? '#55606e' : '#cfe0ff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, off ? '#8b95a3' : '#fff', 34, 'center', 900, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+
+  /* ---------- 밤하늘: 점 별 · 은하수 (한 번만 그려 두고 다시 씀) ---------- */
+  var SKY = {};
+  function sky(W, H, seed, milky) {
+    var key = W + 'x' + H + ':' + seed + ':' + (milky ? 1 : 0);
+    if (SKY[key]) return SKY[key];
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), r = rnd(seed), i;
+    c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#03060f'], [.6, '#081127'], [1, '#14203c']]); c.fillRect(0, 0, W, H);
+    if (milky) {
+      /* 비스듬한 띠에 옅은 빛 뭉치와 어두운 먼지 띠 */
+      for (i = 0; i < 520; i++) { var u = r(), x = u * W * 1.2 - W * .1, y = H * .62 - u * H * .55 + (r() - .5) * H * .26 * (1 - .4 * Math.abs(u - .5)), rr = 14 + r() * 70; c.fillStyle = rg(c, x, y, 1, rr, [[0, i % 5 ? 'rgba(150,170,230,.055)' : 'rgba(235,205,190,.07)'], [1, 'rgba(150,170,230,0)']]); c.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+      for (i = 0; i < 160; i++) { var u2 = r(), x2 = u2 * W, y2 = H * .62 - u2 * H * .55 + (r() - .5) * H * .07, r2 = 8 + r() * 34; c.fillStyle = rg(c, x2, y2, 1, r2, [[0, 'rgba(3,6,15,.28)'], [1, 'rgba(3,6,15,0)']]); c.fillRect(x2 - r2, y2 - r2, r2 * 2, r2 * 2); }
+      for (i = 0; i < 2600; i++) { var u3 = r(), x3 = u3 * W, y3 = H * .62 - u3 * H * .55 + (r() - .5) * (r() - .5) * H * .9; c.globalAlpha = .18 + r() * .5; c.fillStyle = '#dfe6ff'; c.fillRect(x3, y3, 1.2 + r() * .8, 1.2 + r() * .8); }
+      c.globalAlpha = 1;
+    }
+    var n = Math.round(W * H / 1500), cols = ['#ffffff', '#cfdcff', '#fff2d8', '#ffffff'];
+    for (i = 0; i < n; i++) { var s = r(), px = r() * W, py = r() * H; c.globalAlpha = .22 + r() * .55; disc(c, px, py, s > .985 ? 2.3 : s > .9 ? 1.4 : .8, cols[i % 4]); }
+    c.globalAlpha = 1;
+    return (SKY[key] = cv);
+  }
+  /* 밝은 별: 번짐 + 가는 빛살 */
+  function star(c, x, y, r, col, a) {
+    c.save(); c.globalAlpha = a == null ? 1 : a;
+    c.fillStyle = rg(c, x, y, 0, r * 5, [[0, col || '#ffffff'], [.18, 'rgba(190,210,255,.5)'], [1, 'rgba(190,210,255,0)']]); c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+    c.globalAlpha *= .7; c.fillStyle = lg(c, x - r * 6, y, x + r * 6, y, [[0, 'rgba(255,255,255,0)'], [.5, '#ffffff'], [1, 'rgba(255,255,255,0)']]); c.fillRect(x - r * 6, y - .9, r * 12, 1.8);
+    c.fillStyle = lg(c, x, y - r * 6, x, y + r * 6, [[0, 'rgba(255,255,255,0)'], [.5, '#ffffff'], [1, 'rgba(255,255,255,0)']]); c.fillRect(x - .9, y - r * 6, 1.8, r * 12);
+    c.globalAlpha = a == null ? 1 : a; disc(c, x, y, r, '#ffffff'); c.restore();
+  }
+
+  /* ---------- 지구: 빛을 받는 쪽이 태양을 향함 (위에서 본 모습, 대륙 무늬는 단순화) ---------- */
+  var LAND = null;
+  function landTex() {
+    if (LAND) return LAND;
+    var S = 200, cv = document.createElement('canvas'); cv.width = cv.height = S; var c = cv.getContext('2d'), d = c.createImageData(S, S), G = [], r = rnd(91), i, x, y;
+    for (i = 0; i < 40 * 40; i++) G.push(r());
+    function n2(u, v) { var x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); function g(a, b) { return G[((b % 40 + 40) % 40) * 40 + ((a % 40 + 40) % 40)]; } return (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy; }
+    function fbm(u, v) { return n2(u, v) * .55 + n2(u * 2.1 + 7, v * 2.1 + 3) * .27 + n2(u * 4.3 + 11, v * 4.3 + 5) * .12 + n2(u * 9, v * 9) * .06; }
+    for (y = 0; y < S; y++) for (x = 0; x < S; x++) {
+      var dx = (x - S / 2) / (S / 2), dy = (y - S / 2) / (S / 2), q = dx * dx + dy * dy, k = (y * S + x) * 4;
+      if (q > 1) continue;
+      var z = Math.sqrt(1 - q), u = dx / (z * .55 + .75), v = dy / (z * .55 + .75), h = fbm(u * 2.6 + 3, v * 2.6 + 9), cl = fbm(u * 3.4 + 21, v * 5 + 2), R, G1, B;
+      if (h > .56) { var t = Math.min(1, (h - .56) * 6); R = 62 + t * 110; G1 = 122 + t * 20; B = 62 + t * 30; } else { var w = h / .56; R = 14 + w * 20; G1 = 58 + w * 60; B = 128 + w * 60; }
+      if (q < .09) { var ice = Math.max(0, 1 - q / .09 + (h - .5)); R += (235 - R) * ice; G1 += (242 - G1) * ice; B += (248 - B) * ice; }
+      var cc = Math.max(0, cl - .55) * 2.6; R += (245 - R) * cc; G1 += (247 - G1) * cc; B += (250 - B) * cc;
+      var limb = .55 + .45 * z; d.data[k] = R * limb; d.data[k + 1] = G1 * limb; d.data[k + 2] = B * limb; d.data[k + 3] = Math.min(255, (1 - q) * S * 90);
+    }
+    c.putImageData(d, 0, 0); return (LAND = cv);
+  }
+  function earth(c, x, y, r, sx, sy) {
+    c.save(); c.fillStyle = rg(c, x, y, r * .8, r * 1.45, [[0, 'rgba(110,180,255,.55)'], [1, 'rgba(110,180,255,0)']]); c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+    c.drawImage(landTex(), x - r, y - r, r * 2, r * 2);
+    var a = Math.atan2(sy - y, sx - x); c.translate(x, y); c.rotate(a);
+    c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
+    c.fillStyle = lg(c, r * .35, 0, -r * .45, 0, [[0, 'rgba(2,6,18,0)'], [1, 'rgba(2,6,18,.86)']]); c.fillRect(-r, -r, r * 2, r * 2);
+    c.restore();
+  }
+  function sun(c, x, y, r, t) {
+    c.fillStyle = rg(c, x, y, r * .6, r * 2.6, [[0, 'rgba(255,190,70,.75)'], [.35, 'rgba(255,140,40,.25)'], [1, 'rgba(255,140,40,0)']]); c.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+    disc(c, x, y, r, rg(c, x - r * .25, y - r * .25, r * .05, r * 1.05, [[0, '#fffbe0'], [.45, '#ffd84d'], [.85, '#ff9f1c'], [1, '#e8630a']]));
+    var q = rnd(5); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+    for (var i = 0; i < 60; i++) { var a = q() * TAU, d = Math.sqrt(q()) * r; disc(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.05 + q() * .07), 'rgba(255,250,200,' + (.1 + .1 * Math.sin((t || 0) * 1.5 + i)) + ')'); }
+    c.restore();
+  }
+
+  /* ---------- 풍선 · 사진기(위에서 본 모습) · 먼 풍경 ---------- */
+  function balloon(c, x, y, r, str) {
+    if (str) { c.beginPath(); c.moveTo(x, y + r * 1.22); c.bezierCurveTo(x - r * .5, y + r * 1.8, x + r * .5, y + r * 2.3, x, y + r * 3); c.strokeStyle = '#e8eef8'; c.lineWidth = Math.max(1.5, r * .07); c.stroke(); }
+    c.beginPath(); c.moveTo(x, y + r * 1.12); c.bezierCurveTo(x - r * .55, y + r * .9, x - r, y + r * .4, x - r, y - r * .12); c.bezierCurveTo(x - r, y - r * .72, x - r * .55, y - r * 1.12, x, y - r * 1.12); c.bezierCurveTo(x + r * .55, y - r * 1.12, x + r, y - r * .72, x + r, y - r * .12); c.bezierCurveTo(x + r, y + r * .4, x + r * .55, y + r * .9, x, y + r * 1.12); c.closePath();
+    c.fillStyle = rg(c, x - r * .35, y - r * .45, r * .08, r * 1.5, [[0, '#ffc2b4'], [.35, '#ff5a48'], [1, '#97130f']]); c.fill();
+    c.beginPath(); c.moveTo(x, y + r * 1.08); c.lineTo(x - r * .17, y + r * 1.3); c.quadraticCurveTo(x, y + r * 1.22, x + r * .17, y + r * 1.3); c.closePath(); c.fillStyle = '#b81f17'; c.fill();
+    c.save(); c.translate(x - r * .42, y - r * .48); c.rotate(-.6); c.beginPath(); c.ellipse(0, 0, r * .13, r * .26, 0, 0, TAU); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); c.restore();
+  }
+  function camera(c, x, y, k, label, col) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    box(c, -34, -16, 68, 40, 9, lg(c, -34, -16, -34, 24, [[0, '#5b6473'], [1, '#232934']]), '#c7d0dc', 2);
+    box(c, -15, -34, 30, 20, 5, lg(c, -15, 0, 15, 0, [[0, '#1a1f29'], [.45, '#59677c'], [1, '#141821']]), '#c7d0dc', 2);
+    c.beginPath(); c.ellipse(0, -34, 12, 4, 0, 0, TAU); c.fillStyle = '#6fc2ff'; c.fill();
+    disc(c, 22, -4, 5, col);
+    c.restore();
+    if (label) T(c, label, x, y + 24 * k + 36, col, 32, 'center', 900);
+  }
+  /* 아주 먼 풍경 띠 (눈금 말뚝 번호 포함). cx0 = 화면 가운데, gap = 눈금 간격 */
+  function farView(c, x, y, w, h, gap, scaleW) {
+    c.save(); box(c, x, y, w, h, 14); c.clip();
+    c.fillStyle = lg(c, x, y, x, y + h, [[0, '#4f93d8'], [.62, '#cfe8fb'], [1, '#e9f4ff']]); c.fillRect(x, y, w, h);
+    var r = rnd(33), i, j, base = y + h * .68;
+    [[0, '#8fa9c9', h * .36, 90], [1, '#5f8b9c', h * .24, 64]].forEach(function (l) {
+      c.beginPath(); c.moveTo(x, y + h); var px = x, py = base - l[2] * (.4 + r() * .6); c.lineTo(px, py);
+      while (px < x + w) { var nx = px + l[3] * (.7 + r()), ny = base - l[2] * (.25 + r() * .75) + l[0] * 14; c.quadraticCurveTo((px + nx) / 2, Math.min(py, ny) - l[2] * .22, nx, ny); px = nx; py = ny; }
+      c.lineTo(px, y + h); c.closePath(); c.fillStyle = l[1]; c.fill();
+    });
+    c.fillStyle = lg(c, x, base, x, y + h, [[0, '#5d8f4a'], [1, '#2f5d2c']]); c.fillRect(x, base + 4, w, y + h - base);
+    for (i = 0; i < 46; i++) { var tx = x + r() * w, ty = base + 2 + r() * 12, tr = 7 + r() * 9; for (j = 0; j < 7; j++) disc(c, tx + (r() - .5) * tr * 1.6, ty - r() * tr, tr * (.45 + r() * .3), j > 4 ? '#4d8a50' : '#2e6a3b'); }
+    /* 눈금 말뚝 */
+    if (gap) for (i = -6; i <= 6; i++) { var mx = x + w / 2 + i * gap; if (mx < x + 16 || mx > x + w - 16) continue; line(c, mx, y + h - 46, mx, y + h - 34, '#fff', 4); T(c, String(i + 7), mx, y + h - 8, '#fff', 26 * (scaleW || 1), 'center', 900); }
+    c.restore(); box(c, x, y, w, h, 14, null, '#dfe8f4', 3);
+  }
+
+  /* ---------- 별 사진: 가로 = 하늘의 각도(″). 뒤쪽 별은 늘 같은 자리 ---------- */
+  var BGS = (function () { var r = rnd(17), a = [], i; for (i = 0; i < 46; i++) a.push([r(), r(), .9 + r() * r() * 2.4]); return a; })();
+  /* marks: [{v: ″ 단위 위치, col, a(투명도), label}] */
+  function photo(c, x, y, w, h, o) {
+    c.save(); box(c, x, y, w, h, 14); c.clip();
+    c.fillStyle = lg(c, x, y, x, y + h, [[0, '#040a18'], [1, '#0d1a33']]); c.fillRect(x, y, w, h);
+    BGS.forEach(function (s) { c.globalAlpha = .75; disc(c, x + 8 + s[0] * (w - 16), y + 8 + s[1] * (h - 16), s[2], '#dfe7ff'); }); c.globalAlpha = 1;
+    var ax = y + h - (o.ruler ? 46 : 0), sy = y + (ax - y) * .56;
+    if (o.ruler) {
+      var U = o.U; c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x, ax, w, 46);
+      for (var i = -5; i <= 5; i++) { var v = i * .25, mx = x + w / 2 + v * U; if (Math.abs(v * U) > w / 2 - 6) continue; line(c, mx, ax + 2, mx, ax + (i % 2 ? 9 : 16), '#9fb6d6', i % 2 ? 2 : 3); if (i % 2 === 0) T(c, (v === 0 ? '0' : num(Math.abs(v))) + '″', mx, ax + 42, '#cfe0ff', 26, 'center', 800); }
+    }
+    (o.marks || []).forEach(function (m) { if (m.v == null) return; star(c, x + w / 2 + m.v * o.U, sy + (m.dy || 0), m.r || 8, m.col, m.a); if (m.label) T(c, m.label, x + w / 2 + m.v * o.U, sy - 24, m.col || '#fff', 30, 'center', 900); });
+    c.restore(); box(c, x, y, w, h, 14, null, o.line || '#6f8aad', 3);
+    if (o.title) { c.font = '900 30' + F; var tw = c.measureText(o.title).width + 26; box(c, x + 10, y + 10, tw, 44, 10, 'rgba(0,0,0,.72)'); T(c, o.title, x + 23, y + 43, o.tcol || '#fff', 30, 'left', 900); }
+  }
+
+  /* ================= 실험 1: 두 자리에서 본 풍선 ================= */
+  function createEyes() {
+    var S, out = [], done = {};
+    var CX = 560, CAMY = 372, UD = 52, US = 62, BTN = { x: 900, y: 316, w: 198, h: 92 };
+    function reset() { S = { d: 2, s: 2, drag: null, shot: null, t: 0, msg: '' }; }
+    reset();
+    function by() { return CAMY - 30 - S.d * UD; }
+    function xs() { return [CX - S.s * US, CX + S.s * US]; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          S.shot = { d: S.d, s: S.s }; var v = Math.round(S.s / S.d * 40) / 10; var key = S.d + '-' + S.s;
+          if (!done[key]) { done[key] = 1; out.push('<b style="color:#ffd60a">거리 ' + S.d + '칸 · 사진기 간격 ' + S.s * 2 + '칸</b> → 풍선 자리 차이 <b>눈금 ' + num(v) + '칸</b>'); }
+          return false;
+        }
+        if (Math.hypot(x - CX, y - by()) < 70) { S.drag = 'b'; return true; }
+        var p = xs(); if (Math.hypot(x - p[1], y - CAMY) < 60) { S.drag = 'r'; return true; }
+        if (Math.hypot(x - p[0], y - CAMY) < 60) { S.drag = 'l'; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (!S.drag) return;
+        var d = S.d, s = S.s;
+        if (S.drag === 'b') d = Math.max(1, Math.min(4, Math.round((CAMY - 30 - y) / UD)));
+        else s = Math.max(1, Math.min(3, Math.round(Math.abs(x - CX) / US)));
+        if (d !== S.d || s !== S.s) { S.d = d; S.s = s; S.shot = null; }
+      },
+      up: function () { S.drag = null; },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        /* 위에서 본 모습 */
+        box(c, 12, 10, 1096, 420, 18, lg(c, 0, 10, 0, 430, [[0, '#24452f'], [1, '#1b3324']]), '#4d7a5a', 2);
+        var p = xs(), y = by(), i;
+        var r = rnd(4); for (i = 0; i < 260; i++) { var gx = 20 + r() * 1080, gy = 70 + r() * 354; line(c, gx, gy, gx + 2, gy - 5 - r() * 4, 'rgba(140,200,140,.28)', 2); }
+        var q = rnd(29);
+        c.beginPath(); c.moveTo(14, 50); var mx0 = 14, my0 = 34; c.lineTo(mx0, my0); while (mx0 < 1106) { var mx1 = Math.min(1106, mx0 + 90 + q() * 110), my1 = 18 + q() * 26; c.quadraticCurveTo((mx0 + mx1) / 2, Math.min(my0, my1) - 14, mx1, my1); mx0 = mx1; my0 = my1; } c.lineTo(1106, 50); c.closePath(); c.fillStyle = '#5b7f8f'; c.fill();
+        for (i = 0; i < 620; i++) { var tx = 24 + q() * 1070, ty = 36 + q() * 16, tr = 3 + q() * 6; disc(c, tx, ty, tr, ['#2b5b38', '#356b42', '#447d4c', '#24503a'][i % 4]); }
+        T(c, '아주 먼 산과 나무 (실제로는 훨씬 멀어요)', 570, 78, '#e8f4ea', 30, 'center', 800);
+        T(c, '위에서 본 모습', 28, 118, '#cfe8d4', 30, 'left', 900);
+        if (S.shot) p.forEach(function (px, k) { var tx = px + (CX - px) * (CAMY - 96) / (CAMY - y); line(c, px, CAMY - 34, tx, 96, k ? '#9fd3ff' : '#ffd60a', 4, [12, 9]); });
+        /* 간격 눈금 */
+        line(c, p[0], CAMY + 6, p[1], CAMY + 6, 'rgba(255,255,255,.35)', 3, [6, 8]);
+        camera(c, p[0], CAMY, 1, null, '#ffd60a'); camera(c, p[1], CAMY, 1, null, '#9fd3ff');
+        T(c, '왼쪽', p[0] - 46, CAMY + 14, '#ffd60a', 30, 'right', 900); T(c, '오른쪽', p[1] + 46, CAMY + 14, '#9fd3ff', 30, 'left', 900);
+        balloon(c, CX, y, 28);
+        var ar = 46 + 3 * Math.sin(S.t * 4); c.setLineDash([8, 8]); c.beginPath(); c.arc(CX, y, ar, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+        box(c, 862, 100, 236, 116, 14, 'rgba(5,12,10,.82)');
+        T(c, '풍선 ' + S.d + '칸 앞', 980, 146, '#fff', 34, 'center', 900); T(c, '간격 ' + S.s * 2 + '칸', 980, 196, '#cfe0ff', 34, 'center', 900);
+        btn(c, BTN, '사진 찍기', !S.shot);
+        /* 두 사진 */
+        [0, 1].forEach(function (k) {
+          var x = 12 + k * 556, y0 = 444, w = 540, h = 304, col = k ? '#9fd3ff' : '#ffd60a', gap = 38;
+          if (S.shot) {
+            farView(c, x, y0, w, h, gap);
+            var v = (k ? -1 : 1) * S.shot.s / S.shot.d * 2; /* 눈금 칸: 왼쪽에서 보면 오른쪽으로 */
+            var br = 62 / (S.shot.d * .45 + .55);
+            balloon(c, x + w / 2 + v * gap, y0 + 140, br, true);
+          } else {
+            box(c, x, y0, w, h, 14, '#152234', '#55688a', 3);
+            T(c, '?', x + w / 2, y0 + 200, 'rgba(255,255,255,.35)', 96, 'center', 900);
+          }
+          box(c, x + 12, y0 + 12, 300, 46, 10, 'rgba(0,0,0,.72)'); T(c, (k ? '오른쪽' : '왼쪽') + ' 사진기 사진', x + 162, y0 + 46, col, 30, 'center', 900, 284);
+        });
+      }
+    };
+  }
+
+  /* ================= 실험 2: 지구를 옮기며 별 사진 찍기 ================= */
+  function createOrbit() {
+    var S, out = [], done = {};
+    var SX = 300, SY = 652, R = 84, UD = 116, BTN = { x: 14, y: 14, w: 214, h: 80 }, U = 190;
+    function reset() { S = { i: 2, d: 2, drag: null, shots: [], t: 0, msg: '', mt: 0 }; }
+    reset();
+    function epos(i) { var a = i * TAU / 12; return { x: SX + R * Math.cos(a), y: SY - R * Math.sin(a) }; }
+    function starY(d) { return SY - d * UD; }
+    function val(i, d) { return -Math.cos(i * TAU / 12) / d; } /* 사진 속 별의 자리(″), 왼쪽에서 보면 + */
+    function say(m) { S.msg = m; S.mt = 3.2; }
+    function months(a, b) { var m = Math.abs(a - b); return Math.min(m, 12 - m); }
+    function shoot() {
+      if (S.i === 9) { say('지금은 별이 태양 쪽에 있어 밤에 볼 수 없어요'); return; }
+      if (S.shots.length >= 2) S.shots = [];
+      if (S.shots.length === 1 && S.shots[0].i === S.i) { say('지구를 다른 자리로 옮긴 뒤 찍어요'); return; }
+      S.shots.push({ i: S.i });
+      if (S.shots.length === 2) {
+        var a = S.shots[0].i, b = S.shots[1].i, m = months(a, b), diff = Math.abs(val(a, S.d) - val(b, S.d));
+        var good = (a === 0 && b === 6) || (a === 6 && b === 0);
+        if (good) done[S.d] = 1;
+        out.push('<b style="color:#ffd60a">별 ' + S.d + '칸</b> · ' + (good ? '㉠·㉡ (6개월 간격)' : m + '개월 간격') + ' → 사진 속 자리 차이 <b>' + num(diff) + '″</b>' + (good ? '' : ' <span style="opacity:.75">(㉠·㉡이 아니에요)</span>'));
+      }
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) { shoot(); return false; }
+        var e = epos(S.i);
+        if (Math.hypot(x - e.x, y - e.y) < 52) { S.drag = 'e'; return true; }
+        if (Math.hypot(x - SX, y - starY(S.d)) < 56) { S.drag = 's'; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (S.drag === 'e') { if (Math.hypot(x - SX, y - SY) < 16) return; var a = Math.atan2(SY - y, x - SX); S.i = (Math.round(a / (TAU / 12)) + 12) % 12; }
+        else if (S.drag === 's') { var d = Math.max(1, Math.min(5, Math.round((SY - y) / UD))); if (d !== S.d) { S.d = d; S.shots = []; } }
+      },
+      up: function () { S.drag = null; },
+      step: function (dt) { S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; } },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); box(c, 0, 0, 598, 760, 18); c.clip(); c.drawImage(sky(598, 760, 7, false), 0, 0);
+        var sy = starY(S.d), e = epos(S.i), k;
+        /* 거리 눈금 */
+        line(c, SX, SY - 40, SX, starY(5), 'rgba(255,255,255,.16)', 2, [4, 10]);
+        for (k = 1; k <= 5; k++) { line(c, SX + 186, starY(k), SX + 216, starY(k), 'rgba(207,224,255,.6)', 3); T(c, k + '칸', SX + 232, starY(k) + 11, '#cfe0ff', 30, 'left', 800); }
+        T(c, '태양에서', SX + 232, starY(5) - 38 < 40 ? 34 : starY(5) - 38, '#cfe0ff', 28, 'center', 800);
+        c.beginPath(); c.arc(SX, SY, R, 0, TAU); c.strokeStyle = 'rgba(190,210,255,.55)'; c.lineWidth = 2.5; c.setLineDash([6, 8]); c.stroke(); c.setLineDash([]);
+        /* 찍은 자리와 보는 방향: 찍은 뒤에만 */
+        S.shots.forEach(function (s, n) { var p = epos(s.i), col = n ? '#9fd3ff' : '#ffd60a', t = (p.y - 6) / (p.y - sy); line(c, p.x, p.y, p.x + (SX - p.x) * t, 6, col, 3.5, [12, 8]); disc(c, p.x, p.y, 8, col); });
+        sun(c, SX, SY, 26, S.t);
+        [[0, '㉠', 40, 0], [6, '㉡', -40, 0]].forEach(function (m) { var p = epos(m[0]); disc(c, p.x, p.y, 7, '#fff'); T(c, m[1], p.x + m[2], p.y + 14 + m[3], '#fff', 40, 'center', 900); });
+        star(c, SX, sy, 11, '#ffe9a8'); c.setLineDash([6, 7]); c.beginPath(); c.arc(SX, sy, 34 + 2 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = 'rgba(255,233,168,.75)'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]);
+        T(c, '별', SX - 56, sy + 12, '#ffe9a8', 34, 'center', 900);
+        earth(c, e.x, e.y, 25, SX, SY);
+        T(c, '지구', e.x + (e.x >= SX ? 0 : 0), e.y + (e.y > SY ? -36 : 58), '#cfe0ff', 30, 'center', 900);
+        T(c, '태양', SX - 196, SY - 56, '#ffd84d', 30, 'center', 900); line(c, SX - 160, SY - 58, SX - 24, SY - 12, 'rgba(255,216,77,.6)', 2);
+        T(c, '위에서 본 모습', 18, 742, '#cfe0ff', 28, 'left', 900);
+        btn(c, BTN, '사진 찍기', S.shots.length < 2);
+        if (S.msg) { box(c, 20, 104, 558, 58, 12, 'rgba(0,0,0,.85)', '#ffd60a', 2); T(c, S.msg, 299, 143, '#ffd60a', 30, 'center', 800, 540); }
+        c.restore();
+        /* 사진 두 장 + 겹친 사진 */
+        [0, 1].forEach(function (n) {
+          var y = 8 + n * 226, s = S.shots[n], col = n ? '#9fd3ff' : '#ffd60a';
+          photo(c, 610, y, 500, 214, { U: U, ruler: false, title: '사진 ' + (n + 1), tcol: col, line: col, marks: s ? [{ v: val(s.i, S.d), col: '#ffe9a8' }] : [] });
+          if (!s) T(c, '아직 안 찍었어요', 860, y + 122, 'rgba(255,255,255,.6)', 34, 'center', 800);
+        });
+        var two = S.shots.length === 2, va = two ? val(S.shots[0].i, S.d) : 0, vb = two ? val(S.shots[1].i, S.d) : 0;
+        photo(c, 610, 462, 500, 290, { U: U, ruler: true, title: '두 사진 겹치기', marks: two ? [{ v: va, col: '#ffd60a' }, { v: vb, col: '#9fd3ff' }] : [] });
+        if (two && Math.abs(va - vb) > .01) {
+          var x1 = 860 + Math.min(va, vb) * U, x2 = 860 + Math.max(va, vb) * U, yy = 666;
+          line(c, x1, yy, x2, yy, '#fff', 4); line(c, x1, yy - 12, x1, yy + 12, '#fff', 4); line(c, x2, yy - 12, x2, yy + 12, '#fff', 4);
+          box(c, 786, 532, 148, 48, 10, 'rgba(0,0,0,.85)', '#fff', 2); T(c, num(x2 > x1 ? Math.abs(va - vb) : 0) + '″', 860, 568, '#fff', 36, 'center', 900);
+        } else if (!two) T(c, '두 장을 찍으면 겹쳐져요', 860, 626, 'rgba(255,255,255,.6)', 32, 'center', 800);
+        else T(c, '차이 0″', 860, 560, '#fff', 36, 'center', 900);
+      }
+    };
+  }
+
+  /* ================= 실험 3: 별의 자리 찾기 ================= */
+  function createPlace() {
+    var STARS = [{ n: '가', d: 2 }, { n: '나', d: 5 }, { n: '다', d: 1 }];
+    var S, out = [], best = 0, X0 = 500, UD = 116, ROW = [24, 242, 460], BTN = { x: 760, y: 672, w: 340, h: 76 }, U = 150;
+    function reset() { S = { at: [0, 0, 0], res: null, drag: -1, dx: 0, t: 0, msg: '' }; }
+    reset();
+    function xOf(i) { return S.at[i] ? X0 + S.at[i] * UD : 410; }
+    function pair(d) { return [{ v: 1 / d, col: '#ffd60a', r: 7 }, { v: -1 / d, col: '#9fd3ff', r: 7 }]; }
+    return {
+      reset: reset,
+      info: function () { return { n: best }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          if (S.at.indexOf(0) >= 0) { S.msg = '세 별을 모두 거리 줄에 놓아요'; return false; }
+          S.res = STARS.map(function (s, i) { return S.at[i] === s.d; });
+          var n = S.res.filter(Boolean).length; best = Math.max(best, n);
+          out.push('<b style="color:#ffd60a">확인</b> ' + STARS.map(function (s, i) { return s.n + ' ' + S.at[i] + '칸 ' + (S.res[i] ? '○' : '✕'); }).join(' · '));
+          S.msg = n === 3 ? '세 별 모두 맞아요!' : n + '개 맞았어요. ✕ 별을 다시 옮겨요'; return false;
+        }
+        for (var i = 0; i < 3; i++) if (Math.hypot(x - xOf(i), y - (ROW[i] + 100)) < 58) { S.drag = i; S.dx = x; return true; }
+        return false;
+      },
+      move: function (x) { if (S.drag >= 0) S.dx = x; },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, k = Math.round((S.dx - X0) / UD); S.drag = -1;
+        var v = k < 1 ? (S.dx > X0 + 40 ? 1 : 0) : Math.min(5, k);
+        if (v !== S.at[i]) { S.at[i] = v; S.res = null; S.msg = ''; }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        STARS.forEach(function (s, i) {
+          var y = ROW[i], ok = S.res ? S.res[i] : null, k;
+          box(c, 10, y - 14, 1100, 210, 18, '#13223a', ok == null ? '#3d5478' : ok ? '#7cf29a' : '#ff9d8f', ok == null ? 2 : 4);
+          photo(c, 22, y - 2, 340, 186, { U: U, ruler: true, title: '별 ' + s.n, marks: pair(s.d) });
+          var ly = y + 100;
+          line(c, X0, ly, X0 + 5 * UD + 20, ly, '#6f8aad', 4);
+          earth(c, X0, ly, 22, X0 - 60, ly);
+          for (k = 1; k <= 5; k++) { line(c, X0 + k * UD, ly - 12, X0 + k * UD, ly + 12, '#cfe0ff', 3); T(c, k + '칸', X0 + k * UD, ly + 58, '#cfe0ff', 30, 'center', 800); }
+          T(c, '지구·태양', X0, ly + 58, '#9fd3ff', 28, 'center', 800);
+          var sx = S.drag === i ? Math.max(390, Math.min(X0 + 5 * UD, S.dx)) : xOf(i);
+          if (!S.at[i] && S.drag !== i) { c.setLineDash([7, 7]); c.beginPath(); c.arc(410, ly, 36 + 2 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.setLineDash([]); }
+          star(c, sx, ly, 11, '#ffe9a8'); T(c, s.n, sx, ly - 34, '#ffe9a8', 36, 'center', 900);
+          if (ok === true) T(c, '○ 맞아요', 1096, y + 30, '#7cf29a', 34, 'right', 900);
+          if (ok === false) T(c, '✕ ' + S.at[i] + '칸이면 ' + num(2 / S.at[i]) + '″ 벌어져요', 1096, y + 30, '#ff9d8f', 32, 'right', 900);
+        });
+        T(c, S.msg || '별을 끌어 알맞은 거리에 놓아요', 24, 722, S.msg ? '#ffd60a' : '#cfe0ff', 34, 'left', 900, 710);
+        btn(c, BTN, '확인하기', true);
+      }
+    };
+  }
+
+  window.SR1 = { T: T, box: box, lg: lg, rg: rg, rnd: rnd, disc: disc, line: line, num: num, sky: sky, star: star, earth: earth, sun: sun, balloon: balloon, camera: camera, farView: farView, photo: photo, createEyes: createEyes, createOrbit: createOrbit, createPlace: createPlace };
+})();
+
+/* 별과 우주 3차시 「겉보기 등급과 절대 등급」 · 실험 (전역 SR3, 그림 도구는 SR1)
+   SR3.createLadder : 별을 등급 눈금에 끌어 놓고 [빛 모으기] — 6등급 별 몇 개의 빛과 같은지
+   SR3.createShift  : 실제 별을 지금 자리와 10 pc 자리에 놓고 [밝기 재기]
+   SR3.createZone   : 두 등급을 읽고 별 카드를 10 pc보다 가까이 · 10 pc · 멀리에 놓고 [확인하기]
+   과학 약속
+   - 등급 숫자가 작을수록 밝다. 5등급 차 = 밝기 100배, 1등급 차 = 100의 5제곱근 ≈ 2.512배 (화면에는 「약 2.5배」).
+   - 절대 등급 = 별이 10 pc(약 32.6광년)에 있다고 했을 때의 등급. 10 pc로 옮기는 것은 생각 속(계산) 실험이다.
+   - 별의 값은 널리 쓰는 측정값을 어림한 것 (태양 −26.7 / 4.8, 시리우스 −1.5 / 1.4 / 약 2.6 pc,
+     폴룩스 1.1 / 1.1 / 약 10 pc, 베텔게우스 약 0.5 / 약 −6 / 약 200 pc: 밝기가 변하는 별이고 거리 측정값도 차이가 큼)
+   - 「빛 모으기」「밝기 재기」「확인하기」를 누르기 전에는 결과를 그리지 않는다.
+   - 별 그림의 번짐 크기는 밝기를 나타내는 과장이고 별의 실제 크기가 아니다. 가·나·다·라는 가상의 별이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var P = window.SR1 || SR1, TAU = 6.283185, T = P.T, box = P.box, lg = P.lg, rg = P.rg, ln = P.line, disc = P.disc;
+  function btn(c, b, label, on) { box(c, b.x, b.y, b.w, b.h, 18, on ? '#0a66c2' : '#27405c', '#cfe0ff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, '#fff', 34, 'center', 900, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function mt(m) { return (m < 0 ? '−' : '') + Math.abs(m); }   /* 음수는 긴 빼기표 */
+  /* 등급 m 인 별: 등급이 작을수록 크고 진하게 (눈에 느끼는 밝기처럼 등급에 따라 고르게) */
+  function glowM(c, x, y, m, t, max) {
+    var mm = Math.max(-7, Math.min(7, m)), r = Math.max(2.5, 3 + (7 - mm) * 2.1), a = Math.max(.35, Math.min(1, 1.05 - mm * .09)), R = Math.min(max || 110, r * 4.4);
+    c.fillStyle = rg(c, x, y, 0, R, [[0, 'rgba(255,255,255,' + a * .9 + ')'], [.22, 'rgba(190,210,255,' + a * .45 + ')'], [1, 'rgba(190,210,255,0)']]); c.fillRect(x - R, y - R, R * 2, R * 2);
+    P.star(c, x, y, Math.min(r * .75, R / 5) * (1 + .03 * Math.sin((t || 0) * 3)), '#ffffff', a);
+  }
+  /* 6등급 별 몇 개의 빛과 같은가 */
+  var COUNT = { '6': 1, '5': 2.512, '4': 6.31, '3': 15.85, '2': 39.8, '1': 100, '0': 251, '-1': 631 };
+  var CTXT = { '6': '1', '5': '2.5', '4': '6.3', '3': '16', '2': '40', '1': '100', '0': '250', '-1': '630' };
+  /* 점 n개(소수 부분은 부채꼴)를 네모 칸에 */
+  function dots(c, n, x, y, w, h, k) {
+    var full = Math.floor(n + 1e-6), part = n - full, total = full + (part > .02 ? 1 : 0);
+    var s = Math.min(96, Math.sqrt(w * h / total)), cols = Math.max(1, Math.floor(w / s));
+    while (Math.ceil(total / cols) * s > h) { s -= .5; cols = Math.floor(w / s); }
+    var rows = Math.ceil(total / cols), ox = x + (w - Math.min(cols, total) * s) / 2 + s / 2, oy = y + (h - rows * s) / 2 + s / 2, r = Math.max(3.4, s * .3);
+    var shown = Math.ceil(total * Math.min(1, k));
+    for (var i = 0; i < shown; i++) {
+      var px = ox + (i % cols) * s, py = oy + Math.floor(i / cols) * s;
+      if (s > 40) { c.fillStyle = rg(c, px, py, 0, r * 2, [[0, 'rgba(255,230,140,.55)'], [1, 'rgba(255,230,140,0)']]); c.fillRect(px - r * 2, py - r * 2, r * 4, r * 4); }
+      if (i < full) disc(c, px, py, r, '#ffe27a');
+      else { c.beginPath(); c.arc(px, py, r, 0, TAU); c.strokeStyle = 'rgba(255,226,122,.55)'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(px, py); c.arc(px, py, r, -TAU / 4, -TAU / 4 + TAU * part); c.closePath(); c.fillStyle = '#ffe27a'; c.fill(); }
+    }
+  }
+
+  /* ================= 실험 1: 등급 사다리 ================= */
+  function createLadder() {
+    var S, out = [], done = {};
+    var Y0 = 106, DY = 78, BTN = { x: 880, y: 14, w: 222, h: 82 };
+    function yOf(m) { return Y0 + (m + 1) * DY; }
+    function reset() { S = { m: 6, drag: false, seen: false, k: 0, t: 0 }; }
+    reset();
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          if (S.seen) return false; S.seen = true; S.k = 0; done[S.m] = 1;
+          var s = '<b style="color:#ffd60a">' + mt(S.m) + '등급</b> 별 1개의 빛 = 6등급 별 약 <b>' + CTXT[S.m] + '개</b>';
+          if (S.m < 6 && done[S.m + 1]) s += ' · ' + mt(S.m + 1) + '등급의 약 <b>2.5배</b>';
+          out.push(s); return false;
+        }
+        if (x < 300 && y > 60 && y < 720) { S.drag = true; this.move(x, y); return true; }
+        return false;
+      },
+      move: function (x, y) { if (!S.drag) return; var m = Math.max(-1, Math.min(6, Math.round((y - Y0) / DY) - 1)); if (m !== S.m) { S.m = m; S.seen = false; } },
+      up: function () { S.drag = false; },
+      step: function (dt) { S.t += dt; S.k = Math.min(1, S.k + dt * 1.1); },
+      draw: function (c) {
+        c.drawImage(P.sky(1120, 760, 31, false), 0, 0);
+        box(c, 12, 12, 290, 736, 18, 'rgba(8,16,32,.88)', '#4d6488', 2);
+        T(c, '등급 눈금', 157, 54, '#cfe0ff', 30, 'center', 900);
+        ln(c, 92, yOf(-1), 92, yOf(6), '#8aa4c8', 5);
+        for (var m = -1; m <= 6; m++) { var y = yOf(m); ln(c, 80, y, 104, y, '#cfe0ff', 4); T(c, mt(m), 56, y + 12, m === S.m ? '#ffd60a' : '#fff', 36, 'center', 900); if (done[m]) T(c, '✓', 272, y + 11, '#7cf29a', 30, 'center', 900); }
+        var sy = yOf(S.m);
+        box(c, 112, sy - 34, 140, 68, 16, 'rgba(255,214,10,.14)', '#ffd60a', 3);
+        glowM(c, 148, sy, S.m, S.t, 40); T(c, '↕ 끌기', 210, sy + 10, '#ffe9a8', 25, 'center', 800, 76);
+        T(c, '6등급: 맨눈에 겨우', 157, 736, 'rgba(255,255,255,.6)', 23, 'center', 700, 270);
+        T(c, mt(S.m) + '등급 별 1개', 330, 66, '#fff', 40, 'left', 900);
+        btn(c, BTN, '빛 모으기', !S.seen);
+        box(c, 320, 110, 786, 640, 18, 'rgba(2,6,14,.9)', '#4d6488', 2);
+        T(c, '같은 빛을 내려면 6등급 별이 몇 개?', 713, 160, '#cfe0ff', 34, 'center', 900, 740);
+        if (S.seen) {
+          dots(c, COUNT[S.m], 350, 182, 726, 466, S.k);
+          T(c, '6등급 별 약 ' + CTXT[S.m] + '개', 713, 706, '#ffd60a', 52, 'center', 900);
+          T(c, '점 1개 = 6등급 별 1개의 빛', 713, 740, 'rgba(255,255,255,.6)', 24, 'center', 700);
+        } else {
+          T(c, '?', 713, 456, 'rgba(255,255,255,.28)', 150, 'center', 900);
+          T(c, '별을 눈금에 놓고 [빛 모으기]', 713, 706, 'rgba(255,255,255,.6)', 32, 'center', 800);
+        }
+      }
+    };
+  }
+
+  /* ================= 실험 2: 10 pc 자리에 세워 보기 ================= */
+  var STARS = [
+    { k: 'sun', n: '태양', m: -26.7, M: 4.8, d: null, dt: '아주 가까워요', col: '#ffd84d' },
+    { k: 'sirius', n: '시리우스', m: -1.5, M: 1.4, d: 2.6, dt: '약 2.6 pc', col: '#cfe0ff' },
+    { k: 'pollux', n: '폴룩스', m: 1.1, M: 1.1, d: 10.3, dt: '약 10 pc', col: '#ffc56b' },
+    { k: 'betel', n: '베텔게우스', m: 0.5, M: -6, d: 200, dt: '약 200 pc', col: '#ff9a6b' }
+  ];
+  function createShift() {
+    var S, out = [], got = {};
+    var X10 = 520, DEC = 300, AY = 232, BTN = { x: 872, y: 112, w: 230, h: 82 };
+    function xOf(s) { return s.d === null ? 120 : X10 + DEC * Math.log(s.d / 10) / Math.LN10; }
+    function chip(i) { return { x: 18 + i * 274, y: 12, w: 262, h: 74 }; }
+    function reset() { S = { i: 0, x: xOf(STARS[0]), at: 'now', drag: false, moved: false, t: 0 }; }
+    reset();
+    function st() { return STARS[S.i]; }
+    function near10(s) { return s.d !== null && Math.abs(xOf(s) - X10) < 30; }
+    return {
+      reset: reset,
+      info: function () { return { n: STARS.filter(function (s) { var g = got[s.k]; return g && g.now && g.ten; }).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 4; i++) if (inb(chip(i), x, y)) { S.i = i; S.x = xOf(STARS[i]); S.at = 'now'; return false; }
+        var s = st();
+        if (inb(BTN, x, y)) {
+          var g = got[s.k] || (got[s.k] = {});
+          if (near10(s)) { if (g.now && g.ten) return false; g.now = 1; g.ten = 1; out.push('<b style="color:#ffd60a">' + s.n + '</b> 지금 자리(약 10 pc): <b>' + mt(s.m) + '등급</b> · 10 pc 자리도 거의 그대로'); }
+          else if (S.at === 'now') { g.now = 1; out.push('<b style="color:#ffd60a">' + s.n + '</b> 지금 자리(' + s.dt + '): <b>' + mt(s.m) + '등급</b>'); }
+          else { g.ten = 1; var t = '<b style="color:#ffd60a">' + s.n + '</b> 10 pc 자리: <b>' + mt(s.M) + '등급</b>'; if (g.now) t += ' · 지금보다 ' + (s.M > s.m ? '<b>어두워졌어요</b>' : '<b>밝아졌어요</b>'); out.push(t); }
+          return false;
+        }
+        if (Math.abs(x - S.x) < 60 && Math.abs(y - AY) < 70) { S.drag = true; return true; }
+        return false;
+      },
+      move: function (x) { if (!S.drag) return; S.x = Math.max(120, Math.min(940, x)); S.at = 'move'; },
+      up: function () {
+        if (!S.drag) return; S.drag = false; var s = st();
+        if (Math.abs(S.x - X10) < Math.abs(S.x - xOf(s))) { S.x = X10; S.at = near10(s) ? 'now' : 'ten'; } else { S.x = xOf(s); S.at = 'now'; }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        var s = st(), g = got[s.k] || {}, i;
+        c.drawImage(P.sky(1120, 760, 47, false), 0, 0);
+        for (i = 0; i < 4; i++) { var b = chip(i), on = S.i === i, gg = got[STARS[i].k] || {}; box(c, b.x, b.y, b.w, b.h, 16, on ? '#ffd60a' : '#26344c', on ? '#fff' : '#8aa4c8', 3); T(c, STARS[i].n + (gg.now && gg.ten ? ' ✓' : ''), b.x + b.w / 2, b.y + 49, on ? '#000' : '#fff', 34, 'center', 900, b.w - 16); }
+        box(c, 12, 100, 1096, 236, 18, 'rgba(8,16,32,.86)', '#4d6488', 2);
+        T(c, '별까지의 거리', 30, 144, '#cfe0ff', 30, 'left', 900);
+        ln(c, 44, AY, 76, AY, '#8aa4c8', 4); ln(c, 92, AY, 1090, AY, '#8aa4c8', 4); ln(c, 74, AY + 16, 86, AY - 16, '#8aa4c8', 4); ln(c, 86, AY + 16, 98, AY - 16, '#8aa4c8', 4);
+        P.earth(c, 44, AY, 20, -200, AY); T(c, '지구', 44, AY + 60, '#cfe0ff', 26, 'center', 800);
+        [[1, '1 pc'], [100, '100 pc']].forEach(function (q) { var x = X10 + DEC * Math.log(q[0] / 10) / Math.LN10; ln(c, x, AY - 12, x, AY + 12, '#cfe0ff', 4); T(c, q[1], x, AY + 60, '#cfe0ff', 28, 'center', 800); });
+        c.setLineDash([9, 8]); ln(c, X10, 164, X10, AY + 26, '#7cf29a', 4, [9, 8]); c.setLineDash([]);
+        T(c, '10 pc 자리', X10, AY + 60, '#7cf29a', 32, 'center', 900);
+        if (S.x !== xOf(s)) { c.setLineDash([5, 6]); c.beginPath(); c.arc(xOf(s), AY, 22, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke(); c.setLineDash([]); }
+        disc(c, S.x, AY, 40, rg(c, S.x, AY, 4, 40, [[0, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']])); disc(c, S.x, AY, 19, s.col);
+        c.setLineDash([7, 8]); c.beginPath(); c.arc(S.x, AY, 32 + 2 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]);
+        T(c, s.n + ' ↔', Math.max(130, Math.min(760, S.x)), AY - 46, '#fff', 30, 'center', 900);
+        T(c, '눈금 한 칸마다 10배 멀어져요 (태양은 훨씬 왼쪽)', 30, 326, 'rgba(255,255,255,.6)', 21, 'left', 700);
+        btn(c, BTN, '밝기 재기', true);
+        [[12, '지금 자리에서 보면', g.now, s.m], [566, '10 pc에 놓는다면', g.ten, s.M]].forEach(function (v) {
+          var x = v[0];
+          box(c, x, 350, 542, 278, 18, 'rgba(2,5,12,.92)', '#4d6488', 2);
+          T(c, v[1], x + 271, 396, '#cfe0ff', 34, 'center', 900);
+          if (v[2]) {
+            if (s.k === 'sun' && x < 300) { disc(c, x + 150, 510, 96, rg(c, x + 150, 510, 10, 96, [[0, '#fffdf0'], [.35, '#ffe27a'], [1, 'rgba(255,200,80,0)']])); P.sun(c, x + 150, 510, 34, S.t); }
+            else glowM(c, x + 150, 510, v[3], S.t, 100);
+            T(c, mt(v[3]), x + 385, 522, '#ffd60a', 78, 'center', 900, 210); T(c, '등급', x + 385, 576, '#ffd60a', 34, 'center', 800);
+          } else T(c, '?', x + 271, 540, 'rgba(255,255,255,.3)', 100, 'center', 900);
+        });
+        box(c, 12, 642, 1096, 106, 18, 'rgba(8,16,32,.92)', '#4d6488', 2);
+        T(c, '별', 82, 682, '#cfe0ff', 28, 'center', 900); T(c, '지금→10pc', 82, 728, '#cfe0ff', 22, 'center', 800, 130);
+        for (i = 0; i < 4; i++) {
+          var q = got[STARS[i].k] || {}, cx0 = 278 + i * 236;
+          T(c, STARS[i].n, cx0, 682, '#fff', 28, 'center', 900, 220);
+          T(c, (q.now ? mt(STARS[i].m) : '?') + ' → ' + (q.ten ? mt(STARS[i].M) : '?'), cx0, 730, q.now && q.ten ? '#ffd60a' : '#cfe0ff', 34, 'center', 900, 220);
+        }
+      }
+    };
+  }
+
+  /* ================= 실험 3: 별은 어디에? ================= */
+  var CARDS = [{ n: '가', m: 1, M: 4, z: 0 }, { n: '나', m: 3, M: 3, z: 1 }, { n: '다', m: 2, M: -3, z: 2 }, { n: '라', m: 5, M: 7, z: 0 }];
+  var ZN = ['10 pc보다 가까이', '10 pc', '10 pc보다 멀리'];
+  function createZone() {
+    var S, out = [], ever = 0;
+    var EX = 330, EY = 420, R = 210, W0 = 262, H0 = 134, BTN = { x: 530, y: 16, w: 222, h: 82 };
+    function home(i) { return { x: 816 + W0 / 2 + 8, y: 100 + i * 162 + H0 / 2 }; }
+    function reset() { S = { drag: -1, dx: 0, dy: 0, msg: '', t: 0, c: CARDS.map(function (v, i) { var h = home(i); return { x: h.x, y: h.y, z: -1, ok: false }; }) }; }
+    reset();
+    function zoneAt(x, y) { if (x > 780) return -1; var r = Math.hypot(x - EX, y - EY); return r < R - 46 ? 0 : r <= R + 46 ? 1 : 2; }
+    function size(k) { return k.z < 0 ? { w: W0, h: H0 } : { w: 176, h: 102 }; }
+    return {
+      reset: reset,
+      info: function () { return { n: ever }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          var placed = S.c.filter(function (k) { return k.z >= 0 && !k.ok; }).length;
+          if (!placed) { S.msg = '먼저 별 카드를 자리에 끌어 놓아요.'; return false; }
+          var good = [], bad = [];
+          S.c.forEach(function (k, i) { if (k.z < 0 || k.ok) return; var d = CARDS[i]; if (k.z === d.z) { k.ok = true; good.push(d); } else { bad.push(d); var h = home(i); k.x = h.x; k.y = h.y; k.z = -1; } });
+          good.forEach(function (d) { out.push('<b style="color:#7cf29a">✓ 별 ' + d.n + '</b> 겉보기 ' + mt(d.m) + ' · 절대 ' + mt(d.M) + ' → <b>' + ZN[d.z] + '</b>'); });
+          if (bad.length) { out.push('<b style="color:#ffb4a8">별 ' + bad.map(function (d) { return d.n; }).join(', ') + '</b> 다시! 10 pc로 옮기면 밝아질까, 어두워질까?'); S.msg = '별 ' + bad.map(function (d) { return d.n; }).join(', ') + ' 카드는 돌아왔어요. 두 숫자를 다시 견줘요.'; }
+          else S.msg = '놓은 별은 모두 맞았어요.';
+          ever = Math.max(ever, S.c.filter(function (k) { return k.ok; }).length);
+          return false;
+        }
+        for (var i = 3; i >= 0; i--) { var k = S.c[i], z = size(k); if (!k.ok && Math.abs(x - k.x) < z.w / 2 && Math.abs(y - k.y) < z.h / 2) { S.drag = i; S.dx = k.x - x; S.dy = k.y - y; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag < 0) return; var k = S.c[S.drag]; k.x = Math.max(90, Math.min(1030, x + S.dx)); k.y = Math.max(60, Math.min(700, y + S.dy)); k.z = -1; S.msg = ''; },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, k = S.c[i]; S.drag = -1; var z = zoneAt(k.x, k.y);
+        if (z < 0) { var h = home(i); k.x = h.x; k.y = h.y; return; }
+        k.z = z; k.x = Math.max(92, Math.min(690, k.x)); k.y = Math.max(160, Math.min(690, k.y));
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.drawImage(P.sky(1120, 760, 53, false), 0, 0);
+        box(c, 12, 12, 768, 736, 18, 'rgba(8,16,32,.8)', '#4d6488', 2);
+        T(c, '지구에서 잰 거리', 30, 58, '#cfe0ff', 30, 'left', 900);
+        c.beginPath(); c.arc(EX, EY, R + 46, 0, TAU); c.arc(EX, EY, R - 46, 0, TAU, true); c.fillStyle = 'rgba(124,242,154,.14)'; c.fill();
+        c.setLineDash([10, 9]); c.beginPath(); c.arc(EX, EY, R, 0, TAU); c.strokeStyle = '#7cf29a'; c.lineWidth = 4; c.stroke(); c.setLineDash([]);
+        P.earth(c, EX, EY, 30, -400, EY); T(c, '지구', EX, EY + 66, '#cfe0ff', 26, 'center', 800);
+        T(c, '10 pc보다 가까이', EX, EY + 118, '#ffd60a', 30, 'center', 900);
+        box(c, EX - 62, EY - R - 22, 124, 44, 10, 'rgba(8,16,32,.96)'); T(c, '10 pc', EX, EY - R + 11, '#7cf29a', 34, 'center', 900);
+        T(c, '10 pc보다 멀리', EX, 110, '#9fd3ff', 30, 'center', 900);
+        box(c, 800, 12, 308, 736, 18, 'rgba(2,5,12,.88)', '#4d6488', 2);
+        T(c, '별 카드', 954, 66, '#cfe0ff', 32, 'center', 900);
+        btn(c, BTN, '확인하기', true);
+        var self = this;
+        var order = [0, 1, 2, 3]; if (S.drag >= 0) { order.splice(order.indexOf(S.drag), 1); order.push(S.drag); }
+        order.forEach(function (i) {
+          var k = S.c[i], d = CARDS[i], z = size(k), small = k.z >= 0, x = k.x - z.w / 2, y = k.y - z.h / 2;
+          box(c, x, y, z.w, z.h, 14, k.ok ? '#17452c' : '#1c2d45', k.ok ? '#7cf29a' : S.drag === i ? '#ffd60a' : '#9fb6d6', 3);
+          T(c, (k.ok ? '✓ ' : '') + '별 ' + d.n, k.x, y + (small ? 32 : 40), '#fff', small ? 28 : 34, 'center', 900);
+          T(c, '겉보기 ' + mt(d.m), k.x, y + (small ? 62 : 80), '#ffd60a', small ? 26 : 32, 'center', 900, z.w - 12);
+          T(c, '절대 ' + mt(d.M), k.x, y + (small ? 92 : 118), '#9fd3ff', small ? 26 : 32, 'center', 900, z.w - 12);
+        });
+        if (S.msg) { box(c, 24, 696, 744, 44, 10, 'rgba(5,10,18,.96)'); T(c, S.msg, 396, 728, '#ffe9a8', 26, 'center', 800, 720); }
+      }
+    };
+  }
+
+  window.SR3 = { createLadder: createLadder, createShift: createShift, createZone: createZone, glowM: glowM, dots: dots, mt: mt };
+})();
+
+/* 별과 우주 3차시 「겉보기 등급과 절대 등급」 · 장면 그림과 실험 연결
+   실험: sr3-core.js 의 SR3.createLadder · createShift · createZone (그림 도구는 SR1).
+   과학 약속: 표지·도입에는 등급 숫자와 밝기의 관계를 그리지 않는다. 정답 이름표는 번호 빈칸이 열린 뒤에 나온다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-ladder','#ldCv','#ldLog','#ldRe',function(){return SR3.createLadder()});
+bindLab('sc-shift','#shCv','#shLog','#shRe',function(){return SR3.createShift()});
+bindLab('sc-zone','#znCv','#znLog','#znRe',function(){return SR3.createZone()});
+}catch(e){console.error(e)}
+
+try{
+var TAU=6.283185,P=SR1,Q=SR3,T=P.T,bx=P.box,lg=P.lg,rg=P.rg,ln=P.line,disc=P.disc;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
+}
+function ridge(c,W,H,base,amp,col,seed){var q=P.rnd(seed),px=-60,py=base;c.beginPath();c.moveTo(-60,H);c.lineTo(px,py);while(px<W+60){var nx=px+150+q()*170,ny=base-q()*amp;c.quadraticCurveTo((px+nx)/2,Math.min(py,ny)-amp*.35,nx,ny);px=nx;py=ny}c.lineTo(px,H);c.closePath();c.fillStyle=col;c.fill()}
+
+/* 도입: 언덕 위에서 올려다보는 별 가·나·다 (숫자 없음) */
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  c.drawImage(P.sky(W,H,19,true),0,0);
+  [[250,230,-1,'가'],[590,170,3,'나'],[900,320,5,'다']].forEach(function(v,i){Q.glowM(c,v[0],v[1],v[2],t+i,120);bx(c,v[0]-34,v[1]+62,68,58,14,'rgba(5,10,18,.85)','#ffd60a',3);T(c,v[3],v[0],v[1]+103,'#ffd60a',38,'center',900)});
+  ridge(c,W,H,610,90,'#101b30',4);ridge(c,W,H,690,60,'#060c18',8);
+  if(s>=1){bx(c,70,470,340,90,26,'#f5f7fb');T(c,'"가는 꽤 밝아!"',240,527,'#14203a',34,'center',900,310);
+    bx(c,720,470,340,90,26,'#f5f7fb');T(c,'"조금 밝은데?"',890,527,'#14203a',34,'center',900,310)}
+  if(s>=3){bx(c,330,630,460,96,18,'rgba(5,10,18,.95)','#7cf29a',3);T(c,'어떤 숫자를 붙일까?',560,692,'#7cf29a',40,'center',900,420)}
+});
+
+/* 개념 1: 6등급 ← → 1등급, 0·음수, 7·8 */
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  c.drawImage(P.sky(W,H,27,false),0,0);
+  var y=330,i,m;
+  function x(m){return 74+(m+1)*108}
+  var list=s>=3?[-1,0,1,2,3,4,5,6,7,8]:[1,2,3,4,5,6];
+  T(c,'별의 등급',560,80,'#cfe0ff',40,'center',900);
+  list.forEach(function(m){var out=m<1||m>6;Q.glowM(c,x(m),y-90,m,t+m,66);bx(c,x(m)-44,y,88,82,14,out?'rgba(20,60,44,.95)':'rgba(30,48,76,.95)',out?'#7cf29a':'#9fb6d6',3);T(c,Q.mt(m),x(m),y+56,'#fff',42,'center',900)});
+  if(s>=1&&ok(1)){arrow(c,x(5.6),170,x(1.4),170,'#ffd60a',8);T(c,'더 밝은 별',x(3.5),150,'#ffd60a',36,'center',900)}
+  if(s>=1){ln(c,x(1),456,x(1),486,'#ffe9a8',4);ln(c,x(6),456,x(6),486,'#ffe9a8',4);ln(c,x(1),486,x(6),486,'#ffe9a8',4);T(c,'5등급 차 = 밝기 약 100배',x(3.5),540,'#ffe9a8',40,'center',900)}
+  if(s>=2&&ok(2))for(m=1;m<6;m++){bx(c,x(m)+3,590,102,58,12,'rgba(5,10,18,.95)','#9fd3ff',3);T(c,'×2.5',x(m)+54,629,'#9fd3ff',25,'center',900,88);ln(c,x(m)+54,590,x(m)+54,420,'rgba(159,211,255,.4)',2,[5,7])}
+  if(s>=3){T(c,'0, −1…',x(-.5),700,'#7cf29a',36,'center',900);T(c,'7, 8… (망원경)',x(7.3),700,'#7cf29a',32,'center',900,230)}
+});
+
+/* 개념 2: 지금 자리 → 10 pc 자리 (별 가: 가깝고 어두운 별, 별 나: 멀고 밝은 별. 가상의 값) */
+concept('sc-c2','#c2Cv',function(c,W,H,s,t,ok){
+  c.drawImage(P.sky(W,H,35,false),0,0);
+  var X10=560,A={n:'가',y:230,x:260,m:2,M:5},B={n:'나',y:470,x:900,m:2,M:-3};
+  P.earth(c,80,350,34,-300,350);T(c,'지구',80,424,'#cfe0ff',30,'center',900);
+  ln(c,X10,110,X10,590,'#7cf29a',4,[11,10]);T(c,'10 pc',X10,90,'#7cf29a',40,'center',900);
+  var k=s>=2?Math.min(1,t/2.4):0;if(s>=3)k=1;k=k*k*(3-2*k);
+  [A,B].forEach(function(o){
+    var x=o.x+(X10-o.x)*k,m=o.m+(o.M-o.m)*k,col=o.n==='가'?'#ffd60a':'#9fd3ff';
+    if(k>0){c.setLineDash([6,7]);c.beginPath();c.arc(o.x,o.y,24,0,TAU);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.stroke();c.setLineDash([])}
+    ln(c,110,350,x-34,o.y,'rgba(190,210,255,.35)',2.5,[8,9]);
+    Q.glowM(c,x,o.y,m,t,90);T(c,'별 '+o.n,x,o.y-62,col,36,'center',900);
+    if(s>=1&&k===0)T(c,(ok(3)?'겉보기 ':'눈에 보이는 ')+o.m+'등급',x,o.y+86,col,32,'center',900,320);
+    if(s>=2&&k===1)T(c,(ok(4)?'절대 ':'10 pc에서 ')+Q.mt(o.M)+'등급',x+170,o.y+12,col,34,'center',900,270);
+  });
+  if(s>=1&&k===0){bx(c,240,640,640,80,18,'rgba(5,10,18,.95)','#ffd60a',3);T(c,'눈에는 둘 다 똑같이 2등급',560,692,'#ffd60a',36,'center',900,610)}
+  if(s>=3){bx(c,180,640,760,80,18,'rgba(5,10,18,.95)','#7cf29a',3);T(c,'같은 거리에서는 별 나가 훨씬 밝아요',560,692,'#7cf29a',36,'center',900,730)}
+});
+
+/* 개념 3: 세 경우 */
+concept('sc-c3','#c3Cv',function(c,W,H,s,t,ok){
+  c.drawImage(P.sky(W,H,39,false),0,0);
+  var X10=610,rows=[{y:170,x:460,m:1,M:4,col:'#ffd60a',word:'가까이'},{y:380,x:610,m:3,M:3,col:'#7cf29a',word:'10 pc'},{y:590,x:930,m:5,M:2,col:'#9fd3ff',word:'멀리'}];
+  ln(c,X10,80,X10,690,'#7cf29a',4,[11,10]);T(c,'10 pc',X10,62,'#7cf29a',36,'center',900);
+  T(c,'겉보기 · 절대',150,62,'#cfe0ff',32,'center',900);
+  rows.forEach(function(r,i){
+    var on=s>=i+1,cur=s===i+1||(s>=4);
+    c.globalAlpha=!s||cur?1:on?.55:.3;
+    bx(c,30,r.y-52,240,104,16,'rgba(5,10,18,.92)',on?r.col:'#4d6488',3);
+    T(c,on?r.m+' '+(r.m<r.M?'<':r.m>r.M?'>':'=')+' '+r.M:'?',150,r.y+20,on?r.col:'#8b95a3',56,'center',900);
+    P.earth(c,340,r.y,20,-400,r.y);
+    if(on){ln(c,364,r.y,r.x-26,r.y,'rgba(190,210,255,.45)',3,[8,9]);Q.glowM(c,r.x,r.y,r.m,t+i,70);
+      var label=i===0?(ok(5)?'10 pc보다 가까이':'10 pc보다 ?'):i===1?'10 pc 거리':'10 pc보다 멀리';
+      T(c,label,i===2?860:i===1?850:850,i===2?r.y-52:r.y+12,r.col,34,'center',900,330)}
+    c.globalAlpha=1;
+  });
+  if(s>=4){bx(c,230,698,760,52,12,'rgba(5,10,18,.96)','#ffe9a8',3);T(c,'두 등급을 함께 봐야 거리를 견줄 수 있어요',610,734,'#ffe9a8',28,'center',900,700)}
+});
+
+/* 표지: 천문대와 밤하늘 (등급 숫자 없음) */
+COVER=function(c,W,H,t){
+  c.drawImage(P.sky(W,H,12,true),0,0);
+  var i,r=P.rnd(73);
+  for(i=0;i<34;i++){var x=860+r()*1020,y=40+r()*520;Q.glowM(c,x,y,1+Math.pow(r(),.4)*6,t*(.4+r()*.6)+i,46)}
+  [[1180,170,-1],[1640,300,1],[1010,430,2]].forEach(function(s,k){Q.glowM(c,s[0],s[1],s[2],t+k*2,110)});
+  ridge(c,W,H,720,130,'#111d36',6);ridge(c,W,H,800,70,'#0a1226',9);
+  /* 천문대: 둥근 지붕과 열린 틈, 그 안의 망원경 */
+  var ox=1500,oy=700,R=150;
+  bx(c,ox-R*.92,oy,R*1.84,150,8,lg(c,ox-R,0,ox+R,0,[[0,'#1b2436'],[.35,'#7d8ba3'],[1,'#1a2233']]));
+  bx(c,ox-R-10,oy-10,R*2+20,24,8,'#5b687f');
+  c.beginPath();c.arc(ox,oy-8,R,Math.PI,0);c.closePath();c.fillStyle=rg(c,ox-60,oy-100,10,R*1.5,[[0,'#dfe7f5'],[.45,'#8d9ab2'],[1,'#242d42']]);c.fill();
+  c.save();c.beginPath();c.arc(ox,oy-8,R,Math.PI,0);c.clip();
+  c.translate(ox,oy-8);c.rotate(-.5);bx(c,-34,-R-10,68,R+10,6,'#060a14');
+  for(i=-1;i<=1;i+=2)ln(c,i*38,-R,i*38,0,'#c4cfe2',5);
+  c.restore();
+  c.save();c.translate(ox-14,oy-62);c.rotate(-.5);bx(c,-20,-132,40,120,8,lg(c,-20,0,20,0,[[0,'#2a3346'],[.4,'#aab6cc'],[1,'#222b3d']]));bx(c,-25,-142,50,18,5,'#39455c');c.restore();
+  for(i=0;i<5;i++)bx(c,ox-100+i*46,oy+44,20,30,4,i===2?'rgba(255,214,130,.8)':'rgba(10,16,28,.8)');
+  bx(c,ox-18,oy+96,36,54,6,'#0d1422');
+  c.fillStyle=lg(c,0,840,0,H,[[0,'#060c18'],[1,'#02050b']]);c.fillRect(0,846,W,H-846);
+  c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(2,4,10,.66)'],[.42,'rgba(2,4,10,.3)'],[.62,'rgba(2,4,10,0)']]);c.fillRect(0,0,W,H);
+};
+function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#1d2f45'],[1,'#0b121c']]);c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg(c,w,h);var k=Math.floor(t/1)%6;for(var i=0;i<6;i++){var x=48+i*80,m=i+1;Q.glowM(c,x,92,m,t,42);T(c,String(m),x,190,i===k?'#ffd60a':'#fff',40,'center',900)}
+    arrow(c,430,222,70,222,'#ffd60a',6);T(c,'밝아져요',250,264,'#ffd60a',32);T(c,'한 칸에 약 2.5배',250,298,'#cfe0ff',24)},
+  function(c,w,h,t){endBg(c,w,h);var k=(Math.sin(t*1.2)+1)/2,x=110+(330-110)*k;P.earth(c,40,130,20,-300,130);ln(c,330,50,330,210,'#7cf29a',4,[9,8]);T(c,'10 pc',330,40,'#7cf29a',28);Q.glowM(c,x,130,-1+(5.5)*k,t,60);
+    T(c,'겉보기: 지금 자리',248,242,'#ffd60a',30,'center',900,460);T(c,'절대: 10 pc 자리',248,286,'#7cf29a',30,'center',900,460)},
+  function(c,w,h,t){endBg(c,w,h);ln(c,248,30,248,200,'#7cf29a',4,[9,8]);T(c,'10 pc',248,232,'#7cf29a',30);P.earth(c,36,110,20,-300,110);Q.glowM(c,140,110,1,t,50);Q.glowM(c,400,110,5,t+2,50);
+    T(c,'겉보기 < 절대',125,270,'#ffd60a',28,'center',900,220);T(c,'겉보기 > 절대',378,270,'#9fd3ff',28,'center',900,220)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="star-games.js?v=20261224v1"></script>
+<script src="../../coverfx.js?v=20261224v1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261224v1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
