@@ -345,6 +345,7 @@ export const UNITS = [
       { id: 'star-1', n: 1, title: '연주 시차로 구하는 별까지의 거리', std: ['9과15-01'], page: 'lesson1.html' },
       { id: 'star-2', n: 2, title: '별의 밝기와 거리', std: ['9과15-01'], page: 'lesson2.html' },
       { id: 'star-3', n: 3, title: '겉보기 등급과 절대 등급', std: ['9과15-01'], page: 'lesson3.html' },
+      { id: 'star-4', n: 4, title: '별의 색과 표면 온도', std: ['9과15-01'], page: 'lesson4.html' },
     ],
   },
   {

@@ -1228,7 +1228,7 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261224v1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261224w1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1238,6 +1238,9 @@ function loadSr(k) {
 const srSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSr(1) : Promise.resolve()).then(() => loadSr(k)).then(() => window['SR' + k]));
 
 export const SIMS = {
+  'sim-sr-sky': srSim(4, 'createSky', '관측 원을 별에 끌어 놓고 [색 기록하기]를 눌러요. 별 네 개 넘게 조사해요.'),
+  'sim-sr-iron': srSim(4, 'createIron', '손잡이를 옆으로 끌어 온도를 정하고 [가열하기]를 눌러요. 온도 세 가지 넘게 해요.'),
+  'sim-sr-temp': srSim(4, 'createTemp', '손잡이를 옆으로 끌어 별의 온도를 정하고 [별빛 보기]를 눌러요. 색 네 가지를 찾아요.'),
   'sim-sr-ladder': srSim(3, 'createLadder', '별을 위아래로 끌어 등급을 정하고 [빛 모으기]를 눌러요. 6, 5, 4등급처럼 세 가지 넘게 해요.'),
   'sim-sr-shift': srSim(3, 'createShift', '별을 고르고 [밝기 재기], 별을 10 pc 자리로 끌어 다시 [밝기 재기]를 눌러요. 별 세 개 넘게 해요.'),
   'sim-sr-zone': srSim(3, 'createZone', '별 카드의 두 등급을 읽고 알맞은 거리에 끌어 놓은 뒤 [확인하기]를 눌러요. 네 개를 모두 맞혀요.'),
