@@ -1196,7 +1196,7 @@ function loadPl(k) {
   if (!PL_LOAD[k]) {
     PL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224f1';
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224g1';
       sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1217,6 +1217,9 @@ export const SIMS = {
   'sim-pl-heat': plSim(3, 'createHeat', '두 가지 콩을 보온병에 하나씩 끌어 넣고, 손잡이로 때를 바꿔 [온도 재기]를 세 번 넘게 해요. 밤에도 재요.'),
   'sim-pl-match': plSim(4, 'createModel', '아래의 모형을 광합성과 호흡의 빈칸에 끌어 올리고 [확인하기]를 눌러요. 틀린 모형은 돌아와요. 열 칸을 모두 맞혀요.'),
   'sim-pl-bright': plSim(4, 'createBright', '밝기 손잡이를 끌고 [10분 재기] → [속 들여다보기]를 눌러요. [환기] 뒤에 밝기를 바꿔 결과가 다른 세 가지를 찾아요.'),
+  'sim-pl-day': plSim(5, 'createDay', '아래 손잡이로 시각을 바꾸고 [잎 따서 확인]을 눌러요. 네 번 넘게 해서 잎의 색을 견주어요.'),
+  'sim-pl-route': plSim(5, 'createRoute', '카드를 끌어 빈칸에 올리고 [확인하기]를 눌러요. 일곱 칸을 모두 맞히면 양분이 움직여요.'),
+  'sim-pl-store': plSim(5, 'createStore', '작물을 끌어, 양분을 저장한 부분(뿌리·줄기·잎·열매·씨)의 칸에 놓아요.'),
   'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
   'sim-el-sort': elSim(1, 'createSort', '입자 모형 카드를 끌어 원소 상자와 화합물 상자에 넣어요. 원자의 개수가 아니라 종류를 세어 봐요.'),
   'sim-el-make': elSim(2, 'createMake', '이름의 글자를 칸에 끌어 놓고, 칸의 글자를 눌러 대·소문자를 맞춘 뒤 [이 기호로!]를 눌러요.'),

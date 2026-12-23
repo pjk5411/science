@@ -282,6 +282,7 @@ export const UNITS = [
       { id: 'plant-2', n: 2, title: '광합성에 영향을 미치는 환경요인', std: ['9과12-01'], page: 'lesson2.html' },
       { id: 'plant-3', n: 3, title: '식물의 호흡', std: ['9과12-02'], page: 'lesson3.html' },
       { id: 'plant-4', n: 4, title: '광합성과 호흡의 관계', std: ['9과12-02'], page: 'lesson4.html' },
+      { id: 'plant-5', n: 5, title: '광합성으로 만든 양분의 저장과 이용', std: ['9과12-03'], page: 'lesson5.html' },
     ],
   },
   {
