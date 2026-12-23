@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 6차시 「생물의 5계」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223g1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261223i1';
 
 export const LESSON_ID = 'life-6';
 export const LESSON_TITLE = '생물의 5계';

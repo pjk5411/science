@@ -1130,7 +1130,7 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261223g1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261223i1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1138,7 +1138,7 @@ function loadLf(k) {
   return LF_LOAD[k];
 }
 // 3차시 core 는 2차시의 세포 그림(LF2)을 빌려 쓰므로 먼저 부름
-const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : k === 6 ? loadLf(5) : k === 7 ? loadLf(5).then(() => loadLf(6)) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
+const lfSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLf(2) : k === 6 ? loadLf(5) : k === 7 ? loadLf(5).then(() => loadLf(6)) : k === 8 ? loadLf(5).then(() => loadLf(6)).then(() => loadLf(7)) : Promise.resolve()).then(() => loadLf(k)).then(() => window['LF' + k]));
 
 /* 2학년 지권의 변화 : 1차시 지구계 나누기 · 서로 영향을 주고받아요 · 지구 속으로 (cr1-core.js → window.CR1) / 2차시 색과 조흔색 · 굳기 · 염산 반응과 자성 (cr2-core.js → window.CR2) / 3차시 식는 빠르기와 결정 · 마그마가 식는 곳 · 화성암 나누기 (cr3-core.js → window.CR3) / 4차시 퇴적암 (CR4) / 5차시 색점토 누르기 · 땅속 깊이 보내기 · 암석 나누기 · 물건의 재료 (cr5-core.js → window.CR5) / 6차시 돌의 여행 · 순환 고리 만들기 (CR6) / 7차시 얼음사탕 · 바위틈의 물 · 바위를 바꾸는 것 · 바위에서 흙까지 (cr7-core.js → window.CR7) / 8차시 대륙 조각 맞추기 · 빙하 흔적 · 시간 손잡이 (cr8-core.js → window.CR8) / 9차시 지진과 화산 지도 · 선 겹치기 · 동그라미 조사 · 지질공원 해설판 (cr9-core.js → window.CR9) · 교사 화면과 같은 core 를 씀 */
 const CR_LOAD = {};
@@ -1230,6 +1230,8 @@ export const SIMS = {
   'sim-lf-box': lfSim(6, 'createBox', '카드를 눌러 관찰 기록을 읽고 알맞은 계 상자로 끌어요.'),
   'sim-lf-web': lfSim(7, 'createWeb', '생물 하나를 끌어 「빼기」 칸에 놓고 영향을 봐요. 두 곳 모두 해 봐요.'),
   'sim-lf-gift': lfSim(7, 'createGift', '생물 카드를 알맞은 도움 칸으로 끌어요.'),
+  'sim-lf-save': lfSim(8, 'createSave', '노력 카드를 알맞은 곳에 끌어 놓고 달라지는 모습을 봐요.'),
+  'sim-lf-level': lfSim(8, 'createLevel', '실천 카드를 개인, 사회·국가, 국제 칸으로 끌어요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
