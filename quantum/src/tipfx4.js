@@ -26,5 +26,7 @@ var TIPFX={
 'sc-qh':function(c,t){tBG(c);var a=(t*18)%90,x0=14,w=140;
   c.strokeStyle='#FF9F0A';c.lineWidth=3;c.beginPath();c.moveTo(x0,80);c.lineTo(x0+w,20);c.stroke();
   c.strokeStyle='#FFD60A';c.beginPath();for(var d=0;d<=90;d+=3){var x=x0+w*d/90,y=80-60*Math.pow(Math.sin(d*Math.PI/180),2);d?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
-  dot(c,x0+w*a/90,80-60*a/90,4,'#FF9F0A');tl(c,'몰래 답안',12,16,'#FF9F0A');tl(c,'양자 예측',92,50,'#FFD60A')}
+  dot(c,x0+w*a/90,80-60*a/90,4,'#FF9F0A');tl(c,'몰래 답안',12,16,'#FF9F0A');tl(c,'양자 예측',92,50,'#FFD60A')},
+'sc-qo':function(c,t){tBG(c);var p=3*Math.sin(t*3);dot(c,28,32,9+p*.3,'#ff453a');dot(c,60,32,9-p*.3,'#64D2FF');tl(c,'양말 쌍',16,60,'#d2d9e4');tl(c,'=?',78,38,'#FFD60A');dot(c,112,32,9+p*.3,'#FFD60A');dot(c,144,32,9-p*.3,'#FFD60A');tl(c,'광자 쌍',100,60,'#d2d9e4');tl(c,'아직 구별 안 돼요',12,82,'#FFD60A')},
+'sc-qc':function(c,t){tBG(c);var x0=14,w=142,yt=12,h=54;c.strokeStyle='#3a4252';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,yt);c.lineTo(x0,yt+h);c.lineTo(x0+w,yt+h);c.stroke();c.strokeStyle='#FF9F0A';c.lineWidth=2.5;c.beginPath();c.moveTo(x0,yt);c.lineTo(x0+w,yt+h);c.stroke();c.strokeStyle='#30D158';c.beginPath();for(var u=0;u<=1.001;u+=.04){var x=x0+w*u,y=yt+h*Math.pow(Math.sin(u*Math.PI/2),2);u?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();var q=(t%4)/4;dot(c,x0+w*q,yt+h*q,4,'#FF9F0A');dot(c,x0+w*q,yt+h*Math.pow(Math.sin(q*Math.PI/2),2),4,'#30D158');tl(c,'벌리면 갈라져요',12,86,'#d2d9e4')}
 };

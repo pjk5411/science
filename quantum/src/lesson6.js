@@ -232,6 +232,15 @@ eqLab('sc-qe',[{y:190,head:'허점을 막으려면',o:['설정을 빨리 바꾸�
   {oy:478,st:90,oh:78,sx:300,sw:790,ox:110,
    guide:function(c,S,done){if(done)guide(c,'완성! 이제 짝에게 소리 내어 설명해 봐요','「허점을 막은 실험이 왜 중요한지」를 넣어 말해요');else guide(c,'알맞은 카드를 빈칸으로 끌어 올려요',S.msg||'두 빈칸을 차례로 채워 설명을 만들어요')}});
 
+/* 확인 문제 그림 */
+function qmark(c,x,y,r){dot(c,x,y,r,'#1c2635');ring(c,x,y,r,'#8e8e93',4);tx(c,'?',x,y+r*.36,r,'#FFD60A')}
+function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var cv=sc.querySelector('canvas.qpic'),c=hi(cv,640,560);
+  function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'모의 장치 그림',320,540,22,'#8e8e93')}d();reg(id,{enter:d})}
+function dash(c,x1,y1,x2,y2){c.save();c.setLineDash([10,10]);ln(c,x1,y1,x2,y2,'#636366',3);c.restore()}
+qpic('sc-qq1',function(c){box(c,40,170,250,140,'#18233a',16);tx(c,'컴퓨터',165,232,30,'#64D2FF');tx(c,'모의 값',165,274,30,'#64D2FF');box(c,350,170,250,140,'#10261a',16);tx(c,'실제',475,232,30,'#30D158');tx(c,'실험',475,274,30,'#30D158');qmark(c,320,410,40);tx(c,'자연이 내는 값은?',320,495,28,'#FFD60A')});
+qpic('sc-qq2',function(c){tx(c,'놓친 광자가 많아요',320,120,28,'#d2d9e4');for(var j=0;j<4;j++)for(var i=0;i<5;i++){var x=120+i*100,y=190+j*70;if((i+j*2)%3==0){ring(c,x,y,16,'#3a4252',3)}else{dot(c,x,y,16,'#FFD60A')}}qmark(c,240,480,32);tx(c,'잡힌 쌍만 세면?',296,490,28,'#FFD60A','left')});
+qpic('sc-qq3',function(c){box(c,50,170,240,120,'#10261a',16);tx(c,'빠른 설정',170,226,30,'#30D158');tx(c,'막음',170,266,26,'#30D158');box(c,350,170,240,120,'#10261a',16);tx(c,'높은 검출',470,226,30,'#30D158');tx(c,'막음',470,266,26,'#30D158');tx(c,'그래도 한계가 깨졌어요',320,390,30,'#FFD60A');qmark(c,320,470,34)});
+
 /* 표지: 두 측정소가 판 각도를 아주 빠르게 바꾸는 동안 광자 쌍이 날아간다 */
 function angMix(t,per,v){var u=t/per,k=Math.floor(u),f=Math.max(0,Math.min(1,(u-k-.78)/.22));f=f*f*(3-2*f);var a=v[k%2],b=v[(k+1)%2];return a+(b-a)*f}
 function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);

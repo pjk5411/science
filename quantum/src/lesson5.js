@@ -295,6 +295,15 @@ eqLab('sc-qe',[{y:190,head:'고전 답안지로는',o:['조건 4개 중 3개까�
   {oy:478,st:90,oh:78,sx:280,sw:810,ox:110,
    guide:function(c,S,done){if(done)guide(c,'완성! 이제 짝에게 소리 내어 설명해 봐요','「답안지가 왜 75%를 못 넘는지」를 넣어 말해요');else guide(c,'알맞은 카드를 빈칸으로 끌어 올려요',S.msg||'두 빈칸을 차례로 채워 설명을 만들어요')}});
 
+/* 확인 문제 그림 */
+function qmark(c,x,y,r){dot(c,x,y,r,'#1c2635');ring(c,x,y,r,'#8e8e93',4);tx(c,'?',x,y+r*.36,r,'#FFD60A')}
+function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var cv=sc.querySelector('canvas.qpic'),c=hi(cv,640,560);
+  function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'모의 장치 그림',320,540,22,'#8e8e93')}d();reg(id,{enter:d})}
+function dash(c,x1,y1,x2,y2){c.save();c.setLineDash([10,10]);ln(c,x1,y1,x2,y2,'#636366',3);c.restore()}
+qpic('sc-qq1',function(c){for(var i=0;i<4;i++){box(c,40+i*150,170,130,110,'#18233a',14);tx(c,'조건',105+i*150,222,26,'#64D2FF');tx(c,String(i+1),105+i*150,262,30,'#d2d9e4')}qmark(c,320,380,40);tx(c,'평균은 최대 몇 %?',320,470,30,'#FFD60A')});
+qpic('sc-qq2',function(c){plate(c,90,160,50,0);plate(c,90,300,50,45);tx(c,'A 판',90,380,26,'#64D2FF');tx(c,'0°·45°',90,410,22,'#64D2FF');plate(c,550,160,50,22.5);plate(c,550,300,50,67.5);tx(c,'B 판',550,380,26,'#64D2FF');tx(c,'22.5°·67.5°',540,410,22,'#64D2FF');dot(c,320,230,24,'#FFD60A');tx(c,'얽힌 쌍',320,285,26,'#d2d9e4');qmark(c,320,480,32);tx(c,'평균은?',370,490,28,'#FFD60A','left')});
+qpic('sc-qq3',function(c){var y0=450;ln(c,60,y0,580,y0,'#636366',3);box(c,380,240,120,210,'#10261a',10);tx(c,'약 85%',440,224,28,'#30D158');tx(c,'얽힌 쌍',440,486,24,'#d2d9e4');dash(c,60,300,580,300);tx(c,'답안지 한계 75%',70,286,26,'#FF9F0A','left')});
+
 /* 표지: 멀리 떨어진 두 측정자가 각자 판 각도를 바꾸고, 광자 쌍이 날아간다 */
 function angMix(t,per,v){var u=t/per,k=Math.floor(u),f=Math.max(0,Math.min(1,(u-k-.78)/.22));f=f*f*(3-2*f);var a=v[k%2],b=v[(k+1)%2];return a+(b-a)*f}
 function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);

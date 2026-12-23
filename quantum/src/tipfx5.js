@@ -9,5 +9,7 @@ var TIPFX={
 'sc-ql':function(c,t){tBG(c);var f=Math.min(1,(t%6)/2);tbar(c,12,26,146,16,.75*f,'#2997ff');tbar(c,12,52,146,16,Math.random()<0?0:.5*f,'#2997ff');
   c.strokeStyle='#FFD60A';c.lineWidth=2;c.beginPath();c.moveTo(122,18);c.lineTo(122,76);c.stroke();tl(c,'한계 75%',100,88,'#FFD60A')},
 'sc-qq':function(c,t){tBG(c);var f=Math.min(1,(t%6)/2);tbar(c,12,26,146,16,.75,'#8e8e93');tbar(c,12,52,146,16,.854*f,'#30D158');
-  c.strokeStyle='#FFD60A';c.lineWidth=2;c.beginPath();c.moveTo(122,18);c.lineTo(122,76);c.stroke();tl(c,'약 85%',100,88,'#30D158')}
+  c.strokeStyle='#FFD60A';c.lineWidth=2;c.beginPath();c.moveTo(122,18);c.lineTo(122,76);c.stroke();tl(c,'약 85%',100,88,'#30D158')},
+'sc-qk':function(c,t){tBG(c);var f=Math.min(.75,(t%5)/2.2*.75);tbar(c,12,28,146,16,f,'#64D2FF');c.save();c.setLineDash([4,4]);c.strokeStyle='#FF9F0A';c.lineWidth=2;c.beginPath();c.moveTo(12+146*.75,18);c.lineTo(12+146*.75,54);c.stroke();c.restore();tl(c,'75%',112,14,'#FF9F0A');tl(c,'여기서 멈춰요',12,76,'#d2d9e4')},
+'sc-qr':function(c,t){tBG(c);var s=t%6,v=.854+.14*Math.sin(s*7)*Math.exp(-s/1.6);tbar(c,12,28,146,16,v,'#30D158');c.save();c.setLineDash([4,4]);c.strokeStyle='#FF9F0A';c.lineWidth=2;c.beginPath();c.moveTo(12+146*.75,18);c.lineTo(12+146*.75,54);c.stroke();c.restore();tl(c,'75%',112,14,'#FF9F0A');tl(c,'많이 보낼수록 안정',12,76,'#d2d9e4')}
 };

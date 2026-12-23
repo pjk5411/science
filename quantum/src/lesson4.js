@@ -289,6 +289,15 @@ lab('sc-qe',{init:function(){return {k:0,g:null,msg:''}},
     if(S.k<2)EQ[S.k].o.forEach(function(s,i){var d=S.g&&S.g.i===i,x=d?S.g.x-450:110,y=d?S.g.y-39:478+i*90;box(c,x,y,900,78,'#1c2635',16);ring0(c,x,y,900,78,'#2997ff');tx(c,'☰',x+40,y+52,32,'#64D2FF');tx(c,s,x+450,y+50,31)})},
   done:function(S){return S.k>1}});
 
+/* 확인 문제 그림 */
+function qmark(c,x,y,r){dot(c,x,y,r,'#1c2635');ring(c,x,y,r,'#8e8e93',4);tx(c,'?',x,y+r*.36,r,'#FFD60A')}
+function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var cv=sc.querySelector('canvas.qpic'),c=hi(cv,640,560);
+  function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'모의 장치 그림',320,540,22,'#8e8e93')}d();reg(id,{enter:d})}
+function dash(c,x1,y1,x2,y2){c.save();c.setLineDash([10,10]);ln(c,x1,y1,x2,y2,'#636366',3);c.restore()}
+qpic('sc-qq1',function(c){dot(c,320,230,26,'#FFD60A');tx(c,'광자 쌍',320,290,26,'#d2d9e4');plate(c,90,230,60,30);plate(c,550,230,60,30);dash(c,160,230,290,230);dash(c,350,230,480,230);tx(c,'A 판 30°',90,330,26,'#64D2FF');tx(c,'B 판 30°',550,330,26,'#64D2FF');qmark(c,320,430,40);tx(c,'두 결과는?',390,440,28,'#FFD60A','left')});
+qpic('sc-qq2',function(c){plate(c,100,230,60,50);tx(c,'A 판을 돌려요',100,330,26,'#64D2FF');dot(c,320,230,26,'#FFD60A');tx(c,'광자 쌍',320,290,26,'#d2d9e4');plate(c,540,230,60,0);tx(c,'B 판 0° 고정',540,330,26,'#64D2FF');dash(c,170,230,290,230);dash(c,350,230,470,230);qmark(c,320,430,40);tx(c,'B 쪽 통과 수는?',390,440,26,'#FFD60A','left')});
+qpic('sc-qq3',function(c){box(c,40,170,230,150,'#2a1d10',16);tx(c,'몰래 각도',155,232,30,'#ff9f0a');tx(c,'모형',155,274,30,'#ff9f0a');box(c,370,170,230,150,'#10261a',16);tx(c,'실제',485,232,30,'#30D158');tx(c,'광자 쌍',485,274,30,'#30D158');qmark(c,320,420,40);tx(c,'각도를 벌리면 값이 같을까?',320,500,26,'#FFD60A')});
+
 /* 표지: 한 곳에서 만들어진 광자 쌍이 양쪽으로 멀리 날아간다 (결과는 그리지 않는다) */
 function cover(c,t){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#08111e');g.addColorStop(1,'#04070c');c.fillStyle=g;c.fillRect(0,0,1920,1080);
   var sx=1470,sy=470;
