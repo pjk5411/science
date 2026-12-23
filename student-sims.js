@@ -1189,7 +1189,26 @@ function loadEl(k) {
 }
 const elSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadEl(1) : Promise.resolve()).then(() => (k === 6 ? loadEl(5) : k === 7 ? loadEl(4) : k === 8 ? loadEl(4).then(() => loadEl(7)) : null)).then(() => loadEl(k)).then(() => window['EL' + k]));
 
+/* 2학년 식물과 에너지 (pl<차시>-core.js → window.PL<차시>) · 교사 화면과 같은 core */
+const PL_LOAD = {};
+function loadPl(k) {
+  if (window['PL' + k]) return Promise.resolve();
+  if (!PL_LOAD[k]) {
+    PL_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224c1';
+      sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return PL_LOAD[k];
+}
+const plSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadPl(1) : Promise.resolve()).then(() => loadPl(k)).then(() => window['PL' + k]));
+
 export const SIMS = {
+  'sim-pl-willow': plSim(1, 'createWillow', '[무게 재기]를 누르고, 손잡이를 끌어 5년을 보낸 뒤 다시 재요. 나무와 흙의 무게가 얼마나 달라졌는지 견주어요.'),
+  'sim-pl-co2': plSim(1, 'createCO2', '시금칫잎을 용기에 끌어 넣고, LED를 끄고 5분 재요. [환기하기] 뒤에 LED를 켜고 다시 재요.'),
+  'sim-pl-starch': plSim(1, 'createLeaf', '한 시험관만 포일로 감싸 햇빛에 두어요. 잎을 에탄올 물중탕으로 끌고, 색이 빠지면 접시로 옮겨 용액을 떨어뜨려요.'),
   'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
   'sim-el-sort': elSim(1, 'createSort', '입자 모형 카드를 끌어 원소 상자와 화합물 상자에 넣어요. 원자의 개수가 아니라 종류를 세어 봐요.'),
   'sim-el-make': elSim(2, 'createMake', '이름의 글자를 칸에 끌어 놓고, 칸의 글자를 눌러 대·소문자를 맞춘 뒤 [이 기호로!]를 눌러요.'),
