@@ -1,5 +1,5 @@
 // 빛과 파동 2차시 「물체가 보이는 길」에서 학생 기기로 보내는 활동과 정답 (g2/light/tools/build_light.py 가 g2/light/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223i1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261223j1';
 
 export const LESSON_ID = 'light-2';
 export const LESSON_TITLE = '빛과 파동 2차시 · 물체가 보이는 길';
