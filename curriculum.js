@@ -257,6 +257,7 @@ export const UNITS = [
       { id: 'element-1', n: 1, title: '원소와 화합물', std: ['9과11-01'], page: 'lesson1.html' },
       { id: 'element-2', n: 2, title: '원소 기호', std: ['9과11-01'], page: 'lesson2.html' },
       { id: 'element-3', n: 3, title: '화학식', std: ['9과11-01'], page: 'lesson3.html' },
+      { id: 'element-4', n: 4, title: '원자의 구조와 원소의 종류', std: ['9과11-02'], page: 'lesson4.html' },
     ],
   },
   {

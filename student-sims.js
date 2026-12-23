@@ -1173,14 +1173,14 @@ function loadLt(k) {
 }
 const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : k === 4 ? loadLt(2).then(() => loadLt(3)) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
 
-/* 2학년 물질의 구성 : 1~3차시 (전류 흘리기 · 원소 기호 · 원자 붙이기와 식 쓰기) (el1-core.js → window.EL1) · 교사 화면과 같은 core 를 씀 */
+/* 2학년 물질의 구성 : 1~4차시 (전류 흘리기 · 원소 기호 · 식 쓰기 · 원자 만들기와 심사대) (el1-core.js → window.EL1) · 교사 화면과 같은 core 를 씀 */
 const EL_LOAD = {};
 function loadEl(k) {
   if (window['EL' + k]) return Promise.resolve();
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261223r1';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261223s1';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1196,6 +1196,8 @@ export const SIMS = {
   'sim-el-match': elSim(2, 'createMatch', '원소 이름 카드를 끌어 알맞은 원소 기호 카드에 놓아요. 어려우면 이름 힌트를 켜고 철자를 견주어요.'),
   'sim-el-build': elSim(3, 'createBuild', '물질을 고르고 원자를 주머니로 끌어 담은 뒤 [붙이기!]를 눌러요. 산소와 오존, 물과 과산화 수소의 식을 견주어 봐요.'),
   'sim-el-write': elSim(3, 'createWrite', '모형의 원자를 세어 원소 기호와 숫자를 칸에 놓고 [확인하기]를 눌러요. 그다음 원소인지 화합물인지 골라요.'),
+  'sim-el-atom': elSim(4, 'createBuild', '양성자는 가운데 원자핵 자리에, 전자는 그 바깥에 끌어 놓고 [확인하기]를 눌러요. 리튬·붕소·산소 원자를 만들고, 전자만 하나 빼면 어떻게 되는지 살펴봐요.'),
+  'sim-el-gate': elSim(4, 'createGate', '알갱이 모형을 끌어 알맞은 원소의 방으로 보내요. 가운데 (+) 알갱이의 수를 세어 심사 기준표와 견주어요.'),
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
   'sim-lt-water': ltSim(1, 'createWater', '빈 접시에 먼저 비춰 보고, [물 붓기]를 누른 뒤 광원 장치를 끌어 여러 각도로 비춰요.'),
   'sim-lt-shade': ltSim(2, 'createShade', '[전등 켜기]를 누르고 가림판을 끌어 여러 곳에 놓아요. 공이 언제 안 보이는지 비교해요.'),

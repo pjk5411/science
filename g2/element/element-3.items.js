@@ -1,5 +1,5 @@
 // 물질의 구성 3차시 「물질을 기호로 나타내기」에서 학생 기기로 보내는 활동과 정답 (g2/element/tools/build_element.py 가 g2/element/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223r1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261223s1';
 
 export const LESSON_ID = 'element-3';
 export const LESSON_TITLE = '물질의 구성 3차시 · 물질을 기호로 나타내기';
