@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '물에 전류를 흘려 두 기체를 모아 성냥불·향불로 확인, 원자·원소·화합물, 입자 모형 카드를 원소와 화합물로 나누기 · 게임 원소? 화합물?(확신 걸기) · 서술 숯이 탈 때 · 도전 섞은 기체와 물 · 정리 카드'}
+DESC = {1: '물에 전류를 흘려 두 기체를 모아 성냥불·향불로 확인, 원자·원소·화합물, 입자 모형 카드를 원소와 화합물로 나누기 · 게임 원소? 화합물?(확신 걸기) · 서술 숯이 탈 때 · 도전 섞은 기체와 물 · 정리 카드', 2: '이름 글자로 원소 기호 만들기(대·소문자), 쓰는 방법과 유래(연금술사·돌턴·베르셀리우스), 이름–기호 짝 맞추기 · 게임 뒤죽박죽 기호 괴물(반 협동 보스전) · 서술 C·Ca·Cl · 도전 그림에서 글자로 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'element' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
