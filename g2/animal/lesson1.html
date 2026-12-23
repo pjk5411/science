@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>동물과 에너지 1차시 · 음식물 속 영양소</title>
+<meta name="lesson" content="animal-1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 동물과 에너지 단원 1차시 · g2/animal/tools/build_animal.py 가 만든 파일이에요. 고칠 때는 g2/animal/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 1차시 음식물 속 영양소">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅵ. 동물과 에너지 · 1차시</div>
+    <div style="font-size:108px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">음식 속에 숨은 것</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">눈으로만 봐서는 알 수 없는 것, 어떻게 찾아낼까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">식탁 위에 우유, 주먹밥, 달걀, 빵, 식용유가 있어요. 우리는 이런 것을 먹고 몸을 키우고 움직여요. 그런데 그 속에 무엇이 들어 있는지는 눈으로 봐서는 알기 어려워요. 어떻게 찾아낼까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">영양소는 모두 우리 몸에서 에너지원으로 쓰인다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">한 가지 음식물에는 영양소가 한 가지씩만 들어 있다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">단백질은 우리 몸을 구성하는 데에도 쓰인다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">물은 에너지를 내지 않으므로 영양소가 아니다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">음식물에 어떤 영양소가 들어 있는지 어떻게 알 수 있을까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">검출 용액의 색 변화로 음식물 속 영양소를 확인할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">영양소의 종류와 하는 일을 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 음식물에 어떤 영양소가 들어 있는지 어떻게 알 수 있을까? (1단계) 첫째, 검출 용액의 색 변화로 음식물 속 영양소를 확인할 수 있다. (2단계) 둘째, 영양소의 종류와 하는 일을 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+
+<section class="scene s-dark" id="sc-look" data-title="1 · 도입 · 똑같아 보이는 두 우유" data-sec="1">
+  <div class="head"><div class="tag">1 도입</div><h1>똑같아 보이는데</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 겉모습</b> 일반 우유와 저지방 우유는 눈으로 보면 똑같이 하얘요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">② 영양 성분표</b> 표를 보면 들어 있는 양이 달라요. 이렇게 음식물에서 얻어 우리 몸이 쓰는 물질을 <b>영양소</b>라고 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">③ 질문</b> 성분표가 없는 음식이라면, 무엇이 들어 있는지 어떻게 알아낼까요?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">성분표의 숫자는 견주어 보기 위한 예시예요. 제품마다 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1~2단계) 겉은 같아도 속은 달라요. (3단계) 여러분이라면 어떻게 알아낼까요?</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="1 · 예상하기 · 어떻게 될까" data-sec="1" data-push="predict-animal1">
+  <div class="head"><div class="tag">1 음식물 속 영양소 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">둘 다 뿌연 쌀 음료수와 두유. 들어 있는 영양소는?</span><span class="qa acc" style="font-size:34px">서로 다르다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">음식물 한 가지에 들어 있는 영양소는?</span><span class="qa acc" style="font-size:34px">여러 가지일 수 있다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">실험에서 증류수에도 검출 용액을 떨어뜨리는 까닭은?</span><span class="qa acc" style="font-size:34px">색을 견주어 보려고</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지금 생각을 골라 보고, 실험으로 확인해요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-plate" data-title="1 · 탐구 · 영양소 검출" data-sec="1" data-push="sim-plate">
+  <div class="head"><div class="tag">1 탐구</div><h1>색이 달라지는 칸을 찾아요</h1></div>
+  <canvas id="plCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>보안경·장갑</b>을 착용해요.<br>② 용액 병을 <b>자기 줄의 홈</b>에 끌어요.<br>③ <b>증류수 칸</b>과 색을 견주어요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="plRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="plClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="plLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">음료마다 색이 달라진 용액이 몇 가지인지 세어 보세요.</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 먼저 증류수 칸에 떨어뜨려 「반응이 없을 때의 색」을 정해요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">음료는 2 mL씩, 검출 용액은 2방울씩이에요. 단백질 검출 용액 두 가지(5 % 수산화 나트륨, 1 % 황산 구리)는 미리 섞어 두지 않아요. 결과는 예시예요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">색 이름을 외우는 것이 아니라, 증류수 칸과 달라졌는지를 봐요.</div>
+</section>
+<section class="scene s-dark" id="sc-sugar" data-title="1 · 탐구 · 당 검출" data-sec="1" data-push="sim-sugar">
+  <div class="head"><div class="tag">1 탐구</div><h1>데워야 보이는 것</h1></div>
+  <canvas id="suCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>보안경·장갑</b>을 착용해요.<br>② <b>베네딕트 용액</b>을 시험관마다 넣어요.<br>③ 시험관을 <b>뜨거운 물</b>에 담가요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="suRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="suClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="suLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">데우기 전과 뒤에 색이 달라진 음료는 어느 것인가요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 네 개를 모두 담가 증류수와 견주어요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">음료는 6 mL씩, 베네딕트 용액은 2~3방울이에요. 당(포도당, 엿당 등)이 있는지 알아보는 용액이에요. 뜨거운 물과 유리 기구를 조심해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">베네딕트 용액은 데워야 빨리 반응해요. 증류수 시험관도 함께 담가요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="1 · 개념 · 영양소가 하는 일" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>몸을 만들고 힘을 내는 것</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 하는 일</b> 영양소는 몸을 이루거나 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">1</i><b class="ans">에너지원</b></span>으로</span> 쓰이고, 몸의 기능을 조절해요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffe9a8">② 밥·빵·감자</b> 녹말, 엿당, 포도당 같은 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">탄수화물</b></span>이에요.</span> 주로 에너지원으로 쓰여요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">③ 살코기·달걀·콩</b> <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">3</i><b class="ans">단백질</b></span>이</span> 많아요. 근육처럼 몸을 이루는 데 주로 쓰이고, 에너지원도 돼요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 식용유·견과류</b> <span style="white-space:nowrap"><span class="blank bk" data-s="4" data-nomask=""><i class="no">4</i><b class="ans">지방</b></span>이</span> 많아요. 에너지원이고, 몸에 저장되며 세포막도 이뤄요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">음식 그림은 그 영양소가 많은 예예요. 대부분의 음식에는 여러 가지 영양소가 함께 들어 있어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 하는 일. (2~4단계) 에너지원이 되는 세 가지 영양소예요.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="1 · 개념 · 그 밖의 영양소" data-sec="1">
+  <div class="head"><div class="tag">1 개념</div><h1>에너지는 안 내도 꼭 필요해</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">① 물</b> 몸을 이루는 것 가운데 가장 많아요. 물질을 나르고 체온 조절을 도와요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffe9a8">② 우유·멸치</b> 칼슘 같은 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">5</i><b class="ans">무기염류</b></span>가</span> 많아요. 뼈와 이를 이루고 몸의 기능을 조절해요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffb45c">③ 바이타민</b> 아주 적은 양으로 몸의 기능을 조절해요. 모자라면 병이 생길 수 있어요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 공통점</b> 여기 세 가지는 에너지를 내지 않지만 꼭 필요해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">음식 그림은 그 영양소가 많은 예예요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 물. (2단계) 빈칸의 이름. (3단계) 바이타민. (4단계) 에너지를 내지 않는 영양소도 필요해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-detect ============ -->
+<section class="scene s-dark" id="sc-q-detect" data-title="1 · 문제로 확인하기 · 검출 결과 읽기" data-sec="1" data-push="q-detect">
+  <div class="head"><div class="tag">확인 문제</div><h1>무엇을 알 수 있을까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">단백질 검출 용액을 넣었더니 증류수 칸은 그대로이고, 어떤 음료 칸만 색이 달라졌어요. 알 수 있는 것은?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 이 음료에는 단백질이 들어 있다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 이 음료에는 단백질만 들어 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 증류수에도 단백질이 들어 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 이 음료에는 녹말이 들어 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">색이 달라졌으니 단백질이 있어요. 이 용액 하나로는 다른 영양소가 있는지는 알 수 없어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이 용액이 알려 주는 것이 무엇인지 따져요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-control ============ -->
+<section class="scene s-dark" id="sc-q-control" data-title="1 · 문제로 확인하기 · 증류수의 역할" data-sec="1" data-push="q-control">
+  <div class="head"><div class="tag">확인 문제</div><h1>왜 넣었을까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">영양소 검출 실험에서 증류수에도 검출 용액을 떨어뜨리는 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 검출 용액을 묽게 만들려고<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 반응이 빨리 일어나게 하려고<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 색이 달라졌는지 견줄 기준으로 삼으려고<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 증류수에 든 영양소를 찾으려고<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">증류수에는 녹말, 당, 단백질, 지방이 없어요. 그래서 증류수 칸의 색이 「반응이 없을 때의 색」이 돼요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">견줄 기준이 왜 필요한지 생각해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-energy ============ -->
+<section class="scene s-dark" id="sc-q-energy" data-title="1 · 문제로 확인하기 · 에너지를 내는 영양소" data-sec="1" data-push="q-energy" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>에너지를 내는 것은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">우리 몸에서 에너지원으로 쓰이는 영양소끼리 바르게 짝 지은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 물, 바이타민, 무기염류<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 탄수화물, 단백질, 지방<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 지방, 무기염류, 물<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 탄수화물, 바이타민, 물<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">탄수화물, 단백질, 지방은 에너지원으로 쓰여요. 물, 무기염류, 바이타민은 에너지를 내지 않지만 꼭 필요해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">에너지를 내는 것과 내지 않는 것을 나눠요.</div>
+</section>
+
+
+<!-- ============ 게임 · 수상한 음료 감식반 ============ -->
+<section class="scene s-black" id="sc-game" data-title="1 · 게임 수상한 음료 감식반" data-sec="1" data-tries="1,2,3" data-game="nutri">
+  <div class="head"><div class="tag">1 음식물 속 영양소 · 게임</div><h1><span class="mtag">GAME</span>수상한 음료 감식반</h1></div>
+  <div class="abs nonav gm" data-game="nutri" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 정체를 모르는 음료 X가 있어요. 꼭 필요한 검사만 골라 열고, 증류수와 색을 견주어 후보 가운데 하나를 골라요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="1 · 서술 · 도전" data-sec="1">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">맑은 물과 포도당 물이 든 두 컵은 똑같아 보여요. 맛보지 않고 가려내는 방법과 결과를 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">두 액체를 시험관에 따로 담고 베네딕트 용액을 2~3방울 넣어 80~90 ℃의 물에 담가요. 포도당 물만 황적색으로 변하고, 물은 푸른색 그대로예요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">설탕물은 단맛이 나는데, 베네딕트 용액을 넣고 데워도 색이 변하지 않아요. 「당이 하나도 없다」고 말해도 될까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">안 돼요. 베네딕트 용액은 포도당, 엿당 같은 당을 찾아내지만 설탕과는 반응하지 않아요. 검출 용액마다 찾아낼 수 있는 것이 정해져 있어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">영양소는 모두 우리 몸에서 에너지원으로 쓰인다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">한 가지 음식물에는 영양소가 한 가지씩만 들어 있다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">단백질은 우리 몸을 구성하는 데에도 쓰인다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">물은 에너지를 내지 않으므로 영양소가 아니다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 X, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 하는 일</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>몸을 이루고, 에너지를 내고, 몸의 기능을 조절해요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 종류</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>에너지원은 탄수화물·단백질·지방. 물·무기염류·바이타민도 필요해요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 확인</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>검출 용액을 넣고 증류수와 색을 견주어요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">밥 속의 녹말은 그대로 몸속에 들어갈 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 영양소가 하는 일. (2단계) 영양소의 종류. (3단계) 확인하는 방법.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"1": "음식물 속 영양소"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   동물과 에너지 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 동물과 에너지 1차시 「음식물 속 영양소」 · 그림 도구와 실험 (전역 AN1)
+   과학 약속
+   - 검출 결과는 용액의 색 변화로만 판단한다. 증류수 칸이 「반응이 없을 때의 색」의 기준이다.
+   - 당 검출(베네딕트 용액)은 뜨거운 물(80~90 ℃)에 담근 뒤에야 색이 달라진다. 설탕은 반응하지 않는다.
+   - 식용유와 검출 용액(물에 녹인 것)은 섞이지 않는다. 용액은 방울이 되어 기름 아래에 가라앉는다.
+   - 음료 속 영양소는 지도서의 예시 결과이며 제품마다 다를 수 있다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) { c.font = (wt || 800) + ' ' + (px || 30) + 'px ' + F; c.textAlign = al || 'center'; c.fillStyle = col || '#fff'; var w = c.measureText(s).width; if (max && w > max) { c.save(); c.translate(x, y); c.scale(max / w, 1); c.fillText(s, 0, 0); c.restore(); } else c.fillText(s, x, y); }
+  function box(c, x, y, w, h, r, fill, line, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function lg(c, x1, y1, x2, y2, st) { var g = c.createLinearGradient(x1, y1, x2, y2); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function btn(c, b, label, on, col, off) { box(c, b.x, b.y, b.w, b.h, 18, off ? '#2a3340' : (on ? (col || '#0a84ff') : '#27364d'), off ? '#55606e' : '#9fb6d6', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 11, off ? '#8b95a3' : '#fff', 31, 'center', 800, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function el(c, x, y, rx, ry, rot, fill, line, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function shadow(c, x, y, rx, ry) { c.fillStyle = rg(c, x, y, 2, rx, [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']]); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.restore(); c.fill(); }
+
+  /* ================= 음식 그림 ================= : (x,y) = 바닥 가운데 */
+  function riceBall(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 20);
+    function path() { c.beginPath(); c.moveTo(-28, -170); c.bezierCurveTo(-8, -192, 14, -192, 34, -170); c.bezierCurveTo(66, -128, 104, -74, 108, -42); c.bezierCurveTo(112, -8, 84, 2, 50, 2); c.lineTo(-50, 2); c.bezierCurveTo(-88, 2, -112, -10, -106, -44); c.bezierCurveTo(-100, -78, -60, -132, -28, -170); c.closePath(); }
+    path(); c.fillStyle = rg(c, -28, -120, 10, 190, [[0, '#ffffff'], [.6, '#f3efe2'], [1, '#cfc7b0']]); c.fill();
+    c.save(); path(); c.clip(); var r = rnd(21), i;
+    for (i = 0; i < 260; i++) { var px = -110 + r() * 220, py = -188 + r() * 192; el(c, px, py, 8, 4.4, r() * 3.14, i % 3 ? '#fffefa' : '#e9e3d0', 'rgba(150,140,110,.35)', 1); }
+    c.beginPath(); c.moveTo(-48, 6); c.lineTo(-44, -66); c.quadraticCurveTo(0, -76, 44, -66); c.lineTo(48, 6); c.closePath(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#0f2418'], [.4, '#25503a'], [1, '#0b1a12']]); c.fill();
+    for (i = 0; i < 70; i++) { c.fillStyle = r() > .5 ? 'rgba(120,180,130,.25)' : 'rgba(0,0,0,.3)'; c.fillRect(-42 + r() * 84, -66 + r() * 68, 3 + r() * 6, 2 + r() * 3); }
+    c.restore(); c.restore();
+  }
+  function boiledEgg(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 120, 18);
+    function half(px, py, rot) {
+      c.save(); c.translate(px, py); c.rotate(rot);
+      c.beginPath(); c.moveTo(0, -62); c.bezierCurveTo(40, -58, 56, -8, 52, 18); c.bezierCurveTo(46, 58, -46, 58, -52, 18); c.bezierCurveTo(-56, -8, -40, -58, 0, -62); c.closePath();
+      c.fillStyle = rg(c, -10, -10, 8, 80, [[0, '#ffffff'], [1, '#dcd8c8']]); c.fill(); c.strokeStyle = 'rgba(140,130,100,.5)'; c.lineWidth = 2; c.stroke();
+      el(c, 0, 10, 29, 28, 0, rg(c, -8, 2, 3, 36, [[0, '#ffe27a'], [.7, '#f4b526'], [1, '#d99310']]));
+      el(c, -9, 0, 8, 5, -.6, 'rgba(255,255,255,.55)');
+      c.restore();
+    }
+    half(-48, -54, -.18); half(52, -48, .24); c.restore();
+  }
+  function bread(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 115, 18);
+    function path(o) { c.beginPath(); c.moveTo(-72 + o, -4); c.lineTo(-78 + o, -92); c.bezierCurveTo(-112 + o, -112, -92 + o, -170, -40 + o, -162); c.bezierCurveTo(-18 + o, -180, 30 + o, -180, 48 + o, -160); c.bezierCurveTo(96 + o, -170, 114 + o, -116, 80 + o, -94); c.lineTo(72 + o, -4); c.quadraticCurveTo(o, 6, -72 + o, -4); c.closePath(); }
+    path(14); c.fillStyle = '#9a5f23'; c.fill();
+    path(0); c.fillStyle = '#c4813a'; c.fill();
+    c.save(); c.translate(0, -84); c.scale(.87, .87); c.translate(0, 84); path(0); c.fillStyle = rg(c, -10, -90, 10, 130, [[0, '#fff0c8'], [1, '#ecca88']]); c.fill(); c.clip();
+    var r = rnd(8); for (var i = 0; i < 90; i++) el(c, -90 + r() * 180, -170 + r() * 170, 2 + r() * 5, 1.5 + r() * 3, r() * 3, r() > .4 ? 'rgba(185,135,65,.45)' : 'rgba(255,250,225,.8)');
+    c.restore(); c.restore();
+  }
+  function milk(c, x, y, k, col, name) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 8, 0, 100, 18);
+    /* 옆면 */
+    c.beginPath(); c.moveTo(52, 0); c.lineTo(86, -18); c.lineTo(86, -212); c.lineTo(52, -200); c.closePath(); c.fillStyle = '#b9c3cf'; c.fill();
+    c.beginPath(); c.moveTo(52, -200); c.lineTo(86, -212); c.lineTo(40, -250); c.lineTo(8, -244); c.closePath(); c.fillStyle = '#cfd8e2'; c.fill();
+    box(c, -58, -202, 110, 202, 4, lg(c, -58, 0, 52, 0, [[0, '#dfe6ee'], [.3, '#ffffff'], [1, '#e3e9f0']]));
+    c.beginPath(); c.moveTo(-58, -200); c.lineTo(52, -200); c.lineTo(8, -244); c.lineTo(-30, -244); c.closePath(); c.fillStyle = '#eef3f8'; c.fill(); c.strokeStyle = '#c4ced8'; c.lineWidth = 1.5; c.stroke();
+    box(c, -30, -258, 40, 16, 3, '#e8eef5', '#c4ced8', 1.5);
+    c.fillStyle = col; c.fillRect(-58, -150, 110, 66); c.beginPath(); c.moveTo(52, -150); c.lineTo(86, -164); c.lineTo(86, -98); c.lineTo(52, -84); c.closePath(); c.globalAlpha = .75; c.fill(); c.globalAlpha = 1;
+    T(c, name || '우유', -3, -105, '#fff', 36, 'center', 900, 104);
+    c.fillStyle = col; c.globalAlpha = .35; c.beginPath(); c.moveTo(-58, -34); c.bezierCurveTo(-20, -64, 14, -14, 52, -44); c.lineTo(52, -20); c.bezierCurveTo(14, 8, -20, -40, -58, -12); c.fill(); c.globalAlpha = 1;
+    c.restore();
+  }
+  function oilBottle(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 16);
+    function path() { c.beginPath(); c.moveTo(-48, -6); c.lineTo(-48, -150); c.bezierCurveTo(-48, -186, -18, -188, -18, -214); c.lineTo(-18, -236); c.lineTo(18, -236); c.lineTo(18, -214); c.bezierCurveTo(18, -188, 48, -186, 48, -150); c.lineTo(48, -6); c.quadraticCurveTo(0, 8, -48, -6); c.closePath(); }
+    path(); c.fillStyle = 'rgba(220,240,255,.18)'; c.fill();
+    c.save(); path(); c.clip(); c.fillStyle = lg(c, -48, 0, 48, 0, [[0, '#c98a00'], [.3, '#ffd94d'], [.65, '#f4bb12'], [1, '#b87800']]); c.fillRect(-60, -184, 120, 200); el(c, 0, -184, 40, 6, 0, '#ffe680');
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-36, -225, 10, 218); c.restore();
+    path(); c.strokeStyle = 'rgba(235,248,255,.8)'; c.lineWidth = 3; c.stroke();
+    box(c, -22, -262, 44, 28, 6, lg(c, -22, 0, 22, 0, [[0, '#1d6b34'], [.4, '#4fbf6b'], [1, '#17522a']]));
+    box(c, -46, -118, 92, 56, 8, '#fff8e0'); T(c, '식용유', 0, -80, '#6b4a00', 28, 'center', 900, 86);
+    c.restore();
+  }
+  function meat(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 110, 16);
+    function path() { c.beginPath(); c.moveTo(-92, -40); c.bezierCurveTo(-96, -96, -30, -108, 20, -92); c.bezierCurveTo(70, -104, 108, -62, 90, -30); c.bezierCurveTo(70, 8, -20, -2, -46, 0); c.bezierCurveTo(-78, 2, -90, -14, -92, -40); c.closePath(); }
+    path(); c.fillStyle = lg(c, -90, -100, 60, 0, [[0, '#e8766a'], [1, '#a83a34']]); c.fill(); c.strokeStyle = '#f6e3c8'; c.lineWidth = 9; c.stroke();
+    c.save(); path(); c.clip(); c.strokeStyle = 'rgba(255,225,205,.8)'; c.lineCap = 'round'; var r = rnd(3); for (var i = 0; i < 16; i++) { var px = -70 + r() * 150, py = -86 + r() * 70; c.lineWidth = 1.5 + r() * 3; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 14, py - 8, px + 26 + r() * 14, py + 4); c.stroke(); } c.restore(); c.restore();
+  }
+  function beans(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14); var r = rnd(17);
+    [[-50, -18], [-10, -16], [32, -20], [58, -12], [-32, -46], [8, -48], [42, -48], [-8, -76], [22, -72]].forEach(function (p) { var a = (r() - .5) * 1.2; el(c, p[0], p[1], 25, 20, a, rg(c, p[0] - 8, p[1] - 8, 3, 30, [[0, '#fbe6a4'], [1, '#c9973c']]), '#8d6420', 1.5); el(c, p[0] + 7, p[1] + 2, 3, 9, a, '#8a6a3a'); });
+    c.restore();
+  }
+  function nuts(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 14); var r = rnd(29);
+    [[-44, -20, -.5], [2, -18, .2], [46, -22, .7], [-20, -52, .4], [26, -52, -.6]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]); c.beginPath(); c.moveTo(-32, 0); c.bezierCurveTo(-24, -26, 24, -24, 34, 0); c.bezierCurveTo(24, 22, -24, 26, -32, 0); c.fillStyle = lg(c, 0, -22, 0, 22, [[0, '#c98a4e'], [1, '#7a4a22']]); c.fill(); c.strokeStyle = 'rgba(70,38,14,.55)'; c.lineWidth = 1.2; for (var i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-28, i * 3); c.quadraticCurveTo(0, i * 9 + (r() - .5) * 3, 30, i * 2); c.stroke(); } c.restore();
+    });
+    c.restore();
+  }
+  function potato(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    c.beginPath(); c.moveTo(-74, -34); c.bezierCurveTo(-72, -84, -10, -96, 30, -84); c.bezierCurveTo(84, -76, 90, -28, 62, -10); c.bezierCurveTo(24, 10, -74, 6, -74, -34); c.fillStyle = rg(c, -20, -62, 8, 110, [[0, '#ecca8e'], [1, '#a9783f']]); c.fill();
+    var r = rnd(41); for (var i = 0; i < 40; i++) el(c, -60 + r() * 130, -76 + r() * 68, 1.5 + r() * 2.5, 1 + r() * 1.5, r() * 3, 'rgba(100,66,28,.5)'); c.restore();
+  }
+  function glass(c, x, y, k, liquid, level) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 70, 12);
+    function path() { c.beginPath(); c.moveTo(-52, -166); c.lineTo(-40, -6); c.quadraticCurveTo(0, 8, 40, -6); c.lineTo(52, -166); }
+    c.save(); path(); c.clip(); var ly = -166 + 166 * (1 - (level || .76)); c.fillStyle = liquid || 'rgba(150,210,255,.45)'; c.fillRect(-60, ly, 120, 180); el(c, 0, ly, 48, 7, 0, 'rgba(255,255,255,.35)'); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-36, -160, 9, 150); c.restore();
+    path(); c.strokeStyle = 'rgba(230,246,255,.85)'; c.lineWidth = 3.5; c.stroke(); el(c, 0, -166, 52, 9, 0, null, 'rgba(230,246,255,.85)', 3); c.restore();
+  }
+  function anchovy(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    [[0, -18, 0], [14, -46, -.12], [-10, -72, .1]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(p[2]);
+      c.beginPath(); c.moveTo(-78, 0); c.bezierCurveTo(-56, -20, 20, -18, 58, -3); c.lineTo(80, -16); c.lineTo(74, 0); c.lineTo(80, 16); c.lineTo(58, 3); c.bezierCurveTo(20, 17, -56, 18, -78, 0); c.fillStyle = lg(c, 0, -15, 0, 14, [[0, '#56707f'], [.45, '#c9d7de'], [1, '#eef3f4']]); c.fill(); c.strokeStyle = '#46606f'; c.lineWidth = 1.2; c.stroke();
+      el(c, -60, -3, 5, 5, 0, '#10181d'); el(c, -61.5, -4.5, 1.6, 1.6, 0, '#fff'); c.strokeStyle = 'rgba(60,80,95,.6)'; c.beginPath(); c.moveTo(-46, -10); c.quadraticCurveTo(-40, 0, -46, 10); c.stroke(); c.restore();
+    });
+    c.restore();
+  }
+  function orange(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 90, 14);
+    el(c, -26, -52, 52, 50, 0, rg(c, -44, -72, 6, 72, [[0, '#ffc466'], [1, '#e0770a']])); var r = rnd(61); for (var i = 0; i < 60; i++) { var a = r() * TAU, d = Math.sqrt(r()) * 45; el(c, -26 + Math.cos(a) * d, -52 + Math.sin(a) * d, 1.2, 1.2, 0, 'rgba(160,70,0,.35)'); }
+    el(c, -30, -100, 6, 4, 0, '#4d7a2a');
+    el(c, 44, -34, 38, 38, 0, '#f28c18'); el(c, 44, -34, 32, 32, 0, '#fff0cf');
+    for (i = 0; i < 9; i++) { var a1 = i * TAU / 9; c.beginPath(); c.moveTo(44, -34); c.arc(44, -34, 27, a1 + .07, a1 + TAU / 9 - .07); c.closePath(); c.fillStyle = '#ffb03a'; c.fill(); }
+    c.restore();
+  }
+
+  function broccoli(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); shadow(c, 0, 0, 80, 13);
+    c.beginPath(); c.moveTo(-20, -2); c.bezierCurveTo(-12, -30, -16, -48, -46, -74); c.lineTo(-30, -86); c.quadraticCurveTo(-14, -68, -8, -62); c.lineTo(-10, -92); c.lineTo(10, -92); c.lineTo(10, -62); c.quadraticCurveTo(22, -72, 32, -88); c.lineTo(48, -74); c.bezierCurveTo(20, -50, 14, -32, 22, -2); c.quadraticCurveTo(0, 8, -20, -2); c.closePath();
+    c.fillStyle = lg(c, -30, 0, 34, 0, [[0, '#b9d98a'], [.5, '#a3c96c'], [1, '#6f9a44']]); c.fill(); c.strokeStyle = 'rgba(60,95,35,.6)'; c.lineWidth = 1.5; c.stroke();
+    var r = rnd(33);
+    [[-56, -88, 30], [56, -90, 30], [-30, -116, 34], [32, -118, 34], [2, -134, 36], [-4, -102, 32], [-44, -96, 26], [42, -100, 26]].forEach(function (p) {
+      el(c, p[0], p[1], p[2], p[2] * .82, 0, '#2f6b2a');
+      for (var i = 0; i < 90; i++) { var a = r() * TAU, d = Math.sqrt(r()) * p[2], px = p[0] + Math.cos(a) * d, py = p[1] + Math.sin(a) * d * .82, lit = (p[1] - py) / p[2] + (p[0] - px) / p[2] * .5; el(c, px, py, 3.6, 3.3, 0, lit > .35 ? '#79b858' : lit > -.25 ? '#4f9339' : '#356f2b'); }
+    });
+    c.restore();
+  }
+  function pipette(c, x, y, col, k) { /* (x,y) = 뾰족한 끝 */
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.fillStyle = 'rgba(225,242,255,.28)'; c.fill();
+    c.beginPath(); c.moveTo(-1.5, -4); c.lineTo(1.5, -4); c.lineTo(7, -34); c.lineTo(7, -74); c.lineTo(-7, -74); c.lineTo(-7, -34); c.closePath(); c.fillStyle = col; c.fill();
+    c.beginPath(); c.moveTo(-2, 0); c.lineTo(2, 0); c.lineTo(10, -34); c.lineTo(10, -120); c.lineTo(-10, -120); c.lineTo(-10, -34); c.closePath(); c.strokeStyle = 'rgba(240,250,255,.9)'; c.lineWidth = 2; c.stroke();
+    box(c, -15, -130, 30, 12, 4, '#20262e'); el(c, 0, -154, 19, 29, 0, lg(c, -19, 0, 19, 0, [[0, '#8a2f2a'], [.4, '#e0695c'], [1, '#6e201c']]));
+    c.restore();
+  }
+
+  /* ================= 실험 도구 그림 ================= */
+  var SAMPLES = [
+    { k: 'water', n: '증류수', col: 'rgba(170,215,245,.38)', solid: '#8fbbd8' },
+    { k: 'rice', n: '쌀 음료수', col: 'rgba(240,232,208,.92)', solid: '#e9e0c4' },
+    { k: 'soy', n: '두유', col: 'rgba(240,221,176,.98)', solid: '#e8d2a0' },
+    { k: 'oil', n: '식용유', col: 'rgba(244,196,40,.88)', solid: '#eebd2a' }
+  ];
+  /* 지도서 예시 결과 */
+  var HAS = { water: {}, rice: { starch: 1, sugar: 1 }, soy: { protein: 1, fat: 1 }, oil: { fat: 1 } };
+  var REAG = {
+    starch: { n: '녹말 검출', f: '아이오딘-아이오딘화 칼륨', col: '#b8862c', pos: '#1f2668', name: '청람색' },
+    protein: { n: '단백질 검출', f: '수산화 나트륨+황산 구리', col: '#6fb7e8', pos: '#7a3a9c', name: '보라색' },
+    fat: { n: '지방 검출', f: '수단 Ⅲ', col: '#c23a2e', pos: '#e8433c', name: '선홍색' }
+  };
+  /* 홈(위에서 본 모습): 가운데 (x,y), 반지름 R. p = 반응 진행 0~1 */
+  function well(c, x, y, R, sk, rk, p) {
+    var S = SAMPLES.filter(function (s) { return s.k === sk; })[0];
+    el(c, x, y, R + 10, R + 10, 0, rg(c, x - R * .4, y - R * .4, 4, R * 1.6, [[0, '#ffffff'], [1, '#b9c4cf']]), '#8895a3', 2);
+    el(c, x, y, R, R, 0, '#dfe7ee');
+    el(c, x, y, R - 3, R - 3, 0, S.col);
+    if (rk && p > 0) {
+      var R2 = REAG[rk], pos = !!HAS[sk][rk], a = Math.min(1, p), i, r = rnd(sk.length * 13 + rk.length);
+      c.save(); c.beginPath(); c.arc(x, y, R - 3, 0, TAU); c.clip();
+      if (rk === 'fat') {
+        if (pos) { c.globalAlpha = a * (sk === 'oil' ? .9 : .68); el(c, x, y, R, R, 0, rg(c, x, y, 2, R, [[0, '#ff5a50'], [1, '#d92f36']])); }
+        else { /* 물·물이 대부분인 음료: 붉은 알갱이가 녹지 않고 떠 있다가 가라앉음 */
+          c.globalAlpha = (1 - .72 * a) * .5; el(c, x, y, R * .7, R * .7, 0, '#d9463c'); c.globalAlpha = .9;
+          for (i = 0; i < 16; i++) el(c, x + (r() - .5) * R * 1.25, y + (r() - .5) * R * .9 + a * R * .3, 2.6, 2.6, 0, '#a02620');
+        }
+      } else if (sk === 'oil') { /* 섞이지 않는 방울 */
+        [[-.24, .12, .24], [.2, .28, .18], [.18, -.2, .13]].forEach(function (d) { el(c, x + d[0] * R, y + d[1] * R, d[2] * R * (.5 + .5 * a), d[2] * R * (.5 + .5 * a), 0, R2.col, 'rgba(255,255,255,.6)', 1.5); });
+      } else {
+        var rad = R * (.25 + .85 * a);
+        if (pos) { c.globalAlpha = .96; el(c, x, y, rad, rad, 0, rg(c, x, y, 2, rad, [[0, R2.pos], [1, R2.pos]])); }
+        else { c.globalAlpha = sk === 'water' ? .72 : .42; el(c, x, y, rad, rad, 0, R2.col); }
+      }
+      c.restore();
+    }
+    el(c, x - R * .35, y - R * .45, R * .3, R * .14, -.6, 'rgba(255,255,255,.55)');
+  }
+  /* 점적병: 바닥 가운데 (x,y) */
+  function bottle(c, x, y, col, k) {
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    box(c, -36, -84, 72, 84, 12, 'rgba(215,235,250,.22)', 'rgba(235,248,255,.85)', 3);
+    box(c, -31, -58, 62, 53, 8, col);
+    box(c, -18, -104, 36, 22, 4, '#20262e');
+    c.fillStyle = lg(c, -13, 0, 13, 0, [[0, '#333a44'], [.45, '#8b95a3'], [1, '#2a3039']]); el(c, 0, -123, 14, 22, 0, c.fillStyle);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-27, -76, 7, 68);
+    c.restore();
+  }
+  function drop(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, y - r * 1.8); c.bezierCurveTo(x + r * .3, y - r, x + r, y - r * .5, x + r, y); c.arc(x, y, r, 0, Math.PI); c.bezierCurveTo(x - r, y - r * .5, x - r * .3, y - r, x, y - r * 1.8); c.fill(); }
+  /* 시험관: 윗입구 가운데 (x,y). layers: [[색, 높이비율(아래부터)]] */
+  function tube(c, x, y, w, h, layers, ppt) {
+    function path() { c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y + h - w / 2); c.arc(x, y + h - w / 2, w / 2, Math.PI, 0, true); c.lineTo(x + w / 2, y); }
+    c.save(); path(); c.clip(); var yy = y + h;
+    layers.forEach(function (l) { var hh = h * l[1]; c.fillStyle = l[0]; c.fillRect(x - w / 2, yy - hh, w, hh); yy -= hh; });
+    if (ppt > 0) { var r = rnd(5); c.globalAlpha = ppt; el(c, x, y + h - 8, w * .55, 18, 0, '#a8361a'); for (var i = 0; i < 24; i++) el(c, x + (r() - .5) * w * .8, y + h - 14 - r() * h * .3, 3, 3, 0, '#b8431c'); c.globalAlpha = 1; }
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - w * .34, y, w * .13, h);
+    c.restore();
+    path(); c.strokeStyle = 'rgba(230,244,255,.9)'; c.lineWidth = 3.5; c.stroke(); el(c, x, y, w / 2 + 3, 6, 0, null, 'rgba(230,244,255,.9)', 3);
+  }
+  function goggles(c, x, y, on) {
+    c.save(); c.translate(x, y); c.strokeStyle = on ? '#7cf29a' : '#dbe9f8'; c.lineWidth = 5;
+    box(c, -46, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5); box(c, 6, -17, 40, 32, 14, 'rgba(150,210,255,.35)', c.strokeStyle, 5);
+    c.beginPath(); c.moveTo(-6, -4); c.quadraticCurveTo(0, -11, 6, -4); c.moveTo(-46, -6); c.lineTo(-60, -12); c.moveTo(46, -6); c.lineTo(60, -12); c.stroke(); c.restore();
+  }
+  function msgBox(c, s, x, y) { if (!s) return; c.font = '800 29px ' + F; var w = c.measureText(s).width + 36; box(c, x - w / 2, y - 36, w, 54, 14, 'rgba(10,14,20,.95)', '#ff9d8f', 2); T(c, s, x, y, '#ff9d8f', 29); }
+
+  /* ================= 실험 1: 12홈판 (녹말 · 단백질 · 지방) ================= */
+  function createPlate() {
+    var S, out = [], done = {}, KEYS = ['starch', 'protein', 'fat'];
+    var SAFE = { x: 40, y: 640, w: 330, h: 84 }, CX = [360, 560, 760, 960], CY = [196, 340, 484], R = 52;
+    function home(i) { return { x: 500 + i * 220, y: 718 }; }
+    function reset() { S = { safe: false, w: {}, drag: null, t: 0, msg: '', mt: 0 }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        for (var i = 0; i < 3; i++) { var h = home(i); if (Math.abs(x - h.x) < 70 && y > h.y - 150 && y < h.y + 20) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { i: i, x: x, y: y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        var rk = KEYS[d.i], ci = -1, ri = -1, i;
+        for (i = 0; i < 4; i++) if (Math.abs(d.x - CX[i]) < 90) ci = i;
+        for (i = 0; i < 3; i++) if (Math.abs(d.y + 40 - CY[i]) < 80) ri = i;
+        if (ci < 0 || ri < 0) return;
+        if (ri !== d.i) { say('이 병은 「' + REAG[rk].n + '」 줄에 떨어뜨려요'); return; }
+        var key = SAMPLES[ci].k + ':' + rk; if (!S.w[key]) S.w[key] = { p: 0, fall: .45, ci: ci, ri: ri };
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        Object.keys(S.w).forEach(function (key) {
+          var w = S.w[key]; if (w.fall > 0) { w.fall -= dt; return; }
+          if (w.p < 1) {
+            w.p = Math.min(1, w.p + dt / 1.6);
+            if (w.p >= 1) {
+              var a = key.split(':'), sn = SAMPLES[w.ci].n, pos = !!HAS[a[0]][a[1]]; done[key] = 1;
+              out.push('<b>' + sn + '</b> · ' + REAG[a[1]].n + ' → ' + (pos ? '<b style="color:#ffd60a">' + REAG[a[1]].name + '으로 달라졌어요</b>' : a[0] === 'water' ? '용액의 색 그대로 (비교 기준)' : '색이 달라지지 않았어요'));
+            }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 1080, 560, 24, lg(c, 0, 20, 0, 580, [[0, '#f4f7fa'], [1, '#d8e0e8']]), '#94a3b3', 3);
+        SAMPLES.forEach(function (s, i) { box(c, CX[i] - 92, 40, 184, 62, 14, '#203247'); T(c, s.n, CX[i], 82, '#fff', 34); });
+        KEYS.forEach(function (k, j) {
+          var y = CY[j]; box(c, 40, y - 62, 232, 124, 16, '#203247', REAG[k].col, 4);
+          T(c, REAG[k].n.split(' ')[0], 156, y - 4, '#fff', 40, 'center', 900, 210); T(c, '검출 줄', 156, y + 40, '#cfe0ff', 30, 'center', 800, 210);
+          SAMPLES.forEach(function (s, i) { var w = S.w[s.k + ':' + k]; well(c, CX[i], y, R, s.k, k, w ? w.p : 0); if (w && w.fall > 0) { var f = 1 - w.fall / .45; drop(c, CX[i], y - 62 + f * 62, 9, REAG[k].col); } });
+        });
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        KEYS.forEach(function (k, i) { var h = home(i); if (!(S.drag && S.drag.i === i)) bottle(c, h.x, h.y - 12, REAG[k].col, .92); T(c, REAG[k].n + ' 용액', h.x, h.y + 26, '#fff', 28); });
+        T(c, '병을 끌어 홈에 떨어뜨려요', 205, 612, 'rgba(255,255,255,.75)', 27, 'center', 700);
+        msgBox(c, S.msg, 660, 556);
+        if (S.drag) { var k = KEYS[S.drag.i]; bottle(c, S.drag.x, S.drag.y + 40 - 90, REAG[k].col, .9); drop(c, S.drag.x, S.drag.y + 40 - 90 + 26, 8, REAG[k].col); }
+      }
+    };
+  }
+
+  /* ================= 실험 2: 당 검출 (베네딕트 용액 + 뜨거운 물) ================= */
+  function createSugar() {
+    var S, out = [], done = {}, TX = [96, 236, 376, 516], TY = 190, TW = 74, TH = 300;
+    var BATH = { x: 620, y: 300, w: 470, h: 300 }, BX = [682, 798, 914, 1030], BY = 190, SAFE = { x: 40, y: 640, w: 330, h: 84 }, BOT = { x: 420, y: 742 };
+    function reset() { S = { safe: false, tb: [0, 1, 2, 3].map(function () { return { r: false, inb: false, h: 0, done: false }; }), drag: null, t: 0, msg: '', mt: 0, fall: null }; }
+    reset();
+    function say(m) { S.msg = m; S.mt = 3; }
+    function pos(i) { var t = S.tb[i]; return t.inb ? { x: BX[i], y: BY } : { x: TX[i], y: TY }; }
+    function mix(a, b, f) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }).join(',') + ')'; }
+    function hot(f, a) { var st = [a, [70, 160, 110], [205, 180, 40], [208, 82, 28]], n = Math.min(2, Math.floor(f * 3)); return mix(st[n], st[n + 1], Math.min(1, f * 3 - n)); }
+    function layers(i) {
+      var s = SAMPLES[i], t = S.tb[i];
+      if (!t.r) return [[s.col, .62]];
+      if (s.k === 'oil') return [['#3f9fd8', .09], [s.col, .57]];
+      var blue = { water: [105, 180, 235], rice: [150, 195, 220], soy: [178, 196, 196] }[s.k];
+      return [[s.k === 'rice' ? hot(t.h, blue) : mix(blue, blue, 0), .65]];
+    }
+    function drawTube(c, i, x, y) {
+      var t = S.tb[i]; tube(c, x, y, TW, TH, layers(i), i === 1 ? Math.max(0, t.h - .55) / .45 * .9 : 0);
+      box(c, x - 56, y - 62, 112, 46, 10, '#fff'); T(c, SAMPLES[i].n, x, y - 29, '#111', 26, 'center', 900, 102);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        S.msg = '';
+        if (!S.safe && inb(SAFE, x, y)) { S.safe = true; return false; }
+        if (Math.abs(x - BOT.x) < 70 && y > BOT.y - 150 && y < BOT.y + 30) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'bottle', x: x, y: y }; return true; }
+        for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(x - p.x) < 58 && y > p.y - 64 && y < p.y + TH + 8) { if (!S.safe) { say('먼저 보안경과 장갑을 착용해요'); return false; } S.drag = { type: 'tube', i: i, x: x, y: y, dx: p.x - x, dy: p.y - y }; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) { S.drag.x = x; S.drag.y = y; } },
+      up: function () {
+        var d = S.drag; if (!d) return; S.drag = null;
+        if (d.type === 'bottle') {
+          for (var i = 0; i < 4; i++) { var p = pos(i); if (Math.abs(d.x - p.x) < 62 && d.y > 40 && d.y < p.y + TH) { if (S.tb[i].inb) { say('뜨거운 물에 담그기 전에 넣어요'); return; } if (!S.tb[i].r) { S.tb[i].r = true; S.fall = { i: i, t: .4 }; } return; } }
+          return;
+        }
+        var t = S.tb[d.i], nx = d.x + d.dx;
+        if (nx > 590) { if (!t.r) { say('먼저 베네딕트 용액을 넣어요'); return; } t.inb = true; } else t.inb = false;
+      },
+      step: function (dt) {
+        S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; }
+        if (S.fall) { S.fall.t -= dt; if (S.fall.t <= 0) S.fall = null; }
+        S.tb.forEach(function (t, i) {
+          if (t.inb && !t.done && !(S.drag && S.drag.type === 'tube' && S.drag.i === i)) {
+            t.h = Math.min(1, t.h + dt / 5);
+            if (t.h >= 1) { t.done = true; done[i] = 1; out.push('<b>' + SAMPLES[i].n + '</b> · 베네딕트 용액 + 뜨거운 물 → ' + (i === 1 ? '<b style="color:#ff9a5c">황적색으로 달라졌어요</b>' : i === 0 ? '푸른색 그대로 (비교 기준)' : '황적색이 되지 않았어요')); }
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 20, 20, 560, 580, 24, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.28)', 3); T(c, '시험관대', 300, 72, '#cfe0ff', 30);
+        box(c, 40, 430, 530, 34, 10, lg(c, 0, 430, 0, 464, [[0, '#c99b6a'], [1, '#7a5433']])); box(c, 40, 500, 530, 26, 10, '#6d4a2d');
+        box(c, 600, 20, 500, 600, 24, 'rgba(255,140,60,.07)', 'rgba(255,190,140,.45)', 3); T(c, '80~90 ℃의 뜨거운 물', 850, 72, '#ffd2b0', 30);
+        /* 비커 뒤 */
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, 'rgba(130,190,250,.14)');
+        S.tb.forEach(function (t, i) { if (S.drag && S.drag.type === 'tube' && S.drag.i === i) return; var p = pos(i); drawTube(c, i, p.x, p.y); });
+        /* 비커 앞: 물과 유리 */
+        c.fillStyle = 'rgba(120,185,250,.16)'; c.fillRect(BATH.x, BATH.y + 60, BATH.w, BATH.h - 60);
+        box(c, BATH.x, BATH.y, BATH.w, BATH.h, 18, null, 'rgba(225,240,255,.85)', 4);
+        c.strokeStyle = 'rgba(225,240,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(BATH.x, BATH.y + 60); c.quadraticCurveTo(BATH.x + BATH.w / 2, BATH.y + 70, BATH.x + BATH.w, BATH.y + 60); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 4; c.lineCap = 'round'; for (var s = 0; s < 4; s++) { var sx = 650 + s * 130, f = (S.t * .35 + s * .27) % 1; c.globalAlpha = 1 - f; c.beginPath(); c.moveTo(sx, 298 - f * 90); c.bezierCurveTo(sx + 18, 280 - f * 90, sx - 18, 262 - f * 90, sx, 244 - f * 90); c.stroke(); } c.globalAlpha = 1;
+        var busy = S.tb.filter(function (t) { return t.inb && !t.done; });
+        if (busy.length) { var m = Math.min.apply(null, busy.map(function (t) { return t.h; })); box(c, 660, 640, 380, 20, 10, '#27364d'); box(c, 660, 640, Math.max(20, 380 * m), 20, 10, '#ffb04a'); T(c, '데우는 중이에요', 850, 696, '#ffd2b0', 29); }
+        else T(c, '시험관을 끌어 물에 담가요', 850, 668, 'rgba(255,255,255,.75)', 28, 'center', 700);
+        if (S.safe) { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#14452a', '#7cf29a', 3); goggles(c, SAFE.x + 74, SAFE.y + 42, true); T(c, '착용 완료', SAFE.x + 228, SAFE.y + 54, '#7cf29a', 32); }
+        else { box(c, SAFE.x, SAFE.y, SAFE.w, SAFE.h, 18, '#7a4a00', '#ffd60a', 4); goggles(c, SAFE.x + 74, SAFE.y + 42, false); T(c, '보안경·장갑 착용', SAFE.x + 236, SAFE.y + 53, '#fff', 26, 'center', 900, 172); }
+        if (!(S.drag && S.drag.type === 'bottle')) bottle(c, BOT.x, BOT.y, '#3f9fd8', .9);
+        T(c, '베네딕트 용액', 548, 696, '#fff', 27, 'center', 800, 200);
+        if (S.fall) { var fp = pos(S.fall.i), ff = 1 - S.fall.t / .4; drop(c, fp.x, fp.y - 20 + ff * (TH * .4), 9, '#3f9fd8'); }
+        msgBox(c, S.msg, 560, 572);
+        if (S.drag) { if (S.drag.type === 'tube') drawTube(c, S.drag.i, S.drag.x + S.drag.dx, S.drag.y + S.drag.dy); else { bottle(c, S.drag.x, S.drag.y + 40, '#3f9fd8', .9); } }
+      }
+    };
+  }
+
+  window.AN1 = { T: T, box: box, lg: lg, rg: rg, rnd: rnd, el: el, shadow: shadow, riceBall: riceBall, boiledEgg: boiledEgg, bread: bread, milk: milk, oilBottle: oilBottle, meat: meat, beans: beans, nuts: nuts, potato: potato, glass: glass, anchovy: anchovy, orange: orange, broccoli: broccoli, pipette: pipette, bottle: bottle, drop: drop, well: well, tube: tube, goggles: goggles, SAMPLES: SAMPLES, HAS: HAS, REAG: REAG, createPlate: createPlate, createSugar: createSugar };
+})();
+
+/* 동물과 에너지 1차시 「음식물 속 영양소」 · 장면 그림과 실험 연결
+   실험: an1-core.js 의 AN1.createPlate · createSugar. 그림 도구도 AN1.
+   과학 약속: 표지·도입에는 검출 결과의 색을 그리지 않는다. 정답 이름표는 번호 빈칸이 열린 뒤에 나온다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-plate','#plCv','#plLog','#plRe',function(){return AN1.createPlate()});
+bindLab('sc-sugar','#suCv','#suLog','#suRe',function(){return AN1.createSugar()});
+}catch(e){console.error(e)}
+
+try{
+var TAU=6.28318,P=AN1,T=P.T,bx=P.box,lg=P.lg,el=P.el;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
+}
+function pill(c,s,x,y,col,px){c.font='800 '+px+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+30,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,px])[1]);c.fillStyle='rgba(5,10,18,.92)';rr(c,x-w/2,y-z*1.05,w,z*1.5,12);c.fill();c.fillStyle=col;c.textAlign='center';c.fillText(s,x,y)}
+/* 지금 설명하는 칸만 밝게 */
+function panelBox(c,x,y,w,h,on,col,t){bx(c,x,y,w,h,22,on?'#1b2f47':'#121d2b',on?col:'rgba(255,255,255,.14)',on?5:2);if(on){c.save();c.globalAlpha=.3+.3*Math.sin(t*3);bx(c,x-6,y-6,w+12,h+12,26,null,col,4);c.restore()}}
+function dim(c,x,y,w,h){bx(c,x,y,w,h,22,'rgba(8,13,22,.55)')}
+
+/* 도입: 똑같아 보이는 두 우유 → 성분표(예시) → 성분표 없는 음식 */
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#21384f'],[1,'#101c2b']]);c.fillRect(0,0,W,H);
+  c.fillStyle=lg(c,0,420,0,500,[[0,'#c99b6a'],[1,'#7a5433']]);c.fillRect(0,420,W,44);
+  P.milk(c,190,420,1.15,'#2f6fd6','우유');P.glass(c,370,420,1,'rgba(250,250,246,.97)',.74);
+  P.milk(c,760,420,1.15,'#2f9e74','저지방');P.glass(c,940,420,1,'rgba(250,250,246,.97)',.74);
+  if(s>=2){[[90,'#2f6fd6',['8 g','6 g','9 g']],[660,'#2f9e74',['2 g','6 g','10 g']]].forEach(function(v){var x=v[0];bx(c,x,490,370,240,18,'#f6f8fa',v[1],5);T(c,'영양 성분 (예시)',x+185,532,'#111',29);
+      ['지방','단백질','탄수화물'].forEach(function(n,i){var y=590+i*56;if(i===0){bx(c,x+14,y-38,342,52,10,'rgba(255,214,10,.45)')}T(c,n,x+34,y,'#111',31,'left');T(c,v[2][i],x+336,y,'#111',31,'right')})})}
+  else{pill(c,'눈으로는 똑같아요',560,620,'#ffd60a',40)}
+  if(s>=3){bx(c,0,0,W,H,0,'rgba(6,10,16,.97)');P.glass(c,560,520,2,'rgba(232,218,186,.96)',.7);bx(c,488,330,144,96,14,'#fff');T(c,'?',560,405,'#c25a00',84,'center',900);pill(c,'성분표가 없다면?',560,630,'#ffd60a',48)}
+});
+
+/* 개념 1: 영양소가 하는 일 → 탄수화물 · 단백질 · 지방 */
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  /* 위: 하는 일 */
+  panelBox(c,24,24,1072,170,s===1,'#ffd60a',t);
+  ['몸을 이뤄요','에너지를 내요','기능을 조절해요'].forEach(function(n,i){var x=205+i*355;
+    if(i===0){[[0,0],[46,0],[23,-36]].forEach(function(p){bx(c,x-44+p[0],88+p[1],40,32,7,'#e08a6a','#ffd9c4',2)})}
+    else if(i===1){var k=1+.06*Math.sin(t*5);c.save();c.translate(x,82);c.scale(k,k);c.beginPath();c.moveTo(8,-40);c.lineTo(-24,8);c.lineTo(-4,8);c.lineTo(-10,42);c.lineTo(26,-8);c.lineTo(5,-8);c.closePath();c.fillStyle='#ffd60a';c.fill();c.restore()}
+    else{c.save();c.translate(x,82);c.rotate(t*.6);c.fillStyle='#9fd3ff';for(var j=0;j<8;j++){c.rotate(TAU/8);bx(c,-8,-42,16,20,4,'#9fd3ff')}el(c,0,0,28,28,0,'#9fd3ff');el(c,0,0,11,11,0,'#1b2f47');c.restore()}
+    T(c,n,x,168,'#fff',34)});
+  var cols=['#ffe9a8','#ff9d8f','#7cf29a'],names=['탄수화물','단백질','지방'];
+  for(var i=0;i<3;i++){var x=24+i*362,on=s===i+2;panelBox(c,x,260,348,476,on,cols[i],t);
+    if(i===0){P.riceBall(c,x+108,458,.95);P.bread(c,x+246,484,.9);P.potato(c,x+160,626,1.12)}
+    else if(i===1){P.meat(c,x+165,400,1.05);P.boiledEgg(c,x+190,528,.92);P.beans(c,x+160,636,1)}
+    else{P.oilBottle(c,x+106,576,1.1);P.nuts(c,x+248,596,1)}
+    pill(c,ok(i+2)?names[i]:'?',x+174,696,cols[i],44);
+    if(s>=2&&!on&&s<=4)dim(c,x,260,348,476)}
+  if(s>=2)pill(c,ok(1)?'에너지원':'?',560,240,'#ffd60a',32);
+});
+
+/* 개념 2: 물 · 무기염류 · 바이타민 */
+concept('sc-c2','#c2Cv',function(c,W,H,s,t,ok){
+  var cols=['#9fd3ff','#ffe9a8','#ffb45c'];
+  for(var i=0;i<3;i++){var x=24+i*362,on=s===i+1;panelBox(c,x,40,348,560,on,cols[i],t);
+    if(i===0){P.glass(c,x+174,430,1.75,null,.72+.01*Math.sin(t*2));for(var j=0;j<3;j++){var f=(t*.5+j/3)%1;P.drop(c,x+126+j*48,80+f*55,9,'#7cc4ff')}}
+    else if(i===1){P.milk(c,x+90,300,.82,'#2f6fd6','우유');P.anchovy(c,x+190,440,1.25)}
+    else{P.orange(c,x+180,296,1.45);P.broccoli(c,x+174,484,1.12)}
+    pill(c,i===0?'물':i===1?(ok(5)?'무기염류':'?'):'바이타민',x+174,560,cols[i],46);
+    if(s>=1&&s<=3&&!on)dim(c,x,40,348,560)}
+  if(s>=4){bx(c,24,628,1072,108,22,'#14452a','#7cf29a',4);T(c,'에너지는 내지 않지만 꼭 필요해요',560,697,'#fff',44)}
+  else T(c,'그 밖의 영양소',560,694,'rgba(255,255,255,.6)',38);
+});
+
+/* 표지: 식탁 위의 음식과 실험 도구 (결과 색은 그리지 않음) */
+COVER=function(c,W,H,t){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#3d2b23'],[.6,'#5a3f30'],[1,'#3a291f']]);c.fillRect(0,0,W,H);
+  var i;c.fillStyle='rgba(255,255,255,.035)';for(i=0;i<16;i++)c.fillRect(i*130,0,62,560);
+  c.fillStyle=P.rg(c,1420,180,30,900,[[0,'rgba(255,226,170,.4)'],[1,'rgba(255,226,170,0)']]);c.fillRect(0,0,W,H);
+  /* 식탁 */
+  c.fillStyle=lg(c,0,540,0,H,[[0,'#c99460'],[.5,'#a8713f'],[1,'#6b4525']]);c.fillRect(0,540,W,H-540);
+  var r=P.rnd(12);c.strokeStyle='rgba(80,45,18,.3)';c.lineWidth=2;for(i=0;i<46;i++){var y=548+r()*520,x=r()*W;c.beginPath();c.moveTo(x-200,y);c.bezierCurveTo(x-60,y-8,x+80,y+8,x+220,y);c.stroke()}
+  P.milk(c,1090,640,1.45,'#2f6fd6','우유');
+  P.glass(c,1240,660,1.15,'rgba(250,250,246,.97)',.72);
+  P.oilBottle(c,1822,636,1.4);
+  P.bread(c,1600,640,1.15);
+  P.riceBall(c,1400,664,1.15);
+  P.boiledEgg(c,1560,728,.85);
+  /* 홈판과 점적병 */
+  bx(c,880,672,250,70,14,'#e8eef4','#8895a3',2);for(i=0;i<4;i++){P.well(c,918+i*58,706,17,P.SAMPLES[i].k,null,0)}
+  var bxx=918+58*((Math.floor(t/1.6))%4),f=(t/1.6)%1;
+  P.pipette(c,bxx,610,'#b8862c',.95);
+  if(f>.2&&f<.75)P.drop(c,bxx,624+(f-.2)/.55*76,7,'#b8862c');
+  c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(8,8,12,.72)'],[.5,'rgba(8,8,12,.28)'],[.72,'rgba(8,8,12,0)']]);c.fillRect(0,0,W,H);
+  for(i=0;i<14;i++){var px=(i*151+t*12)%W,py=120+(i*83)%380+Math.sin(t+i)*10;c.globalAlpha=.25+.2*Math.sin(t*1.7+i);el(c,px,py,3,3,0,'#ffe3ae')}c.globalAlpha=1;
+};
+function endBg(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d2f45');g.addColorStop(1,'#0b121c');c.fillStyle=g;c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg(c,w,h);var on=Math.floor(t/1.2)%3;['이루기','에너지','조절'].forEach(function(n,i){var x=88+i*160;el(c,x,120,64+(on===i?6:0),64+(on===i?6:0),0,['#7a4434','#6b5a10','#27506f'][i]);
+      if(i===0){[[0,0],[34,0],[17,-28]].forEach(function(p){bx(c,x-33+p[0],122+p[1],30,24,5,'#e08a6a')})}else if(i===1){c.beginPath();c.moveTo(x+6,86);c.lineTo(x-18,124);c.lineTo(x-3,124);c.lineTo(x-8,156);c.lineTo(x+20,112);c.lineTo(x+4,112);c.closePath();c.fillStyle='#ffd60a';c.fill()}else{c.save();c.translate(x,120);c.rotate(t*.8);for(var j=0;j<8;j++){c.rotate(TAU/8);bx(c,-6,-34,12,16,3,'#9fd3ff')}el(c,0,0,22,22,0,'#9fd3ff');el(c,0,0,8,8,0,'#27506f');c.restore()}
+      T(c,n,x,240,'#fff',30)});},
+  function(c,w,h,t){endBg(c,w,h);var k=Math.sin(t*2)*4;P.riceBall(c,86,156+k,.62);P.meat(c,250,150-k,.68);P.oilBottle(c,414,170+k,.62);P.glass(c,96,268,.44);P.anchovy(c,250,262,.62);P.orange(c,412,268,.62)},
+  function(c,w,h,t){endBg(c,w,h);var p=Math.min(1,(t%4)/1.6);bx(c,40,50,w-80,170,18,'#e8eef4');P.well(c,150,128,52,'water','starch',p);P.well(c,346,128,52,'rice','starch',p);P.bottle(c,248,106,'#b8862c',.55);T(c,'증류수',150,264,'#fff',30);T(c,'음료',346,264,'#fff',30)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="animal-games.js?v=20261224h1"></script>
+<script src="../../coverfx.js?v=20261224h1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261224h1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

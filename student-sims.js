@@ -1205,7 +1205,25 @@ function loadPl(k) {
 }
 const plSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadPl(1) : Promise.resolve()).then(() => (k === 4 ? loadPl(3) : null)).then(() => loadPl(k)).then(() => window['PL' + k]));
 
+/* 2학년 동물과 에너지 (an<차시>-core.js → window.AN<차시>) · 교사 화면과 같은 core */
+const AN_LOAD = {};
+function loadAn(k) {
+  if (window['AN' + k]) return Promise.resolve();
+  if (!AN_LOAD[k]) {
+    AN_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261224h1';
+      sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return AN_LOAD[k];
+}
+const anSim = (k, make, hint) => rxSim(k, make, hint, () => loadAn(k).then(() => window['AN' + k]));
+
 export const SIMS = {
+  'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
+  'sim-an-sugar': anSim(1, 'createSugar', '[보안경·장갑 착용] 뒤에 베네딕트 용액을 시험관에 끌어 넣고, 시험관을 뜨거운 물에 끌어 담가요. 네 개를 모두 해요.'),
   'sim-pl-willow': plSim(1, 'createWillow', '[무게 재기]를 누르고, 손잡이를 끌어 5년을 보낸 뒤 다시 재요. 나무와 흙의 무게가 얼마나 달라졌는지 견주어요.'),
   'sim-pl-co2': plSim(1, 'createCO2', '시금칫잎을 용기에 끌어 넣고, LED를 끄고 5분 재요. [환기하기] 뒤에 LED를 켜고 다시 재요.'),
   'sim-pl-starch': plSim(1, 'createLeaf', '한 시험관만 포일로 감싸 햇빛에 두어요. 잎을 에탄올 물중탕으로 끌고, 색이 빠지면 접시로 옮겨 용액을 떨어뜨려요.'),
