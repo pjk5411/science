@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '헬몬트의 버드나무, 밀폐 용기의 이산화 탄소(LED 끔·켬), 검정말잎 녹말 확인, 잎 속 엽록체와 광합성의 재료·산물 · 게임 아이오딘 예보관(확신 걸기) · 서술 숲과 대기 · 도전 녹말을 없애지 않으면 · 정리 카드'}
+DESC = {1: '헬몬트의 버드나무, 밀폐 용기의 이산화 탄소(LED 끔·켬), 검정말잎 녹말 확인, 잎 속 엽록체와 광합성의 재료·산물 · 게임 아이오딘 예보관(확신 걸기) · 서술 숲과 대기 · 도전 녹말을 없애지 않으면 · 정리 카드', 2: '가시박에 덮인 나무, 빛의 세기·이산화 탄소 농도·온도를 바꿔 산소 발생 재기, 그래프 정리 · 게임 스마트팜 조절실(손맛 조준) · 서술 덮인 나무 · 도전 빛만 세게 한 온실 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'plant' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))

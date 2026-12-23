@@ -1,10 +1,10 @@
 // 식물과 에너지 1차시 「식물이 양분을 만드는 일」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224c1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261224d1';
 
 export const LESSON_ID = 'plant-1';
 export const LESSON_TITLE = '식물과 에너지 1차시 · 식물이 양분을 만드는 일';
 
-const OX = [{"t": "식물은 자라는 데 필요한 에너지를 낼 양분을 흙에서 빨아들인다.", "a": false}, {"t": "빛은 식물이 양분을 만들 때 재료가 되는 물질이다.", "a": false}, {"t": "식물이 빛을 받아 처음 만드는 양분은 녹말이다.", "a": false}, {"t": "식물을 이루는 모든 세포에서 양분을 만든다.", "a": false}];
+const OX = [{"t": "식물은 자라는 데 필요한 에너지를 낼 양분을 흙에서 빨아들인다.", "a": false}, {"t": "식물은 햇빛이 아닌 전등 빛을 받아도 양분을 만들 수 있다.", "a": true}, {"t": "식물이 빛을 받아 처음 만드는 양분은 녹말이다.", "a": false}, {"t": "식물을 이루는 모든 세포에서 양분을 만든다.", "a": false}];
 export const ITEMS = {
   'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },
   'predict-plant1': {"type": "predict", "title": "예상하기 · 어떻게 될까?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "A", "t": "버드나무가 5년 동안 크게 자랐다. 화분의 마른 흙은?", "options": ["크게 줄었다", "거의 그대로다"], "a": ["거의 그대로다"]}, {"k": "B", "t": "시금칫잎이 든 밀폐 용기에 빛을 비추면 이산화 탄소는?", "options": ["늘어난다", "줄어든다", "그대로다"], "a": ["줄어든다"]}, {"k": "C", "t": "햇빛을 받은 검정말잎의 색을 빼고 아이오딘 용액을 떨어뜨리면?", "options": ["청람색이 된다", "색 변화가 없다"], "a": ["청람색이 된다"]}]},

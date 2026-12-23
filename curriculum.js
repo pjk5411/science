@@ -279,6 +279,7 @@ export const UNITS = [
     // 5차시 구성(2026-12-23 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'plant-1', n: 1, title: '식물이 양분을 만드는 일', std: ['9과12-01'], page: 'lesson1.html' },
+      { id: 'plant-2', n: 2, title: '광합성에 영향을 미치는 환경요인', std: ['9과12-01'], page: 'lesson2.html' },
     ],
   },
   {
