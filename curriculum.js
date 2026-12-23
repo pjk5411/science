@@ -322,6 +322,7 @@ export const UNITS = [
       { id: 'quantum-4', n: 4, title: '얽힘', std: [], page: 'lesson4.html' },
       { id: 'quantum-5', n: 5, title: '벨 부등식', std: [], page: 'lesson5.html' },
       { id: 'quantum-6', n: 6, title: '실제 실험', std: [], page: 'lesson6.html' },
+      { id: 'quantum-7', n: 7, title: '양자 암호', std: [], page: 'lesson7.html' },
     ],
   },
 ];
