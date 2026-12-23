@@ -1,5 +1,5 @@
 // 식물과 에너지 2차시 「광합성에 영향을 주는 조건」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224d1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261224e1';
 
 export const LESSON_ID = 'plant-2';
 export const LESSON_TITLE = '식물과 에너지 2차시 · 광합성에 영향을 미치는 환경요인';

@@ -1,5 +1,5 @@
 // 식물과 에너지 1차시 「식물이 양분을 만드는 일」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224d1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261224e1';
 
 export const LESSON_ID = 'plant-1';
 export const LESSON_TITLE = '식물과 에너지 1차시 · 식물이 양분을 만드는 일';
