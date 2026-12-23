@@ -1,5 +1,5 @@
 // 별과 우주 3차시 「별의 밝기 등급」에서 학생 기기로 보내는 활동과 정답 (g2/star/tools/build_star.py 가 g2/star/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224w1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261224x1';
 
 export const LESSON_ID = 'star-3';
 export const LESSON_TITLE = '별과 우주 3차시 · 겉보기 등급과 절대 등급';

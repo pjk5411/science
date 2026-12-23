@@ -1228,7 +1228,7 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261224w1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261224x1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1238,6 +1238,9 @@ function loadSr(k) {
 const srSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSr(1) : Promise.resolve()).then(() => loadSr(k)).then(() => window['SR' + k]));
 
 export const SIMS = {
+  'sim-sr-tele': srSim(5, 'createTele', '노란 망원경 원을 점선 자리에 끌어 놓고 [망원경으로 보기]를 눌러요. 세 곳 넘게 조사해요.'),
+  'sim-sr-galaxy': srSim(5, 'createGalaxy', '은하 모형을 위아래로 끌어 기울이고 [모습 기록하기]를 눌러요. 위와 옆 모습을 모두 찾아요.'),
+  'sim-sr-home': srSim(5, 'createHome', '태양계를 끌어 놓고 [밤하늘 보기]를 눌러요. 실제 띠와 견주며 두 자리 넘게 해요.'),
   'sim-sr-sky': srSim(4, 'createSky', '관측 원을 별에 끌어 놓고 [색 기록하기]를 눌러요. 별 네 개 넘게 조사해요.'),
   'sim-sr-iron': srSim(4, 'createIron', '손잡이를 옆으로 끌어 온도를 정하고 [가열하기]를 눌러요. 온도 세 가지 넘게 해요.'),
   'sim-sr-temp': srSim(4, 'createTemp', '손잡이를 옆으로 끌어 별의 온도를 정하고 [별빛 보기]를 눌러요. 색 네 가지를 찾아요.'),
