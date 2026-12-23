@@ -262,6 +262,7 @@ export const UNITS = [
       { id: 'element-3', n: 3, title: '화학식', std: ['9과11-01'], page: 'lesson3.html' },
       { id: 'element-4', n: 4, title: '원자의 구조와 원소의 종류', std: ['9과11-02'], page: 'lesson4.html' },
       { id: 'element-5', n: 5, title: '주기율표의 배치', std: ['9과11-03'], page: 'lesson5.html' },
+      { id: 'element-6', n: 6, title: '같은 족 원소의 성질', std: ['9과11-03'], page: 'lesson6.html' },
     ],
   },
   {
