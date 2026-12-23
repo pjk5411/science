@@ -393,5 +393,5 @@
     };
   }
 
-  window.AN2 = { body: body, glow: glow, juice: juice, at: at, organAt: organAt, glandAt: glandAt, RANGE: RANGE, TOTAL: TOTAL, NAME: NAME, DOES: DOES, ORDER: ORDER, GLANDPOS: GLANDPOS, PTS: PTS, LEN: LEN, pline: pline, wrap: wrap, createRoute: createRoute, createSaliva: createSaliva };
+  window.AN2 = { bare: bodyShape, body: body, glow: glow, juice: juice, at: at, organAt: organAt, glandAt: glandAt, RANGE: RANGE, TOTAL: TOTAL, NAME: NAME, DOES: DOES, ORDER: ORDER, GLANDPOS: GLANDPOS, PTS: PTS, LEN: LEN, pline: pline, wrap: wrap, createRoute: createRoute, createSaliva: createSaliva };
 })();
