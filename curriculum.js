@@ -255,6 +255,7 @@ export const UNITS = [
     lessons: [
       { id: 'element-1', n: 1, title: '원소와 화합물', std: ['9과11-01'], page: 'lesson1.html' },
       { id: 'element-2', n: 2, title: '원소 기호', std: ['9과11-01'], page: 'lesson2.html' },
+      { id: 'element-3', n: 3, title: '화학식', std: ['9과11-01'], page: 'lesson3.html' },
     ],
   },
   {
