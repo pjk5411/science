@@ -1173,7 +1173,25 @@ function loadLt(k) {
 }
 const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : k === 4 ? loadLt(2).then(() => loadLt(3)) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
 
+/* 2학년 물질의 구성 : 1차시 물에 전류 흘리기 · 원소와 화합물 나누기 (el1-core.js → window.EL1) · 교사 화면과 같은 core 를 씀 */
+const EL_LOAD = {};
+function loadEl(k) {
+  if (window['EL' + k]) return Promise.resolve();
+  if (!EL_LOAD[k]) {
+    EL_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/element/el' + k + '-core.js?v=20261223m1';
+      sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return EL_LOAD[k];
+}
+const elSim = (k, make, hint) => rxSim(k, make, hint, () => loadEl(k).then(() => window['EL' + k]));
+
 export const SIMS = {
+  'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
+  'sim-el-sort': elSim(1, 'createSort', '입자 모형 카드를 끌어 원소 상자와 화합물 상자에 넣어요. 원자의 개수가 아니라 종류를 세어 봐요.'),
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
   'sim-lt-water': ltSim(1, 'createWater', '빈 접시에 먼저 비춰 보고, [물 붓기]를 누른 뒤 광원 장치를 끌어 여러 각도로 비춰요.'),
   'sim-lt-shade': ltSim(2, 'createShade', '[전등 켜기]를 누르고 가림판을 끌어 여러 곳에 놓아요. 공이 언제 안 보이는지 비교해요.'),
