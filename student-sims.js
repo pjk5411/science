@@ -1196,14 +1196,14 @@ function loadPl(k) {
   if (!PL_LOAD[k]) {
     PL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224e1';
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224f1';
       sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return PL_LOAD[k];
 }
-const plSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadPl(1) : Promise.resolve()).then(() => loadPl(k)).then(() => window['PL' + k]));
+const plSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadPl(1) : Promise.resolve()).then(() => (k === 4 ? loadPl(3) : null)).then(() => loadPl(k)).then(() => window['PL' + k]));
 
 export const SIMS = {
   'sim-pl-willow': plSim(1, 'createWillow', '[무게 재기]를 누르고, 손잡이를 끌어 5년을 보낸 뒤 다시 재요. 나무와 흙의 무게가 얼마나 달라졌는지 견주어요.'),
@@ -1215,6 +1215,8 @@ export const SIMS = {
   'sim-pl-dark': plSim(3, 'createDark', '시금칫잎을 용기에 끌어 넣고 [10분 재기]를 눌러요. 아래 그래프 손잡이로 이산화 탄소 변화를 예상하고 [확인]해요. [환기] 뒤에 빈 용기도 재요.'),
   'sim-pl-parts': plSim(3, 'createParts', '하나를 봉지에 끌어 넣고 [3시간 두기] → [석회수에 통과]를 눌러요. [새 봉지]로 바꿔 네 가지 넘게 해요.'),
   'sim-pl-heat': plSim(3, 'createHeat', '두 가지 콩을 보온병에 하나씩 끌어 넣고, 손잡이로 때를 바꿔 [온도 재기]를 세 번 넘게 해요. 밤에도 재요.'),
+  'sim-pl-match': plSim(4, 'createModel', '아래의 모형을 광합성과 호흡의 빈칸에 끌어 올리고 [확인하기]를 눌러요. 틀린 모형은 돌아와요. 열 칸을 모두 맞혀요.'),
+  'sim-pl-bright': plSim(4, 'createBright', '밝기 손잡이를 끌고 [10분 재기] → [속 들여다보기]를 눌러요. [환기] 뒤에 밝기를 바꿔 결과가 다른 세 가지를 찾아요.'),
   'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
   'sim-el-sort': elSim(1, 'createSort', '입자 모형 카드를 끌어 원소 상자와 화합물 상자에 넣어요. 원자의 개수가 아니라 종류를 세어 봐요.'),
   'sim-el-make': elSim(2, 'createMake', '이름의 글자를 칸에 끌어 놓고, 칸의 글자를 눌러 대·소문자를 맞춘 뒤 [이 기호로!]를 눌러요.'),

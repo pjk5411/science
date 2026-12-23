@@ -281,6 +281,7 @@ export const UNITS = [
       { id: 'plant-1', n: 1, title: '식물이 양분을 만드는 일', std: ['9과12-01'], page: 'lesson1.html' },
       { id: 'plant-2', n: 2, title: '광합성에 영향을 미치는 환경요인', std: ['9과12-01'], page: 'lesson2.html' },
       { id: 'plant-3', n: 3, title: '식물의 호흡', std: ['9과12-02'], page: 'lesson3.html' },
+      { id: 'plant-4', n: 4, title: '광합성과 호흡의 관계', std: ['9과12-02'], page: 'lesson4.html' },
     ],
   },
   {
