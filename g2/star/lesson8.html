@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>별과 우주 8차시 · 우주로 보낸 눈과 손</title>
+<meta name="lesson" content="star-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 별과 우주 단원 8차시 · g2/star/tools/build_star.py 가 만든 파일이에요. 고칠 때는 g2/star/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 8차시 우주로 보낸 눈과 손">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 2학년 · Ⅷ. 별과 우주 · 8차시</div>
+    <div style="font-size:100px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">우주에 보낸 것은<br>무엇을 해 줄까?</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">우주로 쏘아 올린 것들은 우리 생활과 어떤 관계가 있을까요?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우리는 하늘 위로 여러 가지를 쏘아 올려요. 그것들은 무엇을 해 줄까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">우주를 알아보려면 사람이 반드시 직접 가야 한다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">우주 망원경은 지구 대기 밖에서 관측해 먼 천체를 또렷하게 볼 수 있다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">우주에서 쓰려고 다듬은 기술은 일상생활에는 쓸 수 없다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">날씨 위성의 관측 자료는 태풍을 살피는 데 쓰인다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">우주를 알아보는 일은 우리에게 무엇을 주었을까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">우주를 알아보는 여러 방법을 쓰임에 맞게 말할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">그 의의와 우리 생활에 준 영향을 예를 들어 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 우주를 알아보는 일은 우리에게 무엇을 주었을까? (1단계) 첫째, 우주를 알아보는 여러 방법을 쓰임에 맞게 말할 수 있다. (2단계) 둘째, 그 의의와 우리 생활에 준 영향을 예를 들어 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+<section class="scene s-dark" id="sc-look" data-title="8 · 도입 · 오늘 하루" data-sec="8">
+  <div class="head"><div class="tag">8 도입</div><h1>오늘 하루 속에 숨은 것</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:8px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 아침</b> 일기 예보에서 <b>구름이 움직이는 모습</b>을 봤어요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 낮</b> 휴대전화 지도로 <b>길을 찾았어요</b>.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ff9ac2">③ 밤</b> 지구 반대편의 <b>경기 생중계</b>를 봤어요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">④ 질문</b> 이 가운데 <b>우주의 도움</b>을 받는 것은 무엇일까요?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">하루의 모습을 간단히 그린 그림이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1~3단계) 아침, 낮, 밤의 장면. (4단계) 우주와 관계있을 것 같은 것에 손을 들어요. 답은 뒤에서 확인해요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="8 · 예상하기 · 우주는 내 생활과 얼마나 가까울까" data-sec="8" data-push="predict-star8">
+  <div class="head"><div class="tag">8 우주로 보낸 눈과 손 · 예상하기</div><h1>우주는 내 생활과 얼마나 가까울까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">휴대전화 지도가 내 위치를 알 때는?</span><span class="qa acc" style="font-size:34px">우주에 있는 위성의 신호를 받는다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">화성의 돌을 가까이에서 살펴보려면?</span><span class="qa acc" style="font-size:34px">땅 위를 다니는 로봇을 보낸다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">우주에서 쓰려고 만든 기술은?</span><span class="qa acc" style="font-size:34px">생활에서도 쓰일 수 있다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 맞히지 않아도 괜찮아요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-mission" data-title="8 · 탐구 · 누구를 보낼까" data-sec="8" data-push="sim-mission">
+  <div class="head"><div class="tag">8 탐구</div><h1>임무에 맞게 누구를 보낼까?</h1></div>
+  <canvas id="msCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 임무 카드를 끌어 <b>알맞은 그림</b>에 올려요.<br>② <b>보내기</b>를 눌러 확인해요.<br>③ 다섯 임무를 모두 보내 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="msRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="msClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="msLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">도구마다 어디에 있고 무엇을 할 수 있나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 지구 둘레, 먼 천체의 빛, 다른 천체의 둘레, 땅 위를 나눠 생각해요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">도구를 단순하게 새로 그린 그림이에요. 크기는 실제 비율이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">틀리면 까닭이 나와요. 어디에 있는 도구인지 말하게 한 뒤 다시 보내요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="8 · 개념 · 알아보는 여러 방법" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>우주를 어떻게 알아볼까?</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:8px">
+    <div class="card st" data-s="1" style="padding:9px 22px"><div style="font-size:27px;line-height:1.36"><b style="color:#ffd60a">① 무엇을?</b> 우주를 이해하려고 관측하고 조사하는 활동을 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">1</i><b class="ans">우주 탐사</b></span>라고</span> 해요.</div></div>
+    <div class="card st" data-s="2" style="padding:9px 22px"><div style="font-size:27px;line-height:1.36"><b style="color:#9fd3ff">② 지구 둘레</b> 사람이 만들어 쏘아 올려 지구 둘레를 돌게 한 것을 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">인공위성</b></span>이라고</span> 해요. 날씨·통신·위치 알기에도 써요.</div></div>
+    <div class="card st" data-s="3" style="padding:9px 22px"><div style="font-size:27px;line-height:1.36"><b style="color:#ff9ac2">③ 공기 밖의 눈</b> 지구 대기 밖에서 먼 천체를 관측하는 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">3</i><b class="ans">우주 망원경</b></span>은</span> 대기의 방해를 받지 않아요.</div></div>
+    <div class="card st" data-s="4" style="padding:9px 22px"><div style="font-size:27px;line-height:1.36"><b style="color:#7cf29a">④ 가까이 가서</b> <b>탐사선</b>은 달·행성까지 날아가고, 그 땅 위를 옮겨 다니며 조사하는 것은 <span style="white-space:nowrap"><span class="blank bk" data-s="4" data-nomask=""><i class="no">4</i><b class="ans">탐사 차</b></span>예요.</span></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">크기와 거리, 도는 길은 실제 비율이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 우주 탐사. (2단계) 인공위성. (3단계) 우주 망원경. (4단계) 탐사선과 탐사 차. 그림에서 밝아지는 곳을 짚어요.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="8 · 개념 · 걸어온 길" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>어디까지 가 봤을까?</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:8px">
+    <div class="card st" data-s="1" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffd60a">1957년</b> <b>스푸트니크 1호</b>. 처음으로 우주에 올린 인공위성이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#9fd3ff">1969년</b> <b>아폴로 11호</b>. 사람이 처음으로 달에 내렸어요.</div></div>
+    <div class="card st" data-s="3" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ff9ac2">1977년</b> <b>보이저 1호</b> 출발. 2012년에 별과 별 사이 공간에 들어섰어요.</div></div>
+    <div class="card st" data-s="4" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#c9b3ff">1990년</b> <b>허블 우주 망원경</b>을 올렸어요. 2021년에는 <b>웹 망원경</b>도 올렸어요.</div></div>
+    <div class="card st" data-s="5" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffb86b">2021년</b> 탐사 차 <b>퍼서비어런스</b>가 화성에 내렸어요.</div></div>
+    <div class="card st" data-s="6" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#7cf29a">2022년</b> 우리나라의 달 궤도선 <b>다누리</b>가 달 둘레를 돌기 시작했어요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">중요한 일 가운데 몇 가지만 골랐어요. 연도를 외우지 않아도 돼요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">한 장씩 열며 지구 둘레에서 달, 행성, 더 먼 곳으로 넓어진 것을 짚어요.</div>
+</section>
+<section class="scene s-dark" id="sc-life" data-title="8 · 탐구 · 우주에서 내 생활로" data-sec="8" data-push="sim-life">
+  <div class="head"><div class="tag">8 탐구</div><h1>우주에서 내 생활로</h1></div>
+  <canvas id="lfCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 왼쪽 카드를 끌어 <b>생활 장면</b>에 놓아요.<br>② <b>연결 확인</b>을 눌러요.<br>③ 다섯 가지를 모두 이어 봐요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="lfRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="lfClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="lfLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">위성이 보내 주는 것과 기술이 옮겨 온 것을 나눌 수 있나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 장면마다 무엇이 있어야 하는지 먼저 생각해요. 신호, 사진, 부품, 물.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">우주만의 힘은 아니에요. 지상의 장비와 기술도 함께 일해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이은 뒤에 「위성이 지금도 보내 주는 것」과 「우주용 기술이 옮겨 온 것」으로 다시 나눠 보게 해요.</div>
+</section>
+<section class="scene s-dark" id="sc-c3" data-title="8 · 개념 · 의의와 영향" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>우리에게 무엇을 주었을까?</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:8px">
+    <div class="card st" data-s="1" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffd60a">① 더 알게 됨</b> 태양계와 먼 우주의 모습을 알아내어 <b>우주와 지구를 더 잘 이해</b>하게 됐어요.</div></div>
+    <div class="card st" data-s="2" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#9fd3ff">② 지구 살피기</b> 위성으로 태풍·큰비 같은 날씨와 대기·바다를 지켜봐요.</div></div>
+    <div class="card st" data-s="3" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ffb86b">③ 생활과 산업</b> 사진 센서, 물 살균 기술이 생활로 왔어요. <b>태양 전지</b>는 일찍부터 위성의 전원이었고, 새 직업도 생겼어요.</div></div>
+    <div class="card st" data-s="4" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#7cf29a">④ 함께하기</b> <b>국제 우주 정거장</b>은 15개 나라가 참여한 5개 우주 기관이 함께 운영해요.</div></div>
+    <div class="card st" data-s="5" style="padding:9px 22px"><div style="font-size:26px;line-height:1.36"><b style="color:#ff9ac2">⑤ 풀어야 할 일</b> 수명이 다한 위성과 로켓 조각처럼 우주를 떠도는 것을 <span style="white-space:nowrap"><span class="blank bk" data-s="5" data-nomask=""><i class="no">5</i><b class="ans">우주 쓰레기</b></span>라고</span> 해요. 부딪힐 위험이 있어요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">우주 쓰레기는 잘 보이게 크게, 많이 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1~4단계) 의의와 영향. (5단계) 함께 풀어야 할 문제. 우리 생활의 예를 하나씩 더 말하게 해요.</div>
+</section>
+<section class="scene s-dark" id="sc-sum" data-title="8 · 단원 한눈에" data-sec="8">
+  <div class="head"><div class="tag">8 단원 정리</div><h1>별과 우주 한눈에</h1></div>
+  <canvas id="smCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:8px">
+    <div class="card st" data-s="1" style="padding:9px 22px"><div style="font-size:28px;line-height:1.36"><b style="color:#ffd60a">① 별까지 거리</b> 가까운 별일수록 연주 시차가 커요.</div></div>
+    <div class="card st" data-s="2" style="padding:9px 22px"><div style="font-size:28px;line-height:1.36"><b style="color:#9fd3ff">② 밝기와 색</b> 절대 등급으로 실제 밝기를, 색으로 표면 온도를 견줘요.</div></div>
+    <div class="card st" data-s="3" style="padding:9px 22px"><div style="font-size:28px;line-height:1.36"><b style="color:#ff9ac2">③ 은하와 우주</b> 우리은하에는 별, 성운, 성단이 있고, 우주는 팽창해요.</div></div>
+    <div class="card st" data-s="4" style="padding:9px 22px"><div style="font-size:28px;line-height:1.36"><b style="color:#7cf29a">④ 알아보는 일</b> 직접 가고 멀리서 보며, 그 결과를 생활에도 써요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">단원의 큰 줄기만 모았어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">한 칸씩 열며 떠오르는 낱말을 학생에게 먼저 물어요.</div>
+</section>
+
+<!-- ============ 확인 문제 · q-tele ============ -->
+<section class="scene s-dark" id="sc-q-tele" data-title="8 · 문제로 확인하기 · 관측 장소" data-sec="8" data-push="q-tele">
+  <div class="head"><div class="tag">확인 문제</div><h1>왜 공기 밖으로 보낼까</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">땅에 있는 망원경과 비교해 우주 망원경이 좋은 점은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 별을 손으로 만질 수 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 지구 대기의 영향을 받지 않고 관측할 수 있다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 언제나 별 바로 옆에서 관측한다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 망원경이 스스로 빛을 낸다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">지구 대기는 빛의 일부를 막고 별빛을 흔들어요. 우주 망원경은 그 <b>바깥</b>에서 관측해요. 별 가까이에 가는 것은 아니에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">③을 고르면 가장 가까운 별도 아주 멀다는 1차시 내용을 떠올리게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-tool ============ -->
+<section class="scene s-dark" id="sc-q-tool" data-title="8 · 문제로 확인하기 · 알맞은 방법" data-sec="8" data-push="q-tool">
+  <div class="head"><div class="tag">확인 문제</div><h1>누구를 보낼까</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">화성 땅 위를 옮겨 다니며 암석을 조사하는 데 알맞은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 지구 둘레의 인공위성<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 우주 망원경<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 탐사 차<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 땅 위의 천체 망원경<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4"><b>탐사 차</b>는 다른 천체의 땅에 내려 옮겨 다니며 가까이에서 조사해요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">각 도구가 어디에 있는지부터 말하게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-life ============ -->
+<section class="scene s-dark" id="sc-q-life" data-title="8 · 문제로 확인하기 · 생활과 영향" data-sec="8" data-push="q-life" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>생활에 쓰인 예</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">우주를 알아보는 일이 우리에게 준 영향으로 옳지 않은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 날씨 위성으로 태풍의 움직임을 살핀다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 위성 신호로 길을 찾는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 우주에서 쓰려던 기술이 생활용품에 쓰인다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 우주로 보낸 물건은 모두 저절로 없어져 문제가 되지 않는다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">수명이 다한 위성이나 로켓 조각은 우주에 남아 <b>우주 쓰레기</b>가 될 수 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">옳지 않은 것을 고르는 문제예요.</div>
+</section>
+
+
+<!-- ============ 게임 · 깜깜 안개 대왕 물리치기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="8 · 게임 깜깜 안개 대왕 물리치기" data-sec="8" data-tries="1,2,3" data-game="fog" data-boss data-boss-hp="4" data-boss-teams="3" data-boss-name="깜깜 안개 대왕" data-boss-fin="마지막 한 방: A~D 그림 고르기" data-boss-team-note="가 ▲ 누구를 보낼까 · 나 ● 생활과 영향 · 다 ■ 단원 정리부터 시작해 돌아가며 풀어요">
+  <div class="head"><div class="tag">8 우주로 보낸 눈과 손 · 게임</div><h1><span class="mtag">GAME</span>깜깜 안개 대왕 물리치기</h1></div>
+  <div class="abs nonav gm" data-game="fog" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">별과 우주를 가리는 깜깜 안개 대왕과 반 전체가 싸워요. 옳은 것 하나를 골라요. (태블릿으로 보내면 반 전체가 한 보스와 싸워요. 보낼 때 기회 수를 고르세요. 진행 중에는 TV에 보스 체력과 모둠이 뜨고, 회수하면 기록이 좋은 다섯 명이 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="8 · 서술 · 도전" data-sec="8">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">우주 망원경으로 관측하는 것이 땅에서 천체 망원경으로 관측하는 것보다 좋은 점을 「대기」라는 말을 넣어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">우주 망원경은 지구 대기 밖에 있어서 대기가 빛을 흔들거나 막는 영향을 받지 않아요. 그래서 먼 천체를 더 또렷하게 볼 수 있고, 땅에 잘 닿지 않는 빛도 관측할 수 있어요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">우주에 버려진 위성 조각이 늘어나면 우리 생활에 어떤 문제가 생길까? 줄이는 방법도 하나 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">일하는 위성과 부딪혀 고장 나면 길 찾기나 날씨 관측에 문제가 생길 수 있어요. 수명이 다한 위성은 대기로 내려보내 타게 하거나 다른 궤도로 옮겨요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">우주를 알아보려면 사람이 반드시 직접 가야 한다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">우주 망원경은 지구 대기 밖에서 관측해 먼 천체를 또렷하게 볼 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">우주에서 쓰려고 다듬은 기술은 일상생활에는 쓸 수 없다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">날씨 위성의 관측 자료는 태풍을 살피는 데 쓰인다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 알아보는 방법</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>인공위성, 우주 망원경, 탐사선, 탐사 차, 우주 정거장을 써요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 우리에게 준 것</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>우주와 지구를 더 알고, 날씨·통신·길 찾기에 활용해요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 함께, 책임 있게</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>여러 나라가 협력하고, 우주 쓰레기 문제도 풀어야 해요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">별과 우주에서 더 알고 싶은 것이 생겼나요? 직접 찾아본다면 무엇부터?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 알아보는 방법. (2단계) 우리에게 준 것. (3단계) 함께, 책임 있게.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"8": "우주로 보낸 눈과 손"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   별과 우주 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 별과 우주 1차시 「연주 시차로 구하는 별까지의 거리」 · 그림 도구와 실험 (전역 SR1)
+   SR1.createEyes  : 두 자리에서 본 풍선 — 거리·두 자리의 간격을 바꾸며 뒤 배경에 대한 위치 견주기
+   SR1.createOrbit : 지구를 옮기며 별 사진 두 장 찍어 겹치기
+   SR1.createPlace : 겹친 사진을 보고 별 세 개를 알맞은 거리에 놓기
+   과학 약속
+   - 별과 뒤쪽 별(배경별)은 움직이지 않는다. 달라지는 것은 보는 자리(지구·사진기)뿐이다.
+   - 겉보기 위치 차이는 보는 자리의 간격 ÷ 물체까지의 거리에 비례한다. 배경은 아주 멀어 움직이지 않는다.
+   - 별의 시차 = 6개월 간격 두 자리에서 본 위치 차이, 연주 시차 = 그 절반. 거리(pc) = 1 ÷ 연주 시차(″).
+   - 그림의 「위」를 보고 설 때 왼쪽 자리에서 보면 가까운 것은 배경의 오른쪽에, 오른쪽 자리에서 보면 왼쪽에 보인다.
+   - 별의 거리, 별·지구·태양의 크기, 사진 속 벌어짐은 크게 과장한 모형이다. 별 가·나·다는 가상의 별이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) { c.font = (wt || 800) + ' ' + (px || 32) + F; c.textAlign = al || 'center'; c.fillStyle = col || '#fff'; var w = c.measureText(s).width; if (max && w > max) { c.save(); c.translate(x, y); c.scale(max / w, 1); c.fillText(s, 0, 0); c.restore(); } else c.fillText(s, x, y); }
+  function box(c, x, y, w, h, r, fill, line, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke(); } }
+  function lg(c, x1, y1, x2, y2, st) { var g = c.createLinearGradient(x1, y1, x2, y2); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function disc(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); }
+  function line(c, x1, y1, x2, y2, col, w, dash) { c.beginPath(); c.setLineDash(dash || []); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w || 3; c.stroke(); c.setLineDash([]); }
+  function num(v) { return String(Math.round(v * 100) / 100); }
+  function btn(c, b, label, on, off) { box(c, b.x, b.y, b.w, b.h, 18, off ? '#2a3340' : (on ? '#0a84ff' : '#27507f'), off ? '#55606e' : '#cfe0ff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, off ? '#8b95a3' : '#fff', 34, 'center', 900, b.w - 20); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+
+  /* ---------- 밤하늘: 점 별 · 은하수 (한 번만 그려 두고 다시 씀) ---------- */
+  var SKY = {};
+  function sky(W, H, seed, milky) {
+    var key = W + 'x' + H + ':' + seed + ':' + (milky ? 1 : 0);
+    if (SKY[key]) return SKY[key];
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), r = rnd(seed), i;
+    c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#03060f'], [.6, '#081127'], [1, '#14203c']]); c.fillRect(0, 0, W, H);
+    if (milky) {
+      /* 비스듬한 띠에 옅은 빛 뭉치와 어두운 먼지 띠 */
+      for (i = 0; i < 520; i++) { var u = r(), x = u * W * 1.2 - W * .1, y = H * .62 - u * H * .55 + (r() - .5) * H * .26 * (1 - .4 * Math.abs(u - .5)), rr = 14 + r() * 70; c.fillStyle = rg(c, x, y, 1, rr, [[0, i % 5 ? 'rgba(150,170,230,.055)' : 'rgba(235,205,190,.07)'], [1, 'rgba(150,170,230,0)']]); c.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+      for (i = 0; i < 160; i++) { var u2 = r(), x2 = u2 * W, y2 = H * .62 - u2 * H * .55 + (r() - .5) * H * .07, r2 = 8 + r() * 34; c.fillStyle = rg(c, x2, y2, 1, r2, [[0, 'rgba(3,6,15,.28)'], [1, 'rgba(3,6,15,0)']]); c.fillRect(x2 - r2, y2 - r2, r2 * 2, r2 * 2); }
+      for (i = 0; i < 2600; i++) { var u3 = r(), x3 = u3 * W, y3 = H * .62 - u3 * H * .55 + (r() - .5) * (r() - .5) * H * .9; c.globalAlpha = .18 + r() * .5; c.fillStyle = '#dfe6ff'; c.fillRect(x3, y3, 1.2 + r() * .8, 1.2 + r() * .8); }
+      c.globalAlpha = 1;
+    }
+    var n = Math.round(W * H / 1500), cols = ['#ffffff', '#cfdcff', '#fff2d8', '#ffffff'];
+    for (i = 0; i < n; i++) { var s = r(), px = r() * W, py = r() * H; c.globalAlpha = .22 + r() * .55; disc(c, px, py, s > .985 ? 2.3 : s > .9 ? 1.4 : .8, cols[i % 4]); }
+    c.globalAlpha = 1;
+    return (SKY[key] = cv);
+  }
+  /* 밝은 별: 번짐 + 가는 빛살 */
+  function star(c, x, y, r, col, a) {
+    c.save(); c.globalAlpha = a == null ? 1 : a;
+    c.fillStyle = rg(c, x, y, 0, r * 5, [[0, col || '#ffffff'], [.18, 'rgba(190,210,255,.5)'], [1, 'rgba(190,210,255,0)']]); c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+    c.globalAlpha *= .7; c.fillStyle = lg(c, x - r * 6, y, x + r * 6, y, [[0, 'rgba(255,255,255,0)'], [.5, '#ffffff'], [1, 'rgba(255,255,255,0)']]); c.fillRect(x - r * 6, y - .9, r * 12, 1.8);
+    c.fillStyle = lg(c, x, y - r * 6, x, y + r * 6, [[0, 'rgba(255,255,255,0)'], [.5, '#ffffff'], [1, 'rgba(255,255,255,0)']]); c.fillRect(x - .9, y - r * 6, 1.8, r * 12);
+    c.globalAlpha = a == null ? 1 : a; disc(c, x, y, r, '#ffffff'); c.restore();
+  }
+
+  /* ---------- 지구: 빛을 받는 쪽이 태양을 향함 (위에서 본 모습, 대륙 무늬는 단순화) ---------- */
+  var LAND = null;
+  function landTex() {
+    if (LAND) return LAND;
+    var S = 200, cv = document.createElement('canvas'); cv.width = cv.height = S; var c = cv.getContext('2d'), d = c.createImageData(S, S), G = [], r = rnd(91), i, x, y;
+    for (i = 0; i < 40 * 40; i++) G.push(r());
+    function n2(u, v) { var x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); function g(a, b) { return G[((b % 40 + 40) % 40) * 40 + ((a % 40 + 40) % 40)]; } return (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy; }
+    function fbm(u, v) { return n2(u, v) * .55 + n2(u * 2.1 + 7, v * 2.1 + 3) * .27 + n2(u * 4.3 + 11, v * 4.3 + 5) * .12 + n2(u * 9, v * 9) * .06; }
+    for (y = 0; y < S; y++) for (x = 0; x < S; x++) {
+      var dx = (x - S / 2) / (S / 2), dy = (y - S / 2) / (S / 2), q = dx * dx + dy * dy, k = (y * S + x) * 4;
+      if (q > 1) continue;
+      var z = Math.sqrt(1 - q), u = dx / (z * .55 + .75), v = dy / (z * .55 + .75), h = fbm(u * 2.6 + 3, v * 2.6 + 9), cl = fbm(u * 3.4 + 21, v * 5 + 2), R, G1, B;
+      if (h > .56) { var t = Math.min(1, (h - .56) * 6); R = 62 + t * 110; G1 = 122 + t * 20; B = 62 + t * 30; } else { var w = h / .56; R = 14 + w * 20; G1 = 58 + w * 60; B = 128 + w * 60; }
+      if (q < .09) { var ice = Math.max(0, 1 - q / .09 + (h - .5)); R += (235 - R) * ice; G1 += (242 - G1) * ice; B += (248 - B) * ice; }
+      var cc = Math.max(0, cl - .55) * 2.6; R += (245 - R) * cc; G1 += (247 - G1) * cc; B += (250 - B) * cc;
+      var limb = .55 + .45 * z; d.data[k] = R * limb; d.data[k + 1] = G1 * limb; d.data[k + 2] = B * limb; d.data[k + 3] = Math.min(255, (1 - q) * S * 90);
+    }
+    c.putImageData(d, 0, 0); return (LAND = cv);
+  }
+  function earth(c, x, y, r, sx, sy) {
+    c.save(); c.fillStyle = rg(c, x, y, r * .8, r * 1.45, [[0, 'rgba(110,180,255,.55)'], [1, 'rgba(110,180,255,0)']]); c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+    c.drawImage(landTex(), x - r, y - r, r * 2, r * 2);
+    var a = Math.atan2(sy - y, sx - x); c.translate(x, y); c.rotate(a);
+    c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
+    c.fillStyle = lg(c, r * .35, 0, -r * .45, 0, [[0, 'rgba(2,6,18,0)'], [1, 'rgba(2,6,18,.86)']]); c.fillRect(-r, -r, r * 2, r * 2);
+    c.restore();
+  }
+  function sun(c, x, y, r, t) {
+    c.fillStyle = rg(c, x, y, r * .6, r * 2.6, [[0, 'rgba(255,190,70,.75)'], [.35, 'rgba(255,140,40,.25)'], [1, 'rgba(255,140,40,0)']]); c.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+    disc(c, x, y, r, rg(c, x - r * .25, y - r * .25, r * .05, r * 1.05, [[0, '#fffbe0'], [.45, '#ffd84d'], [.85, '#ff9f1c'], [1, '#e8630a']]));
+    var q = rnd(5); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+    for (var i = 0; i < 60; i++) { var a = q() * TAU, d = Math.sqrt(q()) * r; disc(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.05 + q() * .07), 'rgba(255,250,200,' + (.1 + .1 * Math.sin((t || 0) * 1.5 + i)) + ')'); }
+    c.restore();
+  }
+
+  /* ---------- 풍선 · 사진기(위에서 본 모습) · 먼 풍경 ---------- */
+  function balloon(c, x, y, r, str) {
+    if (str) { c.beginPath(); c.moveTo(x, y + r * 1.22); c.bezierCurveTo(x - r * .5, y + r * 1.8, x + r * .5, y + r * 2.3, x, y + r * 3); c.strokeStyle = '#e8eef8'; c.lineWidth = Math.max(1.5, r * .07); c.stroke(); }
+    c.beginPath(); c.moveTo(x, y + r * 1.12); c.bezierCurveTo(x - r * .55, y + r * .9, x - r, y + r * .4, x - r, y - r * .12); c.bezierCurveTo(x - r, y - r * .72, x - r * .55, y - r * 1.12, x, y - r * 1.12); c.bezierCurveTo(x + r * .55, y - r * 1.12, x + r, y - r * .72, x + r, y - r * .12); c.bezierCurveTo(x + r, y + r * .4, x + r * .55, y + r * .9, x, y + r * 1.12); c.closePath();
+    c.fillStyle = rg(c, x - r * .35, y - r * .45, r * .08, r * 1.5, [[0, '#ffc2b4'], [.35, '#ff5a48'], [1, '#97130f']]); c.fill();
+    c.beginPath(); c.moveTo(x, y + r * 1.08); c.lineTo(x - r * .17, y + r * 1.3); c.quadraticCurveTo(x, y + r * 1.22, x + r * .17, y + r * 1.3); c.closePath(); c.fillStyle = '#b81f17'; c.fill();
+    c.save(); c.translate(x - r * .42, y - r * .48); c.rotate(-.6); c.beginPath(); c.ellipse(0, 0, r * .13, r * .26, 0, 0, TAU); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); c.restore();
+  }
+  function camera(c, x, y, k, label, col) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    box(c, -34, -16, 68, 40, 9, lg(c, -34, -16, -34, 24, [[0, '#5b6473'], [1, '#232934']]), '#c7d0dc', 2);
+    box(c, -15, -34, 30, 20, 5, lg(c, -15, 0, 15, 0, [[0, '#1a1f29'], [.45, '#59677c'], [1, '#141821']]), '#c7d0dc', 2);
+    c.beginPath(); c.ellipse(0, -34, 12, 4, 0, 0, TAU); c.fillStyle = '#6fc2ff'; c.fill();
+    disc(c, 22, -4, 5, col);
+    c.restore();
+    if (label) T(c, label, x, y + 24 * k + 36, col, 32, 'center', 900);
+  }
+  /* 아주 먼 풍경 띠 (눈금 말뚝 번호 포함). cx0 = 화면 가운데, gap = 눈금 간격 */
+  function farView(c, x, y, w, h, gap, scaleW) {
+    c.save(); box(c, x, y, w, h, 14); c.clip();
+    c.fillStyle = lg(c, x, y, x, y + h, [[0, '#4f93d8'], [.62, '#cfe8fb'], [1, '#e9f4ff']]); c.fillRect(x, y, w, h);
+    var r = rnd(33), i, j, base = y + h * .68;
+    [[0, '#8fa9c9', h * .36, 90], [1, '#5f8b9c', h * .24, 64]].forEach(function (l) {
+      c.beginPath(); c.moveTo(x, y + h); var px = x, py = base - l[2] * (.4 + r() * .6); c.lineTo(px, py);
+      while (px < x + w) { var nx = px + l[3] * (.7 + r()), ny = base - l[2] * (.25 + r() * .75) + l[0] * 14; c.quadraticCurveTo((px + nx) / 2, Math.min(py, ny) - l[2] * .22, nx, ny); px = nx; py = ny; }
+      c.lineTo(px, y + h); c.closePath(); c.fillStyle = l[1]; c.fill();
+    });
+    c.fillStyle = lg(c, x, base, x, y + h, [[0, '#5d8f4a'], [1, '#2f5d2c']]); c.fillRect(x, base + 4, w, y + h - base);
+    for (i = 0; i < 46; i++) { var tx = x + r() * w, ty = base + 2 + r() * 12, tr = 7 + r() * 9; for (j = 0; j < 7; j++) disc(c, tx + (r() - .5) * tr * 1.6, ty - r() * tr, tr * (.45 + r() * .3), j > 4 ? '#4d8a50' : '#2e6a3b'); }
+    /* 눈금 말뚝 */
+    if (gap) for (i = -6; i <= 6; i++) { var mx = x + w / 2 + i * gap; if (mx < x + 16 || mx > x + w - 16) continue; line(c, mx, y + h - 46, mx, y + h - 34, '#fff', 4); T(c, String(i + 7), mx, y + h - 8, '#fff', 26 * (scaleW || 1), 'center', 900); }
+    c.restore(); box(c, x, y, w, h, 14, null, '#dfe8f4', 3);
+  }
+
+  /* ---------- 별 사진: 가로 = 하늘의 각도(″). 뒤쪽 별은 늘 같은 자리 ---------- */
+  var BGS = (function () { var r = rnd(17), a = [], i; for (i = 0; i < 46; i++) a.push([r(), r(), .9 + r() * r() * 2.4]); return a; })();
+  /* marks: [{v: ″ 단위 위치, col, a(투명도), label}] */
+  function photo(c, x, y, w, h, o) {
+    c.save(); box(c, x, y, w, h, 14); c.clip();
+    c.fillStyle = lg(c, x, y, x, y + h, [[0, '#040a18'], [1, '#0d1a33']]); c.fillRect(x, y, w, h);
+    BGS.forEach(function (s) { c.globalAlpha = .75; disc(c, x + 8 + s[0] * (w - 16), y + 8 + s[1] * (h - 16), s[2], '#dfe7ff'); }); c.globalAlpha = 1;
+    var ax = y + h - (o.ruler ? 46 : 0), sy = y + (ax - y) * .56;
+    if (o.ruler) {
+      var U = o.U; c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x, ax, w, 46);
+      for (var i = -5; i <= 5; i++) { var v = i * .25, mx = x + w / 2 + v * U; if (Math.abs(v * U) > w / 2 - 6) continue; line(c, mx, ax + 2, mx, ax + (i % 2 ? 9 : 16), '#9fb6d6', i % 2 ? 2 : 3); if (i % 2 === 0) T(c, (v === 0 ? '0' : num(Math.abs(v))) + '″', mx, ax + 42, '#cfe0ff', 26, 'center', 800); }
+    }
+    (o.marks || []).forEach(function (m) { if (m.v == null) return; star(c, x + w / 2 + m.v * o.U, sy + (m.dy || 0), m.r || 8, m.col, m.a); if (m.label) T(c, m.label, x + w / 2 + m.v * o.U, sy - 24, m.col || '#fff', 30, 'center', 900); });
+    c.restore(); box(c, x, y, w, h, 14, null, o.line || '#6f8aad', 3);
+    if (o.title) { c.font = '900 30' + F; var tw = c.measureText(o.title).width + 26; box(c, x + 10, y + 10, tw, 44, 10, 'rgba(0,0,0,.72)'); T(c, o.title, x + 23, y + 43, o.tcol || '#fff', 30, 'left', 900); }
+  }
+
+  /* ================= 실험 1: 두 자리에서 본 풍선 ================= */
+  function createEyes() {
+    var S, out = [], done = {};
+    var CX = 560, CAMY = 372, UD = 52, US = 62, BTN = { x: 900, y: 316, w: 198, h: 92 };
+    function reset() { S = { d: 2, s: 2, drag: null, shot: null, t: 0, msg: '' }; }
+    reset();
+    function by() { return CAMY - 30 - S.d * UD; }
+    function xs() { return [CX - S.s * US, CX + S.s * US]; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          S.shot = { d: S.d, s: S.s }; var v = Math.round(S.s / S.d * 40) / 10; var key = S.d + '-' + S.s;
+          if (!done[key]) { done[key] = 1; out.push('<b style="color:#ffd60a">거리 ' + S.d + '칸 · 사진기 간격 ' + S.s * 2 + '칸</b> → 풍선 자리 차이 <b>눈금 ' + num(v) + '칸</b>'); }
+          return false;
+        }
+        if (Math.hypot(x - CX, y - by()) < 70) { S.drag = 'b'; return true; }
+        var p = xs(); if (Math.hypot(x - p[1], y - CAMY) < 60) { S.drag = 'r'; return true; }
+        if (Math.hypot(x - p[0], y - CAMY) < 60) { S.drag = 'l'; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (!S.drag) return;
+        var d = S.d, s = S.s;
+        if (S.drag === 'b') d = Math.max(1, Math.min(4, Math.round((CAMY - 30 - y) / UD)));
+        else s = Math.max(1, Math.min(3, Math.round(Math.abs(x - CX) / US)));
+        if (d !== S.d || s !== S.s) { S.d = d; S.s = s; S.shot = null; }
+      },
+      up: function () { S.drag = null; },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        /* 위에서 본 모습 */
+        box(c, 12, 10, 1096, 420, 18, lg(c, 0, 10, 0, 430, [[0, '#24452f'], [1, '#1b3324']]), '#4d7a5a', 2);
+        var p = xs(), y = by(), i;
+        var r = rnd(4); for (i = 0; i < 260; i++) { var gx = 20 + r() * 1080, gy = 70 + r() * 354; line(c, gx, gy, gx + 2, gy - 5 - r() * 4, 'rgba(140,200,140,.28)', 2); }
+        var q = rnd(29);
+        c.beginPath(); c.moveTo(14, 50); var mx0 = 14, my0 = 34; c.lineTo(mx0, my0); while (mx0 < 1106) { var mx1 = Math.min(1106, mx0 + 90 + q() * 110), my1 = 18 + q() * 26; c.quadraticCurveTo((mx0 + mx1) / 2, Math.min(my0, my1) - 14, mx1, my1); mx0 = mx1; my0 = my1; } c.lineTo(1106, 50); c.closePath(); c.fillStyle = '#5b7f8f'; c.fill();
+        for (i = 0; i < 620; i++) { var tx = 24 + q() * 1070, ty = 36 + q() * 16, tr = 3 + q() * 6; disc(c, tx, ty, tr, ['#2b5b38', '#356b42', '#447d4c', '#24503a'][i % 4]); }
+        T(c, '아주 먼 산과 나무 (실제로는 훨씬 멀어요)', 570, 78, '#e8f4ea', 30, 'center', 800);
+        T(c, '위에서 본 모습', 28, 118, '#cfe8d4', 30, 'left', 900);
+        if (S.shot) p.forEach(function (px, k) { var tx = px + (CX - px) * (CAMY - 96) / (CAMY - y); line(c, px, CAMY - 34, tx, 96, k ? '#9fd3ff' : '#ffd60a', 4, [12, 9]); });
+        /* 간격 눈금 */
+        line(c, p[0], CAMY + 6, p[1], CAMY + 6, 'rgba(255,255,255,.35)', 3, [6, 8]);
+        camera(c, p[0], CAMY, 1, null, '#ffd60a'); camera(c, p[1], CAMY, 1, null, '#9fd3ff');
+        T(c, '왼쪽', p[0] - 46, CAMY + 14, '#ffd60a', 30, 'right', 900); T(c, '오른쪽', p[1] + 46, CAMY + 14, '#9fd3ff', 30, 'left', 900);
+        balloon(c, CX, y, 28);
+        var ar = 46 + 3 * Math.sin(S.t * 4); c.setLineDash([8, 8]); c.beginPath(); c.arc(CX, y, ar, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+        box(c, 862, 100, 236, 116, 14, 'rgba(5,12,10,.82)');
+        T(c, '풍선 ' + S.d + '칸 앞', 980, 146, '#fff', 34, 'center', 900); T(c, '간격 ' + S.s * 2 + '칸', 980, 196, '#cfe0ff', 34, 'center', 900);
+        btn(c, BTN, '사진 찍기', !S.shot);
+        /* 두 사진 */
+        [0, 1].forEach(function (k) {
+          var x = 12 + k * 556, y0 = 444, w = 540, h = 304, col = k ? '#9fd3ff' : '#ffd60a', gap = 38;
+          if (S.shot) {
+            farView(c, x, y0, w, h, gap);
+            var v = (k ? -1 : 1) * S.shot.s / S.shot.d * 2; /* 눈금 칸: 왼쪽에서 보면 오른쪽으로 */
+            var br = 62 / (S.shot.d * .45 + .55);
+            balloon(c, x + w / 2 + v * gap, y0 + 140, br, true);
+          } else {
+            box(c, x, y0, w, h, 14, '#152234', '#55688a', 3);
+            T(c, '?', x + w / 2, y0 + 200, 'rgba(255,255,255,.35)', 96, 'center', 900);
+          }
+          box(c, x + 12, y0 + 12, 300, 46, 10, 'rgba(0,0,0,.72)'); T(c, (k ? '오른쪽' : '왼쪽') + ' 사진기 사진', x + 162, y0 + 46, col, 30, 'center', 900, 284);
+        });
+      }
+    };
+  }
+
+  /* ================= 실험 2: 지구를 옮기며 별 사진 찍기 ================= */
+  function createOrbit() {
+    var S, out = [], done = {};
+    var SX = 300, SY = 652, R = 84, UD = 116, BTN = { x: 14, y: 14, w: 214, h: 80 }, U = 190;
+    function reset() { S = { i: 2, d: 2, drag: null, shots: [], t: 0, msg: '', mt: 0 }; }
+    reset();
+    function epos(i) { var a = i * TAU / 12; return { x: SX + R * Math.cos(a), y: SY - R * Math.sin(a) }; }
+    function starY(d) { return SY - d * UD; }
+    function val(i, d) { return -Math.cos(i * TAU / 12) / d; } /* 사진 속 별의 자리(″), 왼쪽에서 보면 + */
+    function say(m) { S.msg = m; S.mt = 3.2; }
+    function months(a, b) { var m = Math.abs(a - b); return Math.min(m, 12 - m); }
+    function shoot() {
+      if (S.i === 9) { say('지금은 별이 태양 쪽에 있어 밤에 볼 수 없어요'); return; }
+      if (S.shots.length >= 2) S.shots = [];
+      if (S.shots.length === 1 && S.shots[0].i === S.i) { say('지구를 다른 자리로 옮긴 뒤 찍어요'); return; }
+      S.shots.push({ i: S.i });
+      if (S.shots.length === 2) {
+        var a = S.shots[0].i, b = S.shots[1].i, m = months(a, b), diff = Math.abs(val(a, S.d) - val(b, S.d));
+        var good = (a === 0 && b === 6) || (a === 6 && b === 0);
+        if (good) done[S.d] = 1;
+        out.push('<b style="color:#ffd60a">별 ' + S.d + '칸</b> · ' + (good ? '㉠·㉡ (6개월 간격)' : m + '개월 간격') + ' → 사진 속 자리 차이 <b>' + num(diff) + '″</b>' + (good ? '' : ' <span style="opacity:.75">(㉠·㉡이 아니에요)</span>'));
+      }
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) { shoot(); return false; }
+        var e = epos(S.i);
+        if (Math.hypot(x - e.x, y - e.y) < 52) { S.drag = 'e'; return true; }
+        if (Math.hypot(x - SX, y - starY(S.d)) < 56) { S.drag = 's'; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (S.drag === 'e') { if (Math.hypot(x - SX, y - SY) < 16) return; var a = Math.atan2(SY - y, x - SX); S.i = (Math.round(a / (TAU / 12)) + 12) % 12; }
+        else if (S.drag === 's') { var d = Math.max(1, Math.min(5, Math.round((SY - y) / UD))); if (d !== S.d) { S.d = d; S.shots = []; } }
+      },
+      up: function () { S.drag = null; },
+      step: function (dt) { S.t += dt; if (S.mt > 0) { S.mt -= dt; if (S.mt <= 0) S.msg = ''; } },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); box(c, 0, 0, 598, 760, 18); c.clip(); c.drawImage(sky(598, 760, 7, false), 0, 0);
+        var sy = starY(S.d), e = epos(S.i), k;
+        /* 거리 눈금 */
+        line(c, SX, SY - 40, SX, starY(5), 'rgba(255,255,255,.16)', 2, [4, 10]);
+        for (k = 1; k <= 5; k++) { line(c, SX + 186, starY(k), SX + 216, starY(k), 'rgba(207,224,255,.6)', 3); T(c, k + '칸', SX + 232, starY(k) + 11, '#cfe0ff', 30, 'left', 800); }
+        T(c, '태양에서', SX + 232, starY(5) - 38 < 40 ? 34 : starY(5) - 38, '#cfe0ff', 28, 'center', 800);
+        c.beginPath(); c.arc(SX, SY, R, 0, TAU); c.strokeStyle = 'rgba(190,210,255,.55)'; c.lineWidth = 2.5; c.setLineDash([6, 8]); c.stroke(); c.setLineDash([]);
+        /* 찍은 자리와 보는 방향: 찍은 뒤에만 */
+        S.shots.forEach(function (s, n) { var p = epos(s.i), col = n ? '#9fd3ff' : '#ffd60a', t = (p.y - 6) / (p.y - sy); line(c, p.x, p.y, p.x + (SX - p.x) * t, 6, col, 3.5, [12, 8]); disc(c, p.x, p.y, 8, col); });
+        sun(c, SX, SY, 26, S.t);
+        [[0, '㉠', 40, 0], [6, '㉡', -40, 0]].forEach(function (m) { var p = epos(m[0]); disc(c, p.x, p.y, 7, '#fff'); T(c, m[1], p.x + m[2], p.y + 14 + m[3], '#fff', 40, 'center', 900); });
+        star(c, SX, sy, 11, '#ffe9a8'); c.setLineDash([6, 7]); c.beginPath(); c.arc(SX, sy, 34 + 2 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = 'rgba(255,233,168,.75)'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]);
+        T(c, '별', SX - 56, sy + 12, '#ffe9a8', 34, 'center', 900);
+        earth(c, e.x, e.y, 25, SX, SY);
+        T(c, '지구', e.x + (e.x >= SX ? 0 : 0), e.y + (e.y > SY ? -36 : 58), '#cfe0ff', 30, 'center', 900);
+        T(c, '태양', SX - 196, SY - 56, '#ffd84d', 30, 'center', 900); line(c, SX - 160, SY - 58, SX - 24, SY - 12, 'rgba(255,216,77,.6)', 2);
+        T(c, '위에서 본 모습', 18, 742, '#cfe0ff', 28, 'left', 900);
+        btn(c, BTN, '사진 찍기', S.shots.length < 2);
+        if (S.msg) { box(c, 20, 104, 558, 58, 12, 'rgba(0,0,0,.85)', '#ffd60a', 2); T(c, S.msg, 299, 143, '#ffd60a', 30, 'center', 800, 540); }
+        c.restore();
+        /* 사진 두 장 + 겹친 사진 */
+        [0, 1].forEach(function (n) {
+          var y = 8 + n * 226, s = S.shots[n], col = n ? '#9fd3ff' : '#ffd60a';
+          photo(c, 610, y, 500, 214, { U: U, ruler: false, title: '사진 ' + (n + 1), tcol: col, line: col, marks: s ? [{ v: val(s.i, S.d), col: '#ffe9a8' }] : [] });
+          if (!s) T(c, '아직 안 찍었어요', 860, y + 122, 'rgba(255,255,255,.6)', 34, 'center', 800);
+        });
+        var two = S.shots.length === 2, va = two ? val(S.shots[0].i, S.d) : 0, vb = two ? val(S.shots[1].i, S.d) : 0;
+        photo(c, 610, 462, 500, 290, { U: U, ruler: true, title: '두 사진 겹치기', marks: two ? [{ v: va, col: '#ffd60a' }, { v: vb, col: '#9fd3ff' }] : [] });
+        if (two && Math.abs(va - vb) > .01) {
+          var x1 = 860 + Math.min(va, vb) * U, x2 = 860 + Math.max(va, vb) * U, yy = 666;
+          line(c, x1, yy, x2, yy, '#fff', 4); line(c, x1, yy - 12, x1, yy + 12, '#fff', 4); line(c, x2, yy - 12, x2, yy + 12, '#fff', 4);
+          box(c, 786, 532, 148, 48, 10, 'rgba(0,0,0,.85)', '#fff', 2); T(c, num(x2 > x1 ? Math.abs(va - vb) : 0) + '″', 860, 568, '#fff', 36, 'center', 900);
+        } else if (!two) T(c, '두 장을 찍으면 겹쳐져요', 860, 626, 'rgba(255,255,255,.6)', 32, 'center', 800);
+        else T(c, '차이 0″', 860, 560, '#fff', 36, 'center', 900);
+      }
+    };
+  }
+
+  /* ================= 실험 3: 별의 자리 찾기 ================= */
+  function createPlace() {
+    var STARS = [{ n: '가', d: 2 }, { n: '나', d: 5 }, { n: '다', d: 1 }];
+    var S, out = [], best = 0, X0 = 500, UD = 116, ROW = [24, 242, 460], BTN = { x: 760, y: 672, w: 340, h: 76 }, U = 150;
+    function reset() { S = { at: [0, 0, 0], res: null, drag: -1, dx: 0, t: 0, msg: '' }; }
+    reset();
+    function xOf(i) { return S.at[i] ? X0 + S.at[i] * UD : 410; }
+    function pair(d) { return [{ v: 1 / d, col: '#ffd60a', r: 7 }, { v: -1 / d, col: '#9fd3ff', r: 7 }]; }
+    return {
+      reset: reset,
+      info: function () { return { n: best }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(BTN, x, y)) {
+          if (S.at.indexOf(0) >= 0) { S.msg = '세 별을 모두 거리 줄에 놓아요'; return false; }
+          S.res = STARS.map(function (s, i) { return S.at[i] === s.d; });
+          var n = S.res.filter(Boolean).length; best = Math.max(best, n);
+          out.push('<b style="color:#ffd60a">확인</b> ' + STARS.map(function (s, i) { return s.n + ' ' + S.at[i] + '칸 ' + (S.res[i] ? '○' : '✕'); }).join(' · '));
+          S.msg = n === 3 ? '세 별 모두 맞아요!' : n + '개 맞았어요. ✕ 별을 다시 옮겨요'; return false;
+        }
+        for (var i = 0; i < 3; i++) if (Math.hypot(x - xOf(i), y - (ROW[i] + 100)) < 58) { S.drag = i; S.dx = x; return true; }
+        return false;
+      },
+      move: function (x) { if (S.drag >= 0) S.dx = x; },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, k = Math.round((S.dx - X0) / UD); S.drag = -1;
+        var v = k < 1 ? (S.dx > X0 + 40 ? 1 : 0) : Math.min(5, k);
+        if (v !== S.at[i]) { S.at[i] = v; S.res = null; S.msg = ''; }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        STARS.forEach(function (s, i) {
+          var y = ROW[i], ok = S.res ? S.res[i] : null, k;
+          box(c, 10, y - 14, 1100, 210, 18, '#13223a', ok == null ? '#3d5478' : ok ? '#7cf29a' : '#ff9d8f', ok == null ? 2 : 4);
+          photo(c, 22, y - 2, 340, 186, { U: U, ruler: true, title: '별 ' + s.n, marks: pair(s.d) });
+          var ly = y + 100;
+          line(c, X0, ly, X0 + 5 * UD + 20, ly, '#6f8aad', 4);
+          earth(c, X0, ly, 22, X0 - 60, ly);
+          for (k = 1; k <= 5; k++) { line(c, X0 + k * UD, ly - 12, X0 + k * UD, ly + 12, '#cfe0ff', 3); T(c, k + '칸', X0 + k * UD, ly + 58, '#cfe0ff', 30, 'center', 800); }
+          T(c, '지구·태양', X0, ly + 58, '#9fd3ff', 28, 'center', 800);
+          var sx = S.drag === i ? Math.max(390, Math.min(X0 + 5 * UD, S.dx)) : xOf(i);
+          if (!S.at[i] && S.drag !== i) { c.setLineDash([7, 7]); c.beginPath(); c.arc(410, ly, 36 + 2 * Math.sin(S.t * 4), 0, TAU); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.setLineDash([]); }
+          star(c, sx, ly, 11, '#ffe9a8'); T(c, s.n, sx, ly - 34, '#ffe9a8', 36, 'center', 900);
+          if (ok === true) T(c, '○ 맞아요', 1096, y + 30, '#7cf29a', 34, 'right', 900);
+          if (ok === false) T(c, '✕ ' + S.at[i] + '칸이면 ' + num(2 / S.at[i]) + '″ 벌어져요', 1096, y + 30, '#ff9d8f', 32, 'right', 900);
+        });
+        T(c, S.msg || '별을 끌어 알맞은 거리에 놓아요', 24, 722, S.msg ? '#ffd60a' : '#cfe0ff', 34, 'left', 900, 710);
+        btn(c, BTN, '확인하기', true);
+      }
+    };
+  }
+
+  window.SR1 = { T: T, box: box, lg: lg, rg: rg, rnd: rnd, disc: disc, line: line, num: num, sky: sky, star: star, earth: earth, sun: sun, balloon: balloon, camera: camera, farView: farView, photo: photo, createEyes: createEyes, createOrbit: createOrbit, createPlace: createPlace };
+})();
+
+/* 별과 우주 8차시 「우주 탐사의 의의와 영향」 · 그림 도구와 실험 (전역 SR8, 글씨·하늘 도구는 SR1)
+   SR8.createMission : 임무 카드를 끌어 알맞은 도구에 올리고 [보내기]
+   SR8.createLife    : 우주에서 온 것을 생활 속 장면에 잇고 [연결 확인]
+   SR8.machine / SR8.place : 장면·게임에서 같이 쓰는 그림
+   과학 약속
+   - 인공위성은 지구 둘레를 돈다. 달·행성으로 가는 것은 탐사선, 그 땅 위를 다니는 것은 탐사 차다.
+   - 사진·로고 없이 단순하게 새로 그린 그림이며 크기와 거리는 실제 비율이 아니다.
+   - [보내기]·[연결 확인]을 누르기 전에는 맞고 틀림을 알려 주지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var P = window.SR1 || SR1, TAU = 6.283185, T = P.T, box = P.box, lg = P.lg, rg = P.rg, ln = P.line, disc = P.disc;
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+
+  /* ---------- 태양 전지판 ---------- */
+  function panel(c, x, y, w, h) { box(c, x, y, w, h, 3, lg(c, x, y, x + w, y + h, [[0, '#3f6fd1'], [1, '#14306b']]), '#c8d8ff', 2); for (var i = 1; i < 4; i++) ln(c, x + w * i / 4, y + 2, x + w * i / 4, y + h - 2, 'rgba(200,220,255,.55)', 1.5); ln(c, x + 2, y + h / 2, x + w - 2, y + h / 2, 'rgba(200,220,255,.55)', 1.5); }
+  function gold(c, x, y, w, h) { return lg(c, x, y, x + w, y + h, [[0, '#ffe9a8'], [.5, '#d9a33a'], [1, '#8a5f12']]); }
+
+  /* ---------- 도구 그림: 가운데 (0,0), 대략 160×130 ---------- */
+  function machine(c, k, x, y, s, t) {
+    c.save(); c.translate(x, y); c.scale(s || 1, s || 1); t = t || 0;
+    if (k === 'sat') {
+      panel(c, -82, -18, 52, 36); panel(c, 30, -18, 52, 36); ln(c, -30, 0, 30, 0, '#cfd8ea', 4);
+      box(c, -24, -28, 48, 56, 6, gold(c, -24, -28, 48, 56), '#fff3cf', 2);
+      ln(c, 0, 28, 0, 40, '#cfd8ea', 4); c.beginPath(); c.arc(0, 58, 22, Math.PI * 1.1, Math.PI * 1.9); c.strokeStyle = '#eef3fc'; c.lineWidth = 6; c.stroke();
+    } else if (k === 'tele') {
+      c.rotate(-.42);
+      box(c, -58, -28, 112, 56, 10, lg(c, 0, -28, 0, 28, [[0, '#f3f6fc'], [.5, '#aebbd2'], [1, '#55637f']]), '#eef3fc', 2);
+      c.beginPath(); c.ellipse(54, 0, 12, 28, 0, 0, TAU); c.fillStyle = '#0b1326'; c.fill(); c.strokeStyle = '#eef3fc'; c.lineWidth = 3; c.stroke();
+      c.beginPath(); c.moveTo(54, -28); c.lineTo(82, -46); c.strokeStyle = '#aebbd2'; c.lineWidth = 8; c.stroke();
+      panel(c, -34, -66, 56, 28); panel(c, -34, 38, 56, 28); ln(c, -6, -38, -6, -28, '#cfd8ea', 4); ln(c, -6, 28, -6, 38, '#cfd8ea', 4);
+    } else if (k === 'probe') {
+      c.beginPath(); c.ellipse(0, -26, 44, 20, 0, 0, TAU); c.fillStyle = lg(c, -44, -46, 44, -6, [[0, '#ffffff'], [1, '#8d9bb5']]); c.fill();
+      ln(c, 0, -26, 0, -56, '#cfd8ea', 3); disc(c, 0, -57, 5, '#ffd60a');
+      box(c, -22, -8, 44, 40, 5, gold(c, -22, -8, 44, 40), '#fff3cf', 2);
+      panel(c, -80, 2, 50, 24); panel(c, 30, 2, 50, 24); ln(c, -30, 14, -22, 14, '#cfd8ea', 4); ln(c, 22, 14, 30, 14, '#cfd8ea', 4);
+      c.fillStyle = '#55637f'; c.beginPath(); c.moveTo(-10, 32); c.lineTo(10, 32); c.lineTo(17, 50); c.lineTo(-17, 50); c.closePath(); c.fill();
+    } else if (k === 'rover') {
+      ln(c, -46, 24, -58, 44, '#aebbd2', 6); ln(c, 46, 24, 58, 44, '#aebbd2', 6); ln(c, 0, 24, 0, 44, '#aebbd2', 6);
+      [-58, 0, 58].forEach(function (a) { disc(c, a, 46, 17, '#2b3345'); disc(c, a, 46, 7, '#aebbd2'); });
+      box(c, -60, -4, 120, 30, 7, gold(c, -60, -4, 120, 30), '#fff3cf', 2); panel(c, -56, -20, 80, 14);
+      ln(c, 40, -4, 40, -48, '#cfd8ea', 6); box(c, 24, -68, 36, 24, 5, '#eef3fc', '#55637f', 2); disc(c, 34, -56, 6, '#14223c'); disc(c, 50, -56, 6, '#14223c');
+      ln(c, 60, 8, 78, 4, '#cfd8ea', 5); ln(c, 78, 4, 84, 30, '#cfd8ea', 5); disc(c, 84, 32, 6, '#55637f');
+    } else if (k === 'iss') {
+      ln(c, -84, 0, 84, 0, '#cfd8ea', 6);
+      [-78, -52, 34, 60].forEach(function (a) { panel(c, a, -52, 20, 44); panel(c, a, 8, 20, 44); });
+      box(c, -28, -14, 56, 28, 12, lg(c, 0, -14, 0, 14, [[0, '#ffffff'], [1, '#8d9bb5']]), '#eef3fc', 2);
+      box(c, -12, 14, 24, 30, 9, '#c6d0e4', '#eef3fc', 2); box(c, -12, -44, 24, 30, 9, '#c6d0e4', '#eef3fc', 2);
+      disc(c, -14, 0, 5, '#ffd60a'); disc(c, 6, 0, 5, '#ffd60a');
+    }
+    c.restore();
+  }
+
+  /* ---------- 생활 장면: 가운데 (0,0), 대략 130×100. on=false 면 화면이 꺼진 모습 ---------- */
+  function place(c, k, x, y, s, t, on) {
+    c.save(); c.translate(x, y); c.scale(s || 1, s || 1); t = t || 0;
+    var off = '#232c3c', i;
+    function screen(bx, by, bw, bh, r) { box(c, bx - 6, by - 6, bw + 12, bh + 12, r + 4, '#0b1020', '#aebbd2', 3); box(c, bx, by, bw, bh, r, on ? '#2a6fbf' : off); }
+    if (k === 'weather') {
+      screen(-62, -42, 124, 80, 6); ln(c, 0, 44, 0, 54, '#aebbd2', 6); ln(c, -28, 54, 28, 54, '#aebbd2', 6);
+      if (on) { c.fillStyle = '#58a45a'; c.beginPath(); c.moveTo(-10, -26); c.lineTo(16, -18); c.lineTo(10, 6); c.lineTo(20, 26); c.lineTo(-4, 22); c.lineTo(-2, -4); c.closePath(); c.fill();
+        c.save(); c.translate(-28 + (t * 8) % 22, -4); [[0, 0, 15], [14, -6, 12], [-13, 5, 10]].forEach(function (p) { disc(c, p[0], p[1], p[2], 'rgba(255,255,255,.9)'); }); c.restore(); }
+    } else if (k === 'map') {
+      screen(-34, -52, 68, 104, 10);
+      if (on) { ln(c, -30, -8, 30, -18, '#9fc4ef', 7); ln(c, -8, -48, 4, 48, '#9fc4ef', 7); ln(c, -20, 40, 0, 4, '#ffd60a', 6); ln(c, 0, 4, 22, -14, '#ffd60a', 6);
+        disc(c, -20, 40, 6, '#ffffff'); var u = (t % 2) / 2; disc(c, -20 + 20 * u, 40 - 36 * u, 8, '#ff453a'); }
+    } else if (k === 'live') {
+      screen(-62, -42, 124, 80, 6); ln(c, -30, 44, -40, 54, '#aebbd2', 6); ln(c, 30, 44, 40, 54, '#aebbd2', 6);
+      if (on) { box(c, -56, -36, 112, 68, 3, '#2f8a46'); ln(c, 0, -36, 0, 32, '#fff', 2); c.beginPath(); c.arc(0, -2, 15, 0, TAU); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+        disc(c, Math.sin(t * 1.6) * 34, -2 + Math.cos(t * 2.3) * 18, 6, '#fff'); box(c, -54, -34, 46, 15, 3, '#ff453a'); T(c, 'LIVE', -31, -22, '#fff', 12, 'center', 900); }
+    } else if (k === 'camera') {
+      screen(-58, -40, 116, 76, 10); disc(c, 46, -2, 5, '#aebbd2');
+      if (on) { box(c, -52, -34, 92, 64, 3, lg(c, 0, -34, 0, 30, [[0, '#8fd0ff'], [1, '#e8f6ff']])); disc(c, 22, -18, 9, '#ffd60a'); c.fillStyle = '#3f8f4a'; c.beginPath(); c.moveTo(-52, 30); c.lineTo(-22, -10); c.lineTo(2, 30); c.fill(); c.fillStyle = '#56a85c'; c.beginPath(); c.moveTo(-16, 30); c.lineTo(12, 0); c.lineTo(40, 30); c.fill(); }
+    } else if (k === 'water') {
+      box(c, -40, -54, 80, 40, 8, '#c6d0e4', '#eef3fc', 2); box(c, -22, -14, 44, 12, 3, '#8d9bb5');
+      c.beginPath(); c.moveTo(-34, 8); c.lineTo(-26, 56); c.lineTo(26, 56); c.lineTo(34, 8); c.strokeStyle = '#dfe8f8'; c.lineWidth = 4; c.stroke();
+      if (on) { box(c, -27, 24, 54, 29, 4, 'rgba(120,200,255,.85)'); for (i = 0; i < 3; i++) { var v = (t * 1.3 + i / 3) % 1; disc(c, 0, -2 + v * 30, 4, '#8fd0ff'); } }
+      else T(c, '?', 0, 44, '#8ea6c4', 34, 'center', 900);
+    }
+    c.restore();
+  }
+
+  /* ================= 실험 1: 누구를 보낼까 ================= */
+  var TOOLS = [
+    { k: 'sat', a: '지구 둘레', b: '인공위성' }, { k: 'tele', a: '우주', b: '망원경' }, { k: 'probe', a: '달·행성', b: '탐사선' }, { k: 'rover', a: '행성의', b: '탐사 차' }, { k: 'iss', a: '우주', b: '정거장' }];
+  var MIS = [
+    { a: '화성 땅의 돌을', b: '가까이에서 살펴보기', s: '화성 돌 살펴보기', to: 3, ok: '땅 위를 옮겨 다니며 돌을 가까이에서 조사해요.', no: '화성 땅에 내려 돌아다니는 것이 필요해요.' },
+    { a: '지구의 구름과 태풍', b: '계속 지켜보기', s: '구름과 태풍 지켜보기', to: 0, ok: '지구 둘레를 돌며 넓은 지역의 날씨를 살펴요.', no: '지구 가까이에서 지구를 내려다보는 것이 필요해요.' },
+    { a: '아주 먼 은하의 빛을', b: '공기 밖에서 모으기', s: '먼 은하의 빛 모으기', to: 1, ok: '공기에 가려지거나 흔들리지 않고 먼 빛을 모아요.', no: '멀리 갈 수는 없으니 먼 빛을 모으는 것이 필요해요.' },
+    { a: '사람이 우주에', b: '오래 머물며 실험하기', s: '우주에 머물며 실험하기', to: 4, ok: '사람이 여러 달 머물며 실험할 수 있어요.', no: '사람이 살 수 있는 곳이 필요해요.' },
+    { a: '달 둘레를 돌며', b: '달 표면 사진 찍기', s: '달 표면 찍기', to: 2, ok: '달까지 날아가 둘레를 돌며 표면을 살펴요.', no: '달까지 날아가 달 둘레를 도는 것이 필요해요.' }];
+  function createMission() {
+    var CARD = MIS.map(function (m, i) { return { x: i < 3 ? 14 + i * 368 : 198 + (i - 3) * 368, y: i < 3 ? 16 : 136, w: 356, h: 108 }; });
+    var TB = TOOLS.map(function (q, i) { return { x: 10 + i * 222, y: 430, w: 212, h: 318 }; });
+    var GO = { x: 866, y: 292, w: 232, h: 100 };
+    var S, out = [], done = {}, t = 0;
+    function reset() { S = { drag: -1, x: 0, y: 0, dx: 0, dy: 0, card: -1, tool: -1, res: null }; done = {}; }
+    reset();
+    function card(c, i, x, y, hi) { var m = MIS[i], b = CARD[i]; box(c, x, y, b.w, b.h, 16, hi ? '#2c4a78' : '#1d3152', hi ? '#ffd60a' : '#8ea6c4', hi ? 4 : 2); T(c, m.a, x + b.w / 2, y + 45, '#fff', 30, 'center', 900, b.w - 20); T(c, m.b, x + b.w / 2, y + 85, '#fff', 30, 'center', 900, b.w - 20); }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.card >= 0 && !S.res && inb(GO, x, y)) {
+          var m = MIS[S.card], good = m.to === S.tool, nm = TOOLS[S.tool].a + ' ' + TOOLS[S.tool].b;
+          S.res = { good: good, card: S.card, tool: S.tool };
+          if (good) done[S.card] = 1;
+          out.push(good ? '<b style="color:#30d158">✓ ' + m.s + '</b> → ' + nm + '<br>' + m.ok : '<b style="color:#ff6b60">✗ ' + m.s + '</b> → ' + nm + '<br>' + m.no);
+          return false;
+        }
+        for (var i = 0; i < MIS.length; i++) if (!done[i] && inb(CARD[i], x, y)) { S.drag = i; S.dx = x - CARD[i].x; S.dy = y - CARD[i].y; S.x = x; S.y = y; S.card = -1; S.res = null; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag < 0) return; S.x = x; S.y = y; },
+      up: function () {
+        if (S.drag < 0) return;
+        for (var i = 0; i < TB.length; i++) if (inb(TB[i], S.x, S.y)) { S.card = S.drag; S.tool = i; S.res = null; }
+        S.drag = -1;
+      },
+      step: function (dt) { t += dt; },
+      draw: function (c) {
+        c.drawImage(P.sky(1120, 760, 181, false), 0, 0);
+        MIS.forEach(function (m, i) {
+          var b = CARD[i];
+          if (done[i]) { box(c, b.x, b.y, b.w, b.h, 16, 'rgba(48,209,88,.14)', '#30d158', 2); T(c, '✓ 임무 보냄', b.x + b.w / 2, b.y + b.h / 2 + 11, '#7cf29a', 30, 'center', 900); }
+          else if (S.drag !== i) card(c, i, b.x, b.y, S.card === i);
+        });
+        box(c, 14, 262, 1092, 154, 18, 'rgba(8,16,30,.9)', '#41587a', 2);
+        if (S.res) {
+          var m = MIS[S.res.card];
+          T(c, (S.res.good ? '✓ 알맞아요! ' : '✗ 다시 골라 봐요 · ') + m.s, 560, 322, S.res.good ? '#7cf29a' : '#ff8a80', 36, 'center', 900, 1060);
+          T(c, S.res.good ? m.ok : m.no, 560, 380, '#fff', 30, 'center', 800, 1060);
+        } else if (S.card >= 0) {
+          T(c, '임무: ' + MIS[S.card].s, 36, 322, '#fff', 32, 'left', 900, 800);
+          T(c, '보낼 것: ' + TOOLS[S.tool].a + ' ' + TOOLS[S.tool].b, 36, 378, '#ffd60a', 32, 'left', 900, 800);
+          box(c, GO.x, GO.y, GO.w, GO.h, 18, '#0a84ff', '#cfe0ff', 3); T(c, '보내기 ▲', GO.x + GO.w / 2, GO.y + 63, '#fff', 36, 'center', 900);
+        } else {
+          var all = Object.keys(done).length === MIS.length;
+          T(c, all ? '임무를 모두 보냈어요!' : '임무 카드를 끌어 아래 그림에 올려요', 560, 352, all ? '#7cf29a' : '#cfe0ff', 34, 'center', 900, 1060);
+        }
+        TOOLS.forEach(function (q, i) {
+          var b = TB[i], over = S.drag >= 0 && inb(b, S.x, S.y), sel = S.tool === i && (S.card >= 0 || S.res), col = sel && S.res ? (S.res.good ? '#30d158' : '#ff453a') : over || sel ? '#ffd60a' : '#41587a';
+          box(c, b.x, b.y, b.w, b.h, 18, over ? 'rgba(60,90,140,.6)' : 'rgba(20,34,58,.85)', col, over || sel ? 5 : 2);
+          var up = S.res && S.res.good && S.res.tool === i ? 14 + 8 * Math.sin(t * 3) : 0;
+          machine(c, q.k, b.x + b.w / 2, b.y + 118 - up, 1.05, t);
+          T(c, q.a, b.x + b.w / 2, b.y + 242, '#cfe0ff', 30, 'center', 900, b.w - 12); T(c, q.b, b.x + b.w / 2, b.y + 284, '#fff', 34, 'center', 900, b.w - 12);
+          var n = MIS.filter(function (m, j) { return done[j] && m.to === i; }).length; if (n) T(c, '✓', b.x + b.w - 28, b.y + 40, '#30d158', 40, 'center', 900);
+        });
+        if (S.drag >= 0) card(c, S.drag, S.x - S.dx, S.y - S.dy, true);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 우주에서 내 생활로 ================= */
+  var FROM = [
+    { a: '위치 신호를', b: '보내는 위성', s: '위치 신호 위성', to: 'map', ok: '위성 여러 대의 신호를 받아 내 위치를 알아요.' },
+    { a: '우주용으로 만든', b: '작은 사진 센서', s: '작은 사진 센서', to: 'camera', ok: '작은 사진기를 만들려던 기술이 휴대전화에 쓰여요.' },
+    { a: '구름을 찍는', b: '날씨 위성', s: '날씨 위성', to: 'weather', ok: '위성의 구름 사진이 일기 예보에 쓰여요.' },
+    { a: '우주선의 마실 물', b: '살균 기술', s: '물 살균 기술', to: 'water', ok: '은 성분으로 세균을 없애는 기술이 정수에 쓰여요.' },
+    { a: '신호를 이어 주는', b: '통신 위성', s: '통신 위성', to: 'live', ok: '먼 곳의 방송 신호를 이어 줘요(바닷속 케이블도 써요).' }];
+  var PL = [{ k: 'weather', n: '일기 예보', w: '날씨를 내려다본 모습' }, { k: 'water', n: '정수 필터', w: '세균을 없애는 방법' }, { k: 'map', n: '길 찾기', w: '내 위치를 알 수 있는 신호' }, { k: 'live', n: '먼 나라 생중계', w: '먼 곳까지 신호를 잇는 것' }, { k: 'camera', n: '휴대전화 사진', w: '빛을 받아 사진을 만드는 부품' }];
+  function createLife() {
+    var CARD = FROM.map(function (m, i) { return { x: 14, y: 14 + i * 148, w: 350, h: 136 }; });
+    var PB = PL.map(function (q, i) { return { x: 636, y: 14 + i * 148, w: 470, h: 136 }; });
+    var GO = { x: 392, y: 646, w: 216, h: 100 };
+    var S, out = [], done = {}, t = 0;
+    function reset() { S = { drag: -1, x: 0, y: 0, dx: 0, dy: 0, card: -1, to: -1, msg: null }; done = {}; }
+    reset();
+    function card(c, i, x, y, hi, used) { var m = FROM[i], b = CARD[i]; box(c, x, y, b.w, b.h, 16, used ? 'rgba(48,209,88,.16)' : hi ? '#2c4a78' : '#1d3152', used ? '#30d158' : hi ? '#ffd60a' : '#8ea6c4', hi ? 4 : 2); T(c, m.a, x + b.w / 2, y + 60, '#fff', 30, 'center', 900, b.w - 20); T(c, m.b, x + b.w / 2, y + 102, '#fff', 30, 'center', 900, b.w - 20); }
+    function placeOf(i) { for (var j = 0; j < PL.length; j++) if (PL[j].k === FROM[i].to) return j; return 0; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.card >= 0 && inb(GO, x, y)) {
+          var m = FROM[S.card], q = PL[S.to], good = m.to === q.k;
+          if (good) { done[S.card] = 1; out.push('<b style="color:#30d158">✓ ' + m.s + ' → ' + q.n + '</b><br>' + m.ok); S.msg = { good: true, a: '✓ 이어졌어요' }; }
+          else { out.push('<b style="color:#ff6b60">✗ ' + m.s + ' → ' + q.n + '</b><br>이 장면에 필요한 것: ' + q.w); S.msg = { good: false, a: '✗ 다시 이어 봐요' }; }
+          S.card = -1; S.to = -1;
+          return false;
+        }
+        for (var i = 0; i < FROM.length; i++) if (!done[i] && inb(CARD[i], x, y)) { S.drag = i; S.dx = x - CARD[i].x; S.dy = y - CARD[i].y; S.x = x; S.y = y; S.card = -1; S.msg = null; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag < 0) return; S.x = x; S.y = y; },
+      up: function () {
+        if (S.drag < 0) return;
+        for (var j = 0; j < PB.length; j++) if (inb(PB[j], S.x, S.y)) { var used = FROM.some(function (m, i) { return done[i] && placeOf(i) === j; }); if (!used) { S.card = S.drag; S.to = j; } }
+        S.drag = -1;
+      },
+      step: function (dt) { t += dt; },
+      draw: function (c) {
+        c.drawImage(P.sky(1120, 760, 183, false), 0, 0);
+        FROM.forEach(function (m, i) { if (S.drag !== i) card(c, i, CARD[i].x, CARD[i].y, S.card === i, !!done[i]); });
+        PL.forEach(function (q, j) {
+          var b = PB[j], on = FROM.some(function (m, i) { return done[i] && placeOf(i) === j; }), over = S.drag >= 0 && inb(b, S.x, S.y), sel = S.to === j;
+          box(c, b.x, b.y, b.w, b.h, 16, over ? 'rgba(60,90,140,.6)' : 'rgba(20,34,58,.85)', on ? '#30d158' : over || sel ? '#ffd60a' : '#41587a', over || sel ? 5 : 2);
+          place(c, q.k, b.x + 100, b.y + 68, 1.02, t, on);
+          T(c, q.n, b.x + 196, b.y + 80, '#fff', 34, 'left', 900, b.w - 208);
+        });
+        FROM.forEach(function (m, i) {
+          if (!done[i]) return; var a = CARD[i], b = PB[placeOf(i)], x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+          ln(c, x1, y1, x2, y2, 'rgba(48,209,88,.85)', 5); var u = (t * .5 + i * .2) % 1; disc(c, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, 9, '#eafff0');
+        });
+        if (S.card >= 0) {
+          var a = CARD[S.card], b = PB[S.to]; ln(c, a.x + a.w, a.y + a.h / 2, b.x, b.y + b.h / 2, '#ffd60a', 5, [14, 10]);
+          box(c, GO.x, GO.y, GO.w, GO.h, 18, '#0a84ff', '#cfe0ff', 3); T(c, '연결 확인', GO.x + GO.w / 2, GO.y + 62, '#fff', 34, 'center', 900, GO.w - 16);
+        } else {
+          var all = Object.keys(done).length === FROM.length, s = all ? '모두 이었어요!' : S.msg ? S.msg.a : '카드를 끌어 이어요';
+          box(c, 376, 668, 248, 70, 14, 'rgba(5,10,18,.9)', '#41587a', 2); T(c, s, 500, 713, all || (S.msg && S.msg.good) ? '#7cf29a' : S.msg ? '#ff8a80' : '#cfe0ff', 28, 'center', 900, 232);
+        }
+        if (S.drag >= 0) card(c, S.drag, S.x - S.dx, S.y - S.dy, true, false);
+      }
+    };
+  }
+
+  window.SR8 = { createMission: createMission, createLife: createLife, machine: machine, place: place, panel: panel };
+})();
+
+/* 별과 우주 8차시 「우주 탐사의 의의와 영향」 · 장면 그림과 실험 연결
+   실험: sr8-core.js 의 SR8.createMission · createLife (글씨·하늘은 SR1).
+   과학 약속: 표지·도입·예상에는 답을 그리지 않는다. 빈칸의 낱말은 열린 뒤에만 그림에 쓴다. 로고·사진 없이 새로 그린다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+
+bindLab('sc-mission','#msCv','#msLog','#msRe',function(){return SR8.createMission()});
+bindLab('sc-life','#lfCv','#lfLog','#lfRe',function(){return SR8.createLife()});
+}catch(e){console.error(e)}
+
+try{
+var TAU=6.283185,P=SR1,Q=SR8,T=P.T,bx=P.box,lg=P.lg,rg=P.rg,disc=P.disc,ln=P.line;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}},same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
+}
+function sky(c,W,H,seed){c.drawImage(P.sky(W,H,seed,false),0,0)}
+function tagb(c,s,x,y,w,col){bx(c,x-w/2,y,w,58,12,'rgba(5,10,18,.94)',col,3);T(c,s,x,y+40,col,30,'center',900,w-20)}
+function earth(c,x,y,r){P.earth(c,x,y,r,x+r*4,y-r*3)}
+function mars(c,x,y,r){disc(c,x,y,r,rg(c,x-r*.35,y-r*.4,r*.05,r*1.3,[[0,'#f0a070'],[.55,'#c1592c'],[1,'#6e2a14']]));var q=P.rnd(31),i;c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();for(i=0;i<34;i++){var a=q()*TAU,d=Math.sqrt(q())*r;disc(c,x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.02+q()*.07),'rgba(90,30,12,.35)')}c.restore()}
+function orbit(c,x,y,rx,ry,col){c.save();c.setLineDash([10,10]);c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.strokeStyle=col||'rgba(160,190,240,.55)';c.lineWidth=3;c.stroke();c.restore()}
+function ring(c,x,y,r,t){c.beginPath();c.arc(x,y,r+4*Math.sin(t*3),0,TAU);c.strokeStyle='#ffd60a';c.lineWidth=6;c.stroke()}
+function galaxy(c,x,y,r,t){c.save();c.translate(x,y);c.scale(1,.55);c.rotate(t*.06);c.fillStyle=rg(c,0,0,0,r,[[0,'rgba(255,240,210,.95)'],[.3,'rgba(190,210,255,.45)'],[1,'rgba(190,210,255,0)']]);c.fillRect(-r,-r,r*2,r*2);var q=P.rnd(7),k,i;for(k=0;k<2;k++)for(i=0;i<180;i++){var u=i/180,a=k*Math.PI+u*4.6,d=r*(.12+.8*u);disc(c,Math.cos(a)*d+(q()-.5)*r*.14,Math.sin(a)*d+(q()-.5)*r*.14,1+q()*2,'rgba(215,228,255,'+(.9-u*.5)+')')}c.restore()}
+function dish(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);ln(c,0,0,-18,44,'#aebbd2',7);ln(c,0,0,18,44,'#aebbd2',7);c.rotate(-.7);c.beginPath();c.ellipse(0,-10,44,18,0,0,TAU);c.fillStyle=lg(c,-44,-28,44,8,[[0,'#ffffff'],[1,'#8d9bb5']]);c.fill();ln(c,0,-10,0,-44,'#cfd8ea',3);disc(c,0,-46,5,'#ffd60a');c.restore()}
+function rocket(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);var f=1+.18*Math.sin(t*17);c.fillStyle=rg(c,0,80,2,70*f,[[0,'rgba(255,245,190,1)'],[.35,'rgba(255,150,40,.8)'],[1,'rgba(255,90,20,0)']]);c.beginPath();c.ellipse(0,96,30,70*f,0,0,TAU);c.fill();
+  c.fillStyle='#8d9bb5';[-1,1].forEach(function(d){c.beginPath();c.moveTo(d*22,20);c.lineTo(d*46,66);c.lineTo(d*22,60);c.closePath();c.fill()});
+  c.beginPath();c.moveTo(0,-90);c.bezierCurveTo(26,-60,24,-30,24,0);c.lineTo(22,62);c.lineTo(-22,62);c.lineTo(-24,0);c.bezierCurveTo(-24,-30,-26,-60,0,-90);c.fillStyle=lg(c,-24,0,24,0,[[0,'#8d9bb5'],[.45,'#ffffff'],[1,'#6c7a97']]);c.fill();c.restore()}
+
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  sky(c,W,H,191);
+  [['weather','아침 · 일기 예보',190],['map','낮 · 길 찾기',560],['live','밤 · 생중계',930]].forEach(function(v,i){
+    var on=s>=i+1,x=v[2];bx(c,x-170,190,340,380,22,'rgba(20,34,58,.85)',s===i+1?'#ffd60a':'#41587a',s===i+1?6:2);
+    Q.place(c,v[0],x,350,2.1,t,on);T(c,v[1],x,530,on?'#fff':'#7d8ca6',32,'center',900,320)});
+  if(s>=4){tagb(c,'우주의 도움을 받는 것은?',560,80,520,'#7cf29a');[190,560,930].forEach(function(x){T(c,'?',x,660+8*Math.sin(t*2+x),'#7cf29a',60,'center',900)})}
+});
+
+/* 개념 1: 알아보는 여러 방법 */
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  sky(c,W,H,193);
+  var A=function(n){c.globalAlpha=s===0||s===1||s===n?1:.35};
+  A(1);earth(c,230,560,150);dish(c,230,390,.8);
+  A(2);orbit(c,230,560,250,210);var a=-1.0+Math.sin(t*.35)*.35,sx=230+250*Math.cos(a),sy=560+210*Math.sin(a);Q.machine(c,'sat',sx,sy,.8,t);
+  A(3);Q.machine(c,'tele',560,190,1.05,t);galaxy(c,930,130,110,t);
+  A(4);mars(c,900,640,160);orbit(c,900,640,215,120);var b=-2.4+Math.sin(t*.4)*.5;Q.machine(c,'probe',900+215*Math.cos(b),640+120*Math.sin(b),.75,t);Q.machine(c,'rover',900+22*Math.sin(t*.5),466,.7,t);
+  c.globalAlpha=1;
+  if(s===1)tagb(c,ok(1)?'우주 탐사':'우주를 ( ① )',560,30,330,'#ffd60a');
+  if(s===2){ring(c,sx,sy,84,t);tagb(c,ok(2)?'인공위성':'( ② )',sx+20,sy-160,260,'#9fd3ff')}
+  if(s===3){ring(c,560,190,110,t);tagb(c,ok(3)?'우주 망원경':'( ③ )',560,316,280,'#ff9ac2')}
+  if(s===4){ring(c,900,466,88,t);tagb(c,ok(4)?'탐사 차':'( ④ )',690,420,190,'#7cf29a');tagb(c,'탐사선',640,690,180,'#fff')}
+});
+
+/* 개념 2: 걸어온 길 */
+var TL=[['1957','스푸트니크 1호','sat','#ffd60a'],['1969','아폴로 11호 · 달','moon','#9fd3ff'],['1977','보이저 1호','probe','#ff9ac2'],['1990','허블 우주 망원경','tele','#c9b3ff'],['2021','화성 탐사 차','rover','#ffb86b'],['2022','다누리 · 달 궤도','probe','#7cf29a']];
+concept('sc-c2','#c2Cv',function(c,W,H,s,t){
+  sky(c,W,H,195);
+  ln(c,250,70,250,690,'rgba(160,190,240,.6)',6);
+  TL.forEach(function(v,i){
+    var y=70+i*124,on=s>=i+1,cur=s===i+1;
+    disc(c,250,y,cur?18+2*Math.sin(t*4):12,on?v[3]:'#41587a');
+    if(!on){T(c,'?',320,y+13,'#5d6d8a',38,'left',900);return}
+    bx(c,290,y-56,800,112,18,cur?'rgba(50,78,124,.95)':'rgba(20,34,58,.8)',cur?v[3]:'#41587a',cur?5:2);
+    T(c,v[0]+'년',222,y+13,v[3],40,'right',900);T(c,v[1],320,y+14,'#fff',38,'left',900,590);
+    if(v[2]==='moon'){disc(c,1010,y,40,rg(c,996,y-14,4,56,[[0,'#f2f2ee'],[1,'#77777a']]));[[-12,-8,8],[10,10,11],[14,-16,5]].forEach(function(p){disc(c,1010+p[0],y+p[1],p[2],'rgba(80,80,85,.4)')})}
+    else Q.machine(c,v[2],1000,y+(v[2]==='rover'?6:0),.66,t);
+  });
+});
+
+/* 개념 3: 의의와 영향 */
+concept('sc-c3','#c3Cv',function(c,W,H,s,t,ok){
+  sky(c,W,H,197);
+  var i;
+  if(s<=1){galaxy(c,720,300,300,t);Q.machine(c,'tele',240,500,1.5,t);tagb(c,s?'우주와 지구를 더 잘 이해해요':'우리에게 무엇을 주었을까?',560,660,560,'#ffd60a')}
+  else if(s===2){earth(c,520,460,260);c.save();c.translate(450,400);c.rotate(-t*.6);for(var k=0;k<3;k++)for(i=0;i<26;i++){var u=i/26,a=k*2.094+u*3.2,d=14+92*u;disc(c,Math.cos(a)*d,Math.sin(a)*d,16-u*11,'rgba(255,255,255,'+(.8-u*.5)+')')}disc(c,0,0,13,'rgba(20,60,110,.9)');c.restore();
+    Q.machine(c,'sat',920,150,1.2,t);c.save();c.setLineDash([12,12]);c.lineDashOffset=t*30;ln(c,860,200,560,340,'#9fd3ff',4,[12,12]);c.restore();tagb(c,'태풍과 날씨를 지켜봐요',560,20,460,'#9fd3ff')}
+  else if(s===3){[['camera','사진 센서',200],['water','물 살균',560]].forEach(function(v){bx(c,v[2]-165,90,330,330,22,'rgba(20,34,58,.85)','#41587a',2);Q.place(c,v[0],v[2],240,2,t,true);T(c,v[1],v[2],390,'#fff',34,'center',900)});
+    bx(c,755,90,330,330,22,'rgba(20,34,58,.85)','#41587a',2);Q.machine(c,'sat',920,230,1.6,t);T(c,'태양 전지',920,390,'#fff',34,'center',900);
+    tagb(c,'우주의 기술이 생활과 산업으로',560,500,560,'#ffb86b');tagb(c,'관련된 직업도 여러 가지가 생겼어요',560,590,600,'#fff')}
+  else if(s===4){earth(c,560,900,420);orbit(c,560,900,640,620);Q.machine(c,'iss',560+40*Math.sin(t*.4),270,2.6,t);
+    for(i=0;i<15;i++){var x=148+i*59;disc(c,x,620,17+2*Math.sin(t*3+i),['#ffd60a','#9fd3ff','#ff9ac2','#7cf29a','#ffb86b'][i%5])}
+    tagb(c,'15개 나라 · 5개 우주 기관',560,30,500,'#7cf29a');tagb(c,'점 하나 = 나라 하나',560,670,360,'#fff')}
+  else{earth(c,560,400,210);var q=P.rnd(61);for(i=0;i<90;i++){var rr0=250+q()*170,a2=q()*TAU+t*(.05+q()*.12),x2=560+rr0*Math.cos(a2)*1.15,y2=400+rr0*Math.sin(a2)*.72,sz=4+q()*9;c.save();c.translate(x2,y2);c.rotate(a2*3);c.fillStyle=i%3?'#aebbd2':'#d9a33a';c.fillRect(-sz/2,-sz/3,sz,sz*.66);c.restore()}
+    Q.machine(c,'sat',900,250,.9,t);ring(c,900,250,88,t);tagb(c,ok(5)?'우주 쓰레기':'( ⑤ )',560,30,300,'#ff9ac2');tagb(c,'일하는 위성과 부딪힐 수 있어요',560,670,540,'#fff')}
+});
+
+/* 단원 한눈에 */
+concept('sc-sum','#smCv',function(c,W,H,s,t){
+  sky(c,W,H,199);
+  var B=[[20,20,'#ffd60a','별까지 거리'],[570,20,'#9fd3ff','밝기와 색'],[20,390,'#ff9ac2','은하와 우주'],[570,390,'#7cf29a','알아보는 일']];
+  B.forEach(function(v,i){
+    var on=s>=i+1,cur=s===i+1,x=v[0],y=v[1];bx(c,x,y,530,350,22,'rgba(20,34,58,.85)',cur?v[2]:'#41587a',cur?6:2);
+    T(c,(i+1)+'. '+(on?v[3]:'?'),x+265,y+52,on?v[2]:'#5d6d8a',36,'center',900,500);
+    if(!on)return;var cx=x+265,cy=y+210;
+    if(i===0){var k=Math.sin(t*1.2);P.sun(c,x+90,cy+40,30,t);orbit(c,x+90,cy+40,62,62);earth(c,x+90+62*k*.4,cy+40-58,13);P.star(c,x+440,cy-20,6,'#ffffff');ln(c,x+90,cy-20,x+440,cy-20,'rgba(255,255,255,.6)',3,[10,8]);ln(c,x+90,cy+100,x+440,cy-20,'rgba(255,255,255,.6)',3,[10,8]);T(c,'연주 시차 · 거리',cx,y+325,'#fff',30,'center',900,500)}
+    else if(i===1){['#ff6a48','#ffd93b','#ffffff','#5b93ff'].forEach(function(col,n){P.star(c,x+85+n*120,cy-10,13+3*Math.sin(t*2+n),col)});T(c,'적색 → 황색 → 백색 → 청색',cx,cy+66,'#cfe0ff',28,'center',800,500);T(c,'온도 낮음 → 높음 · 등급',cx,y+325,'#fff',30,'center',900,500)}
+    else if(i===2){galaxy(c,x+175,cy,140,t);[[360,-40],[450,30],[390,70]].forEach(function(p,n){var d=1+.12*((t*.4)%1);galaxy(c,x+175+(p[0]-175)*d,cy+p[1]*d,34,t+n)});T(c,'우리은하 · 성운 · 성단 · 팽창',cx,y+325,'#fff',30,'center',900,500)}
+    else{Q.machine(c,'sat',x+100,cy,.9,t);Q.machine(c,'tele',x+270,cy-10,.9,t);Q.machine(c,'rover',x+440,cy+10,.85,t);T(c,'탐사와 생활',cx,y+325,'#fff',30,'center',900,500)}
+  });
+});
+
+/* 표지: 밤의 발사장, 지구 둘레를 도는 것, 받는 안테나 */
+COVER=function(c,W,H,t){
+  if(!COVER.bg){var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');sky(g,W,H,201);COVER.bg=cv}
+  c.drawImage(COVER.bg,0,0);
+  galaxy(c,1720,120,120,t*.5);
+  c.save();c.setLineDash([12,14]);c.beginPath();c.ellipse(1420,330,430,170,-.18,0,TAU);c.strokeStyle='rgba(170,200,255,.35)';c.lineWidth=3;c.stroke();c.restore();
+  var a=t*.18+4.1,ex=430*Math.cos(a),ey=170*Math.sin(a),co=Math.cos(-.18),si=Math.sin(-.18);
+  Q.machine(c,'sat',1420+ex*co-ey*si,330+ex*si+ey*co,1.15,t);
+  Q.machine(c,'tele',1060+10*Math.sin(t*.5),130+8*Math.cos(t*.4),.8,t);
+  var u=(t%9)/9;rocket(c,1500+u*u*120,660-u*640,1.1,t);
+  c.fillStyle='#0d1830';c.beginPath();c.moveTo(0,860);c.quadraticCurveTo(500,780,1000,830);c.quadraticCurveTo(1500,720,1920,800);c.lineTo(1920,1080);c.lineTo(0,1080);c.fill();
+  ln(c,1462,660,1462,772,'#41587a',8);ln(c,1420,772,1580,772,'#41587a',10);
+  dish(c,1780,712,1.9);
+  c.fillStyle='#060c1a';c.fillRect(0,900,W,H-900);
+  c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(2,4,10,.7)'],[.4,'rgba(2,4,10,.3)'],[.6,'rgba(2,4,10,0)']]);c.fillRect(0,0,W,H);
+};
+function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#152238'],[1,'#070c14']]);c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg(c,w,h);[['sat',62],['tele',155],['probe',248],['rover',341],['iss',434]].forEach(function(v,i){Q.machine(c,v[0],v[1],115+10*Math.sin(t*2+i),.55,t)});T(c,'지구 둘레부터 먼 곳까지',248,268,'#fff',30,'center',900,470)},
+  function(c,w,h,t){endBg(c,w,h);[['weather',90],['map',248],['live',406]].forEach(function(v){Q.place(c,v[0],v[1],120,1,t,true)});T(c,'날씨 · 길 찾기 · 통신',248,268,'#ffd60a',30,'center',900,470)},
+  function(c,w,h,t){endBg(c,w,h);earth(c,248,118,74);var i;for(i=0;i<16;i++){var a=i*.393+t*.3;c.fillStyle=i%3?'#aebbd2':'#d9a33a';c.fillRect(248+150*Math.cos(a)-4,118+72*Math.sin(a)-3,8,6)}T(c,'함께 쓰는 우주',248,268,'#7cf29a',30,'center',900,470)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="star-games.js?v=20261225a1"></script>
+<script src="../../coverfx.js?v=20261225a1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261225a1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

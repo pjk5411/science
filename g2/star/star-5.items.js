@@ -1,5 +1,5 @@
 // 별과 우주 5차시 「태양계가 있는 우리은하」에서 학생 기기로 보내는 활동과 정답 (g2/star/tools/build_star.py 가 g2/star/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261225a1';
 
 export const LESSON_ID = 'star-5';
 export const LESSON_TITLE = '별과 우주 5차시 · 태양계가 있는 우리은하';

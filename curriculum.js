@@ -349,6 +349,7 @@ export const UNITS = [
       { id: 'star-5', n: 5, title: '태양계가 있는 우리은하', std: ['9과15-02'], page: 'lesson5.html' },
       { id: 'star-6', n: 6, title: '성운과 성단', std: ['9과15-02'], page: 'lesson6.html' },
       { id: 'star-7', n: 7, title: '팽창하는 우주', std: ['9과15-03'], page: 'lesson7.html' },
+      { id: 'star-8', n: 8, title: '우주 탐사의 의의와 영향', std: ['9과15-04'], page: 'lesson8.html' },
     ],
   },
   {
