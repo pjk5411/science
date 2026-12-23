@@ -248,6 +248,7 @@ export const UNITS = [
       { id: 'light-6', n: 6, title: '빛의 합성', std: ['9과10-03'], page: 'lesson6.html' },
       { id: 'light-7', n: 7, title: '파동의 발생과 전달', std: ['9과10-04'], page: 'lesson7.html' },
       { id: 'light-8', n: 8, title: '파동이 실어 나르는 것', std: ['9과10-04'], page: 'lesson8.html' },
+      { id: 'light-9', n: 9, title: '소리를 눈으로 보기', std: ['9과10-04'], page: 'lesson9.html' },
     ],
   },
   {

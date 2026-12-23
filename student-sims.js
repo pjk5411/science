@@ -1164,7 +1164,7 @@ function loadLt(k) {
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261223t1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261223u1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1214,6 +1214,8 @@ export const SIMS = {
   'sim-lt-meas': ltSim(7, 'createMeasure', '점 가, 나를 끌어 놓아 파장과 진폭을 찾아요.'),
   'sim-lt-float': ltSim(8, 'createFloat', '손잡이를 흔들거나 단추를 눌러 멀리 있는 배를 살펴봐요.'),
   'sim-lt-echo': ltSim(8, 'createEcho', '배를 끌어 옮기며 신호를 보내 바다 바닥을 알아내요.'),
+  'sim-lt-count': ltSim(9, 'createCount', '떨기 빠르기를 고르고 [1초 재기]를 눌러 횟수를 세어요.'),
+  'sim-lt-scope': ltSim(9, 'createScope', '악기·세기·음 가운데 한 가지만 바꿔 소리를 내고 모양을 비교해요.'),
   'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-cr-link': crSim(1, 'createLink', '현상 카드를 끌어, 서로 영향을 주고받는 두 요소 사이의 선에 놓아요.'),
   'sim-cr-dive': crSim(1, 'createDive', '노란 탐사 장치를 끌어 지구 중심까지 내려가요. 대륙과 바다에서 각각 출발해 지각의 두께도 비교해요.'),
