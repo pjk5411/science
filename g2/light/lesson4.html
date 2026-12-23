@@ -1306,20 +1306,60 @@ concept('sc-c2', '#c2Cv', function (c, W, H, st, t, ok) {
     c.restore();
   });
 });
-/* 표지: 숟가락의 앞면(오목)과 뒷면(볼록). 비친 모습은 그리지 않고 빛만 천천히 움직임 */
+/* 표지: 숟가락의 앞면(오목)과 뒷면(볼록). 점마다 면의 기울기를 구해 주변(위는 밝은 창, 아래는 어두운 탁자)이
+   금속에 비치는 빛을 계산. 그래서 파인 면은 위가 어둡고 아래가 밝으며, 솟은 면은 위가 밝고 아래가 어두움. 처음 한 번만 계산 */
+var SPOON = {};
+function spoonImg(back) {
+  if (SPOON[back]) return SPOON[back];
+  var S = 2, W = 260, H = 580, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+  var g = cv.getContext('2d'), im = g.createImageData(W * S, H * S), d = im.data;
+  var A = 100, B = 132, CY = -116;           /* 오목·볼록한 머리: 가로·세로 반지름, 중심 */
+  function rB(x, y) { var v = (y - CY) / B, a = A * (1 + .07 * v); return Math.sqrt((x / a) * (x / a) + v * v); }
+  function inH(x, y) { if (y < -30) return 1e9; var yy = Math.min(y, 242), t = yy < 70 ? (70 - yy) / 100 : (yy - 70) / 180; return Math.hypot(x / (12.5 + (yy < 70 ? 24 : 19) * t * t), Math.max(0, y - 242) / 34); }
+  function height(x, y) {
+    var r = rB(x, y), h = inH(x, y), z = null;
+    if (h <= 1) z = 11 * Math.sqrt(Math.max(0, 1 - h * h * .92)) + (y > 4 ? 0 : -4);
+    if (r <= 1) {
+      var zb;
+      if (back) { zb = 46 * Math.pow(Math.max(0, 1 - r * r), .62); if (h <= 1) { var zn = 11 * Math.sqrt(1 - h * h * .92) * Math.min(1, Math.max(0, (y + 30) / 46)); zb = Math.sqrt(zb * zb + zn * zn); } }
+      else zb = r < .9 ? -40 * (1 - (r / .9) * (r / .9)) : 4 * Math.sin((r - .9) / .1 * Math.PI);
+      z = zb;
+    }
+    return z;
+  }
+  function env(rx, ry, rz) {
+    var up = -ry, v = .30 + .42 * Math.max(-1, Math.min(1, up * 1.6)) + .12 * rz;
+    function soft(cx, cy, sx, sy, k) { var dx = (rx - cx) / sx, dy = (up - cy) / sy; return k * Math.exp(-(dx * dx * dx * dx + dy * dy * dy * dy)); }
+    v += soft(-.38, .52, .26, .24, .62) + soft(.55, .18, .09, .5, .35) + soft(.05, -.62, .5, .09, .25);
+    return Math.max(.04, Math.min(1.08, v));
+  }
+  for (var j = 0; j < H * S; j++) for (var i = 0; i < W * S; i++) {
+    var x = i / S - W / 2, y = j / S - H / 2, z = height(x, y); if (z === null) continue;
+    var e = .9, zx0 = height(x - e, y), zx1 = height(x + e, y), zy0 = height(x, y - e), zy1 = height(x, y + e);
+    var edge = zx0 === null || zx1 === null || zy0 === null || zy1 === null;
+    var dx = ((zx1 === null ? z - 4 : zx1) - (zx0 === null ? z - 4 : zx0)) / (2 * e), dy = ((zy1 === null ? z - 4 : zy1) - (zy0 === null ? z - 4 : zy0)) / (2 * e);
+    dx = Math.max(-2.4, Math.min(2.4, dx)); dy = Math.max(-2.4, Math.min(2.4, dy));
+    var nl = Math.sqrt(dx * dx + dy * dy + 1), nx = -dx / nl, ny = -dy / nl, nz = 1 / nl;
+    var v = env(2 * nz * nx, 2 * nz * ny, 2 * nz * nz - 1);
+    var r = rB(x, y);
+    if (!back && r < .9) v *= .9 + .14 * (r / .9);
+    if (edge) v = v * .6 + .28;
+    var o = (j * W * S + i) * 4;
+    d[o] = Math.min(255, 18 + 224 * v); d[o + 1] = Math.min(255, 22 + 227 * v); d[o + 2] = Math.min(255, 32 + 230 * v); d[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); SPOON[back] = cv; return cv;
+}
 function spoon(c, x, y, k, back, t) {
-  c.save(); c.translate(x, y); c.scale(k, k);
-  var h = c.createLinearGradient(-30, 0, 30, 0); h.addColorStop(0, '#8b96a8'); h.addColorStop(.45, '#eef2f8'); h.addColorStop(1, '#6d788a');
-  c.fillStyle = h; c.beginPath(); c.moveTo(-22, 120); c.bezierCurveTo(-10, 230, -20, 300, -36, 390); c.bezierCurveTo(-40, 440, 40, 440, 36, 390); c.bezierCurveTo(20, 300, 10, 230, 22, 120); c.closePath(); c.fill();
-  var g = back ? c.createRadialGradient(-35, -60, 10, 0, 0, 170) : c.createRadialGradient(35, 50, 10, 0, 0, 170);
-  g.addColorStop(0, '#f7f9fc'); g.addColorStop(.55, back ? '#a9b4c5' : '#8793a8'); g.addColorStop(1, back ? '#5d687b' : '#dbe2ee');
-  c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 112, 150, 0, 0, TAU); c.fill(); c.strokeStyle = '#e8eef7'; c.lineWidth = 5; c.stroke();
-  c.save(); c.clip(); c.globalAlpha = .32; c.fillStyle = '#fff'; var sx = Math.sin(t * .7) * 60; c.beginPath(); c.ellipse(sx - 20, -40, 20, 90, .5, 0, TAU); c.fill(); c.restore();
+  var img = spoonImg(back), w = 260 * k, h = 580 * k;
+  c.save(); c.translate(x, y); c.rotate(back ? .1 : -.1);
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 34; c.shadowOffsetX = 18; c.shadowOffsetY = 26;
+  c.drawImage(img, -w / 2, -h / 2, w, h);
   c.restore();
+  c.save(); c.translate(x, y + h / 2 + 42 * k); c.font = '800 34px "Pretendard Variable",Pretendard,system-ui,sans-serif'; c.textAlign = 'center'; var s = back ? '뒷면' : '앞면', tw = c.measureText(s).width + 40; c.fillStyle = 'rgba(5,10,18,.85)'; c.beginPath(); c.roundRect(-tw / 2, -32, tw, 48, 14); c.fill(); c.fillStyle = '#fff'; c.fillText(s, 0, 4); c.restore();
 }
 COVER = function (c, W, H, t) {
   var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1020'); g.addColorStop(1, '#2a3650'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  spoon(c, 1200, 300, .98, false, t); spoon(c, 1580, 300, .98, true, t + 2);
+  spoon(c, 1200, 362, 1.04, false, t); spoon(c, 1580, 362, 1.04, true, t);
 };
 function endBg(c, w, h) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d2f45'); g.addColorStop(1, '#0b121c'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
 END = [
@@ -1337,10 +1377,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="light-games.js?v=20261223y1"></script>
-<script src="../../coverfx.js?v=20261223y1"></script>
+<script src="light-games.js?v=20261224a1"></script>
+<script src="../../coverfx.js?v=20261224a1"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261223y1"></script>
+<script type="module" src="../../live-tv.js?v=20261224a1"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>
