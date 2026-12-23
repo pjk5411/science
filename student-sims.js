@@ -1221,7 +1221,26 @@ function loadAn(k) {
 }
 const anSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadAn(1) : Promise.resolve()).then(() => (k === 3 ? loadAn(2) : null)).then(() => (k === 6 ? loadAn(4).then(() => loadAn(5)) : k === 7 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)) : k === 8 ? loadAn(2).then(() => loadAn(4)) : k === 9 ? loadAn(5) : k === 10 ? loadAn(2).then(() => loadAn(4)).then(() => loadAn(5)).then(() => loadAn(7)).then(() => loadAn(9)) : null)).then(() => loadAn(k)).then(() => window['AN' + k]));
 
+/* 2학년 별과 우주 (sr<차시>-core.js → window.SR<차시>) · 교사 화면과 같은 core */
+const SR_LOAD = {};
+function loadSr(k) {
+  if (window['SR' + k]) return Promise.resolve();
+  if (!SR_LOAD[k]) {
+    SR_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261224t1';
+      sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return SR_LOAD[k];
+}
+const srSim = (k, make, hint) => rxSim(k, make, hint, () => loadSr(k).then(() => window['SR' + k]));
+
 export const SIMS = {
+  'sim-sr-eyes': srSim(1, 'createEyes', '풍선을 위아래로, 사진기를 좌우로 끌고 [사진 찍기]를 눌러요. 거리나 간격을 바꿔 세 번 이상 찍어요.'),
+  'sim-sr-orbit': srSim(1, 'createOrbit', '지구를 ㉠에 두고 [사진 찍기], ㉡으로 끌어 또 찍어요. 별을 위아래로 끌어 거리가 다른 별 세 개를 재요.'),
+  'sim-sr-place': srSim(1, 'createPlace', '겹친 사진을 보고 별 가·나·다를 알맞은 칸에 끌어 놓고 [확인하기]를 눌러요.'),
   'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
   'sim-an-air': anSim(7, 'createAir', '흰 공기 덩이를 흰 점을 따라 끌어, 가장 깊은 곳까지 가 보세요. 지나는 곳을 크게 살펴요.'),
   'sim-an-split': anSim(7, 'createSplit', '모양을 고르고 흰 손잡이를 → 로 끌어 테두리를 재요. 세 가지 모양 넘게 해요.'),
