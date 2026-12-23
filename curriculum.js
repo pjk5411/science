@@ -245,6 +245,7 @@ export const UNITS = [
       { id: 'light-3', n: 3, title: '거울 속 모습', std: ['9과10-02'], page: 'lesson3.html' },
       { id: 'light-4', n: 4, title: '거울과 렌즈', std: ['9과10-02'], page: 'lesson4.html' },
       { id: 'light-5', n: 5, title: '물체의 색', std: ['9과10-03'], page: 'lesson5.html' },
+      { id: 'light-6', n: 6, title: '빛의 합성', std: ['9과10-03'], page: 'lesson6.html' },
     ],
   },
   {
