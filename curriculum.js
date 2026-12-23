@@ -344,6 +344,7 @@ export const UNITS = [
       { id: 'quantum-5', n: 5, title: '벨 부등식', std: [], page: 'lesson5.html' },
       { id: 'quantum-6', n: 6, title: '실제 실험', std: [], page: 'lesson6.html' },
       { id: 'quantum-7', n: 7, title: '양자 암호', std: [], page: 'lesson7.html' },
+      { id: 'quantum-8', n: 8, title: '재면 어떻게 될까?', std: [], page: 'lesson8.html' },
     ],
   },
 ];
