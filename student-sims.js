@@ -1164,14 +1164,14 @@ function loadLt(k) {
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261223h1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261223i1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return LT_LOAD[k];
 }
-const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
+const ltSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 3 ? loadLt(2) : k === 4 ? loadLt(2).then(() => loadLt(3)) : Promise.resolve()).then(() => loadLt(k)).then(() => window['LT' + k]));
 
 export const SIMS = {
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
@@ -1180,6 +1180,8 @@ export const SIMS = {
   'sim-lt-path': ltSim(2, 'createPath', '위에서 상황을 고르고, 노란 점에서 다음 노란 점까지 끌어 빛의 길을 그린 뒤 [확인하기]를 눌러요.'),
   'sim-lt-glass': ltSim(3, 'createGlass', '불 안 켠 초 (나)를 끌어 거울에 비친 (가)와 겹쳐요. (가)를 옮겨 여러 번 해 봐요.'),
   'sim-lt-rays': ltSim(3, 'createRays', '거울 위의 노란 점을 끌어 빛을 두 눈에 보낸 뒤 [거울 뒤로 늘여 보기]를 눌러요.'),
+  'sim-lt-sort': ltSim(4, 'createSort', '카드의 모양을 보고 끌어서 알맞은 칸에 넣어요. 빗금은 거울의 뒷면이에요.'),
+  'sim-lt-look': ltSim(4, 'createLook', '거울·렌즈를 고르고 양초를 가까이, 멀리, 아주 멀리 끌었다가 놓아요.'),
   'sim-cr-sort': crSim(1, 'createSort', '풍경 속 카드를 끌어 지권·수권·기권·생물권·외권 상자에 넣어요. 틀리면 힌트를 보고 다시 해요.'),
   'sim-cr-link': crSim(1, 'createLink', '현상 카드를 끌어, 서로 영향을 주고받는 두 요소 사이의 선에 놓아요.'),
   'sim-cr-dive': crSim(1, 'createDive', '노란 탐사 장치를 끌어 지구 중심까지 내려가요. 대륙과 바다에서 각각 출발해 지각의 두께도 비교해요.'),
