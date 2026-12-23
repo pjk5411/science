@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '눈 자리에 따라 달라 보이는 위치, 6개월 간격으로 별 사진 찍기, 별의 자리 찾기, 연주 시차와 거리, pc · 게임 별 거리 조준(손맛 조준) · 서술 왜 6개월 간격일까 · 도전 화성에서 재면 · 정리 카드'}
+DESC = {1: '눈 자리에 따라 달라 보이는 위치, 6개월 간격으로 별 사진 찍기, 별의 자리 찾기, 연주 시차와 거리, pc · 게임 별 거리 조준(손맛 조준) · 서술 왜 6개월 간격일까 · 도전 화성에서 재면 · 정리 카드', 2: '거리에 따른 빛의 세기 재기, 빛이 비추는 칸 세기, 거리의 제곱에 반비례, 두 별의 밝기 견주기 · 게임 별빛 확신 걸기 · 서술 가까워도 어두운 별 · 도전 4배 먼 곳의 전등 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g2' / 'star' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))

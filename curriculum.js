@@ -343,6 +343,7 @@ export const UNITS = [
     // 8차시 구성(2026-12-24 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'star-1', n: 1, title: '연주 시차로 구하는 별까지의 거리', std: ['9과15-01'], page: 'lesson1.html' },
+      { id: 'star-2', n: 2, title: '별의 밝기와 거리', std: ['9과15-01'], page: 'lesson2.html' },
     ],
   },
   {

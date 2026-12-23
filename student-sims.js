@@ -1228,16 +1228,19 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261224t1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261224u1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return SR_LOAD[k];
 }
-const srSim = (k, make, hint) => rxSim(k, make, hint, () => loadSr(k).then(() => window['SR' + k]));
+const srSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSr(1) : Promise.resolve()).then(() => loadSr(k)).then(() => window['SR' + k]));
 
 export const SIMS = {
+  'sim-sr-meter': srSim(2, 'createMeter', '센서를 좌우로 끌어 20 cm, 40 cm, 60 cm에 놓고 [재기]를 눌러요. 20 cm 때와 견줘요.'),
+  'sim-sr-spread': srSim(2, 'createSpread', '흰 판을 1, 2, 3칸 거리로 끌어 놓고 [비추기]를 눌러요. 비추는 칸 수와 한 칸의 점을 세요.'),
+  'sim-sr-stars': srSim(2, 'createStars', '별 B를 좌우로 끌고 B가 내는 빛을 고른 뒤 [관측하기]를 눌러요. 찾아보기 세 가지를 모두 해 봐요.'),
   'sim-sr-eyes': srSim(1, 'createEyes', '풍선을 위아래로, 사진기를 좌우로 끌고 [사진 찍기]를 눌러요. 거리나 간격을 바꿔 세 번 이상 찍어요.'),
   'sim-sr-orbit': srSim(1, 'createOrbit', '지구를 ㉠에 두고 [사진 찍기], ㉡으로 끌어 또 찍어요. 별을 위아래로 끌어 거리가 다른 별 세 개를 재요.'),
   'sim-sr-place': srSim(1, 'createPlace', '겹친 사진을 보고 별 가·나·다를 알맞은 칸에 끌어 놓고 [확인하기]를 눌러요.'),
