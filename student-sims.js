@@ -1267,6 +1267,21 @@ function loadSe(k) {
   }
   return SE_LOAD[k];
 }
+/* 3학년 생식과 유전 : 화면과 같은 core(rp<k>-core.js → window.RP<k>)를 씀 */
+const RP_LOAD = {};
+function loadRp(k) {
+  if (window['RP' + k]) return Promise.resolve();
+  if (!RP_LOAD[k]) {
+    RP_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231a1';
+      sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return RP_LOAD[k];
+}
+const rpSim = (k, make, hint) => rxSim(k, make, hint, () => loadRp(k).then(() => window['RP' + k]));
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
 const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
 
@@ -1276,6 +1291,9 @@ export const SIMS = {
   'sim-se-sugar': seSe10('createSugar', '[밥 먹기]와 [오래 걷기] 카드를 사람에게 끌어다 놓고, 정상 범위로 돌아올 때까지 지켜봐요. 두 가지 모두 해요.'),
   'sim-se-temp': seSe10('createTemp', '위의 동그라미를 끌어 주위를 춥게, 덥게 바꾸고 [지금 모습 기록]을 눌러요. 두 곳 넘게 해요.'),
   'sim-se-loop': seSe10('createLoop', '카드를 끌어 체온이 높아졌을 때와 낮아졌을 때의 과정을 완성해요.'),
+  'sim-rp-cut': rpSim(1, 'createCut', '칼끝을 ①②③ 동그라미에 끌어다 놓아 자르고 [표에 적기]를 눌러요. 조각 수를 바꿔 두 번 넘게 적어요.'),
+  'sim-rp-dye': rpSim(1, 'createDye', '두 조각을 색소 용액에 끌어 넣고 10분 뒤 유리판에 꺼내, 칼로 가운데를 잘라요. 두 조각 모두 해요.'),
+  'sim-rp-grow': rpSim(1, 'createGrow', '노란 손잡이를 위아래로 끌어 세포 모형의 크기를 바꾸고 [기록하기]를 눌러요. [세포분열]도 해 봐요. 세 가지 넘게 기록해요.'),
   'sim-se-blind': seSim(1, 'createBlind', '태블릿은 약 30 cm(폰은 가로로 하고 약 20 cm) 앞에 두고 오른쪽 눈을 가볍게 가려요. 왼쪽 눈으로 숫자를 1부터 보며 고양이가 보이는지 눌러요. 네 번 넘게 해요.'),
   'sim-se-path': seSim(1, 'createPath', '[전등 켜기]를 누르고 고양이를 위아래로 끌어요. 가리개도 눈 앞에 끌어다 놓아 봐요. 세 가지 넘게 해요.'),
   'sim-se-spot': seSim(1, 'createSpot', '눈은 ★만 보고 있어요. 고양이를 옆으로 끌어 여러 곳에 놓아요. 세 곳 넘게 해요.'),
