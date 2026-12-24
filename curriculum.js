@@ -475,6 +475,7 @@ export const UNITS = [
     lessons: [
       { id: 'repro-1', n: 1, title: '세포분열이 필요한 까닭', std: ['9과21-01'], page: 'lesson1.html' },
       { id: 'repro-2', n: 2, title: '염색체와 유전자', std: ['9과21-02'], page: 'lesson2.html' },
+      { id: 'repro-3', n: 3, title: '체세포분열', std: ['9과21-02'], page: 'lesson3.html' },
     ],
   },
   {
