@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231a1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231b1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1294,6 +1294,9 @@ export const SIMS = {
   'sim-rp-cut': rpSim(1, 'createCut', '칼끝을 ①②③ 동그라미에 끌어다 놓아 자르고 [표에 적기]를 눌러요. 조각 수를 바꿔 두 번 넘게 적어요.'),
   'sim-rp-dye': rpSim(1, 'createDye', '두 조각을 색소 용액에 끌어 넣고 10분 뒤 유리판에 꺼내, 칼로 가운데를 잘라요. 두 조각 모두 해요.'),
   'sim-rp-grow': rpSim(1, 'createGrow', '노란 손잡이를 위아래로 끌어 세포 모형의 크기를 바꾸고 [기록하기]를 눌러요. [세포분열]도 해 봐요. 세 가지 넘게 기록해요.'),
+  'sim-rp-fly': rpSim(2, 'createFly', '돋보기를 위아래로 끌어 색 띠에 맞추고 [표에 적기]를 눌러요. 세 자리를 모두 적어요.'),
+  'sim-rp-coil': rpSim(2, 'createCoil', '[DNA 복제]를 누른 뒤 오른쪽 손잡이를 아래로 끌어요. 다시 위로 끌어 풀어 봐요.'),
+  'sim-rp-pair': rpSim(2, 'createPair', '크기와 모양이 같은 염색체끼리 짝 칸에 끌어 놓고 [확인하기]를 눌러요.'),
   'sim-se-blind': seSim(1, 'createBlind', '태블릿은 약 30 cm(폰은 가로로 하고 약 20 cm) 앞에 두고 오른쪽 눈을 가볍게 가려요. 왼쪽 눈으로 숫자를 1부터 보며 고양이가 보이는지 눌러요. 네 번 넘게 해요.'),
   'sim-se-path': seSim(1, 'createPath', '[전등 켜기]를 누르고 고양이를 위아래로 끌어요. 가리개도 눈 앞에 끌어다 놓아 봐요. 세 가지 넘게 해요.'),
   'sim-se-spot': seSim(1, 'createSpot', '눈은 ★만 보고 있어요. 고양이를 옆으로 끌어 여러 곳에 놓아요. 세 곳 넘게 해요.'),

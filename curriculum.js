@@ -474,6 +474,7 @@ export const UNITS = [
     // 12차시 구성(2026-12-24 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'repro-1', n: 1, title: '세포분열이 필요한 까닭', std: ['9과21-01'], page: 'lesson1.html' },
+      { id: 'repro-2', n: 2, title: '염색체와 유전자', std: ['9과21-02'], page: 'lesson2.html' },
     ],
   },
   {
