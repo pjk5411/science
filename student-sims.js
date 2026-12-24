@@ -1244,19 +1244,22 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225b1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225c1';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return MV_LOAD[k];
 }
-const mvSim = (k, make, hint) => rxSim(k, make, hint, () => loadMv(k).then(() => window['MV' + k]));
+const mvSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadMv(1) : Promise.resolve()).then(() => loadMv(k)).then(() => window['MV' + k]));
 
 export const SIMS = {
   'sim-mv-belt': mvSim(1, 'createBelt', '시간 손잡이를 끌고 노란 선을 가방의 앞쪽 끝에 맞춘 뒤 [기록하기]를 눌러요. 네 번 넘게 해요.'),
   'sim-mv-plot': mvSim(1, 'createPlot', '표를 보고 노란 점을 위아래로 끈 뒤 [확인하기]를 눌러요. 그래프 두 개 넘게 맞혀요.'),
   'sim-mv-drive': mvSim(1, 'createDrive', '자동차를 잡고 오른쪽으로 끌면 5초 동안 그래프가 그려져요. 고르게, 멈춰 가며 해 봐요.'),
+  'sim-mv-ramp': mvSim(2, 'createRamp', '시간 손잡이를 1초에 맞추고 노란 선을 수레의 앞쪽 끝에 맞춘 뒤 [기록하기]를 눌러요. 네 번 넘게 해요.'),
+  'sim-mv-plot2': mvSim(2, 'createPlot', '표의 위치를 빼서 1초 동안 간 거리를 구하고, 노란 점을 끈 뒤 [확인하기]를 눌러요. 두 수레 모두 해요.'),
+  'sim-mv-force': mvSim(2, 'createForce', '아래 손잡이로 알짜힘을 정하고 [출발]을 눌러요. 방향을 바꿔 가며 해 봐요.'),
   'sim-sr-balloon': srSim(7, 'createBalloon', '손잡이를 끌어 풍선 크기를 정하고 [거리 재기]를 눌러요. 기준 딱지 두 개를 두 크기에서 재요.'),
   'sim-sr-view': srSim(7, 'createView', '은하를 눌러 볼 곳을 정하고 시간 손잡이를 끈 뒤 [기록하기]를 눌러요. 세 곳 넘게 해요.'),
   'sim-sr-mission': srSim(8,'createMission','임무 카드를 끌어 알맞은 그림에 올리고 [보내기]를 눌러요.'),

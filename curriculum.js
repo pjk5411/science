@@ -420,6 +420,7 @@ export const UNITS = [
     // 8차시 구성(2026-12-24 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'motion-1', n: 1, title: '속력이 일정한 물체의 운동', std: ['9과19-01'], page: 'lesson1.html' },
+      { id: 'motion-2', n: 2, title: '속력이 변하는 물체의 운동', std: ['9과19-01'], page: 'lesson2.html' },
     ],
   },
   {

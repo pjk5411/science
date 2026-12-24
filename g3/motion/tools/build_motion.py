@@ -89,7 +89,8 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '1초마다 가방의 위치 재기, 점을 끌어 그래프 그리기, 수레를 끌어 그래프 만들기, 생활 속 예 · 게임 그래프대로 달려라(손맛 조준) · 서술 두 무빙워크 · 도전 1초 사이에는 · 정리 카드'}
+DESC = {1: '1초마다 가방의 위치 재기, 점을 끌어 그래프 그리기, 수레를 끌어 그래프 만들기, 생활 속 예 · 게임 그래프대로 달려라(손맛 조준) · 서술 두 무빙워크 · 도전 1초 사이에는 · 정리 카드',
+        2: '빗면의 수레 위치를 매초 재기, 점을 끌어 속력 그래프 만들기, 알짜힘 방향 바꿔 보기, 생활 속 예 · 게임 속력 확신 걸기 · 서술 에어 로켓 · 도전 이동 거리 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g3' / 'motion' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))
