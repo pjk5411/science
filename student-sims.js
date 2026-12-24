@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231k1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231l1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1288,6 +1288,7 @@ const rp8Sim = (make, hint) => rxSim(8, make, hint, () => loadRp(3).then(() => l
 const rp9Sim = (make, hint) => rxSim(9, make, hint, () => loadRp(3).then(() => loadRp(8)).then(() => loadRp(9)).then(() => window.RP9));
 const rp10Sim = (make, hint) => rxSim(10, make, hint, () => loadRp(3).then(() => loadRp(8)).then(() => loadRp(10)).then(() => window.RP10));
 const rp11Sim = (make, hint) => rxSim(11, make, hint, () => loadRp(3).then(() => loadRp(11)).then(() => window.RP11));
+const rp12Sim = (make, hint) => rxSim(12, make, hint, () => loadRp(3).then(() => loadRp(11)).then(() => loadRp(12)).then(() => window.RP12));
 const rp7Sim = (make, hint) => rxSim(7, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => loadRp(7)).then(() => window.RP7));
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
 const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
@@ -1298,6 +1299,9 @@ export const SIMS = {
   'sim-se-sugar': seSe10('createSugar', '[밥 먹기]와 [오래 걷기] 카드를 사람에게 끌어다 놓고, 정상 범위로 돌아올 때까지 지켜봐요. 두 가지 모두 해요.'),
   'sim-se-temp': seSe10('createTemp', '위의 동그라미를 끌어 주위를 춥게, 덥게 바꾸고 [지금 모습 기록]을 눌러요. 두 곳 넘게 해요.'),
   'sim-se-loop': seSe10('createLoop', '카드를 끌어 체온이 높아졌을 때와 낮아졌을 때의 과정을 완성해요.'),
+  'sim-rp-kids': rp12Sim('createKids', '부부를 고르고 [자녀 20명 보기]를 눌러요. 세 쌍 넘게 살펴봐요.'),
+  'sim-rp-geno': rp12Sim('createGeno', '유전자형 카드를 가족에게 끌어 놓고 [확인하기]를 눌러요.'),
+  'sim-rp-abo': rp12Sim('createAbo', '아버지와 어머니의 유전자형을 고르고 [자녀 조합 보기]를 눌러요. 네 가지 조합을 모두 살펴봐요.'),
   'sim-rp-years': rp11Sim('createYears', '노란 손잡이를 끌어 햇수를 정하고 [기록하기]를 눌러요. 햇수를 바꿔 두 번 적어요.'),
   'sim-rp-survey': rp11Sim('createSurvey', '형질을 고르고 조사 단추를 눌러요. 귀지 상태와 키를 모두 100명 넘게 조사해요.'),
   'sim-rp-family': rp11Sim('createFamily', '설명을 읽고 아래 기호를 빈자리에 끌어다 놓은 뒤 [확인하기]를 눌러요.'),

@@ -484,6 +484,7 @@ export const UNITS = [
       { id: 'repro-9', n: 9, title: '멘델의 유전 원리 (1)', std: ['9과21-04'], page: 'lesson9.html' },
       { id: 'repro-10', n: 10, title: '멘델의 유전 원리 (2)', std: ['9과21-04'], page: 'lesson10.html' },
       { id: 'repro-11', n: 11, title: '사람의 유전 연구 방법', std: ['9과21-05'], page: 'lesson11.html' },
+      { id: 'repro-12', n: 12, title: '가계도 분석', std: ['9과21-05'], page: 'lesson12.html' },
     ],
   },
   {
