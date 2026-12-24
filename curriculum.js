@@ -477,6 +477,7 @@ export const UNITS = [
       { id: 'repro-2', n: 2, title: '염색체와 유전자', std: ['9과21-02'], page: 'lesson2.html' },
       { id: 'repro-3', n: 3, title: '체세포분열', std: ['9과21-02'], page: 'lesson3.html' },
       { id: 'repro-4', n: 4, title: '체세포분열 관찰', std: ['9과21-02'], page: 'lesson4.html' },
+      { id: 'repro-5', n: 5, title: '생식세포 형성 과정', std: ['9과21-02'], page: 'lesson5.html' },
     ],
   },
   {
