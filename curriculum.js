@@ -481,6 +481,7 @@ export const UNITS = [
       { id: 'repro-6', n: 6, title: '체세포분열과 생식세포 형성 과정 비교', std: ['9과21-02'], page: 'lesson6.html' },
       { id: 'repro-7', n: 7, title: '수정란이 개체가 되는 과정', std: ['9과21-03'], page: 'lesson7.html' },
       { id: 'repro-8', n: 8, title: '멘델의 유전 실험', std: ['9과21-04'], page: 'lesson8.html' },
+      { id: 'repro-9', n: 9, title: '멘델의 유전 원리 (1)', std: ['9과21-04'], page: 'lesson9.html' },
     ],
   },
   {
