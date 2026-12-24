@@ -1244,7 +1244,7 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225h1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225i1';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1274,6 +1274,8 @@ export const SIMS = {
   'sim-mv-toss': mvSim(7, 'createToss', '공을 잡고 끌어 올렸다가 내리며 [기록하기]를 눌러요. 세 순간 넘게 해요.'),
   'sim-mv-fall': mvSim(7, 'createFall', 'A를 끌어 놓고 [쇠구슬 놓기]를 눌러요. A의 높이를 바꿔 세 번 넘게 해요.'),
   'sim-mv-coaster': mvSim(7, 'createCoaster', '수레를 끌어 높이를 정하고 [수레 놓기]를 눌러요. 마찰 없음과 있음을 비교해요.'),
+  'sim-mv-pend': mvSim(8, 'createPend', '추를 끌어 A를 정하고 깃발로 예측한 뒤 [추 놓기]를 눌러요. 세 번 넘게 해요.'),
+  'sim-mv-fire': mvSim(8, 'createFire', '처음 속력 손잡이를 끌고 깃발로 예측한 뒤 [쏘아 올리기]를 눌러요. 세 번 넘게 해요.'),
   'sim-sr-balloon': srSim(7, 'createBalloon', '손잡이를 끌어 풍선 크기를 정하고 [거리 재기]를 눌러요. 기준 딱지 두 개를 두 크기에서 재요.'),
   'sim-sr-view': srSim(7, 'createView', '은하를 눌러 볼 곳을 정하고 시간 손잡이를 끈 뒤 [기록하기]를 눌러요. 세 곳 넘게 해요.'),
   'sim-sr-mission': srSim(8,'createMission','임무 카드를 끌어 알맞은 그림에 올리고 [보내기]를 눌러요.'),

@@ -309,7 +309,13 @@ def build_scenes(m, body):
     after = ''
     if '<!--AFTER-->' in body:           # 정리 장면 뒤에 놓을 장면 (예: 교육과정 밖 도전)
         body, after = body.split('<!--AFTER-->', 1)
-    return head_scenes(m) + widen_sim(body) + tail_scenes(m) + widen_sim(after)
+    tail = tail_scenes(m)
+    if '<!--WRAP-->' in body:            # 단원 정리 장면: 서술·도전 뒤, 「내 생각 점검(수업 후)」 앞에 놓음
+        body, wrap = body.split('<!--WRAP-->', 1)
+        mark = '\n<!-- ============ 내 생각 점검 (수업 후)'
+        assert mark in tail, '단원 정리를 넣을 자리를 찾지 못했어요'
+        tail = tail.replace(mark, wrap + mark, 1)
+    return head_scenes(m) + widen_sim(body) + tail + widen_sim(after)
 
 
 def build_items(m, V):
