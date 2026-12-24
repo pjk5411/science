@@ -1253,7 +1253,26 @@ function loadMv(k) {
 }
 const mvSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadMv(1) : Promise.resolve()).then(() => loadMv(k)).then(() => window['MV' + k]));
 
+/* 3학년 자극과 반응 (se<차시>-core.js → window.SE<차시>) · 교사 화면과 같은 core */
+const SE_LOAD = {};
+function loadSe(k) {
+  if (window['SE' + k]) return Promise.resolve();
+  if (!SE_LOAD[k]) {
+    SE_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261225j1';
+      sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return SE_LOAD[k];
+}
+const seSim = (k, make, hint) => rxSim(k, make, hint, () => loadSe(k).then(() => window['SE' + k]));
+
 export const SIMS = {
+  'sim-se-blind': seSim(1, 'createBlind', '태블릿은 약 30 cm(폰은 가로로 하고 약 20 cm) 앞에 두고 오른쪽 눈을 가볍게 가려요. 왼쪽 눈으로 숫자를 1부터 보며 고양이가 보이는지 눌러요. 네 번 넘게 해요.'),
+  'sim-se-path': seSim(1, 'createPath', '[전등 켜기]를 누르고 고양이를 위아래로 끌어요. 가리개도 눈 앞에 끌어다 놓아 봐요. 세 가지 넘게 해요.'),
+  'sim-se-spot': seSim(1, 'createSpot', '눈은 ★만 보고 있어요. 고양이를 옆으로 끌어 여러 곳에 놓아요. 세 곳 넘게 해요.'),
   'sim-mv-belt': mvSim(1, 'createBelt', '시간 손잡이를 끌고 노란 선을 가방의 앞쪽 끝에 맞춘 뒤 [기록하기]를 눌러요. 네 번 넘게 해요.'),
   'sim-mv-plot': mvSim(1, 'createPlot', '표를 보고 노란 점을 위아래로 끈 뒤 [확인하기]를 눌러요. 그래프 두 개 넘게 맞혀요.'),
   'sim-mv-drive': mvSim(1, 'createDrive', '자동차를 잡고 오른쪽으로 끌면 5초 동안 그래프가 그려져요. 고르게, 멈춰 가며 해 봐요.'),
