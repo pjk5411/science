@@ -7,8 +7,8 @@ import re, sys, json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
 CH = sys.argv[2] if len(sys.argv) > 2 else '1'
-CHNAME = {'1': '뜨거운 쇠는 왜 색이 변할까?', '2': '높은 진동수는 왜 덜 받을까?', '4': '빛은 물결일까, 알갱이일까?', '5': '전자도 물결일까?', '6': '어느 틈으로 갔을까?', '10': '빛과 편광', '11': '중첩', '12': '재면 어떻게 될까?', '13': '얽힘', '14': '벨 부등식', '15': '실제 실험', '16': '양자 암호'}[CH]
-TOTAL = {'1': 19, '2': 17, '4': 13, '5': 12, '6': 11, '10': 13, '11': 16, '12': 7, '13': 13, '14': 14, '15': 11, '16': 7}[CH]
+CHNAME = {'1': '뜨거운 쇠는 왜 색이 변할까?', '2': '높은 진동수는 왜 덜 받을까?', '3': '원자는 왜 정해진 색만 낼까?', '4': '빛은 물결일까, 알갱이일까?', '5': '전자도 물결일까?', '6': '어느 틈으로 갔을까?', '10': '빛과 편광', '11': '중첩', '12': '재면 어떻게 될까?', '13': '얽힘', '14': '벨 부등식', '15': '실제 실험', '16': '양자 암호'}[CH]
+TOTAL = {'1': 19, '2': 17, '3': 16, '4': 13, '5': 12, '6': 11, '10': 13, '11': 16, '12': 7, '13': 13, '14': 14, '15': 11, '16': 7}[CH]
 # 「② 눌러 보기」 옆 안내: 결과가 열리려면 무엇을 눌러야 하는지
 CAPS = {'11': {'t1': '다섯 각도 기록', 'n1': '세 줄 모두', 'r1': '두 단계 모두'}, '1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '네 개 모두', 'b': '버튼 세 개 모두', 'p': '네 가지 모두', 'a': '전자 세 개 모두', '6a': '세 가지 모두', '6b': '5개 기록 + 비교', '8a': '세 가지 모두'},
         '10': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다', '7a': '다섯 각도 기록', '8a': '1개·1000개 포함 4번', '9a': '펼치고 3번 보내요'}}
@@ -194,7 +194,7 @@ SCENES += f'''
 </section>
 '''
 
-if CH in ('1', '2'):  # 새 1·2차시는 전용 파일(ch1.*). lesson1.js 는 앞부분의 공통 도구만 씀
+if CH in ('1', '2', '3'):  # 새 1·2차시는 전용 파일(ch1.*). lesson1.js 는 앞부분의 공통 도구만 씀
     exec((R / f'quantum/src/ch{CH}.scenes.py').read_text(encoding='utf-8'))
 else:
     exec((R / f'quantum/src/lesson{CH}.scenes.py').read_text(encoding='utf-8'))
@@ -215,10 +215,10 @@ a = tail.index('try{\n/* =======================================================
 em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
-if CH in ('1', '2'):
+if CH in ('1', '2', '3'):
     ch1 = (R / 'quantum/src/ch1.js').read_text(encoding='utf-8')
-    if CH == '2':  # ch1.js 앞부분의 그래프 도구만 같이 씀
-        ch1 = ch1[:ch1.index('/* 1-2 ')] + (R / 'quantum/src/ch2.js').read_text(encoding='utf-8')
+    if CH != '1':  # 2·3차시는 ch1.js 앞부분의 그래프 도구만 같이 씀
+        ch1 = ch1[:ch1.index('/* 1-2 ')] + (R / f'quantum/src/ch{CH}.js').read_text(encoding='utf-8')
     js = js[:js.index('/* 2 · 구슬 */')] + ch1
 elif CH in ('4', '5', '6'):  # 1장을 나눈 차시: 1장 그림·모의실험을 그대로 쓰고(없는 장면은 건너뜀) 새 장면을 더함
     js = js.replace("function lab(id,o){\n  var sc=", "function lab(id,o){\n  if(!document.getElementById(id))return;\n  var sc=", 1) + '\n' + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
@@ -228,7 +228,7 @@ elif CH in ('4', '5', '6'):  # 1장을 나눈 차시: 1장 그림·모의실험�
 elif CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
     js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
 _tf = {'4': 'tipfx.js', '5': 'tipfx.js', '6': 'tipfx.js', **{k: f'tipfx{k}.js' for k in ('10','11','12','13','14','15','16')}}.get(CH)
-if CH in ('1', '2'):
+if CH in ('1', '2', '3'):
     js = (R / 'quantum/src/tipcommon.js').read_text(encoding='utf-8') + '\n' + js
 if _tf:  # 쉽게 보기 카드 모션(공통 도우미 + 장별)
     js = (R / 'quantum/src/tipcommon.js').read_text(encoding='utf-8') + '\n' + (R / 'quantum/src' / _tf).read_text(encoding='utf-8') + '\n' + js
