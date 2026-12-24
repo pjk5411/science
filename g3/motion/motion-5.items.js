@@ -1,5 +1,5 @@
 // 운동과 에너지 5차시 「높은 곳의 물체와 에너지」에서 학생 기기로 보내는 활동과 정답 (g3/motion/tools/build_motion.py 가 g3/motion/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225f1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261225g1';
 
 export const LESSON_ID = 'motion-5';
 export const LESSON_TITLE = '운동과 에너지 5차시 · 높은 곳의 물체와 에너지';

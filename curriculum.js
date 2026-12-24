@@ -424,6 +424,7 @@ export const UNITS = [
       { id: 'motion-3', n: 3, title: '자유 낙하 하는 물체의 운동', std: ['9과19-02'], page: 'lesson3.html' },
       { id: 'motion-4', n: 4, title: '물체에 한 일', std: ['9과19-03'], page: 'lesson4.html' },
       { id: 'motion-5', n: 5, title: '중력에 대해서 한 일과 위치 에너지', std: ['9과19-03'], page: 'lesson5.html' },
+      { id: 'motion-6', n: 6, title: '중력이 한 일과 운동 에너지', std: ['9과19-03'], page: 'lesson6.html' },
     ],
   },
   {
