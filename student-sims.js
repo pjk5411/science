@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261229a1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261230a1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1270,7 +1270,12 @@ function loadSe(k) {
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
 const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
 
+const seSe10 = (make, hint) => rxSim(10, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => loadSe(10)).then(() => window.SE10));
+
 export const SIMS = {
+  'sim-se-sugar': seSe10('createSugar', '[밥 먹기]와 [오래 걷기] 카드를 사람에게 끌어다 놓고, 정상 범위로 돌아올 때까지 지켜봐요. 두 가지 모두 해요.'),
+  'sim-se-temp': seSe10('createTemp', '위의 동그라미를 끌어 주위를 춥게, 덥게 바꾸고 [지금 모습 기록]을 눌러요. 두 곳 넘게 해요.'),
+  'sim-se-loop': seSe10('createLoop', '카드를 끌어 체온이 높아졌을 때와 낮아졌을 때의 과정을 완성해요.'),
   'sim-se-blind': seSim(1, 'createBlind', '태블릿은 약 30 cm(폰은 가로로 하고 약 20 cm) 앞에 두고 오른쪽 눈을 가볍게 가려요. 왼쪽 눈으로 숫자를 1부터 보며 고양이가 보이는지 눌러요. 네 번 넘게 해요.'),
   'sim-se-path': seSim(1, 'createPath', '[전등 켜기]를 누르고 고양이를 위아래로 끌어요. 가리개도 눈 앞에 끌어다 놓아 봐요. 세 가지 넘게 해요.'),
   'sim-se-spot': seSim(1, 'createSpot', '눈은 ★만 보고 있어요. 고양이를 옆으로 끌어 여러 곳에 놓아요. 세 곳 넘게 해요.'),

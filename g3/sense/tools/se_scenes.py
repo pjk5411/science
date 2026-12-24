@@ -190,6 +190,7 @@ def tail_scenes(m):
   <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
 </section>
 '''
+    out += '<!--WRAPHERE-->'
     out += ox_scene(m, 'post')
     num = ['①', '②', '③', '④', '⑤']
     cards = ''
@@ -306,10 +307,14 @@ def build_scenes(m, body):
     body = body.replace('<!--PREDICT-->', predict_scene(m))
     for i, qid in enumerate(qs):
         body = body.replace(f'<!--Q:{qid}-->', q_scene(m, qid, i == len(qs) - 1))
-    after = ''
+    after = wrap = ''
+    if '<!--WRAP-->' in body:          # 「단원 한눈에」처럼 수업 후 점검 바로 앞(서술·도전 뒤)에 놓을 장면
+        body, rest = body.split('<!--WRAP-->', 1)
+        wrap, qpart = rest.split('<!--/WRAP-->', 1)
+        body += qpart
     if '<!--AFTER-->' in body:           # 정리 장면 뒤에 놓을 장면 (예: 교육과정 밖 도전)
         body, after = body.split('<!--AFTER-->', 1)
-    return head_scenes(m) + widen_sim(body) + tail_scenes(m) + widen_sim(after)
+    return head_scenes(m) + widen_sim(body) + tail_scenes(m).replace('<!--WRAPHERE-->', wrap) + widen_sim(after)
 
 
 def build_items(m, V):
