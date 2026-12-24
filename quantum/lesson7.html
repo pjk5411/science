@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>양자역학 7차시 · 다음 점은 어디에 찍힐까?</title>
+<meta name="lesson" content="quantum-7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style>
+.side{left:1280px;top:140px;width:520px;display:flex;flex-direction:column;gap:10px}
+.side .box{background:var(--card);border-radius:18px;padding:12px 22px}
+.side .cap{font-size:22px;color:var(--mute);margin-bottom:6px}
+.side button{font:inherit;cursor:pointer;border:2px solid #48484a;background:transparent;color:#f5f5f7;border-radius:14px}
+.gs{display:flex;flex-direction:column;gap:6px}
+.side .gbtn{font-size:24px;padding:5px 16px 5px 44px;text-align:left;position:relative}
+.side .gbtn.sel{border-color:#FFD60A;background:rgba(255,214,10,.16)}
+.side .gbtn.sel:before{content:'✓';position:absolute;left:16px}
+.as{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side .abtn{font-size:24px;font-weight:700;height:52px;padding:0 8px;white-space:nowrap;position:relative;background:transparent;border-color:#2997ff;color:#2997ff}
+.side .abtn.used{background:#2997ff;color:#000}
+.side .abtn.used:before{content:'✓';position:absolute;left:14px}
+.side .abtn.rst{background:transparent;color:#f5f5f7;border-color:#48484a;font-weight:500}
+.side .res{visibility:hidden}
+.side .res.on{visibility:visible}
+.aidov{display:none;left:120px;top:230px;width:1120px;height:780px;background:#0b1119;border:3px solid #FFD60A;border-radius:18px;z-index:30;box-sizing:border-box}
+.aidov.on{display:block}
+.aidh{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 6px;font-size:38px;font-weight:700;color:#FFD60A}
+.aidh button{font-size:28px;padding:8px 22px}
+.aidov canvas{display:block;margin:8px auto 0}
+.say{font-size:26px;line-height:1.4}
+.as.three{grid-template-columns:1fr 1fr 1fr}
+.say b{color:#FFD60A}
+.ok{display:flex;gap:8px;margin-top:8px}
+.side .ok button{font-size:22px;padding:8px 16px}
+.side .ok button.sel{background:#f5f5f7;color:#000}
+.easy{display:none;font-size:22px;line-height:1.4;margin-top:10px;color:#d2d9e4}
+.easy.on{display:block}
+.side .as.three .abtn{font-size:20px;padding-left:14px}
+.side .as.three .abtn.used:before{left:5px;font-size:15px}
+/* 1·2장도 뒷자리에서 보이게 큰 글자 (3장 기준, 2026-12-17) */
+.qlab .head .tag{font-size:30px}
+.qlab .side{left:1260px;top:120px;width:600px}
+.qlab .side .box{padding:9px 20px}
+.qlab .side{gap:8px}
+.qlab .side .cap{font-size:26px}
+.qlab .side .gbtn{font-size:28px;padding:4px 14px 4px 50px;line-height:1.25}
+.qlab .side .gbtn.sel:before{left:16px}
+.qlab .side .abtn{font-size:27px;height:56px}
+.qlab .side .as.three .abtn{font-size:25px;padding-left:20px}
+.qlab .side .as.three .abtn.used:before{left:6px;font-size:19px}
+.qlab .side .say{font-size:29px;line-height:1.36}
+.qlab .side .ok{gap:8px;flex-wrap:nowrap}
+.qlab .side .ok button{font-size:24px;padding:8px 10px;white-space:nowrap}
+.qlab .side .easy{font-size:22px;line-height:1.28;margin-top:4px}
+/* 쉽게 보기 카드: 결과가 열린 뒤에 보이고, 「잘 모르겠어요」 설명이 열리면 숨는다(자리 부족) · jaeverse 과학 박재국 */
+.qlab .side .tipbox{display:flex;align-items:center;gap:12px;visibility:hidden;margin-top:4px;padding:6px 12px;border-radius:14px;background:#1d2a3a;border:2px solid #FFD60A;font-size:22px;line-height:1.3;color:#f5f5f7}
+.qlab .side .tipbox b{color:#FFD60A;font-size:22px;margin-right:6px}
+.qlab .side .res.on + .tipbox{visibility:visible}
+.qlab .side .res:has(.easy.on) + .tipbox{display:none}
+.qlab .side .tipbox .tipcv{flex:none;border-radius:10px}.qlab .side .tipbox .tiptx{flex:1;min-width:0}
+/* 수업 연결: 「학생에게 보내기」 단추는 오른쪽 실험 칸과 겹치지 않게 맨 위 줄에 · 게임 순위표는 실험 칸 아래에 */
+.qlab .pushbox{top:16px;right:60px}
+.qlab .side .lvb .board{font-size:24px;padding:12px 18px;gap:10px}
+.qlab .side .lvb .board .rk{padding:4px 12px}
+/* 확인 문제 · 도전 (3장~) */
+.qq .opt{font-size:34px}
+.qq .qnote{font-size:24px;color:var(--mute)}
+</style></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<section class="scene s-black" id="sc-cover" data-title="표지 · 7차시 다음 점은 어디에 찍힐까?">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
+    <div class="mid mute">양자역학 · 7차시</div>
+    <div style="font-size:104px;font-weight:700;letter-spacing:-.03em;line-height:1.14;margin-top:30px">다음 점은<br>어디에 찍힐까?</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:8px;font-size:40px;color:#FFD60A">한 점씩 찍히는 광자, 다음 점의 자리를 미리 알 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지난 시간까지 빛도 전자도 한 점씩 찍히는데 쌓으면 줄무늬가 되는 것을 봤어요. 오늘은 다음 점이 어디에 찍힐지 알 수 있는지 따져 봐요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk2" data-title="7 · 다음 점 맞히기" data-sec="7">
+  <div class="head"><div class="tag">1/12 · <b style="color:#FFD60A">지난 질문: 줄무늬의 어디에 점이 찍힐까?</b></div><h1>다음 점의 자리를 맞혀 볼까?</h1></div>
+  <canvas id="cvk2" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">하나씩 다 맞힐 수 있다</button><button class="gbtn" data-g="1">하나는 맞히기 어렵다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 한 개 5번, 300개 3번</div><div class="as"><button class="abtn" data-a="one">광자 1개 보내기</button><button class="abtn" data-a="many">300개 보내기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">하나가 어디에 찍힐지는 <b>맞히기 어려워요.</b> 그런데 많이 모으면 <b>모양이 매번 거의 같아요.</b></div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">광자를 보낼 때마다 조건은 똑같아요. 그래도 찍히는 자리는 그때그때 달라요. 많이 모인 모양만 되풀이돼요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 한 사람의 다음 가위바위보는 몰라도, 수백 번을 모으면 버릇이 보이기도 해요. 광자의 버릇이라는 뜻은 아니에요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">칸을 눌러 고른 뒤 하나씩 보내요. 다섯 번 해 본 다음 300개를 세 번 보내 모양을 비교해요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk3" data-title="7 · 주사위처럼" data-sec="7">
+  <div class="head"><div class="tag">2/12 · <b style="color:#FFD60A">하나는 모르는데 모양은 왜 같을까?</b></div><h1>여러 번 하면 무엇이 정해질까?</h1></div>
+  <canvas id="cvk3" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">횟수가 많아도 제멋대로다</button><button class="gbtn" data-g="1">많을수록 나오는 비율이 일정해진다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 600번까지 둘 다</div><div class="as three"><button class="abtn" data-a="d6">주사위 6번</button><button class="abtn" data-a="d60">주사위 60번</button><button class="abtn" data-a="d600">주사위 600번</button><button class="abtn" data-a="p6">광자 6개</button><button class="abtn" data-a="p60">광자 60개</button><button class="abtn" data-a="p600">광자 600개</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">어떤 일이 일어날 가능성의 크기를 <b>확률</b>이라고 해요. 밝은 곳은 <b>점이 찍힐 확률이 큰 곳</b>이에요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">주사위는 눈마다 확률이 같아요. 광자는 자리마다 확률이 달라요. 주사위는 던지는 힘과 방향을 다 알면 따질 수 있다고 생각해요. 광자에게도 우리가 모르는 정답이 숨어 있는지는 13~15차시에서 따로 따져요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 확률은 다음 한 번을 알려 주지 않아요. 많이 했을 때의 비율을 알려 줘요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">윗줄은 주사위, 아랫줄은 광자예요. 횟수를 늘려 가며 비교해요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk4" data-title="7 · 물결 두 개가 만나면" data-sec="7">
+  <div class="head"><div class="tag">3/12 · <b style="color:#FFD60A">어디가 밝을지는 무엇이 정할까?</b></div><h1>물결 두 개가 겹치면?</h1></div>
+  <canvas id="cvk4" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">언제나 더 커진다</button><button class="gbtn" data-g="1">커지기도, 잔잔해지기도 한다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 세 가지 기록</div><div class="as"><button class="abtn" data-a="rec">지금 모습 기록하기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say"><b>산과 산</b>이 만나면 더 커지고, <b>산과 골</b>이 만나면 잔잔해져요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">더한 물결의 높이는 두 물결의 높이를 그 자리마다 더한 값이에요. 골은 음수처럼 더해져요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 그네를 같은 박자로 밀면 커지고 거꾸로 밀면 작아져요. 그네는 물결이 아니고, 커지고 지워지는 것만 닮았어요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">아래 물결을 옆으로 끌어 나란히, 반 칸, 그 사이를 만들어 기록해요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk5" data-title="7 · 한 점까지 두 길" data-sec="7">
+  <div class="head"><div class="tag">4/12 · <b style="color:#FFD60A">화면의 한 점에는 두 길에서 흔들림이 와요.</b></div><h1>화면의 점 P에서는?</h1></div>
+  <canvas id="cvk5" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">어느 곳이나 같은 크기로 흔들린다</button><button class="gbtn" data-g="1">곳마다 흔들림 크기가 다르다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 밝은·어두운 곳 포함 3곳</div><div class="as"><button class="abtn" data-a="rec">이 자리 기록하기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">P까지 가는 <b>두 길의 길이</b>가 달라서, 곳마다 <b>더한 흔들림의 크기</b>가 달라져요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">길이 차이가 0이거나 파장 한 칸이면 산과 산이 만나요. 반 칸이면 산과 골이 만나 지워져요. 물이 출렁이는 것이 아니라 확률을 계산하는 값을 물결 모양으로 그린 모형이에요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 두 길의 길이 차이가 물결을 어긋나게 만들어요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">화면의 P를 위아래로 끌어요. 크게 흔들리는 곳과 잔잔한 곳을 모두 기록해요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk6" data-title="7 · 흔들림에서 확률로" data-sec="7">
+  <div class="head"><div class="tag">5/12 · <b style="color:#FFD60A">더한 흔들림으로 확률을 어떻게 알까?</b></div><h1>더한 크기가 2배면 확률은?</h1></div>
+  <canvas id="cvk6" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">그대로 1칸</button><button class="gbtn" data-g="1">2칸</button><button class="gbtn" data-g="2">4칸</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 세 가지 모두</div><div class="as"><button class="abtn" data-a="same">나란히</button><button class="abtn" data-a="half">반 칸 어긋남</button><button class="abtn" data-a="quar">4분의 1 칸 어긋남</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">더하고 지워지는 이 값의 크기를 <b>확률 진폭</b>이라고 해요. 진폭을 <b>제곱하면 확률</b>이에요. 이 규칙이 <b>보른 규칙</b>이에요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">제곱은 같은 수를 두 번 곱하는 것이에요. 2 × 2 = 4예요. 1926년에 물리학자 막스 보른이 내놓았어요. 진폭은 재료, 확률은 다 만든 결과라고 생각해요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 정사각형의 한 변이 2배면 넓이는 4배예요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">한 틈만 연 경우를 1칸으로 정하고 나머지를 비교해요. 정사각형의 넓이가 확률이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk7" data-title="7 · 순서를 바꾸면" data-sec="7">
+  <div class="head"><div class="tag">6/12 · <b style="color:#FFD60A">제곱하기와 더하기, 어느 것이 먼저일까?</b></div><h1>먼저 더할까, 먼저 제곱할까?</h1></div>
+  <canvas id="cvk7" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">어느 쪽이든 같다</button><button class="gbtn" data-g="1">순서에 따라 다르다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 6곳 기록 + 겹쳐 보기</div><div class="as"><button class="abtn" data-a="rec">이 자리 계산 기록</button><button class="abtn" data-a="cmp">실험 결과와 겹치기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">(가)는 어디나 2라서 줄무늬가 없어요. <b>(나) 먼저 더하고 제곱</b>해야 실험의 줄무늬와 맞아요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">1²+1² 은 2예요. (1+1)² 은 4, (1−1)² 은 0이에요. 실험에는 밝은 곳과 어두운 곳이 번갈아 나타나요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 재료를 먼저 섞고, 마지막에 제곱해요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">P를 끌며 6곳 이상 기록한 뒤 겹쳐 봐요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk8" data-title="7 · 어두운 곳의 점" data-sec="7">
+  <div class="head"><div class="tag">7/12 · <b style="color:#FFD60A">어두운 곳에 올 점은 어디로 갔을까?</b></div><h1>점은 사라진 걸까?</h1></div>
+  <canvas id="cvk8" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">점이 없어졌다</button><button class="gbtn" data-g="1">밝은 곳으로 몰렸다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 두 계산 모두</div><div class="as"><button class="abtn" data-a="sep">따로 제곱해 더하기</button><button class="abtn" data-a="sum">더해서 제곱하기</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">전체 양은 둘 다 <b>16</b>으로 같아요. 점이 없어진 것이 아니라 <b>찍히는 자리가 밝은 곳으로 몰린</b> 거예요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">어두운 곳은 2에서 0으로 줄고, 밝은 곳은 2에서 4로 늘어요. 모두 더하면 같아요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 의자를 옮겨도 의자 수는 같아요. 다만 광자가 옮겨 다녔다는 뜻은 아니에요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">줄무늬 한 마디를 8곳으로 나눈 값이에요. 두 계산의 합계를 비교해요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qk9" data-title="7 · 단서가 남으면" data-sec="7">
+  <div class="head"><div class="tag">8/12 · <b style="color:#FFD60A">6차시의 「단서」는 계산에서 무엇을 바꿀까?</b></div><h1>어느 길인지 단서가 남으면?</h1></div>
+  <canvas id="cvk9" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    <div class="box"><div class="cap">① 먼저 예상해요</div><div class="gs"><button class="gbtn" data-g="0">줄무늬가 그대로다</button><button class="gbtn" data-g="1">줄무늬가 사라진다</button></div></div>
+    <div class="box"><div class="cap">② 눌러 보기 · 두 경우 모두</div><div class="as"><button class="abtn" data-a="no">단서 없음</button><button class="abtn" data-a="yes">단서 남음</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">어느 길인지 알아낼 <b>단서가 남으면</b> 두 길의 진폭을 <b>바로 더할 수 없어요.</b> 사람이 봤는지는 상관없어요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">단서가 남으면 따로 제곱해서 더해요. 그래서 줄무늬가 없어요.</div></div>
+    <div class="tipbox"><canvas class="tipcv"></canvas><div class="tiptx"><b>쉽게 보기</b> 이름표가 붙은 것끼리는 섞어 지울 수 없어요.</div></div>
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">6차시의 결과를 계산 순서로 다시 읽어요. 단서가 일부만 남는 경우는 줄무늬가 흐려져요.</div>
+</section>
+<section class="scene s-dark qq" id="sc-qq1" data-title="7 · 확인 문제 · 밝은 곳" data-sec="7" data-push="q-bright">
+  <div class="head"><div class="tag">확인 문제 · 9/12</div><h1>줄무늬의 밝은 곳은 무엇을 뜻할까?</h1></div>
+  <canvas class="abs qpic" style="left:120px;top:250px"></canvas>
+  <div class="abs" style="left:800px;top:250px;width:1000px;display:grid;gap:16px"><div class="opt">① 광자 하나가 더 밝은 곳<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt">② 점이 찍힐 확률이 큰 곳<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt">③ 광자가 커지는 곳<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:836px;width:1440px;padding:20px 36px"><div style="font-size:28px;line-height:1.5">밝은 곳은 <span class="acc">점이 찍힐 확률이 큰 곳</span>이라 많이 쌓여요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정답은 2번이에요.</div>
+</section>
+<section class="scene s-dark qq" id="sc-qq2" data-title="7 · 확인 문제 · 진폭과 확률" data-sec="7" data-push="q-amp">
+  <div class="head"><div class="tag">확인 문제 · 10/12</div><h1>진폭 1과 1이 반 칸 어긋나면 확률은?</h1></div>
+  <canvas class="abs qpic" style="left:120px;top:250px"></canvas>
+  <div class="abs" style="left:800px;top:250px;width:1000px;display:grid;gap:16px"><div class="opt">① 4<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt">② 2<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt">③ 0<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:836px;width:1440px;padding:20px 36px"><div style="font-size:28px;line-height:1.5">먼저 더하면 <span class="acc">1 + (−1) = 0</span>, 제곱해도 0이에요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정답은 3번이에요.</div>
+</section>
+<section class="scene s-dark qq" id="sc-qq3" data-title="7 · 확인 문제 · 다음 광자" data-sec="7" data-push="q-next" data-qcheck>
+  <div class="head"><div class="tag">확인 문제 · 11/12</div><h1>다음 광자 하나를 두고 옳은 말은?</h1></div>
+  <canvas class="abs qpic" style="left:120px;top:250px"></canvas>
+  <div class="abs" style="left:800px;top:250px;width:1000px;display:grid;gap:16px"><div class="opt">① 확률은 알 수 있지만 자리는 정할 수 없다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt">② 계산하면 자리를 정확히 정할 수 있다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt">③ 어느 자리든 똑같이 찍힌다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:836px;width:1440px;padding:20px 36px"><div style="font-size:28px;line-height:1.5">양자역학은 <span class="acc">자리마다의 확률</span>을 알려 줘요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정답은 1번이에요.</div>
+</section>
+<section class="scene s-dark qlab" id="sc-qm3" data-title="7 · 내 말로 설명하기" data-sec="7">
+  <div class="head"><div class="tag">12/12 · <b style="color:#FFD60A">오늘의 흐름을 내 말로 설명해 봐요.</b></div><h1>어두운 곳은 왜 생길까?</h1></div>
+  <canvas id="cvm3" class="abs pbx nonav" style="left:120px;top:230px"></canvas>
+  <div class="abs side nonav">
+    
+    <div class="box"><div class="cap">② 눌러 보기 · 세 문장 모두</div><div class="as"><button class="abtn" data-a="a">문장 1</button><button class="abtn" data-a="b">문장 2</button><button class="abtn" data-a="c">문장 3</button><button class="abtn rst" data-a="reset">처음으로</button></div></div>
+    <div class="box res"><div class="say">먼저 <b>내 말로</b> 설명한 뒤 눌러서 비교해요.</div>
+      <div class="ok"><button data-ok="y">알겠어요</button><button data-ok="n">잘 모르겠어요</button></div>
+      <div class="easy">「진폭」, 「더한다」, 「제곱」 세 낱말이 모두 들어가면 좋아요.</div></div>
+    
+  </div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">짝에게 말하거나 공책에 쓰게 한 뒤 하나씩 눌러 비교해요.</div>
+</section>
+<section class="scene s-black" id="sc-end" data-title="정리 · 7차시">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs" style="left:660px;top:122px;width:1200px;font-size:36px;line-height:1.4;font-weight:700;color:#FFD60A">먼저 더하고, 그다음 제곱하면 확률!</div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">확률</div><div class="big" style="margin-top:6px;font-size:36px">점 하나의 자리는 몰라도<br>확률은 알 수 있어요</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">확률 진폭</div><div class="big" style="margin-top:6px;font-size:36px">두 길의 진폭은<br>더해지고 지워져요</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">보른 규칙</div><div class="big" style="margin-top:6px;font-size:36px">먼저 더하고, 그다음<br>제곱하면 확률</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1470px;padding:22px 40px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:6px;font-size:36px;color:#FFD60A">원자 안에 갇힌 물결은 어떨까? 에너지 칸은 왜 생길까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">점 하나의 자리는 미리 알 수 없지만 확률은 계산할 수 있어요. 두 길의 진폭을 먼저 더하고 제곱하면 줄무늬가 나와요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"7": "다음 점은 어디에 찍힐까?"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* 쉽게 보기 카드의 작은 모션그래픽 (1장) · © 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.
+   카드는 결과가 열린 뒤에만 보이고, 여기 그림은 카드가 보이는 동안만 움직인다. 비유는 모양일 뿐 실제 크기·속도가 아니다. */
+var TW=170,TH=92;
+function tl(c,s,x,y,col,al){c.fillStyle=col||'#f5f5f7';c.font='700 15'+FONT;c.textAlign=al||'left';c.fillText(s,x,y)}
+function tFr(t,P){return (t%P)/P}
+function tSeed(n){var a=[],x=7;for(var i=0;i<n;i++){x=(x*9301+49297)%233280;a.push(x/233280)}return a}
+var TR=tSeed(400);
+var TIPS=[];(function(){var s=[];for(var i=0;i<260;i++){var u=sample(I2);s.push(u)}TIPS=s})();
+/* 공통 도우미 (각도 d 는 세로 기준·시계 방향, 0=세로, 90=가로) */
+function tseg(c,x,y,d,L,col,w){var a=d*Math.PI/180,dx=Math.sin(a)*L,dy=-Math.cos(a)*L;c.strokeStyle=col;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x-dx,y-dy);c.lineTo(x+dx,y+dy);c.stroke();c.lineCap='butt'}
+function tarr(c,x,y,d,L,col,w){var a=d*Math.PI/180,sx=Math.sin(a),sy=-Math.cos(a),x2=x+sx*L,y2=y+sy*L,h=Math.max(8,(w||3)*2.3);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x-sx*L,y-sy*L);c.lineTo(x2-sx*h*.6,y2-sy*h*.6);c.stroke();c.lineCap='butt';c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-sx*h-sy*h/2,y2-sy*h+sx*h/2);c.lineTo(x2-sx*h+sy*h/2,y2-sy*h-sx*h/2);c.closePath();c.fill()}
+function tpl(c,x,y,d,r,col){c.fillStyle='#1c2a3a';c.strokeStyle=col||'#8e8e93';c.lineWidth=2.5;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();tseg(c,x,y,d,r-4,'#FFD60A',3)}
+function tcos(d){var v=Math.cos(d*Math.PI/180);return v*v}
+function tbar(c,x,y,w,h,v,col){box(c,x,y,w,h,'#2c2c2e',5);if(v>0)box(c,x,y,Math.max(3,w*v),h,col||'#64D2FF',5)}
+
+/* 양자역학 1장 · 그림과 모의실험 · jaeverse 과학 박재국
+   틈·거리·파장·빠르기는 모두 보기 좋게 과장한 모형이다. */
+var W=1120,H=780,TAU=6.2832,FONT='px Pretendard Variable, Pretendard, system-ui, sans-serif';
+function hi(cv,w,h){var d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
+function tx(c,s,x,y,px,col,al){c.fillStyle=col||'#f5f5f7';c.font='600 '+(px||24)+FONT;c.textAlign=al||'center';c.fillText(s,x,y)}
+function box(c,x,y,w,h,f,r){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function dot(c,x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function note(c,s){tx(c,s,W/2,H-18,21,'#8e8e93')}
+/* 두 틈 무늬: u 는 화면 위 위치(-1~1). 간섭 cos² × 한 틈 퍼짐(sinc²) */
+function env(u){var a=2.2*u;return a?Math.pow(Math.sin(a)/a,2):1}
+function I2(u){return env(u)*Math.pow(Math.cos(u*11),2)}
+function I1(u){return env(u)}
+function sample(f){for(;;){var u=Math.random()*2-1;if(Math.random()<f(u))return u}}
+function strip(c,x,y,w,h,f,col){box(c,x,y,w,h,'#05070a');for(var i=0;i<w;i+=2){c.globalAlpha=f(i/w*2-1);c.fillStyle=col;c.fillRect(x+i,y,2,h)}c.globalAlpha=1;c.lineWidth=1.5;c.strokeStyle='#48484a';c.strokeRect(x,y,w,h)}
+function wall(c,x,y0,y1,slits,gap){var y=y0;slits.forEach(function(s){box(c,x-9,y,18,s-gap/2-y,'#8e8e93',3);y=s+gap/2});box(c,x-9,y,18,y1-y,'#8e8e93',3)}
+
+function ringC(c,x,y,r,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+function ringR(c,x,y,w,h,col){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,8);c.stroke()}
+/* 한 장면 = {S:처음 상태, act(name,S), draw(c,S,t,dt), done(S)} */
+function lab(id,o){
+  var sc=document.getElementById(id),c=hi(sc.querySelector('canvas'),W,H),S,rf=0,run=false,last=0,t=0;
+  var tcv=sc.querySelector('.tipcv'),tc=tcv?hi(tcv,TW,TH):null,tt=0,res=sc.querySelector('.res'),easy=sc.querySelector('.easy'),ov=sc.querySelector('.aidov'),aidC=ov?hi(ov.querySelector('canvas'),1080,640):null;
+  function aidOpen(v){if(ov)ov.classList.toggle('on',v)}
+  if(ov&&o.aidDrag){var ac=ov.querySelector('canvas'),ad=false;ac.style.touchAction='none';function ap(e){var r=ac.getBoundingClientRect();o.aidDrag(S,(e.clientX-r.left)/r.width*496,(e.clientY-r.top)/r.height*294)}
+    ac.addEventListener('pointerdown',function(e){ad=true;ac.setPointerCapture(e.pointerId);ap(e)});ac.addEventListener('pointermove',function(e){if(ad)ap(e)});ac.addEventListener('pointerup',function(){ad=false});ac.addEventListener('pointercancel',function(){ad=false})}
+  function reset(){S=o.init();t=0;tt=0;res.classList.remove('on');aidOpen(false);easy.classList.remove('on');
+    [].forEach.call(sc.querySelectorAll('.gbtn,.ok button'),function(b){b.classList.remove('sel')});
+    [].forEach.call(sc.querySelectorAll('.abtn'),function(b){b.classList.remove('used')})}
+  function loop(ts){if(!run)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;
+    c.clearRect(0,0,W,H);box(c,0,0,W,H,'#0b1119',16);o.draw(c,S,t,dt);
+    if(o.done(S))res.classList.add('on');
+    if(tc&&res.classList.contains('on')&&!easy.classList.contains('on')){tt+=dt;tc.clearRect(0,0,TW,TH);if(typeof TIPFX!=="undefined"&&TIPFX[id])TIPFX[id](tc,tt)}
+    if(aidC&&o.aid&&ov.classList.contains('on')){aidC.clearRect(0,0,1080,640);aidC.save();aidC.scale(2.177,2.177);o.aid(aidC,S,t);aidC.restore()}
+    rf=requestAnimationFrame(loop)}
+  sc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.g!=null){[].forEach.call(sc.querySelectorAll('.gbtn'),function(x){x.classList.toggle('sel',x===b)})}
+    else if(b.dataset.a){if(b.dataset.a==='reset')reset();else{o.act(b.dataset.a,S,t);b.classList.add('used')}}
+        else if(b.dataset.aidx)aidOpen(false);
+    else if(b.dataset.ok){if(b.dataset.ok==='n')aidOpen(true);[].forEach.call(sc.querySelectorAll('.ok button'),function(x){x.classList.toggle('sel',x===b)});easy.classList.toggle('on',b.dataset.ok==='n')}
+    b.blur()});
+  if(o.drag){var cv=sc.querySelector('canvas'),down=false;cv.style.touchAction='none';cv.style.cursor='grab';
+    var xy=function(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]},
+      at=function(e){var p=xy(e);o.drag(S,p[0],p[1])};
+    cv.addEventListener('pointerdown',function(e){var p=xy(e);if(o.grab&&!o.grab(S,p[0],p[1]))return;down=true;cv.setPointerCapture(e.pointerId);at(e)});
+    cv.addEventListener('pointermove',function(e){if(down)at(e)});
+    cv.addEventListener('pointerup',function(){var was=down;down=false;if(was&&o.drop)o.drop(S)});cv.addEventListener('pointercancel',function(){down=false})}
+  reset();
+  reg(id,{enter:function(){reset();run=true;last=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
+}
+
+/* 학생 태블릿 게임: 학생 앱이 이 화면을 ?s=1&solo=1 로 열면 끝난 기록을 학생 앱으로 보내요 (TV 순위표).
+   ?tries=N 은 남은 기회 수. 기회를 다 쓰면 「처음으로」를 눌러도 다시 시작하지 않아요. (guide 는 장마다 정의) */
+var QSOLO=/[?&]s=1(&|$)/.test(location.search)&&/[?&]solo=1(&|$)/.test(location.search),
+    QTRIES=(location.search.match(/[?&]tries=(\d+)/)||[])[1];
+QTRIES=QSOLO&&QTRIES!=null?+QTRIES:null;
+function qRec(game,v,txt){if(QSOLO&&window.parent!==window){try{window.parent.postMessage({type:'game',game:game,v:v,low:false,txt:txt},'*')}catch(e){}}
+  if(QTRIES!=null)QTRIES=Math.max(0,QTRIES-1)}
+function qNoTry(){return QTRIES!=null&&QTRIES<=0}
+function qLock(c){guide(c,'기회를 모두 썼어요','기록은 선생님 화면으로 보냈어요','아래 「다 해 봤어요」를 눌러요')}
+
+/* 양자역학 1차시 「흑체복사와 자외선 파탄」 · 장면 그림과 모의실험 · jaeverse 과학 박재국
+   모두 교육용 모형이다. 크기·빠르기는 보기 좋게 과장했다. */
+var OR='#FF9F0A',BL='#64D2FF',YE='#FFD60A',WH='#f5f5f7',GR='#8e8e93',LG='#d2d9e4',RD='#ff453a',GN='#30d158';
+function pnl(c,x,y,w,h,col){box(c,x,y,w,h,col||'#0f1824',14)}
+function ln(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w||4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function arr(c,x1,y1,x2,y2,col,w){w=w||5;var a=Math.atan2(y2-y1,x2-x1),h=Math.min(Math.max(10,w*2.3),Math.hypot(x2-x1,y2-y1)*.42);ln(c,x1,y1,x2-h*.7*Math.cos(a),y2-h*.7*Math.sin(a),col,w);c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a)+h/2*Math.sin(a),y2-h*Math.sin(a)-h/2*Math.cos(a));c.lineTo(x2-h*Math.cos(a)-h/2*Math.sin(a),y2-h*Math.sin(a)+h/2*Math.cos(a));c.fill()}
+function path(c,n,f,col,w,dash){c.strokeStyle=col;c.lineWidth=w||4;c.setLineDash(dash||[]);c.beginPath();for(var i=0;i<=n;i++){var p=f(i/n);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();c.setLineDash([])}
+/* 진동수 축 곡선: nu 는 10^14 Hz, T 는 K. 플랑크 ∝ ν³/(e^x−1), 옛 이론(레일리-진스) ∝ ν²T (같은 눈금) */
+var HK=4799;
+function planck(nu,T){if(nu<=0)return 0;return nu*nu*nu/(Math.exp(HK*nu/T)-1)}
+function rj(nu,T){return nu*nu*T/HK}
+var PMAX=planck(2.94,5000);
+var BAND=['#ff453a','#ff9f0a','#ffd60a','#30d158','#64d2ff','#2f7bff','#bf5af2'];
+/* 그래프 틀: x0,y0 = 왼쪽 아래 */
+function axes(c,x0,y0,w,h,ylab){
+  var a=x0+w*4/10,b=x0+w*7.5/10,i;c.globalAlpha=.2;for(i=0;i<7;i++){c.fillStyle=BAND[i];c.fillRect(a+(b-a)*i/7,y0-h,(b-a)/7+1,h)}c.globalAlpha=1;
+  for(i=0;i<7;i++){c.fillStyle=BAND[i];c.fillRect(a+(b-a)*i/7,y0+6,(b-a)/7+1,12)}
+  arr(c,x0,y0,x0+w+24,y0,GR,4);arr(c,x0,y0,x0,y0-h-18,GR,4);
+  tx(c,'적외선',x0+w*.2,y0+44,24,LG);tx(c,'눈에 보이는 빛',(a+b)/2,y0+44,24,LG);tx(c,'자외선',x0+w*.88,y0+44,24,LG);
+  tx(c,'진동수 →',x0+w,y0+74,24,GR,'right');tx(c,ylab,x0-6,y0-h-30,24,LG,'left')}
+function curve(c,x0,y0,w,h,f,col,lw,upto,dash){var n=200,m=upto==null?1:upto;c.save();c.beginPath();c.rect(x0,y0-h,w,h+6);c.clip();path(c,n,function(p){var q=p*m;return[x0+q*w,y0-Math.min(1.3,f(q*10))*h]},col,lw,dash);c.restore()}
+
+/* 양자역학 7차시 「다음 점은 어디에 찍힐까」 · 장면 그림과 모의실험 · jaeverse 과학 박재국
+   도구는 ch1.js 앞부분을 같이 쓴다(빌드가 붙임). 모두 교육용 모형이다.
+   화면 자리 u(-1~1)에서 두 길의 길이 차이 d = 2u (파장 칸), 더한 진폭 = 2|cos(πd)| */
+var TIPFX1={},TIPFX=TIPFX1;
+function hit(x,y,bx,by,w,h){return x>=bx&&x<=bx+w&&y>=by&&y<=by+h}
+function P2(u){var k=Math.cos(2*Math.PI*u);return k*k}
+function E7(u){return Math.exp(-1.6*u*u)}
+function fr(u){return E7(u)*P2(u)}
+function amp(d){return 2*Math.abs(Math.cos(Math.PI*d))}
+function f1(v){v=Math.round(v*10)/10;return String(v)}
+function bins(c,list,x,y,w,h,n,col,max){var a=[],i;for(i=0;i<n;i++)a.push(0);list.forEach(function(u){a[Math.min(n-1,Math.floor((u+1)/2*n))]++});
+  var m=max||Math.max.apply(null,a)||1;for(i=0;i<n;i++){var v=a[i]/m*h;box(c,x+i*w/n+2,y-v,w/n-4,v,col||YE,3)}}
+/* 물결 한 줄: ph 는 파장 칸 단위 어긋남, A 는 높이(px) */
+function wave(c,x,y,w,A,ph,col,lw,t){path(c,160,function(p){return[x+p*w,y-A*Math.sin(TAU*(p*3-ph)-t*3)]},col,lw||5)}
+function mid(c,x,y,w){c.setLineDash([6,10]);ln(c,x,y,x+w,y,'#48566a',2);c.setLineDash([])}
+
+/* 7-2 · 다음 점 맞히기 (화면을 다섯 칸으로) */
+var CN=['①','②','③','④','⑤'];
+function cellOf(u){return Math.min(4,Math.floor((u+1)/2*5))}
+lab('sc-qk2',{init:function(){return {pick:null,dots:[],rec:[],runs:[],q:0,msg:''}},
+  act:function(a,S){if(a==='one'){if(S.pick==null){S.msg='먼저 칸 하나를 눌러 골라요';return}
+        var u=sample(fr);S.dots.push([u,Math.random()]);S.rec.push({p:S.pick,h:cellOf(u)});if(S.rec.length>5)S.rec.shift();S.one=(S.one||0)+1;S.msg=''}
+    else if(S.runs.length<3){var r=[];for(var i=0;i<300;i++)r.push(sample(fr));S.runs.push({l:r,n:0})}},
+  grab:function(S,x,y){if(y>70&&y<320&&x>=60&&x<=1060){S.pick=Math.floor((x-60)/200);S.msg=''}return false},drag:function(){},
+  draw:function(c,S,t,dt){
+    var i;tx(c,'화면의 다섯 칸 · 하나를 눌러 골라요',560,48,28,WH);
+    box(c,60,70,1000,250,'#05070a');for(i=0;i<5;i++){ringR(c,62+i*200,72,196,246,S.pick===i?YE:'#2c3a4d');tx(c,CN[i],160+i*200,110,28,S.pick===i?YE:GR)}
+    S.dots.forEach(function(d,k){dot(c,560+d[0]*500,130+d[1]*170,k===S.dots.length-1?11:6,k===S.dots.length-1?YE:WH)});
+    pnl(c,30,340,360,410);tx(c,'하나씩 보낸 기록',210,384,26,WH);
+    if(!S.rec.length)tx(c,S.msg||'아직 없어요',210,560,24,S.msg?YE:GR);
+    S.rec.forEach(function(r,k){var y=440+k*58,ok=r.p===r.h;tx(c,'고름 '+CN[r.p]+'  →  찍힘 '+CN[r.h],60,y,26,WH,'left');tx(c,ok?'✓':'✗',360,y,30,ok?GN:RD)});
+    pnl(c,410,340,680,410);tx(c,'300개를 모은 모양',750,384,26,WH);
+    for(i=0;i<3;i++){var y=500+i*115,R=S.runs[i];ln(c,440,y,1060,y,'#48566a',2);tx(c,(i+1)+'번째',440,y-70,22,GR,'left');
+      if(R){R.n=Math.min(300,R.n+dt*200);bins(c,R.l.slice(0,Math.floor(R.n)),440,y,620,82,40,YE,Math.max(1,R.n/11))}else tx(c,'?',750,y-30,34,GR)}
+    note(c,'모의실험')},
+  done:function(S){return S.one>=5&&S.runs.length===3&&S.runs[2].n>=300}});
+
+/* 7-3 · 주사위처럼 */
+var PB=[-1,-.667,-.333,0,.333,.667,1];
+lab('sc-qk3',{init:function(){return {d:{},p:{}}},
+  act:function(a,S){var k=a[0],n=+a.slice(1),l=[],i;for(i=0;i<n;i++)l.push(k==='d'?Math.random()*2-1:sample(function(u){return E7(u*1.3)}));S[k][n]=l},
+  draw:function(c,S,t){
+    tx(c,'주사위 (눈 1~6)',285,46,30,WH);tx(c,'광자 (화면 자리 6칸)',835,46,30,WH);
+    [6,60,600].forEach(function(n,r){var y0=66+r*228;[['d',30,BL],['p',580,YE]].forEach(function(s){var x=s[1],l=S[s[0]][n];pnl(c,x,y0,510,214);tx(c,n+(s[0]==='d'?'번':'개'),x+22,y0+38,26,l?WH:GR,'left');
+      if(l){var a=[0,0,0,0,0,0];l.forEach(function(u){a[Math.min(5,Math.floor((u+1)*3))]++});var m=Math.max.apply(null,a)||1;a.forEach(function(v,i){var h=v/m*100;box(c,x+48+i*72,y0+180-h,52,h,s[2],4);tx(c,String(v),x+74+i*72,y0+170-h,22,LG);tx(c,s[0]==='d'?String(i+1):'·',x+74+i*72,y0+206,20,GR)})}
+      else tx(c,'?',x+255,y0+130,50,GR)})});
+    note(c,'모의실험 · 막대 위 숫자는 나온 수')},
+  done:function(S){return S.d[600]&&S.p[600]}});
+
+/* 7-4 · 물결 두 개 */
+function kind(ph){var f=((ph%1)+1)%1;return Math.abs(f-.5)<.04?'half':(f<.04||f>.96)?'same':(Math.abs(f-.25)<.04||Math.abs(f-.75)<.04)?'quar':null}
+var KN={same:['나란히','크게 흔들려요'],half:['반 칸 어긋남','잔잔해요'],quar:['4분의 1 칸','중간이에요']};
+lab('sc-qk4',{init:function(){return {ph:.12,got:{},x0:0,p0:0,msg:'',seen:0}},
+  act:function(a,S){var k=kind(S.ph);if(k){S.got[k]=1;S.msg=''}else S.msg='나란히·반 칸·4분의 1 칸에 맞춰 기록해요'},
+  grab:function(S,x,y){if(y>220&&y<400){S.x0=x;S.p0=S.ph;return true}return false},
+  drag:function(S,x){S.seen=1;var p=S.p0+(x-S.x0)/313;p=Math.max(-1,Math.min(1,p));var q=Math.round(p*4)/4;S.ph=Math.abs(p-q)<.05?q:p},
+  draw:function(c,S,t){
+    var x=90,w=940,A=44;
+    pnl(c,30,20,1060,180);tx(c,'물결 가',60,56,26,BL,'left');mid(c,x,125,w);wave(c,x,125,w,A,0,BL,5,t);
+    pnl(c,30,214,1060,180);tx(c,'물결 나 · 옆으로 끌어요 ⇆',60,250,26,OR,'left');mid(c,x,320,w);wave(c,x,320,w,A,S.ph,OR,5,t);
+    pnl(c,30,408,1060,230,'#12253a');tx(c,'더한 물결',60,446,26,YE,'left');if(!S.seen)tx(c,'물결 나를 끌어 보면 보여요',560,546,30,GR);else mid(c,x,536,w),path(c,160,function(p){return[x+p*w,536-A*(Math.sin(TAU*p*3-t*3)+Math.sin(TAU*(p*3-S.ph)-t*3))]},YE,6);
+    ['same','half','quar'].forEach(function(k,i){var bx=30+i*357,on=S.got[k];pnl(c,bx,652,346,96,on?'#12253a':'#0f1824');tx(c,KN[k][0],bx+173,690,26,on?WH:GR);tx(c,on?KN[k][1]:'?',bx+173,730,26,on?YE:GR)});
+    if(S.msg)tx(c,S.msg,700,446,24,LG);
+    note(c,'')},
+  done:function(S){return S.got.same&&S.got.half&&S.got.quar}});
+
+/* 7-5 · 화면의 점 P 까지 두 길 */
+var PY0=185,PH=140;
+function setP(S,y){var u=Math.max(-1,Math.min(1,(y-PY0)/PH)),q=Math.round(u*8)/8;S.u=Math.abs(u-q)<.035?q:u}
+lab('sc-qk5',{init:function(){return {u:.125,rec:[],msg:''}},
+  act:function(a,S){if(S.rec.some(function(r){return Math.abs(r-S.u)<.03}))return;S.rec.push(S.u);if(S.rec.length>4)S.rec.shift()},
+  grab:function(S,x,y){return x>640&&y<360},
+  drag:function(S,x,y){setP(S,y)},
+  draw:function(c,S,t){
+    var u=S.u,d=2*u,py=PY0+u*PH,a=amp(d);
+    pnl(c,30,20,1060,336);box(c,70,160,70,50,'#3a3a3c',10);tx(c,'광원',105,246,22,GR);
+    wall(c,360,36,340,[145,225],30);tx(c,'틈 A',320,128,22,BL);tx(c,'틈 B',320,262,22,OR);
+    ln(c,140,185,360,145,'#48566a',3);ln(c,140,185,360,225,'#48566a',3);
+    box(c,780,36,16,304,'#e5e5ea',4);tx(c,'화면',830,52,22,GR,'left');
+    ln(c,360,145,780,py,BL,4);ln(c,360,225,780,py,OR,4);dot(c,780,py,15,YE);tx(c,'P ↕ 끌어요',815,py+9,26,YE,'left');
+    var ad=Math.abs(d);tx(c,'길이 차이: 파장 '+(Math.abs(ad*4-Math.round(ad*4))<.02?'':'약 ')+(Math.round(ad*100)/100)+'칸',560,336,24,LG);
+    [['A에서 온 흔들림',BL,0],['B에서 온 흔들림',OR,d]].forEach(function(r,i){var y=420+i*76;tx(c,r[0],40,y+8,24,r[1],'left');mid(c,290,y,480);wave(c,290,y,480,26,r[2],r[1],4,t)});
+    tx(c,'더한 흔들림',40,602,24,YE,'left');if(!S.rec.length)tx(c,'기록하면 보여요',530,603,26,GR);else mid(c,290,594,480),path(c,160,function(p){return[290+p*480,594-26*(Math.sin(TAU*p*3-t*3)+Math.sin(TAU*(p*3-d)-t*3))]},YE,5);
+    pnl(c,800,378,290,370);tx(c,'기록',945,418,26,WH);
+    if(!S.rec.length)tx(c,'아직 없어요',945,560,24,GR);
+    S.rec.forEach(function(r,i){var y=462+i*70,aa=amp(2*r),s=aa>1.8?'크게':aa<.3?'잔잔':'중간';tx(c,'차이 '+(Math.round(Math.abs(2*r)*100)/100)+'칸',820,y,23,LG,'left');tx(c,s,1070,y,28,aa>1.8?YE:aa<.3?GN:WH,'right');box(c,820,y+14,Math.max(4,aa/2*250),14,YE,4)});
+    tx(c,'지금 더한 크기 '+(S.rec.length?f1(a):'?'),290,680,30,YE,'left');
+    note(c,'확률을 계산하는 값을 물결로 그린 모형 · 길이와 파장은 과장')},
+  done:function(S){return S.rec.length>=3&&S.rec.some(function(r){return amp(2*r)>1.8})&&S.rec.some(function(r){return amp(2*r)<.3})}});
+
+/* 7-6 · 진폭 → 확률 (정사각형 넓이) */
+var R6=[['one','한 틈만',1,null,'1','1'],['same','두 틈, 나란히',2,0,'2','4'],['half','두 틈, 반 칸',0,.5,'0','0'],['quar','두 틈, 4분의 1 칸',Math.SQRT2,.25,'약 1.4','2']];
+lab('sc-qk6',{init:function(){return {one:1}},
+  act:function(a,S){S[a]=1},
+  draw:function(c,S,t){
+    tx(c,'P에 온 흔들림',300,44,26,LG);tx(c,'더한 크기',625,44,26,LG);tx(c,'확률 (정사각형 넓이)',930,44,26,LG);
+    R6.forEach(function(r,i){var y=62+i*172,on=S[r[0]];pnl(c,30,y,1060,160,on?'#12253a':'#0f1824');tx(c,r[1],56,y+40,28,on?WH:GR,'left');
+      if(!on){tx(c,'?',625,y+100,46,GR);return}
+      mid(c,70,y+102,440);if(r[3]==null)wave(c,70,y+102,440,20,0,BL,4,t);else path(c,160,function(p){return[70+p*440,y+102-20*(Math.sin(TAU*p*3-t*3)+Math.sin(TAU*(p*3-r[3])-t*3))]},YE,4);
+      tx(c,r[4],625,y+102,46,YE);
+      var L=r[2]*62,bx=790,by=y+18;if(L>0){box(c,bx,by+124-L,L,L,'#ff9f0a',3);ringR(c,bx,by+124-L,L,L,WH);if(r[2]===2){ln(c,bx+62,by,bx+62,by+124,'#0b1119',3);ln(c,bx,by+62,bx+124,by+62,'#0b1119',3)}}else ln(c,bx,by+124,bx+62,by+124,GR,5);
+      tx(c,r[5]+'칸',1000,y+100,40,WH)});
+    note(c,'한 틈만 열었을 때의 확률을 1칸으로 정해 비교해요')},
+  done:function(S){return S.same&&S.half&&S.quar}});
+
+/* 7-7 · 순서 비교 */
+var GX=90,GW=940;
+var EXP7=(function(){var l=[],i;for(i=0;i<900;i++)l.push([sample(P2),Math.random()]);return l})();
+lab('sc-qk7',{init:function(){return {u:.06,rec:[],cmp:0,msg:''}},
+  act:function(a,S,t){if(a==='rec'){if(S.rec.every(function(r){return Math.abs(r-S.u)>.03}))S.rec.push(S.u)}else if(S.rec.length>=6)S.cmp=S.cmp||t||.01;else S.msg='6곳을 기록하면 겹쳐 볼 수 있어요'},
+  grab:function(S,x,y){return y<600},
+  drag:function(S,x){var u=Math.max(-1,Math.min(1,(x-GX)/GW*2-1)),q=Math.round(u*8)/8;S.u=Math.abs(u-q)<.02?q:u},
+  draw:function(c,S,t){
+    var u=S.u,px=GX+(u+1)/2*GW,v=4*P2(u);
+    tx(c,'P를 좌우로 끌어요 ⇆',560,38,28,YE);
+    [['(가) 따로 제곱한 뒤 더하기',60,BL,function(){return 2},'1² + 1² = 2'],['(나) 먼저 더한 뒤 제곱하기',300,OR,function(q){return 4*P2(q)},'(더한 크기 '+f1(amp(2*u))+')² = '+f1(v)]].forEach(function(g){
+      var y=g[1],base=y+210;pnl(c,30,y,1060,226);tx(c,g[0],56,y+38,28,g[2],'left');tx(c,S.rec.length?g[4]:'?',1064,y+38,30,WH,'right');ln(c,GX,base,GX+GW,base,'#48566a',2);
+      tx(c,'4',GX-22,base-132,20,GR);tx(c,'0',GX-22,base+6,20,GR);
+      S.rec.forEach(function(r){dot(c,GX+(r+1)/2*GW,base-g[3](r)*34,9,g[2])});
+      if(S.cmp)path(c,200,function(p){return[GX+p*GW,base-g[3](p*2-1)*34]},g[2],3);
+      c.setLineDash([6,8]);ln(c,px,y+52,px,base,WH,2);c.setLineDash([]);dot(c,px,base,9,WH)});
+    pnl(c,30,540,1060,208,'#05070a');tx(c,'두 틈 실험처럼 쌓인 점 (모의)',56,576,24,LG,'left');
+    if(S.cmp){var n=Math.min(EXP7.length,Math.floor((t-S.cmp)*500));for(var i=0;i<n;i++)dot(c,GX+(EXP7[i][0]+1)/2*GW,592+EXP7[i][1]*140,2.5,WH)}
+    else tx(c,S.rec.length>=6?'[실험 결과와 겹치기]를 눌러요':(S.msg||'기록한 곳 '+S.rec.length+' / 6'),560,660,28,GR);
+    note(c,'틈 하나의 퍼짐을 뺀 단순 모형')},
+  done:function(S){return S.cmp}});
+
+/* 7-8 · 점은 어디로 */
+var V8=[4,3.4,2,.6,0,.6,2,3.4];
+lab('sc-qk8',{init:function(){return {sep:0,sum:0}},
+  act:function(a,S,t){if(!S[a])S[a]=t||.01},
+  draw:function(c,S,t){
+    [['sep','따로 제곱해 더하기',30,BL,V8.map(function(){return 2})],['sum','더해서 제곱하기',394,OR,V8]].forEach(function(r){var y=r[2],on=S[r[0]],base=y+276;pnl(c,30,y,1060,350,on?'#12253a':'#0f1824');tx(c,r[1],56,y+44,30,on?r[3]:GR,'left');
+      ln(c,60,base,690,base,'#48566a',2);
+      var p=on?Math.min(1,(t-on)/1.2):0;
+      r[4].forEach(function(v,i){var x=70+i*77;if(on){box(c,x,base-v*44*p,56,v*44*p,r[3],4);tx(c,String(v),x+28,base-v*44*p-12,24,WH)}else tx(c,'?',x+28,base-60,34,GR);tx(c,(i+1)+'',x+28,base+34,20,GR)});
+      tx(c,'8곳의 합',900,y+120,26,LG);tx(c,on&&p>=1?'16':'?',900,y+220,90,on&&p>=1?YE:GR)});
+    note(c,'줄무늬 한 마디를 8곳으로 나눈 값 (소수 첫째 자리까지)')},
+  done:function(S){return S.sep&&S.sum}});
+
+/* 7-9 · 단서 */
+var F9=(function(){var a=[],b=[],i;for(i=0;i<700;i++){a.push([sample(fr),Math.random()]);b.push([sample(E7),Math.random()])}return{no:a,yes:b}})();
+lab('sc-qk9',{init:function(){return {no:0,yes:0}},
+  act:function(a,S,t){if(!S[a])S[a]=t||.01},
+  draw:function(c,S,t){
+    [['no','단서 없음','먼저 더하고 → 제곱',30,GN],['yes','어느 길인지 단서 남음','따로 제곱하고 → 더하기',394,OR]].forEach(function(r){var y=r[3],on=S[r[0]];pnl(c,30,y,1060,350,on?'#12253a':'#0f1824');tx(c,r[1],56,y+44,30,on?r[4]:GR,'left');tx(c,on?r[2]:'?',1064,y+44,30,on?WH:GR,'right');
+      box(c,60,y+70,1000,250,'#05070a');
+      if(on){var n=Math.min(700,Math.floor((t-on)*300)),l=F9[r[0]];for(var i=0;i<n;i++)dot(c,560+l[i][0]*490,y+82+l[i][1]*120,2.8,WH);bins(c,l.slice(0,n).map(function(d){return d[0]}),70,y+314,980,100,60,YE,Math.max(1,n/16))}
+      else tx(c,'?',560,y+215,56,GR)});
+    note(c,'모의실험')},
+  done:function(S){return S.no&&S.yes}});
+
+/* 내 말로 설명 */
+lab('sc-qm3',{init:function(){return {a:0,b:0,c:0}},
+  act:function(a,S){S[a]=1},
+  draw:function(c,S,t){
+    tx(c,'두 틈을 열었는데 왜 어두운 곳이 생길까?',560,62,30,YE);
+    [['a','① 진폭','화면의 한 점에는 두 길에서','진폭이 하나씩 와요.'],['b','② 더한다','두 진폭을 먼저 더해요.','반대이면 더해서 0이 돼요.'],['c','③ 제곱','더한 값을 제곱한 것이 확률이에요.','0은 제곱해도 0이라 점이 안 찍혀요.']].forEach(function(r,k){var y=100+k*210,on=S[r[0]];pnl(c,40,y,1040,190,on?'#12253a':'#0f1824');
+      tx(c,r[1],64,y+52,32,on?BL:GR,'left');
+      if(on){tx(c,r[2],64,y+112,30,WH,'left');tx(c,r[3],64,y+156,30,WH,'left')}else tx(c,'내 말로 먼저 설명해 봐요',64,y+122,26,GR,'left')});
+    note(c,'예시와 내 말을 비교해 보세요')},
+  done:function(S){return S.a&&S.b&&S.c}});
+
+/* 확인 문제 그림 */
+function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var c=hi(sc.querySelector('canvas.qpic'),640,560);
+  function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'모형 그림',320,540,22,GR)}d();reg(id,{enter:d})}
+var QD=(function(){var l=[],i;for(i=0;i<500;i++)l.push([sample(fr),Math.random()]);return l})();
+qpic('sc-qq1',function(c){box(c,60,110,520,360,'#05070a');QD.forEach(function(d){dot(c,320+d[0]*250,125+d[1]*330,3,WH)});tx(c,'점이 쌓인 화면',320,60,30,LG)});
+qpic('sc-qq2',function(c){mid(c,70,180,500);wave(c,70,180,500,50,0,BL,5,0);mid(c,70,380,500);wave(c,70,380,500,50,.5,OR,5,0);tx(c,'진폭 1',320,100,28,BL);tx(c,'진폭 1',320,300,28,OR);tx(c,'두 흔들림',320,50,30,LG)});
+qpic('sc-qq3',function(c){box(c,60,150,520,300,'#05070a');QD.slice(0,40).forEach(function(d){dot(c,320+d[0]*250,165+d[1]*270,5,WH)});tx(c,'?',320,330,90,YE);tx(c,'다음 점은?',320,70,30,LG)});
+
+/* 표지: 점이 하나씩 찍힌다 (줄무늬가 뚜렷해지기 전에 지우고 다시) */
+var CV7=[];
+function cover(c,t){
+  var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0a0f1a');g.addColorStop(1,'#050608');c.fillStyle=g;c.fillRect(0,0,1920,1080);
+  box(c,1060,110,760,600,'#05070a',20);ringR(c,1060,110,760,600,'#2c3a4d');
+  var n=Math.floor((t*5)%70);while(CV7.length<70)CV7.push([sample(fr),Math.random()]);
+  for(var i=0;i<=n;i++){var x=1440+CV7[i][0]*350,y=140+CV7[i][1]*540;dot(c,x,y,6,WH);if(i===n){c.globalAlpha=1-(t*5)%1;ringC(c,x,y,10+30*((t*5)%1),YE,3);c.globalAlpha=1}}}
+/* 정리 카드 */
+var END=[
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var n=Math.floor((t*60)%300);QD.slice(0,n).forEach(function(d){dot(c,w/2+d[0]*200,30+d[1]*240,3,WH)})},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=(t*.25)%1;wave(c,30,60,412,26,0,BL,4,0);wave(c,30,140,412,26,p,OR,4,0);path(c,160,function(q){return[30+q*412,235-26*(Math.sin(TAU*q*3)+Math.sin(TAU*(q*3-p)))]},YE,5)},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var k=Math.floor(t/1.5)%3;tx(c,'1 + 1',w/2,75,44,k===0?YE:GR);tx(c,'= 2',w/2,145,44,k===1?YE:GR);tx(c,'2 × 2 = 4',w/2,235,54,k===2?YE:GR)}];
+(function(){
+  function anim(id,fn){var rf=0,t0=0;function lp(ts){if(!t0)t0=ts;fn((ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var cc=hi(document.getElementById('coverCv'),1920,1080);anim('sc-cover',function(t){cover(cc,t)});
+  var ec=$$('#sc-end canvas.endc'),cs=ec.map(function(e){return hi(e,472,300)});
+  anim('sc-end',function(t){cs.forEach(function(c,i){END[i](c,472,300,t)})});
+})();
+/* 쉽게 보기 카드의 작은 움직임 */
+(function(){
+  var F={k2:function(c,t){for(var i=0;i<Math.floor(t*4)%12;i++)dot(c,20+(i*53%130),18+(i*31%56),5,WH)},
+    k3:function(c,t){[30,55,40,62,45,50].forEach(function(h,i){var v=(t%3)>1.5?48:h;box(c,16+i*24,80-v,18,v,BL,2)})},
+    k4:function(c,t){path(c,50,function(u){return[20+u*130,46-22*Math.sin(u*12-t*4)*(1+Math.cos(t))]},YE,3)},
+    k5:function(c,t){var y=46+26*Math.sin(t);ln(c,30,25,140,y,BL,3);ln(c,30,67,140,y,OR,3);dot(c,140,y,6,YE)},
+    k6:function(c,t){var s=(t%3)>1.5?2:1;box(c,55,80-s*32,s*32,s*32,OR,2)},
+    k7:function(c,t){tx(c,(t%3)>1.5?'(1+1)²':'1²+1²',85,58,34,YE)},
+    k8:function(c,t){var b=(t%3)>1.5;for(var i=0;i<4;i++){var v=b?(i%2?0:60):30;box(c,30+i*32,80-v,24,v,OR,2)}},
+    k9:function(c,t){var y=(t%3)>1.5;for(var i=0;i<60;i++){var u=(i*37%60)/60*2-1;if(y||P2(u)>.4)dot(c,85+u*70,18+(i*23%56),3,WH)}}};
+  Object.keys(F).forEach(function(k){TIPFX1['sc-q'+k]=F[k]});
+})();
+
+}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script type="module" src="../ink.js?v=20261211t3"></script>
+<script type="module" src="../ui-fix.js?v=20261211t3"></script>
+<script type="module" src="../endfx.js?v=20261211s8"></script>
+<script>window.__bigtext=1 /* 양자역학 화면은 글자 크기를 장면에서 직접 정해요: 수업 연결이 부르는 글자 키우기(bigtext.js)는 끔 */</script>
+<script type="module" src="../live-tv.js?v=20261224h1"></script>
+</body>
+</html>

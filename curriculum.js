@@ -488,6 +488,7 @@ export const UNITS = [
       { id: 'quantum-4', n: 4, title: '빛은 물결일까, 알갱이일까?', std: [], page: 'lesson4.html' },
       { id: 'quantum-5', n: 5, title: '전자도 물결일까?', std: [], page: 'lesson5.html' },
       { id: 'quantum-6', n: 6, title: '어느 틈으로 갔을까?', std: [], page: 'lesson6.html' },
+      { id: 'quantum-7', n: 7, title: '다음 점은 어디에 찍힐까?', std: [], page: 'lesson7.html' },
       { id: 'quantum-10', n: 10, title: '빛과 편광', std: [], page: 'lesson10.html' },
       { id: 'quantum-11', n: 11, title: '중첩', std: [], page: 'lesson11.html' },
       { id: 'quantum-12', n: 12, title: '재면 어떻게 될까?', std: [], page: 'lesson12.html' },
