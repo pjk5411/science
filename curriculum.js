@@ -482,6 +482,7 @@ export const UNITS = [
       { id: 'repro-7', n: 7, title: '수정란이 개체가 되는 과정', std: ['9과21-03'], page: 'lesson7.html' },
       { id: 'repro-8', n: 8, title: '멘델의 유전 실험', std: ['9과21-04'], page: 'lesson8.html' },
       { id: 'repro-9', n: 9, title: '멘델의 유전 원리 (1)', std: ['9과21-04'], page: 'lesson9.html' },
+      { id: 'repro-10', n: 10, title: '멘델의 유전 원리 (2)', std: ['9과21-04'], page: 'lesson10.html' },
     ],
   },
   {

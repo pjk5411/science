@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231i1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231j1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1286,6 +1286,7 @@ const rp5Sim = (make, hint) => rxSim(5, make, hint, () => loadRp(3).then(() => l
 const rp6Sim = (make, hint) => rxSim(6, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => loadRp(6)).then(() => window.RP6));
 const rp8Sim = (make, hint) => rxSim(8, make, hint, () => loadRp(3).then(() => loadRp(8)).then(() => window.RP8));
 const rp9Sim = (make, hint) => rxSim(9, make, hint, () => loadRp(3).then(() => loadRp(8)).then(() => loadRp(9)).then(() => window.RP9));
+const rp10Sim = (make, hint) => rxSim(10, make, hint, () => loadRp(3).then(() => loadRp(8)).then(() => loadRp(10)).then(() => window.RP10));
 const rp7Sim = (make, hint) => rxSim(7, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => loadRp(7)).then(() => window.RP7));
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
 const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
@@ -1306,6 +1307,9 @@ export const SIMS = {
   'sim-rp-split': rp9Sim('createSplit', '완두를 고르고 상동염색체를 하나씩 끌어 생식세포 ㉠, ㉡에 담아요. 세 완두를 모두 해요.'),
   'sim-rp-square': rp9Sim('createSquare', '자손의 유전자형 카드를 끌어 빈칸을 채워요. 두 가지 교배를 모두 해요.'),
   'sim-rp-chip': rp9Sim('createChip', '[칩 던지기]를 5회 누른 뒤 [학급 결과 100번 더 모으기]를 눌러 비교해요.'),
+  'sim-rp-four': rp10Sim('createFour', '긴 염색체 쌍과 짧은 염색체 쌍에서 하나씩 끌어 생식세포에 담아요. 서로 다른 조합을 모두 만들어요.'),
+  'sim-rp-table': rp10Sim('createTable', '빈칸을 눌러 자손을 만든 뒤, 모양만 · 색만 · 두 가지 함께 세어 봐요.'),
+  'sim-rp-pet': rp10Sim('createPet', '[나무 막대 뽑기]를 누르고 자손의 털 길이와 털 색을 골라요. 4번 해요.'),
   'sim-rp-cleave': rp7Sim('createCleave', '노란 손잡이를 끌어 수정란과 몸을 구성하는 세포를 함께 분열시켜요. 1번, 2번, 3번에서 [지금 모습 적기]를 눌러요.'),
   'sim-rp-path': rp7Sim('createPath', '난소에서 나온 난자를 끌어 수란관을 따라 자궁 안쪽 벽까지 가요.'),
   'sim-rp-prep': rpSim(4, 'createPrep', '보안경과 장갑을 착용하고, 지금 필요한 것을 그림으로 끌어 현미경 표본을 만들어요.'),
