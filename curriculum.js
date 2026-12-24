@@ -421,6 +421,7 @@ export const UNITS = [
     lessons: [
       { id: 'motion-1', n: 1, title: '속력이 일정한 물체의 운동', std: ['9과19-01'], page: 'lesson1.html' },
       { id: 'motion-2', n: 2, title: '속력이 변하는 물체의 운동', std: ['9과19-01'], page: 'lesson2.html' },
+      { id: 'motion-3', n: 3, title: '자유 낙하 하는 물체의 운동', std: ['9과19-02'], page: 'lesson3.html' },
     ],
   },
   {
