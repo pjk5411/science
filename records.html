@@ -85,7 +85,7 @@ details summary{cursor:pointer;padding:4px 0}
 import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, updateDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261210d';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf, dirOf } from './curriculum.js?v=20261225j1';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, UNITS, lessonOf, dirOf } from './curriculum.js?v=20261225k1';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -390,7 +390,7 @@ function factList(P) {
     else F.push({ id, html: esc(t) + ' : ' + esc(c), sent: sc ? (sc.ok === sc.total ? t + '을(를) 모두 맞힘.' : '') : x.correct === true ? t + '을(를) 맞힘.' : '', def: false });
   });
   P.q.forEach((q) => F.push({ id: 'q:' + q.sess + ':' + ms(q.at), html: '질문' + (q.sceneTitle ? ' (' + esc(q.sceneTitle.replace(/^\d+\s·\s/, '')) + ')' : '') + ' : 「' + esc(q.text) + '」', sent: '수업 중 ' + String(q.text).trim().replace(/[?？.!]+$/, '') + '라는 질문을 함.', def: goodQ(q.text) }));
-  F.forEach((f) => { if (!f.std) { const it = f.id.split('|')[1]; f.std = f.id.startsWith('q:') ? [] : stdOf(P.l, it === 'oxdiff' ? 'ox-post' : it); } });
+  F.forEach((f) => { f.l = P.l; if (!f.std) { const it = f.id.split('|')[1]; f.std = f.id.startsWith('q:') ? [] : stdOf(P.l, it === 'oxdiff' ? 'ox-post' : it); } });
   return F;
 }
 /* 나이스에 넣기 전에: 넣을 수 없는 기호 빼기 · 조사 고르기 */
@@ -485,7 +485,8 @@ function promptRules(limit) {
 }
 function promptData(facts, memo) {
   const codes = [...new Set(facts.flatMap((f) => f.std || []))].sort();
-  let t = '[과목 · 단원] 과학 · 힘의 작용\n[관련 성취기준]\n' + codes.map((c) => '- [' + c + '] ' + STANDARDS[c]).join('\n') + '\n';
+  const units = UNITS.filter((u) => u.lessons.some((l) => facts.some((f) => f.l === l.id))).map((u) => u.title);
+  let t = '[과목 · 단원] 과학' + (units.length ? ' · ' + units.join(', ') : '') + '\n[관련 성취기준]\n' + codes.map((c) => '- [' + c + '] ' + STANDARDS[c]).join('\n') + '\n';
   ['std', 'part', 'grow'].forEach((a) => { const L = facts.filter((f) => f.ax === a); if (L.length) t += '[' + AX[a] + ' 근거]\n' + L.map((f) => '- ' + plainTxt(f.html).replace(/\s+/g, ' ').trim()).join('\n') + '\n'; });
   if (memo) t += '[교사 관찰 메모]\n- ' + memo.trim() + '\n';
   return t;
