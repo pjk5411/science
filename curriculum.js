@@ -461,6 +461,7 @@ export const UNITS = [
     lessons: [
       { id: 'quantum-1', n: 1, title: '(옛) 양자역학이 왜 나왔나', std: [], page: 'lesson1.html' },
       { id: 'quantum-4', n: 4, title: '빛은 물결일까, 알갱이일까?', std: [], page: 'lesson4.html' },
+      { id: 'quantum-5', n: 5, title: '전자도 물결일까?', std: [], page: 'lesson5.html' },
       { id: 'quantum-10', n: 10, title: '빛과 편광', std: [], page: 'lesson10.html' },
       { id: 'quantum-11', n: 11, title: '중첩', std: [], page: 'lesson11.html' },
       { id: 'quantum-12', n: 12, title: '재면 어떻게 될까?', std: [], page: 'lesson12.html' },
