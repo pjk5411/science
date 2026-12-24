@@ -461,7 +461,7 @@ export const UNITS = [
     id: 'quantum', grade: 0, course: '특별', no: 0, title: '양자역학', area: '운동과 에너지', dir: 'quantum/',
     standards: [],
     lessons: [
-      { id: 'quantum-1', n: 1, title: '(옛) 양자역학이 왜 나왔나', std: [], page: 'lesson1.html' },
+      { id: 'quantum-1', n: 1, title: '뜨거운 쇠는 왜 색이 변할까?', std: [], page: 'lesson1.html' },
       { id: 'quantum-4', n: 4, title: '빛은 물결일까, 알갱이일까?', std: [], page: 'lesson4.html' },
       { id: 'quantum-5', n: 5, title: '전자도 물결일까?', std: [], page: 'lesson5.html' },
       { id: 'quantum-6', n: 6, title: '어느 틈으로 갔을까?', std: [], page: 'lesson6.html' },
