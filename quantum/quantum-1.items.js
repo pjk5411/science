@@ -5,9 +5,9 @@ import { makeGrade, makeScore } from '../items-core.js?v=20261203a';
 export const LESSON_ID = 'quantum-1';
 export const LESSON_TITLE = '양자역학 1차시 · 뜨거운 쇠는 왜 색이 변할까?';
 export const ITEMS = {
-  'q-mode': { type: 'choice', title: '확인 문제 · 정상파', guide: '양 끝을 고정한 줄의 정상파는?', choices: ['① 아무 모양이나 모두 정상파이다.', '② 양 끝이 움직이지 않는, 번호 붙은 모양들이다.', '③ 한 가지 모양뿐이다.'], a: 1 },
-  'q-radius': { type: 'choice', title: '확인 문제 · 모드 세기', guide: '팽팽한 막: 큰 반지름을 2배로 하면 모드는 대략?', choices: ['① 2배', '② 4배', '③ 8배'], a: 1 },
-  'q-avg': { type: 'choice', title: '확인 문제 · 열평형', guide: '열평형에서 「평균 에너지가 같다」의 뜻은?', choices: ['① 모든 입자의 에너지가 같다.', '② 무거운 입자의 에너지가 더 크다.', '③ 평균은 같고 입자마다는 다르다.'], a: 2 },
+  'q-mode': { type: 'choice', title: '확인 문제 · 정상파', guide: '양 끝을 고정한 줄의 정상파는?', choices: ['① 아무 모양', '② 번호를 붙일 수 있는 정해진 모양', '③ 한 가지 모양'], a: 1 },
+  'q-count': { type: 'choice', title: '확인 문제 · 방식의 수', guide: '상자 속 빛, 높은 칸일수록 방식의 수는?', choices: ['① 적어진다', '② 같다', '③ 훨씬 많아진다'], a: 2 },
+  'q-avg': { type: 'choice', title: '확인 문제 · 평균 에너지', guide: '「평균 에너지가 같다」의 뜻은?', choices: ['① 늘 모두 똑같다', '② 높은 진동수가 더 크다', '③ 순간은 달라도 평균은 같다'], a: 2 },
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);
