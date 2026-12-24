@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261227a1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261228a1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1283,6 +1283,9 @@ export const SIMS = {
   'sim-se-domino': seSim(6, 'createDomino', '[자극 주기]를 눌러요. 넘어진 채로 또 눌러 보고, 다시 세워 도미노를 빼거나 반대쪽을 건드려 봐요.'),
   'sim-se-nerve': seSim(7, 'createRoute', '자극을 고르고 [자극 주기]를 눌러요. 길의 한 곳을 막고 다시 해서 비교해요. 네 가지 넘게 해요.'),
   'sim-se-brain': seSim(7, 'createMatch', '반응 카드를 뇌·척수 그림의 알맞은 이름표에 끌어 놓아요.'),
+  'sim-se-knee': seSim(8, 'createKnee', '고무망치를 (가)나 (나)에 끌어 대고 걸린 시간을 봐요. 두 곳 모두 세 번씩 해요.'),
+  'sim-se-way': seSim(8, 'createWay', '위에서 반응을 고르고, 노란 신호를 다음으로 지나갈 곳에 끌어요. 세 가지 모두 해요.'),
+  'sim-se-react': seSim(8, 'createSort', '반응 카드를 「의식적 반응」과 「무조건반사」 상자에 끌어 넣어요.'),
   'sim-se-stim': seSim(5, 'createStim', '위의 물건을 피부 위로 끌어다 놓고 어느 곳(가~마)이 밝아지는지 봐요. 세 가지 넘게 해요.'),
   'sim-se-two': seSim(5, 'createTwo', '자 위의 면봉을 끌어 1·2·3 cm로 맞추고, 손의 점선 동그라미를 눌러 대 봐요. 네 가지 넘게 해요.'),
   'sim-se-water': seSim(5, 'createWater', '손 ㉠은 20 ℃, 손 ㉡은 40 ℃ 물에 끌어 넣었다가 두 손을 30 ℃ 물로 옮겨요.'),

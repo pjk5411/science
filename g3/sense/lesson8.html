@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>자극과 반응 8차시 · 여러 가지 반응</title>
+<meta name="lesson" content="sense-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 자극과 반응 단원 8차시 · g3/sense/tools/build_sense.py 가 만든 파일이에요. 고칠 때는 g3/sense/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 8차시 여러 가지 반응">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅴ. 자극과 반응 · 8차시</div>
+    <div style="font-size:112px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">여러 가지 반응</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">뜨거운 것에 손이 닿으면, 왜 자신도 모르게 손을 뗄까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">뜨거운 냄비에 손이 닿은 적이 있나요? 손을 떼야겠다고 생각하기도 전에 손이 먼저 움직였을 거예요. 생각해서 움직일 때와 무엇이 다를까요?</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">자신도 모르게 손을 떼는 반응이 일어날 때, 자극은 뇌로 전달되지 않는다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">무릎뼈 아래를 치면 다리가 들리는 반응은 대뇌의 판단을 거치지 않는다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">우리 몸의 모든 반응은 대뇌가 명령해야 일어난다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">날아오는 공을 보고 방망이를 휘두르는 것은 대뇌의 판단을 거친 반응이다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">생각해서 하는 반응과 자신도 모르게 일어나는 반응은 무엇이 다를까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">두 반응의 경로를 구별하여 말할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">반응 속도의 차이를 경로와 관련지어 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 생각해서 하는 반응과 자신도 모르게 일어나는 반응은 무엇이 다를까? (1단계) 첫째, 두 반응의 경로를 구별하여 말할 수 있다. (2단계) 둘째, 반응 속도의 차이를 경로와 관련지어 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+
+<section class="scene s-dark" id="sc-look" data-title="8 · 도입 · 손이 먼저 움직인 순간" data-sec="8">
+  <div class="head"><div class="tag">8 도입</div><h1>이럴 때 몸은 어떻게 반응할까?</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ffd60a">① 컵에 물 따르기</b> 컵을 보고, 생각하면서 주전자를 기울여요.</div></div>
+    <div class="card st" data-s="2" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#ff9d8f">② 뜨거운 것에 닿기</b> 자신도 모르게 손을 떼요.</div></div>
+    <div class="card st" data-s="3" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#9fd3ff">③ 눈부신 빛</b> 빛이 밝아지면 동공이 저절로 작아져요.</div></div>
+    <div class="card st" data-s="4" style="padding:12px 22px"><div style="font-size:29px;line-height:1.4"><b style="color:#7cf29a">④ 질문</b> 생각해서 움직일 때와 어떤 점이 다를까?</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 생각해서 하는 반응. (2단계)(3단계) 자신도 모르게 일어나는 반응. (4단계) 질문. 비슷한 경험을 말하게 해요. 두 반응의 이름은 실험 뒤에 알려 줘요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="8 · 예상하기 · 어떻게 될까" data-sec="8" data-push="predict-sense8">
+  <div class="head"><div class="tag">8 여러 가지 반응 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">무릎에 고무망치를 대거나 칠 때, 다리가 더 빨리 올라오는 것은?</span><span class="qa acc" style="font-size:34px">무릎뼈 아래를 칠 때</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">뜨거운 것에서 자신도 모르게 손을 뗄 때, 명령을 내리는 곳은?</span><span class="qa acc" style="font-size:40px">척수</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">이때 ‘뜨겁다’는 것을 느낄 수 있을까?</span><span class="qa acc" style="font-size:34px">느낄 수 있다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. A는 무릎 실험에서, B와 C는 신호의 길에서 확인해요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-knee" data-title="8 · 탐구 · 다리가 올라올 때까지" data-sec="8" data-push="sim-knee">
+  <div class="head"><div class="tag">8 탐구</div><h1>어느 쪽 다리가 더 빨리 올라올까?</h1></div>
+  <canvas id="knCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>고무망치</b>를 끌어 (가)나 (나)에 대요.<br>② 걸린 <b>시간</b>을 5번까지 재요.<br>③ 평균을 비교하고 느낌의 차이를 말해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="knRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="knClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="knLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">(가)와 (나)의 걸린 시간이 다른 까닭은 무엇일까요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: (가)는 닿는 것을 느낀 다음에 무엇을 해야 할까요?</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">교실에서 할 때는 다리가 바닥에 닿지 않게 앉고, 고무망치로 너무 세게 치거나 다른 곳을 치지 않아요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지도서 탐구예요. 예상한 것을 떠올리게 하고, (가)와 (나)를 번갈아 재요. 교실에서 실제로 할 때는 안전 주의를 먼저 말해요. 값은 예시이고 사람과 재는 방법에 따라 달라요.</div>
+</section>
+
+<section class="scene s-dark" id="sc-c1" data-title="8 · 개념 · 두 가지 반응" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>두 반응은 무엇이 다를까?</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#9fd3ff">① (가)처럼</b> 대뇌의 판단 과정을 거쳐 자신의 의지에 따라 일어나는 반응을 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">1</i><b class="ans">의식적 반응</b></span>이라고</span> 해요.</div></div>
+    <div class="card st" data-s="2" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#ff9d8f">② (나)처럼</b> 대뇌의 판단 과정을 거치지 않고 자신의 의지와 관계없이 일어나는 반응을 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">2</i><b class="ans">무조건반사</b></span>라고</span> 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#ffd60a">③ 무릎반사</b> (나)처럼 무릎뼈 아래를 치면 다리가 저절로 들리는 반응이에요.</div></div>
+    <div class="card st" data-s="4" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#7cf29a">④ 빠르기</b> (나)의 반응이 (가)의 반응보다 빨리 일어나요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 빈칸 ①. (2단계) 빈칸 ②. (3단계) 무릎반사. (4단계) 빠르기의 차이를 확인하고, 까닭은 신호의 길에서 알아봐요.</div>
+</section>
+
+<section class="scene s-dark" id="sc-way" data-title="8 · 탐구 · 신호의 길 만들기" data-sec="8" data-push="sim-way">
+  <div class="head"><div class="tag">8 탐구</div><h1>신호는 어떤 곳을 차례로 지나갈까?</h1></div>
+  <canvas id="wyCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 위에서 <b>반응</b>을 골라요.<br>② 노란 신호를 <b>다음 곳</b>에 끌어 놓아요.<br>③ 세 가지 길의 길이를 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="wyRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="wyClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="wyLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">가장 긴 길은 어느 것인가요? 반응 속도와 어떤 관계가 있을까요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 느끼고 판단하는 반응은 대뇌를 거쳐 다시 내려와요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">단순하게 나타낸 모형이에요. 감각신경과 운동신경은 한 다발로 지나가기도 해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">길을 끌기 전에 모둠에서 먼저 말하게 해요. 길이 이어지면 신호가 같은 빠르기로 지나가므로 긴 길이 더 오래 걸리는 것을 비교해요.</div>
+</section>
+
+<section class="scene s-dark" id="sc-c2" data-title="8 · 개념 · 반응 경로" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>반응 경로는 어떻게 다를까?</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:6px">
+    <div class="card st" data-s="1" style="padding:5px 20px"><div style="font-size:27px;line-height:1.4"><b style="color:#9fd3ff">① 느끼고 들기</b> 자극이 감각신경을 통해 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">3</i><b class="ans">척수</b></span>를</span> 거쳐 대뇌로 전달돼요.</div></div>
+    <div class="card st" data-s="2" style="padding:5px 20px"><div style="font-size:27px;line-height:1.4"><b style="color:#ffd60a">② 판단과 명령</b> 대뇌에서 판단하여 내린 명령이 척수를 지나 운동신경을 거쳐 다리로 전달돼요.</div></div>
+    <div class="card st" data-s="3" style="padding:5px 20px"><div style="font-size:27px;line-height:1.4"><b style="color:#ff9d8f">③ 무릎반사</b> 감각신경으로 전달된 자극에 대해 척수에서 바로 운동신경을 통해 다리로 신호를 보내요.</div></div>
+    <div class="card st" data-s="4" style="padding:5px 20px"><div style="font-size:27px;line-height:1.4"><b style="color:#c9b6ff">④ 느낌은?</b> 이때도 자극은 대뇌로 전달되어, 망치가 닿은 것을 알 수 있어요.</div></div>
+    <div class="card st" data-s="5" style="padding:5px 20px"><div style="font-size:27px;line-height:1.4"><b style="color:#7cf29a">⑤ 빠른 까닭</b> 대뇌의 판단을 거치지 않아 경로가 짧고 단순해요.</div></div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 빈칸 ③. (2단계) 내려오는 길. (3단계) 무릎반사의 길. (4단계) 무조건반사일 때 자극이 대뇌로 가지 않는다고 생각하기 쉬워요. (5단계) 속도 차이의 까닭을 학생 말로 다시 말하게 해요.</div>
+</section>
+
+<section class="scene s-dark" id="sc-sort" data-title="8 · 탐구 · 반응 카드 나누기" data-sec="8" data-push="sim-react">
+  <div class="head"><div class="tag">8 탐구</div><h1>대뇌의 판단을 거칠까, 거치지 않을까?</h1></div>
+  <canvas id="stCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>반응 카드</b>를 읽어요.<br>② 알맞은 <b>상자</b>에 끌어 넣어요.<br>③ 왜 그렇게 나눴는지 모둠에서 말해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="stRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="stClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="stLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">카드에 없는 예를 하나씩 더 말해 봐요.</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 하지 않기로 마음먹을 수 있는 반응인지 생각해 봐요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">한 사람의 한 가지 행동에도 여러 반응이 함께 일어날 수 있어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지도서의 예시를 카드로 만들었어요. 놓기 전에 모둠에서 먼저 정하게 해요. 흔들리는 배에서 손잡이를 잡는 것은 의식적 반응이에요.</div>
+</section>
+
+<section class="scene s-dark" id="sc-c3" data-title="8 · 개념 · 무조건반사의 중추" data-sec="8">
+  <div class="head"><div class="tag">8 개념</div><h1>무조건반사의 명령은 어디에서 내릴까?</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#ffd9a0">① 척수</b> 무릎반사, 뜨겁거나 날카로운 것에 닿아 몸을 움츠리는 반응을 조절해요.</div></div>
+    <div class="card st" data-s="2" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#9fd3ff">② 재채기·침 분비</b> 이런 반응은 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">4</i><b class="ans">숨골</b></span>이</span> 조절해요.</div></div>
+    <div class="card st" data-s="3" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#7cf29a">③ 동공의 크기 변화</b> 밝기에 따라 동공의 크기가 변하는 반응은 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">5</i><b class="ans">중간뇌</b></span>가</span> 조절해요.</div></div>
+    <div class="card st" data-s="4" style="padding:7px 20px"><div style="font-size:28px;line-height:1.4"><b style="color:#ff9d8f">④ 좋은 점</b> 빠르게 일어나서 위험한 상황에서 우리 몸을 보호해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">뇌를 세로로 잘라 앞쪽이 왼쪽이 되게 그린 모형이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 척수. (2단계) 빈칸 ④. (3단계) 빈칸 ⑤. 지난 시간의 뇌 그림을 떠올리게 해요. (4단계) 몸을 보호한 경험을 말하게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-kind ============ -->
+<section class="scene s-dark" id="sc-q-kind" data-title="8 · 문제로 확인하기 · 두 반응의 구별" data-sec="8" data-push="q-kind">
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 것일까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">다음 중 무조건반사는?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 친구가 부르는 소리를 듣고 뒤를 돌아본다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 팔에 앉은 모기를 보고 손으로 쫓는다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 밝은 빛을 보자 동공이 작아진다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 신호등의 초록불을 보고 길을 건넌다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">동공의 크기가 변하는 반응은 대뇌의 판단을 거치지 않아요. 나머지는 대뇌의 판단을 거치는 의식적 반응이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">나머지 세 가지에서 대뇌가 무엇을 판단하는지 말하게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-way ============ -->
+<section class="scene s-dark" id="sc-q-way" data-title="8 · 문제로 확인하기 · 반응 경로" data-sec="8" data-push="q-way">
+  <div class="head"><div class="tag">확인 문제</div><h1>알맞은 경로는?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">뜨거운 것에 닿아 자신도 모르게 손을 뗄 때, 반응이 일어나는 경로는?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 감각기관 → 감각신경 → 대뇌 → 운동신경 → 근육<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 감각기관 → 감각신경 → 척수 → 운동신경 → 근육<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 감각기관 → 운동신경 → 척수 → 감각신경 → 근육<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 감각기관 → 감각신경 → 척수 → 대뇌 → 척수 → 운동신경 → 근육<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">척수에서 바로 운동신경으로 신호를 보내요. ④는 대뇌의 판단을 거치는 경로예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">④와 ②의 다른 곳을 짚게 해요. 이때도 자극은 대뇌에 전달돼요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-why ============ -->
+<section class="scene s-dark" id="sc-q-why" data-title="8 · 문제로 확인하기 · 반응 속도" data-sec="8" data-push="q-why" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>까닭은?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">무릎반사가 닿는 것을 느끼고 다리를 드는 반응보다 빠른 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 신호가 신경을 지나지 않기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 대뇌의 판단을 거치지 않아 경로가 짧기 때문이다.<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 자극이 대뇌로 전혀 전달되지 않기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 근육이 스스로 판단하기 때문이다.<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">경로가 짧고 단순해서 빠르게 일어나요. 자극은 대뇌에도 전달되지만, 반응은 대뇌의 판단을 기다리지 않아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">③을 고른 학생에게는 뜨거움을 느끼는지 물어봐요.</div>
+</section>
+
+
+<!-- ============ 게임 · 명령은 어디에서? ============ -->
+<section class="scene s-black" id="sc-game" data-title="8 · 게임 명령은 어디에서?" data-sec="8" data-tries="1,2,3" data-game="refx">
+  <div class="head"><div class="tag">8 여러 가지 반응 · 게임</div><h1><span class="mtag">GAME</span>명령은 어디에서?</h1></div>
+  <div class="abs nonav gm" data-game="refx" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 상황을 읽고, 「꾹 누르기」를 누른 채 조준선이 명령을 내리는 곳에 왔을 때 손을 떼요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="8 · 서술 · 도전" data-sec="8">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">수영 경기에서는 출발 신호가 울린 뒤 0.1초 안에 선수가 움직이면 부정 출발로 판단한다. 그 까닭을 자극에서 반응까지의 경로와 관련지어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">출발 신호를 듣고 움직이는 것은 의식적 반응이에요. 자극이 뇌로 전달되고, 대뇌의 판단과 명령이 근육까지 가는 데에는 시간이 걸려요. 그래서 0.1초 안에 움직이면 신호를 듣고 반응한 것으로 보지 않아요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">뜨거운 것에 손이 닿으면 손을 먼저 떼고, 그다음에 ‘뜨겁다’고 느끼는 것 같다. 그 까닭을 두 갈래 길로 설명해 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">손을 떼라는 명령은 척수에서 바로 운동신경으로 가요. 자극은 대뇌에도 전달되지만, 대뇌까지 가서 느끼는 길이 더 길어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">자신도 모르게 손을 떼는 반응이 일어날 때, 자극은 뇌로 전달되지 않는다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">무릎뼈 아래를 치면 다리가 들리는 반응은 대뇌의 판단을 거치지 않는다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">우리 몸의 모든 반응은 대뇌가 명령해야 일어난다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">날아오는 공을 보고 방망이를 휘두르는 것은 대뇌의 판단을 거친 반응이다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 두 반응</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 의식적 반응: 대뇌의 판단을 거침</div><div class="bl">• 무조건반사: 의지와 관계없음</div></div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 반응 경로</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 느끼고 들기: 척수 → 대뇌 → 척수</div><div class="bl">• 무릎반사: 척수에서 바로</div></div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 무조건반사</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div><div class="bl">• 척수·숨골·중간뇌</div><div class="bl">• 빨라서 몸을 보호</div></div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">키가 자라는 것처럼 오래 걸리는 몸의 변화는 무엇이 조절할까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 두 반응. (2단계) 반응 경로. (3단계) 무조건반사의 중추와 좋은 점. 다음 시간은 호르몬이에요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"8": "신경계를 통해 일어나는 여러 가지 반응"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   자극과 반응 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 자극과 반응 1차시 「눈의 구조와 보는 과정」 · 눈 그림과 실험 (전역 SE1)
+   SE1.eyeSide / eyeTop : 눈을 잘라 본 그림 (각막·홍채·동공·수정체·망막·황반·맹점·시각신경)
+   SE1.createBlind : 화면의 고양이가 사라지는 직접 실험
+   SE1.createPath  : 고양이를 끌어 빛의 길과 눈 안에 맺히는 상, 뇌까지의 전달 보기
+   SE1.createSpot  : 위에서 본 왼쪽 눈 · 고양이를 옆으로 끌어 상이 맺히는 곳 찾기
+   과학 약속
+   - 한 점에서 나온 빛은 동공의 여러 곳을 지나 눈 안의 한 점에 모인다. 상은 위아래·좌우가 거꾸로다.
+   - 빛은 각막과 수정체를 지나며 굴절된다. 눈에서 빛이 나가는 그림은 그리지 않는다.
+   - 망막의 시각세포가 빛을 받아들이고, 자극이 시각신경을 거쳐 뇌로 전달된다. 빛 자체가 뇌로 가지 않는다.
+   - 맹점은 시각신경이 모여 나가는 곳으로 시각세포가 없다. 황반에서 코 쪽으로 약 15° 떨어져 있다(폭 약 5°).
+   - 그림은 단순화한 모형이며 신호를 나타내는 노란 점은 알아보기 쉽게 크게·느리게 그렸다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  var BLIND = 15, HALF = 2.5, D2R = Math.PI / 180;
+  function T(c, s, x, y, col, px, al, wt, max) {
+    var p = px || 32, f = function () { c.font = (wt || 800) + ' ' + p + F; };
+    f(); if (max) while (p > 16 && c.measureText(s).width > max) { p--; f(); }
+    c.fillStyle = col || '#fff'; c.textAlign = al || 'center'; c.fillText(s, x, y);
+  }
+  function box(c, x, y, w, h, r, f, l, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = lw || 2; c.stroke(); } }
+  function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function lg(c, x0, y0, x1, y1, st) { var g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function rg(c, x, y, r0, r1, st) { var g = c.createRadialGradient(x, y, r0, x, y, r1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function pill(c, s, x, y, col, px) { c.font = '800 ' + px + F; var w = c.measureText(s).width + 28, z = parseFloat((/([\d.]+)px/.exec(c.font) || [0, px])[1]); box(c, x - w / 2, y - z * 1.04, w, z * 1.46, 12, 'rgba(5,10,18,.93)', col, 2); c.fillStyle = col; c.textAlign = 'center'; c.fillText(s, x, y); }
+  function poly(c, S) { c.beginPath(); S.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); }
+
+  /* ---------- 고양이 (앉은 모습, 앞에서) · 발 아래 가운데가 (x,y+50s), 높이 약 100s ---------- */
+  function cat(c, x, y, s, col) {
+    var body = col || '#e8953f', dark = '#9c5a1c', light = '#fbe3c2';
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
+    /* 꼬리 */
+    c.beginPath(); c.moveTo(20, 40); c.bezierCurveTo(48, 50, 56, 22, 42, 8); c.strokeStyle = dark; c.lineWidth = 12; c.stroke(); c.strokeStyle = body; c.lineWidth = 8; c.stroke();
+    /* 몸 */
+    c.beginPath(); c.moveTo(-14, -6); c.bezierCurveTo(-24, 8, -34, 30, -28, 44); c.bezierCurveTo(-22, 54, 22, 54, 28, 44); c.bezierCurveTo(34, 30, 24, 8, 14, -6); c.closePath(); c.fillStyle = body; c.fill(); c.strokeStyle = dark; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-9, 2); c.bezierCurveTo(-16, 22, -8, 34, 0, 36); c.bezierCurveTo(8, 34, 16, 22, 9, 2); c.closePath(); c.fillStyle = light; c.fill();
+    /* 앞발 */
+    [-10, 10].forEach(function (px) { c.beginPath(); c.moveTo(px - 6, 26); c.bezierCurveTo(px - 8, 40, px - 9, 50, px, 50); c.bezierCurveTo(px + 9, 50, px + 8, 40, px + 6, 26); c.fillStyle = body; c.fill(); c.strokeStyle = dark; c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.moveTo(px - 2.6, 45); c.lineTo(px - 2.6, 49); c.moveTo(px + 2.6, 45); c.lineTo(px + 2.6, 49); c.stroke(); });
+    /* 머리와 귀 */
+    c.beginPath(); c.moveTo(-24, -30); c.bezierCurveTo(-27, -44, -26, -54, -22, -55); c.bezierCurveTo(-18, -54, -11, -48, -8, -45); c.bezierCurveTo(-3, -46, 3, -46, 8, -45); c.bezierCurveTo(11, -48, 18, -54, 22, -55); c.bezierCurveTo(26, -54, 27, -44, 24, -30); c.bezierCurveTo(30, -14, 18, -1, 0, -1); c.bezierCurveTo(-18, -1, -30, -14, -24, -30); c.closePath(); c.fillStyle = body; c.fill(); c.strokeStyle = dark; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#f2a9a0'; [[-1], [1]].forEach(function (v) { var k = v[0]; c.beginPath(); c.moveTo(k * 21, -50); c.quadraticCurveTo(k * 23, -42, k * 21, -36); c.quadraticCurveTo(k * 16, -43, k * 12, -45); c.closePath(); c.fill(); });
+    c.strokeStyle = dark; c.lineWidth = 2.2; [-6, 0, 6].forEach(function (px) { c.beginPath(); c.moveTo(px, -44); c.lineTo(px * .7, -36); c.stroke(); });
+    c.beginPath(); c.ellipse(0, -13, 12, 9, 0, 0, TAU); c.fillStyle = light; c.fill();
+    [-10, 10].forEach(function (px) { c.beginPath(); c.ellipse(px, -24, 5.4, 6, 0, 0, TAU); c.fillStyle = '#c9e36a'; c.fill(); c.strokeStyle = '#3b2a12'; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.ellipse(px, -24, 1.8, 5, 0, 0, TAU); c.fillStyle = '#14100a'; c.fill(); dot(c, px - 1.6, -26.6, 1.5, '#fff'); });
+    c.beginPath(); c.moveTo(-3.4, -16); c.lineTo(3.4, -16); c.lineTo(0, -12.6); c.closePath(); c.fillStyle = '#b8574f'; c.fill();
+    c.strokeStyle = dark; c.lineWidth = 1.3; c.beginPath(); c.moveTo(0, -12.6); c.quadraticCurveTo(-3, -7, -7, -9); c.moveTo(0, -12.6); c.quadraticCurveTo(3, -7, 7, -9); c.stroke();
+    c.strokeStyle = 'rgba(90,60,30,.75)'; c.lineWidth = .9; [-1, 1].forEach(function (k) { [-15, -11, -7].forEach(function (yy, i) { c.beginPath(); c.moveTo(k * 9, yy); c.quadraticCurveTo(k * 22, yy - 3 + i * 2, k * 33, yy - 3 + i * 4); c.stroke(); }); });
+    c.restore();
+  }
+
+  /* ---------- 뇌 (옆모습, 가운데 (x,y), 폭 약 220s) ---------- */
+  function brain(c, x, y, s, on) {
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (on) { c.fillStyle = rg(c, 0, 0, 40, 170, [[0, 'rgba(255,214,10,.45)'], [1, 'rgba(255,214,10,0)']]); c.fillRect(-180, -170, 360, 340); }
+    /* 뇌줄기 · 소뇌 */
+    c.beginPath(); c.moveTo(14, 34); c.bezierCurveTo(30, 60, 30, 82, 40, 108); c.lineTo(62, 102); c.bezierCurveTo(54, 74, 60, 54, 56, 34); c.closePath(); c.fillStyle = '#c98b85'; c.fill(); c.strokeStyle = '#7c4440'; c.lineWidth = 2.5; c.stroke();
+    c.beginPath(); c.moveTo(50, 40); c.bezierCurveTo(64, 26, 112, 30, 104, 58); c.bezierCurveTo(98, 82, 58, 80, 48, 62); c.closePath(); c.fillStyle = '#d89a92'; c.fill(); c.stroke();
+    c.lineWidth = 1.6; [42, 50, 58, 66].forEach(function (yy) { c.beginPath(); c.moveTo(56, yy); c.quadraticCurveTo(78, yy + 8, 100, yy); c.stroke(); });
+    /* 대뇌 */
+    c.beginPath(); c.moveTo(-104, 8); c.bezierCurveTo(-116, -34, -80, -78, -30, -80); c.bezierCurveTo(10, -96, 72, -78, 90, -50); c.bezierCurveTo(118, -30, 120, 14, 96, 30); c.bezierCurveTo(80, 48, 46, 40, 30, 36); c.bezierCurveTo(14, 56, -34, 58, -50, 38); c.bezierCurveTo(-72, 40, -100, 30, -104, 8); c.closePath();
+    c.fillStyle = rg(c, -30, -40, 10, 170, [[0, '#f8c4bb'], [1, '#d58a84']]); c.fill(); c.strokeStyle = '#7c4440'; c.lineWidth = 3; c.stroke();
+    c.lineWidth = 2.4; [[-84, -28, -60, -46, -66, -12, -38, -20], [-40, -62, -22, -40, -48, -36, -26, -14], [0, -74, 16, -52, -12, -40, 8, -20], [42, -66, 34, -42, 62, -44, 50, -16], [84, -30, 62, -28, 88, -4, 62, 4], [-72, 12, -50, -6, -30, 18, -8, 0], [-34, 30, -16, 14, 6, 36, 22, 14], [22, -6, 40, 10, 46, -16, 70, 18]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); c.stroke(); });
+    c.restore();
+  }
+
+  /* ---------- 눈을 잘라 본 그림 ----------
+     로컬 좌표: 눈알 가운데 (0,0), 앞쪽이 −x. ns = 시각신경이 나가는 쪽(+1 아래 / −1 위) */
+  function geo(R, ns) {
+    var Rr = R * .885, Nx = -.42 * R;
+    function hit(ox, oy) { /* 물체점에서 수정체 뒤쪽 점(N)을 지나 망막에 닿는 곳 */
+      var dx = Nx - ox, dy = -oy, L = Math.hypot(dx, dy); dx /= L; dy /= L;
+      var b = Nx * dx, q = Nx * Nx - Rr * Rr, t = -b + Math.sqrt(b * b - q); return [Nx + t * dx, t * dy];
+    }
+    var fovea = [Rr, 0], disc = hit(Nx - 100 * Math.cos(BLIND * D2R), -ns * 100 * Math.sin(BLIND * D2R));
+    return { R: R, Rr: Rr, N: [Nx, 0], hit: hit, fovea: fovea, disc: disc, ns: ns, lensX: -.6 * R, irisX: -.73 * R };
+  }
+  function eyeSide(c, cx, cy, R, o) {
+    o = o || {}; var ns = o.ns || 1, G = geo(R, ns), k = R / 220, hi = o.hi || {};
+    /* o.lz(0~1): 수정체 두께(0 얇음 · 1 두꺼움). 주지 않으면 1차시 그림 그대로. 두꺼워지면 지름이 조금 줄고 섬모체 고리가 좁아지며 가는 끈이 느슨해진다 */
+    var lz = o.lz, has = lz != null, lf = has ? .095 + .085 * lz : .14, lb = has ? .14 + .12 * lz : .21, hh = has ? .375 - .045 * lz : .36, cs = has ? .05 * lz : 0;
+    function lensPath(x) { var q = hh / .36; c.beginPath(); c.moveTo(x, -hh * R); c.bezierCurveTo(x - lf * R, -.25 * q * R, x - lf * R, .25 * q * R, x, hh * R); c.bezierCurveTo(x + lb * R, .26 * q * R, x + lb * R, -.26 * q * R, x, -hh * R); c.closePath(); }
+    var da = Math.atan2(G.disc[1], G.disc[0]);
+    c.save(); c.translate(cx, cy); c.lineCap = 'round'; c.lineJoin = 'round';
+    /* 시각신경 (눈알 뒤에서 나감) */
+    var ox = Math.cos(da), oy = Math.sin(da), nl = o.nerve == null ? .62 : o.nerve;
+    var p0 = [ox * R * .97, oy * R * .97], p1 = [ox * R * (1 + nl * .55), oy * R * (1 + nl * .55)], p2 = [R * (1 + nl), oy * R * (1.05 + nl * .7)];
+    var nerve = []; for (var i = 0; i <= 24; i++) { var t = i / 24, u = 1 - t; nerve.push([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]); }
+    poly(c, nerve); c.lineCap = 'butt'; c.strokeStyle = '#8a6a2a'; c.lineWidth = .19 * R; c.stroke(); c.strokeStyle = '#efd68e'; c.lineWidth = .165 * R; c.stroke();
+    c.strokeStyle = 'rgba(150,110,40,.6)'; c.lineWidth = 1.6 * k; [-.052, -.018, .018, .052].forEach(function (off) { poly(c, nerve.map(function (p) { return [p[0] - oy * off * R, p[1] + ox * off * R]; })); c.stroke(); });
+    c.lineCap = 'round';
+    /* 각막 (앞으로 볼록한 투명한 막) */
+    var a0 = 2.62; var ex = Math.cos(a0) * R, ey = Math.sin(a0) * R;
+    c.beginPath(); c.moveTo(ex, -ey); c.bezierCurveTo(-1.16 * R, -.4 * R, -1.16 * R, .4 * R, ex, ey); c.lineTo(ex + .05 * R, ey - .03 * R); c.bezierCurveTo(-1.07 * R, .36 * R, -1.07 * R, -.36 * R, ex + .05 * R, -ey + .03 * R); c.closePath();
+    c.fillStyle = lg(c, -1.15 * R, 0, -.85 * R, 0, [[0, 'rgba(190,232,255,.95)'], [1, 'rgba(150,205,245,.7)']]); c.fill(); c.strokeStyle = '#d8f0ff'; c.lineWidth = 2.4 * k; c.stroke();
+    c.beginPath(); c.moveTo(ex + .05 * R, -ey + .03 * R); c.bezierCurveTo(-1.07 * R, -.36 * R, -1.07 * R, .36 * R, ex + .05 * R, ey - .03 * R); c.closePath(); c.fillStyle = 'rgba(150,215,250,.22)'; c.fill();
+    /* 공막 · 맥락막 · 망막 */
+    function ring(r, a, col) { c.beginPath(); c.arc(0, 0, r, -a, a); c.closePath(); c.fillStyle = col; c.fill(); }
+    c.beginPath(); c.arc(0, 0, R, -a0, a0); c.fillStyle = rg(c, 0, 0, R * .9, R, [[0, '#f6f1ea'], [1, '#d9cfc4']]); c.fill(); c.strokeStyle = '#94877c'; c.lineWidth = 2.4 * k; c.stroke();
+    c.beginPath(); c.arc(0, 0, R * .945, -a0 + .05, a0 - .05); c.fillStyle = '#5b2f2a'; c.fill();
+    c.beginPath(); c.arc(0, 0, R * .915, -2.3, 2.3); c.fillStyle = '#e98a6c'; c.fill();
+    c.beginPath(); c.arc(0, 0, R * .85, 0, TAU); c.fillStyle = rg(c, -.2 * R, -.25 * R, 10, R, [[0, '#2d5c7e'], [1, '#14324a']]); c.fill();
+    /* 앞방(각막과 홍채 사이) */
+    c.beginPath(); c.moveTo(ex + .05 * R, -ey + .03 * R); c.lineTo(G.irisX, -.46 * R); c.lineTo(G.irisX, .46 * R); c.lineTo(ex + .05 * R, ey - .03 * R); c.bezierCurveTo(-1.07 * R, .36 * R, -1.07 * R, -.36 * R, ex + .05 * R, -ey + .03 * R); c.fillStyle = '#245272'; c.fill();
+    /* 섬모체와 가는 끈 */
+    [-1, 1].forEach(function (s) {
+      c.strokeStyle = 'rgba(235,225,200,.75)'; c.lineWidth = 1.3 * k;
+      for (var i = 0; i < 5; i++) { var fx0 = -.63 * R + i * .016 * R, fy0 = s * (.56 - i * .012 - cs) * R, fx1 = G.lensX - .03 * R + i * .02 * R, fy1 = s * (hh - .005) * R; c.beginPath(); c.moveTo(fx0, fy0); if (cs) c.quadraticCurveTo((fx0 + fx1) / 2 + cs * .9 * R, (fy0 + fy1) / 2, fx1, fy1); else c.lineTo(fx1, fy1); c.stroke(); }
+      c.beginPath(); c.moveTo(ex + .04 * R, s * (ey - .02 * R)); c.quadraticCurveTo(-.55 * R, s * .72 * R, -.5 * R, s * (.66 - cs * .6) * R); c.quadraticCurveTo(-.56 * R, s * (.54 - cs) * R, -.68 * R, s * (.53 - cs) * R); c.closePath(); c.fillStyle = '#8c4f45'; c.fill();
+    });
+    /* 홍채 (가운데 빈 곳 = 동공) */
+    var ph = o.pupil || .17;
+    function irisDraw() {
+    [-1, 1].forEach(function (s) {
+      c.beginPath(); c.moveTo(ex + .03 * R, s * (ey - .03 * R)); c.quadraticCurveTo(-.8 * R, s * .36 * R, G.irisX - .045 * R, s * ph * R); c.quadraticCurveTo(G.irisX + .005 * R, s * (ph - .015) * R, G.irisX + .008 * R, s * (ph + .02) * R); c.quadraticCurveTo(-.7 * R, s * .38 * R, -.69 * R, s * .53 * R); c.closePath();
+      c.fillStyle = lg(c, 0, s * ph * R, 0, s * .5 * R, [[0, '#8a5526'], [1, '#5a3315']]); c.fill(); c.strokeStyle = '#c99560'; c.lineWidth = 1.5 * k; c.stroke();
+    });
+    }
+    irisDraw();
+    /* 수정체 (앞이 덜 볼록한 볼록 렌즈 모양) */
+    var lx = G.lensX;
+    lensPath(lx);
+    c.fillStyle = rg(c, lx - .02 * R, -.1 * R, 4, .42 * R, [[0, 'rgba(255,252,225,.96)'], [1, 'rgba(206,226,214,.85)']]); c.fill(); c.strokeStyle = '#f4f8dc'; c.lineWidth = 2 * k; c.stroke();
+    if (has) irisDraw();   /* 홍채는 수정체 앞에 있다 */
+    /* 황반(오목한 곳) · 맹점(시각신경이 나가는 곳) */
+    var Rr = G.Rr;
+    c.strokeStyle = '#f3c62c'; c.lineWidth = .055 * R; c.beginPath(); c.arc(0, 0, Rr, -.08, .08); c.stroke();
+    dot(c, Rr + .006 * R, 0, .016 * R, '#b97d10');
+    c.save(); c.rotate(da); box(c, R * .83, -.066 * R, .125 * R, .132 * R, .03 * R, '#efd68e'); c.strokeStyle = 'rgba(150,110,40,.7)'; c.lineWidth = 1.4 * k; [-.035, 0, .035].forEach(function (v) { c.beginPath(); c.moveTo(R * .84, v * R); c.lineTo(R * .99, v * R); c.stroke(); }); c.restore();
+    /* 강조 */
+    var glowStroke = function () { c.strokeStyle = 'rgba(255,214,10,.4)'; c.lineWidth = 16 * k; c.stroke(); c.strokeStyle = '#ffd60a'; c.lineWidth = 5 * k; c.stroke(); };
+    if (hi.cornea) { c.beginPath(); c.moveTo(ex, -ey); c.bezierCurveTo(-1.16 * R, -.4 * R, -1.16 * R, .4 * R, ex, ey); glowStroke(); }
+    if (hi.iris) [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(ex + .03 * R, s * (ey - .03 * R)); c.quadraticCurveTo(-.8 * R, s * .36 * R, G.irisX - .045 * R, s * ph * R); glowStroke(); });
+    if (hi.pupil) { c.beginPath(); c.ellipse(G.irisX - .03 * R, 0, .045 * R, ph * R, 0, 0, TAU); glowStroke(); }
+    if (hi.lens) { lensPath(lx); glowStroke(); }
+    if (hi.retina) { c.beginPath(); c.arc(0, 0, Rr, -2.3, 2.3); glowStroke(); }
+    if (hi.fovea) { c.beginPath(); c.arc(Rr, 0, .1 * R, 0, TAU); glowStroke(); }
+    if (hi.disc) { c.beginPath(); c.arc(G.disc[0], G.disc[1], .11 * R, 0, TAU); glowStroke(); }
+    if (hi.nerve) { poly(c, nerve); glowStroke(); }
+    c.restore();
+    G.cx = cx; G.cy = cy; G.path = nerve.map(function (p) { return [p[0] + cx, p[1] + cy]; }); G.W = function (p) { return [cx + p[0], cy + p[1]]; };
+    return G;
+  }
+  /* 위에서 본 눈: 앞이 위쪽. 왼쪽 눈이면 코 쪽(화면 오른쪽)에 시각신경 */
+  function eyeTop(c, cx, cy, R, o) {
+    o = o || {}; var q = { ns: -1, hi: o.hi, nerve: o.nerve };
+    c.save(); c.translate(cx, cy); c.rotate(Math.PI / 2); var G = eyeSide(c, 0, 0, R, q); c.restore();
+    G.W = function (p) { return [cx - p[1], cy + p[0]]; };
+    G.path = G.path.map(function (p) { return [cx - p[1], cy + p[0]]; });
+    G.cx = cx; G.cy = cy; return G;
+  }
+  /* 선을 따라 흐르는 신호 점 */
+  function signal(c, S, t, n, r) {
+    var L = [0], i; for (i = 1; i < S.length; i++) L.push(L[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
+    var tot = L[L.length - 1];
+    for (var j = 0; j < (n || 3); j++) {
+      var s = ((t * .45 + j / (n || 3)) % 1) * tot; i = 1; while (i < S.length - 1 && L[i] < s) i++;
+      var f = (s - L[i - 1]) / Math.max(.001, L[i] - L[i - 1]), x = S[i - 1][0] + (S[i][0] - S[i - 1][0]) * f, y = S[i - 1][1] + (S[i][1] - S[i - 1][1]) * f;
+      dot(c, x, y, (r || 8) * 1.7, 'rgba(255,214,10,.3)'); dot(c, x, y, r || 8, '#ffd60a');
+    }
+  }
+  /* 한 점 O(화면)에서 나와 눈 안의 점 I(화면)에 모이는 빛. 앞쪽에서 굴절: O → 각막 → 수정체 → I (옆에서 본 눈 전용) */
+  function rays(c, G, O, I, col, t) {
+    var R = G.R;
+    [-.11, 0, .11].forEach(function (h) {
+      var yo = O[1] - G.cy, yi = I[1] - G.cy;
+      var k = [G.cx - (1.075 - h * h * 1.6) * R, G.cy + h * R + yo * .02], l = [G.cx + G.lensX + .02 * R, G.cy + h * R * .75 + yi * .04];
+      poly(c, [O, k, l, I]); c.strokeStyle = col; c.lineWidth = 3; c.globalAlpha = .85; c.stroke(); c.globalAlpha = 1;
+      var f = (t * .5) % 1, seg = [O, k, l, I], x, y, a, b, u = f * 3, n = Math.min(2, Math.floor(u)); a = seg[n]; b = seg[n + 1]; u -= n; x = a[0] + (b[0] - a[0]) * u; y = a[1] + (b[1] - a[1]) * u; dot(c, x, y, 5, col);
+    });
+  }
+
+  /* ================= 실험 1: 사라지는 고양이 ================= */
+  function createBlind() {
+    var S, out = [], seen = {}, CX = 110, CY = 250, NY = 250, X0 = 240, DX = 100;
+    function reset() { S = { sel: 0, t: 0, ans: {} }; }
+    reset();
+    function nx(i) { return X0 + (i - 1) * DX; }
+    var B1 = { x: 130, y: 632, w: 400, h: 104 }, B2 = { x: 590, y: 632, w: 400, h: 104 };
+    function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 1; i <= 9; i++) if (Math.abs(x - nx(i)) <= 50 && y > NY - 90 && y < NY + 90) { S.sel = i; return false; }
+        if (S.sel && (inb(B1, x, y) || inb(B2, x, y))) {
+          var v = inb(B1, x, y); S.ans[S.sel] = v; seen[S.sel] = 1;
+          out.push('숫자 <b>' + S.sel + '</b>을 볼 때 · 고양이가 <b style="color:' + (v ? '#7cf29a">보여요' : '#ff9d8f">안 보여요') + '</b>');
+        }
+        return false;
+      },
+      move: function () {}, up: function () {},
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        T(c, '① 오른쪽 눈을 손으로 가려요 (누르지 않기)', 560, 52, '#fff', 36);
+        T(c, '② 왼쪽 눈으로 숫자만 똑바로 봐요. 1부터 차례로!', 560, 104, '#ffd60a', 36);
+        box(c, 24, 134, 1072, 236, 22, '#ffffff');
+        cat(c, CX, CY, 1);
+        for (var i = 1; i <= 9; i++) {
+          var on = S.sel === i;
+          if (on) dot(c, nx(i), NY, 38, '#ffd60a');
+          T(c, String(i), nx(i), NY + 17, '#111', 48, 'center', 900);
+        }
+        T(c, '숫자를 누르면 표시돼요', 640, 348, '#57606a', 31, 'center', 700);
+        T(c, '고양이를 쳐다보지 말고, 곁눈에 보이는지만 느껴요', 560, 424, '#cfe0ff', 32);
+        T(c, '손에 든 화면은 약 30 cm, 안 사라지면 앞뒤로 천천히', 560, 472, '#9fb3c8', 31, 'center', 700, 1060);
+        T(c, '큰 화면은 자리마다 사라지는 숫자가 달라요', 560, 518, '#9fb3c8', 31, 'center', 700, 1060);
+        T(c, S.sel ? '③ 지금 ' + S.sel + '을 보고 있을 때, 고양이는?' : '③ 먼저 숫자를 눌러요', 560, 596, '#fff', 36);
+        [[B1, '보여요', '#14452a', '#7cf29a', true], [B2, '안 보여요', '#5a1f24', '#ff9d8f', false]].forEach(function (b) {
+          var on = S.sel && S.ans[S.sel] === b[4];
+          c.globalAlpha = S.sel ? 1 : .4; box(c, b[0].x, b[0].y, b[0].w, b[0].h, 22, b[2], on ? '#fff' : b[3], on ? 7 : 3); T(c, b[1], b[0].x + b[0].w / 2, b[0].y + 70, '#fff', 48, 'center', 900); c.globalAlpha = 1;
+        });
+      }
+    };
+  }
+
+  /* ================= 실험 2: 빛의 길 ================= */
+  function createPath() {
+    var S, out = [], seen = {}, EX = 620, EY = 380, ER = 200, OX = 130;
+    var LAMP = { x: 30, y: 650, w: 330, h: 90 }, TRAY = { x: 400, y: 650, w: 330, h: 90 };
+    function reset() { S = { on: false, y: 380, cover: null, drag: null, t: 0, moved: 0 }; }
+    reset();
+    function note(k, s) { if (seen[k]) return; seen[k] = 1; out.push(s); }
+    function covered() { return S.cover && S.cover[0] > 230 && S.cover[0] < EX - ER * 1.06 && Math.abs(S.cover[1] - EY) < 150; }
+    function seeing() { return S.on && !covered() && !(S.drag === 'cover'); }
+    function judge() {
+      if (!S.on) return;
+      if (covered()) { note('cover', '<b>눈 앞을 가림</b> · 빛이 눈에 들어오지 못해 <b style="color:#ff9d8f">자극 없음</b> → 안 보여요'); return; }
+      if (S.y < 310) note('up', '<b>고양이를 위로</b> · 눈 안의 상은 <b style="color:#ffd60a">아래로</b>');
+      else if (S.y > 450) note('down', '<b>고양이를 아래로</b> · 눈 안의 상은 <b style="color:#ffd60a">위로</b>');
+      else note('on', '<b>전등 켬</b> · 고양이에서 온 빛이 눈 안에 <b style="color:#ffd60a">거꾸로 선 상</b>');
+    }
+    function mini(c, x, y, title, flip, show, col) {
+      box(c, x, y, 230, 196, 18, '#101d2e', col, 3);
+      T(c, title, x + 115, y + 40, col, 31, 'center', 800, 214);
+      if (show) { c.save(); c.translate(x + 115, y + 122 - (S.y - 380) * (flip ? .12 : -.12)); if (flip) c.rotate(Math.PI); cat(c, 0, 0, .9); c.restore(); }
+      else T(c, S.on ? '없음' : '깜깜', x + 115, y + 134, '#7d8b9c', 42);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (x >= LAMP.x && x <= LAMP.x + LAMP.w && y >= LAMP.y) { S.on = !S.on; if (!S.on && seen.on) note('off', '<b>전등 끔</b> · 눈을 떠도 빛이 없으면 <b style="color:#ff9d8f">자극 없음</b>'); else judge(); return false; }
+        if (S.cover && Math.abs(x - S.cover[0]) < 60 && Math.abs(y - S.cover[1]) < 140) { S.drag = 'cover'; return true; }
+        if (x >= TRAY.x && x <= TRAY.x + TRAY.w && y >= TRAY.y) { S.cover = [x, y]; S.drag = 'cover'; return true; }
+        if (Math.abs(x - OX) < 80 && Math.abs(y - S.y) < 90) { S.drag = 'cat'; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (S.drag === 'cat') S.y = Math.max(230, Math.min(530, y));
+        if (S.drag === 'cover') S.cover = [x, y];
+      },
+      up: function () {
+        var d = S.drag; S.drag = null;
+        if (d === 'cover' && !covered()) S.cover = null;
+        if (d) judge();
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = S.on ? '#0f2033' : '#05080d'; c.fillRect(0, 0, 1120, 760);
+        var see = seeing();
+        var G = eyeSide(c, EX, EY, ER, { nerve: .5 });
+        /* 물체 */
+        c.strokeStyle = 'rgba(255,255,255,.18)'; c.setLineDash([8, 10]); c.lineWidth = 3; c.beginPath(); c.moveTo(OX, 210); c.lineTo(OX, 560); c.stroke(); c.setLineDash([]);
+        c.globalAlpha = S.on ? 1 : .28; cat(c, OX, S.y, 1.05); c.globalAlpha = 1;
+        T(c, '↕ 끌기', OX, 595, '#9fd3ff', 31);
+        var top = [OX, S.y - 55], bot = [OX, S.y + 50];
+        if (see) {
+          var tI = G.W(G.hit(top[0] - EX, top[1] - EY)), bI = G.W(G.hit(bot[0] - EX, bot[1] - EY));
+          rays(c, G, top, tI, '#ffe27a', S.t); rays(c, G, bot, bI, '#7fd6ff', S.t + .5);
+          dot(c, tI[0], tI[1], 9, '#ffe27a'); dot(c, bI[0], bI[1], 9, '#7fd6ff');
+          signal(c, G.path, S.t, 3, 7);
+          var end = G.path[G.path.length - 1];
+          signal(c, [end, [end[0] + 30, end[1] + 26], [950, 545]], S.t, 2, 6);
+        } else if (S.on && covered()) {
+          [top, bot].forEach(function (p) { c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(S.cover[0] - 14, p[1] + (EY - p[1]) * ((S.cover[0] - p[0]) / (EX - ER - p[0]))); c.stroke(); });
+        }
+        brain(c, 985, 560, .85, see);
+        T(c, '뇌', 985, 706, see ? '#ffd60a' : '#8b98a8', 34);
+        mini(c, 866, 24, '눈 안에 맺힌 상', true, see, '#ffe27a');
+        mini(c, 866, 602 - 372, '뇌가 알아차림', false, see, '#7cf29a');
+        if (S.cover) { box(c, S.cover[0] - 17, S.cover[1] - 140, 34, 280, 12, '#3a3f47', '#c9d2de', 3); }
+        box(c, LAMP.x, LAMP.y, LAMP.w, LAMP.h, 20, S.on ? '#6b5200' : '#1c2d45', '#ffd60a', S.on ? 5 : 3); T(c, S.on ? '전등 끄기' : '전등 켜기', LAMP.x + LAMP.w / 2, LAMP.y + 60, '#fff', 40, 'center', 900);
+        box(c, TRAY.x, TRAY.y, TRAY.w, TRAY.h, 20, '#1c2d45', '#c9d2de', 3); T(c, '가리개 끌어내기 ↑', TRAY.x + TRAY.w / 2, TRAY.y + 58, '#fff', 34, 'center', 900, 310);
+        T(c, '옆에서 본 모형 · 빛은 세 갈래만', 290, 56, 'rgba(255,255,255,.6)', 31, 'center', 700);
+      }
+    };
+  }
+
+  /* ================= 실험 3: 상이 맺히는 곳 (위에서 본 왼쪽 눈) ================= */
+  var SPOT = { cx: 420, cy: 580, R: 150, card: 92 };
+  function angleOf(dx, D) { return Math.atan2(dx, D) / D2R; }
+  function createSpot() {
+    var S, out = [], seen = {}, E = SPOT, D = E.cy - .42 * E.R - E.card;
+    function xOf(th) { return E.cx + D * Math.tan(th * D2R); }
+    function reset() { S = { th: -30, drag: false, t: 0, touched: false }; }
+    reset();
+    function zone(th) { if (th > -3 && th < 3) return 'star'; if (Math.abs(th + BLIND) <= HALF) return 'blind'; if (th < -BLIND) return 'far'; if (th < 0) return 'near'; return 'right'; }
+    var NAME = { star: '★와 겹친 곳', far: '★에서 왼쪽으로 멀리', blind: '★의 왼쪽 어느 한 곳', near: '★의 왼쪽 가까이', right: '★의 오른쪽' };
+    function judge() {
+      var z = zone(S.th); if (seen[z]) return; seen[z] = 1;
+      out.push('<b>' + NAME[z] + '</b> · ' + (z === 'blind' ? '상이 <b style="color:#ff9d8f">맹점</b>에 → 안 보여요' : z === 'star' ? '상이 <b style="color:#ffd60a">황반</b>에 → 또렷하게 보여요' : '상이 망막의 <b style="color:#7cf29a">시각세포가 있는 곳</b>에 → 보여요'));
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) { if (Math.abs(x - xOf(S.th)) < 60 && y < E.card + 90) { S.drag = true; return true; } return false; },
+      move: function (x) { if (!S.drag) return; S.touched = true; S.th = Math.max(-32, Math.min(32, angleOf(x - E.cx, D))); },
+      up: function () { if (S.drag) { S.drag = false; if (S.touched) judge(); } },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        box(c, 24, 24, 792, 136, 18, '#ffffff');
+        T(c, '★', E.cx, E.card + 16, '#111', 48);
+        var x = xOf(S.th), blind = Math.abs(S.th + BLIND) <= HALF;
+        var G = eyeTop(c, E.cx, E.cy, E.R, { nerve: .5 });
+        if (S.touched) {
+          var O = [x, E.card], P = G.hit(G.N[0] - D, -(x - E.cx)), I = G.W(P), N = G.W(G.N);
+          [-22, 0, 22].forEach(function (h) { poly(c, [O, [E.cx + h, E.cy - E.R * 1.04], I]); c.strokeStyle = 'rgba(255,226,122,.85)'; c.lineWidth = 3; c.stroke(); });
+          dot(c, I[0], I[1], 10, blind ? '#ff6b6b' : '#7cf29a');
+          if (!blind) signal(c, G.path, S.t, 3, 7);
+        }
+        cat(c, x, E.card, .5);
+        c.strokeStyle = S.drag ? '#111' : '#d18b00'; c.lineWidth = 3; c.beginPath(); c.arc(x, E.card, 42, 0, TAU); c.stroke();
+        T(c, '↔ 고양이를 끌어요', 190, 200, '#9fd3ff', 32);
+        T(c, '눈은 ★만 보고 있어요', 650, 200, '#ffd60a', 32);
+        T(c, '위에서 본 왼쪽 눈', 150, 560, '#cfe0ff', 31); T(c, '(코는 오른쪽)', 150, 606, '#cfe0ff', 31);
+        /* 왼쪽 눈에 보이는 모습 */
+        box(c, 838, 24, 258, 712, 18, '#101d2e', '#7cf29a', 3);
+        T(c, '뇌가', 967, 76, '#7cf29a', 34); T(c, '알아차린 모습', 967, 122, '#7cf29a', 32, 'center', 800, 236);
+        box(c, 852, 150, 230, 230, 14, '#ffffff');
+        if (S.touched) {
+          T(c, '★', 967, 283, '#111', 40);
+          if (!blind) cat(c, 967 + (x - E.cx) * .33, 266, .4);
+          T(c, Math.abs(S.th) < 3 ? '★와 겹쳤어요' : blind ? '고양이가 없어요' : '고양이가 보여요', 967, 436, blind ? '#ff9d8f' : '#fff', 31, 'center', 800, 236);
+          T(c, '상의 위치', 967, 520, '#9fb3c8', 31, 'center', 700);
+          T(c, blind ? '맹점' : Math.abs(S.th) < 3 ? '황반' : '망막', 967, 578, blind ? '#ff9d8f' : '#ffd60a', 48);
+          T(c, blind ? '시각세포 없음' : '시각세포 있음', 967, 628, '#cfe0ff', 31, 'center', 700, 236);
+        } else { T(c, '?', 967, 290, '#9aa7b5', 80); T(c, '끌면 나타나요', 967, 436, '#9fb3c8', 31, 'center', 700, 236); }
+      }
+    };
+  }
+
+  window.SE1 = { cat: cat, brain: brain, eyeSide: eyeSide, eyeTop: eyeTop, geo: geo, signal: signal, rays: rays, T: T, box: box, dot: dot, lg: lg, rg: rg, pill: pill, rnd: rnd, poly: poly, BLIND: BLIND, HALF: HALF, createBlind: createBlind, createPath: createPath, createSpot: createSpot };
+})();
+
+/* 자극과 반응 5차시 「피부감각」 · 손과 피부 그림, 실험 (전역 SE5, 글씨·뇌 그림은 SE1 을 빌림)
+   SE5.hand        : 손 (손바닥 쪽 · 손등 쪽, 손가락 끝이 위)
+   SE5.skin        : 피부를 잘라 크게 본 모형 (자극을 받아들이는 곳과 신경)
+   SE5.createStim  : 피부에 여러 자극 대 보기
+   SE5.createTwo   : 면봉 두 개를 손가락 끝·손바닥·손등·팔뚝에 대 보기
+   SE5.createWater : 20 ℃ · 30 ℃ · 40 ℃ 물에 손 담그기
+   과학 약속
+   - 느낌을 알아차리는 곳은 뇌다. 뇌로 가는 것은 물건이나 열이 아니라 신경을 따라 전달되는 자극(네모 점)이다.
+   - 온점·냉점은 절대 온도를 재지 않는다. 바로 전 온도와 비교한 변화를 받아들인다.
+   - 면봉 실험의 거리 값(부위별 2개로 느끼는 간격)은 예시 모형이다. 사람마다, 조건마다 다르다.
+   - 받아들이는 곳의 모양·수·깊이, 알갱이 크기, 시간은 알아보기 쉽게 바꾼 모형이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, E = window.SE1, T = E.T, bx = E.box, dot = E.dot, lg = E.lg, rg = E.rg, pill = E.pill, rnd = E.rnd;
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  function line(c, P, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); P.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke(); }
+  function along(P, f) {
+    var L = [], sum = 0, i, d; for (i = 1; i < P.length; i++) { d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); sum += d; }
+    var s = f * sum; for (i = 0; i < L.length; i++) { if (s <= L[i] || i === L.length - 1) { var u = L[i] ? s / L[i] : 0; return [P[i][0] + (P[i + 1][0] - P[i][0]) * u, P[i][1] + (P[i + 1][1] - P[i][1]) * u]; } s -= L[i]; }
+    return P[0];
+  }
+  /* 신경을 따라가는 자극 = 노란 네모 */
+  function pulses(c, P, t, n, r) { r = r || 9; for (var i = 0; i < n; i++) { var p = along(P, (t * .55 + i / n) % 1); bx(c, p[0] - r, p[1] - r, r * 2, r * 2, 3, '#ffd60a', '#5a4400', 2); } }
+
+  /* ================= 손 (로컬: 손목 가운데 (0,200), 손가락 끝이 위) ================= */
+  var HAND = [[-66, 330], [-58, 200], [-74, 148], [-92, 88], [-100, 24], [-112, -40], [-122, -98], [-116, -126], [-100, -130], [-88, -112], [-78, -52], [-68, -18],
+    [-70, -68], [-72, -132], [-72, -182], [-62, -204], [-44, -206], [-34, -188], [-31, -130], [-27, -56], [-21, -34],
+    [-19, -76], [-19, -158], [-17, -214], [-4, -236], [15, -236], [26, -216], [27, -160], [27, -64], [32, -44],
+    [37, -74], [43, -134], [48, -188], [59, -205], [76, -204], [86, -186], [84, -134], [77, -62], [80, -8], [90, 36],
+    [112, 14], [139, -30], [157, -62], [174, -70], [188, -58], [188, -38], [170, 10], [146, 70], [112, 130], [76, 186], [70, 230], [86, 330]];
+  function smooth(c, P) {
+    var n = P.length, i; c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+    for (i = 0; i < n - 1; i++) { var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n - 1, i + 2)]; c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
+  }
+  function nail(c, x, y, ang, w, h) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.beginPath(); c.moveTo(-w, h * .7); c.bezierCurveTo(-w * 1.1, -h * 1.1, w * 1.1, -h * 1.1, w, h * .7); c.quadraticCurveTo(0, h, -w, h * .7); c.closePath();
+    c.fillStyle = '#f4c3bb'; c.fill(); c.strokeStyle = '#b4736a'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-w * .7, -h * .55); c.quadraticCurveTo(0, -h * .95, w * .7, -h * .55); c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke(); c.restore();
+  }
+  function crease(c, a, b, q, w) { c.strokeStyle = 'rgba(150,85,60,.55)'; c.lineWidth = w || 3; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(q[0], q[1], b[0], b[1]); c.stroke(); }
+  /* o: back(손등) · arm(팔뚝 길이, 기본 330) · fill */
+  function hand(c, x, y, k, rot, o) {
+    o = o || {};
+    c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(o.mirror ? -k : k, k); c.lineCap = 'round'; c.lineJoin = 'round';
+    var P = HAND.slice(); if (o.arm) { P[0] = [-92, o.arm]; P[P.length - 1] = [118, o.arm]; }
+    smooth(c, P); c.closePath();
+    c.fillStyle = lg(c, -120, 0, 180, 60, [[0, o.back ? '#d9a380' : '#eeb996'], [.5, o.back ? '#e9b691' : '#f7cfae'], [1, o.back ? '#cd9370' : '#e2a783']]);
+    c.fill(); c.strokeStyle = '#8c5640'; c.lineWidth = 3.5; c.stroke();
+    var F = [[-106, -108, -.25, 13], [-53, -184, -.06, 15], [5, -213, 0, 16], [66, -183, .09, 15]];
+    if (o.back) {
+      F.forEach(function (f) { nail(c, f[0], f[1], f[2], f[3], 20); });
+      nail(c, 170, -48, .72, 13, 19);
+      [[-95, -70, -.2], [-52, -118, -.04], [4, -140, 0], [63, -116, .08]].forEach(function (j) { var w = 17; crease(c, [j[0] - w, j[1]], [j[0] + w, j[1]], [j[0], j[1] - 8], 2.5); crease(c, [j[0] - w * .7, j[1] + 10], [j[0] + w * .7, j[1] + 10], [j[0], j[1] + 4], 2); });
+      [[-80, -8], [-44, -26], [6, -36], [56, -24]].forEach(function (k1) { c.fillStyle = 'rgba(255,225,200,.28)'; c.beginPath(); c.ellipse(k1[0], k1[1], 15, 10, 0, 0, TAU); c.fill(); crease(c, [k1[0] - 14, k1[1] + 8], [k1[0] + 14, k1[1] + 8], [k1[0], k1[1] + 14], 2); });
+      crease(c, [132, -4], [160, 14], [142, 10], 2.5);
+    } else {
+      /* 손가락 마디 주름 */
+      [[-104, -68, 16], [-112, -100, 13], [-52, -116, 18], [-55, -162, 16], [5, -138, 21], [5, -190, 18], [60, -114, 19], [66, -160, 17]].forEach(function (j) { crease(c, [j[0] - j[2], j[1] + 1], [j[0] + j[2], j[1]], [j[0], j[1] + 7], 2.5); });
+      [[-78, -30, 17], [-48, -46, 19], [6, -56, 22], [56, -46, 20]].forEach(function (j) { crease(c, [j[0] - j[2], j[1] + 4], [j[0] + j[2], j[1] + 4], [j[0], j[1] + 12], 2.5); });
+      crease(c, [138, -8], [166, 12], [150, 8]);
+      /* 손금 · 손목 */
+      crease(c, [-92, 30], [40, -2], [-30, 34]); crease(c, [-60, 62], [78, 24], [30, 30]); crease(c, [78, 24], [-4, 176], [-10, 74]); crease(c, [-54, 196], [66, 196], [6, 208]);
+      c.fillStyle = 'rgba(225,120,100,.16)'; [[100, 92, 36, 70, .6], [-64, 100, 26, 66, -.18]].forEach(function (m) { c.beginPath(); c.ellipse(m[0], m[1], m[2], m[3], m[4], 0, TAU); c.fill(); });
+    }
+    c.restore();
+  }
+  /* 손 로컬 좌표 → 화면 좌표 */
+  function H(x, y, k, rot, p, mirror) { var a = rot || 0, px = p[0] * (mirror ? -k : k), py = p[1] * k; return [x + px * Math.cos(a) - py * Math.sin(a), y + px * Math.sin(a) + py * Math.cos(a)]; }
+
+  /* ================= 자극 물건 ================= */
+  function feather(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); c.rotate(-.5); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 56); c.bezierCurveTo(-40, 30, -34, -40, 8, -66); c.bezierCurveTo(34, -30, 30, 30, 0, 56); c.closePath(); c.fillStyle = '#e8f1ff'; c.fill(); c.strokeStyle = '#8ea3c4'; c.lineWidth = 2.5; c.stroke();
+    c.lineWidth = 1.6; for (var i = -40; i <= 36; i += 11) { c.beginPath(); c.moveTo(0, i + 8); c.lineTo(-24 + Math.abs(i) * .15, i - 8); c.moveTo(0, i + 8); c.lineTo(22 - Math.abs(i) * .12, i - 8); c.stroke(); }
+    c.strokeStyle = '#6c7f9e'; c.lineWidth = 4; c.beginPath(); c.moveTo(-3, 78); c.quadraticCurveTo(4, 10, 8, -62); c.stroke(); c.restore();
+  }
+  function weight(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    c.strokeStyle = '#c3ccd8'; c.lineWidth = 8; c.beginPath(); c.arc(0, -42, 15, 0, TAU); c.stroke();
+    c.beginPath(); c.moveTo(-30, -30); c.lineTo(30, -30); c.lineTo(44, 52); c.quadraticCurveTo(0, 64, -44, 52); c.closePath(); c.fillStyle = lg(c, -44, 0, 44, 0, [[0, '#59636f'], [.4, '#aeb8c6'], [1, '#48525e']]); c.fill(); c.strokeStyle = '#dfe6f0'; c.lineWidth = 2.5; c.stroke();
+    T(c, '추', 0, 26, '#fff', 34, 'center', 900); c.restore();
+  }
+  function ice(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-46, -26); c.quadraticCurveTo(-44, -46, -20, -46); c.lineTo(34, -48); c.quadraticCurveTo(52, -44, 48, -20); c.lineTo(44, 34); c.quadraticCurveTo(40, 52, 16, 50); c.lineTo(-30, 52); c.quadraticCurveTo(-52, 46, -50, 24); c.closePath();
+    c.fillStyle = lg(c, -50, -48, 48, 52, [[0, 'rgba(235,250,255,.95)'], [.5, 'rgba(150,210,250,.8)'], [1, 'rgba(95,170,230,.85)']]); c.fill(); c.strokeStyle = '#eaf8ff'; c.lineWidth = 3; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; c.beginPath(); c.moveTo(-32, -28); c.quadraticCurveTo(-4, -36, 22, -32); c.moveTo(-34, -16); c.lineTo(-34, 14); c.stroke(); c.restore();
+  }
+  function warmpack(c, x, y, k, t) {
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-48, -22); c.quadraticCurveTo(0, -36, 48, -22); c.quadraticCurveTo(58, 16, 46, 46); c.quadraticCurveTo(0, 58, -46, 46); c.quadraticCurveTo(-58, 16, -48, -22); c.closePath();
+    c.fillStyle = lg(c, 0, -34, 0, 56, [[0, '#ffb45a'], [1, '#d9602c']]); c.fill(); c.strokeStyle = '#ffe1bd'; c.lineWidth = 3; c.stroke();
+    T(c, '손난로', 0, 26, '#4a1c00', 28, 'center', 900, 84);
+    c.strokeStyle = 'rgba(255,190,120,.85)'; c.lineWidth = 5; [-22, 4, 30].forEach(function (d, i) { c.beginPath(); c.moveTo(d, -38); for (var j = 1; j <= 3; j++) c.lineTo(d + Math.sin(j * 2 - (t || 0) * 4 + i) * 7, -38 - j * 10); c.stroke(); });
+    c.restore();
+  }
+  /* 선인장 조각: 가시 끝이 아래 */
+  function thorn(c, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round';
+    c.beginPath(); c.ellipse(0, -16, 34, 46, 0, 0, TAU); c.fillStyle = rg(c, -10, -30, 4, 60, [[0, '#8fd07a'], [1, '#2f7a3c']]); c.fill(); c.strokeStyle = '#1f5a2c'; c.lineWidth = 2.5; c.stroke();
+    c.strokeStyle = '#fff1c4'; c.lineWidth = 3;
+    [[-20, -40, -40, -52], [18, -46, 36, -62], [-28, -12, -52, -10], [28, -8, 52, -4], [0, -30, 4, -46], [-18, 14, -34, 34], [18, 14, 34, 34], [-6, 24, -12, 56], [7, 24, 12, 58], [0, 28, 0, 66]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); });
+    c.restore();
+  }
+  var ITEMS = [
+    { id: 'feather', name: '깃털로 살살', feel: '촉감', type: 'touch', draw: feather },
+    { id: 'weight', name: '추로 꾹 누르기', feel: '눌림', type: 'press', draw: weight },
+    { id: 'ice', name: '얼음', feel: '차가움', type: 'cold', draw: ice },
+    { id: 'warm', name: '따뜻한 손난로', feel: '따뜻함', type: 'warm', draw: warmpack },
+    { id: 'thorn', name: '뾰족한 가시', feel: '통증', type: 'pain', draw: thorn }
+  ];
+
+  /* ================= 피부 단면 모형 (로컬 720×430) =================
+     받아들이는 곳: 종류마다 글자(가~마)와 모양이 다르다. 통점 > 압점 > 촉점 > 냉점 > 온점 순으로 수를 그림. */
+  var TYPES = {
+    pain: { key: '가', name: '통점', col: '#ff8a80', at: [[70, 112], [196, 104], [330, 110], [470, 100], [650, 110]] },
+    press: { key: '나', name: '압점', col: '#c9b6ff', at: [[150, 320], [372, 340], [590, 316], [262, 366]] },
+    touch: { key: '다', name: '촉점', col: '#7cf29a', at: [[128, 140], [412, 132], [556, 142]] },
+    cold: { key: '라', name: '냉점', col: '#7cc4ff', at: [[262, 176], [610, 190]] },
+    warm: { key: '마', name: '온점', col: '#ffb45a', at: [[490, 224]] }
+  };
+  var ORDER = ['pain', 'press', 'touch', 'cold', 'warm'], TRUNK = [[36, 405], [640, 405], [760, 405]];
+  function fiber(type, i) { var p = TYPES[type].at[i]; return [p, [p[0] + 18, p[1] + 40], [p[0] + 26, 396], [p[0] + 60, 405], [760, 405]]; }
+  function receptor(c, type, p, on, t) {
+    var x = p[0], y = p[1], col = TYPES[type].col;
+    if (on) { c.fillStyle = rg(c, x, y, 4, 42 + 4 * Math.sin(t * 8), [[0, 'rgba(255,240,120,.95)'], [1, 'rgba(255,240,120,0)']]); c.beginPath(); c.arc(x, y, 48, 0, TAU); c.fill(); }
+    c.lineCap = 'round'; c.strokeStyle = col; c.fillStyle = col;
+    if (type === 'pain') { c.lineWidth = 3.5; [[-16, -26], [-6, -32], [8, -30], [17, -20], [-20, -10]].forEach(function (d) { c.beginPath(); c.moveTo(x, y + 6); c.quadraticCurveTo(x + d[0] * .2, y + d[1] * .4, x + d[0], y + d[1]); c.stroke(); dot(c, x + d[0], y + d[1], 3, col); }); }
+    else if (type === 'press') { c.lineWidth = 3; for (var r = 4; r >= 1; r--) { c.beginPath(); c.ellipse(x, y, r * 6.5, r * 4.6, 0, 0, TAU); c.fillStyle = r % 2 ? '#e7defe' : '#8c74d8'; c.fill(); c.stroke(); } }
+    else if (type === 'touch') { c.beginPath(); c.ellipse(x, y, 13, 19, 0, 0, TAU); c.fill(); c.strokeStyle = '#1f6b38'; c.lineWidth = 2.5; [-9, -1, 7].forEach(function (d) { c.beginPath(); c.moveTo(x - 11, y + d); c.quadraticCurveTo(x, y + d + 6, x + 11, y + d); c.stroke(); }); }
+    else if (type === 'cold') { c.beginPath(); c.moveTo(x, y - 17); c.lineTo(x + 15, y); c.lineTo(x, y + 17); c.lineTo(x - 15, y); c.closePath(); c.fill(); c.strokeStyle = '#1d5f96'; c.lineWidth = 2.5; c.stroke(); }
+    else { c.beginPath(); c.moveTo(x, y - 20); c.lineTo(x + 19, y + 13); c.lineTo(x - 19, y + 13); c.closePath(); c.fill(); c.strokeStyle = '#9a5a10'; c.lineWidth = 2.5; c.stroke(); }
+  }
+  /* o: lit{type:true} · dent{x,d} · letters · t · nerveHi */
+  function skin(c, x, y, k, o) {
+    o = o || {}; var t = o.t || 0, lit = o.lit || {}, d = o.dent, i;
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; c.lineJoin = 'round';
+    function top(px) { var v = 62 + 5 * Math.sin(px / 34); if (d) v += d.d * Math.exp(-Math.pow((px - d.x) / 62, 2)); return v; }
+    function surf(off) { c.beginPath(); c.moveTo(0, top(0) + off); for (var px = 8; px <= 720; px += 8) c.lineTo(px, top(px) + off); }
+    surf(0); c.lineTo(720, 430); c.lineTo(0, 430); c.closePath(); c.fillStyle = lg(c, 0, 60, 0, 430, [[0, '#f6c6a4'], [.5, '#eeb08f'], [.82, '#d98b72'], [.83, '#f3d69a'], [1, '#e8c070']]); c.fill(); c.strokeStyle = '#8c5640'; c.lineWidth = 3; c.stroke();
+    /* 바깥층 */
+    surf(0); for (var px = 720; px >= 0; px -= 8) c.lineTo(px, 100 + 9 * Math.sin(px / 19) + (d ? d.d * .5 * Math.exp(-Math.pow((px - d.x) / 80, 2)) : 0)); c.closePath(); c.fillStyle = 'rgba(190,110,80,.35)'; c.fill();
+    var r = rnd(21); for (i = 0; i < 130; i++) dot(c, r() * 720, 125 + r() * 225, 1.5 + r() * 2.5, 'rgba(150,70,60,.22)');
+    for (i = 0; i < 22; i++) { c.beginPath(); c.ellipse(20 + i * 33, 388 + (i % 3) * 14, 18, 11, 0, 0, TAU); c.strokeStyle = 'rgba(170,125,50,.35)'; c.lineWidth = 2; c.stroke(); }
+    /* 신경 */
+    ORDER.forEach(function (ty) { TYPES[ty].at.forEach(function (p, j) { line(c, fiber(ty, j), lit[ty] ? 9 : 4, lit[ty] ? '#ffe27a' : 'rgba(150,100,20,.55)'); }); });
+    line(c, [[50, 405], [760, 405]], o.nerveHi ? 26 : 18, o.nerveHi ? '#fff' : '#7a5a00'); line(c, [[50, 405], [760, 405]], 11, '#ffd95a');
+    ORDER.forEach(function (ty) {
+      TYPES[ty].at.forEach(function (p, j) { if (lit[ty]) pulses(c, fiber(ty, j), t * 1.2 + j * .17, 2, 7); receptor(c, ty, p, lit[ty], t); });
+      if (o.letters) { var q = TYPES[ty].at[ty === 'pain' ? 2 : 0]; dot(c, q[0] + 30, q[1] - 6, 17, 'rgba(8,12,20,.9)'); T(c, TYPES[ty].key, q[0] + 30, q[1] + 5, TYPES[ty].col, 27, 'center', 900); }
+    });
+    c.restore();
+    function W(p) { return [x + p[0] * k, y + p[1] * k]; }
+    return { W: W, at: function (ty, j) { return W(TYPES[ty].at[j || 0]); }, out: W([760, 405]) };
+  }
+
+  /* ================= 실험 A: 피부에 자극 대 보기 ================= */
+  function createStim() {
+    var S, out = [], seen = {}, SX = 20, SY = 236, K = 1, TRAY = [110, 335, 560, 785, 1010].map(function (x) { return { x: x, y: 112 }; });
+    function reset() { S = { drag: -1, pos: null, on: -1, x: 0, t: 0, start: 0, done: false }; }
+    reset();
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 5; i++) if (Math.hypot(x - TRAY[i].x, y - TRAY[i].y) < 72) { S.drag = i; S.pos = [x, y]; S.on = -1; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag >= 0) S.pos = [x, y]; },
+      up: function () {
+        if (S.drag < 0) return; var p = S.pos;
+        if (p[1] > 190 && p[1] < SY + 300 && p[0] < SX + 750) { S.on = S.drag; S.x = clamp(p[0], SX + 70, SX + 650); S.start = S.t; S.done = false; }
+        S.drag = -1; S.pos = null;
+      },
+      step: function (dt) {
+        S.t += dt;
+        if (S.on >= 0 && !S.done && S.t - S.start > 1.7) {
+          var it = ITEMS[S.on], ty = TYPES[it.type]; S.done = true; seen[it.id] = 1;
+          out.push('<b>' + it.name + '</b> → <b style="color:' + ty.col + '">' + ty.key + '</b>에서 받아들임 → 신경 → 뇌 → <b style="color:#b58500">' + it.feel + '</b>');
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var on = S.on >= 0, age = S.t - S.start, it = on ? ITEMS[S.on] : null, i, lit = {}, dent = null;
+        if (on && age > .35) lit[it.type] = true;
+        if (on) { var depth = { feather: 3, weight: 34, ice: 10, warm: 10, thorn: 20 }[it.id] * Math.min(1, age * 3); dent = { x: (S.x - SX) / K, d: depth }; }
+        var G = skin(c, SX, SY, K, { lit: lit, dent: dent, letters: true, t: S.t });
+        line(c, [G.out, [850, 640], [905, 520], [930, 420]], 20, '#7a5a00'); line(c, [G.out, [850, 640], [905, 520], [930, 420]], 12, '#ffd95a');
+        if (on && age > .8) pulses(c, [G.out, [850, 640], [905, 520], [930, 420]], S.t, 4, 9);
+        E.brain(c, 945, 320, .95, on && age > 1.7); pill(c, '뇌', 1070, 408, '#fff', 34); pill(c, '신경', 992, 540, '#ffd95a', 32);
+        bx(c, 800, 600, 300, 128, 20, on && age > 1.7 ? '#fff8d6' : 'rgba(255,255,255,.07)', on && age > 1.7 ? '#ffd60a' : 'rgba(255,255,255,.3)', 3);
+        T(c, on && age > 1.7 ? it.feel : '?', 950, 684, on && age > 1.7 ? '#3a2c00' : '#8e9bb0', 56, 'center', 900, 270);
+        for (i = 0; i < 5; i++) { if (S.drag !== i && !(on && S.on === i)) ITEMS[i].draw(c, TRAY[i].x, TRAY[i].y - 8, .86, S.t); pill(c, ITEMS[i].name, TRAY[i].x, 198, '#fff', 24); }
+        if (on) { var yy = SY + (62 + 5 * Math.sin((S.x - SX) / 34) + dent.d) * K, sway = it.id === 'feather' ? Math.sin(S.t * 5) * 26 : 0; var off = { feather: 46, weight: 50, ice: 44, warm: 44, thorn: 58 }[it.id]; it.draw(c, S.x + sway, yy - off * .86, .86, S.t); }
+        if (S.drag >= 0) ITEMS[S.drag].draw(c, S.pos[0], S.pos[1], .95, S.t);
+        if (!on) T(c, '물건을 피부 위로 끌어다 놓아요', 380, 250, '#ffd60a', 28, 'center', 900, 560);
+        T(c, '피부를 잘라 크게 본 모형', 210, 724, 'rgba(255,255,255,.65)', 27, 'center', 700, 380);
+      }
+    };
+  }
+
+  /* ================= 실험 B: 면봉 두 개 ================= */
+  var PART = [
+    { id: 'tip', name: '손가락 끝', short: '손끝', th: .3 },
+    { id: 'palm', name: '손바닥', short: '손바닥', th: 1.1 },
+    { id: 'back', name: '손등', short: '손등', th: 2.3 },
+    { id: 'arm', name: '팔뚝', short: '팔뚝', th: 4 }
+  ];
+  /* 면봉: 끝이 (x,y), 위로 뻗음 */
+  function swab(c, x, y, len, k) {
+    c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
+    bx(c, -5, -len, 10, len - 12, 4, '#f3e3bd', '#a8905c', 2);
+    c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-4, -6, -15, -18, -13, -30); c.bezierCurveTo(-11, -40, 11, -40, 13, -30); c.bezierCurveTo(15, -18, 4, -6, 0, 0); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#9fb0c8'; c.lineWidth = 2; c.stroke(); c.restore();
+  }
+  function createTwo() {
+    var S, out = [], res = {}, CM = 150, RX = 150, RY = 46;
+    /* 손: 손바닥 쪽은 눕혀서(손가락이 왼쪽), 손등은 아래 */
+    var P = { x: 330, y: 372, k: .72, rot: -Math.PI / 2 }, B = { x: 230, y: 620, k: .5, rot: -Math.PI / 2 };
+    var SPOT = [H(P.x, P.y, P.k, P.rot, [5, -222]), H(P.x, P.y, P.k, P.rot, [-20, 50]), H(B.x, B.y, B.k, B.rot, [-5, 55]), H(P.x, P.y, P.k, P.rot, [0, 420])];
+    var LAB = [[SPOT[0][0] + 6, 280], [SPOT[1][0] + 30, 508], [430, 700], [SPOT[3][0], 260]];
+    function reset() { S = { sp: 3, drag: null, pos: null, at: -1, t: 0, start: 0, done: false, ox: 0 }; }
+    reset();
+    function touch(i) { S.at = i; S.start = S.t; S.done = false; }
+    function ruler(c, x, y, sp, k) {
+      c.save(); c.translate(x, y); c.scale(k, k);
+      bx(c, -34, -10, 3 * CM + 68, 52, 8, '#f2d27a', '#8a6a1a', 3);
+      for (var i = 0; i <= 30; i++) { var xx = i * CM / 10; c.strokeStyle = '#4a3600'; c.lineWidth = i % 10 ? 1.5 : 3; c.beginPath(); c.moveTo(xx, -9); c.lineTo(xx, i % 5 ? 2 : 10); c.stroke(); }
+      for (i = 0; i <= 3; i++) T(c, i + ' cm', i * CM, 34, '#3a2a00', 24, 'center', 800);
+      [0, sp * CM].forEach(function (xx) { swab(c, xx, 104, 70, 1); bx(c, xx - 13, 36, 26, 16, 4, 'rgba(235,245,255,.85)', '#7c8aa0', 2); });
+      c.restore();
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(res).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        var i;
+        if (Math.hypot(x - (RX + S.sp * CM), y - (RY + 84)) < 52) { S.drag = 'swab'; S.ox = x - (RX + S.sp * CM); S.at = -1; return true; }
+        for (i = 0; i < 4; i++) if (Math.hypot(x - SPOT[i][0], y - SPOT[i][1]) < 52 || Math.hypot(x - LAB[i][0], y - (LAB[i][1] - 10)) < 56) { touch(i); return false; }
+        if (x > RX - 40 && x < RX + 3 * CM + 40 && y > RY - 20 && y < RY + 120) { S.drag = 'ruler'; S.pos = [x, y]; S.ox = x - RX; S.at = -1; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag === 'swab') S.sp = clamp((x - S.ox - RX) / CM, 1, 3); else if (S.drag === 'ruler') S.pos = [x, y]; },
+      up: function () {
+        if (S.drag === 'swab') S.sp = Math.round(S.sp);
+        else if (S.drag === 'ruler') { var tx = S.pos[0] - S.ox + S.sp * CM / 2, ty = S.pos[1] + 50, best = -1, bd = 110; SPOT.forEach(function (p, i) { var d = Math.hypot(p[0] - tx, p[1] - ty); if (d < bd) { bd = d; best = i; } }); if (best >= 0) touch(best); }
+        S.drag = null; S.pos = null;
+      },
+      step: function (dt) {
+        S.t += dt;
+        if (S.at >= 0 && !S.done && S.t - S.start > 1.2) {
+          var p = PART[S.at], n = S.sp > p.th ? 2 : 1, key = p.id + S.sp; S.done = true;
+          if (!res[key]) out.push('<b>' + p.name + '</b> · 간격 ' + S.sp + ' cm → <b style="color:#b58500">' + n + '개</b>로 느낌');
+          res[key] = n;
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var i, j, on = S.at >= 0, age = S.t - S.start, felt = on && age > 1.2;
+        hand(c, P.x, P.y, P.k, P.rot, { arm: 600 });
+        hand(c, B.x, B.y, B.k, B.rot, { back: true, arm: 420 });
+        pill(c, '손바닥 쪽', 660, 478, '#ffe0c8', 24); pill(c, '손등 쪽', 500, 624, '#ffe0c8', 24);
+        for (i = 0; i < 4; i++) {
+          c.setLineDash([7, 6]); c.strokeStyle = S.at === i ? '#ffd60a' : '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(SPOT[i][0], SPOT[i][1], 30, 0, TAU); c.stroke(); c.setLineDash([]);
+          pill(c, PART[i].name, LAB[i][0], LAB[i][1], S.at === i ? '#ffd60a' : '#fff', 30);
+        }
+        /* 면봉 도구 */
+        if (S.drag !== 'ruler') ruler(c, RX, RY, S.sp, 1);
+        T(c, '간격 ' + (Math.round(S.sp * 10) / 10) + ' cm', 712, 68, '#ffd60a', 36, 'center', 900, 142);
+        T(c, '① 면봉을 끌어 1·2·3 cm', 390, 204, '#cfe0ff', 26, 'center', 800, 480);
+        if (on) {
+          var q = SPOT[S.at], half = S.sp * 15, dn = Math.min(1, age * 2.5);
+          [-half, half].forEach(function (dx) { swab(c, q[0] + dx, q[1] - 40 * (1 - dn), 62, .9); });
+        }
+        if (S.drag === 'ruler') ruler(c, S.pos[0] - S.ox, S.pos[1], S.sp, 1);
+        /* 크게 본 모형: 대어 본 뒤에만 */
+        var mx = 935, my = 180, R = 150, z = 80;
+        c.save(); c.beginPath(); c.arc(mx, my, R, 0, TAU); c.fillStyle = felt ? '#e9b896' : '#14263f'; c.fill(); c.clip();
+        if (felt) {
+          var th = PART[S.at].th, gap = Math.max(th, .25) * z, row = gap * .866, half2 = S.sp * z / 2, one = S.sp <= th, x0 = one ? mx : mx - half2, cells = [];
+          for (j = -12; j <= 12; j++) for (i = -14; i <= 14; i++) cells.push([x0 + (i + (Math.abs(j) % 2) * .5) * gap, my + j * row]);
+          var hit = [mx - half2, mx + half2].map(function (tx) { var b = 0, bd = 1e9; cells.forEach(function (p, n) { var d = Math.hypot(p[0] - tx, p[1] - my); if (d < bd - .01) { bd = d; b = n; } }); return b; });
+          cells.forEach(function (p, n) { var h = n === hit[0] || n === hit[1]; if (h) { c.fillStyle = 'rgba(255,214,10,.6)'; c.beginPath(); c.arc(p[0], p[1], clamp(gap * .45, 12, 30), 0, TAU); c.fill(); } dot(c, p[0], p[1], h ? 7 : 4.5, h ? '#7a3c00' : '#9a4a3a'); });
+          [-half2, half2].forEach(function (dx) { c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(mx + dx, my, 13, 0, TAU); c.stroke(); c.strokeStyle = '#1d5f96'; c.lineWidth = 2.5; c.stroke(); });
+        } else T(c, on ? '…' : '②대어 봐요', mx, my + 12, '#8e9bb0', 36, 'center', 900, 260);
+        c.restore(); c.strokeStyle = '#c9d2de'; c.lineWidth = 8; c.beginPath(); c.arc(mx, my, R, 0, TAU); c.stroke();
+        pill(c, '점 = 감각점 (모형)', mx, 372, '#ffd2d6', 26);
+        var n2 = felt ? (S.sp > PART[S.at].th ? 2 : 1) : 0;
+        bx(c, 790, 396, 310, 92, 18, felt ? '#fff8d6' : 'rgba(255,255,255,.07)', felt ? '#ffd60a' : 'rgba(255,255,255,.3)', 3);
+        T(c, felt ? '「' + n2 + '개로 느껴!」' : '눈 가린 친구: ?', 945, 456, felt ? '#3a2c00' : '#8e9bb0', 36, 'center', 900, 290);
+        /* 비교 표 */
+        var TX = 700, TY = 512, cw = 80, rh = 54;
+        bx(c, TX - 4, TY, 90 + cw * 4 + 8, rh * 4 + 10, 14, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.3)', 2);
+        T(c, '간격', TX + 44, TY + 40, '#cfe0ff', 24, 'center', 800);
+        for (i = 0; i < 4; i++) T(c, PART[i].short, TX + 90 + cw * i + cw / 2, TY + 40, '#fff', 24, 'center', 900, cw - 4);
+        [3, 2, 1].forEach(function (sp, r) {
+          var yy = TY + rh * (r + 1) + 40; T(c, sp + ' cm', TX + 44, yy, '#cfe0ff', 27, 'center', 800);
+          for (i = 0; i < 4; i++) { var v = res[PART[i].id + sp]; if (v) { bx(c, TX + 94 + cw * i, yy - 33, cw - 8, 45, 8, v === 2 ? '#1f7a3d' : '#5a4a7a'); T(c, v + '개', TX + 90 + cw * i + cw / 2, yy, '#fff', 28, 'center', 900); } else T(c, '·', TX + 90 + cw * i + cw / 2, yy, '#8e9bb0', 28); }
+        });
+      }
+    };
+  }
+
+  /* ================= 실험 C: 세 그릇의 물 ================= */
+  var BOWL = [{ T: 20, x: 190, w: 270, col: 'rgba(90,170,255,.55)' }, { T: 30, x: 560, w: 390, col: 'rgba(150,200,235,.5)' }, { T: 40, x: 930, w: 270, col: 'rgba(255,150,90,.5)' }];
+  var HOME = [{ x: 400, y: 190 }, { x: 720, y: 190 }], HN = ['손 ㉠', '손 ㉡'];
+  function createWater() {
+    var S, out = [], seen = {};
+    function mk() { return { bowl: -1, skin: 32, from: 0, t: 0, felt: '', d: 0, logged: false, prevT: null }; }
+    function reset() { S = { h: [mk(), mk()], drag: -1, pos: null, t: 0 }; }
+    reset();
+    function place(i) { var h = S.h[i], other = S.h[1 - i]; if (h.bowl < 0) return HOME[i]; var b = BOWL[h.bowl], dx = 0; if (other.bowl === h.bowl && S.drag !== 1 - i) dx = (i ? 1 : -1) * (h.bowl === 1 ? 95 : 60); return { x: b.x + dx, y: 478 }; }
+    function feel(d) { return d > 2 ? '따뜻해요' : d < -2 ? '차가워요' : '별 느낌 없어요'; }
+    function bowlBack(c, b) {
+      var w = b.w / 2;
+      c.beginPath(); c.moveTo(b.x - w, 480); c.bezierCurveTo(b.x - w + 16, 620, b.x - w * .5, 650, b.x, 650); c.bezierCurveTo(b.x + w * .5, 650, b.x + w - 16, 620, b.x + w, 480); c.closePath();
+      c.fillStyle = 'rgba(200,225,250,.12)'; c.fill();
+      c.strokeStyle = '#8fa8c8'; c.lineWidth = 4; c.beginPath(); c.ellipse(b.x, 480, w, 30, 0, Math.PI, TAU); c.stroke();
+    }
+    function bowlFront(c, b) {
+      var w = b.w / 2;
+      c.beginPath(); c.ellipse(b.x, 494, w - 6, 24, 0, Math.PI, 0, true); c.bezierCurveTo(b.x + w - 22, 610, b.x + w * .5, 644, b.x, 644); c.bezierCurveTo(b.x - w * .5, 644, b.x - w + 22, 610, b.x - w + 6, 494); c.closePath(); c.fillStyle = b.col; c.fill();
+      c.strokeStyle = 'rgba(230,245,255,.8)'; c.lineWidth = 3; c.beginPath(); c.ellipse(b.x, 494, w - 6, 24, 0, 0, TAU); c.stroke();
+      c.strokeStyle = '#dcecff'; c.lineWidth = 6; c.beginPath(); c.moveTo(b.x - w, 480); c.bezierCurveTo(b.x - w + 16, 620, b.x - w * .5, 650, b.x, 650); c.bezierCurveTo(b.x + w * .5, 650, b.x + w - 16, 620, b.x + w, 480); c.stroke();
+      c.beginPath(); c.ellipse(b.x, 480, w, 30, 0, 0, Math.PI); c.stroke();
+      pill(c, b.T + ' ℃ 물', b.x, 696, b.T === 20 ? '#9fd3ff' : b.T === 40 ? '#ffb48a' : '#fff', 36);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 1; i >= 0; i--) { var p = place(i); if (Math.abs(x - p.x) < 85 && Math.abs(y - p.y) < 135) { S.drag = i; S.pos = [x, y]; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag >= 0) S.pos = [x, y]; },
+      up: function () {
+        if (S.drag < 0) return; var h = S.h[S.drag], p = S.pos, b = -1;
+        BOWL.forEach(function (q, i) { if (Math.abs(p[0] - q.x) < q.w / 2 + 20 && p[1] > 330) b = i; });
+        if (b !== h.bowl) {
+          h.bowl = b; h.t = 0; h.logged = false; h.felt = '';
+          if (b >= 0) { h.d = BOWL[b].T - h.skin; h.felt = feel(h.d); h.from = h.prevT; }
+        }
+        S.drag = -1; S.pos = null;
+      },
+      step: function (dt) {
+        S.t += dt;
+        S.h.forEach(function (h, i) {
+          var target = h.bowl >= 0 ? BOWL[h.bowl].T : 32;
+          h.skin += (target - h.skin) * Math.min(1, dt / 1.3);
+          if (h.bowl >= 0 && S.drag !== i) {
+            h.t += dt;
+            if (h.t > .8 && !h.logged) {
+              var now = BOWL[h.bowl].T, was = h.from; h.logged = true;
+              var col = h.d > 2 ? '#c2410c' : h.d < -2 ? '#1d6fb8' : '#777';
+              out.push('<b>' + HN[i] + '</b> · ' + (was ? was + ' ℃ 물에 있다가 ' : '처음 ') + '→ <b>' + now + ' ℃ 물</b>: <b style="color:' + col + '">' + h.felt + '</b>');
+              if (was && now === 30 && was !== 30) seen[was] = 1;
+            }
+            if (h.t > 3.5) h.prevT = BOWL[h.bowl].T;
+          }
+        });
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        BOWL.forEach(function (b) { bowlBack(c, b); });
+        var i;
+        for (i = 0; i < 2; i++) {
+          var p = S.drag === i ? { x: S.pos[0], y: S.pos[1] } : place(i);
+          hand(c, p.x + (i ? -1 : 1) * 14, p.y - 6, .5, Math.PI, { mirror: i === 1, arm: 380 });
+        }
+        BOWL.forEach(function (b) { bowlFront(c, b); });
+        for (i = 0; i < 2; i++) {
+          var h = S.h[i], q = S.drag === i ? { x: S.pos[0], y: S.pos[1] } : place(i);
+          var cx0 = i ? 950 : 170;
+          bx(c, cx0 - 150, 22, 300, 196, 20, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.3)', 2);
+          T(c, HN[i], cx0, 62, '#ffe0c8', 36, 'center', 900);
+          if (h.bowl < 0 || S.drag === i) T(c, '물에 끌어 넣어요', cx0, 136, '#8e9bb0', 30, 'center', 800, 270);
+          else {
+            var ad = h.t > 3.5, col = h.d > 2 ? '#ffb48a' : h.d < -2 ? '#9fd3ff' : '#e5e5ea';
+            T(c, h.t > .8 ? h.felt : '…', cx0, 108, col, 36, 'center', 900, 280);
+            if (h.t > .8 && Math.abs(h.d) > 2) T(c, h.d > 0 ? '▲ 온점이 반응' : '◆ 냉점이 반응', cx0, 148, col, 28, 'center', 900, 280);
+            bx(c, cx0 - 120, 165, 240, 12, 6, 'rgba(255,255,255,.18)'); bx(c, cx0 - 120, 165, 240 * clamp(h.t / 3.5, 0, 1), 12, 6, ad ? '#7cf29a' : '#ffd60a');
+            T(c, ad ? '익숙해짐' : '익숙해지는 중', cx0, 206, ad ? '#7cf29a' : '#ffd60a', 24, 'center', 800, 270);
+          }
+          T(c, HN[i].slice(2), q.x + (i ? 66 : -66), q.y - 60, '#fff', 42, 'center', 900);
+        }
+        T(c, '물의 온도는 40 ℃를 넘기지 않아요', 560, 742, 'rgba(255,255,255,.6)', 24, 'center', 700, 520);
+      }
+    };
+  }
+
+  window.SE5 = { hand: hand, H: H, skin: skin, TYPES: TYPES, ITEMS: ITEMS, feather: feather, weight: weight, ice: ice, warmpack: warmpack, thorn: thorn, swab: swab, pulses: pulses, line: line, receptor: receptor, createStim: createStim, createTwo: createTwo, createWater: createWater };
+})();
+
+/* 자극과 반응 7차시 「자극을 전달하는 신경계 (2)」 · 몸·뇌 그림과 실험 (전역 SE7, 글씨 도구는 SE1 을 빌림)
+   SE7.body        : 마주 본 사람의 온몸과 신경 (뇌·척수 / 온몸에 퍼진 신경)
+   SE7.brainSec    : 뇌를 세로로 잘라 옆에서 본 모습 (앞쪽이 왼쪽) · 척수
+   SE7.createRoute : 자극을 고르고 신호가 지나는 길 보기, 길의 한 곳을 막아 보기
+   SE7.createMatch : 반응 카드를 중추신경계의 알맞은 곳에 끌어 놓기
+   과학 약속
+   - 손·발에서 온 자극은 감각신경 → 척수 → 뇌, 뇌의 명령은 뇌 → 척수 → 운동신경 → 근육 순서로 간다.
+   - 눈에서 온 자극은 척수를 지나지 않고 신경을 통해 뇌로 전달된다.
+   - 팔·다리에서 감각신경과 운동신경은 실제로는 한 다발로 함께 지나간다. 모형에서는 나란히 나누어 그렸다.
+   - 척수는 척추(뼈) 속에 있는 신경이며, 다리로 가는 신경이 갈라지는 허리 부근에서 끝난다.
+   - 무조건반사(척수에서 곧바로 내리는 명령)는 다음 차시에서 다루며, 이 실험의 길에는 넣지 않는다.
+   - 신호를 나타내는 노란 네모의 크기와 빠르기, 신경의 굵기는 알아보기 쉽게 바꾼 모형이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, E = window.SE1, T = E.T, bx = E.box, dot = E.dot, lg = E.lg, rg = E.rg, pill = E.pill, rnd = E.rnd;
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var CNS = '#ffd60a', SEN = '#7cc4ff', MOT = '#8fe3a0', PNS = '#c9d8ff';
+  function line(c, P, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); P.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke(); }
+  function spl(c, P, closed) { /* 부드러운 곡선 */
+    var n = P.length, i; c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+    for (i = 0; i < (closed ? n : n - 1); i++) {
+      var p0 = P[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[closed ? (i + 2) % n : Math.min(n - 1, i + 2)];
+      c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+    }
+    if (closed) c.closePath();
+  }
+  function lenOf(P) { var s = 0, i; for (i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; }
+  function at(P, f) {
+    var s = clamp(f, 0, 1) * lenOf(P), i, d;
+    for (i = 1; i < P.length; i++) { d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (s <= d || i === P.length - 1) { var u = d ? s / d : 0; return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u]; } s -= d; }
+    return P[0];
+  }
+  function sig(c, p, r) { r = r || 10; c.fillStyle = rg(c, p[0], p[1], 2, r * 3, [[0, 'rgba(255,230,90,.9)'], [1, 'rgba(255,230,90,0)']]); c.beginPath(); c.arc(p[0], p[1], r * 3, 0, TAU); c.fill(); bx(c, p[0] - r, p[1] - r, r * 2, r * 2, 3, '#ffd60a', '#5a4400', 3); }
+
+  /* ================= 몸 (마주 본 모습, 정수리 (0,0) · 키 720) ================= */
+  var HALF = [[17, 100], [19, 120], [40, 131], [74, 138], [96, 152], [106, 178], [114, 225], [125, 270], [131, 292], [144, 340], [157, 386],
+    [168, 402], [185, 418], [193, 438], [188, 444], [180, 436], [172, 424], [176, 448], [181, 472], [176, 477], [170, 464], [167, 450], [168, 481], [161, 485], [158, 468], [157, 450], [155, 478], [148, 480], [147, 462], [148, 448], [143, 466], [137, 465], [137, 448], [136, 426], [135, 396],
+    [122, 350], [108, 296], [100, 272], [86, 226], [78, 200], [68, 252], [59, 312], [64, 346], [76, 390], [76, 440], [66, 520], [59, 560], [62, 596], [52, 660], [46, 686], [56, 702], [66, 712], [56, 719], [30, 718], [24, 704], [27, 682], [24, 620], [21, 560], [22, 530], [13, 470], [4, 418]];
+  var OUT = HALF.concat([[0, 412]]).concat(HALF.slice().reverse().map(function (p) { return [-p[0], p[1]]; }));
+  var HEADP = [[0, 3], [27, 9], [40, 32], [41, 56], [34, 82], [20, 100], [0, 108], [-20, 100], [-34, 82], [-41, 56], [-40, 32], [-27, 9]];
+  /* 팔·다리 신경 (사람의 왼팔·왼다리 = 화면 오른쪽, side=1) */
+  var ARM = [[0, 134], [34, 144], [82, 160], [100, 210], [118, 275], [135, 335], [148, 392], [158, 432], [164, 458]];
+  var LEG = [[0, 326], [20, 356], [38, 388], [45, 440], [42, 530], [40, 570], [39, 640], [38, 694], [48, 710]];
+  function mir(P, s) { return P.map(function (p) { return [p[0] * s, p[1]]; }); }
+  function off(P, d) { return P.map(function (p, i) { return [p[0] + (i ? d : 0), p[1]]; }); }
+  function miniBrain(c, a) {
+    c.save(); c.globalAlpha *= a;
+    spl(c, [[0, 17], [20, 14], [32, 28], [33, 46], [24, 55], [10, 54], [6, 66], [-6, 66], [-10, 54], [-24, 55], [-33, 46], [-32, 28], [-20, 14]], true); c.fillStyle = '#e59a94'; c.fill(); c.strokeStyle = CNS; c.lineWidth = 3; c.stroke();
+    c.strokeStyle = '#8c4a46'; c.lineWidth = 1.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 18); c.lineTo(0, 52); c.stroke();
+    [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(s * 5, 26); c.bezierCurveTo(s * 18, 20, s * 14, 36, s * 27, 34); c.moveTo(s * 7, 42); c.bezierCurveTo(s * 16, 36, s * 18, 50, s * 27, 45); c.stroke(); });
+    c.restore();
+  }
+  /* o: {cns:0~1 뇌·척수 밝기, pns:0~1 온몸 신경 밝기, plain: 신경 없이} */
+  function body(c, x, y, k, o) {
+    o = o || {}; var ca = o.cns == null ? 1 : o.cns, pa = o.pns == null ? 1 : o.pns, i;
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; c.lineJoin = 'round';
+    var skin = lg(c, -190, 0, 190, 0, [[0, '#5d7698'], [.5, '#8ea6c6'], [1, '#5d7698']]);
+    spl(c, OUT, true); c.fillStyle = skin; c.globalAlpha = .34; c.fill(); c.globalAlpha = 1; c.strokeStyle = '#a9c0de'; c.lineWidth = 2.5; c.stroke();
+    spl(c, HEADP, true); c.fillStyle = '#56708f'; c.fill(); c.stroke();
+    /* 눈 */
+    [-1, 1].forEach(function (s) { c.beginPath(); c.ellipse(s * 16, 72, 9, 5.5, 0, 0, TAU); c.fillStyle = '#f4f8ff'; c.fill(); dot(c, s * 16, 72, 3.4, '#1c1c1e'); });
+    c.strokeStyle = 'rgba(235,245,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, 90); c.quadraticCurveTo(0, 95, 9, 90); c.stroke();
+    if (!o.plain) {
+      /* 온몸에 퍼진 신경 */
+      c.save(); c.globalAlpha = .16 + .84 * pa; var pw = 2.6 + 1.4 * pa;
+      [-1, 1].forEach(function (s) {
+        spl(c, mir(ARM, s)); c.strokeStyle = PNS; c.lineWidth = pw + 1; c.stroke();
+        spl(c, mir(LEG, s)); c.stroke();
+        for (i = 0; i < 3; i++) { var yy = 176 + i * 50; spl(c, [[0, yy], [s * 14, yy + 14], [s * (26 + i * 3), yy + 42], [s * (48 - i * 4), yy + 70]]); c.lineWidth = pw * .75; c.strokeStyle = PNS; c.stroke(); line(c, [[s * (26 + i * 3), yy + 42], [s * (20 + i * 3), yy + 66]], pw * .5, PNS); }
+        line(c, [[s * 12, 50], [s * 24, 66], [s * 30, 84]], pw * .8, PNS); line(c, [[s * 7, 56], [s * 12, 70], [s * 6, 90]], pw * .8, PNS);
+        line(c, [[s * 135, 335], [s * 146, 400], [s * 146, 452]], pw * .6, PNS); line(c, [[s * 148, 392], [s * 180, 430]], pw * .6, PNS);
+        line(c, [[s * 42, 530], [s * 54, 640]], pw * .6, PNS);
+      });
+      c.restore();
+      /* 뇌와 척수 */
+      c.save(); c.globalAlpha = .2 + .8 * ca;
+      line(c, [[0, 60], [0, 330]], 13, '#8a6a10'); line(c, [[0, 60], [0, 330]], 8, CNS);
+      c.restore();
+      miniBrain(c, .25 + .75 * ca);
+    }
+    c.restore();
+  }
+
+  /* ================= 뇌를 세로로 잘라 본 그림 (앞쪽이 왼쪽) · 가운데 (x,y) ================= */
+  var PART = {
+    cer: { name: '대뇌', a: [-90, -135], col: ['#f6bdb4', '#c8726c'] },
+    dien: { name: '사이뇌', a: [-22, 2], col: ['#ffe29a', '#c99322'] },
+    mid: { name: '중간뇌', a: [16, 58], col: ['#b9e8a8', '#4f9a48'] },
+    med: { name: '숨골', a: [28, 172], col: ['#a9dcff', '#2f78ae'] },
+    cbl: { name: '소뇌', a: [142, 122], col: ['#d9c2ff', '#7550b8'] },
+    cord: { name: '척수', a: [31, 268], col: ['#ffd9a0', '#b87424'] }
+  };
+  var SHAPE = {
+    cer: [[-232, 22], [-240, -50], [-204, -120], [-130, -168], [-30, -188], [70, -180], [160, -142], [222, -82], [244, -12], [226, 48], [180, 70], [128, 66], [92, 44], [96, 6], [72, -40], [20, -62], [-50, -60], [-102, -36], [-122, 2], [-96, 12], [-70, 30], [-108, 62], [-168, 72], [-214, 56]],
+    dien: [[-86, 4], [-70, -28], [-22, -40], [28, -30], [46, -2], [34, 28], [6, 40], [-28, 40], [-52, 54], [-68, 66], [-78, 54], [-64, 36]],
+    mid: [[-12, 38], [36, 34], [46, 56], [44, 82], [-4, 86], [-12, 62]],
+    pons: [[-4, 86], [44, 82], [54, 112], [50, 140], [8, 142], [-30, 132], [-34, 106]],
+    med: [[8, 142], [50, 140], [48, 176], [44, 204], [18, 204], [12, 176]],
+    cord: [[18, 204], [44, 204], [45, 262], [42, 322], [32, 340], [22, 322], [19, 262]],
+    cbl: [[56, 96], [88, 68], [136, 58], [188, 72], [222, 104], [224, 140], [194, 172], [140, 182], [90, 170], [62, 142]]
+  };
+  var ORDER = ['cer', 'dien', 'mid', 'pons', 'med', 'cord', 'cbl'];
+  function brainSec(c, x, y, k, o) {
+    o = o || {}; var hi = o.hi || null;
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!o.nohead) { /* 머리뼈 둘레를 알아보기 위한 옅은 선 */
+      spl(c, [[-262, 20], [-262, -80], [-190, -178], [-40, -214], [110, -198], [220, -126], [268, -14], [252, 90], [208, 160], [130, 200], [72, 214]], false); c.strokeStyle = 'rgba(210,225,245,.35)'; c.lineWidth = 9; c.stroke();
+    }
+    ORDER.forEach(function (key) {
+      var P = PART[key], on = !hi || hi === key;
+      c.save(); c.globalAlpha = on ? 1 : .3;
+      spl(c, SHAPE[key], true);
+      c.fillStyle = P ? rg(c, P.a[0] - 20, P.a[1] - 24, 6, key === 'cer' ? 330 : 110, [[0, P.col[0]], [1, P.col[1]]]) : '#b79a96'; c.fill(); c.strokeStyle = '#5a322f'; c.lineWidth = 2.6; c.stroke();
+      c.save(); spl(c, SHAPE[key], true); c.clip();
+      if (key === 'cer') {
+        c.strokeStyle = 'rgba(120,52,48,.75)'; c.lineWidth = 3;
+        [[-226, -18, -196, -36, -210, -70, -176, -82], [-206, 30, -168, 16, -180, -16, -142, -30], [-164, -112, -134, -90, -156, -66, -112, -62], [-110, -156, -92, -126, -124, -110, -82, -94], [-40, -180, -20, -150, -58, -130, -30, -96], [34, -184, 22, -150, 60, -140, 40, -104], [102, -164, 82, -130, 124, -122, 104, -82], [170, -124, 140, -102, 172, -82, 130, -56], [236, -52, 198, -58, 204, -24, 160, -30], [230, 30, 196, 20, 196, 44, 150, 30], [-156, 66, -134, 40, -162, 30, -130, 16], [150, 6, 124, 16, 140, 40, 110, 40], [-190, -60, -160, -50, -150, -40, -120, -46], [70, -86, 94, -74, 92, -52, 122, -34]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); c.stroke(); });
+      }
+      if (key === 'cbl') {
+        c.strokeStyle = '#f3eaff'; c.lineWidth = 7; c.beginPath(); c.moveTo(62, 122); c.quadraticCurveTo(100, 118, 134, 116); c.stroke();
+        c.lineWidth = 3.4; [[134, 116, 196, 86], [134, 116, 214, 124], [128, 118, 182, 162], [112, 118, 140, 72], [106, 120, 118, 168]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); var mx = (q[0] + q[2]) / 2, my = (q[1] + q[3]) / 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + 20, my - 12); c.moveTo(mx, my); c.lineTo(mx + 6, my + 20); c.stroke(); });
+      }
+      c.restore();
+      c.restore();
+    });
+    /* 좌우 대뇌를 잇는 흰 다리(이름은 다루지 않음) */
+    c.save(); c.globalAlpha = !hi || hi === 'cer' ? 1 : .3; c.beginPath(); c.moveTo(-108, -10); c.bezierCurveTo(-92, -66, 56, -70, 84, 14); c.strokeStyle = '#f3ded8'; c.lineWidth = 15; c.stroke(); c.restore();
+    if (hi) {
+      spl(c, SHAPE[hi], true); c.strokeStyle = 'rgba(255,214,10,.45)'; c.lineWidth = 18 + 5 * Math.sin((o.t || 0) * 4); c.stroke(); c.strokeStyle = CNS; c.lineWidth = 5; c.stroke();
+    }
+    c.restore();
+  }
+  function anchor(x, y, k, key) { return [x + PART[key].a[0] * k, y + PART[key].a[1] * k]; }
+  function hitPart(px, py, x, y, k) { var u = (px - x) / k, v = (py - y) / k, i, keys = ['dien', 'mid', 'med', 'cbl', 'cord', 'cer'];
+    function inside(P) { var n = false; for (var a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > v) !== (P[b][1] > v) && u < (P[b][0] - P[a][0]) * (v - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) n = !n; return n; }
+    for (i = 0; i < keys.length; i++) if (inside(SHAPE[keys[i]])) return keys[i];
+    return null; }
+
+  /* ================= 실험 A: 신호의 길 ================= */
+  var STIM = [{ k: 'hand', label: '손에 공이 닿음', short: '손에 닿음' }, { k: 'foot', label: '발바닥이 간지러움', short: '발바닥' }, { k: 'eye', label: '눈으로 공을 봄', short: '눈으로 봄' }];
+  var BLOCK = [{ k: 'sen', label: '팔의 감각신경', p: [101, 240] }, { k: 'mot', label: '팔의 운동신경', p: [132, 300] }, { k: 'cord', label: '척수의 아래쪽', p: [0, 268] }];
+  function createRoute() {
+    var S, out = [], seen = {}, BX = 250, BY = 22, K = .99;
+    function reset() { S = { stim: -1, block: -1, run: -1, t: 0, res: null, logged: true }; }
+    reset();
+    function W(p) { return [BX + p[0] * K, BY + p[1] * K]; }
+    function Ws(P) { return P.map(W); }
+    var SA = off(ARM, -7), MA = off(ARM, 7), SL = off(LEG, -7), ML = off(LEG, 7);
+    var B = { s: [0, 1, 2].map(function (i) { return { x: 510, y: 66 + i * 86, w: 590, h: 74 }; }), b: [0, 1, 2].map(function (i) { return { x: 510, y: 386 + i * 86, w: 590, h: 74 }; }), go: { x: 560, y: 654, w: 490, h: 90 } };
+    function inside(q, x, y) { return x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h; }
+    /* 신호가 지나는 길: [감각 쪽, 뇌, 명령 쪽] 을 하나의 선으로. stop = 막히는 곳까지의 비율 */
+    function route(stim, block) {
+      var inP, outP, stopP = null, why = '', res;
+      if (stim === 0) { inP = SA.slice().reverse().concat([[0, 110], [0, 46]]); outP = [[0, 46], [0, 110]].concat(MA); }
+      else if (stim === 1) { inP = SL.slice().reverse().concat([[0, 110], [0, 46]]); outP = [[0, 46], [0, 110]].concat(ML); }
+      else { inP = [[16, 72], [10, 58], [0, 46]]; outP = [[0, 46], [0, 110]].concat(MA); }
+      var feel = stim === 2 ? '공이 보여요' : stim === 1 ? '간지러움을 느껴요' : '닿은 것을 느껴요';
+      var act = stim === 1 ? '발을 움직여요' : '손으로 공을 잡아요';
+      var nofeel = stim === 1 ? '간지러움을 느끼지 못해요' : '닿은 것을 느끼지 못해요';
+      var path = inP.concat(outP.slice(1)), inLen = lenOf(inP), total = lenOf(path);
+      function upto(P, idx) { return lenOf(P.slice(0, idx + 1)); }
+      if (stim === 0 && block === 0) stopP = (upto(path, 4) + 36) / total;
+      else if (stim !== 1 && block === 1) stopP = (inLen + upto(outP, 6) + 26) / total;
+      else if (stim === 1 && block === 2) stopP = (upto(path, 8) + 58) / total;
+      if (stopP == null) res = { ok: true, feel: feel, act: act };
+      else if (stopP * total <= inLen + 1) res = { ok: false, nf: true, feel: nofeel, act: stim === 1 ? '발이 반응하지 않아요' : '손이 반응하지 않아요' };
+      else res = { ok: false, feel: feel, act: stim === 1 ? '발이 움직이지 않아요' : '손이 움직이지 않아요' };
+      return { path: Ws(path), inF: inLen / total, stop: stopP, res: res };
+    }
+    function go() {
+      if (S.stim < 0 || S.run >= 0) return;
+      S.r = route(S.stim, S.block); S.run = S.t; S.res = null; S.logged = false;
+    }
+    var DUR = 3.4;
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        var i;
+        for (i = 0; i < 3; i++) if (inside(B.s[i], x, y)) { S.stim = i; S.run = -1; S.res = null; return false; }
+        for (i = 0; i < 3; i++) if (inside(B.b[i], x, y)) { S.block = S.block === i ? -1 : i; S.run = -1; S.res = null; return false; }
+        if (inside(B.go, x, y)) go();
+        return false;
+      },
+      move: function () {}, up: function () {},
+      step: function (dt) {
+        S.t += dt;
+        if (S.run >= 0 && !S.logged && S.t - S.run > DUR * (S.r.stop == null ? 1 : S.r.stop) + .35) {
+          S.logged = true; S.res = S.r.res;
+          var key = S.stim + ':' + S.block;
+          if (!seen[key]) {
+            seen[key] = 1;
+            out.push('<b style="color:' + (S.res.ok ? '#1f9a4a">○' : '#c0392b">✗') + '</b> <b>' + STIM[S.stim].short + '</b> · ' + (S.block < 0 ? '막은 곳 없음' : BLOCK[S.block].label + ' 막음') + ': ' + S.res.feel + ' → ' + S.res.act);
+          }
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        body(c, BX, BY, K, { cns: 1, pns: .5 });
+        /* 감각신경(파랑) · 운동신경(초록) */
+        c.save(); c.translate(BX, BY); c.scale(K, K);
+        spl(c, SA); c.strokeStyle = SEN; c.lineWidth = 4.5; c.stroke(); spl(c, SL); c.stroke();
+        spl(c, MA); c.strokeStyle = MOT; c.stroke(); spl(c, ML); c.stroke();
+        line(c, [[16, 72], [10, 58], [0, 46]], 4.5, SEN);
+        c.restore();
+        /* 공 · 깃털 */
+        if (S.stim === 0) { var h = W([172, 466]); E.dot(c, h[0] + 16, h[1] + 14, 22, rg(c, h[0] + 10, h[1] + 6, 2, 28, [[0, '#fff'], [1, '#d2453c']])); }
+        if (S.stim === 1) { var f = W([46, 716]); c.save(); c.translate(f[0] + 34 + Math.sin(S.t * 7) * 6, f[1] - 2); c.rotate(-.35); c.beginPath(); c.ellipse(0, 0, 32, 9, 0, 0, TAU); c.fillStyle = '#f2f6ff'; c.fill(); line(c, [[-38, 0], [30, 0]], 2.5, '#9aa9c4'); c.restore(); }
+        if (S.stim === 2) { E.dot(c, BX + 150, 46, 24, rg(c, BX + 144, 40, 2, 30, [[0, '#fff'], [1, '#d2453c']])); c.setLineDash([9, 9]); line(c, [[BX + 124, 52], W([24, 70])], 3, 'rgba(255,255,255,.55)'); c.setLineDash([]); }
+        /* 막은 곳 */
+        if (S.block >= 0) { var p = W(BLOCK[S.block].p); line(c, [[p[0] - 15, p[1] - 15], [p[0] + 15, p[1] + 15]], 9, '#ff6b5e'); line(c, [[p[0] + 15, p[1] - 15], [p[0] - 15, p[1] + 15]], 9, '#ff6b5e'); }
+        if (S.run >= 0) {
+          var f2 = (S.t - S.run) / DUR, lim = S.r.stop == null ? 1 : S.r.stop;
+          sig(c, at(S.r.path, Math.min(f2, lim)), 10);
+        }
+        line(c, [[14, 690], [48, 690]], 8, SEN); T(c, '감각신경', 56, 701, SEN, 31, 'left', 900, 140); line(c, [[14, 736], [48, 736]], 8, MOT); T(c, '운동신경', 56, 747, MOT, 31, 'left', 900, 140);
+        T(c, '① 자극 고르기', 805, 46, '#ffd60a', 32, 'center', 900);
+        STIM.forEach(function (s, i) { var q = B.s[i], on = S.stim === i; bx(c, q.x, q.y, q.w, q.h, 18, on ? '#0a66c2' : 'rgba(255,255,255,.1)', on ? '#fff' : 'rgba(255,255,255,.35)', 3); T(c, s.label, q.x + q.w / 2, q.y + 50, '#fff', 34, 'center', 900, q.w - 30); });
+        T(c, '② 길 막기 (다시 누르면 풀려요)', 805, 364, '#ffd60a', 32, 'center', 900, 580);
+        BLOCK.forEach(function (s, i) { var q = B.b[i], on = S.block === i; bx(c, q.x, q.y, q.w, q.h, 18, on ? '#8e2f2a' : 'rgba(255,255,255,.1)', on ? '#ff6b5e' : 'rgba(255,255,255,.35)', 3); T(c, (on ? '✕ ' : '') + s.label, q.x + q.w / 2, q.y + 50, '#fff', 34, 'center', 900, q.w - 30); });
+        var busy = S.run >= 0 && !S.logged;
+        bx(c, B.go.x, B.go.y, B.go.w, B.go.h, 22, busy ? '#2c2c2e' : S.stim < 0 ? '#3a3a3c' : '#0a66c2', '#fff', 3);
+        T(c, busy ? '신호 전달 중…' : S.stim < 0 ? '자극을 먼저 골라요' : '▶ ③ 자극 주기', B.go.x + B.go.w / 2, B.go.y + 58, '#fff', 38, 'center', 900, B.go.w - 24);
+        if (S.res) { bx(c, 300, 8, 196, 92, 14, 'rgba(5,10,18,.95)', S.res.ok ? '#30d158' : '#ff6b5e', 3); T(c, S.res.ok ? '반응 ○' : S.res.nf ? '못 느낌 ✗' : '안 움직임 ✗', 398, 66, S.res.ok ? '#30d158' : '#ff8a80', 32, 'center', 900, 180); }
+      }
+    };
+  }
+
+  /* ================= 실험 B: 반응 카드를 중추신경계에 놓기 ================= */
+  var CARDS = [
+    { p: 'cbl', t: ['한 발로 서서', '몸의 균형을 잡아요'], h: '몸의 자세와 균형을 맡는 곳을 떠올려요.' },
+    { p: 'med', t: ['긴장하니', '심장이 빨리 뛰어요'], h: '심장박동과 호흡운동을 조절하는 곳이에요.' },
+    { p: 'cer', t: ['음악을 듣고', '옛일을 떠올려요'], h: '기억 같은 정신 활동을 맡는 곳이에요.' },
+    { p: 'cord', t: ['뜨거운 것에 닿자', '나도 모르게 손을 떼요'], h: '빠른 반응이 필요할 때 곧바로 명령을 내리는 곳이에요.' },
+    { p: 'dien', t: ['더울 때 땀이 나며', '체온이 조절돼요'], h: '체온 같은 몸의 상태를 일정하게 하는 곳이에요.' },
+    { p: 'mid', t: ['밝은 곳을 보니', '동공이 작아져요'], h: '눈의 운동과 동공의 크기를 조절하는 곳이에요.' }
+  ];
+  var LAB = { cer: [150, 60], dien: [150, 228], mid: [150, 320], med: [150, 412], cbl: [985, 344], cord: [985, 478] };
+  var BR = { x: 540, y: 222, k: 1 };
+  function createMatch() {
+    var S, out = [];
+    function reset() { S = { done: {}, drag: -1, pos: null, msg: '', col: '#ffd60a', t: 0 }; }
+    reset();
+    function home(i) { return { x: 14 + (i % 3) * 368, y: 570 + Math.floor(i / 3) * 96, w: 356, h: 88 }; }
+    function card(c, i, x, y, w, h, drag) {
+      bx(c, x, y, w, h, 16, drag ? '#1e4f86' : '#1d2b3f', drag ? '#ffd60a' : 'rgba(255,255,255,.45)', 3);
+      T(c, CARDS[i].t[0], x + w / 2, y + 36, '#fff', 30, 'center', 800, w - 20); T(c, CARDS[i].t[1], x + w / 2, y + 72, '#fff', 30, 'center', 800, w - 20);
+    }
+    function target(x, y) {
+      var k;
+      for (k in LAB) if (Math.abs(x - LAB[k][0]) < 120 && Math.abs(y - LAB[k][1]) < 44) return k;
+      return hitPart(x, y, BR.x, BR.y, BR.k);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(S.done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 6; i++) { var h = home(i); if (!S.done[CARDS[i].p] && x > h.x && x < h.x + h.w && y > h.y && y < h.y + h.h) { S.drag = i; S.pos = [x, y]; S.msg = ''; return true; } }
+        return false;
+      },
+      move: function (x, y) { if (S.drag >= 0) S.pos = [x, y]; },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, t = target(S.pos[0], S.pos[1]); S.drag = -1; S.pos = null;
+        if (!t) return;
+        if (t === CARDS[i].p) { S.done[t] = 1; S.msg = '맞아요! ' + PART[t].name; S.col = '#30d158'; out.push('<b style="color:#1f9a4a">○</b> ' + CARDS[i].t.join(' ') + ' → <b>' + PART[t].name + '</b>'); }
+        else { S.msg = CARDS[i].h; S.col = '#ff8a80'; }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        brainSec(c, BR.x, BR.y, BR.k, {});
+        Object.keys(LAB).forEach(function (k) {
+          var l = LAB[k], a = anchor(BR.x, BR.y, BR.k, k), ok = S.done[k], left = l[0] < 500;
+          line(c, [[l[0] + (left ? 104 : -104), l[1]], a], 3, 'rgba(255,255,255,.55)'); dot(c, a[0], a[1], 7, '#fff');
+          bx(c, l[0] - 104, l[1] - 34, 208, 68, 16, ok ? '#1f6b39' : 'rgba(5,10,18,.95)', ok ? '#30d158' : '#fff', 3);
+          T(c, PART[k].name + (ok ? ' ✓' : ''), l[0], l[1] + 13, '#fff', 36, 'center', 900, 196);
+        });
+        var n = Object.keys(S.done).length;
+        var m = n === 6 ? '6장을 모두 놓았어요!' : S.msg, ws = m.split(' '), h = Math.ceil(ws.length / 2); T(c, ws.slice(0, h).join(' '), 190, 506, n === 6 ? '#30d158' : S.col, 28, 'center', 900, 350); T(c, ws.slice(h).join(' '), 190, 544, n === 6 ? '#30d158' : S.col, 28, 'center', 900, 350);
+        CARDS.forEach(function (d, i) { if (!S.done[d.p] && S.drag !== i) { var h = home(i); card(c, i, h.x, h.y, h.w, h.h); } });
+        if (S.drag >= 0) card(c, S.drag, S.pos[0] - 178, S.pos[1] - 44, 356, 88, true);
+        T(c, '뇌를 세로로 잘라 본 모형', 962, 40, 'rgba(255,255,255,.6)', 28, 'center', 700, 300);
+      }
+    };
+  }
+
+  window.SE7 = { body: body, brainSec: brainSec, anchor: anchor, PART: PART, ARM: ARM, LEG: LEG, off: off, mir: mir, spl: spl, line: line, at: at, sig: sig, createRoute: createRoute, createMatch: createMatch };
+})();
+
+/* 자극과 반응 8차시 「여러 가지 반응」 · 그림과 실험 (전역 SE8, 글씨·뇌는 SE1 을 빌림)
+   SE8.sitter      : 책상에 걸터앉은 사람 (옆모습, 종아리가 무릎에서 움직임)
+   SE8.mallet      : 고무망치
+   SE8.way         : 신호가 지나는 곳(감각기관·감각신경·척수·대뇌·운동신경·근육) 그림
+   SE8.createKnee  : 지도서 탐구 (가) 닿는 것을 느끼고 다리 들기 / (나) 무릎뼈 아래 치기 · 시간 재기
+   SE8.createWay   : 노란 신호를 끌어 반응 경로 만들기
+   SE8.createSort  : 반응 카드를 두 상자에 나누기
+   과학 약속
+   - 걸린 시간은 고무망치가 닿는 순간부터 다리가 올라올 때까지의 예시 값이며, 화면은 4배 느리게 보여 준다.
+   - (가)의 「살짝 대기」는 무릎반사가 일어나지 않게 무릎 위쪽에, (나)는 무릎뼈 바로 아래에 댄다.
+   - 무릎 실험 화면에는 신호의 길을 미리 그리지 않는다.
+   - 무릎반사·손 떼기의 명령은 척수에서 나오고, 그때도 자극 정보는 대뇌로 전달된다.
+   - 감각신경과 운동신경은 실제로는 한 다발로 지나가기도 한다. 그림은 단순화한 모형이다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, E = window.SE1, T = E.T, bx = E.box, dot = E.dot, lg = E.lg, rg = E.rg;
+  var SEN = '#7cc4ff', MOT = '#8fe3a0', SIG = '#ffd60a';
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  function path(c, d) { /* [['M',x,y],['C',...],['Q',...],['L',x,y]] */
+    c.beginPath(); d.forEach(function (s) { if (s[0] === 'M') c.moveTo(s[1], s[2]); else if (s[0] === 'L') c.lineTo(s[1], s[2]); else if (s[0] === 'Q') c.quadraticCurveTo(s[1], s[2], s[3], s[4]); else if (s[0] === 'C') c.bezierCurveTo(s[1], s[2], s[3], s[4], s[5], s[6]); });
+  }
+  function shape(c, d, fill, line, lw) { path(c, d); c.closePath(); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = lw || 2.5; c.stroke(); } }
+  var SKIN = '#f0bd98', SKL = '#8c5640';
+
+  /* ================= 걸터앉은 사람 (옆모습, 오른쪽을 봄) · 무릎 = (0,0) ================= */
+  function sitter(c, x, y, k, a, o) {
+    o = o || {}; c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = 'round'; c.lineCap = 'round';
+    /* 책상 */
+    bx(c, -330, 62, 300, 30, 8, lg(c, 0, 62, 0, 92, [[0, '#b98251'], [1, '#855a34']]), '#4f341d', 3);
+    bx(c, -316, 92, 24, 208, 4, '#6d4a2c'); bx(c, -86, 92, 24, 208, 4, '#6d4a2c');
+    /* 뒤쪽 다리 */
+    c.save(); c.globalAlpha = .55; shape(c, [['M', -36, 20], ['C', -16, 70, -22, 150, -20, 196], ['L', 4, 196], ['C', 12, 140, 22, 70, 10, 24]], '#2c3f63'); shape(c, [['M', -22, 194], ['C', -26, 216, -16, 224, 6, 224], ['C', 34, 224, 46, 216, 34, 208], ['C', 18, 204, 10, 200, 6, 192]], '#33291f'); c.restore();
+    /* 몸통 */
+    shape(c, [['M', -262, 40], ['C', -282, -20, -268, -110, -240, -170], ['C', -228, -196, -176, -200, -164, -170], ['C', -146, -128, -150, -70, -158, -34], ['C', -164, -4, -168, 4, -160, 12], ['L', -172, 56], ['C', -200, 66, -244, 62, -262, 40]], lg(c, -270, 0, -150, 0, [[0, '#2f7a6a'], [1, '#49a48f']]), '#1f4f45');
+    /* 목 */
+    shape(c, [['M', -226, -184], ['L', -222, -212], ['L', -188, -214], ['C', -186, -196, -184, -188, -182, -182], ['Q', -204, -172, -226, -184]], SKIN, SKL);
+    /* 머리 (옆얼굴) */
+    shape(c, [['M', -232, -230], ['C', -246, -284, -208, -310, -178, -302], ['C', -152, -296, -144, -274, -148, -262], ['C', -148, -254, -132, -242, -134, -236], ['C', -138, -232, -146, -232, -146, -229], ['C', -144, -222, -148, -220, -150, -218], ['C', -146, -214, -148, -202, -162, -200], ['C', -184, -198, -222, -204, -232, -230]], SKIN, SKL);
+    shape(c, [['M', -234, -228], ['C', -258, -268, -238, -316, -192, -316], ['C', -158, -316, -140, -296, -142, -276], ['C', -156, -282, -174, -280, -186, -272], ['C', -188, -258, -196, -250, -206, -252], ['C', -210, -236, -218, -220, -226, -214], ['Q', -232, -220, -234, -228]], '#2a1d18');
+    c.beginPath(); c.ellipse(-199, -240, 8, 11, 0, 0, TAU); c.fillStyle = SKIN; c.fill(); c.strokeStyle = SKL; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = '#3a241a'; c.lineWidth = 3; path(c, o.eyes ? [['M', -164, -253], ['Q', -158, -258, -153, -253]] : [['M', -166, -254], ['Q', -159, -248, -152, -253]]); c.stroke(); if (o.eyes) dot(c, -158, -252, 3.2, '#1c1c1e');
+    path(c, [['M', -170, -266], ['Q', -160, -271, -150, -266]]); c.stroke();
+    path(c, [['M', -160, -216], ['Q', -155, -214, -150, -218]]); c.strokeStyle = '#9c4a44'; c.stroke();
+    /* 팔과 손 (책상을 짚음) */
+    shape(c, [['M', -232, -158], ['C', -252, -130, -258, -74, -250, -30], ['C', -248, -6, -246, 20, -244, 44], ['L', -218, 46], ['C', -220, 16, -214, -12, -214, -32], ['C', -208, -74, -196, -114, -192, -146], ['C', -196, -172, -222, -174, -232, -158]], lg(c, -255, 0, -195, 0, [[0, '#3a8d7b'], [1, '#5cb8a1']]), '#1f4f45');
+    shape(c, [['M', -243, 42], ['C', -248, 52, -246, 60, -236, 62], ['L', -200, 63], ['C', -192, 62, -192, 56, -200, 55], ['L', -214, 52], ['C', -214, 46, -218, 42, -220, 44]], SKIN, SKL);
+    c.strokeStyle = SKL; c.lineWidth = 1.6; [[-226, 55, -198, 58], [-230, 59, -204, 61.5]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); });
+    /* 허벅지 */
+    shape(c, [['M', -222, 4], ['C', -170, -22, -80, -38, -10, -36], ['C', 22, -34, 38, -16, 36, 6], ['C', 34, 28, 14, 38, -8, 38], ['C', -70, 44, -140, 60, -200, 62], ['C', -236, 62, -244, 20, -222, 4]], lg(c, 0, -36, 0, 60, [[0, '#4d6aa0'], [1, '#33497a']]), '#22345c');
+    /* 종아리 (무릎에서 앞으로 올라감) */
+    c.save(); c.rotate(-a);
+    shape(c, [['M', -26, 4], ['C', -38, 50, -30, 110, -16, 168], ['L', -15, 186], ['L', 16, 186], ['C', 18, 130, 34, 66, 30, 6], ['C', 20, -14, -16, -14, -26, 4]], lg(c, -34, 0, 34, 0, [[0, '#33497a'], [1, '#4d6aa0']]), '#22345c');
+    shape(c, [['M', -13, 184], ['L', -12, 194], ['L', 13, 194], ['L', 14, 184]], SKIN, SKL, 2);
+    shape(c, [['M', -17, 192], ['C', -26, 206, -24, 220, -12, 222], ['L', 46, 222], ['C', 62, 220, 58, 206, 40, 204], ['C', 26, 202, 18, 196, 14, 192], ['Q', -2, 198, -17, 192]], '#4a3a2c', '#241a12');
+    path(c, [['M', -20, 214], ['L', 56, 214]]); c.strokeStyle = '#d9cdbb'; c.lineWidth = 4; c.stroke();
+    c.restore();
+    /* 무릎뼈 */
+    c.save(); c.rotate(-a * .35); c.beginPath(); c.ellipse(23, -8, 10, 17, -.35, 0, TAU); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); c.strokeStyle = 'rgba(225,235,255,.55)'; c.lineWidth = 2; c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]); c.restore();
+    c.restore();
+  }
+  /* 고무망치: (x,y) = 고무 머리 끝(닿는 곳) */
+  function mallet(c, x, y, ang) {
+    c.save(); c.translate(x, y); c.rotate(ang == null ? .62 : ang); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = '#5f6b7c'; c.lineWidth = 17; c.beginPath(); c.moveTo(26, -8); c.lineTo(30, -150); c.stroke(); c.strokeStyle = '#d5dde8'; c.lineWidth = 11; c.stroke();
+    c.strokeStyle = '#2e3848'; c.lineWidth = 20; c.beginPath(); c.moveTo(29, -110); c.lineTo(30, -152); c.stroke();
+    shape(c, [['M', 0, -3], ['C', -2, -12, 6, -20, 14, -22], ['L', 48, -34], ['C', 60, -36, 66, -8, 56, 2], ['C', 50, 8, 40, 12, 30, 9], ['C', 18, 6, 4, 6, 0, -3]], lg(c, 0, -34, 40, 12, [[0, '#e8685a'], [1, '#a93228']]), '#631b14');
+    c.restore();
+  }
+
+  /* ================= 신호가 지나는 곳 ================= */
+  var NODE = {
+    org: { p: [112, 640], n: '감각기관', col: SEN }, sen: { p: [318, 560], n: '감각신경', col: SEN },
+    cord: { p: [560, 494], n: '척수', col: '#ffd9a0' }, cer: { p: [560, 215], n: '대뇌', col: '#f6bdb4' },
+    mot: { p: [802, 560], n: '운동신경', col: MOT }, mus: { p: [1008, 640], n: '근육', col: MOT }
+  };
+  function curve(P, f) { var u = 1 - f; return [u * u * P[0][0] + 2 * u * f * P[1][0] + f * f * P[2][0], u * u * P[0][1] + 2 * u * f * P[1][1] + f * f * P[2][1]]; }
+  var SEG = {
+    'org>sen': [[112, 640], [200, 570], [318, 560]], 'sen>cord': [[318, 560], [440, 556], [522, 505]],
+    'cord>cer': [[528, 468], [462, 360], [530, 250]], 'cer>cord': [[590, 250], [658, 360], [592, 468]],
+    'cord>mot': [[598, 505], [680, 556], [802, 560]], 'mot>mus': [[802, 560], [920, 570], [1008, 640]]
+  };
+  function segPts(key) { var P = SEG[key], out = [], i; for (i = 0; i <= 14; i++) out.push(curve(P, i / 14)); return out; }
+  function pathPts(keys) { var out = [], i; for (i = 1; i < keys.length; i++) out = out.concat(segPts(keys[i - 1] + '>' + keys[i])); return out; }
+  function lenOf(P) { var s = 0, i; for (i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; }
+  function at(P, d) { var i, l; for (i = 1; i < P.length; i++) { l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d <= l && l > 0) return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * d / l, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * d / l]; d -= l; } return P[P.length - 1]; }
+  function sig(c, p, r) { r = r || 13; c.fillStyle = rg(c, p[0], p[1], 2, r * 2.8, [[0, 'rgba(255,230,90,.9)'], [1, 'rgba(255,230,90,0)']]); c.beginPath(); c.arc(p[0], p[1], r * 2.8, 0, TAU); c.fill(); bx(c, p[0] - r, p[1] - r, r * 2, r * 2, 4, SIG, '#5a4400', 3); }
+  function seg(c, key, col, w, alpha) { c.save(); c.globalAlpha = alpha; var P = segPts(key); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); P.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.strokeStyle = col; c.lineWidth = w; c.stroke(); c.restore(); }
+  function cordSec(c, x, y, r) { /* 척수를 가로로 자른 모습 */
+    c.save(); c.translate(x, y); c.beginPath(); c.ellipse(0, 0, r * 1.12, r, 0, 0, TAU); c.fillStyle = rg(c, -r * .3, -r * .3, 4, r * 1.3, [[0, '#fff0d4'], [1, '#dcae6c']]); c.fill(); c.strokeStyle = '#7d5626'; c.lineWidth = 3; c.stroke();
+    /* 가운데 회색질: 나비 모양 */
+    var k = r / 54; c.scale(k, k); c.fillStyle = '#b98a86'; c.beginPath();
+    c.moveTo(0, -12); c.bezierCurveTo(8, -13, 9, -36, 17, -39); c.bezierCurveTo(25, -38, 22, -20, 24, -10); c.bezierCurveTo(42, -2, 44, 30, 28, 33); c.bezierCurveTo(13, 35, 13, 14, 0, 13);
+    c.bezierCurveTo(-13, 14, -13, 35, -28, 33); c.bezierCurveTo(-44, 30, -42, -2, -24, -10); c.bezierCurveTo(-22, -20, -25, -38, -17, -39); c.bezierCurveTo(-9, -36, -8, -13, 0, -12); c.fill();
+    dot(c, 0, 0, 3, '#7d5626'); c.restore();
+  }
+  /* o: {hi:[강조할 구간], on:[켜진 곳], names:{cord:'?'}, dim} */
+  function way(c, o) {
+    o = o || {}; var names = o.names || {};
+    Object.keys(SEG).forEach(function (k) {
+      var col = /org|sen>/.test(k) ? SEN : /mot|>mot/.test(k) ? MOT : k === 'cord>cer' ? SEN : MOT, on = o.hi && o.hi.indexOf(k) >= 0;
+      seg(c, k, col, on ? 20 : 11, o.hi ? (on ? 1 : .28) : .75);
+      if (on) seg(c, k, '#fff', 4, .85);
+    });
+    E.brain(c, NODE.cer.p[0], NODE.cer.p[1] - 8, .78, false);
+    cordSec(c, NODE.cord.p[0], NODE.cord.p[1], 54);
+    ['org', 'sen', 'mot', 'mus'].forEach(function (k) { var p = NODE[k].p; dot(c, p[0], p[1], 40, '#14283f'); c.strokeStyle = NODE[k].col; c.lineWidth = 5; c.beginPath(); c.arc(p[0], p[1], 40, 0, TAU); c.stroke(); });
+    var LAB = { org: [112, 726], sen: [318, 640], cord: [560, 596], cer: [430, 196], mot: [802, 640], mus: [1008, 726] };
+    Object.keys(NODE).forEach(function (k) { var l = LAB[k], s = names[k] || NODE[k].n; c.font = '900 34px Pretendard Variable, system-ui'; var w = Math.max(90, c.measureText(s).width + 30); bx(c, l[0] - w / 2, l[1] - 36, w, 52, 14, 'rgba(5,10,18,.93)', NODE[k].col, 2.5); T(c, s, l[0], l[1] + 2, '#fff', 34, 'center', 900); });
+  }
+
+  /* ================= 실험 1: 다리가 올라올 때까지 ================= */
+  var KN = { x: 392, y: 392 }, GA = [378, 352], NA = [428, 418], HOME = [590, 250];
+  var KIND = { a: { name: '(가) 닿는 것을 느끼고 다리 들기', s: '(가)', lo: .59, hi: .72, col: '#7cc4ff' }, b: { name: '(나) 무릎뼈 아래 치기', s: '(나)', lo: .22, hi: .29, col: '#ffb4a8' } };
+  var SLOW = 4;
+  function createKnee() {
+    var S, out = [];
+    function reset() { S = { a: [], b: [], drag: false, m: HOME.slice(), run: null, leg: 0, t: 0, msg: '', col: SIG }; }
+    reset();
+    function strike(k) {
+      var K = KIND[k], v = Math.round((K.lo + Math.random() * (K.hi - K.lo)) * 100) / 100;
+      S.run = { k: k, v: v, t: 0, logged: false }; S.m = (k === 'a' ? GA : NA).slice(); S.msg = '';
+    }
+    function avg(L) { return L.reduce(function (p, q) { return p + q; }, 0) / L.length; }
+    function table(c) {
+      bx(c, 700, 76, 404, 500, 18, '#101d2e', 'rgba(255,255,255,.3)', 2);
+      T(c, '다리가 올라올 때까지(초)', 902, 122, '#fff', 30, 'center', 900, 384);
+      T(c, '(가) 느끼고', 806, 172, KIND.a.col, 30, 'center', 900, 186); T(c, '(나) 치기', 1000, 172, KIND.b.col, 30, 'center', 900, 186);
+      for (var i = 0; i < 5; i++) {
+        var y = 224 + i * 56; T(c, (i + 1) + '회', 724, y, '#8fa0b8', 24, 'left', 700);
+        ['a', 'b'].forEach(function (k, j) { var v = S[k][i]; T(c, v == null ? '–' : v.toFixed(2), 842 + j * 176, y, v == null ? '#566780' : '#fff', 34, 'center', 800); });
+      }
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(716, 496); c.lineTo(1088, 496); c.stroke();
+      T(c, '평균', 724, 546, SIG, 28, 'left', 900);
+      ['a', 'b'].forEach(function (k, j) { T(c, S[k].length ? avg(S[k]).toFixed(2) : '–', 842 + j * 176, 546, SIG, 38, 'center', 900); });
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Math.min(3, S.a.length) + Math.min(3, S.b.length) }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.run) return false;
+        if (Math.hypot(x - (S.m[0] + 70), y - (S.m[1] - 70)) < 120 || Math.hypot(x - S.m[0], y - S.m[1]) < 60) { S.drag = true; S.off = [S.m[0] - x, S.m[1] - y]; S.msg = ''; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) S.m = [clamp(x + S.off[0], 20, 660), clamp(y + S.off[1], 160, 660)]; },
+      up: function () {
+        if (!S.drag) return; S.drag = false;
+        var da = Math.hypot(S.m[0] - GA[0], S.m[1] - GA[1]), db = Math.hypot(S.m[0] - NA[0], S.m[1] - NA[1]);
+        var k = Math.min(da, db) > 52 ? null : da < db ? 'a' : 'b';
+        if (!k) { if (Math.hypot(S.m[0] - HOME[0], S.m[1] - HOME[1]) > 40) { S.msg = '표시한 두 곳에만 가볍게 대요.'; S.col = '#ff8a80'; } S.m = HOME.slice(); return; }
+        if (S[k].length >= 5) { S.msg = KIND[k].s + '는 5번을 모두 쟀어요.'; S.col = SIG; S.m = HOME.slice(); return; }
+        strike(k);
+      },
+      step: function (dt) {
+        S.t += dt; var R = S.run; if (!R) { S.leg += (0 - S.leg) * Math.min(1, dt * 5); return; }
+        R.t += dt / SLOW;
+        var rise = R.k === 'b' ? .12 : .16, start = R.v - rise;
+        S.leg = R.t < start ? 0 : R.t < R.v ? (R.t - start) / rise * .66 : .66 * Math.max(0, 1 - (R.t - R.v - .12) / .2);
+        S.leg = Math.min(.66, S.leg);
+        if (R.t >= R.v && !R.logged) { R.logged = true; S[R.k].push(R.v); out.push('<b style="color:#1667b0">' + KIND[R.k].s + ' ' + S[R.k].length + '회</b> ' + R.v.toFixed(2) + '초' + (S[R.k].length >= 3 ? ' · 평균 ' + avg(S[R.k]).toFixed(2) + '초' : '')); }
+        if (R.t > R.v + .34) { S.run = null; S.m = HOME.slice(); }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        bx(c, 0, 690, 680, 6, 3, 'rgba(255,255,255,.18)');
+        var R = S.run;
+        sitter(c, KN.x, KN.y, 1, S.leg, { eyes: false });
+        T(c, '눈을 감고 있어요', 210, 58, '#cfe0ff', 30, 'center', 800);
+        /* 대는 곳 */
+        if (!R) {
+          [[GA, KIND.a.col], [NA, KIND.b.col]].forEach(function (q) { c.save(); c.strokeStyle = q[1]; c.lineWidth = 4; c.setLineDash([9, 7]); c.lineDashOffset = -S.t * 16; c.beginPath(); c.arc(q[0][0], q[0][1], 30, 0, TAU); c.stroke(); c.restore(); });
+          c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.5;
+          c.beginPath(); c.moveTo(GA[0] - 16, GA[1] - 26); c.lineTo(440, 274); c.stroke(); c.beginPath(); c.moveTo(NA[0] + 26, NA[1] + 16); c.lineTo(530, 500); c.stroke();
+          bx(c, 320, 222, 250, 52, 12, 'rgba(5,10,18,.95)', KIND.a.col, 2.5); T(c, '(가) 살짝 대기', 445, 259, '#fff', 30, 'center', 900, 232);
+          bx(c, 470, 498, 200, 90, 12, 'rgba(5,10,18,.95)', KIND.b.col, 2.5); T(c, '(나) 무릎뼈', 570, 535, '#fff', 30, 'center', 900, 184); T(c, '아래 치기', 570, 574, '#fff', 30, 'center', 900, 184);
+        }
+        var swing = R && R.t < .06 ? 0 : 0;
+        mallet(c, S.m[0] + swing, S.m[1], .7);
+        if (R && R.t < .09) { c.strokeStyle = SIG; c.lineWidth = 4; for (var i = 0; i < 6; i++) { var a = 2 + i * .7; c.beginPath(); c.moveTo(S.m[0] + Math.cos(a) * 16, S.m[1] + Math.sin(a) * 16); c.lineTo(S.m[0] + Math.cos(a) * 34, S.m[1] + Math.sin(a) * 34); c.stroke(); } }
+        if (!R && !S.a.length && !S.b.length && !S.drag) T(c, '망치를 끌어요', 590, 300, SIG, 28, 'center', 800, 170);
+        /* 초시계 */
+        bx(c, 20, 626, 250, 112, 18, '#05080d', '#9fd3ff', 3);
+        T(c, '초시계', 145, 660, '#9fd3ff', 24, 'center', 800);
+        T(c, (R ? Math.min(R.t, R.v) : 0).toFixed(2) + '초', 145, 720, '#fff', 54, 'center', 900);
+        if (S.msg) T(c, S.msg, 480, 670, S.col, 28, 'center', 900, 390);
+        T(c, '4배 느리게 보여 줘요', 480, 724, 'rgba(255,255,255,.65)', 26, 'center', 700, 390);
+        table(c);
+        T(c, '값은 예시예요', 902, 614, 'rgba(255,255,255,.65)', 26, 'center', 700);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 신호의 길 만들기 ================= */
+  var TASK = [
+    { t: ['닿는 것을 느끼고', '다리를 든다'], s: '느끼고 다리 들기', p: ['org', 'sen', 'cord', 'cer', 'cord', 'mot', 'mus'] },
+    { t: ['무릎뼈 아래를 치자', '다리가 들린다'], s: '무릎뼈 아래 치기', p: ['org', 'sen', 'cord', 'mot', 'mus'] },
+    { t: ['뜨거운 것에 닿자', '손을 뗀다'], s: '뜨거운 것에서 손 떼기', p: ['org', 'sen', 'cord', 'mot', 'mus'] }
+  ];
+  function createWay() {
+    var S, out = [], seen = {};
+    function reset() { S = { task: -1, i: 0, drag: false, pos: null, run: -1, t: 0, msg: '먼저 위에서 반응을 골라요.', col: SIG }; }
+    reset();
+    var BT = [0, 1, 2].map(function (i) { return { x: 12 + i * 368, y: 10, w: 360, h: 84 }; });
+    function cur() { return NODE[TASK[S.task].p[S.i]].p; }
+    function done() { return S.task >= 0 && S.i === TASK[S.task].p.length - 1; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(seen).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 3; i++) { var q = BT[i]; if (x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h) { S.task = i; S.i = 0; S.run = -1; S.msg = '노란 신호를 다음으로 지나갈 곳에 끌어요.'; S.col = SIG; return false; } }
+        if (S.task >= 0 && !done() && Math.hypot(x - cur()[0], y - cur()[1]) < 70) { S.drag = true; S.pos = [x, y]; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag) S.pos = [x, y]; },
+      up: function () {
+        if (!S.drag) return; S.drag = false; var P = TASK[S.task].p, now = P[S.i], hit = null, best = 82;
+        Object.keys(NODE).forEach(function (k) { var d = Math.hypot(S.pos[0] - NODE[k].p[0], S.pos[1] - NODE[k].p[1]); if (d < best) { best = d; hit = k; } });
+        if (!hit || hit === now) return;
+        if (hit === P[S.i + 1]) {
+          S.i++; S.msg = NODE[hit].n + '!'; S.col = '#30d158';
+          if (done()) { S.run = S.t; S.msg = '길이 이어졌어요. 신호가 가는 것을 봐요.'; seen[S.task] = 1; out.push('<b>' + TASK[S.task].s + '</b>: ' + P.map(function (k) { return NODE[k].n; }).join(' → ')); }
+        } else {
+          S.col = '#ff8a80';
+          if (now === 'cord' && hit === 'cer') S.msg = '이 반응의 명령은 대뇌의 판단을 거치지 않아요.';
+          else if (now === 'cord' && hit === 'mot' && S.task === 0) S.msg = '느끼고 판단해서 드는 반응이에요. 어디를 거칠까요?';
+          else S.msg = '바로 이어진 다음 곳을 골라요.';
+        }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var P = S.task >= 0 ? TASK[S.task].p : null, hi = [], i;
+        if (P) for (i = 1; i <= S.i; i++) hi.push(P[i - 1] + '>' + P[i]);
+        way(c, { hi: hi });
+        TASK.forEach(function (k, j) { var q = BT[j], on = S.task === j; bx(c, q.x, q.y, q.w, q.h, 16, on ? '#0a66c2' : 'rgba(255,255,255,.1)', on ? '#fff' : 'rgba(255,255,255,.35)', 3); T(c, k.t[0], q.x + q.w / 2, q.y + 36, '#fff', 28, 'center', 900, q.w - 20); T(c, k.t[1] + (seen[j] ? ' ✓' : ''), q.x + q.w / 2, q.y + 72, '#fff', 28, 'center', 900, q.w - 20); });
+        if (S.task >= 0) {
+          if (done()) {
+            var L = pathPts(P), tot = lenOf(L), d = ((S.t - S.run) * 300) % (tot + 260);
+            sig(c, at(L, Math.min(d, tot)), 13);
+            if (S.task > 0) { var U = segPts('cord>cer'), dd = clamp(d - lenOf(pathPts(['org', 'sen', 'cord'])), 0, lenOf(U)); if (dd > 0) sig(c, at(U, dd), 9); bx(c, 704, 300, 400, 96, 14, 'rgba(5,10,18,.94)', '#ffd60a', 2.5); T(c, '이때 자극은', 904, 339, '#fff', 30, 'center', 900, 380); T(c, '대뇌에도 전달돼요', 904, 378, '#ffd60a', 30, 'center', 900, 380); }
+          } else {
+            var p = S.drag ? S.pos : cur(); sig(c, p, 17 + Math.sin(S.t * 6) * 2);
+          }
+        }
+        bx(c, 200, 682, 720, 66, 14, 'rgba(5,10,18,.95)'); T(c, S.msg, 560, 726, S.col, 29, 'center', 900, 690);
+      }
+    };
+  }
+
+  /* ================= 실험 3: 반응 카드 나누기 ================= */
+  var CARDS = [
+    { k: 'c', t: ['날아오는 공을 보고', '방망이를 휘두른다'] }, { k: 'r', t: ['뜨거운 것에 닿자', '손을 뗀다'] },
+    { k: 'r', t: ['밝은 빛을 보자', '동공이 작아진다'] }, { k: 'c', t: ['팔에 앉은 모기를', '보고 손으로 쫓는다'] },
+    { k: 'c', t: ['컵을 보고', '물을 따른다'] }, { k: 'r', t: ['코에 먼지가 들어와', '재채기가 난다'] },
+    { k: 'r', t: ['무릎뼈 아래를 치자', '다리가 들린다'] }, { k: 'c', t: ['흔들리는 배에서', '손잡이를 잡는다'] }
+  ];
+  var BOX = { c: { x: 10, n: '의식적 반응', col: '#7cc4ff' }, r: { x: 750, n: '무조건반사', col: '#ffb4a8' } };
+  function createSort() {
+    var S, out = [];
+    function reset() { S = { done: [], drag: -1, pos: null, msg: '', col: SIG, t: 0 }; }
+    reset();
+    function home(i) { return { x: 382, y: 6 + i * 86, w: 356, h: 80 }; }
+    function has(i) { return S.done.indexOf(i) >= 0; }
+    function card(c, i, x, y, w, h, fill, line) { bx(c, x, y, w, h, 14, fill, line, 3); T(c, CARDS[i].t[0], x + w / 2, y + h / 2 - 7, '#fff', 28, 'center', 800, w - 18); T(c, CARDS[i].t[1], x + w / 2, y + h / 2 + 29, '#fff', 28, 'center', 800, w - 18); }
+    return {
+      reset: reset,
+      info: function () { return { n: S.done.length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) { for (var i = 0; i < 8; i++) { var h = home(i); if (!has(i) && x > h.x && x < h.x + h.w && y > h.y && y < h.y + h.h) { S.drag = i; S.pos = [x, y]; S.msg = ''; return true; } } return false; },
+      move: function (x, y) { if (S.drag >= 0) S.pos = [x, y]; },
+      up: function () {
+        if (S.drag < 0) return; var i = S.drag, x = S.pos[0]; S.drag = -1; S.pos = null;
+        var to = x < 372 ? 'c' : x > 748 ? 'r' : null; if (!to) return;
+        if (to === CARDS[i].k) { S.done.push(i); S.msg = '맞아요!'; S.col = '#30d158'; out.push('<b style="color:#1f9a4a">○</b> ' + CARDS[i].t.join(' ') + ' → <b>' + BOX[to].n + '</b>'); }
+        else { S.msg = '대뇌의 판단을 거치는지 생각해요.'; S.col = '#ff8a80'; }
+      },
+      step: function (dt) { S.t += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        ['c', 'r'].forEach(function (k) {
+          var B = BOX[k], n = 0; bx(c, B.x, 8, 360, 686, 18, 'rgba(255,255,255,.05)', B.col, 3);
+          T(c, B.n, B.x + 180, 62, B.col, 40, 'center', 900, 340);
+          S.done.forEach(function (i) { if (CARDS[i].k !== k) return; card(c, i, B.x + 12, 90 + n * 112, 336, 100, 'rgba(48,209,88,.18)', '#30d158'); n++; });
+        });
+        CARDS.forEach(function (d, i) { if (!has(i) && S.drag !== i) { var h = home(i); card(c, i, h.x, h.y, h.w, h.h, '#1d2b3f', 'rgba(255,255,255,.45)'); } });
+        if (S.drag >= 0) card(c, S.drag, S.pos[0] - 178, S.pos[1] - 40, 356, 80, '#1e4f86', SIG);
+        var m = S.done.length === 8 ? '8장을 모두 나눴어요!' : S.msg;
+        if (m) { bx(c, 200, 700, 720, 56, 14, 'rgba(5,10,18,.96)'); T(c, m, 560, 739, S.done.length === 8 ? '#30d158' : S.col, 30, 'center', 900, 690); }
+      }
+    };
+  }
+
+  window.SE8 = { sitter: sitter, mallet: mallet, way: way, pathPts: pathPts, segPts: segPts, lenOf: lenOf, at: at, sig: sig, NODE: NODE, createKnee: createKnee, createWay: createWay, createSort: createSort };
+})();
+
+/* 자극과 반응 8차시 「여러 가지 반응」 · 장면 그림과 실험 연결
+   실험: se8-core.js 의 SE8.createKnee · createWay · createSort (글씨·뇌는 SE1, 뇌를 자른 모형은 SE7)
+   과학 약속: 빈칸 정답은 열리기 전에 개념 그림에 쓰지 않는다. 무조건반사 때도 자극은 대뇌로 전달된다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight;var im=e.querySelector('img');if(im)im.onload=function(){log.scrollTop=log.scrollHeight}});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-knee','#knCv','#knLog','#knRe',function(){return SE8.createKnee()});
+bindLab('sc-way','#wyCv','#wyLog','#wyRe',function(){return SE8.createWay()});
+bindLab('sc-sort','#stCv','#stLog','#stRe',function(){return SE8.createSort()});
+}catch(e){console.error(e)}
+
+try{
+
+var TAU=6.28318,E=SE1,R8=SE8,T=E.T,bx=E.box,lg=E.lg,rg=E.rg;
+function concept(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,tt=0,st=0,ss=0,ok=function(){return false};
+  var d=rxD(cv);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  var m={};
+  function frame(t,dt){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok,function(k,v){if(m[k]==null)m[k]=v;m[k]+=(v-m[k])*Math.min(1,dt*3);return m[k]});c.restore()}
+  var last=0;
+  function lp(ts){if(!t0)t0=ts;var t=(ts-t0)/1000,dt=Math.min(.1,t-last);last=t;tt=t;frame(t,dt);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;last=0;m={};cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}};st=b.st;ok=b.ok;frame(tt,0)}});
+}
+
+
+function ring(c,x,y,rx,ry,t,col){c.save();c.strokeStyle=col||'#ffd60a';c.lineWidth=6+2*Math.sin(t*4);c.setLineDash([16,11]);c.lineDashOffset=-t*20;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.stroke();c.restore()}
+/* 냄비: (x,y) = 몸통 가운데 */
+function pot(c,x,y,k,t){c.save();c.translate(x,y);c.scale(k,k);c.lineCap='round';
+  bx(c,-230,118,460,34,10,'#2b3240','#59657a',3);
+  for(var i=0;i<9;i++){var fx=-120+i*30,h=26+8*Math.sin(t*9+i*1.7);c.beginPath();c.moveTo(fx-12,118);c.quadraticCurveTo(fx-10,118-h*.6,fx,118-h);c.quadraticCurveTo(fx+10,118-h*.6,fx+12,118);c.fillStyle='#4aa8ff';c.fill()}
+  bx(c,-196,-34,46,24,10,'#1c2230');bx(c,150,-34,46,24,10,'#1c2230');
+  c.beginPath();c.moveTo(-160,-60);c.lineTo(160,-60);c.lineTo(150,70);c.quadraticCurveTo(145,96,110,96);c.lineTo(-110,96);c.quadraticCurveTo(-145,96,-150,70);c.closePath();c.fillStyle=lg(c,-160,0,160,0,[[0,'#7b8798'],[.35,'#eef3fa'],[1,'#69758a']]);c.fill();c.strokeStyle='#3d4655';c.lineWidth=4;c.stroke();
+  c.beginPath();c.ellipse(0,-62,166,22,0,0,TAU);c.fillStyle='#c4cedc';c.fill();c.stroke();bx(c,-30,-104,60,24,10,'#1c2230');
+  for(i=0;i<3;i++){var p=(t*.35+i/3)%1,sx=-90+i*90;c.strokeStyle='rgba(235,245,255,'+(.55*(1-p))+')';c.lineWidth=10;c.beginPath();c.moveTo(sx,-110-p*90);c.bezierCurveTo(sx-24,-140-p*90,sx+24,-160-p*90,sx,-200-p*90);c.stroke()}
+  c.restore()}
+function kettle(c,x,y,a){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle='#7a4a2a';c.lineWidth=20;c.beginPath();c.moveTo(-40,-84);c.bezierCurveTo(10,-160,110,-130,92,-40);c.stroke();
+  c.beginPath();c.moveTo(-70,-20);c.bezierCurveTo(-120,-20,-112,-78,-150,-82);c.lineTo(-146,-98);c.bezierCurveTo(-96,-92,-96,-48,-60,-56);c.closePath();c.fillStyle='#d9a441';c.fill();c.strokeStyle='#7a5418';c.lineWidth=3;c.stroke();
+  c.beginPath();c.moveTo(-60,-86);c.bezierCurveTo(-110,-40,-96,56,-50,70);c.lineTo(60,70);c.bezierCurveTo(110,50,116,-40,70,-86);c.closePath();c.fillStyle=lg(c,-100,0,110,0,[[0,'#c8912f'],[.35,'#ffe7a8'],[1,'#a8751f']]);c.fill();c.stroke();
+  bx(c,-30,-108,64,24,10,'#7a4a2a');c.restore()}
+concept('sc-look','#lkCv',function(c,W,H,s,t){
+  if(s<=1){var p=(Math.sin(t*1.4)+1)/2,a=-.42-.1*p;kettle(c,640,300,a);
+    var sx=640+Math.cos(a)*-148+Math.sin(a)*90,sy=300+Math.sin(a)*-148+Math.cos(a)*-90;
+    c.strokeStyle='rgba(150,210,255,.9)';c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(sx-60,sy+30,372,500);c.stroke();
+    c.beginPath();c.moveTo(286,430);c.lineTo(458,430);c.lineTo(440,620);c.lineTo(304,620);c.closePath();c.fillStyle='rgba(200,230,255,.16)';c.fill();c.strokeStyle='#dff0ff';c.lineWidth=6;c.stroke();
+    bx(c,300,520,144,94,6,'rgba(120,195,255,.6)');E.pill(c,'컵에 물 따르기',560,710,'#ffd60a',48)}
+  else if(s===2){pot(c,380,450,1.15,t);var q=(t*.5)%1,back=q<.45?q/.45:q<.55?1:Math.max(0,1-(q-.55)/.12);
+    SE5.hand(c,880-back*270,400,1,-1.45,{arm:420});if(q>.45&&q<.8)T(c,'앗!',660,200,'#ffd60a',90);E.pill(c,'자신도 모르게 손을 뗌',560,710,'#ff9d8f',48)}
+  else if(s===3){var u=(Math.sin(t*1.5)+1)/2;E.dot(c,860,200,70+u*30,rg(c,860,200,8,100+u*30,[[0,'#fffdf0'],[1,'rgba(255,230,120,0)']]));
+    c.beginPath();c.moveTo(180,400);c.quadraticCurveTo(500,170,820,400);c.quadraticCurveTo(500,620,180,400);c.closePath();c.fillStyle='#fbf7f2';c.fill();c.save();c.clip();E.dot(c,500,400,140,rg(c,500,400,30,140,[[0,'#3a2416'],[1,'#8a5a30']]));E.dot(c,500,400,86-u*50,'#07070a');E.dot(c,455,355,18,'#fff');c.restore();c.strokeStyle='#c99a80';c.lineWidth=10;c.stroke();
+    E.pill(c,'밝아지면 동공이 작아짐',560,710,'#9fd3ff',48)}
+  else{pot(c,300,470,.8,t);kettle(c,850,360,-.2);T(c,'?',575,350+Math.sin(t*3)*18,'#ffd60a',150);T(c,'두 반응은 무엇이 다를까?',560,690,'#fff',52,'center',900,900)}
+});
+/* 개념: 두 가지 반응 */
+function legScene(c,x,y,k,t,period,delay){var q=t%period,a=q<delay?0:q<delay+.3?(q-delay)/.3*.62:q<delay+1?.62:Math.max(0,.62-(q-delay-1)*1.4);R8.sitter(c,x,y,k,a,{});R8.mallet(c,x+(period<4?36:-14)*k,y+(period<4?26:-40)*k-(q<.15?0:30),.7)}
+concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
+  var both=s>=4,A=s===1,B=s===2||s===3;
+  c.save();c.globalAlpha=both||A||s===0?1:.22;legScene(c,380,330,.82,t,4.2,2.0);c.restore();
+  c.save();c.globalAlpha=both||B||s===0?1:.22;legScene(c,900,330,.82,t,3.8,.6);c.restore();
+  E.pill(c,'(가) 느끼고 들기',270,620,'#7cc4ff',38);E.pill(c,'(나) 아래를 치기',830,620,'#ffb4a8',38);
+  if(ok(1))E.pill(c,'의식적 반응',270,700,'#ffd60a',40);if(ok(2))E.pill(c,'무조건반사',830,700,'#ffd60a',40);
+  if(s===3)ring(c,900,410,120,130,t);
+  if(s>=4)T(c,'(나)가 더 빨라요',830,80,'#7cf29a',40,'center',900,480);
+});
+/* 개념: 반응 경로 */
+var P1=['org','sen','cord','cer'],P2=['cer','cord','mot','mus'],P3=['org','sen','cord','mot','mus'];
+function segs(P){var o=[],i;for(i=1;i<P.length;i++)o.push(P[i-1]+'>'+P[i]);return o}
+function run(c,P,t,sp,r){var L=R8.pathPts(P),n=R8.lenOf(L);R8.sig(c,R8.at(L,Math.min(n,(t*sp)%(n+200))),r||13)}
+concept('sc-c2','#c2Cv',function(c,W,H,s,t,ok){
+  var hi=s===1?segs(P1):s===2?segs(P2):s===3||s===5?segs(P3):s===4?['org>sen','sen>cord','cord>cer']:null;
+  R8.way(c,{hi:hi,names:{cord:ok(3)?'척수':'?'}});
+  if(s===1)run(c,P1,t,320);if(s===2)run(c,P2,t,320);if(s===3)run(c,P3,t,320);if(s===4)run(c,['org','sen','cord','cer'],t,320);
+  if(s===5){run(c,P3,t,320);E.pill(c,'대뇌를 거치지 않는 짧은 길',560,370,'#7cf29a',36)}
+  if(s===1)E.pill(c,'올라가는 길',300,330,'#7cc4ff',38);if(s===2)E.pill(c,'내려오는 길',830,330,'#8fe3a0',38);
+  if(s===4)E.pill(c,'뇌에서 느낌',830,230,'#c9b6ff',38);
+});
+/* 개념: 무조건반사의 중추 */
+concept('sc-c3','#c3Cv',function(c,W,H,s,t,ok){
+  var key=s===1?'cord':s===2?'med':s===3?'mid':null;
+  SE7.brainSec(c,520,280,1.18,{hi:key,t:t});
+  function lab(k,name,x,y){var a=SE7.anchor(520,280,1.18,k),left=x<500;c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3;c.beginPath();c.moveTo(x+(left?80:-80),y-14);c.lineTo(a[0],a[1]);c.stroke();E.dot(c,a[0],a[1],7,'#fff');E.pill(c,name,x,y,key===k?'#ffd60a':'#fff',42)}
+  if(s>=1)lab('cord','척수',860,610);
+  if(s>=2)lab('med',ok(4)?'숨골':'?',190,520);
+  if(s>=3)lab('mid',ok(5)?'중간뇌':'?',190,420);
+  if(s>=4){T(c,'대뇌의 판단을 기다리지 않아 빨라요',560,716,'#7cf29a',42,'center',900,1040)}
+});
+/* 표지: 냄비와 손 (답·단서 없음) */
+COVER=function(c,W,H,t){
+  c.fillStyle=lg(c,0,0,W,H,[[0,'#0a1020'],[1,'#1d2233']]);c.fillRect(0,0,W,H);
+  c.fillStyle=rg(c,1380,520,40,560,[[0,'rgba(255,160,70,.3)'],[1,'rgba(255,160,70,0)']]);c.fillRect(0,0,W,H);
+  for(var i=0;i<36;i++){c.globalAlpha=.12+.16*Math.sin(t*1.3+i);E.dot(c,(i*211+t*7)%1920,60+(i*97)%640,3,'#cfe0ff')}c.globalAlpha=1;
+  pot(c,1290,500,1.5,t);
+  var q=(t*.3)%1,back=q<.5?q/.5:q<.58?1:Math.max(0,1-(q-.58)/.1);
+  SE5.hand(c,1800-back*240,430,1.25,-1.45,{arm:600});
+};
+function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#1d2f45'],[1,'#0b121c']]);c.fillRect(0,0,w,h)}
+function mini(c,draw){c.save();c.translate(17,0);c.scale(.41,.39);draw();c.restore()}
+END=[
+  function(c,w,h,t){endBg(c,w,h);legScene(c,165,145,.4,t,4.2,2);legScene(c,385,145,.4,t,3.8,.6);T(c,'느끼고 들기',125,294,'#7cc4ff',26);T(c,'치기',350,294,'#ffb4a8',26)},
+  function(c,w,h,t){endBg(c,w,h);mini(c,function(){R8.way(c,{});run(c,['org','sen','cord','cer','cord','mot','mus'],t,330,20)})},
+  function(c,w,h,t){endBg(c,w,h);var k=['cord','med','mid'][Math.floor(t/1.6)%3];SE7.brainSec(c,232,128,.52,{hi:k,t:t});T(c,{cord:'척수',med:'숨골',mid:'중간뇌'}[k],420,280,'#ffd60a',32)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="sense-games.js?v=20261228a1"></script>
+<script src="../../coverfx.js?v=20261228a1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261228a1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
