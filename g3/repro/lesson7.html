@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>생식과 유전 7차시 · 수정란이 개체가 되는 과정</title>
+<meta name="lesson" content="repro-7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 생식과 유전 단원 7차시 · g3/repro/tools/build_repro.py 가 만든 파일이에요. 고칠 때는 g3/repro/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 7차시 수정란이 개체가 되는 과정">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅵ. 생식과 유전 · 7차시</div>
+    <div style="font-size:100px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">수정란이<br>개체가 되기까지</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">세포 하나인 수정란은 어떻게 하나의 개체가 될까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">개구리알과 올챙이를 보며 시작해요. 본 적이 있는지, 알에서 올챙이가 되기까지 무슨 일이 일어날지 자유롭게 말해 보게 해요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">수정란은 하나의 세포이다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">수정란의 초기 세포분열이 진행될수록 세포 하나의 크기는 점점 커진다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">정자와 난자가 합쳐진 수정란의 염색체 수는 부모의 체세포와 같다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">수정란의 초기 세포분열은 체세포분열이다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">정자와 난자가 만난 뒤, 수정란은 어떤 과정을 거쳐 개체가 될까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">수정란이 개체로 되기까지의 과정을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">수정란의 초기 세포분열이 몸을 구성하는 세포의 분열과 어떻게 다른지 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 정자와 난자가 만난 뒤, 수정란은 어떤 과정을 거쳐 개체가 될까? (1단계) 첫째, 수정란이 개체로 되기까지의 과정을 설명할 수 있다. (2단계) 둘째, 수정란의 초기 세포분열이 몸을 구성하는 세포의 분열과 어떻게 다른지 설명할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+
+<section class="scene s-dark" id="sc-look" data-title="7 · 도입 · 알에서 올챙이로" data-sec="7">
+  <div class="head"><div class="tag">7 도입</div><h1>작은 알이 어떻게 올챙이가 될까?</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 개구리알</b> 둥근 알 하나하나가 우무질에 싸여 있어요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 올챙이</b> 시간이 지나면 알에서 올챙이가 나와요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 사람은</b> 사람은 정자와 난자가 만나는 것에서 시작해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">개구리알과 올챙이를 간단히 나타낸 그림이에요. 크기와 시간은 실제와 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 개구리알을 본 적이 있는지 물어봐요. (2단계) 그 사이에 무슨 일이 일어났을까? (3단계) 사람의 경우를 오늘 알아봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="7 · 예상하기 · 어떻게 될까" data-sec="7" data-push="predict-repro7">
+  <div class="head"><div class="tag">7 수정란이 개체가 되는 과정 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">사람의 정자와 난자가 합쳐진 수정란의 염색체 수는?</span><span class="qa acc" style="font-size:34px">46개</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">수정란이 분열을 거듭하는 처음 시기에 세포 하나의 크기는?</span><span class="qa acc" style="font-size:34px">작아진다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">그때 세포가 모인 덩어리 전체의 크기는?</span><span class="qa acc" style="font-size:34px">수정란과 거의 같다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 실험과 개념에서 하나씩 확인해요. 정답 보기는 수업 뒤에 눌러도 돼요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-cleave" data-title="7 · 탐구 · 두 세포의 분열 비교" data-sec="7" data-push="sim-cleave">
+  <div class="head"><div class="tag">7 탐구</div><h1>두 세포를 함께 분열시켜 볼까?</h1></div>
+  <canvas id="cvCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① <b>노란 손잡이</b>를 끌어 두 세포를 분열시켜요.<br>② 1번, 2번, 3번에서 <b>[지금 모습 적기]</b>를 눌러요.<br>③ 세포 수, 세포 크기, 전체 크기를 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="cvRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="cvClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="cvLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">두 쪽은 분열한 뒤에 무엇이 다른가요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 노란 점선(처음 크기)과 비교해요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">실제 난자와 수정란은 몸의 보통 세포보다 훨씬 커요. 여기서는 비교하려고 처음 크기를 같게 그렸고, 세포가 동시에 나누어지게 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿으로 보내 직접 해 보게 해요. (1단계) 힌트. (2단계) 수정란 쪽은 세포가 작아지고 전체 크기는 거의 그대로, 몸의 세포 쪽은 커진 뒤 다시 분열해요.</div>
+</section>
+<section class="scene s-dark" id="sc-path" data-title="7 · 탐구 · 난자 따라가기" data-sec="7" data-push="sim-path">
+  <div class="head"><div class="tag">7 탐구</div><h1>난자는 어디로 갈까?</h1></div>
+  <canvas id="phCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 난소에서 나온 <b>난자</b>를 끌어 길을 따라가요.<br>② 정자를 만나면 잠깐 지켜봐요.<br>③ 자궁 <b>안쪽 벽</b>까지 가며 모습을 살펴요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="phRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="phClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="phLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">수정은 어디에서 일어났나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 기록의 맨 첫 줄을 읽어요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">자궁을 앞에서 자른 모습을 간단히 나타낸 그림이에요. 크기와 걸리는 시간은 실제 비율과 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">난자를 끌어 가요. (1단계) 힌트. (2단계) 수란관에서 수정되고, 분열하면서 자궁으로 이동해요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="7 · 개념 · 수정" data-sec="7">
+  <div class="head"><div class="tag">7 개념</div><h1>정자와 난자가 만나면?</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 생식세포</b> 사람의 정자와 난자에는 염색체가 각각 23개씩 있어요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 수정</b> 정자와 난자가 결합하는 것을 수정이라고 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 수정란</b> 염색체가 46개가 되어 체세포의 염색체 수를 회복해요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 장소</b> 수정은 수란관에서 일어나고, 정자 1개만 난자 속으로 들어가요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">수정란의 염색체 46개 가운데 23개는 아버지에게서, 23개는 어머니에게서 받아요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 5차시의 생식세포. (2단계) 수정. (3단계) 23+23. 감수분열로 절반이 되었던 까닭을 떠올려요. (4단계) 장소.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="7 · 개념 · 수정란의 변화" data-sec="7">
+  <div class="head"><div class="tag">7 개념</div><h1>수정란은 어떻게 개체가 될까?</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 개체가 되기까지</b> 수정란이 하나의 개체가 되기까지의 과정을 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">1</i><b class="ans">발생</b></span>이라</span> 해요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 처음 시기</b> 수정란은 먼저 체세포분열을 빠르게 반복해요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 초기 세포분열</b> 이러한 수정란의 초기 세포분열을 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">2</i><b class="ans">난할</b></span>이라</span> 해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">사람을 중심으로 알아봐요. 그림은 세포가 동시에 나누어지게 그린 모형이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 빈칸 ①. (2단계) 체세포분열. 3차시를 떠올려요. (3단계) 빈칸 ②.</div>
+</section>
+<section class="scene s-dark" id="sc-c3" data-title="7 · 개념 · 처음 분열의 특징" data-sec="7">
+  <div class="head"><div class="tag">7 개념</div><h1>처음 분열은 무엇이 다를까?</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 체세포분열</b> 난할로 생긴 세포는 염색체 수와 유전정보가 수정란과 같아요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 빠르게</b> 딸세포가 커지는 시기가 거의 없이 다음 분열이 일어나요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 세포 하나</b> 세포 수는 늘고, 세포 하나의 크기는 점점 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">3</i><b class="ans">작아</b></span>져요.</span></div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 전체 크기</b> 세포가 늘어도 전체 크기는 수정란과 거의 같아요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">왼쪽은 난할, 오른쪽은 몸을 구성하는 세포의 체세포분열이에요. 처음 크기를 같게 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 유전정보. (2단계) 커지는 시기. (3단계) 빈칸 ③. (4단계) 전체 크기.</div>
+</section>
+<section class="scene s-dark" id="sc-c4" data-title="7 · 개념 · 자궁에서" data-sec="7">
+  <div class="head"><div class="tag">7 개념</div><h1>자궁에서는 어떤 일이 일어날까?</h1></div>
+  <canvas id="c4Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 이동</b> 난할을 하면서 수란관을 따라 자궁으로 이동해요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 자리 잡기</b> 수정 후 약 1주일 무렵 자궁 안쪽 벽에 파묻히는데, 이를 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">4</i><b class="ans">착상</b></span>이라</span> 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 태반</b> 착상한 뒤 태반이 만들어지고 탯줄로 태아와 연결돼요. 두 혈액은 직접 섞이지 않아요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 물질 교환</b> 산소·영양소는 태아에게, 이산화 탄소·노폐물은 모체로 가요. 약 성분도 전달될 수 있어요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">태반과 탯줄을 간단히 나타낸 그림이에요. 크기는 실제 비율과 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 이동. (2단계) 빈칸 ④. 수정과 착상은 일어나는 때와 장소가 달라요. (3단계) 태반. (4단계) 임신 중에 약을 함부로 먹지 않는 까닭을 말해 보게 해요.</div>
+</section>
+<section class="scene s-dark" id="sc-c5" data-title="7 · 개념 · 태어나기까지" data-sec="7">
+  <div class="head"><div class="tag">7 개념</div><h1>어떻게 사람의 모습이 될까?</h1></div>
+  <canvas id="c5Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 분열</b> 착상한 뒤에도 체세포분열을 반복해 세포 수가 늘어나요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 조직과 기관</b> 세포들이 조직과 기관을 만들어요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 약 8주</b> 대부분의 기관이 만들어져 사람의 모습을 갖춰요. 이때부터 태아라고 해요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 출산</b> 수정 후 약 266일(38주)이 지나면 태어나요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">태아의 모습은 간단히 나타냈고, 크기는 실제 비율과 달라요. 기간은 사람마다 조금씩 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 분열. (2단계) 조직과 기관. (3단계) 약 8주. (4단계) 약 38주. 수정란에서 태어나기까지를 순서대로 말해 보게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-cleave ============ -->
+<section class="scene s-dark" id="sc-q-cleave" data-title="7 · 문제로 확인하기 · 초기 분열" data-sec="7" data-push="q-cleave">
+  <div class="head"><div class="tag">확인 문제</div><h1>무엇이 달라질까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">수정란의 초기 세포분열(난할)에 대한 설명으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 분열할 때마다 염색체 수가 절반이 된다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 분열할 때마다 세포 하나의 크기가 커진다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 세포 수는 늘고 세포 하나의 크기는 작아진다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 덩어리 전체의 크기가 세포 수만큼 커진다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">난할은 체세포분열이라 염색체 수는 그대로예요. 딸세포가 커지는 시기가 거의 없이 빠르게 분열해서 세포 하나는 작아지고, 전체 크기는 수정란과 거의 같아요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">①은 생식세포를 만드는 감수분열과 섞은 거예요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-num ============ -->
+<section class="scene s-dark" id="sc-q-num" data-title="7 · 문제로 확인하기 · 염색체 수" data-sec="7" data-push="q-num">
+  <div class="head"><div class="tag">확인 문제</div><h1>몇 개일까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">사람의 수정란이 분열해 세포가 8개가 되었어요. 세포 하나에 들어 있는 염색체는 몇 개일까?</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 23개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 46개<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 92개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 368개<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">체세포분열이 일어나므로 8개의 세포 모두 수정란과 같이 염색체가 46개예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">④는 46개에 8을 곱한 거예요. 세포 하나의 수를 묻는 것임을 짚어 줘요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-order ============ -->
+<section class="scene s-dark" id="sc-q-order" data-title="7 · 문제로 확인하기 · 과정의 순서" data-sec="7" data-push="q-order" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어떤 순서일까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">사람이 태어나기까지의 과정을 순서대로 옳게 나열한 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 난할 → 수정 → 착상 → 출산<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 수정 → 착상 → 난할 → 출산<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 착상 → 수정 → 난할 → 출산<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 수정 → 난할 → 착상 → 출산<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">수란관에서 수정된 뒤 난할을 하며 자궁으로 이동해 착상하고, 태반이 만들어져 자란 뒤 태어나요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수정과 착상이 일어나는 장소도 함께 말해 보게 해요.</div>
+</section>
+
+
+<!-- ============ 게임 · 순서 도둑 잡기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="7 · 게임 순서 도둑 잡기" data-sec="7" data-tries="1,2,3" data-game="cleave" data-boss data-boss-hp="4" data-boss-teams="3" data-boss-name="순서 도둑" data-boss-fin="그림에서 옳은 것 고르기" data-boss-team-note="가 ▲ 순서 · 나 ● 분열 · 다 ■ 장소와 시기">
+  <div class="head"><div class="tag">7 수정란이 개체가 되는 과정 · 게임</div><h1><span class="mtag">GAME</span>순서 도둑 잡기</h1></div>
+  <div class="abs nonav gm" data-game="cleave" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 옳은 것 하나를 골라요. 맞히면 보스 체력이 줄어요. 체력이 거의 없으면 마지막 한 방 문제가 나와요. (태블릿으로 보내면 반 전체가 한 보스와 싸워요. 보낼 때 기회 수를 고르세요. 진행 중에는 TV에 보스 체력과 모둠이 뜨고, 회수하면 기록이 좋은 다섯 명이 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="7 · 서술 · 도전" data-sec="7">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">수정란이 초기에 두 덩어리로 나뉘어 각각 자라면 일란성 쌍둥이가 태어나. 두 아이의 유전정보가 같은 까닭을 '난할'을 넣어 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">난할은 체세포분열이라 모든 세포의 유전정보가 수정란과 같아요. 그래서 두 덩어리가 각각 자란 두 아이의 유전정보도 같아요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">우리가 먹는 달걀(수정되지 않은 달걀)의 노른자는 눈에 보일 만큼 커. 노른자는 세포가 여러 개 모인 것일까? 그렇게 생각한 까닭을 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">아니에요. 하나의 세포예요. 발생에 쓸 영양분이 많이 들어 있어서 큰 거예요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">수정란은 하나의 세포이다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">수정란의 초기 세포분열이 진행될수록 세포 하나의 크기는 점점 커진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">정자와 난자가 합쳐진 수정란의 염색체 수는 부모의 체세포와 같다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">수정란의 초기 세포분열은 체세포분열이다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 O, 4번 O.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 만남</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>정자 23개 + 난자 23개<br>수정란 46개<br>체세포의 수를 회복해요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 처음 분열</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>세포 수는 늘고<br>세포 하나는 작아지고<br>전체 크기는 거의 같아요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 태어나기까지</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>착상 → 태반<br>기관이 만들어지고<br>수정 후 약 266일에 태어나요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">부모의 형질은 어떤 규칙으로 자손에게 전해질까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 수정. (2단계) 처음 분열. (3단계) 태어나기까지. 다음 시간에는 멘델의 유전 실험을 알아봐요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"7": "수정란이 개체가 되는 과정"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   생식과 유전 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 생식과 유전 3차시 「체세포분열」 · 그림 도구와 실험 (전역 RP3)
+   RP3.draw(c, p, o) : 가운데가 (0,0)인 세포 하나의 체세포분열. p 0~1 분열 전(DNA 복제) · 1~2 전기 · 2~3 중기 · 3~4 후기 · 4~5 말기와 세포질분열
+   RP3.createMitosis : DNA 복제 → 분열 시작 → 염색체 배열 → 염색분체 분리 → 세포질 나누기를 손으로 진행
+   RP3.createCyto    : 동물 세포와 식물 세포의 세포질이 나누어지는 모습 비교
+   과학 약속
+   - 염색체가 4개(2쌍)인 가상의 동물 세포 모형. DNA는 분열 전에 복제되고, 그때 염색체 수는 늘지 않는다.
+   - 체세포분열에서는 상동염색체끼리 짝을 짓지 않고, 각 염색체의 염색분체가 분리된다. 분리된 가닥은 각각 염색체 1개로 센다.
+   - 딸세포 2개의 염색체 수와 구성은 모세포와 같다.
+   - 동물 세포는 세포막이 밖에서 안으로 잘록해지고, 식물 세포는 가운데에 생긴 세포판이 바깥쪽으로 자란다.
+   - 손으로 끄는 것은 과정을 차례로 보기 위한 것이고, 실제 세포에서는 저절로 이어진다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) {
+    var p = px || 32, f = function () { c.font = (wt || 800) + ' ' + p + F; };
+    f(); if (max) while (p > 14 && c.measureText(s).width > max) { p--; f(); }
+    c.fillStyle = col || '#fff'; c.textAlign = al || 'center'; c.fillText(s, x, y);
+  }
+  function box(c, x, y, w, h, r, f, l, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = lw || 2; c.stroke(); } }
+  function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function el(c, x, y, rx, ry, f, l, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = lw || 2; c.stroke(); } }
+  function line(c, x0, y0, x1, y1, col, lw) { c.strokeStyle = col; c.lineWidth = lw || 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function button(c, b, label) { box(c, b.x, b.y, b.w, b.h, 18, '#0a66c2', '#fff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, '#fff', 34, 'center', 800, b.w - 20); }
+  function cl(v) { return Math.max(0, Math.min(1, v)); }
+  function ez(v) { v = cl(v); return v * v * (3 - 2 * v); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+
+  var BLUE = ['#155a96', '#5fb6f2'], PINK = ['#97285e', '#f27fb4'];
+  /* 염색체 4개: 긴 것 한 쌍, 짧은 것 한 쌍. 파랑·분홍은 아버지·어머니에게서 온 것 */
+  var CH = [{ len: 126, cen: .42, col: BLUE }, { len: 82, cen: .3, col: PINK }, { len: 126, cen: .42, col: PINK }, { len: 82, cen: .3, col: BLUE }];
+  var SCAT = [[-140, -80], [120, -95], [-70, 95], [150, 85]];   /* 전기: 흩어진 자리 */
+  var COL = [[0, -168], [0, -50], [0, 66], [0, 180]];           /* 중기: 가운데 한 줄 */
+  var NUC = [[-42, -26], [36, -52], [-18, 52], [52, 38]];       /* 말기: 딸핵 속 */
+
+  /* ---------- 염색분체 1가닥. (x,y)=잘록한 곳, side=벌어지는 쪽, sp=X 모양으로 벌어진 정도, bend=끌려가며 굽은 정도 ---------- */
+  function chromatid(c, x, y, d, s, side, sp, bend, w) {
+    var N = 40, L = [], R = [], i, u, e, round, q, h, mx, my, k, r = w / 2;
+    for (i = 0; i <= N; i++) {
+      u = i / N; my = y + (u - d.cen) * d.len * s;
+      k = Math.min(1, Math.abs(u - d.cen) * d.len / 66);
+      mx = x + side * sp * w * (.24 + .38 * k * k * (3 - 2 * k)) - side * bend * Math.abs(u - d.cen) * d.len * s;
+      e = Math.min(u, 1 - u) * d.len * s; round = e < r ? Math.sqrt(Math.max(0, r * r - (r - e) * (r - e))) / r : 1;
+      q = (u - d.cen) * d.len * s / (w * .55); h = r * round * (1 - .42 * Math.exp(-q * q));
+      L.push([mx - h, my]); R.push([mx + h, my]);
+    }
+    c.beginPath(); L.forEach(function (p, j) { if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+    for (i = N; i >= 0; i--) c.lineTo(R[i][0], R[i][1]);
+    c.closePath(); c.fillStyle = d.col[1]; c.fill(); c.strokeStyle = d.col[0]; c.lineWidth = 3; c.stroke();
+  }
+  /* 두 가닥으로 된 염색체 1개 */
+  function chromo(c, x, y, i, s, w) { chromatid(c, x, y, CH[i], s || 1, -1, 1, 0, w || 27); chromatid(c, x, y, CH[i], s || 1, 1, 1, 0, w || 27); }
+  /* 가닥 하나짜리 염색체(분리된 뒤) */
+  function single(c, x, y, i, s, w) { chromatid(c, x, y, CH[i], s || 1, 0, 0, 0, w || 27); }
+
+  /* ---------- 핵 속에 실처럼 풀어진 DNA. rep = 복제된 정도(0~1) ---------- */
+  function thread(c, nx, ny, r, i, rep, t) {
+    var P = [], j, u, a = i * 1.7 + .6, ox = [-.3, .28, -.18, .24][i] * r, oy = [-.3, -.24, .32, .28][i] * r;
+    for (j = 0; j <= 60; j++) {
+      u = j / 60;
+      P.push([nx + ox + Math.sin(u * 8 + a * 2) * r * .3 * Math.cos(u * 3 + a) + (u - .5) * r * .45 * Math.cos(a), ny + oy + Math.cos(u * 10 + a) * r * .22 + (u - .5) * r * .5 * Math.sin(a) + Math.sin((t || 0) + j * .3 + i) * 1.5]);
+    }
+    function st(n, dx, dy) { if (n < 2) return; c.strokeStyle = CH[i].col[1]; c.lineWidth = 3.5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (var k = 0; k < n; k++) { if (k) c.lineTo(P[k][0] + dx, P[k][1] + dy); else c.moveTo(P[k][0] + dx, P[k][1] + dy); } c.stroke(); }
+    st(P.length, 0, 0);
+    if (rep > 0) st(Math.round(P.length * rep), 6, 7);
+  }
+  function membrane(c, x, y, r, a) { if (a <= 0) return; c.save(); c.globalAlpha *= a; el(c, x, y, r, r * .95, 'rgba(190,175,240,.22)', '#b9a6f5', 6); c.restore(); }
+
+  /* ---------- 세포 모양 ---------- */
+  function animalShape(c, ana, q, lw) {
+    var HW = mix(392, 438, ana), HH = mix(276, 246, ana), x, pts = [], h, lobe;
+    var fill = 'rgba(92,190,140,.20)', ln = '#7fd9a8';
+    if (q > .985) { [-1, 1].forEach(function (s) { el(c, s * 228, 0, 206, 214, fill, ln, lw || 7); }); return; }
+    for (x = -HW; x <= HW + .1; x += HW / 60) {
+      h = HH * Math.sqrt(Math.max(0, 1 - (x / HW) * (x / HW)));
+      lobe = 214 * Math.sqrt(Math.max(0, 1 - Math.pow((Math.abs(x) - 228) / 206, 2)));
+      pts.push([x, mix(h, lobe, q)]);
+    }
+    c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p[0], -p[1]); else c.moveTo(p[0], -p[1]); });
+    for (var i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = ln; c.lineWidth = lw || 7; c.lineJoin = 'round'; c.stroke();
+  }
+  function plantShape(c, q) {
+    box(c, -446, -268, 892, 536, 46, '#6f8f3c', '#c3e07a', 5);
+    box(c, -428, -250, 856, 500, 34, '#173a2c', '#7fd9a8', 4);
+    if (q <= 0) return;
+    var h = 254 * cl(q), y;
+    if (q < .999) { for (y = -h; y <= h; y += 17) { el(c, 0, y, 11, 8, '#c3e07a', '#6f8f3c', 2); } }
+    else { c.fillStyle = '#6f8f3c'; c.fillRect(-13, -266, 26, 532); line(c, -13, -250, -13, 250, '#7fd9a8', 4); line(c, 13, -250, 13, 250, '#7fd9a8', 4); line(c, 0, -262, 0, 262, '#c3e07a', 5); }
+  }
+
+  /* ---------- 체세포분열 한 장면. o = {plant, t, pos:[[x,y]×4], q:세포질 나눈 정도(주지 않으면 p 를 따름)} ---------- */
+  function draw(c, p, o) {
+    o = o || {}; p = Math.max(0, Math.min(5, p)); var t = o.t || 0;
+    var ana = ez(p - 3), tel = cl(p - 4), q = o.q != null ? o.q : ez(tel * 1.15), i, k;
+    if (o.plant) plantShape(c, q); else animalShape(c, ana, q);
+    if (p < 2) {
+      k = cl(p - 1);
+      membrane(c, 0, 0, 222, 1 - ez(k * 1.3));
+      var rep = ez((p - .2) / .7);
+      if (k < .65) { c.save(); c.globalAlpha = 1 - ez(k / .65); for (i = 0; i < 4; i++) thread(c, 0, 0, 210, i, rep, t); c.restore(); }
+      if (k > .15) { c.save(); c.globalAlpha = ez((k - .15) / .55); for (i = 0; i < 4; i++) chromo(c, SCAT[i][0], SCAT[i][1], i, mix(.6, 1, ez(k))); c.restore(); }
+      return;
+    }
+    if (p <= 3) {
+      k = ez(p - 2);
+      for (i = 0; i < 4; i++) {
+        var P = o.pos ? o.pos[i] : [mix(SCAT[i][0], COL[i][0], k), mix(SCAT[i][1], COL[i][1], k)];
+        chromo(c, P[0], P[1], i);
+      }
+      return;
+    }
+    if (p <= 4) {
+      k = p - 3;
+      for (i = 0; i < 4; i++) [-1, 1].forEach(function (s) {
+        chromatid(c, s * 262 * ez(k), COL[i][1] * mix(1, .82, ez(k)), CH[i], 1, s, 1 - ez(k * 4), .42 * ez(k * 3), 27);
+      });
+      return;
+    }
+    k = tel;
+    var thr = ez((k - .4) / .5), mv = ez(k / .5);
+    [-1, 1].forEach(function (s) {
+      var nx = s * 228;
+      membrane(c, nx, 0, 128, ez((k - .25) / .45));
+      if (thr < 1) { c.save(); c.globalAlpha = 1 - thr; for (i = 0; i < 4; i++) chromatid(c, mix(s * 262, nx + NUC[i][0], mv), mix(COL[i][1] * .82, NUC[i][1], mv), CH[i], mix(1, .72, mv), s, 0, .42 * (1 - mv), 25); c.restore(); }
+      if (thr > 0) { c.save(); c.globalAlpha = thr; for (i = 0; i < 4; i++) thread(c, nx, 0, 122, i, 0, t); c.restore(); }
+    });
+  }
+
+  /* ================= 실험 1: 체세포분열을 차례로 진행하기 ================= */
+  function createMitosis() {
+    var S, out = [], done = 0;
+    var BTN = { x: 30, y: 660, w: 300, h: 80 }, OX = 560, OY = 368;
+    function reset() { S = { st: 0, p: 0, going: false, pos: SCAT.map(function (v) { return v.slice(); }), snap: [0, 0, 0, 0], drag: null, t: 0 }; }
+    reset();
+    function mark(n) { done = Math.max(done, n); }
+    return {
+      reset: reset,
+      info: function () { return { n: done }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if ((S.st === 0 || S.st === 1) && inb(BTN, x, y)) { S.going = true; return false; }
+        var lx = x - OX, ly = y - OY, i;
+        if (S.st === 2) {
+          for (i = 3; i >= 0; i--) if (!S.snap[i] && Math.abs(lx - S.pos[i][0]) < 56 && ly > S.pos[i][1] - CH[i].cen * CH[i].len - 16 && ly < S.pos[i][1] + (1 - CH[i].cen) * CH[i].len + 16) { S.drag = { i: i, dx: lx - S.pos[i][0], dy: ly - S.pos[i][1] }; return true; }
+        }
+        if (S.st === 3 && Math.abs(lx) < 90 && Math.abs(ly) < 250) { S.drag = { x0: lx }; return true; }
+        if (S.st === 4 && Math.abs(lx) < 90 && Math.abs(ly) > 90 && y > 80 && y < 660) { S.drag = { y0: Math.abs(ly) }; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        var D = S.drag; if (!D) return; var lx = x - OX, ly = y - OY;
+        if (S.st === 2) { S.pos[D.i] = [Math.max(-300, Math.min(300, lx - D.dx)), Math.max(-200, Math.min(200, ly - D.dy))]; }
+        else if (S.st === 3) { S.p = Math.max(S.p, 3 + cl((Math.abs(lx) - Math.abs(D.x0)) / 250)); }
+        else if (S.st === 4) { S.p = Math.max(S.p, 4 + cl((D.y0 - Math.abs(ly)) / 190)); }
+      },
+      up: function () {
+        var D = S.drag; if (!D) return; S.drag = null;
+        if (S.st === 2) {
+          var i = D.i;
+          if (Math.abs(S.pos[i][0]) < 80) { S.pos[i] = COL[i].slice(); S.snap[i] = 1; }
+          if (S.snap.every(function (v) { return v; })) { S.st = 3; S.p = 3; mark(3); out.push('<b>중기</b>: 염색체 <b>4</b>개가 세포 가운데에 한 줄로 배열되었어요.'); }
+        } else if (S.st === 3) { if (S.p > 3.55) S.going = true; else S.p = 3; }
+        else if (S.st === 4) { if (S.p > 4.45) S.going = true; else S.p = 4; }
+      },
+      step: function (dt) {
+        S.t += dt; if (!S.going) return;
+        if (S.st === 0) { S.p = Math.min(1, S.p + dt * .6); if (S.p === 1) { S.going = false; S.st = 1; mark(1); out.push('<b>분열 전</b>: DNA가 복제되어 <b>2배</b>가 되었어요. 아직 핵 속에 실처럼 풀어져 있어요.'); } }
+        else if (S.st === 1) { S.p = Math.min(2, S.p + dt * .6); if (S.p === 2) { S.going = false; S.st = 2; mark(2); out.push('<b>전기</b>: 핵막이 사라지고 염색체 <b>4</b>개가 나타났어요. 염색체 1개는 <b>두 가닥</b>이에요.'); } }
+        else if (S.st === 3) { S.p = Math.min(4, S.p + dt * .7); if (S.p === 4) { S.going = false; S.st = 4; mark(4); out.push('<b>후기</b>: 두 가닥이 분리되어 양쪽 끝으로 갔어요. <b>양쪽에 염색체 4개씩</b>이에요.'); } }
+        else if (S.st === 4) { S.p = Math.min(5, S.p + dt * .6); if (S.p === 5) { S.going = false; S.st = 5; mark(5); out.push('<b>말기와 세포질분열</b>: 세포 <b>2</b>개가 되었어요. 각 세포의 염색체는 <b>4</b>개로, 처음 세포와 같아요.'); } }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var names = ['분열 전', '전기', '중기', '후기', '말기'];
+        c.save(); c.translate(OX, OY);
+        if (S.st === 2) { c.setLineDash([12, 10]); line(c, 0, -250, 0, 250, 'rgba(255,214,10,.85)', 4); c.setLineDash([]); }
+        draw(c, S.p, { t: S.t, pos: S.st === 2 ? S.pos : null });
+        if (S.st === 3 && !S.going && S.p === 3) [-1, 1].forEach(function (s) { T(c, s < 0 ? '◀' : '▶', s * 86, 14, '#ffd60a', 44, 'center', 900); });
+        if (S.st === 4 && !S.going) { var h = mix(246, 30, cl(S.p - 4)); [-1, 1].forEach(function (s) { dot(c, 0, s * h, 28, '#ffd60a'); T(c, s < 0 ? '▼' : '▲', 0, s * h + 11, '#111', 30, 'center', 900); }); }
+        c.restore();
+        var nm = S.going ? '' : S.st === 0 ? '분열 전' : S.st === 1 ? '분열 전 (DNA 복제 뒤)' : S.st === 2 ? '전기' : S.st === 3 ? '중기' : S.st === 4 ? '후기' : '분열 끝';
+        if (nm) T(c, nm, 30, 56, '#fff', 40, 'left', 900);
+        T(c, '염색체가 4개인 생물의 세포 (모형)', 1090, 52, '#cfe0ff', 28, 'right', 700, 560);
+        if (S.st === 0 && !S.going) button(c, BTN, 'DNA 복제');
+        if (S.st === 1 && !S.going) button(c, BTN, '분열 시작');
+        var tip = S.st === 2 ? '염색체를 하나씩 끌어 노란 점선에 놓아요' : S.st === 3 && !S.going ? '가운데를 잡고 옆으로 끌어 두 가닥을 나눠요' : S.st === 4 && !S.going ? '노란 동그라미를 가운데로 끌어 세포질을 나눠요' : '';
+        if (tip) T(c, tip, 560, 722, '#ffd60a', 32, 'center', 800, 1060);
+        if (S.st === 5) T(c, '모세포 1개 → 염색체 수가 같은 세포 2개', 560, 722, '#7cf29a', 32, 'center', 900, 1060);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 동물 세포와 식물 세포의 세포질 ================= */
+  function createCyto() {
+    var S, out = [], got = {};
+    var PL = [{ x: 286, y: 380 }, { x: 834, y: 380 }], SC = .56;
+    function reset() { S = { q: [0, 0], drag: null, going: [false, false], t: 0 }; }
+    reset();
+    function hy(i) { return i === 0 ? mix(276, 34, S.q[0]) * SC : mix(34, 250, S.q[1]) * SC; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(got).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 2; i++) { var P = PL[i]; if (S.q[i] < 1 && !S.going[i] && Math.abs(x - P.x) < 70 && Math.abs(y - P.y) < 190) { S.drag = { i: i, y0: Math.abs(y - P.y), q0: S.q[i] }; return true; } }
+        return false;
+      },
+      move: function (x, y) {
+        var D = S.drag; if (!D) return; var d = Math.abs(y - PL[D.i].y);
+        var m = D.i === 0 ? (D.y0 - d) / 120 : (d - D.y0) / 120;
+        S.q[D.i] = Math.max(S.q[D.i], cl(D.q0 + m));
+      },
+      up: function () { var D = S.drag; if (!D) return; S.drag = null; if (S.q[D.i] > .55) S.going[D.i] = true; },
+      step: function (dt) {
+        S.t += dt;
+        for (var i = 0; i < 2; i++) if (S.going[i]) {
+          S.q[i] = Math.min(1, S.q[i] + dt * .7);
+          if (S.q[i] === 1) { S.going[i] = false; if (!got[i]) got[i] = 1; out.push(i === 0 ? '<b>동물 세포</b>: 세포막이 <b>밖에서 안으로</b> 잘록하게 들어가 세포질이 나누어졌어요.' : '<b>식물 세포</b>: 가운데에 생긴 <b>세포판</b>이 <b>안에서 바깥으로</b> 자라 세포질이 나누어졌어요.'); }
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        T(c, '동물 세포', PL[0].x, 86, '#fff', 42, 'center', 900); T(c, '식물 세포', PL[1].x, 86, '#fff', 42, 'center', 900);
+        line(c, 560, 60, 560, 660, 'rgba(255,255,255,.2)', 3);
+        PL.forEach(function (P, i) {
+          c.save(); c.translate(P.x, P.y); c.scale(SC, SC);
+          if (i) plantShape(c, S.q[1]); else animalShape(c, .7, S.q[0], 10);
+          [-1, 1].forEach(function (s) { var nx = s * 228; membrane(c, nx, 0, 120, 1); for (var k = 0; k < 4; k++) thread(c, nx, 0, 114, k, 0, S.t); });
+          c.restore();
+          if (S.q[i] < 1 && !S.going[i]) [-1, 1].forEach(function (s) { var y = P.y + s * hy(i); dot(c, P.x, y, 24, '#ffd60a'); T(c, (i === 0) === (s < 0) ? '▼' : '▲', P.x, y + 10, '#111', 28, 'center', 900); });
+        });
+        T(c, S.q[0] < 1 ? '노란 동그라미를 안으로 끌어요' : '세포 2개!', PL[0].x, 612, S.q[0] < 1 ? '#ffd60a' : '#7cf29a', 30, 'center', 800, 500);
+        T(c, S.q[1] < 1 ? '노란 동그라미를 바깥으로 끌어요' : '세포 2개!', PL[1].x, 612, S.q[1] < 1 ? '#ffd60a' : '#7cf29a', 30, 'center', 800, 500);
+        T(c, '핵이 2개 생긴 뒤의 세포 (모형) · 끄는 손잡이는 과정을 보기 위한 것이에요', 560, 722, '#cfe0ff', 26, 'center', 700, 1060);
+      }
+    };
+  }
+  window.RP3 = { T: T, box: box, dot: dot, el: el, line: line, draw: draw, chromo: chromo, single: single, chromatid: chromatid, thread: thread, membrane: membrane, animalShape: animalShape, plantShape: plantShape, createMitosis: createMitosis, createCyto: createCyto, BLUE: BLUE, PINK: PINK, CH: CH };
+})();
+
+/* 생식과 유전 5차시 「생식세포 형성 과정」 · 그림 도구와 실험 (전역 RP5, 염색체·세포 그림은 rp3-core.js 의 RP3 를 빌려 씀)
+   RP5.draw(c, p, o)  : 가운데가 (0,0)인 감수분열. p 0~1 분열 전(DNA 복제) · 1~2 감수 1 전기 · 2~3 중기 · 3~4 후기 · 4~5 말기
+                        · 5~6 감수 2 전기·중기 · 6~7 후기 · 7~8 말기(딸세포 4개)
+   RP5.createGen      : 생식세포의 염색체 수에 따라 자손의 염색체 수가 세대마다 어떻게 되는지 비교
+   RP5.createMeio     : 모세포 1개를 손으로 두 번 나누기
+   과학 약속
+   - 염색체가 4개(2쌍)인 가상의 동물 세포 모형. DNA 복제는 분열 전에 한 번, 분열은 연속 두 번.
+   - 첫 번째 분열에서 상동염색체가 짝을 지었다가 분리되고, 두 번째 분열에서 염색분체가 분리된다.
+   - 첫 번째와 두 번째 분열 사이에는 DNA 복제가 없다. 염색체 수는 첫 번째 분열에서 절반이 된다.
+   - 파랑·분홍은 아버지·어머니에게서 온 염색체. 어느 쪽이 어느 세포로 가는지는 쌍마다 무작위.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var R = window.RP3, T = R.T, box = R.box, dot = R.dot, el = R.el, line = R.line;
+  var TAU = 6.283185;
+  var PAIR = [[0, 2], [1, 3]], Y1 = [-84, 112], PX = 34, BX = 58, NY = [-62, 66];
+  function cl(v) { return Math.max(0, Math.min(1, v)); }
+  function ez(v) { v = cl(v); return v * v * (3 - 2 * v); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function button(c, b, label, col) { box(c, b.x, b.y, b.w, b.h, 18, col || '#0a66c2', '#fff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, '#fff', 34, 'center', 800, b.w - 20); }
+  var one = function (c, x, y, i, s, bend, side) { R.chromatid(c, x, y, R.CH[i], s || 1, side || 0, 0, bend || 0, 27); };
+  /* 눕힌 염색체(두 가닥이 위아래) */
+  function flat(c, x, y, i, s) { c.save(); c.translate(x, y); c.rotate(-Math.PI / 2); R.chromo(c, 0, 0, i, s || 1); c.restore(); }
+  function flat1(c, x, y, i, s, bend, side) { c.save(); c.translate(x, y); c.rotate(-Math.PI / 2); one(c, 0, 0, i, s, bend, side); c.restore(); }
+
+  /* 위아래로 나누어지는 세포 (두 번째 분열). q 0~1 */
+  function cellV(c, x, y, q) { c.save(); c.translate(x, y); c.rotate(Math.PI / 2); c.scale(.66, .66); R.animalShape(c, .15, q, 9); c.restore(); }
+
+  /* side[k] = 0 이면 k번 쌍의 첫 염색체가 왼쪽 */
+  function left(side, k) { return PAIR[k][side[k]]; }
+  function right(side, k) { return PAIR[k][1 - side[k]]; }
+
+  /* ---------- 한 장면. o = {t, side:[0|1,0|1], pos:전기 염색체 위치, bi:중기 짝 위치, q:세포질 나눈 정도} ---------- */
+  function draw(c, p, o) {
+    o = o || {}; p = Math.max(0, Math.min(8, p)); var t = o.t || 0, side = o.side || [0, 1], i, k, s;
+    var SC = [[-170, -90], [140, -100], [-90, 100], [160, 90]];
+    if (p <= 5) {
+      var ana = ez(p - 3), q = o.q != null ? o.q : ez(cl(p - 4) * 1.15);
+      R.animalShape(c, ana, p > 4 || o.q != null ? q : 0);
+      if (p < 2) {
+        k = cl(p - 1);
+        R.membrane(c, 0, 0, 222, 1 - ez(k * 1.3));
+        var rep = ez((p - .15) / .75);
+        if (k < .65) { c.save(); c.globalAlpha *= 1 - ez(k / .65); for (i = 0; i < 4; i++) R.thread(c, 0, 0, 210, i, rep, t); c.restore(); }
+        if (k > .15) {
+          c.save(); c.globalAlpha *= ez((k - .15) / .55);
+          var pk = ez((p - 1.5) / .5);
+          PAIR.forEach(function (pr, j) {
+            pr.forEach(function (ci) {
+              var tx = (ci === left(side, j) ? -PX : PX) + (j ? 70 : -70), ty = j ? 80 : -80;
+              var P = o.pos ? o.pos[ci] : [mix(SC[ci][0], tx, pk), mix(SC[ci][1], ty, pk)];
+              R.chromo(c, P[0], P[1], ci, mix(.6, 1, ez(k)));
+            });
+          });
+          c.restore();
+        }
+        return;
+      }
+      if (p <= 3) {
+        k = ez(p - 2);
+        PAIR.forEach(function (pr, j) {
+          var P = o.bi ? o.bi[j] : [mix(j ? 70 : -70, 0, k), mix(j ? 80 : -80, Y1[j], k)];
+          R.chromo(c, P[0] - PX, P[1], left(side, j)); R.chromo(c, P[0] + PX, P[1], right(side, j));
+        });
+        return;
+      }
+      if (p <= 4 && q <= 0) {
+        k = ez(p - 3);
+        PAIR.forEach(function (pr, j) {
+          [-1, 1].forEach(function (d) { R.chromo(c, d * mix(PX, 262, k), Y1[j] * mix(1, .82, k), d < 0 ? left(side, j) : right(side, j)); });
+        });
+        return;
+      }
+      k = cl(p - 4);
+      var mv = ez(k / .6);
+      [-1, 1].forEach(function (d) {
+        PAIR.forEach(function (pr, j) { R.chromo(c, mix(d * 262, d * 228, mv), mix(Y1[j] * .82, NY[j], mv), d < 0 ? left(side, j) : right(side, j)); });
+      });
+      return;
+    }
+    /* ----- 두 번째 분열 ----- */
+    var m = ez(cl((p - 5) / .8)), an = ez(p - 6), tel = cl(p - 7), qv = o.q != null ? o.q : ez(tel * 1.15);
+    [-1, 1].forEach(function (d) {
+      var cx = d * mix(228, 250, m);
+      c.save(); c.translate(cx, 0); c.scale(mix(206 / 182, 1, m), mix(214 / 259, 1, m)); cellV(c, 0, 0, qv); c.restore();
+      PAIR.forEach(function (pr, j) {
+        var ci = d < 0 ? left(side, j) : right(side, j);
+        var mx = cx + (j ? 66 : -52);
+        if (an <= 0 && p <= 6) { /* 말기의 세로 모습에서 가로로 돌아 가운데에 배열 */
+          c.save(); c.translate(mix(d * 228, mx, m), mix(NY[j], 0, m)); c.rotate(-Math.PI / 2 * m); R.chromo(c, 0, 0, ci); c.restore();
+          return;
+        }
+        [-1, 1].forEach(function (s) {
+          var y = s * (13 * (1 - ez(an * 3)) + mix(0, 150, an));
+          flat1(c, mx, y, ci, mix(1, .82, ez(tel * 2)), .34 * ez(an * 3) * (1 - ez(tel * 2)), an < .12 ? s : 0);
+        });
+      });
+      if (tel > 0) [-1, 1].forEach(function (s) { c.save(); c.globalAlpha *= ez((tel - .3) / .5) * .5; R.membrane(c, cx, s * 150, 112, 1); c.restore(); });
+    });
+  }
+
+  /* 작은 염색체(세대 실험·게임용): 막대 */
+  function mini(c, x, y, i, s) { one(c, x, y, i, s || .34); }
+  /* 세포 안에 염색체 n개. list = [{i}] */
+  function cell(c, x, y, rx, ry, list, o) {
+    o = o || {};
+    el(c, x, y, rx, ry, o.fill || 'rgba(92,190,140,.18)', o.line || '#7fd9a8', o.lw || 5);
+    var n = list.length, cols = n <= 4 ? n : n <= 8 ? 4 : 8, rows = Math.ceil(n / cols);
+    var gx = Math.min(30, rx * 1.55 / cols), s = rows > 1 ? .34 : .44;
+    list.forEach(function (ci, k) {
+      var col = k % cols, row = Math.floor(k / cols);
+      one(c, x + (col - (cols - 1) / 2) * gx, y + (row - (rows - 1) / 2) * 52 - 4, ci, s * (cols > 4 ? .8 : 1));
+    });
+  }
+
+  /* ---------- 정자·난자 (교과서 수준의 세포 그림) ---------- */
+  function sperm(c, x, y, s, a, t) {
+    c.save(); c.translate(x, y); c.rotate(a || 0); c.scale(s || 1, s || 1);
+    c.strokeStyle = '#cfe6ff'; c.lineCap = 'round'; c.lineWidth = 5; c.beginPath(); c.moveTo(-30, 0);
+    for (var k = 1; k <= 30; k++) { var u = k / 30; c.lineTo(-30 - u * 120, Math.sin(u * 9 - (t || 0) * 7) * 15 * u); }
+    c.stroke();
+    el(c, -22, 0, 14, 9, '#9fc4ea', '#e8f4ff', 2);
+    c.beginPath(); c.moveTo(34, 0); c.bezierCurveTo(30, -20, -6, -20, -12, -8); c.bezierCurveTo(-16, 0, -16, 0, -12, 8); c.bezierCurveTo(-6, 20, 30, 20, 34, 0); c.closePath();
+    c.fillStyle = '#7fb5ea'; c.fill(); c.strokeStyle = '#e8f4ff'; c.lineWidth = 3; c.stroke();
+    el(c, 4, 0, 14, 10, '#5a4fb0', null);
+    c.restore();
+  }
+  function egg(c, x, y, r) {
+    var g = c.createRadialGradient(x - r * .25, y - r * .3, r * .1, x, y, r);
+    g.addColorStop(0, '#ffe9c4'); g.addColorStop(1, '#e8ac6c');
+    el(c, x, y, r * 1.12, r * 1.12, 'rgba(255,240,215,.18)', 'rgba(255,240,215,.7)', 3);
+    el(c, x, y, r, r, g, '#fff0d8', 3);
+    for (var k = 0; k < 46; k++) { var a = k * 2.4, d = r * .86 * Math.sqrt(((k * 37) % 46) / 46); dot(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .028 + 1, 'rgba(160,100,50,.35)'); }
+    el(c, x + r * .22, y - r * .12, r * .27, r * .25, '#8a62c4', '#5d3f96', 3);
+  }
+
+  /* ================= 실험 1: 세대를 거듭하면 ================= */
+  function createGen() {
+    var S, out = [], got = {};
+    var B1 = { x: 60, y: 658, w: 320, h: 78 }, B2 = { x: 400, y: 658, w: 320, h: 78 }, BN = { x: 740, y: 658, w: 320, h: 78 };
+    var GX = [300, 820], GY = 350;
+    var BL = [0, 1], PK = [2, 3];
+    function body(n, a) { var L = [], k; for (k = 0; k < n; k++) L.push(k % 4 === 0 ? 0 : k % 4 === 1 ? 3 : k % 4 === 2 ? 2 : 1); return L; }
+    function reset() { S = { mode: 0, gen: 1, n: 4, drag: null, p: GX.slice().map(function (x) { return [x, GY]; }), child: null, t: 0, joinT: 0 }; }
+    reset();
+    function gn() { return S.mode === 1 ? S.n : S.n / 2; }
+    function gam(i) { var n = gn(), L = [], k; var base = i === 0 ? [0, 3] : [2, 1]; for (k = 0; k < n; k++) L.push(base[k % 2]); return L; }
+    function place() { S.p = [[GX[0], GY], [GX[1], GY]]; S.child = null; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(got).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(B1, x, y) || inb(B2, x, y)) {
+          var m = inb(B1, x, y) ? 1 : 2;
+          if (S.mode !== m) { S.mode = m; S.gen = 1; S.n = 4; }
+          place(); return false;
+        }
+        if (S.child && S.gen < 2 && inb(BN, x, y)) { S.n = S.child.length; S.gen++; place(); return false; }
+        if (!S.mode || S.child) return false;
+        for (var i = 0; i < 2; i++) if (Math.hypot(x - S.p[i][0], y - S.p[i][1]) < 110) { S.drag = { i: i, dx: x - S.p[i][0], dy: y - S.p[i][1] }; return true; }
+        return false;
+      },
+      move: function (x, y) { var D = S.drag; if (!D) return; S.p[D.i] = [Math.max(90, Math.min(1030, x - D.dx)), Math.max(300, Math.min(450, y - D.dy))]; },
+      up: function () {
+        var D = S.drag; if (!D) return; S.drag = null;
+        if (Math.hypot(S.p[0][0] - S.p[1][0], S.p[0][1] - S.p[1][1]) < 190) {
+          S.child = gam(0).concat(gam(1)); S.joinT = 0;
+          var key = S.mode + '-' + S.gen; got[key] = 1;
+          out.push('<b>' + (S.mode === 1 ? '체세포와 같은 수' : '체세포의 절반') + '</b> · ' + S.gen + '번째 자손: 생식세포 ' + gn() + '개 + ' + gn() + '개 → 자손의 염색체 <b>' + S.child.length + '개</b>');
+        } else S.p[D.i] = [GX[D.i], GY];
+      },
+      step: function (dt) { S.t += dt; S.joinT += dt; },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        T(c, '부모의 체세포 염색체: 각각 ' + S.n + '개', 560, 52, '#fff', 36, 'center', 900, 900);
+        cell(c, GX[0], 130, 150, 62, body(S.n)); cell(c, GX[1], 130, 150, 62, body(S.n));
+        T(c, '아버지', 92, 142, '#9fd3ff', 30); T(c, '어머니', 1028, 142, '#ffb3d6', 30);
+        if (!S.mode) {
+          T(c, '생식세포 하나에 염색체를 몇 개 담을까?', 560, 380, '#ffd60a', 40, 'center', 900, 1040);
+          T(c, '아래 단추에서 하나를 골라요', 560, 446, '#cfe0ff', 32);
+        } else if (!S.child) {
+          [0, 1].forEach(function (i) {
+            line(c, GX[i], 200, GX[i], 236, 'rgba(255,255,255,.35)', 4);
+            cell(c, S.p[i][0], S.p[i][1], 112, S.mode === 1 && S.n > 4 ? 90 : 74, gam(i), { fill: i ? 'rgba(242,127,180,.18)' : 'rgba(95,182,242,.18)', line: i ? '#f27fb4' : '#5fb6f2' });
+          });
+          T(c, '생식세포 ' + gn() + '개짜리', GX[0], 486, '#9fd3ff', 30); T(c, '생식세포 ' + gn() + '개짜리', GX[1], 486, '#ffb3d6', 30);
+          T(c, '한 생식세포를 끌어 다른 생식세포와 합쳐요', 560, 590, '#ffd60a', 34, 'center', 800, 1040);
+        } else {
+          var k = ez(S.joinT * 1.6);
+          cell(c, 560, 376, mix(130, 320, k), mix(80, 150, k), S.child);
+          T(c, '자손의 염색체 ' + S.child.length + '개', 560, 576, S.child.length === 4 ? '#7cf29a' : '#ffd60a', 44, 'center', 900);
+          T(c, S.gen < 2 ? '[다음 세대]를 눌러 이 자손이 부모가 되면?' : '[처음으로] 또는 다른 단추를 눌러 비교해요', 560, 628, '#cfe0ff', 28, 'center', 700, 1040);
+        }
+        button(c, B1, '체세포와 같은 수', S.mode === 1 ? '#8a5a00' : '#0a66c2'); button(c, B2, '체세포의 절반', S.mode === 2 ? '#8a5a00' : '#0a66c2');
+        if (S.child && S.gen < 2) button(c, BN, '다음 세대 ▶', '#1f7a3d');
+      }
+    };
+  }
+
+  /* ================= 실험 2: 모세포 1개를 두 번 나누기 ================= */
+  function createMeio() {
+    var S, out = [], done = 0;
+    var BTN = { x: 30, y: 662, w: 300, h: 78 }, BDNA = { x: 180, y: 662, w: 360, h: 78 }, BGO = { x: 580, y: 662, w: 360, h: 78 };
+    var OX = 560, OY = 362;
+    var START = [[-170, -90], [140, -110], [110, 110], [-130, 100]];
+    function reset() {
+      S = { st: 0, p: 0, going: false, side: [Math.random() < .5 ? 0 : 1, Math.random() < .5 ? 0 : 1], pos: START.map(function (v) { return v.slice(); }), paired: [0, 0], bi: null, snap: [0, 0], drag: null, t: 0, warn: 0 };
+    }
+    reset();
+    function mark(n, s) { done = Math.max(done, n); out.push(s); }
+    function pairOf(i) { return (i === 0 || i === 2) ? 0 : 1; }
+    function hit(P, ci, lx, ly, pad) { var d = R.CH[ci]; return Math.abs(lx - P[0]) < pad && ly > P[1] - d.cen * d.len - 18 && ly < P[1] + (1 - d.cen) * d.len + 18; }
+    return {
+      reset: reset,
+      info: function () { return { n: done }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (S.going) return false;
+        var lx = x - OX, ly = y - OY, i, j;
+        if ((S.st === 0 || S.st === 1) && inb(BTN, x, y)) { S.going = true; return false; }
+        if (S.st === 6) {
+          if (inb(BDNA, x, y)) { S.warn = 1; return false; }
+          if (inb(BGO, x, y)) { S.warn = 0; S.going = true; return false; }
+          return false;
+        }
+        if (S.st === 2) {
+          for (i = 3; i >= 0; i--) if (!S.paired[pairOf(i)] && hit(S.pos[i], i, lx, ly, 44)) { S.drag = { i: i, dx: lx - S.pos[i][0], dy: ly - S.pos[i][1], home: S.pos[i].slice() }; return true; }
+        }
+        if (S.st === 3) {
+          for (j = 0; j < 2; j++) if (!S.snap[j] && hit(S.bi[j], PAIR[j][0], lx, ly, 80)) { S.drag = { j: j, dx: lx - S.bi[j][0], dy: ly - S.bi[j][1] }; return true; }
+        }
+        if (S.st === 4 && Math.abs(lx) < 110 && Math.abs(ly) < 260) { S.drag = { x0: Math.abs(lx) }; return true; }
+        if (S.st === 5 && Math.abs(lx) < 100 && Math.abs(ly) > 80 && y > 70 && y < 660) { S.drag = { y0: Math.abs(ly) }; return true; }
+        if (S.st === 7 && Math.abs(ly) < 110 && Math.abs(Math.abs(lx) - 250) < 140) { S.drag = { y1: Math.abs(ly) }; return true; }
+        if (S.st === 8 && Math.abs(ly) < 80 && Math.abs(lx) > 90 && Math.abs(lx) < 420) { S.drag = { d0: Math.abs(Math.abs(lx) - 250), side: lx < 0 ? -1 : 1 }; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        var D = S.drag; if (!D) return; var lx = x - OX, ly = y - OY;
+        if (S.st === 2) S.pos[D.i] = [Math.max(-300, Math.min(300, lx - D.dx)), Math.max(-190, Math.min(190, ly - D.dy))];
+        else if (S.st === 3) S.bi[D.j] = [Math.max(-250, Math.min(250, lx - D.dx)), Math.max(-170, Math.min(170, ly - D.dy))];
+        else if (S.st === 4) S.p = Math.max(S.p, 3 + cl((Math.abs(lx) - D.x0) / 250));
+        else if (S.st === 5) S.p = Math.max(S.p, 4 + cl((D.y0 - Math.abs(ly)) / 190));
+        else if (S.st === 7) S.p = Math.max(S.p, 6 + cl((Math.abs(ly) - D.y1) / 130));
+        else if (S.st === 8) S.p = Math.max(S.p, 7 + cl((D.d0 - Math.abs(Math.abs(lx) - 250)) / 120));
+      },
+      up: function () {
+        var D = S.drag; if (!D) return; S.drag = null;
+        if (S.st === 2) {
+          var i = D.i, j = pairOf(i), mate = PAIR[j][0] === i ? PAIR[j][1] : PAIR[j][0], P = S.pos[i], M = S.pos[mate];
+          var near = -1, k;
+          for (k = 0; k < 4; k++) if (k !== i && Math.abs(P[0] - S.pos[k][0]) < 100 && Math.abs(P[1] - S.pos[k][1]) < 90) near = k;
+          if (near === mate) {
+            var mx = Math.max(-230, Math.min(230, (P[0] + M[0]) / 2)), my = Math.max(-140, Math.min(140, (P[1] + M[1]) / 2));
+            var lf = PAIR[j][S.side[j]];
+            S.pos[lf] = [mx - PX, my]; S.pos[lf === i ? mate : i] = [mx + PX, my]; S.paired[j] = 1;
+            if (S.paired[0] && S.paired[1]) {
+              S.bi = [0, 1].map(function (q) { var a = S.pos[PAIR[q][0]], b = S.pos[PAIR[q][1]]; return [(a[0] + b[0]) / 2, a[1]]; });
+              /* 가운데 선에 겹쳐 있으면 옆으로 비켜 놓아 학생이 직접 옮기게 함 */
+              if (Math.abs(S.bi[0][0]) < 90) S.bi[0][0] = -160;
+              if (Math.abs(S.bi[1][0]) < 90) S.bi[1][0] = 160;
+              S.st = 3; S.p = 2; mark(2, '크기와 모양이 같은 염색체끼리 <b>짝</b>을 지었어요. 짝은 <b>2</b>쌍, 염색체는 <b>4</b>개예요.');
+            }
+          } else if (near >= 0) { S.pos[i] = D.home; S.warn = 1; }
+        } else if (S.st === 3) {
+          var q = D.j;
+          if (Math.abs(S.bi[q][0]) < 90) { S.bi[q] = [0, Y1[q]]; S.snap[q] = 1; }
+          if (S.snap[0] && S.snap[1]) { S.st = 4; S.p = 3; mark(3, '<b>짝지은 염색체</b> 2쌍이 세포 가운데에 배열되었어요.'); }
+        }
+        else if (S.st === 4) { if (S.p > 3.5) S.going = true; else S.p = 3; }
+        else if (S.st === 5) { if (S.p > 4.45) S.going = true; else S.p = 4; }
+        else if (S.st === 7) { if (S.p > 6.45) S.going = true; else S.p = 6; }
+        else if (S.st === 8) { if (S.p > 7.4) S.going = true; else S.p = 7; }
+      },
+      step: function (dt) {
+        S.t += dt; if (!S.going) return;
+        if (S.st === 0) { S.p = Math.min(1, S.p + dt * .6); if (S.p === 1) { S.going = false; S.st = 1; mark(1, '<b>분열 전</b>: DNA가 복제되었어요. (복제 <b>1번째</b>)'); } }
+        else if (S.st === 1) { S.p = Math.min(1.45, S.p + dt * .5); if (S.p === 1.45) { S.going = false; S.st = 2; S.p = 1.99; S.warn = 0; } }
+        else if (S.st === 4) { S.p = Math.min(4, S.p + dt * .7); if (S.p === 4) { S.going = false; S.st = 5; mark(4, '짝지었던 두 염색체가 <b>양쪽 끝</b>으로 나뉘었어요. 염색체는 아직 <b>두 가닥</b>이에요.'); } }
+        else if (S.st === 5) { S.p = Math.min(5, S.p + dt * .7); if (S.p === 5) { S.going = false; S.st = 6; mark(5, '<b>첫 번째 분열 끝</b>: 세포 <b>2</b>개, 각 세포의 염색체는 <b>2</b>개예요.'); } }
+        else if (S.st === 6) { S.p = Math.min(6, S.p + dt * .7); if (S.p === 6) { S.going = false; S.st = 7; mark(6, 'DNA 복제 없이 두 번째 분열이 시작되어, 두 세포에서 염색체가 <b>가운데에 배열</b>되었어요.'); } }
+        else if (S.st === 7) { S.p = Math.min(7, S.p + dt * .7); if (S.p === 7) { S.going = false; S.st = 8; mark(7, '두 세포에서 각 염색체의 <b>두 가닥</b>이 분리되었어요.'); } }
+        else if (S.st === 8) { S.p = Math.min(8, S.p + dt * .7); if (S.p === 8) { S.going = false; S.st = 9; mark(8, '<b>두 번째 분열 끝</b>: 세포 <b>4</b>개, 각 세포의 염색체는 <b>2</b>개로 처음의 절반이에요.'); } }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); c.translate(OX, OY);
+        if (S.st === 3) { c.setLineDash([12, 10]); line(c, 0, -260, 0, 260, 'rgba(255,214,10,.85)', 4); c.setLineDash([]); }
+        var p = S.p, o = { t: S.t, side: S.side };
+        if (S.st === 2) { o.pos = S.pos; p = 2 - .001; }
+        if (S.st === 3) { o.bi = S.bi; p = 2.001; }
+        draw(c, p, o);
+        if (S.st === 4 && !S.going && S.p === 3) [-1, 1].forEach(function (s) { T(c, s < 0 ? '◀' : '▶', s * 122, 26, '#ffd60a', 46, 'center', 900); });
+        if (S.st === 5 && !S.going) [-1, 1].forEach(function (s) { var y = s * mix(246, 30, cl(S.p - 4)); dot(c, 0, y, 28, '#ffd60a'); T(c, s < 0 ? '▼' : '▲', 0, y + 11, '#111', 30, 'center', 900); });
+        if (S.st === 7 && !S.going && S.p === 6) [-1, 1].forEach(function (d) { [-1, 1].forEach(function (s) { T(c, s < 0 ? '▲' : '▼', d * 250, s * 72 + 14, '#ffd60a', 40, 'center', 900); }); });
+        if (S.st === 8 && !S.going) [-1, 1].forEach(function (d) { [-1, 1].forEach(function (s) { var x = d * 250 + s * mix(122, 24, cl(S.p - 7)); dot(c, x, 0, 23, '#ffd60a'); T(c, s < 0 ? '▶' : '◀', x, 10, '#111', 26, 'center', 900); }); });
+        c.restore();
+        var nm = ['분열 전', '분열 전 (DNA 복제 뒤)', '첫 번째 분열', '첫 번째 분열', '첫 번째 분열', '첫 번째 분열', '세포 2개', '두 번째 분열', '두 번째 분열', '분열 끝'][S.st];
+        T(c, nm, 30, 52, '#fff', 40, 'left', 900);
+        T(c, '염색체 4개 모형', 1090, 50, '#cfe0ff', 28, 'right', 700, 420);
+        if (S.st === 0 && !S.going) button(c, BTN, 'DNA 복제');
+        if (S.st === 1 && !S.going) button(c, BTN, '분열 시작');
+        if (S.st === 6 && !S.going) {
+          if (S.warn) T(c, '첫 번째와 두 번째 분열 사이에는 DNA가 복제되지 않아요', 560, 640, '#ff9d8f', 32, 'center', 900, 1060);
+          else T(c, '두 번째 분열 앞에서는 무엇을 누를까?', 560, 640, '#ffd60a', 32, 'center', 900, 1060);
+          button(c, BDNA, 'DNA 한 번 더 복제'); button(c, BGO, '바로 두 번째 분열');
+        }
+        var tip = S.st === 2 ? (S.warn ? '크기와 모양이 같은 염색체끼리 짝을 지어요' : '크기와 모양이 같은 염색체를 끌어 붙여요') : S.st === 3 ? '짝지은 염색체를 노란 점선에 놓아요' : S.st === 4 && !S.going ? '가운데를 잡고 옆으로 끌어요' : S.st === 5 && !S.going ? '노란 동그라미를 가운데로 끌어 세포를 나눠요' : S.st === 7 && !S.going ? '세포 가운데를 잡고 위나 아래로 끌어요' : S.st === 8 && !S.going ? '노란 동그라미를 안으로 끌어 세포를 나눠요' : '';
+        if (tip) T(c, tip, 560, 722, '#ffd60a', 32, 'center', 800, 1060);
+        if (S.st === 9) T(c, '모세포 1개 → 염색체 수가 절반인 세포 4개', 560, 724, '#7cf29a', 32, 'center', 900, 1060);
+      }
+    };
+  }
+
+  window.RP5 = { draw: draw, cell: cell, sperm: sperm, egg: egg, flat: flat, flat1: flat1, cellV: cellV, mini: mini, createGen: createGen, createMeio: createMeio, PAIR: PAIR };
+})();
+
+/* 생식과 유전 7차시 「수정란이 개체가 되는 과정」 · 그림 도구와 실험 (전역 RP7)
+   글씨·도형은 rp3-core.js(RP3), 정자 그림은 rp5-core.js(RP5)를 빌려 씀
+   RP7.createCleave : 수정란의 초기 세포분열과 몸을 구성하는 세포의 체세포분열을 손잡이 하나로 함께 진행해 비교
+   RP7.createPath   : 난자를 끌어 수란관에서 정자를 만나고, 분열하며 자궁으로 이동해 자궁 안쪽 벽에 파묻히기까지
+   과학 약속
+   - 수정란의 초기 분열은 체세포분열. 분열해도 덩어리 전체의 크기는 수정란과 거의 같고 세포 하나는 작아진다.
+   - 비교를 위해 두 세포의 처음 크기를 같게 그린다(실제 난자·수정란은 몸의 보통 세포보다 훨씬 크다).
+   - 정자 1개만 난자 속으로 들어간다. 수정은 수란관에서, 파묻히는 곳은 자궁 안쪽 벽.
+   - 자궁 그림은 간단히 나타낸 모형. 크기·빠르기는 실제 비율이 아니다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var R = window.RP3, M = window.RP5, T = R.T, box = R.box, dot = R.dot, el = R.el, line = R.line;
+  var TAU = 6.283185;
+  function cl(v) { return Math.max(0, Math.min(1, v)); }
+  function ez(v) { v = cl(v); return v * v * (3 - 2 * v); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function button(c, b, label, col) { box(c, b.x, b.y, b.w, b.h, 18, col || '#0a66c2', '#fff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 11, '#fff', 32, 'center', 800, b.w - 16); }
+
+  /* ---------- 세포 한 개 ---------- */
+  function ball(c, x, y, r, o) {
+    o = o || {};
+    var g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
+    if (o.egg !== false) { g.addColorStop(0, o.back ? '#eac391' : '#ffe9c4'); g.addColorStop(1, o.back ? '#c08a56' : '#e3a567'); }
+    else { g.addColorStop(0, o.back ? '#8ccdb0' : '#c6f0da'); g.addColorStop(1, o.back ? '#4b8c70' : '#6fbd98'); }
+    el(c, x, y, r, r, g, o.egg !== false ? '#fff0d8' : '#e2fff0', Math.max(1.5, r * .045));
+    if (o.nuc !== false) el(c, x + r * .08, y - r * .04, r * .3, r * .28, o.back ? '#6e4fa3' : '#8a62c4', '#4f3391', Math.max(1, r * .03));
+  }
+  /* 수정란의 분열: 막(반지름 R) 안에서 세포가 나뉨 */
+  var LAY = {
+    1: [[0, 0, .96, 0]],
+    2: [[-.42, 0, .6, 0], [.42, 0, .6, 0]],
+    4: [[-.4, -.4, .48, 0], [.4, -.4, .48, 0], [-.4, .4, .48, 0], [.4, .4, .48, 0]],
+    8: [[-.56, 0, .4, 1], [0, -.56, .4, 1], [.56, 0, .4, 1], [0, .56, .4, 1], [-.32, -.32, .4, 0], [.32, -.32, .4, 0], [-.32, .32, .4, 0], [.32, .32, .4, 0]]
+  };
+  var KIDS = { 1: [[0, 1]], 2: [[0, 2], [1, 3]], 4: [[0, 4], [1, 5], [3, 6], [2, 7]] };
+  function zona(c, x, y, r) { el(c, x, y, r * 1.1, r * 1.1, 'rgba(255,240,215,.12)', 'rgba(255,240,215,.75)', Math.max(2, r * .035)); }
+  /* d = 분열 횟수(0~3, 소수면 분열하는 중) */
+  function cleave(c, x, y, R0, d) {
+    d = Math.max(0, Math.min(3, d));
+    zona(c, x, y, R0);
+    var k = Math.min(2, Math.floor(d)), f = d >= 3 ? 1 : ez((d - k) / .8), N = 1 << k, A = LAY[N], B = LAY[N * 2], list = [];
+    if (d === 0) list = LAY[1];
+    else for (var i = 0; i < N; i++) KIDS[N][i].forEach(function (j) {
+      var a = A[i], b = B[j];
+      list.push([mix(a[0], b[0], f), mix(a[1], b[1], f), mix(a[2], b[2], ez(f * 1.2)), f > .5 ? b[3] : a[3]]);
+    });
+    list.slice().sort(function (p, q) { return q[3] - p[3]; }).forEach(function (s) { ball(c, x + s[0] * R0, y + s[1] * R0, s[2] * R0, { back: !!s[3] }); });
+  }
+  /* 작은 세포가 모인 덩어리(64개쯤). hollow 면 속이 빈 공 모양 */
+  function many(c, x, y, R0, hollow) {
+    zona(c, x, y, R0);
+    var i;
+    if (!hollow) {
+      for (i = 0; i < 26; i++) { var a = i * 2.39996, d = .72 * Math.sqrt((i + .5) / 26); ball(c, x + Math.cos(a) * d * R0, y + Math.sin(a) * d * R0, R0 * .25, { back: i > 14 && i % 2 === 0 }); }
+      return;
+    }
+    el(c, x, y, R0 * .92, R0 * .92, 'rgba(255,233,196,.25)', null);
+    for (i = 0; i < 18; i++) { var t = i / 18 * TAU; ball(c, x + Math.cos(t) * R0 * .8, y + Math.sin(t) * R0 * .8, R0 * .17); }
+    [[-.2, .34], [.14, .4], [.02, .14], [-.34, .12], [.34, .2]].forEach(function (p) { ball(c, x + p[0] * R0, y + p[1] * R0, R0 * .19); });
+  }
+  /* 몸을 구성하는 세포의 체세포분열: 나뉜 뒤 커짐 */
+  var GRID = { 1: [[0, 0]], 2: [[-1, 0], [1, 0]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 8: [[-2, -1.75], [0, -1.75], [2, -1.75], [-1, 0], [1, 0], [-2, 1.75], [0, 1.75], [2, 1.75]] };
+  var SK = { 1: [[0, 1]], 2: [[0, 2], [1, 3]], 4: [[0, 1], [2, 4], [5, 3], [6, 7]] };
+  function soma(c, x, y, R0, d) {
+    d = Math.max(0, Math.min(3, d));
+    var k = Math.min(2, Math.floor(d)), u = d - k, N = 1 << k, A = GRID[N], B = GRID[N * 2], f = ez(u / .5), g = ez((u - .5) / .45);
+    if (d === 0) { ball(c, x, y, R0, { egg: false }); return; }
+    if (d >= 3) { GRID[8].forEach(function (p) { ball(c, x + p[0] * R0, y + p[1] * R0, R0, { egg: false }); }); return; }
+    for (var i = 0; i < N; i++) SK[N][i].forEach(function (j, s) {
+      var a = A[i], b = B[j], half = R0 * .6;
+      /* 먼저 둘로 나뉘고(작아짐), 그다음 다시 커지며 자리를 넓힘 */
+      var px = a[0] + (s ? .5 : -.5) * f, py = a[1];
+      ball(c, x + mix(px, b[0], g) * R0, y + mix(py, b[1], g) * R0, u < .5 ? mix(R0, half, f) : mix(half, R0, g), { egg: false });
+    });
+  }
+
+  /* ---------- 올챙이 ---------- */
+  function tadpole(c, x, y, s, a, t) {
+    c.save(); c.translate(x, y); c.rotate(a || 0); c.scale(s || 1, s || 1);
+    var w = Math.sin((t || 0) * 6) * 16;
+    c.fillStyle = 'rgba(120,135,110,.55)'; c.beginPath(); c.moveTo(-14, -20);
+    c.bezierCurveTo(-60, -34 + w * .3, -100, -18 + w, -142, w * 1.3);
+    c.bezierCurveTo(-100, 14 + w, -60, 34 + w * .3, -14, 20); c.closePath(); c.fill();
+    c.strokeStyle = '#2b2f22'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 0); c.bezierCurveTo(-60, w * .4, -92, w, -130, w * 1.2); c.stroke();
+    var g = c.createRadialGradient(8, -10, 4, 0, 0, 44); g.addColorStop(0, '#6d7452'); g.addColorStop(1, '#2b2f22');
+    c.fillStyle = g; c.beginPath(); c.moveTo(44, 0); c.bezierCurveTo(44, -22, 14, -32, -8, -28); c.bezierCurveTo(-34, -22, -34, 22, -8, 28); c.bezierCurveTo(14, 32, 44, 22, 44, 0); c.fill();
+    dot(c, 24, -14, 6, '#d9d2a8'); dot(c, 25.5, -14, 3, '#111'); dot(c, 24, 14, 6, '#d9d2a8'); dot(c, 25.5, 14, 3, '#111');
+    c.restore();
+  }
+  /* 개구리알: 투명한 우무질 속의 둥근 알 */
+  function frogEgg(c, x, y, r) {
+    el(c, x, y, r * 1.75, r * 1.75, 'rgba(190,230,255,.16)', 'rgba(210,240,255,.5)', 2);
+    var g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, '#6a6050'); g.addColorStop(1, '#1f1b16');
+    el(c, x, y, r, r, g, null); el(c, x, y + r * .42, r * .72, r * .46, 'rgba(235,225,195,.55)', null);
+  }
+
+  /* ---------- 태아·아기 (옆모습, 웅크린 모습. 머리 위·오른쪽) 크기 s=1 이면 높이 약 240 ---------- */
+  function fetus(c, x, y, s, a) {
+    c.save(); c.translate(x, y); c.rotate(a || 0); c.scale(s || 1, s || 1);
+    var skin = c.createRadialGradient(-10, -30, 20, 0, 0, 150); skin.addColorStop(0, '#ffd9c4'); skin.addColorStop(1, '#e59f87');
+    c.fillStyle = skin; c.strokeStyle = '#a8604d'; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round';
+    /* 몸통: 둥글게 굽은 등 */
+    c.beginPath(); c.moveTo(-6, -42);
+    c.bezierCurveTo(-62, -34, -92, 16, -74, 66); c.bezierCurveTo(-60, 106, -14, 118, 20, 98);
+    c.bezierCurveTo(40, 84, 34, 58, 20, 44); c.bezierCurveTo(10, 24, 24, -4, 40, -22); c.closePath(); c.fill(); c.stroke();
+    /* 다리: 무릎을 배 쪽으로 */
+    c.beginPath(); c.moveTo(-30, 72);
+    c.bezierCurveTo(-4, 40, 32, 24, 58, 34); c.bezierCurveTo(74, 42, 72, 60, 62, 76);
+    c.bezierCurveTo(56, 86, 52, 92, 56, 100); c.bezierCurveTo(70, 100, 80, 106, 76, 114); c.bezierCurveTo(66, 122, 42, 120, 34, 108);
+    c.bezierCurveTo(30, 96, 38, 76, 40, 66); c.bezierCurveTo(22, 72, 8, 94, -12, 98); c.bezierCurveTo(-34, 100, -42, 86, -30, 72); c.closePath(); c.fill(); c.stroke();
+    /* 머리 */
+    c.beginPath(); c.moveTo(-14, -52);
+    c.bezierCurveTo(-30, -104, 4, -138, 46, -132); c.bezierCurveTo(84, -126, 100, -94, 94, -66);
+    c.bezierCurveTo(92, -58, 100, -52, 96, -47); c.bezierCurveTo(93, -44, 90, -45, 89, -43); c.bezierCurveTo(90, -37, 87, -34, 84, -34);
+    c.bezierCurveTo(88, -28, 82, -20, 70, -18); c.bezierCurveTo(44, -8, 0, -16, -14, -52); c.closePath(); c.fill(); c.stroke();
+    /* 눈(감음)·귀 */
+    c.beginPath(); c.moveTo(68, -70); c.quadraticCurveTo(76, -64, 84, -69); c.stroke();
+    c.beginPath(); c.moveTo(34, -66); c.bezierCurveTo(16, -78, 12, -52, 24, -46); c.bezierCurveTo(32, -42, 38, -50, 34, -54); c.stroke();
+    /* 팔: 팔꿈치를 굽혀 얼굴 앞으로, 손가락 */
+    c.beginPath(); c.moveTo(-6, -10);
+    c.bezierCurveTo(6, 8, 14, 28, 30, 30); c.bezierCurveTo(46, 30, 58, 12, 68, 0);
+    c.bezierCurveTo(72, -4, 80, -2, 84, -8); c.bezierCurveTo(88, -14, 82, -16, 79, -13); c.bezierCurveTo(84, -20, 79, -24, 74, -19); c.bezierCurveTo(76, -26, 68, -26, 66, -20);
+    c.bezierCurveTo(60, -14, 58, -12, 54, -8); c.bezierCurveTo(46, 2, 38, 10, 32, 10); c.bezierCurveTo(24, 6, 20, -8, 12, -18); c.bezierCurveTo(2, -28, -14, -24, -6, -10); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
+
+  /* ---------- 자궁 모형 (1120×760 좌표) ---------- */
+  var PATH = [[190, 500], [128, 420], [150, 318], [212, 232], [292, 208], [372, 232], [448, 262], [520, 296], [590, 328], [648, 362]];
+  var LEN = [0]; (function () { for (var i = 1; i < PATH.length; i++) LEN[i] = LEN[i - 1] + Math.hypot(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1]); })();
+  var TOT = LEN[LEN.length - 1];
+  function at(s) {
+    var d = cl(s) * TOT, i = 1; while (i < PATH.length - 1 && LEN[i] < d) i++;
+    var k = (d - LEN[i - 1]) / (LEN[i] - LEN[i - 1]);
+    return [mix(PATH[i - 1][0], PATH[i][0], k), mix(PATH[i - 1][1], PATH[i][1], k)];
+  }
+  function nearS(x, y) { var best = 0, bd = 1e9; for (var i = 0; i <= 200; i++) { var p = at(i / 200), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i / 200; } } return [best, bd]; }
+  function tube(c, m) {
+    c.save(); if (m) { c.translate(1120, 0); c.scale(-1, 1); }
+    function path() { c.beginPath(); c.moveTo(452, 264); c.bezierCurveTo(380, 236, 336, 208, 280, 208); c.bezierCurveTo(212, 210, 168, 260, 148, 326); }
+    c.lineCap = 'round'; path(); c.strokeStyle = '#b4566a'; c.lineWidth = 66; c.stroke(); path(); c.strokeStyle = '#4a1f2c'; c.lineWidth = 48; c.stroke();
+    /* 난소 쪽 끝의 술 */
+    c.strokeStyle = '#b4566a'; c.lineWidth = 13;
+    [[108, 372], [134, 388], [164, 386], [188, 366]].forEach(function (p) { c.beginPath(); c.moveTo(150, 318); c.quadraticCurveTo((150 + p[0]) / 2 - 6, (318 + p[1]) / 2, p[0], p[1]); c.stroke(); });
+    /* 난소 */
+    var g = c.createRadialGradient(172, 478, 8, 190, 500, 82); g.addColorStop(0, '#f8d9b4'); g.addColorStop(1, '#c98a78');
+    el(c, 190, 500, 80, 58, g, '#f3c9bd', 4);
+    [[152, 486, 9], [214, 476, 12], [226, 516, 8], [166, 526, 11]].forEach(function (p) { el(c, p[0], p[1], p[2], p[2], 'rgba(255,240,220,.55)', '#a86a58', 2); });
+    c.restore();
+  }
+  function womb(c) {
+    tube(c, false); tube(c, true);
+    /* 자궁 벽 */
+    c.beginPath(); c.moveTo(420, 250);
+    c.bezierCurveTo(470, 190, 650, 190, 700, 250); c.bezierCurveTo(760, 330, 690, 500, 622, 582); c.lineTo(614, 700); c.lineTo(506, 700); c.lineTo(498, 582);
+    c.bezierCurveTo(430, 500, 360, 330, 420, 250); c.closePath();
+    c.fillStyle = '#b4566a'; c.fill(); c.strokeStyle = '#f0b3bd'; c.lineWidth = 4; c.stroke();
+    /* 자궁 안 (안쪽 벽) */
+    c.beginPath(); c.moveTo(452, 258);
+    c.bezierCurveTo(500, 266, 620, 266, 668, 258); c.bezierCurveTo(688, 330, 624, 460, 578, 540); c.lineTo(578, 700); c.lineTo(542, 700); c.lineTo(542, 540);
+    c.bezierCurveTo(496, 460, 432, 330, 452, 258); c.closePath();
+    c.fillStyle = '#4a1f2c'; c.fill(); c.strokeStyle = '#e88a9c'; c.lineWidth = 12; c.stroke();
+  }
+  function wombNames(c) {
+    T(c, '수란관', 268, 150, '#ffd7de', 34, 'center', 900);
+    T(c, '난소', 190, 606, '#ffe0cc', 34, 'center', 900);
+    T(c, '수란관', 852, 150, '#ffd7de', 34, 'center', 900);
+    T(c, '난소', 930, 606, '#ffe0cc', 34, 'center', 900);
+    T(c, '자궁', 560, 188, '#fff', 36, 'center', 900);
+  }
+
+  /* ---------- 실험 1: 두 세포의 분열 비교 ---------- */
+  function createCleave() {
+    var S, out = [], got = {};
+    var BSAVE = { x: 380, y: 690, w: 360, h: 62 }, TX0 = 130, TX1 = 990, TY = 636;
+    function reset() { S = { d: 0, goal: 0, drag: false, moved: false }; }
+    reset();
+    function atStop() { var i = Math.round(S.d); return !S.drag && Math.abs(S.d - i) < .02 ? i : -1; }
+    function setX(x) { S.d = S.goal = Math.max(0, Math.min(3, (x - TX0) / (TX1 - TX0) * 3)); if (S.d > .05) S.moved = true; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(got).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        var i = atStop();
+        if (inb(BSAVE, x, y)) {
+          if (i > 0) { got[i] = 1; out.push('<b>분열 ' + i + '번 · 세포 ' + (1 << i) + '개</b><br>수정란: 덩어리 크기는 처음과 거의 같음, 세포 하나는 작아짐<br>몸의 세포: 덩어리가 커짐, 세포 하나는 처음 크기만큼 커짐'); }
+          return false;
+        }
+        if (y > TY - 40 && y < TY + 40) { S.drag = true; setX(x); return true; }
+        return false;
+      },
+      move: function (x) { if (S.drag) setX(x); },
+      up: function () { if (!S.drag) return; S.drag = false; S.goal = Math.round(S.d); },
+      step: function (dt) { if (!S.drag && S.d !== S.goal) { var q = S.goal - S.d, m = dt * 1.4; S.d = Math.abs(q) <= m ? S.goal : S.d + (q > 0 ? m : -m); } },
+      draw: function (c) {
+        var i;
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        T(c, '수정란', 280, 62, '#ffd9a8', 44, 'center', 900);
+        T(c, '몸을 구성하는 세포', 840, 62, '#9fe8c4', 44, 'center', 900, 520);
+        line(c, 560, 90, 560, 530, 'rgba(255,255,255,.28)', 3);
+        cleave(c, 280, 310, 84, S.d);
+        soma(c, 840, 310, 80, S.d);
+        if (S.moved) {
+          c.save(); c.setLineDash([10, 9]);
+          el(c, 280, 310, 97, 97, null, '#ffd60a', 4); el(c, 840, 310, 84, 84, null, '#ffd60a', 4);
+          c.restore();
+          T(c, '노란 점선: 처음 크기', 560, 556, '#ffd60a', 28, 'center', 800, 500);
+        }
+        line(c, TX0, TY, TX1, TY, 'rgba(255,255,255,.3)', 10);
+        line(c, TX0, TY, TX0 + (TX1 - TX0) * S.d / 3, TY, '#ffd60a', 10);
+        for (i = 0; i <= 3; i++) {
+          var sx = TX0 + (TX1 - TX0) * i / 3;
+          dot(c, sx, TY, 10, i <= S.d + .02 ? '#ffd60a' : '#6b7f99');
+          T(c, i ? '분열 ' + i + '번' : '처음', sx, TY - 36, Math.round(S.d) === i ? '#fff' : '#a9bbd4', 30, 'center', Math.round(S.d) === i ? 900 : 700);
+        }
+        dot(c, TX0 + (TX1 - TX0) * S.d / 3, TY, 27, '#ffd60a');
+        T(c, '↔', TX0 + (TX1 - TX0) * S.d / 3, TY + 11, '#111', 30, 'center', 900);
+        i = atStop();
+        if (i > 0) button(c, BSAVE, '지금 모습 적기', got[i] ? '#3b5572' : '#0a66c2');
+        else T(c, '노란 손잡이를 오른쪽으로 끌어요', 560, 732, '#ffd60a', 34, 'center', 800, 1000);
+      }
+    };
+  }
+
+  /* ---------- 실험 2: 난자를 따라가기 ---------- */
+  var MEET = .30, K = .76, OY = 90;
+  function createPath() {
+    var S, out = [], got = {};
+    function reset() { S = { s: 0, drag: false, fert: 0, emb: 0, t: 0, ph: 0 }; }
+    reset();
+    function rec(k, str) { if (!got['r' + k]) got['r' + k] = 1; if (!S.done) S.done = {}; if (!S.done[k]) { S.done[k] = 1; out.push(str); } }
+    /* 지금 자리에서의 분열 횟수 */
+    function stage(s) { return s < .42 ? 0 : s < .54 ? 1 : s < .66 ? 2 : s < .76 ? 3 : 4; }
+    function drawCell(c, x, y) {
+      var k = stage(S.s);
+      if (S.fert < 1) { el(c, x, y, 40, 40, 'rgba(255,240,215,.16)', 'rgba(255,240,215,.75)', 2); ball(c, x, y, 34); }
+      else if (k <= 3) cleave(c, x, y, 36, k);
+      else many(c, x, y, 36, S.s > .9);
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(got).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        x /= K; y = (y - OY) / K;
+        var p = at(S.s);
+        if (!S.emb && !(S.fert > 0 && S.fert < 1) && Math.hypot(x - p[0], y - p[1]) < 90) { S.drag = true; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        if (!S.drag) return;
+        var q = nearS(x / K, (y - OY) / K);
+        if (q[1] > 140 || q[0] <= S.s || q[0] - S.s > .16) return;   /* 앞으로만, 길을 건너뛰지 않음 */
+        S.s = q[0];
+        if (S.fert < 1 && S.s >= MEET) { S.s = MEET; S.drag = false; if (!S.fert) S.fert = .001; return; }
+        var k = stage(S.s);
+        if (k >= 1) rec(2, '<b>수란관</b> 세포 2개');
+        if (k >= 2) rec(3, '<b>수란관</b> 세포 4개');
+        if (k >= 3) rec(4, '<b>수란관</b> 세포 8개, 덩어리 크기는 처음과 거의 같음');
+        if (S.s > .8) rec(5, '<b>자궁</b> 더 작은 세포가 많이 모인 덩어리');
+        if (S.s >= .985) { S.s = 1; S.drag = false; S.emb = .001; }
+      },
+      up: function () { S.drag = false; },
+      step: function (dt) {
+        S.t += dt;
+        if (S.fert > 0 && S.fert < 1) { S.fert = Math.min(1, S.fert + dt / 3.2); if (S.fert >= 1) rec(1, '<b>수란관</b> 정자 1개가 난자와 합쳐져 수정란이 됨<br>염색체 23개 + 23개 = 46개'); }
+        if (S.emb > 0 && S.emb < 1) { S.emb = Math.min(1, S.emb + dt / 2); if (S.emb >= 1) rec(6, '<b>자궁 안쪽 벽</b> 세포 덩어리가 벽에 파묻힘 (수정 후 약 1주일 무렵)'); }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        c.save(); c.translate(0, OY); c.scale(K, K);
+        womb(c);
+        T(c, '수란관', 268, 150, '#ffd7de', 44, 'center', 900); T(c, '난소', 190, 616, '#ffe0cc', 44, 'center', 900);
+        T(c, '수란관', 852, 150, '#ffd7de', 44, 'center', 900); T(c, '난소', 930, 616, '#ffe0cc', 44, 'center', 900);
+        T(c, '자궁', 560, 186, '#fff', 48, 'center', 900);
+        /* 지나온 길 */
+        c.save(); c.setLineDash([4, 14]); c.strokeStyle = 'rgba(255,214,10,.75)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath();
+        for (var i = 0; i <= 60; i++) { var q = at(S.s * i / 60); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+        c.stroke(); c.restore();
+        var p = at(S.s), m = at(MEET), j;
+        /* 수란관에서 기다리는 정자 */
+        if (S.fert < 1) {
+          for (j = 0; j < 4; j++) {
+            var sx = m[0] + 84 + j * 17 + Math.sin(S.t * 2 + j) * 5, sy = m[1] + (j - 1.5) * 9 + Math.cos(S.t * 2.4 + j) * 3, ang = Math.atan2(m[1] - sy, m[0] - sx);
+            if (j === 1 && S.fert > 0) { var f = ez(S.fert / .55); if (S.fert > .55) continue; sx = mix(sx, m[0] + 34, f); sy = mix(sy, m[1] + 6, f); }
+            M.sperm(c, sx, sy, .34, ang, S.t * 1.6 + j);
+          }
+        }
+        var bury = ez(S.emb);
+        drawCell(c, p[0] + bury * 24, p[1] + bury * 4);
+        if (bury > 0) {   /* 벽이 덮어 감쌈 */
+          c.save(); c.strokeStyle = '#e88a9c'; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath(); c.arc(p[0] + 24, p[1] + 4, 46, -2.5 + (1 - bury) * 1.2, 2.3 - (1 - bury) * 1.2); c.stroke();
+          c.beginPath(); c.arc(p[0] + 24, p[1] + 4, 46, 2.3 - (1 - bury) * 1.2, 2.3 + bury * 1.45); c.stroke(); c.restore();
+        }
+        c.restore();
+        /* 크게 보기 */
+        box(c, 800, 196, 310, 344, 24, '#14263a', '#ffd60a', 3);
+        T(c, '크게 보기', 955, 242, '#ffd60a', 30, 'center', 900);
+        if (S.fert < 1) {
+          var g = S.fert;
+          zona(c, 942, 384, 92); ball(c, 942, 384, 92, { nuc: false });
+          el(c, 918, 372, 22, 20, '#8a62c4', '#4f3391', 3);
+          if (g > .55) { var a = ez((g - .55) / .45); el(c, mix(1026, 948, a), mix(396, 378, a), 18, 16, '#5a7fd0', '#e8f4ff', 2); }
+          else if (g > 0) M.sperm(c, mix(1080, 1020, ez(g / .55)), mix(440, 402, ez(g / .55)), .55, -2.6, S.t * 1.6);
+          if (!g) T(c, '난자', 955, 522, '#fff', 32, 'center', 800);
+        } else {
+          var k = stage(S.s);
+          if (k <= 3) cleave(c, 955, 382, 92, k); else many(c, 955, 382, 92, S.s > .9);
+          T(c, k === 0 ? '수정란' : k <= 3 ? '세포 ' + (1 << k) + '개' : '세포가 많은 덩어리', 955, 522, '#fff', 30, 'center', 800, 296);
+        }
+        var msg = S.emb >= 1 ? '끝까지 따라왔어요. 기록을 위에서부터 읽어 봐요.' : S.fert > 0 && S.fert < 1 ? '정자 1개가 난자 속으로 들어가요' : S.s === 0 ? '난소에서 나온 난자를 끌어 수란관을 따라가요' : S.fert < 1 ? '수란관을 따라 계속 끌어요' : '자궁 쪽으로 계속 끌어 안쪽 벽까지 가요';
+        box(c, 60, 708, 1000, 46, 14, 'rgba(255,255,255,.08)');
+        T(c, msg, 560, 742, '#ffd60a', 32, 'center', 800, 970);
+      }
+    };
+  }
+
+  window.RP7 = { ball: ball, zona: zona, cleave: cleave, many: many, soma: soma, tadpole: tadpole, frogEgg: frogEgg, fetus: fetus, womb: womb, wombNames: wombNames, at: at, createCleave: createCleave, createPath: createPath };
+})();
+
+/* 생식과 유전 7차시 「수정란이 개체가 되는 과정」 · 장면 그림과 실험 연결
+   실험: rp7-core.js 의 RP7.createCleave · createPath (글씨·도형은 RP3, 정자 그림은 RP5 를 빌려 씀)
+   과학 약속: 수정으로 염색체 수 회복(23+23=46). 수정란의 초기 분열은 체세포분열이며 전체 크기는 거의 같고 세포 하나는 작아진다.
+   수정은 수란관, 착상은 자궁 안쪽 벽. 모체와 태아의 혈액은 직접 섞이지 않는다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-cleave','#cvCv','#cvLog','#cvRe',function(){return RP7.createCleave()});
+bindLab('sc-path','#phCv','#phLog','#phRe',function(){return RP7.createPath()});
+}catch(e){console.error(e)}
+
+try{
+var E3=RP3,G=RP5,K=RP7,T3=E3.T,bx3=E3.box,el3=E3.el,dt3=E3.dot,ln3=E3.line;
+function concept3(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,tt=0,st=0,since=0,ok=function(){return false};
+  var d=rxD(cv);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,st,t,Math.max(0,t-since),ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;tt=(ts-t0)/1000;frame(tt);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;tt=0;since=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}};if(b.st!==st)since=tt;st=b.st;ok=b.ok;frame(tt)}});
+}
+function ez7(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+function note(c,str,y,px,col){bx3(c,110,(y||650)-10,900,80,20,'rgba(5,14,24,.95)','#ffd60a',3);T3(c,str,560,(y||650)+44,col||'#ffd60a',px||40,'center',900,860)}
+/* 도입: 개구리알 → 올챙이 → 사람의 정자와 난자 */
+concept3('sc-look','#lkCv',function(c,s,t,u){
+  var i;
+  T3(c,'개구리알',280,70,'#9fd3ff',44,'center',900);
+  bx3(c,40,100,480,400,28,'#143a4d');
+  [[150,200],[270,185],[390,215],[190,310],[320,300],[430,340],[120,400],[260,420],[370,420]].forEach(function(p,j){K.frogEgg(c,p[0],p[1]+Math.sin(t*1.1+j)*3,30)});
+  if(s>=2){T3(c,'올챙이',840,70,'#7cf29a',44,'center',900);bx3(c,600,100,480,400,28,'#143a4d');
+    [[760,200,.25],[950,300,2.9],[780,400,-.35]].forEach(function(p,j){K.tadpole(c,p[0]+Math.sin(t*.8+j*2)*30,p[1]+Math.cos(t*.7+j)*12,.95,p[2]+Math.sin(t*.9+j)*.15,t+j)});
+    arrow(c,530,300,592,300,'#ffd60a',10)}
+  if(s>=3){bx3(c,110,530,900,200,22,'rgba(5,14,24,.95)','#ffd60a',3);
+    K.zona(c,250,630,62);K.ball(c,250,630,62);[[380,600,3.25],[410,660,2.95]].forEach(function(v,j){G.sperm(c,v[0]+Math.sin(t*1.6+j)*10,v[1],.55,v[2],t+j)});
+    T3(c,'사람의 정자와 난자',750,612,'#fff',40,'center',900,520);T3(c,'만난 뒤에는 어떻게 될까?',750,680,'#ffd60a',40,'center',900,560)}
+});
+/* 수정 */
+concept3('sc-c1','#c1Cv',function(c,s,t,u){
+  var i;
+  if(s<=1){
+    K.zona(c,330,350,190);K.ball(c,330,350,190);
+    [[640,200,3.4],[760,330,3.14],[650,480,2.85],[880,240,3.3],[900,450,2.95]].forEach(function(v,j){G.sperm(c,v[0]+Math.sin(t*1.4+j)*14,v[1]+Math.cos(t*1.2+j)*8,.95,v[2],t*1.5+j)});
+    T3(c,'난자',330,650,'#fff',46,'center',900);T3(c,'정자',800,650,'#fff',46,'center',900);
+    if(s===1){T3(c,'23개',330,100,'#ffb3d6',52,'center',900);T3(c,'23개',800,100,'#9fd3ff',52,'center',900)}
+  }else{
+    var k=s===2?ez7((u*.3)%1.5):1;
+    K.zona(c,560,330,210);K.ball(c,560,330,210,{nuc:false});
+    el3(c,480+k*40,320,52,48,'#8a62c4','#4f3391',4);
+    el3(c,s===2?820-k*200:620,s===2?380-k*40:340,44,40,'#5a7fd0','#e8f4ff',3);
+    if(s===2){note(c,'수정: 정자와 난자의 결합',620,44)}
+    else if(s===3){T3(c,'정자 23개 + 난자 23개',560,70,'#fff',44,'center',900);note(c,'수정란 46개 = 체세포와 같음',620,42)}
+    else {note(c,'일어나는 곳: 수란관',620,44);T3(c,'수정란',560,70,'#fff',48,'center',900)}
+  }
+});
+/* 발생과 난할 */
+concept3('sc-c2','#c2Cv',function(c,s,t,u,ok){
+  var d;
+  if(s<=1){
+    K.cleave(c,190,330,110,0);
+    T3(c,'수정란',190,520,'#fff',42,'center',900);
+    if(s===1){arrow(c,340,330,500,330,'#ffd60a',12);arrow(c,680,330,760,330,'#ffd60a',12);
+      K.many(c,590,330,70,false);K.fetus(c,930,340,1.15);T3(c,'개체',930,520,'#fff',42,'center',900);
+      note(c,ok(1)?'발생':'수정란에서 개체가 되기까지',610,48)}
+  }else{
+    d=Math.min(3,(u*.55)%4.2);
+    K.cleave(c,560,330,190,d);
+    var n=1<<Math.max(0,Math.ceil(d-.3));
+    T3(c,'세포 '+n+'개',560,80,'#fff',48,'center',900);
+    note(c,s===2?'체세포분열을 빠르게 반복':ok(2)?'난할':'수정란의 초기 세포분열',620,46);
+  }
+});
+/* 난할의 특징 */
+concept3('sc-c3','#c3Cv',function(c,s,t,u,ok){
+  var d=Math.min(3,(u*.45)%4.4);
+  if(s<=0)d=0;
+  T3(c,'난할',280,70,'#ffd9a8',46,'center',900);
+  T3(c,'몸을 구성하는 세포',840,70,'#9fe8c4',42,'center',900,500);
+  ln3(c,560,100,560,590,'rgba(255,255,255,.25)',3);
+  K.cleave(c,280,340,84,d);K.soma(c,840,340,80,d);
+  if(s===4){c.save();c.setLineDash([12,10]);el3(c,280,340,97,97,null,'#ffd60a',5);el3(c,840,340,84,84,null,'#ffd60a',5);c.restore()}
+  if(s>=1)note(c,['','염색체 46개, 유전정보도 같아요','커지는 시기 없이 빠르게',ok(3)?'세포 수는 늘고, 하나는 작아져요':'세포 하나의 크기를 비교해 봐요','노란 점선은 처음 크기'][s],630,40);
+});
+/* 착상과 태반 */
+function bud(c,x,y,t){K.fetus(c,x,y+Math.sin(t)*4,1.05)}
+function placenta(c,s,t){
+  var i,k;
+  /* 자궁 벽 */
+  c.fillStyle='#b4566a';c.beginPath();c.moveTo(40,40);c.lineTo(330,40);c.bezierCurveTo(230,200,230,480,330,610);c.lineTo(40,610);c.closePath();c.fill();
+  /* 태반 */
+  c.fillStyle='#8c3550';c.beginPath();c.moveTo(262,180);c.bezierCurveTo(400,190,420,450,268,480);c.bezierCurveTo(230,390,228,260,262,180);c.fill();
+  c.strokeStyle='#f0b3bd';c.lineWidth=4;c.stroke();
+  /* 양수 주머니와 태아 */
+  el3(c,740,320,300,270,'rgba(150,200,255,.14)','rgba(200,225,255,.6)',5);
+  bud(c,780,330,t);
+  /* 탯줄 */
+  c.lineCap='round';c.strokeStyle='#e8a6a0';c.lineWidth=30;c.beginPath();c.moveTo(380,330);c.bezierCurveTo(480,250,560,470,660,400);c.bezierCurveTo(720,370,720,350,752,350);c.stroke();
+  c.strokeStyle='#8c3550';c.lineWidth=5;c.setLineDash([16,14]);c.stroke();c.setLineDash([]);
+  T3(c,'자궁 벽',130,660,'#ffd7de',38,'center',900);T3(c,'태반',320,120,'#fff',40,'center',900);
+  T3(c,'탯줄',520,230,'#fff',38,'center',900);T3(c,'태아',800,100,'#fff',40,'center',900);
+  if(s>=4){
+    k=(t*.3)%1;
+    arrow(c,400,520,660,520,'#7cf29a',11);T3(c,'산소·영양소',530,572,'#7cf29a',34,'center',900,300);
+    arrow(c,660,625,400,625,'#9fd3ff',11);T3(c,'이산화 탄소·노폐물',530,680,'#9fd3ff',34,'center',900,360);
+    dt3(c,400+260*k,520,11,'#d8ffe8');dt3(c,660-260*k,625,11,'#dcefff');
+  }
+}
+concept3('sc-c4','#c4Cv',function(c,s,t,u,ok){
+  if(s>=3){placenta(c,s,t);return}
+  c.save();c.translate(134,36);c.scale(.76,.76);K.womb(c);
+  T3(c,'수란관',268,150,'#ffd7de',44,'center',900);T3(c,'난소',190,616,'#ffe0cc',44,'center',900);T3(c,'자궁',560,186,'#fff',48,'center',900);
+  var v=s<=0?.3:s===1?.3+.7*ez7((u*.2)%1.4):1,p=K.at(v),n=v<.42?0:v<.54?1:v<.66?2:v<.76?3:4;
+  if(n<=3)K.cleave(c,p[0],p[1],36,n);else K.many(c,p[0],p[1],36,v>.9);
+  if(s===2){c.strokeStyle='#e88a9c';c.lineWidth=14;c.lineCap='round';c.beginPath();c.arc(p[0]+22,p[1]+4,48,-2.5,3.75);c.stroke();
+    var r=56+((t*30)%30);el3(c,p[0]+10,p[1]+2,r,r,null,'rgba(255,214,10,'+(1-((t*30)%30)/30)+')',7)}
+  c.restore();
+  if(s===1)note(c,'수란관 → 자궁',650,44);
+  if(s===2)note(c,ok(4)?'착상':'자궁 안쪽 벽에 파묻혀요',650,44);
+});
+/* 태어나기까지 */
+concept3('sc-c5','#c5Cv',function(c,s,t,u){
+  var i,j;
+  if(s<=1){
+    K.many(c,560,330,190,false);
+    if(s===1)note(c,'체세포분열 → 세포 수 증가',620,44);
+  }else if(s===2){
+    T3(c,'세포',190,90,'#fff',44,'center',900);T3(c,'조직',560,90,'#fff',44,'center',900);T3(c,'기관',930,90,'#fff',44,'center',900);
+    K.ball(c,190,320,100,{egg:false});
+    for(i=0;i<3;i++)for(j=0;j<3;j++)K.ball(c,480+i*80+(j%2)*12,240+j*80,44,{egg:false});
+    c.fillStyle='#e59f87';c.strokeStyle='#ffd9c4';c.lineWidth=7;c.beginPath();c.moveTo(905,200);c.bezierCurveTo(880,270,860,290,850,340);c.bezierCurveTo(835,450,970,480,1030,400);c.bezierCurveTo(1080,320,1020,220,945,260);c.bezierCurveTo(935,250,940,215,945,195);c.closePath();c.fill();c.stroke();
+    arrow(c,305,320,420,320,'#ffd60a',10);arrow(c,700,320,815,320,'#ffd60a',10);
+    T3(c,'예: 위',930,540,'#cfd8ea',36,'center',800);
+    note(c,'세포 → 조직 → 기관',620,44);
+  }else{
+    el3(c,300,340,190,180,'rgba(150,200,255,.12)','rgba(200,225,255,.5)',4);
+    K.fetus(c,300,350,.8);T3(c,'수정 후 약 8주',300,100,'#ffd60a',42,'center',900,460);
+    if(s>=4){arrow(c,520,340,610,340,'#ffd60a',11);el3(c,850,340,250,240,'rgba(150,200,255,.12)','rgba(200,225,255,.5)',4);K.fetus(c,848,358,1.55);
+      T3(c,'약 266일(38주)',850,70,'#ffd60a',42,'center',900,470)}
+    note(c,s===3?'사람의 모습을 갖춘 태아':'태어날 때가 되었어요',640,44);
+  }
+});
+/* 표지: 연못 속 개구리알과 올챙이 */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#12485c');g.addColorStop(1,'#041620');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var i;
+  for(i=0;i<46;i++){var x=(i*233+t*6*(1+i%3))%W,y=H-((i*151+t*14*(1+i%2))%H);dt3(c,x,y,2+i%4,'rgba(190,230,255,.18)')}
+  for(i=0;i<5;i++){c.strokeStyle='rgba(120,180,120,.35)';c.lineWidth=14;c.lineCap='round';var bx=1740+i*40,s=Math.sin(t*.7+i)*30;c.beginPath();c.moveTo(bx,H);c.bezierCurveTo(bx-30,H-200,bx+s,H-330,bx+s*1.4-20,H-440-i*40);c.stroke()}
+  [[1230,330],[1330,285],[1420,355],[1300,405],[1215,455],[1395,460],[1500,295],[1520,420],[1330,520],[1460,525],[1150,370],[1590,355]].forEach(function(p,j){K.frogEgg(c,p[0]+Math.sin(t*.6+j)*5,p[1]+Math.cos(t*.7+j)*5,33)});
+  [[1620,170,-.3,0],[1120,610,.15,2],[1660,620,3.4,4]].forEach(function(v){K.tadpole(c,v[0]+Math.sin(t*.5+v[3])*45,v[1]+Math.cos(t*.45+v[3])*18,1.35,v[2]+Math.sin(t*.8+v[3])*.12,t+v[3])});
+};
+function endBg7(c,w,h){c.fillStyle='#10202f';c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg7(c,w,h);var k=ez7((t*.3)%1.4);K.zona(c,248,150,92);K.ball(c,248,150,92,{nuc:false});el3(c,226+k*12,146,22,20,'#8a62c4','#4f3391',2);el3(c,390-k*122,170-k*18,19,17,'#5a7fd0','#e8f4ff',2)},
+  function(c,w,h,t){endBg7(c,w,h);K.cleave(c,248,150,105,Math.min(3,(t*.6)%4.2))},
+  function(c,w,h,t){endBg7(c,w,h);el3(c,248,150,140,136,'rgba(150,200,255,.12)','rgba(200,225,255,.5)',3);K.fetus(c,246,158+Math.sin(t)*3,.95)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="repro-games.js?v=20261231g1"></script>
+<script src="../../coverfx.js?v=20261231g1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261231g1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>

@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231f1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231g1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1284,6 +1284,7 @@ function loadRp(k) {
 const rpSim = (k, make, hint) => rxSim(k, make, hint, () => loadRp(k).then(() => window['RP' + k]));
 const rp5Sim = (make, hint) => rxSim(5, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => window.RP5));
 const rp6Sim = (make, hint) => rxSim(6, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => loadRp(6)).then(() => window.RP6));
+const rp7Sim = (make, hint) => rxSim(7, make, hint, () => loadRp(3).then(() => loadRp(5)).then(() => loadRp(7)).then(() => window.RP7));
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
 const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
 
@@ -1297,6 +1298,8 @@ export const SIMS = {
   'sim-rp-meio': rp5Sim('createMeio', '[DNA 복제]와 [분열 시작]을 누른 뒤, 염색체와 노란 동그라미를 끌어 두 번의 분열을 끝까지 해요.'),
   'sim-rp-side': rp6Sim('createSide', '노란 손잡이를 끌어 두 세포를 함께 진행해요. 원하는 곳에 멈추고 [지금 모습 적기]를 눌러 다섯 가지 넘게 적어요.'),
   'sim-rp-cmp': rp6Sim('createSort', '노란 카드를 읽고 체세포분열, 두 분열 모두, 감수분열 칸으로 끌어요. 특징 카드 10장을 나눠요.'),
+  'sim-rp-cleave': rp7Sim('createCleave', '노란 손잡이를 끌어 수정란과 몸을 구성하는 세포를 함께 분열시켜요. 1번, 2번, 3번에서 [지금 모습 적기]를 눌러요.'),
+  'sim-rp-path': rp7Sim('createPath', '난소에서 나온 난자를 끌어 수란관을 따라 자궁 안쪽 벽까지 가요.'),
   'sim-rp-prep': rpSim(4, 'createPrep', '보안경과 장갑을 착용하고, 지금 필요한 것을 그림으로 끌어 현미경 표본을 만들어요.'),
   'sim-rp-skip': rpSim(4, 'createSkip', '단추를 눌러 한 과정을 빼면 어떻게 보이는지 네 가지 넘게 비교해요.'),
   'sim-rp-scope': rpSim(4, 'createScope', '표본을 끌어 옮기고 세포를 눌러 어느 단계인지 골라요. 다섯 가지를 모두 찾아요.'),
