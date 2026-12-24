@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>생식과 유전 11차시 · 사람의 유전 연구 방법</title>
+<meta name="lesson" content="repro-11">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 생식과 유전 단원 11차시 · g3/repro/tools/build_repro.py 가 만든 파일이에요. 고칠 때는 g3/repro/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+<style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script></head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 11차시 사람의 유전 연구 방법">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 3학년 · Ⅵ. 생식과 유전 · 11차시</div>
+    <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">사람의 유전<br>연구 방법</div>
+  </div>
+  <div class="abs card" style="left:190px;top:740px;width:1390px;padding:30px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">사람의 유전은 어떻게 알아낼까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">지난 시간까지는 완두처럼 교배할 수 있는 생물의 유전을 살폈어요. 오늘은 사람이에요. 학생 본인이나 가족, 친구의 생김새는 묻지도 조사하지도 않아요. 가상의 자료만 써요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">사람은 완두처럼 원하는 대로 교배 실험을 할 수 있다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">키처럼 연속적으로 나타나는 형질은 유전과 관계가 없다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">유전자 구성이 거의 같은 두 사람도 형질이 다를 수 있다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">사람의 모든 형질은 한 쌍의 유전자만으로 정해진다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">교배 실험을 할 수 없는 사람의 유전은 어떻게 연구할까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">사람의 유전을 연구하기 어려운 까닭을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">연구 자료를 보고 알 수 있는 사실을 말할 수 있다.</div></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 교배 실험을 할 수 없는 사람의 유전은 어떻게 연구할까? (1단계) 첫째, 사람의 유전을 연구하기 어려운 까닭을 설명할 수 있다. (2단계) 둘째, 연구 자료를 보고 알 수 있는 사실을 말할 수 있다.</div>
+</section>
+<style>.scene .head{top:60px}.hintstack{display:grid}.hintstack>.card{grid-area:1/1}.hintstack>.card.st.on~.card.st.on{opacity:0!important}</style>
+
+<section class="scene s-dark" id="sc-look" data-title="11 · 도입 · 완두와 사람" data-sec="11">
+  <div class="head"><div class="tag">11 도입</div><h1>사람도 완두처럼 연구할 수 있을까?</h1></div>
+  <canvas id="lkCv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 멘델</b> 원하는 완두끼리 교배하고, 여러 해 동안 많은 씨를 세었어요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 사람</b> 사람의 형질도 유전자를 통해 자손에게 전달돼요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 궁금증</b> 그런데 사람도 같은 방법으로 연구할 수 있을까요?</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">간단히 나타낸 그림이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 멘델의 실험을 떠올려요. (2단계) 사람도 유전 현상이 있어요. (3단계) 예상해 봐요.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="11 · 예상하기 · 어떻게 될까" data-sec="11" data-push="predict-repro11">
+  <div class="head"><div class="tag">11 사람의 유전 연구 방법 · 예상하기</div><h1>어떻게 될까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">100년 동안 지나는 세대 수는 완두와 사람 가운데 어느 쪽이 많을까?</span><span class="qa acc" style="font-size:40px">완두</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">많은 사람의 키를 재어 그래프로 나타내면?</span><span class="qa acc" style="font-size:34px">연속적으로 이어진다</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">수정란 1개에서 생긴 쌍둥이는 모든 형질이 똑같을까?</span><span class="qa acc" style="font-size:34px">다를 수 있다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 가지를 먼저 예상해요. 실험에서 하나씩 확인한 뒤 정답 보기를 눌러요.</div>
+</section>
+
+
+<section class="scene s-dark" id="sc-years" data-title="11 · 탐구 · 완두와 사람" data-sec="11" data-push="sim-years">
+  <div class="head"><div class="tag">11 탐구</div><h1>같은 햇수 동안 살펴본다면?</h1></div>
+  <canvas id="yrCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 손잡이를 끌어 햇수를 정해요.<br>② [기록하기]를 눌러요.<br>③ [원하는 짝 고르기]도 눌러요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="yrRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="yrClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="yrLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">세대와 자손이 적으면 규칙을 찾기가 어떨까요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 햇수를 바꿔 두 번 넘게 적어 봐요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">세대의 길이와 자손 수는 비교를 위한 예시예요. 한 집안의 한 갈래만 따라갔어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿으로 보내요. (1단계) 햇수를 바꿔 보게 해요. (2단계) 적은 자료로는 규칙을 찾기 어려워요. 결혼과 출산은 개인이 정하는 일이에요.</div>
+</section>
+<section class="scene s-dark" id="sc-c1" data-title="11 · 개념 · 연구가 어려운 까닭" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>왜 완두처럼 하기 어려울까?</h1></div>
+  <canvas id="c1Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 긴 세대</b> 한 세대가 길어 여러 세대를 관찰하기 어려워요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 적은 자손</b> 자손의 수가 적어 규칙을 알아내기 어려워요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 교배 실험</b> 연구를 위해 원하는 대로 교배할 수 없어요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 환경과 형질</b> 환경의 영향을 받고, 여러 유전자가 관여하는 형질이 많아요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">사람의 유전도 유전자가 전달되는 원리는 같아요. 연구하는 방법이 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1~3단계) 실험에서 본 것. (4단계) 다음 실험에서 형질의 모습을 살펴봐요.</div>
+</section>
+<section class="scene s-dark" id="sc-survey" data-title="11 · 탐구 · 여러 사람 조사" data-sec="11" data-push="sim-survey">
+  <div class="head"><div class="tag">11 탐구</div><h1>조사하는 사람을 늘리면?</h1></div>
+  <canvas id="svCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 형질을 골라요.<br>② 조사 단추를 눌러 사람 수를 늘려요.<br>③ 두 형질의 그래프 모양을 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="svRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="svClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="svLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">어느 형질이 두 가지로 뚜렷이 나뉘나요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 10명일 때와 1000명일 때의 모양을 비교해요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">모두 가상의 자료예요. 키는 같은 성별의 어른을 조사한 것으로 했어요. 귀지 상태의 비율은 지역마다 달라요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우리 반을 조사하지 않아요. (1단계) 사람 수에 따른 모양. (2단계) 귀지는 두 가지, 키는 연속적.</div>
+</section>
+<section class="scene s-dark" id="sc-c2" data-title="11 · 개념 · 사람의 형질" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>사람의 형질은 어떻게 나타날까?</h1></div>
+  <canvas id="c2Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 뚜렷한 형질</b> 귀지 상태는 젖은 귀지와 마른 귀지로 뚜렷이 구분돼요. 젖은 귀지가 우성이에요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 연속적인 형질</b> 키나 피부색은 뚜렷이 구분되지 않고 연속적으로 나타나요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 까닭</b> 여러 쌍의 유전자와 환경이 함께 영향을 미쳐요. 유전자가 없는 것이 아니에요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">귓불 모양, 눈꺼풀, 혀 말기 등은 한 쌍의 유전자로 정해지는 형질이 아니에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 귀지. (2단계) 키·피부색. (3단계) 「대립유전자가 없다」는 오해를 막아요.</div>
+</section>
+<section class="scene s-dark" id="sc-c3" data-title="11 · 개념 · 많은 사람을 조사하면" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>많은 사람을 조사하면 무엇이 좋을까?</h1></div>
+  <canvas id="c3Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 모으기</b> 여러 집안, 많은 사람의 형질을 조사해요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 분석</b> 모은 자료를 분석해 유전의 특징을 알아내는 방법을 <span style="white-space:nowrap"><span class="blank bk" data-s="2" data-nomask=""><i class="no">1</i><b class="ans">통계</b></span> 조사</span>라고 해요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 뜻</b> 적은 자손만 볼 때보다 전체의 경향을 알기 좋아요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">유전 정보는 소중한 개인 정보예요. 조사할 때는 본인의 동의를 받아야 해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 모으기. (2단계) 빈칸 ①. 멘델도 많은 수를 세어 분석했어요. (3단계) 경향.</div>
+</section>
+<section class="scene s-dark" id="sc-family" data-title="11 · 탐구 · 가족 관계를 기호로" data-sec="11" data-push="sim-family">
+  <div class="head"><div class="tag">11 탐구</div><h1>가족 관계를 그림으로 나타내면?</h1></div>
+  <canvas id="fmCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 오른쪽 위 설명을 읽어요.<br>② 사각형은 남자, 원은 여자예요. 마른 귀지는 색칠해요.<br>③ 기호를 끌어 놓고 [확인하기]</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="fmRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="fmClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="fmLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">글로 읽을 때와 그림으로 볼 때 무엇이 다른가요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: 먼저 남자인지 여자인지, 다음에 귀지 상태를 봐요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">가상의 가족이에요. 색칠한 기호에는 빗금도 함께 그렸어요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">우리 가족은 조사하지 않아요. (1단계) 성별과 형질 두 가지를 확인. (2단계) 관계가 한눈에 보여요. 분석은 다음 시간.</div>
+</section>
+<section class="scene s-dark" id="sc-c4" data-title="11 · 개념 · 가족 관계 그림" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>이 그림을 무엇이라고 할까?</h1></div>
+  <canvas id="c4Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 이름</b> 집안의 가족 관계와 특정 형질을 그림으로 나타낸 것을 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">2</i><b class="ans">가계도</b></span>라고</span> 해요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 기호</b> 남자는 사각형, 여자는 원. 특정 형질이 있는 사람은 다른 색으로 나타내요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 선</b> 부부는 가로선으로 잇고, 자손은 그 선에서 세로선으로 연결해요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 알 수 있는 것</b> 형질의 우열 관계, 가족의 유전자형, 자손에게 나타날 가능성을 알아내는 데 이용해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">그림을 분석하는 방법은 다음 시간에 알아봐요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 빈칸 ②. (2단계) 기호. (3단계) 선. (4단계) 늘 모두 알 수 있는 것은 아니에요. 다음 시간에 분석해요.</div>
+</section>
+<section class="scene s-dark" id="sc-twin" data-title="11 · 탐구 · 쌍둥이 조사" data-sec="11" data-push="sim-twin">
+  <div class="head"><div class="tag">11 탐구</div><h1>쌍둥이는 형질이 얼마나 같을까?</h1></div>
+  <canvas id="twCv" class="abs pbx nonav" data-sc=".95" style="left:60px;top:236px;touch-action:none;border-radius:18px"></canvas>
+  <div class="abs nonav" style="left:1150px;top:236px;width:690px;height:614px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 20px"><div class="mid" style="font-size:25px;line-height:1.35">① 형질 (가)를 고르고 100쌍까지 조사해요.<br>② 형질 (나)도 조사해요.<br>③ ㉮와 ㉯를 비교해요.</div></div>
+    <div class="card" style="padding:8px 18px;flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px"><div class="mute" style="font-size:27px;flex:1">관찰 기록</div><button class="btn ghost" id="twRe" style="font-size:24px;padding:6px 16px">처음으로</button><button class="btn ghost" id="twClr" style="font-size:24px;padding:6px 16px">기록 지우기</button></div><div id="twLog" class="scroll" style="flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding-right:4px"></div></div>
+    <div class="hintstack"><div class="card st" data-s="2" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">㉮와 ㉯의 차이가 큰 형질은 (가)와 (나) 중 어느 것인가요?</div></div><div class="card st" data-s="1" style="padding:10px 18px"><div style="font-size:24px;line-height:1.3">힌트: ㉮는 유전자 구성이 거의 같고, ㉯는 형제자매만큼 달라요.</div></div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">가상의 자료예요. 칸 하나가 쌍둥이 한 쌍이고, 색칠한 칸은 두 사람 모두 나타난 쌍이에요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 두 무리의 차이. (2단계) (가)는 차이가 크고 (나)는 비슷해요. 계산 방법은 강조하지 않아요.</div>
+</section>
+<section class="scene s-dark" id="sc-c5" data-title="11 · 개념 · 쌍둥이를 비교하면" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>두 무리의 쌍둥이를 비교하면?</h1></div>
+  <canvas id="c5Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 수정란 1개</b> 하나의 수정란이 나뉘어 자란 <span style="white-space:nowrap"><span class="blank bk" data-s="1" data-nomask=""><i class="no">3</i><b class="ans">일란성</b></span>쌍둥이는</span> 유전자 구성이 거의 같아요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 수정란 2개</b> 서로 다른 수정란이 자란 이란성쌍둥이는 유전자 구성이 서로 달라요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 비교</b> 한 명에게 나타난 형질이 다른 한 명에게도 나타난 비율, 곧 <span style="white-space:nowrap"><span class="blank bk" data-s="3" data-nomask=""><i class="no">4</i><b class="ans">일치율</b></span>을</span> 비교해요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 해석</b> (가)처럼 일란성이 훨씬 높으면 유전의, (나)처럼 비슷하면 환경의 영향이 상대적으로 커요.</div></div>
+  </div>
+  <div class="abs mute st" data-s="4" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">그래프의 0.88은 「유전이 88%」라는 뜻이 아니에요. 두 무리가 비슷한 환경에서 자랐다고 보고 비교해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">(1단계) 빈칸 ③. (2단계) 이란성. (3단계) 빈칸 ④. (4단계) 형질은 유전에 의해서만 정해지지 않아요.</div>
+</section>
+<section class="scene s-dark" id="sc-c6" data-title="11 · 개념 · 연구 방법 모아 보기" data-sec="11">
+  <div class="head"><div class="tag">11 개념</div><h1>사람의 유전을 연구하는 방법</h1></div>
+  <canvas id="c6Cv" class="abs" data-sc=".95" style="left:60px;top:236px;border-radius:18px"></canvas>
+  <div class="abs" style="left:1150px;top:236px;width:690px;display:flex;flex-direction:column;gap:10px">
+    <div class="card st" data-s="1" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#ffd60a">① 가계도 조사</b> 여러 세대에서 형질이 어떻게 전달되는지 알아봐요.</div></div>
+    <div class="card st" data-s="2" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#9fd3ff">② 쌍둥이 연구</b> 유전과 환경이 형질에 미치는 영향을 알아봐요.</div></div>
+    <div class="card st" data-s="3" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#7cf29a">③ 통계 조사</b> 많은 사람의 자료에서 유전의 특징을 알아내요.</div></div>
+    <div class="card st" data-s="4" style="padding:10px 22px"><div style="font-size:29px;line-height:1.38"><b style="color:#cfc2f4">④ 직접 분석</b> 오늘날에는 염색체와 DNA를 직접 분석하기도 해요.</div></div>
+  </div>
+  <div class="abs mute" style="left:170px;top:968px;width:1400px;font-size:23px;line-height:1.35">알고 싶은 것에 따라 방법을 고르고, 여러 방법을 함께 쓰기도 해요.</div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">네 가지를 하나씩 짚어요. 유전 정보를 다룰 때는 동의와 보호가 필요해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-hard ============ -->
+<section class="scene s-dark" id="sc-q-hard" data-title="11 · 문제로 확인하기 · 어려운 까닭" data-sec="11" data-push="q-hard">
+  <div class="head"><div class="tag">확인 문제</div><h1>어느 것이 아닐까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:40px;line-height:1.45">사람의 유전을 완두처럼 연구하기 어려운 까닭이 <b>아닌</b> 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 한 세대가 길다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 한 부부의 자손 수가 적다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 원하는 대로 교배할 수 없다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 형질이 자손에게 전달되지 않는다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">사람의 형질도 유전자를 통해 자손에게 전달돼요. 연구 방법이 다를 뿐이에요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">①②③은 실험 1에서 확인한 것이에요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-twin ============ -->
+<section class="scene s-dark" id="sc-q-twin" data-title="11 · 문제로 확인하기 · 쌍둥이 연구" data-sec="11" data-push="q-twin">
+  <div class="head"><div class="tag">확인 문제</div><h1>무엇을 알 수 있을까?</h1></div>
+  <div class="abs" style="left:120px;top:286px;width:1560px;font-size:40px;line-height:1.45">어떤 형질의 일치율이 일란성쌍둥이는 0.9, 이란성쌍둥이는 0.4였다. 옳은 해석은? (가상의 자료)</div>
+  
+  <div class="abs" style="left:120px;top:446px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 환경의 영향은 전혀 없다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 유전의 영향을 많이 받는다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 이 형질은 유전되지 않는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 환경의 영향만 받는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:842px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">일란성의 일치율이 훨씬 높아요. 다만 1.0이 아니므로 환경의 영향도 있어요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">①을 고르면 일치율이 1.0이 아닌 것에 주목하게 해요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-ped ============ -->
+<section class="scene s-dark" id="sc-q-ped" data-title="11 · 문제로 확인하기 · 가계도" data-sec="11" data-push="q-ped" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>어떻게 그릴까?</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1560px;font-size:42px;line-height:1.45">가계도를 그리는 방법으로 옳은 것은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:14px"><div class="opt sm" style="font-size:36px">① 남자는 원, 여자는 사각형으로 나타낸다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm" style="font-size:36px">② 부부는 세로선으로 잇는다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm" style="font-size:36px">③ 자손은 부부를 이은 선에서 아래로 연결한다<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm" style="font-size:36px">④ 형질이 달라도 같은 색으로 나타낸다<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:190px;top:782px;width:1390px;padding:16px 40px">
+    <div style="font-size:32px;line-height:1.4">남자는 사각형, 여자는 원, 부부는 가로선, 자손은 세로선으로 나타내요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">실험 3에서 만든 그림을 떠올려요.</div>
+</section>
+
+
+<!-- ============ 게임 · 유전 연구 확신 걸기 ============ -->
+<section class="scene s-black" id="sc-game" data-title="11 · 게임 유전 연구 확신 걸기" data-sec="11" data-tries="1,2,3" data-game="hgen">
+  <div class="head"><div class="tag">11 사람의 유전 연구 방법 · 게임</div><h1><span class="mtag">GAME</span>유전 연구 확신 걸기</h1></div>
+  <div class="abs nonav gm" data-game="hgen" data-big="1" data-stw="1290" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:1384px;top:600px;width:416px;z-index:3"></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">게임이에요. 확신 카드를 걸고 사람의 유전 연구 문제를 풀어요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="11 · 서술 · 도전" data-sec="11">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>내 말로 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">서술</div><div style="font-size:34px;line-height:1.45;margin-top:8px">사람의 유전을 완두처럼 교배 실험으로 연구할 수 없는 까닭을 두 가지 써 보자.</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">원하는 대로 교배할 수 없고, 한 세대가 길어요. 자손의 수가 적다는 점도 있어요.</div></div>
+  <div class="abs card" style="left:980px;top:236px;width:820px;height:614px;padding:28px 30px"><div class="mute" style="font-size:28px;line-height:1.3">도전</div><div style="font-size:34px;line-height:1.45;margin-top:8px">어떤 형질의 일치율이 일란성쌍둥이 0.9, 이란성쌍둥이 0.9였다. 이 형질이 유전의 영향을 많이 받는다고 말할 수 있을까?</div><div class="qa" style="font-size:34px;line-height:1.45;margin-top:20px;color:var(--acc)">말하기 어려워요. 유전자 구성이 덜 같은 이란성도 똑같이 높으므로, 함께 자란 환경처럼 둘이 같이 겪은 것의 영향이 클 수 있어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">사람은 완두처럼 원하는 대로 교배 실험을 할 수 있다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">키처럼 연속적으로 나타나는 형질은 유전과 관계가 없다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">유전자 구성이 거의 같은 두 사람도 형질이 다를 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:18px 36px;margin-bottom:14px"><div class="mid" style="font-size:38px;display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">사람의 모든 형질은 한 쌍의 유전자만으로 정해진다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 X, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 · 오늘 배운 것 (모양·동작은 루트 endfx.js) ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <style>#sc-end.scene .card.st .ech{padding:18px 18px;gap:10px}
+  #sc-end.scene .card.st .ech .ect{font-size:38px!important;white-space:normal}
+  #sc-end.scene .card.st .ech .echv{font-size:30px}
+  #sc-end.scene .card.st .ecb{padding-left:14px;padding-right:14px}
+  #sc-end.scene .card.st .ecb .bl{font-size:36px!important;line-height:1.35!important;padding-left:.9em;text-indent:-.9em}
+  #sc-end.scene .card.st .ecb .bl.eq{font-size:32px!important;white-space:nowrap;padding-left:0;text-indent:0;margin-top:4px}</style>
+  <div class="abs nonav" style="left:120px;top:215px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start"><div class="card st" data-s="1"><div class="ech"><span class="ect">① 어려운 까닭</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>한 세대가 길고<br>자손이 적으며<br>교배 실험을 할 수 없어요.</div></div></div><div class="card st" data-s="2"><div class="ech"><span class="ect">② 조사와 가계도</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>많은 사람을 조사하고<br>가계도를 그려<br>유전을 연구해요.</div></div></div><div class="card st" data-s="3"><div class="ech"><span class="ect">③ 쌍둥이 연구</span><span class="echv">＋</span></div><div class="ecb"><canvas class="endc" data-w="496" data-h="300" style="width:496px;height:300px"></canvas><div>일치율을 비교하면<br>유전과 환경의 영향을<br>알아볼 수 있어요.</div></div></div></div>
+  <div class="abs card st" data-s="4" style="left:190px;top:848px;width:1390px;padding:14px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:4px;color:#FFD60A">가계도를 보면 가족의 유전자형까지 알아낼 수 있을까?</div>
+  </div>
+  <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">정리해요. (1단계) 어려운 까닭. (2단계) 통계 조사와 가계도 조사. (3단계) 쌍둥이 연구. 다음 시간에는 가계도를 분석해요.</div>
+</section>
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"11": "사람의 유전 연구 방법"};   /* 오른쪽 위 키워드 표시 */
+var maxS=(function(){function stepFix(sc){var els=$$('[data-s]',sc),g={},need=false; els.forEach(function(e){var s=+e.dataset.s,o=g[s]||(g[s]={n:[],b:[]});o[e.classList.contains('blank')?'b':'n'].push(e)}); var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b}); keys.forEach(function(k){if(g[k].b.length&&(g[k].n.length||g[k].b.length>1))need=true}); if(!need)return; var nx=0,first={},extra={}; keys.forEach(function(k){var o=g[k],f=null;extra[k]=[]; if(o.n.length||!o.b.length){nx++;f=nx;o.n.forEach(function(e){e.dataset.s=nx})} o.b.forEach(function(b){nx++;if(f===null)f=nx;else{var a=b.querySelector('.ans');extra[k].push([nx,a?a.textContent:''])}b.dataset.s=nx}); first[k]=f}); $$('[data-o]',sc).forEach(function(e){var o=+e.dataset.o,r=0;keys.forEach(function(k){if(k<=o)r=first[k]});e.dataset.o=r}); var sp=$('.script',sc); if(sp&&/\(\d+단계\)/.test(sp.innerHTML)){var p=sp.innerHTML.split(/\((\d+)단계\)/),h=p[0]; for(var i=1;i<p.length;i+=2){var k=+p[i];h+='('+(first[k]!==undefined?first[k]:k)+'단계)'+p[i+1];(extra[k]||[]).forEach(function(x){h+=' ('+x[0]+'단계) 정답: '+x[1]+'.'})} sp.innerHTML=h}}  scenes.forEach(stepFix); return scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m})})();
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); ink('scene',cur); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서: 공통 파일 ink.js 가 맡음 (모든 차시 같은 방식, 여기는 연결만) ---------- */
+function ink(f,a,b){var I=window.INK;return I&&I[f]?I[f](a,b):undefined}
+addEventListener('pointerdown',function(){if(!document.hasFocus||!document.hasFocus())window.focus()},true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||ink('on'))&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(ink('blocksSwipe'))return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':ink('undo');break; case 'clear':ink('clear');break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(ink('swallow')){e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  if(t.closest('[data-t],[data-f],[data-ink]'))return;   /* 판서 단추는 ink.js 가 처리 */
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':ink('set','laser');break; case 'p':ink('set','pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');ink('off');break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   생식과 유전 단원 공통 그림 도구 (다른 단원과 같은 화풍·같은 규칙)
+   - 그림은 모두 코드(canvas)로 그린다. 출판사 그림·사진은 쓰지 않는다.
+   - 크기·거리·시간을 과장하면 화면에 밝힌다. 만든 수치는 「예시」라고 쓴다.
+   - 색만으로 구분하지 않고 이름을 함께 쓴다.
+   ============================================================ */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*(1.2+.25*Math.min(1,Math.max(0,(.9-Math.min(innerWidth/1920,innerHeight/1080))/.3)))):n)+'px'}))}});return c}
+/* 한 자리에 겹친 단계 카드: 다음 단계 카드가 나오면 앞 카드는 숨김 (오른쪽 칸 높이를 줄여 아래 쪽수·도구 버튼과 겹치지 않게) */
+(function(){var st=document.createElement('style');st.textContent='.stslot>.st[data-s="2"].on~.st[data-s="1"]{opacity:0!important}';document.head.appendChild(st)})();
+/* 그림 해상도: 실제로 보이는 픽셀만큼만 (너무 크게 그리면 태블릿·폰에서 버벅임) */
+function rxD(cv){var k=+(cv.dataset&&cv.dataset.sc)||1,s=Math.min(Math.max(innerWidth,screen.width||0)/1920,Math.max(innerHeight,screen.height||0)/1080)||1;return Math.max(1,Math.min(2,(window.devicePixelRatio||1)*s*k*1.1))}
+(function(){var st=document.createElement('style');st.textContent='.scene:not(#sc-end) .st{transition:none!important;transform:none!important}';document.head.appendChild(st)})();
+/* 태블릿에서 제목이 커져도 그림(y 208)에 가려지지 않게 제목 묶음을 위로 (2026-12-22) */
+(function(){var st=document.createElement('style');st.textContent='.scene:has(canvas[style*="top:208px"]) .head,.scene:has(canvas[style*="top: 208px"]) .head,.scene:has(canvas[style*="top:226px"]) .head,.scene:has(canvas[style*="top: 226px"]) .head{top:56px}';document.head.appendChild(st)})();
+function hiDPI(cv,w,h){var d=rxD(cv),k=+(cv.dataset&&cv.dataset.sc)||1;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w*k+'px';cv.style.height=h*k+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22,z=parseFloat((/([\d.]+)px/.exec(c.font)||[0,sz])[1]);c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-z*1.02,w,z*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.05+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0;
+    function lp2(ts){cs.forEach(function(c,i){var e=ec[i];if(!e.__t0)e.__t0=ts;var t=(ts-e.__t0)/1000;if(END[i]){c.save();c.clearRect(0,0,+e.dataset.w,+e.dataset.h);END[i](c,+e.dataset.w,+e.dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){ec.forEach(function(e){e.__t0=0});if(typeof window.END_ENTER==='function')window.END_ENTER();cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+
+/* 생식과 유전 3차시 「체세포분열」 · 그림 도구와 실험 (전역 RP3)
+   RP3.draw(c, p, o) : 가운데가 (0,0)인 세포 하나의 체세포분열. p 0~1 분열 전(DNA 복제) · 1~2 전기 · 2~3 중기 · 3~4 후기 · 4~5 말기와 세포질분열
+   RP3.createMitosis : DNA 복제 → 분열 시작 → 염색체 배열 → 염색분체 분리 → 세포질 나누기를 손으로 진행
+   RP3.createCyto    : 동물 세포와 식물 세포의 세포질이 나누어지는 모습 비교
+   과학 약속
+   - 염색체가 4개(2쌍)인 가상의 동물 세포 모형. DNA는 분열 전에 복제되고, 그때 염색체 수는 늘지 않는다.
+   - 체세포분열에서는 상동염색체끼리 짝을 짓지 않고, 각 염색체의 염색분체가 분리된다. 분리된 가닥은 각각 염색체 1개로 센다.
+   - 딸세포 2개의 염색체 수와 구성은 모세포와 같다.
+   - 동물 세포는 세포막이 밖에서 안으로 잘록해지고, 식물 세포는 가운데에 생긴 세포판이 바깥쪽으로 자란다.
+   - 손으로 끄는 것은 과정을 차례로 보기 위한 것이고, 실제 세포에서는 저절로 이어진다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var TAU = 6.283185, F = 'px Pretendard Variable, Pretendard, system-ui';
+  function T(c, s, x, y, col, px, al, wt, max) {
+    var p = px || 32, f = function () { c.font = (wt || 800) + ' ' + p + F; };
+    f(); if (max) while (p > 14 && c.measureText(s).width > max) { p--; f(); }
+    c.fillStyle = col || '#fff'; c.textAlign = al || 'center'; c.fillText(s, x, y);
+  }
+  function box(c, x, y, w, h, r, f, l, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = lw || 2; c.stroke(); } }
+  function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function el(c, x, y, rx, ry, f, l, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = lw || 2; c.stroke(); } }
+  function line(c, x0, y0, x1, y1, col, lw) { c.strokeStyle = col; c.lineWidth = lw || 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function button(c, b, label) { box(c, b.x, b.y, b.w, b.h, 18, '#0a66c2', '#fff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 12, '#fff', 34, 'center', 800, b.w - 20); }
+  function cl(v) { return Math.max(0, Math.min(1, v)); }
+  function ez(v) { v = cl(v); return v * v * (3 - 2 * v); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+
+  var BLUE = ['#155a96', '#5fb6f2'], PINK = ['#97285e', '#f27fb4'];
+  /* 염색체 4개: 긴 것 한 쌍, 짧은 것 한 쌍. 파랑·분홍은 아버지·어머니에게서 온 것 */
+  var CH = [{ len: 126, cen: .42, col: BLUE }, { len: 82, cen: .3, col: PINK }, { len: 126, cen: .42, col: PINK }, { len: 82, cen: .3, col: BLUE }];
+  var SCAT = [[-140, -80], [120, -95], [-70, 95], [150, 85]];   /* 전기: 흩어진 자리 */
+  var COL = [[0, -168], [0, -50], [0, 66], [0, 180]];           /* 중기: 가운데 한 줄 */
+  var NUC = [[-42, -26], [36, -52], [-18, 52], [52, 38]];       /* 말기: 딸핵 속 */
+
+  /* ---------- 염색분체 1가닥. (x,y)=잘록한 곳, side=벌어지는 쪽, sp=X 모양으로 벌어진 정도, bend=끌려가며 굽은 정도 ---------- */
+  function chromatid(c, x, y, d, s, side, sp, bend, w) {
+    var N = 40, L = [], R = [], i, u, e, round, q, h, mx, my, k, r = w / 2;
+    for (i = 0; i <= N; i++) {
+      u = i / N; my = y + (u - d.cen) * d.len * s;
+      k = Math.min(1, Math.abs(u - d.cen) * d.len / 66);
+      mx = x + side * sp * w * (.24 + .38 * k * k * (3 - 2 * k)) - side * bend * Math.abs(u - d.cen) * d.len * s;
+      e = Math.min(u, 1 - u) * d.len * s; round = e < r ? Math.sqrt(Math.max(0, r * r - (r - e) * (r - e))) / r : 1;
+      q = (u - d.cen) * d.len * s / (w * .55); h = r * round * (1 - .42 * Math.exp(-q * q));
+      L.push([mx - h, my]); R.push([mx + h, my]);
+    }
+    c.beginPath(); L.forEach(function (p, j) { if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+    for (i = N; i >= 0; i--) c.lineTo(R[i][0], R[i][1]);
+    c.closePath(); c.fillStyle = d.col[1]; c.fill(); c.strokeStyle = d.col[0]; c.lineWidth = 3; c.stroke();
+  }
+  /* 두 가닥으로 된 염색체 1개 */
+  function chromo(c, x, y, i, s, w) { chromatid(c, x, y, CH[i], s || 1, -1, 1, 0, w || 27); chromatid(c, x, y, CH[i], s || 1, 1, 1, 0, w || 27); }
+  /* 가닥 하나짜리 염색체(분리된 뒤) */
+  function single(c, x, y, i, s, w) { chromatid(c, x, y, CH[i], s || 1, 0, 0, 0, w || 27); }
+
+  /* ---------- 핵 속에 실처럼 풀어진 DNA. rep = 복제된 정도(0~1) ---------- */
+  function thread(c, nx, ny, r, i, rep, t) {
+    var P = [], j, u, a = i * 1.7 + .6, ox = [-.3, .28, -.18, .24][i] * r, oy = [-.3, -.24, .32, .28][i] * r;
+    for (j = 0; j <= 60; j++) {
+      u = j / 60;
+      P.push([nx + ox + Math.sin(u * 8 + a * 2) * r * .3 * Math.cos(u * 3 + a) + (u - .5) * r * .45 * Math.cos(a), ny + oy + Math.cos(u * 10 + a) * r * .22 + (u - .5) * r * .5 * Math.sin(a) + Math.sin((t || 0) + j * .3 + i) * 1.5]);
+    }
+    function st(n, dx, dy) { if (n < 2) return; c.strokeStyle = CH[i].col[1]; c.lineWidth = 3.5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (var k = 0; k < n; k++) { if (k) c.lineTo(P[k][0] + dx, P[k][1] + dy); else c.moveTo(P[k][0] + dx, P[k][1] + dy); } c.stroke(); }
+    st(P.length, 0, 0);
+    if (rep > 0) st(Math.round(P.length * rep), 6, 7);
+  }
+  function membrane(c, x, y, r, a) { if (a <= 0) return; c.save(); c.globalAlpha *= a; el(c, x, y, r, r * .95, 'rgba(190,175,240,.22)', '#b9a6f5', 6); c.restore(); }
+
+  /* ---------- 세포 모양 ---------- */
+  function animalShape(c, ana, q, lw) {
+    var HW = mix(392, 438, ana), HH = mix(276, 246, ana), x, pts = [], h, lobe;
+    var fill = 'rgba(92,190,140,.20)', ln = '#7fd9a8';
+    if (q > .985) { [-1, 1].forEach(function (s) { el(c, s * 228, 0, 206, 214, fill, ln, lw || 7); }); return; }
+    for (x = -HW; x <= HW + .1; x += HW / 60) {
+      h = HH * Math.sqrt(Math.max(0, 1 - (x / HW) * (x / HW)));
+      lobe = 214 * Math.sqrt(Math.max(0, 1 - Math.pow((Math.abs(x) - 228) / 206, 2)));
+      pts.push([x, mix(h, lobe, q)]);
+    }
+    c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p[0], -p[1]); else c.moveTo(p[0], -p[1]); });
+    for (var i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = ln; c.lineWidth = lw || 7; c.lineJoin = 'round'; c.stroke();
+  }
+  function plantShape(c, q) {
+    box(c, -446, -268, 892, 536, 46, '#6f8f3c', '#c3e07a', 5);
+    box(c, -428, -250, 856, 500, 34, '#173a2c', '#7fd9a8', 4);
+    if (q <= 0) return;
+    var h = 254 * cl(q), y;
+    if (q < .999) { for (y = -h; y <= h; y += 17) { el(c, 0, y, 11, 8, '#c3e07a', '#6f8f3c', 2); } }
+    else { c.fillStyle = '#6f8f3c'; c.fillRect(-13, -266, 26, 532); line(c, -13, -250, -13, 250, '#7fd9a8', 4); line(c, 13, -250, 13, 250, '#7fd9a8', 4); line(c, 0, -262, 0, 262, '#c3e07a', 5); }
+  }
+
+  /* ---------- 체세포분열 한 장면. o = {plant, t, pos:[[x,y]×4], q:세포질 나눈 정도(주지 않으면 p 를 따름)} ---------- */
+  function draw(c, p, o) {
+    o = o || {}; p = Math.max(0, Math.min(5, p)); var t = o.t || 0;
+    var ana = ez(p - 3), tel = cl(p - 4), q = o.q != null ? o.q : ez(tel * 1.15), i, k;
+    if (o.plant) plantShape(c, q); else animalShape(c, ana, q);
+    if (p < 2) {
+      k = cl(p - 1);
+      membrane(c, 0, 0, 222, 1 - ez(k * 1.3));
+      var rep = ez((p - .2) / .7);
+      if (k < .65) { c.save(); c.globalAlpha = 1 - ez(k / .65); for (i = 0; i < 4; i++) thread(c, 0, 0, 210, i, rep, t); c.restore(); }
+      if (k > .15) { c.save(); c.globalAlpha = ez((k - .15) / .55); for (i = 0; i < 4; i++) chromo(c, SCAT[i][0], SCAT[i][1], i, mix(.6, 1, ez(k))); c.restore(); }
+      return;
+    }
+    if (p <= 3) {
+      k = ez(p - 2);
+      for (i = 0; i < 4; i++) {
+        var P = o.pos ? o.pos[i] : [mix(SCAT[i][0], COL[i][0], k), mix(SCAT[i][1], COL[i][1], k)];
+        chromo(c, P[0], P[1], i);
+      }
+      return;
+    }
+    if (p <= 4) {
+      k = p - 3;
+      for (i = 0; i < 4; i++) [-1, 1].forEach(function (s) {
+        chromatid(c, s * 262 * ez(k), COL[i][1] * mix(1, .82, ez(k)), CH[i], 1, s, 1 - ez(k * 4), .42 * ez(k * 3), 27);
+      });
+      return;
+    }
+    k = tel;
+    var thr = ez((k - .4) / .5), mv = ez(k / .5);
+    [-1, 1].forEach(function (s) {
+      var nx = s * 228;
+      membrane(c, nx, 0, 128, ez((k - .25) / .45));
+      if (thr < 1) { c.save(); c.globalAlpha = 1 - thr; for (i = 0; i < 4; i++) chromatid(c, mix(s * 262, nx + NUC[i][0], mv), mix(COL[i][1] * .82, NUC[i][1], mv), CH[i], mix(1, .72, mv), s, 0, .42 * (1 - mv), 25); c.restore(); }
+      if (thr > 0) { c.save(); c.globalAlpha = thr; for (i = 0; i < 4; i++) thread(c, nx, 0, 122, i, 0, t); c.restore(); }
+    });
+  }
+
+  /* ================= 실험 1: 체세포분열을 차례로 진행하기 ================= */
+  function createMitosis() {
+    var S, out = [], done = 0;
+    var BTN = { x: 30, y: 660, w: 300, h: 80 }, OX = 560, OY = 368;
+    function reset() { S = { st: 0, p: 0, going: false, pos: SCAT.map(function (v) { return v.slice(); }), snap: [0, 0, 0, 0], drag: null, t: 0 }; }
+    reset();
+    function mark(n) { done = Math.max(done, n); }
+    return {
+      reset: reset,
+      info: function () { return { n: done }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if ((S.st === 0 || S.st === 1) && inb(BTN, x, y)) { S.going = true; return false; }
+        var lx = x - OX, ly = y - OY, i;
+        if (S.st === 2) {
+          for (i = 3; i >= 0; i--) if (!S.snap[i] && Math.abs(lx - S.pos[i][0]) < 56 && ly > S.pos[i][1] - CH[i].cen * CH[i].len - 16 && ly < S.pos[i][1] + (1 - CH[i].cen) * CH[i].len + 16) { S.drag = { i: i, dx: lx - S.pos[i][0], dy: ly - S.pos[i][1] }; return true; }
+        }
+        if (S.st === 3 && Math.abs(lx) < 90 && Math.abs(ly) < 250) { S.drag = { x0: lx }; return true; }
+        if (S.st === 4 && Math.abs(lx) < 90 && Math.abs(ly) > 90 && y > 80 && y < 660) { S.drag = { y0: Math.abs(ly) }; return true; }
+        return false;
+      },
+      move: function (x, y) {
+        var D = S.drag; if (!D) return; var lx = x - OX, ly = y - OY;
+        if (S.st === 2) { S.pos[D.i] = [Math.max(-300, Math.min(300, lx - D.dx)), Math.max(-200, Math.min(200, ly - D.dy))]; }
+        else if (S.st === 3) { S.p = Math.max(S.p, 3 + cl((Math.abs(lx) - Math.abs(D.x0)) / 250)); }
+        else if (S.st === 4) { S.p = Math.max(S.p, 4 + cl((D.y0 - Math.abs(ly)) / 190)); }
+      },
+      up: function () {
+        var D = S.drag; if (!D) return; S.drag = null;
+        if (S.st === 2) {
+          var i = D.i;
+          if (Math.abs(S.pos[i][0]) < 80) { S.pos[i] = COL[i].slice(); S.snap[i] = 1; }
+          if (S.snap.every(function (v) { return v; })) { S.st = 3; S.p = 3; mark(3); out.push('<b>중기</b>: 염색체 <b>4</b>개가 세포 가운데에 한 줄로 배열되었어요.'); }
+        } else if (S.st === 3) { if (S.p > 3.55) S.going = true; else S.p = 3; }
+        else if (S.st === 4) { if (S.p > 4.45) S.going = true; else S.p = 4; }
+      },
+      step: function (dt) {
+        S.t += dt; if (!S.going) return;
+        if (S.st === 0) { S.p = Math.min(1, S.p + dt * .6); if (S.p === 1) { S.going = false; S.st = 1; mark(1); out.push('<b>분열 전</b>: DNA가 복제되어 <b>2배</b>가 되었어요. 아직 핵 속에 실처럼 풀어져 있어요.'); } }
+        else if (S.st === 1) { S.p = Math.min(2, S.p + dt * .6); if (S.p === 2) { S.going = false; S.st = 2; mark(2); out.push('<b>전기</b>: 핵막이 사라지고 염색체 <b>4</b>개가 나타났어요. 염색체 1개는 <b>두 가닥</b>이에요.'); } }
+        else if (S.st === 3) { S.p = Math.min(4, S.p + dt * .7); if (S.p === 4) { S.going = false; S.st = 4; mark(4); out.push('<b>후기</b>: 두 가닥이 분리되어 양쪽 끝으로 갔어요. <b>양쪽에 염색체 4개씩</b>이에요.'); } }
+        else if (S.st === 4) { S.p = Math.min(5, S.p + dt * .6); if (S.p === 5) { S.going = false; S.st = 5; mark(5); out.push('<b>말기와 세포질분열</b>: 세포 <b>2</b>개가 되었어요. 각 세포의 염색체는 <b>4</b>개로, 처음 세포와 같아요.'); } }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        var names = ['분열 전', '전기', '중기', '후기', '말기'];
+        c.save(); c.translate(OX, OY);
+        if (S.st === 2) { c.setLineDash([12, 10]); line(c, 0, -250, 0, 250, 'rgba(255,214,10,.85)', 4); c.setLineDash([]); }
+        draw(c, S.p, { t: S.t, pos: S.st === 2 ? S.pos : null });
+        if (S.st === 3 && !S.going && S.p === 3) [-1, 1].forEach(function (s) { T(c, s < 0 ? '◀' : '▶', s * 86, 14, '#ffd60a', 44, 'center', 900); });
+        if (S.st === 4 && !S.going) { var h = mix(246, 30, cl(S.p - 4)); [-1, 1].forEach(function (s) { dot(c, 0, s * h, 28, '#ffd60a'); T(c, s < 0 ? '▼' : '▲', 0, s * h + 11, '#111', 30, 'center', 900); }); }
+        c.restore();
+        var nm = S.going ? '' : S.st === 0 ? '분열 전' : S.st === 1 ? '분열 전 (DNA 복제 뒤)' : S.st === 2 ? '전기' : S.st === 3 ? '중기' : S.st === 4 ? '후기' : '분열 끝';
+        if (nm) T(c, nm, 30, 56, '#fff', 40, 'left', 900);
+        T(c, '염색체가 4개인 생물의 세포 (모형)', 1090, 52, '#cfe0ff', 28, 'right', 700, 560);
+        if (S.st === 0 && !S.going) button(c, BTN, 'DNA 복제');
+        if (S.st === 1 && !S.going) button(c, BTN, '분열 시작');
+        var tip = S.st === 2 ? '염색체를 하나씩 끌어 노란 점선에 놓아요' : S.st === 3 && !S.going ? '가운데를 잡고 옆으로 끌어 두 가닥을 나눠요' : S.st === 4 && !S.going ? '노란 동그라미를 가운데로 끌어 세포질을 나눠요' : '';
+        if (tip) T(c, tip, 560, 722, '#ffd60a', 32, 'center', 800, 1060);
+        if (S.st === 5) T(c, '모세포 1개 → 염색체 수가 같은 세포 2개', 560, 722, '#7cf29a', 32, 'center', 900, 1060);
+      }
+    };
+  }
+
+  /* ================= 실험 2: 동물 세포와 식물 세포의 세포질 ================= */
+  function createCyto() {
+    var S, out = [], got = {};
+    var PL = [{ x: 286, y: 380 }, { x: 834, y: 380 }], SC = .56;
+    function reset() { S = { q: [0, 0], drag: null, going: [false, false], t: 0 }; }
+    reset();
+    function hy(i) { return i === 0 ? mix(276, 34, S.q[0]) * SC : mix(34, 250, S.q[1]) * SC; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(got).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 2; i++) { var P = PL[i]; if (S.q[i] < 1 && !S.going[i] && Math.abs(x - P.x) < 70 && Math.abs(y - P.y) < 190) { S.drag = { i: i, y0: Math.abs(y - P.y), q0: S.q[i] }; return true; } }
+        return false;
+      },
+      move: function (x, y) {
+        var D = S.drag; if (!D) return; var d = Math.abs(y - PL[D.i].y);
+        var m = D.i === 0 ? (D.y0 - d) / 120 : (d - D.y0) / 120;
+        S.q[D.i] = Math.max(S.q[D.i], cl(D.q0 + m));
+      },
+      up: function () { var D = S.drag; if (!D) return; S.drag = null; if (S.q[D.i] > .55) S.going[D.i] = true; },
+      step: function (dt) {
+        S.t += dt;
+        for (var i = 0; i < 2; i++) if (S.going[i]) {
+          S.q[i] = Math.min(1, S.q[i] + dt * .7);
+          if (S.q[i] === 1) { S.going[i] = false; if (!got[i]) got[i] = 1; out.push(i === 0 ? '<b>동물 세포</b>: 세포막이 <b>밖에서 안으로</b> 잘록하게 들어가 세포질이 나누어졌어요.' : '<b>식물 세포</b>: 가운데에 생긴 <b>세포판</b>이 <b>안에서 바깥으로</b> 자라 세포질이 나누어졌어요.'); }
+        }
+      },
+      draw: function (c) {
+        c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
+        T(c, '동물 세포', PL[0].x, 86, '#fff', 42, 'center', 900); T(c, '식물 세포', PL[1].x, 86, '#fff', 42, 'center', 900);
+        line(c, 560, 60, 560, 660, 'rgba(255,255,255,.2)', 3);
+        PL.forEach(function (P, i) {
+          c.save(); c.translate(P.x, P.y); c.scale(SC, SC);
+          if (i) plantShape(c, S.q[1]); else animalShape(c, .7, S.q[0], 10);
+          [-1, 1].forEach(function (s) { var nx = s * 228; membrane(c, nx, 0, 120, 1); for (var k = 0; k < 4; k++) thread(c, nx, 0, 114, k, 0, S.t); });
+          c.restore();
+          if (S.q[i] < 1 && !S.going[i]) [-1, 1].forEach(function (s) { var y = P.y + s * hy(i); dot(c, P.x, y, 24, '#ffd60a'); T(c, (i === 0) === (s < 0) ? '▼' : '▲', P.x, y + 10, '#111', 28, 'center', 900); });
+        });
+        T(c, S.q[0] < 1 ? '노란 동그라미를 안으로 끌어요' : '세포 2개!', PL[0].x, 612, S.q[0] < 1 ? '#ffd60a' : '#7cf29a', 30, 'center', 800, 500);
+        T(c, S.q[1] < 1 ? '노란 동그라미를 바깥으로 끌어요' : '세포 2개!', PL[1].x, 612, S.q[1] < 1 ? '#ffd60a' : '#7cf29a', 30, 'center', 800, 500);
+        T(c, '핵이 2개 생긴 뒤의 세포 (모형) · 끄는 손잡이는 과정을 보기 위한 것이에요', 560, 722, '#cfe0ff', 26, 'center', 700, 1060);
+      }
+    };
+  }
+  window.RP3 = { T: T, box: box, dot: dot, el: el, line: line, draw: draw, chromo: chromo, single: single, chromatid: chromatid, thread: thread, membrane: membrane, animalShape: animalShape, plantShape: plantShape, createMitosis: createMitosis, createCyto: createCyto, BLUE: BLUE, PINK: PINK, CH: CH };
+})();
+
+/* 생식과 유전 11차시 「사람의 유전 연구 방법」 · 그림 도구와 실험 (전역 RP11, 글씨·도형은 rp3-core.js)
+   RP11.createYears  : 햇수 손잡이를 끌어 완두와 사람의 세대·자손 수 비교 (예시 값)
+   RP11.createSurvey : 가상의 지역에서 귀지 상태 · 키를 여러 사람 조사
+   RP11.createFamily : 가상의 가족을 기호로 나타내기 (남 사각형 · 여 원 · 형질은 색칠)
+   RP11.createTwin   : 두 무리의 쌍둥이 100쌍씩 조사 (가상의 자료)
+   RP11.sym · tree   : 가계도 기호 그림
+   과학 약속
+   - 실험 자료는 모두 가상이다. 학생 본인·가족의 형질은 묻지 않는다.
+   - 한 쌍의 유전자로 정해지는 사람 형질의 예는 귀지 상태만 쓴다 (젖은 귀지 > 마른 귀지).
+   - 키는 여러 유전자와 환경의 영향을 받아 연속적으로 나타난다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+(function () {
+  var R = window.RP3, T = R.T, box = R.box, dot = R.dot, el = R.el, line = R.line;
+  function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  function button(c, b, label, col, px) { box(c, b.x, b.y, b.w, b.h, 16, col || '#0a66c2', '#fff', 3); T(c, label, b.x + b.w / 2, b.y + b.h / 2 + 11, '#fff', px || 32, 'center', 800, b.w - 14); }
+  function bg(c) { c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760); }
+
+  /* ---------- 가계도 기호 ---------- male: 사각형, 아니면 원. on: 특정 형질(색칠 + 빗금) */
+  function sym(c, x, y, r, male, on) {
+    function path() { c.beginPath(); if (male) c.rect(x - r, y - r, r * 2, r * 2); else c.arc(x, y, r * 1.06, 0, 6.2832); }
+    path(); c.fillStyle = on ? '#ff9f43' : '#f4f6fb'; c.fill();
+    if (on) { c.save(); path(); c.clip(); for (var k = -2; k <= 2; k++) line(c, x + k * r * .6 - r, y + r, x + k * r * .6 + r, y - r, '#8a4a0c', Math.max(2, r * .09)); c.restore(); }
+    path(); c.strokeStyle = '#1b2638'; c.lineWidth = Math.max(3, r * .12); c.stroke();
+  }
+  /* 가상의 가족: 1세대 가·나, 2세대 다(가·나의 딸)·라(다의 남편), 3세대 마(딸)·바(아들) */
+  var FAM = [
+    { n: '가', male: true, on: false }, { n: '나', male: false, on: true },
+    { n: '다', male: false, on: false }, { n: '라', male: true, on: false },
+    { n: '마', male: false, on: true }, { n: '바', male: true, on: false }
+  ];
+  var POS = [[150, 130], [390, 130], [270, 335], [510, 335], [285, 545], [495, 545]];
+  /* 선: hi = 'pair' 부부 선 · 'child' 자손 선 */
+  function wires(c, x, y, s, hi) {
+    function L(a, b, cc, d, kind) { line(c, x + a * s, y + b * s, x + cc * s, y + d * s, hi === kind ? '#ffd60a' : '#dbe4f5', (hi === kind ? 10 : 5) * s + 1); }
+    L(150, 130, 390, 130, 'pair'); L(270, 335, 510, 335, 'pair');
+    L(270, 130, 270, 335, 'child');
+    L(390, 335, 390, 450, 'child'); L(285, 450, 495, 450, 'child'); L(285, 450, 285, 545, 'child'); L(495, 450, 495, 545, 'child');
+  }
+  function tree(c, x, y, s, o) {
+    o = o || {}; wires(c, x, y, s, o.hi);
+    FAM.forEach(function (m, i) { sym(c, x + POS[i][0] * s, y + POS[i][1] * s, 46 * s, m.male, m.on); if (o.names) T(c, m.n, x + POS[i][0] * s, y + (POS[i][1] + 98) * s, '#fff', Math.max(26, 34 * s), 'center', 900); });
+  }
+
+  /* ---------- 실험 1: 햇수와 세대 ---------- */
+  function createYears() {
+    var X0 = 130, X1 = 990, Y = 620, REC = { x: 430, y: 670, w: 260, h: 72 }, P = { x: 700, y: 34, w: 380, h: 68 }, H = { x: 700, y: 290, w: 380, h: 68 };
+    var S, out = [], rec = {};
+    function reset() { S = { yr: 0, drag: false, p: false, h: false }; rec = {}; }
+    reset();
+    function gen(k) { return k ? Math.floor(S.yr / 30) : S.yr; }
+    function row(c, top, name, k) {
+      var g = gen(k), n = k ? g * 2 : g * 30;
+      box(c, 30, top, 1060, 226, 18, 'rgba(255,255,255,.05)', k ? '#ffb3d6' : '#9be37a', 3);
+      T(c, name, 56, top + 50, k ? '#ffd0e4' : '#c6f5ae', 36, 'left', 900, 600);
+      T(c, k ? '약 30년에 한 세대 · 자녀 2명 (예시)' : '1년에 한 세대 · 씨 30개 (예시)', 56, top + 94, '#cfd8ea', 27, 'left', 800, 620);
+      if (!S.yr) { T(c, '햇수를 정해 보세요', 420, top + 180, '#ffd60a', 34, 'center', 800); return; }
+      T(c, '지난 세대  ' + g, 56, top + 160, '#fff', 40, 'left', 900); T(c, '살펴본 자손  ' + n, 56, top + 208, '#ffd60a', 40, 'left', 900);
+      var m = Math.min(g, 100), cols = 25;
+      for (var i = 0; i < m; i++) { var px = 480 + (i % cols) * 23, py = top + 130 + Math.floor(i / cols) * 24; if (k) sym(c, px + (i % cols) * 0, py, 9, i % 2, false); else el(c, px, py, 9, 10, '#f1c933', '#7a5f08', 2); }
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(rec).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (Math.abs(y - Y) < 46 && x > X0 - 40 && x < X1 + 40) { S.drag = true; this.move(x, y); return true; }
+        if (inb(P, x, y)) { if (!S.p) out.push('<b>완두</b>: 원하는 두 그루를 골라 교배할 수 있어요.'); S.p = true; return false; }
+        if (inb(H, x, y)) { if (!S.h) out.push('<b>사람</b>: 연구를 위해 결혼과 출산을 정할 수는 없어요.'); S.h = true; return false; }
+        if (inb(REC, x, y) && S.yr && !rec[S.yr]) { rec[S.yr] = 1; out.push('<b>' + S.yr + '년 동안</b><br>완두 ' + gen(0) + '세대 · 자손 ' + gen(0) * 30 + '<br>사람 ' + gen(1) + '세대 · 자손 ' + gen(1) * 2); }
+        return false;
+      },
+      move: function (x) { if (S.drag) S.yr = Math.round(Math.max(0, Math.min(1, (x - X0) / (X1 - X0))) * 20) * 5; },
+      up: function () { S.drag = false; },
+      step: function () {},
+      draw: function (c) {
+        bg(c);
+        row(c, 14, '완두', 0); row(c, 270, '사람', 1);
+        button(c, P, S.p ? '교배할 수 있어요 ✓' : '원하는 짝 고르기', S.p ? '#1f8a3f' : '#0a66c2', 30);
+        button(c, H, S.h ? '정할 수 없어요 ✕' : '원하는 짝 고르기', S.h ? '#a3352c' : '#0a66c2', 30);
+        T(c, '연구한 햇수  ' + S.yr + '년', 560, 558, '#fff', 36, 'center', 900);
+        box(c, X0, Y - 8, X1 - X0, 16, 8, '#3b5572'); var hx = X0 + (X1 - X0) * S.yr / 100; box(c, X0, Y - 8, hx - X0, 16, 8, '#ffd60a'); dot(c, hx, Y, 28, '#ffd60a'); T(c, '↔', hx, Y + 12, '#111', 34, 'center', 900);
+        T(c, '0년', 70, Y + 12, '#cfd8ea', 28, 'center', 800); T(c, '100년', 1058, Y + 12, '#cfd8ea', 28, 'center', 800);
+        button(c, REC, '기록하기', S.yr ? '#0a66c2' : '#2c3a4e');
+      }
+    };
+  }
+
+  /* ---------- 실험 2: 여러 사람 조사 ---------- */
+  function createSurvey() {
+    var TAB = [{ x: 40, y: 24, w: 510, h: 76 }, { x: 570, y: 24, w: 510, h: 76 }];
+    var ADD = [{ x: 40, y: 660, w: 330, h: 80 }, { x: 395, y: 660, w: 330, h: 80 }, { x: 750, y: 660, w: 330, h: 80 }], NS = [10, 100, 1000];
+    var S, out = [], done = {};
+    function empty(k) { var a = []; for (var i = 0; i < (k ? 20 : 2); i++) a.push(0); return { n: 0, b: a }; }
+    function reset() { S = { k: 0, d: [empty(0), empty(1)] }; done = {}; }
+    reset();
+    function add(m) {
+      var d = S.d[S.k];
+      for (var i = 0; i < m && d.n < 5000; i++) {
+        if (!S.k) d.b[Math.random() < .6 ? 0 : 1]++;
+        else { var u = 1 - Math.random(), v = Math.random(), h = 162 + 6 * Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); d.b[Math.max(0, Math.min(19, Math.floor((h - 142) / 2)))]++; }
+        d.n++;
+      }
+      if (d.n >= 100 && !done[S.k]) { done[S.k] = 1; out.push(S.k ? '<b>키</b> (' + d.n + '명): 두 무리로 뚜렷이 나뉘지 않고 <b>연속적</b>으로 이어져요.' : '<b>귀지 상태</b> (' + d.n + '명): 젖은 귀지 ' + d.b[0] + '명 · 마른 귀지 ' + d.b[1] + '명. <b>두 가지</b>로 뚜렷이 나뉘어요.'); }
+    }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 2; i++) if (inb(TAB[i], x, y)) { S.k = i; return false; }
+        for (var j = 0; j < 3; j++) if (inb(ADD[j], x, y)) { add(NS[j]); return false; }
+        return false;
+      },
+      move: function () {}, up: function () {}, step: function () {},
+      draw: function (c) {
+        bg(c); button(c, TAB[0], '귀지 상태', S.k === 0 ? '#1f8a3f' : '#2c3a4e', 36); button(c, TAB[1], '키', S.k === 1 ? '#1f8a3f' : '#2c3a4e', 36);
+        var d = S.d[S.k];
+        T(c, '가상의 지역에서 조사한 사람  ' + d.n + '명', 560, 156, '#fff', 36, 'center', 900, 1040);
+        line(c, 80, 560, 1040, 560, '#8fa0bb', 4);
+        if (!d.n) T(c, '아래 단추를 눌러 조사해요', 560, 380, '#ffd60a', 40, 'center', 900);
+        else {
+          var mx = Math.max.apply(null, d.b);
+          if (!S.k) [['젖은 귀지', 330, '#ffb45c'], ['마른 귀지', 790, '#8fd3ff']].forEach(function (v, i) { var h = 330 * d.b[i] / mx; box(c, v[1] - 110, 560 - h, 220, h, 8, v[2]); T(c, d.b[i] + '명', v[1], 545 - h, '#fff', 36, 'center', 900); T(c, v[0], v[1], 610, '#fff', 34, 'center', 900); });
+          else { for (var i = 0; i < 20; i++) { var h = 350 * d.b[i] / mx; if (h) box(c, 164 + i * 40, 560 - h, 36, h, 4, '#b7a6ff'); } [150, 160, 170].forEach(function (v) { var x = 164 + (v - 142) / 2 * 40; line(c, x, 560, x, 572, '#8fa0bb', 4); T(c, v + ' cm', x, 610, '#cfd8ea', 30, 'center', 800); }); T(c, '사람 수', 90, 215, '#cfd8ea', 28, 'left', 800); }
+        }
+        ADD.forEach(function (b, j) { button(c, b, NS[j] + '명 더 조사', '#0a66c2', 34); });
+      }
+    };
+  }
+
+  /* ---------- 실험 3: 가족 관계를 기호로 ---------- */
+  function createFamily() {
+    var PAL = [[true, false, '남자'], [false, false, '여자'], [true, true, '남자'], [false, true, '여자']].map(function (v, i) { return { male: v[0], on: v[1], name: v[2], x: 130 + i * 170, y: 690 }; });
+    var CHECK = { x: 800, y: 660, w: 280, h: 76 };
+    var INFO = [['가', '남자 · 젖은 귀지'], ['나', '여자 · 마른 귀지'], ['다', '가와 나의 딸 · 젖은 귀지'], ['라', '다의 남편 · 젖은 귀지'], ['마', '다와 라의 딸 · 마른 귀지'], ['바', '다와 라의 아들 · 젖은 귀지']];
+    var S, out = [], ok = 0;
+    function reset() { S = { put: [null, null, null, null, null, null], mark: null, drag: null, p: { x: 0, y: 0 } }; ok = 0; }
+    reset();
+    var OX = 0, OY = -14, K = .98;
+    function at(i) { return [OX + POS[i][0] * K, OY + POS[i][1] * K]; }
+    return {
+      reset: reset,
+      info: function () { return { n: ok }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        if (inb(CHECK, x, y)) {
+          var left = S.put.filter(function (v) { return v === null; }).length;
+          if (left) { out.push('빈자리가 ' + left + '곳 있어요.'); return false; }
+          var m = S.put.map(function (v, i) { return PAL[v].male === FAM[i].male && PAL[v].on === FAM[i].on; }), n = m.filter(Boolean).length;
+          S.mark = m; ok = Math.max(ok, n);
+          out.push(n === 6 ? '<b>6명 모두 맞았어요.</b> 가족 관계와 귀지 상태가 한눈에 보여요.' : n + '명이 맞았어요. ✕가 있는 자리의 설명을 다시 읽어 봐요.');
+          return false;
+        }
+        for (var i = 0; i < 4; i++) if (Math.hypot(x - PAL[i].x, y - PAL[i].y) < 62) { S.drag = i; S.p = { x: x, y: y }; return true; }
+        return false;
+      },
+      move: function (x, y) { if (S.drag !== null) S.p = { x: x, y: y }; },
+      up: function () {
+        if (S.drag === null) return; var d = S.drag; S.drag = null;
+        for (var i = 0; i < 6; i++) { var q = at(i); if (Math.hypot(S.p.x - q[0], S.p.y - q[1]) < 80) { S.put[i] = d; S.mark = null; return; } }
+      },
+      step: function () {},
+      draw: function (c) {
+        bg(c); wires(c, OX, OY, K);
+        for (var i = 0; i < 6; i++) {
+          var q = at(i), v = S.put[i];
+          if (v === null) { dot(c, q[0], q[1], 48, '#14263a'); c.setLineDash([10, 8]); el(c, q[0], q[1], 48, 48, null, '#ffd60a', 4); c.setLineDash([]); }
+          else sym(c, q[0], q[1], 44, PAL[v].male, PAL[v].on);
+          T(c, INFO[i][0] + (S.mark ? (S.mark[i] ? ' ✓' : ' ✕') : ''), q[0], q[1] + 88, S.mark && !S.mark[i] ? '#ff9d8f' : '#fff', 32, 'center', 900);
+        }
+        box(c, 590, 20, 510, 250, 16, 'rgba(255,255,255,.07)', '#5b7397', 3);
+        INFO.forEach(function (v, i) { T(c, v[0] + '  ' + v[1], 610, 58 + i * 39, '#fff', 27, 'left', 800, 478); });
+        box(c, 30, 622, 740, 134, 16, 'rgba(255,255,255,.06)');
+        PAL.forEach(function (p) { sym(c, p.x, p.y - 12, 34, p.male, p.on); T(c, p.name + (p.on ? ' 색칠' : ''), p.x, p.y + 56, '#cfd8ea', 25, 'center', 800, 165); });
+        if (S.drag !== null) sym(c, S.p.x, S.p.y, 44, PAL[S.drag].male, PAL[S.drag].on);
+        button(c, CHECK, '확인하기', '#0a66c2', 34);
+        T(c, '색칠 = 마른 귀지', 940, 625, '#ffb45c', 30, 'center', 900, 290);
+      }
+    };
+  }
+
+  /* ---------- 실험 4: 쌍둥이 조사 ---------- 형질 (가)·(나)는 가상의 자료 */
+  function createTwin() {
+    var TAB = [{ x: 40, y: 20, w: 510, h: 72 }, { x: 570, y: 20, w: 510, h: 72 }], ADD = { x: 380, y: 668, w: 360, h: 78 };
+    var SAME = [[88, 44], [33, 30]];
+    var S, out = [], done = {};
+    function deck(k) { var a = []; for (var i = 0; i < 100; i++) a.push(i < k); for (var j = 99; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[r]; a[r] = t; } return a; }
+    function reset() { S = { k: 0, n: [0, 0], d: SAME.map(function (v) { return [deck(v[0]), deck(v[1])]; }) }; done = {}; }
+    reset();
+    function count(a, n) { var k = 0; for (var i = 0; i < n; i++) if (a[i]) k++; return k; }
+    return {
+      reset: reset,
+      info: function () { return { n: Object.keys(done).length }; },
+      take: function () { var o = out; out = []; return o; },
+      down: function (x, y) {
+        for (var i = 0; i < 2; i++) if (inb(TAB[i], x, y)) { S.k = i; return false; }
+        if (inb(ADD, x, y) && S.n[S.k] < 100) {
+          S.n[S.k] += 25;
+          if (S.n[S.k] === 100) { done[S.k] = 1; var d = S.d[S.k]; out.push('<b>형질 ' + (S.k ? '(나)' : '(가)') + '</b><br>㉮ 100쌍 중 ' + count(d[0], 100) + '쌍<br>㉯ 100쌍 중 ' + count(d[1], 100) + '쌍'); }
+        }
+        return false;
+      },
+      move: function () {}, up: function () {}, step: function () {},
+      draw: function (c) {
+        bg(c); button(c, TAB[0], '형질 (가)', S.k === 0 ? '#1f8a3f' : '#2c3a4e', 36); button(c, TAB[1], '형질 (나)', S.k === 1 ? '#1f8a3f' : '#2c3a4e', 36);
+        var n = S.n[S.k];
+        T(c, '한 명에게 형질이 나타난 쌍둥이만 모았어요', 560, 136, '#cfd8ea', 30, 'center', 800, 1040);
+        [['㉮ 수정란 1개에서', '#ffd60a'], ['㉯ 수정란 2개에서', '#8fd3ff']].forEach(function (v, g) {
+          var x0 = 40 + g * 530, a = S.d[S.k][g];
+          box(c, x0, 156, 510, 496, 18, 'rgba(255,255,255,.05)', v[1], 3); T(c, v[0], x0 + 255, 200, v[1], 34, 'center', 900, 490);
+          for (var i = 0; i < 100; i++) { var x = x0 + 34 + (i % 10) * 46, y = 232 + Math.floor(i / 10) * 33, on = i < n && a[i];
+            box(c, x - 4, y - 14, 40, 28, 14, i < n ? (on ? v[1] : 'rgba(255,255,255,.16)') : 'rgba(255,255,255,.05)');
+            if (i < n) { dot(c, x + 7, y, 9, on ? '#14200a' : '#fff'); if (on) dot(c, x + 25, y, 9, '#14200a'); else el(c, x + 25, y, 8, 8, null, '#fff', 2); } }
+          T(c, n ? '둘 다 나타난 쌍  ' + count(a, n) + ' / ' + n : '조사 전', x0 + 255, 614, '#fff', 36, 'center', 900, 490);
+        });
+        button(c, ADD, n < 100 ? '25쌍씩 더 조사' : '100쌍 조사 끝', n < 100 ? '#0a66c2' : '#2c3a4e', 34);
+      }
+    };
+  }
+
+  window.RP11 = { sym: sym, tree: tree, createYears: createYears, createSurvey: createSurvey, createFamily: createFamily, createTwin: createTwin };
+})();
+
+/* 생식과 유전 11차시 「사람의 유전 연구 방법」 · 장면 그림과 실험 연결
+   실험: rp11-core.js 의 RP11.createYears · createSurvey · createFamily · createTwin (글씨는 RP3)
+   과학 약속: 자료는 모두 가상. 일치율은 유전이 차지하는 비율이 아니다. 연속 형질도 유전자가 관여한다.
+   만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
+try{
+function bindLab(scId,cvId,logId,reId,make){
+  var cv=$(cvId);if(!cv)return null;
+  var c=hiDPI(cv,1120,760),core=make(),rf=0,lt=0,drag=false,log=$(logId);
+  c=cv.getContext('2d');var d=rxD(cv);c.setTransform(d,0,0,d,0,0);
+  Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.12):n)+'px'}))}});
+  function lp(ts){var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;core.step(dt);core.draw(c);
+    core.take().forEach(function(s){var e=document.createElement('div');e.style.cssText='font-size:26px;line-height:1.3;margin-top:3px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1)';e.innerHTML=s;log.appendChild(e);log.scrollTop=log.scrollHeight});
+    rf=requestAnimationFrame(lp)}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1120/r.width,(e.clientY-r.top)*760/r.height]}
+  cv.addEventListener('pointerdown',function(e){var p=pos(e);if(core.down(p[0],p[1])){drag=true;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);core.move(p[0],p[1])});
+  function end(){if(!drag)return;drag=false;core.up()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $(reId).addEventListener('click',function(){core.reset();if(log.children.length&&!log.lastChild.classList.contains('lgsep')){var e=document.createElement('div');e.className='lgsep';e.style.cssText='margin-top:6px;font-size:24px;color:rgba(255,255,255,.55);text-align:center;border-top:2px dashed rgba(255,255,255,.25);padding-top:6px';e.textContent='다시 시작';log.appendChild(e);log.scrollTop=log.scrollHeight}});
+  var clr=$(reId.replace('Re','Clr'));if(clr)clr.addEventListener('click',function(){log.innerHTML=''});
+  reg(scId,{enter:function(){lt=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(){core.draw(c)}});
+  return core;
+}
+bindLab('sc-years','#yrCv','#yrLog','#yrRe',function(){return RP11.createYears()});
+bindLab('sc-survey','#svCv','#svLog','#svRe',function(){return RP11.createSurvey()});
+bindLab('sc-family','#fmCv','#fmLog','#fmRe',function(){return RP11.createFamily()});
+bindLab('sc-twin','#twCv','#twLog','#twRe',function(){return RP11.createTwin()});
+}catch(e){console.error(e)}
+
+try{
+var E3=RP3,P=RP11,T3=E3.T,bx3=E3.box,el3=E3.el,dt3=E3.dot,ln3=E3.line;
+function concept3(scId,cvId,draw){
+  var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,tt=0,st=0,since=0,ok=function(){return false};
+  var d=rxD(cv);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,st,t,Math.max(0,t-since),ok);c.restore()}
+  function lp(ts){if(!t0)t0=ts;tt=(ts-t0)/1000;frame(tt);rf=requestAnimationFrame(lp)}
+  reg(scId,{enter:function(){t0=0;tt=0;since=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=window.BK?BK(scId,s):{st:s,ok:function(){return true}};if(b.st!==st)since=tt;st=b.st;ok=b.ok;frame(tt)}});
+}
+function ez9(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+function note(c,str,y,col,px){bx3(c,110,y-10,900,80,20,'rgba(5,14,24,.95)','#ffd60a',3);T3(c,str,560,y+44,col||'#ffd60a',px||40,'center',900,860)}
+function all9(k){return [k,k,k,k,k,k]}
+function sd(c,x,y,r,g,nm){K.seed(c,x,y,r,g[2]==='Y'?'Y':'G',{name:nm!==false,wrinkle:g[0]==='r'})}
+function seedY(c,x,y,r){el3(c,x,y,r,r*.95,'#f1c933','#8a6a08',3);el3(c,x-r*.34,y-r*.36,r*.24,r*.17,'rgba(255,255,255,.6)')}
+function seedG(c,x,y,r){el3(c,x,y,r,r*.95,'#8fd14f','#3f6b1c',3);el3(c,x-r*.34,y-r*.36,r*.24,r*.17,'rgba(255,255,255,.55)')}
+function panel(c,x,y,w,h,col,on){bx3(c,x,y,w,h,22,on?'rgba(255,255,255,.1)':'rgba(255,255,255,.04)',on?col:'rgba(255,255,255,.18)',on?6:2)}
+function chromo(c,x,y,h,col){[-1,1].forEach(function(m){c.strokeStyle=col;c.lineWidth=h*.17;c.lineCap='round';c.beginPath();c.moveTo(x+m*h*.24,y-h/2);c.quadraticCurveTo(x-m*h*.04,y,x+m*h*.24,y+h/2);c.stroke()});dt3(c,x,y,h*.09,'#fff')}
+function helix(c,x,y,len,amp,t){for(var i=0;i<=28;i++){var yy=y+i*len/28,a=i*.45+t,x1=x+Math.sin(a)*amp,x2=x-Math.sin(a)*amp;ln3(c,x1,yy,x2,yy,'rgba(255,255,255,.3)',4);dt3(c,x1,yy,9,'#7fd0ff');dt3(c,x2,yy,9,'#ff9fc4')}}
+/* 도입: 완두밭 ↔ 사람(가족 기호) */
+concept3('sc-look','#lkCv',function(c,s,t){
+  panel(c,40,70,500,560,'#9be37a',s===1);panel(c,580,70,500,560,'#ffb3d6',s>=2);
+  T3(c,'완두',290,140,'#c6f5ae',46,'center',900);T3(c,'사람',830,140,'#ffd0e4',46,'center',900);
+  for(var i=0;i<20;i++){var x=130+(i%5)*80,y=250+Math.floor(i/4.999)*86+Math.sin(t*1.4+i)*4;(i%4===3?seedG:seedY)(c,x,y,28)}
+  if(s>=2){P.tree(c,650,190,.55,{})}else T3(c,'?',830,400,'#ffd60a',120,'center',900);
+  if(s>=3)note(c,'같은 방법을 쓸 수 있을까?',660);
+});
+/* 어려운 까닭 */
+concept3('sc-c1','#c1Cv',function(c,s,t){
+  var B=[[40,40],[580,40],[40,400],[580,400]],N=['긴 세대','적은 자손','교배 실험','환경과 형질'],CC=['#ffd60a','#9fd3ff','#7cf29a','#cfc2f4'];
+  B.forEach(function(b,i){panel(c,b[0],b[1],500,320,CC[i],s===i+1);if(s<i+1){T3(c,'?',b[0]+250,b[1]+200,'rgba(255,255,255,.35)',90,'center',900);return}
+    var x=b[0],y=b[1];T3(c,N[i],x+250,y+58,CC[i],38,'center',900);
+    if(i===0){ln3(c,x+50,y+200,x+450,y+200,'#cfd8ea',6);[0,1,2,3].forEach(function(k){dt3(c,x+60+k*126,y+200,13,'#ffd60a')});T3(c,'한 세대 약 30년',x+250,y+270,'#fff',32,'center',800,480);dt3(c,x+60+((t*.25)%1)*378,y+200,9,'#fff')}
+    else if(i===1){for(var k=0;k<14;k++)seedY(c,x+55+(k%7)*30,y+150+Math.floor(k/7)*46,13);P.sym(c,x+350,y+170,32,false,false);P.sym(c,x+430,y+170,32,true,false);T3(c,'완두 씨',x+145,y+280,'#c6f5ae',30,'center',800);T3(c,'자녀',x+390,y+280,'#ffd0e4',30,'center',800)}
+    else if(i===2){P.sym(c,x+140,y+185,48,true,false);P.sym(c,x+360,y+185,48,false,false);var d=Math.sin(t*2)*3;ln3(c,x+222,y+155+d,x+278,y+215-d,'#ff6b5e',14);ln3(c,x+278,y+155+d,x+222,y+215-d,'#ff6b5e',14);T3(c,'원하는 대로 정할 수 없어요',x+250,y+292,'#fff',29,'center',800,480)}
+    else{var cx0=x+130,cy=y+170;dt3(c,cx0,cy,40,'#ffd60a');for(var a=0;a<8;a++){var r=a*.785+t*.3;ln3(c,cx0+Math.cos(r)*52,cy+Math.sin(r)*52,cx0+Math.cos(r)*70,cy+Math.sin(r)*70,'#ffd60a',7)}chromo(c,x+300,y+170,130,'#7fb8ff');chromo(c,x+400,y+170,100,'#ff9fc4');T3(c,'환경 · 여러 유전자',x+250,y+292,'#fff',30,'center',800,480)}
+  });
+});
+/* 사람의 형질 */
+function bell(x){return Math.exp(-Math.pow((x-6.5)/2.8,2))}
+concept3('sc-c2','#c2Cv',function(c,s,t){
+  panel(c,40,50,500,640,'#ffd60a',s===1);panel(c,580,50,500,640,'#9fd3ff',s===2);
+  T3(c,'귀지 상태',290,115,'#ffd60a',42,'center',900);T3(c,'키',830,115,'#9fd3ff',42,'center',900);
+  bx3(c,130,260,130,300,8,'#ffb45c');bx3(c,320,360,130,200,8,'#8fd3ff');T3(c,'젖은',195,610,'#fff',32,'center',900);T3(c,'마른',385,610,'#fff',32,'center',900);ln3(c,90,560,490,560,'#8fa0bb',4);
+  for(var i=0;i<14;i++){var h=330*bell(i);bx3(c,618+i*31,560-h,28,h,3,'#b7a6ff')}ln3(c,600,560,1060,560,'#8fa0bb',4);T3(c,'작다',650,610,'#fff',32,'center',900);T3(c,'크다',1010,610,'#fff',32,'center',900);
+  if(s===3){chromo(c,660,185,80,'#7fb8ff');chromo(c,730,190,64,'#ff9fc4');chromo(c,920,180,72,'#7cf29a');T3(c,'+ 환경',1000,195,'#ffd60a',34,'center',900,160);T3(c,'한 쌍',290,200,'#fff',40,'center',900)}
+});
+/* 많은 사람 조사 */
+concept3('sc-c3','#c3Cv',function(c,s,t,u,ok){
+  var k=s>=2?ez9(u*.6):0;
+  for(var i=0;i<60;i++){var x0=110+(i*137)%900,y0=110+(i*89)%480,bin=[1,2,2,3,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,9,9,9,9,9,9,10,10,10,10,11,11,11,12,12][i],n=0;
+    var order=0,B=[1,2,3,4,5,6,7,8,9,10,11,12],C=[1,2,4,6,8,9,8,7,6,4,3,2],q=i;for(var b=0;b<12;b++){if(q<C[b]){n=b;order=q;break}q-=C[b]}
+    var x1=190+n*68,y1=600-order*48;P.sym(c,x0+(x1-x0)*k,y0+(y1-y0)*k+(k<.01?Math.sin(t*1.5+i)*4:0),18,i%2===0,false)}
+  if(s>=2)ln3(c,140,630,990,630,'#8fa0bb',5);
+  note(c,s>=3?'전체의 경향이 보여요':s>=2?'모아서 분석해요':'많은 사람의 자료',656);
+});
+/* 가계도 */
+concept3('sc-c4','#c4Cv',function(c,s,t,u,ok){
+  P.tree(c,70,40,1.02,{names:true,hi:s===3?(Math.floor(t/1.8)%2?'child':'pair'):''});
+  panel(c,690,90,390,430,'#9fd3ff',s===2);
+  [[true,false,'남자'],[false,false,'여자'],[true,true,'형질 남자'],[false,true,'형질 여자']].forEach(function(v,i){P.sym(c,750,150+i*102,36,v[0],v[1]);T3(c,v[2],815,162+i*102,'#fff',34,'left',800,250)});
+  T3(c,'색칠 = 마른 귀지',885,570,'#ffb45c',32,'center',900,380);
+  if(ok(2)){bx3(c,150,712,400,44,14,'rgba(5,14,24,.95)','#ffd60a',3);T3(c,'가계도',350,745,'#ffd60a',34,'center',900)}
+  if(s===3)T3(c,'가로선: 부부 · 세로선: 자손',885,630,'#ffd60a',29,'center',900,400);
+  if(s>=4){bx3(c,690,590,390,150,18,'rgba(5,14,24,.95)','#cfc2f4',3);T3(c,'우열 관계 · 유전자형',885,645,'#fff',32,'center',900,370);T3(c,'자손의 가능성',885,705,'#fff',32,'center',900,370)}
+});
+/* 쌍둥이 */
+function egg(c,x,y,r,col){el3(c,x,y,r,r,col||'rgba(255,205,150,.75)','#fff0d8',4);dt3(c,x+r*.14,y-r*.08,r*.3,'#8a5a9a')}
+concept3('sc-c5','#c5Cv',function(c,s,t,u,ok){
+  var k=ez9((u*.35)%1.4);
+  if(s<=2){
+    panel(c,40,40,500,660,'#ffd60a',s===1);panel(c,580,40,500,660,'#9fd3ff',s===2);
+    T3(c,'수정란 1개',290,105,'#ffd60a',40,'center',900);T3(c,'수정란 2개',830,105,'#9fd3ff',40,'center',900);
+    egg(c,290,230,72);arrow(c,290,320,290,390,'#ffd60a',9);egg(c,290-100*(s===1?k:1),480,60);egg(c,290+100*(s===1?k:1),480,60);
+    egg(c,720,230,66);egg(c,940,230,66,'rgba(170,215,255,.75)');arrow(c,720,320,720,390,'#9fd3ff',9);arrow(c,940,320,940,390,'#9fd3ff',9);egg(c,720,480,60);egg(c,940,480,60,'rgba(170,215,255,.75)');
+    chromo(c,190,580,66,'#7fb8ff');chromo(c,390,580,66,'#7fb8ff');chromo(c,720,580,66,'#7fb8ff');chromo(c,940,580,66,'#ff9fc4');
+    T3(c,'거의 같음',290,668,'#fff',30,'center',900);T3(c,'서로 다름',830,668,'#fff',30,'center',900);return}
+  T3(c,(ok(4)?'일치율':'같은 비율')+' (가상의 자료)',560,62,'#fff',40,'center',900);
+  ln3(c,150,600,1060,600,'#8fa0bb',5);ln3(c,150,600,150,130,'#8fa0bb',5);
+  [0,.5,1].forEach(function(v){var y=600-v*440;T3(c,v.toFixed(1),112,y+10,'#cfd8ea',30,'center',800);ln3(c,150,y,1060,y,'rgba(255,255,255,.12)',2)});
+  [['(가)',.88,.44,250],['(나)',.33,.30,700]].forEach(function(g){[[g[1],'#ffd60a',0],[g[2],'#8fd3ff',140]].forEach(function(b){var h=440*b[0]*ez9(u);bx3(c,g[3]+b[2],600-h,130,h,6,b[1]);T3(c,b[0].toFixed(2),g[3]+b[2]+65,588-h,'#fff',34,'center',900)});T3(c,g[0],g[3]+135,652,'#fff',40,'center',900)});
+  bx3(c,250,684,40,40,6,'#ffd60a');T3(c,'일란성',306,716,'#fff',32,'left',800);bx3(c,620,684,40,40,6,'#8fd3ff');T3(c,'이란성',676,716,'#fff',32,'left',800);
+});
+/* 방법 모아 보기 */
+concept3('sc-c6','#c6Cv',function(c,s,t){
+  var B=[[40,40],[580,40],[40,400],[580,400]],N=['가계도 조사','쌍둥이 연구','통계 조사','직접 분석'],CC=['#ffd60a','#9fd3ff','#7cf29a','#cfc2f4'];
+  B.forEach(function(b,i){var x=b[0],y=b[1];panel(c,x,y,500,320,CC[i],s===i+1);if(s<i+1){T3(c,'?',x+250,y+200,'rgba(255,255,255,.35)',90,'center',900);return}
+    T3(c,N[i],x+250,y+58,CC[i],38,'center',900);
+    if(i===0)P.tree(c,x+98,y+56,.4,{});
+    else if(i===1){egg(c,x+190,y+190+Math.sin(t*1.6)*5,62);egg(c,x+320,y+190-Math.sin(t*1.6)*5,62)}
+    else if(i===2){[40,80,130,170,130,80,40].forEach(function(h,k){var v=h*(1+.05*Math.sin(t*2+k));bx3(c,x+96+k*46,y+285-v,40,v,4,'#7cf29a')})}
+    else{helix(c,x+170,y+90,200,40,t*1.5);chromo(c,x+340,y+190,170,'#b7a6ff')}
+  });
+});
+/* 표지: 완두 씨 · 염색체 · DNA (답이 되는 그림은 그리지 않음) */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2350');g.addColorStop(.65,'#132c42');g.addColorStop(1,'#08121c');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var i;for(i=0;i<46;i++)dt3(c,(i*233+t*8*(1+i%3))%W,(i*151+Math.sin(t*.4+i)*28)%H,2+i%3,'rgba(200,225,255,.22)');
+  helix(c,1620,110,600,84,t*.9);
+  [[1170,240,190,'#7fb8ff'],[1330,330,150,'#ff9fc4'],[1130,520,130,'#7cf29a'],[1380,590,170,'#b7a6ff']].forEach(function(v,k){chromo(c,v[0],v[1]+Math.sin(t*.8+k)*16,v[2],v[3])});
+  for(i=0;i<7;i++){var x=1060+i*78,y=700+Math.sin(t*1.2+i)*6;(i%3===2?seedG:seedY)(c,x,y,30)}
+};
+function endBg(c,w,h){c.fillStyle='#10202f';c.fillRect(0,0,w,h)}
+END=[
+  function(c,w,h,t){endBg(c,w,h);ln3(c,60,150,440,150,'#cfd8ea',6);[0,1,2,3].forEach(function(k){dt3(c,60+k*126,150,18,'#ffd60a')});for(var k=0;k<3;k++)T3(c,'한 세대',123+k*126,120,'#cfd8ea',24,'center',800,110);dt3(c,60+((t*.2)%1)*378,150,9,'#fff');egg(c,200,230+Math.sin(t*1.5)*4,26);egg(c,300,230-Math.sin(t*1.5)*4,26)},
+  function(c,w,h,t){endBg(c,w,h);P.tree(c,90,8,.45,{hi:Math.floor(t/1.6)%2?'child':'pair'})},
+  function(c,w,h,t){endBg(c,w,h);var d=Math.sin(t*1.6)*6;[[120,.88,'#ffd60a'],[280,.44,'#8fd3ff']].forEach(function(v){var bh=230*v[1]*ez9(t*.8);bx3(c,v[0],270-bh,100,bh,8,v[2])});ln3(c,70,270,430,270,'#8fa0bb',5);egg(c,430,70+d,30);egg(c,365,70-d,30)}
+];
+}catch(e){console.error(e)}
+runScenes();
+
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="repro-games.js?v=20261231k1"></script>
+<script src="../../coverfx.js?v=20261231k1"></script>
+<script type="module" src="../../ink.js?v=20261211t3"></script>
+<script type="module" src="../../live-tv.js?v=20261231k1"></script>
+<script type="module" src="../../endfx.js?v=20261211s8"></script>
+</body>
+</html>
