@@ -478,6 +478,7 @@ export const UNITS = [
       { id: 'repro-3', n: 3, title: '체세포분열', std: ['9과21-02'], page: 'lesson3.html' },
       { id: 'repro-4', n: 4, title: '체세포분열 관찰', std: ['9과21-02'], page: 'lesson4.html' },
       { id: 'repro-5', n: 5, title: '생식세포 형성 과정', std: ['9과21-02'], page: 'lesson5.html' },
+      { id: 'repro-6', n: 6, title: '체세포분열과 생식세포 형성 과정 비교', std: ['9과21-02'], page: 'lesson6.html' },
     ],
   },
   {
