@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261225m3';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261225n4';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1275,6 +1275,9 @@ export const SIMS = {
   'sim-se-spot': seSim(1, 'createSpot', '눈은 ★만 보고 있어요. 고양이를 옆으로 끌어 여러 곳에 놓아요. 세 곳 넘게 해요.'),
   'sim-se-light': seSim(2, 'createLight', '[사진 찍기]로 켜기 전을 남기고, 손전등을 켜서 눈 옆에서 멀리·가까이 끌며 사진을 찍어요. 세 가지 넘게 해요.'),
   'sim-se-focus': seSim(2, 'createFocus', '꽃을 옮기고 아래 손잡이로 수정체 두께를 바꿔 또렷하게 만든 뒤 [기록하기]를 눌러요. 먼 곳과 가까운 곳에서 해요.'),
+  'sim-se-juice': seSim(4, 'createJuice', '컵을 입으로 끌어 마시고 어느 주스인지 골라요. 코막개를 코에 끼우고 또 해요.'),
+  'sim-se-tongue': seSim(4, 'createTongue', '각설탕과 주스를 혀 위로 끌어요. 거즈로 침을 닦은 뒤에도 올려 비교해요.'),
+  'sim-se-smell': seSim(4, 'createSmell', '뚜껑을 열고 [숨 들이쉬기]를 눌러요. 통의 거리를 바꾸고, [오래 계속 맡기]도 해요.'),
   'sim-se-drum': seSim(3, 'createDrum', '북채를 위로 끌었다 놓아 북을 쳐요. 북을 위아래로 끌어 거리도 바꿔요. 두 가지 넘게 해 봐요.'),
   'sim-se-hear': seSim(3, 'createHear', '[소리 내기]를 누르고, 귀마개를 바깥귀길에 끌어 끼운 뒤 다시 소리를 내 비교해요.'),
   'sim-se-spin': seSim(3, 'createSpin', '머리를 손가락으로 빙글 돌려요. 돌기 시작할 때, 한참 돌 때, [의자 멈추기]를 누른 바로 뒤에 [지금 모습 기록]을 눌러요.'),
