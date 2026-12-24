@@ -43,7 +43,7 @@ concept3('sc-look','#lkCv',function(c,s,t,u){
   T3(c,'완두',560,66,'#fff',46,'center',900);
   K.plant(c,200,650,500,t);K.plant(c,940,650,460,t+2);
   K.pod(c,560,250,520,['Y','Y','Y','Y','Y','Y','Y'],{name:true});
-  if(s>=2){arrow(c,560,320,560,430,'#ffd60a',12);K.pod(c,560,530,520,['Y','Y','G','Y','Y','G','Y'],{name:true})}
+  if(s>=2)K.pod(c,560,500,520,['G','G','G','G','G','G','G'],{name:true});
   if(s>=3)note(c,'특징은 어떻게 전달될까?',650);
 });
 /* 형질 · 대립형질: 일곱 가지 */
