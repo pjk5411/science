@@ -3,7 +3,7 @@
    SR6.createCluster : 관측 원을 별 무리에 끌어 놓고 [살펴보기] — 모양·별의 수·색·나이
    과학 약속
    - 기체가 빛을 내려면 아주 뜨거운 별의 강한 빛(주로 눈에 안 보이는 자외선)이 필요하다. 덜 뜨거운 별로는 거의 빛나지 않는다.
-   - 티끌은 스스로 빛을 내지 않는다. 곁의 별빛을 되비추면 밝게(별빛과 비슷한 색, 푸른빛이 더 잘 흩어짐), 뒤의 별빛을 막으면 어둡게 보인다.
+   - 티끌은 스스로 빛을 내지 않는다. 곁의 별빛을 튕겨 내면 밝게(별빛과 비슷한 색, 푸른빛이 더 잘 흩어짐), 뒤의 별빛을 막으면 어둡게 보인다.
    - 실제 성간 구름에는 기체와 티끌이 섞여 있다. 「기체가 많은 구름」과 「티끌이 빽빽한 구름」으로 나눈 것은 단순 모형이다.
    - 별 무리의 별 수·나이·색은 대략값과 경향이다. 그림 속 점의 수는 실제 별의 수가 아니다.
    - 버튼을 누르기 전에는 결과를 그리지 않는다.
@@ -15,7 +15,7 @@
   function arrow(c, x1, y1, x2, y2, col, w) { var a = Math.atan2(y2 - y1, x2 - x1), h = w * 2.6; ln(c, x1, y1, x2 - Math.cos(a) * h * .8, y2 - Math.sin(a) * h * .8, col, w); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - Math.cos(a - .45) * h, y2 - Math.sin(a - .45) * h); c.lineTo(x2 - Math.cos(a + .45) * h, y2 - Math.sin(a + .45) * h); c.fill(); }
   function moving(c, x1, y1, x2, y2, col, t) { for (var i = 0; i < 3; i++) { var u = (t * .35 + i / 3) % 1; disc(c, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, 6, col); } }
 
-  /* ---------- 구름 그림: kind = 'emit'(붉게 스스로) · 'refl'(되비춤) · 'dark'(가림) · 'gray'(모형) ---------- */
+  /* ---------- 구름 그림: kind = 'emit'(붉게 스스로) · 'refl'(튕김) · 'dark'(가림) · 'gray'(모형) ---------- */
   var CACHE = {};
   function cloudImg(kind, seed, tint) {
     var k = kind + seed + (tint || '');
@@ -49,7 +49,7 @@
     }
     function words(j) {
       var st = S.temp === 'hot' ? '뜨거운 별' : '덜 뜨거운 별', where = j.behind ? '구름 뒤' : j.near ? '구름 곁' : '구름에서 멀리', cl = S.cloud === 'gas' ? '기체 구름' : '티끌 구름';
-      var res = { emit: '구름이 <b>스스로</b> 붉게 빛남', refl: '<b>별빛을 되비춰</b> 뿌옇게 밝음', dark: '<b>뒤의 별빛을 가려</b> 검게 보임', none: '거의 빛나지 않음' }[j.r];
+      var res = { emit: '구름이 <b>스스로</b> 붉게 빛남', refl: '<b>별빛을 튕겨 내</b> 뿌옇게 밝음', dark: '<b>뒤의 별빛을 가려</b> 검게 보임', none: '거의 빛나지 않음' }[j.r];
       return '<b style="color:#d97706">' + cl + ' · ' + st + ' · ' + where + '</b> → ' + res;
     }
     function look(c) { /* 망원경에 보이는 모습 */
@@ -105,7 +105,7 @@
             box(c, 24, 500, 300, 96, 12, 'rgba(5,10,18,.92)', '#ff7a8a', 2); T(c, '구름이 낸 빛', 174, 540, '#ff9aa8', 28, 'center', 900); T(c, '(붉은빛)', 174, 580, '#ff9aa8', 24, 'center', 800);
             box(c, 430, 500, 290, 96, 12, 'rgba(5,10,18,.92)', '#c9a8ff', 2); T(c, '별의 강한 빛', 575, 540, '#d9c4ff', 28, 'center', 900); T(c, '(눈에 안 보임)', 575, 580, '#d9c4ff', 24, 'center', 800); }
           else if (j.r === 'refl') { cloud(c, CX, CY, 118, 'refl', 7, S.temp === 'hot' ? '' : 'warm'); arrow(c, S.x - ux * 30, S.y - uy * 30, hx, hy, col, 6); moving(c, S.x - ux * 30, S.y - uy * 30, hx, hy, '#fff', S.t); arrow(c, CX, CY + 108, CX, 605, col, 6); moving(c, CX, CY + 108, CX, 600, '#fff', S.t);
-            box(c, 24, 510, 300, 76, 12, 'rgba(5,10,18,.92)', col, 2); T(c, '되비친 별빛', 174, 558, col, 28, 'center', 900); }
+            box(c, 24, 510, 300, 76, 12, 'rgba(5,10,18,.92)', col, 2); T(c, '튕겨 나온 별빛', 174, 558, col, 28, 'center', 900); }
           else if (j.r === 'dark') { for (i = -1; i < 2; i++) { arrow(c, CX + i * 62, 66, CX + i * 62, CY - 86, '#fff2c0', 6); c.fillStyle = '#ff6b6b'; T(c, '✕', CX + i * 62, CY - 52, '#ff6b6b', 34, 'center', 900); } box(c, 24, 510, 330, 76, 12, 'rgba(5,10,18,.92)', '#ff9a8a', 2); T(c, '뒤의 별빛이 막혀요', 189, 558, '#ffb4a8', 28, 'center', 900, 310); }
           else { arrow(c, CX, 66, CX, 604, 'rgba(255,242,192,.75)', 5); box(c, 24, 510, 330, 76, 12, 'rgba(5,10,18,.92)', '#8ea6c4', 2); T(c, '빛이 대부분 지나가요', 189, 558, '#cfe0ff', 28, 'center', 900, 310); }
         }
