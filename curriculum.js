@@ -451,6 +451,7 @@ export const UNITS = [
       { id: 'sense-3', n: 3, title: '청각과 평형감각을 담당하는 귀', std: ['9과20-01'], page: 'lesson3.html' },
       { id: 'sense-4', n: 4, title: '미각과 후각(혀와 코)', std: ['9과20-01'], page: 'lesson4.html' },
       { id: 'sense-5', n: 5, title: '피부감각', std: ['9과20-01'], page: 'lesson5.html' },
+      { id: 'sense-6', n: 6, title: '자극을 전달하는 신경계 (1)', std: ['9과20-02'], page: 'lesson6.html' },
     ],
   },
   {

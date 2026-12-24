@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261225q1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261226a1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1278,6 +1278,9 @@ export const SIMS = {
   'sim-se-juice': seSim(4, 'createJuice', '컵을 입으로 끌어 마시고 어느 주스인지 골라요. 코막개를 코에 끼우고 또 해요.'),
   'sim-se-tongue': seSim(4, 'createTongue', '각설탕과 주스를 혀 위로 끌어요. 거즈로 침을 닦은 뒤에도 올려 비교해요.'),
   'sim-se-smell': seSim(4, 'createSmell', '뚜껑을 열고 [숨 들이쉬기]를 눌러요. 통의 거리를 바꾸고, [오래 계속 맡기]도 해요.'),
+  'sim-se-cell': seSim(6, 'createCell', '돋보기를 ㉠ ㉡ ㉢에 끌어 살펴보고, [신호 보내기]를 눌러 지나가는 차례를 봐요.'),
+  'sim-se-chain': seSim(6, 'createChain', '뉴런 세 개를 자리에 끌어 놓고 [눈에 자극 주기]를 눌러요. 놓인 뉴런을 누르면 뒤집혀요.'),
+  'sim-se-domino': seSim(6, 'createDomino', '[자극 주기]를 눌러요. 넘어진 채로 또 눌러 보고, 다시 세워 도미노를 빼거나 반대쪽을 건드려 봐요.'),
   'sim-se-stim': seSim(5, 'createStim', '위의 물건을 피부 위로 끌어다 놓고 어느 곳(가~마)이 밝아지는지 봐요. 세 가지 넘게 해요.'),
   'sim-se-two': seSim(5, 'createTwo', '자 위의 면봉을 끌어 1·2·3 cm로 맞추고, 손의 점선 동그라미를 눌러 대 봐요. 네 가지 넘게 해요.'),
   'sim-se-water': seSim(5, 'createWater', '손 ㉠은 20 ℃, 손 ㉡은 40 ℃ 물에 끌어 넣었다가 두 손을 30 ℃ 물로 옮겨요.'),
