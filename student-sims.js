@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261225n4';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261225q1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1278,6 +1278,9 @@ export const SIMS = {
   'sim-se-juice': seSim(4, 'createJuice', '컵을 입으로 끌어 마시고 어느 주스인지 골라요. 코막개를 코에 끼우고 또 해요.'),
   'sim-se-tongue': seSim(4, 'createTongue', '각설탕과 주스를 혀 위로 끌어요. 거즈로 침을 닦은 뒤에도 올려 비교해요.'),
   'sim-se-smell': seSim(4, 'createSmell', '뚜껑을 열고 [숨 들이쉬기]를 눌러요. 통의 거리를 바꾸고, [오래 계속 맡기]도 해요.'),
+  'sim-se-stim': seSim(5, 'createStim', '위의 물건을 피부 위로 끌어다 놓고 어느 곳(가~마)이 밝아지는지 봐요. 세 가지 넘게 해요.'),
+  'sim-se-two': seSim(5, 'createTwo', '자 위의 면봉을 끌어 1·2·3 cm로 맞추고, 손의 점선 동그라미를 눌러 대 봐요. 네 가지 넘게 해요.'),
+  'sim-se-water': seSim(5, 'createWater', '손 ㉠은 20 ℃, 손 ㉡은 40 ℃ 물에 끌어 넣었다가 두 손을 30 ℃ 물로 옮겨요.'),
   'sim-se-drum': seSim(3, 'createDrum', '북채를 위로 끌었다 놓아 북을 쳐요. 북을 위아래로 끌어 거리도 바꿔요. 두 가지 넘게 해 봐요.'),
   'sim-se-hear': seSim(3, 'createHear', '[소리 내기]를 누르고, 귀마개를 바깥귀길에 끌어 끼운 뒤 다시 소리를 내 비교해요.'),
   'sim-se-spin': seSim(3, 'createSpin', '머리를 손가락으로 빙글 돌려요. 돌기 시작할 때, 한참 돌 때, [의자 멈추기]를 누른 바로 뒤에 [지금 모습 기록]을 눌러요.'),
