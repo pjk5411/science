@@ -89,7 +89,7 @@ _reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in _na
     (SRC / 'games-head.js').read_text(encoding='utf-8') + '\n'.join(f.read_text(encoding='utf-8') for f in _G) + '\n' + _reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 # ---------- 차시 목록 ----------
-DESC = {1: '불을 끈 방, 사라지는 고양이 실험, 눈의 구조, 물체를 끌어 빛의 길 보기, 물체를 보는 과정, 황반과 맹점, 고양이를 끌어 상이 맺히는 곳 찾기 · 게임 망막 과녁(손맛 조준) · 서술 보는 과정 · 도전 두 눈 · 정리 카드'}
+DESC = {1: '불을 끈 방, 사라지는 고양이 실험, 눈의 구조, 물체를 끌어 빛의 길 보기, 물체를 보는 과정, 황반과 맹점, 고양이를 끌어 상이 맺히는 곳 찾기 · 게임 망막 과녁(손맛 조준) · 서술 보는 과정 · 도전 두 눈 · 정리 카드', 2: '눈이 부신 순간, 손전등을 끌어 동공 사진 찍기, 주변 밝기와 홍채·동공, 꽃을 끌고 수정체 두께를 맞춰 또렷하게, 거리와 수정체 · 게임 눈 조절 확신 걸기 · 서술 밝은 곳에 나올 때 · 도전 먼 산과 책 · 정리 카드'}
 cards = ''
 for f in sorted((R / 'g3' / 'sense' / 'src').glob('lesson*.meta.json'), key=lambda f: int(re.search(r'lesson(\d+)', f.name).group(1))):
     mm = json.loads(f.read_text(encoding='utf-8'))

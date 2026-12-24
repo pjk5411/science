@@ -447,6 +447,7 @@ export const UNITS = [
     // 10차시 구성(2026-12-24 정함). 차시를 만들 때마다 차례로 더해요
     lessons: [
       { id: 'sense-1', n: 1, title: '눈의 구조와 보는 과정', std: ['9과20-01'], page: 'lesson1.html' },
+      { id: 'sense-2', n: 2, title: '밝기·거리에 따른 눈의 변화', std: ['9과20-01'], page: 'lesson2.html' },
     ],
   },
   {

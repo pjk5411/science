@@ -77,6 +77,9 @@
   }
   function eyeSide(c, cx, cy, R, o) {
     o = o || {}; var ns = o.ns || 1, G = geo(R, ns), k = R / 220, hi = o.hi || {};
+    /* o.lz(0~1): 수정체 두께(0 얇음 · 1 두꺼움). 주지 않으면 1차시 그림 그대로. 두꺼워지면 지름이 조금 줄고 섬모체 고리가 좁아지며 가는 끈이 느슨해진다 */
+    var lz = o.lz, has = lz != null, lf = has ? .095 + .085 * lz : .14, lb = has ? .14 + .12 * lz : .21, hh = has ? .375 - .045 * lz : .36, cs = has ? .05 * lz : 0;
+    function lensPath(x) { var q = hh / .36; c.beginPath(); c.moveTo(x, -hh * R); c.bezierCurveTo(x - lf * R, -.25 * q * R, x - lf * R, .25 * q * R, x, hh * R); c.bezierCurveTo(x + lb * R, .26 * q * R, x + lb * R, -.26 * q * R, x, -hh * R); c.closePath(); }
     var da = Math.atan2(G.disc[1], G.disc[0]);
     c.save(); c.translate(cx, cy); c.lineCap = 'round'; c.lineJoin = 'round';
     /* 시각신경 (눈알 뒤에서 나감) */
@@ -102,19 +105,23 @@
     /* 섬모체와 가는 끈 */
     [-1, 1].forEach(function (s) {
       c.strokeStyle = 'rgba(235,225,200,.75)'; c.lineWidth = 1.3 * k;
-      for (var i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-.63 * R + i * .016 * R, s * (.56 - i * .012) * R); c.lineTo(G.lensX - .03 * R + i * .02 * R, s * .355 * R); c.stroke(); }
-      c.beginPath(); c.moveTo(ex + .04 * R, s * (ey - .02 * R)); c.quadraticCurveTo(-.55 * R, s * .72 * R, -.5 * R, s * .66 * R); c.quadraticCurveTo(-.56 * R, s * .54 * R, -.68 * R, s * .53 * R); c.closePath(); c.fillStyle = '#8c4f45'; c.fill();
+      for (var i = 0; i < 5; i++) { var fx0 = -.63 * R + i * .016 * R, fy0 = s * (.56 - i * .012 - cs) * R, fx1 = G.lensX - .03 * R + i * .02 * R, fy1 = s * (hh - .005) * R; c.beginPath(); c.moveTo(fx0, fy0); if (cs) c.quadraticCurveTo((fx0 + fx1) / 2 + cs * .9 * R, (fy0 + fy1) / 2, fx1, fy1); else c.lineTo(fx1, fy1); c.stroke(); }
+      c.beginPath(); c.moveTo(ex + .04 * R, s * (ey - .02 * R)); c.quadraticCurveTo(-.55 * R, s * .72 * R, -.5 * R, s * (.66 - cs * .6) * R); c.quadraticCurveTo(-.56 * R, s * (.54 - cs) * R, -.68 * R, s * (.53 - cs) * R); c.closePath(); c.fillStyle = '#8c4f45'; c.fill();
     });
     /* 홍채 (가운데 빈 곳 = 동공) */
     var ph = o.pupil || .17;
+    function irisDraw() {
     [-1, 1].forEach(function (s) {
       c.beginPath(); c.moveTo(ex + .03 * R, s * (ey - .03 * R)); c.quadraticCurveTo(-.8 * R, s * .36 * R, G.irisX - .045 * R, s * ph * R); c.quadraticCurveTo(G.irisX + .005 * R, s * (ph - .015) * R, G.irisX + .008 * R, s * (ph + .02) * R); c.quadraticCurveTo(-.7 * R, s * .38 * R, -.69 * R, s * .53 * R); c.closePath();
       c.fillStyle = lg(c, 0, s * ph * R, 0, s * .5 * R, [[0, '#8a5526'], [1, '#5a3315']]); c.fill(); c.strokeStyle = '#c99560'; c.lineWidth = 1.5 * k; c.stroke();
     });
+    }
+    irisDraw();
     /* 수정체 (앞이 덜 볼록한 볼록 렌즈 모양) */
     var lx = G.lensX;
-    c.beginPath(); c.moveTo(lx, -.36 * R); c.bezierCurveTo(lx - .14 * R, -.25 * R, lx - .14 * R, .25 * R, lx, .36 * R); c.bezierCurveTo(lx + .21 * R, .26 * R, lx + .21 * R, -.26 * R, lx, -.36 * R); c.closePath();
+    lensPath(lx);
     c.fillStyle = rg(c, lx - .02 * R, -.1 * R, 4, .42 * R, [[0, 'rgba(255,252,225,.96)'], [1, 'rgba(206,226,214,.85)']]); c.fill(); c.strokeStyle = '#f4f8dc'; c.lineWidth = 2 * k; c.stroke();
+    if (has) irisDraw();   /* 홍채는 수정체 앞에 있다 */
     /* 황반(오목한 곳) · 맹점(시각신경이 나가는 곳) */
     var Rr = G.Rr;
     c.strokeStyle = '#f3c62c'; c.lineWidth = .055 * R; c.beginPath(); c.arc(0, 0, Rr, -.08, .08); c.stroke();
@@ -125,7 +132,7 @@
     if (hi.cornea) { c.beginPath(); c.moveTo(ex, -ey); c.bezierCurveTo(-1.16 * R, -.4 * R, -1.16 * R, .4 * R, ex, ey); glowStroke(); }
     if (hi.iris) [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(ex + .03 * R, s * (ey - .03 * R)); c.quadraticCurveTo(-.8 * R, s * .36 * R, G.irisX - .045 * R, s * ph * R); glowStroke(); });
     if (hi.pupil) { c.beginPath(); c.ellipse(G.irisX - .03 * R, 0, .045 * R, ph * R, 0, 0, TAU); glowStroke(); }
-    if (hi.lens) { c.beginPath(); c.moveTo(lx, -.36 * R); c.bezierCurveTo(lx - .14 * R, -.25 * R, lx - .14 * R, .25 * R, lx, .36 * R); c.bezierCurveTo(lx + .21 * R, .26 * R, lx + .21 * R, -.26 * R, lx, -.36 * R); glowStroke(); }
+    if (hi.lens) { lensPath(lx); glowStroke(); }
     if (hi.retina) { c.beginPath(); c.arc(0, 0, Rr, -2.3, 2.3); glowStroke(); }
     if (hi.fovea) { c.beginPath(); c.arc(Rr, 0, .1 * R, 0, TAU); glowStroke(); }
     if (hi.disc) { c.beginPath(); c.arc(G.disc[0], G.disc[1], .11 * R, 0, TAU); glowStroke(); }
