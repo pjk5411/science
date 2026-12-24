@@ -1244,7 +1244,7 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225d1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225e1';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1263,6 +1263,9 @@ export const SIMS = {
   'sim-mv-tube': mvSim(3, 'createTube', '손잡이로 관 속 공기의 양을 정하고 [동시에 떨어뜨리기]를 눌러요. 100 %와 0 %를 모두 해 봐요.'),
   'sim-mv-drop': mvSim(3, 'createDrop', '시간 손잡이를 1초에 맞추고 노란 선을 공의 가운데에 맞춘 뒤 [기록하기]를 눌러요. 네 번 넘게 해요.'),
   'sim-mv-plot3': mvSim(3, 'createPlot', '표의 거리를 빼서 1초 동안 이동한 거리를 구하고, 노란 점을 끈 뒤 [확인하기]를 눌러요. 두 공 모두 해요.'),
+  'sim-mv-push': mvSim(4, 'createPush', '상자 수를 고르고 밀차를 오른쪽으로 끈 뒤 [기록하기]를 눌러요. 세 번 넘게 해요.'),
+  'sim-mv-claw': mvSim(4, 'createClaw', '집게를 위로, 옆으로 끌고 [10초 동안 가만히 들고 있기]도 눌러요.'),
+  'sim-mv-pile': mvSim(4, 'createPile', '추를 위로 끌고 [추 놓기]를 눌러요. 무게와 높이를 바꿔 세 번 넘게 해요.'),
   'sim-sr-balloon': srSim(7, 'createBalloon', '손잡이를 끌어 풍선 크기를 정하고 [거리 재기]를 눌러요. 기준 딱지 두 개를 두 크기에서 재요.'),
   'sim-sr-view': srSim(7, 'createView', '은하를 눌러 볼 곳을 정하고 시간 손잡이를 끈 뒤 [기록하기]를 눌러요. 세 곳 넘게 해요.'),
   'sim-sr-mission': srSim(8,'createMission','임무 카드를 끌어 알맞은 그림에 올리고 [보내기]를 눌러요.'),
