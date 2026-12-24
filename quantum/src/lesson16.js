@@ -1,4 +1,4 @@
-/* 양자역학 7장 · 양자 암호: 몰래 재면 들킬까? · jaeverse 과학 박재국
+/* 양자역학 16차시 · 양자 암호: 몰래 재면 들킬까? · jaeverse 과학 박재국
    모든 결과는 컴퓨터가 확률대로 뽑은 모의실험이다. 도청자는 「재고 다시 보내기」 모형이다. 실제 암호 장치는 훨씬 복잡하다. */
 var RAD=Math.PI/180;
 note=function(c,s){tx(c,s,W/2,H-16,27,'#8e8e93')};
@@ -59,7 +59,7 @@ function bar(c,x,y,w,h,v,col){box(c,x,y,w,h,'#1c2635',h/2);if(v>0)box(c,x,y,Math
 
 function pc(v){return Math.round(v*100)+'%'}
 
-/* ---- 7장 모형 ---- */
+/* ---- 16차시 모형 ---- */
 function phAng(b,bit){return (b?45:0)+(bit?90:0)}
 function meas(ang,b){return Math.random()<pass(ang,b?45:0)?0:1}
 function bn(b){return b?'×':'＋'}
@@ -144,7 +144,7 @@ lab('sc-qd',{init:function(){return {r0:null,r1:null,log:[]}},
   grab:function(){return false},drag:function(){},
   draw:function(c,S){var both=S.r0!=null&&S.r1!=null;
     if(both)guide(c,'완성! 도청자가 끼면 점수가 75% 아래로 내려가요','도청 없이는 85% 안팎, 도청자가 끼면 68% 안팎','점수가 내려가면 누가 끼었다고 의심할 수 있어요');
-    else guide(c,'두 경우를 모두 재 봐요 ('+((S.r0!=null?1:0)+(S.r1!=null?1:0))+'/2)','5장처럼 얽힌 쌍 6000쌍의 평균 점수를 구해요','점선은 답안지의 한계 75%예요');
+    else guide(c,'두 경우를 모두 재 봐요 ('+((S.r0!=null?1:0)+(S.r1!=null?1:0))+'/2)','14차시처럼 얽힌 쌍 6000쌍의 평균 점수를 구해요','점선은 답안지의 한계 75%예요');
     [['도청 없이',S.r0,'#30D158',232],['도청자가 끼면',S.r1,'#ff9f0a',312]].forEach(function(q){tx(c,q[0],30,q[3]+24,26,'#d2d9e4','left');bar(c,230,q[3],780,34,q[1]==null?0:q[1],q[2]);
       tx(c,q[1]==null?'—':pc(q[1]),1090,q[3]+27,30,q[1]==null?'#636366':'#f5f5f7','right')});
     var lx=230+780*.75;c.setLineDash([8,8]);ln(c,lx,214,lx,356,'#FFD60A',3);c.setLineDash([]);tx(c,'75%',lx,204,24,'#FFD60A');
@@ -179,7 +179,7 @@ var END=[
  function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var k=Math.min(16,Math.floor((t%7)*3)),bad=[2,7,8,13];tx(c,'달라진 광자 (빨간 칸)',236,48,26,'#f5f5f7');
    for(var i=0;i<16;i++){var x=24+i*27,on=i<k;if(!on)box(c,x,90,24,24,'#18233a',4);else if(bad.indexOf(i)>=0)sqx(c,x,90,24,'#c0392b');else box(c,x,90,24,24,'#1d4a2a',4)}
    tx(c,k>=16?'약 4분의 1':'',236,200,40,'#FFD60A')},
- function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var f=Math.min(1,(t%6)/2.5);tx(c,'5장의 점수',236,44,26,'#f5f5f7');
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var f=Math.min(1,(t%6)/2.5);tx(c,'14차시의 점수',236,44,26,'#f5f5f7');
    tx(c,'도청 없음',24,100,22,'#d2d9e4','left');bar(c,150,82,300,24,.854*f,'#30D158');tx(c,'도청자',24,160,22,'#d2d9e4','left');bar(c,150,142,300,24,.68*f,'#ff9f0a');
    var lx=150+300*.75;c.setLineDash([6,6]);ln(c,lx,70,lx,180,'#FFD60A',3);c.setLineDash([]);tx(c,'75%',lx,62,20,'#FFD60A');
    tx(c,f>=1?'75% 아래면 의심해요':'',236,240,28,'#FFD60A')},

@@ -1,4 +1,4 @@
-/* 양자역학 2장 · 빛과 편광 · jaeverse 과학 박재국
+/* 양자역학 10차시 · 빛과 편광 · jaeverse 과학 박재국
    화살표는 흔들림(전기장) 방향을 나타낸 모형. 숫자는 이상적인 편광판 기준. */
 var RAD=Math.PI/180;
 function ln(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}

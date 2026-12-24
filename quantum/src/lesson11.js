@@ -1,4 +1,4 @@
-/* 양자역학 3장 · 중첩 · jaeverse 과학 박재국
+/* 양자역학 11차시 · 중첩 · jaeverse 과학 박재국
    광자 속 화살표는 마주 본 흔들림 방향 모형. 개수는 이상적인 편광판의 확률로 뽑는다. */
 var RAD=Math.PI/180;
 note=function(c,s){tx(c,s,W/2,H-16,27,'#8e8e93')};
@@ -196,7 +196,7 @@ lab('sc-qn',{init:function(){return {T:[-1,-1],g:null,msg:''}},
     note(c,'「세로 아니면 가로」 모형만 확인한 거예요 · 다른 숨은 설명은 다음 장')},
   done:function(S){return S.T.every(function(v){return v>=2})}});
 
-/* 3장 새 장면: 화살표를 두 갈래로 (2장의 화살표 그림자 도구를 이어 씀) */
+/* 11차시 새 장면: 화살표를 두 갈래로 (10차시의 화살표 그림자 도구를 이어 씀) */
 function varr(c,x1,y1,x2,y2,col,w){ln(c,x1,y1,x2,y2,col,w);var a=Math.atan2(y2-y1,x2-x1),h=Math.max(10,w*2.3);
   ln(c,x2,y2,x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h,col,w);ln(c,x2,y2,x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h,col,w)}
 /* 세로축(파랑)·가로축(보라) 위에 화살표를 두 성분으로 나눠 그린다. th = 세로에서 기울어진 각 */

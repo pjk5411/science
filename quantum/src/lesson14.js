@@ -1,4 +1,4 @@
-/* 양자역학 5장 · 벨 부등식 · jaeverse 과학 박재국
+/* 양자역학 14차시 · 벨 부등식 · jaeverse 과학 박재국
    광자 쌍의 결과는 양자역학 예측대로 뽑은 모의실험이다. 「답안지」는 쌍마다 미리 정한 답(고전 모형)을 뜻하는 모형이다.
    상태: 같은 편광으로 얽힌 쌍 (|HH⟩+|VV⟩)/√2, 이상적인 판. A 설정 0°·45°, B 설정 22.5°·67.5° 에서의 값이다. */
 var RAD=Math.PI/180;
@@ -56,7 +56,7 @@ function tally(c,S,only,lab2){var R=S.run,y=440,v=function(k){return R?R[k]+' / 
 function rows(c,list,y0){list.slice(-4).forEach(function(s,i){var y=y0+i*48;box(c,20,y,1080,42,'#111a26',10);tx(c,s,36,y+30,29,'#f5f5f7','left')})}
 function busy(S){return S.run&&!S.run.done}
 
-/* ---- 5장 공통: 설정 · 답안지 · 조건 ---- */
+/* ---- 14차시 공통: 설정 · 답안지 · 조건 ---- */
 var SA=[0,45],SB=[22.5,67.5],NM=['A 0°','A 45°','B 22.5°','B 67.5°'];
 var TG=[[1,0],[1,1]]; /* 조건: A0B0 같다, A0B1 다르다, A1B0 같다, A1B1 같다 */
 function hitsOf(c){var h=0;for(var i=0;i<2;i++)for(var j=0;j<2;j++){var same=c[i]===c[2+j];if(same===!!TG[i][j])h++}return h}
@@ -286,7 +286,7 @@ function eqLab(id,EQ,o){var oy=o.oy,st=o.st,oh=o.oh;
     done:function(S){return S.k>=EQ.length}})}
 function lines(c,s,cx,y,h,maxW){var L=s.split('|');if(L.length===1)fitTx(c,L[0],cx,y+h/2+11,maxW,31);else L.forEach(function(t,i){fitTx(c,t,cx,y+h/2+(i?22:-8),maxW,26,i?'#d2d9e4':'#f5f5f7')})}
 var AS=[['국소성','멀리 있는 쪽의 판 선택이|이쪽 결과를 바꾸지 않는다'],['미리 정해짐','재기 전에 이미|답(답안지)이 정해져 있다'],['자유 선택','판 각도는 답안지와|상관없이 고를 수 있다']];
-eqLab('sc-qw',[{y:352,head:'깨졌다는 것은',o:['세 가정을 함께 지키는 답안지 모형은 안 된다|(어느 가정이 틀렸는지는 아직 열린 문제)','광자가 빛보다 빠른 신호를 보냈다는 뜻','세상이 비현실적이라는 뜻'],a:0,h:'4장에서 A 판을 돌렸을 때 B 쪽 통계가 달라졌나요?'}],
+eqLab('sc-qw',[{y:352,head:'깨졌다는 것은',o:['세 가정을 함께 지키는 답안지 모형은 안 된다|(어느 가정이 틀렸는지는 아직 열린 문제)','광자가 빛보다 빠른 신호를 보냈다는 뜻','세상이 비현실적이라는 뜻'],a:0,h:'13차시에서 A 판을 돌렸을 때 B 쪽 통계가 달라졌나요?'}],
   {oy:530,st:78,oh:70,sx:280,sw:810,ox:90,
    guide:function(c,S,done){if(done)guide(c,'완성! 가정 세 개의 묶음이 안 맞는다는 뜻','신호가 오갔다는 뜻도, 세상이 비현실적이라는 뜻도 아니에요','어느 가정이 틀렸는지는 아직 열린 문제예요');else guide(c,'알맞은 카드를 빈칸으로 끌어 올려요',S.msg||'벨 부등식은 아래 세 가정을 함께 쓴 모형의 한계예요','수학적 가정과 물리적 해석은 따로 생각해요')},
    pre:function(c){AS.forEach(function(a,i){var x=20+i*365;box(c,x,176,350,162,'#111a26',16);ring0(c,x,176,350,162,'#FFD60A');tx(c,(i+1)+' '+a[0],x+175,214,30,'#FFD60A');var L=a[1].split('|');L.forEach(function(t,j){fitTx(c,t,x+175,256+j*38,320,26,'#d2d9e4')})})}});

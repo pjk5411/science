@@ -1,7 +1,7 @@
-# 3장 · 중첩: 그냥 모르는 걸까? · jaeverse 과학 박재국  (build_quantum.py 가 불러 씀)
-CAPS['3'] = {'c': '흔들기 → 카메라 → 열기', 'w': '걷기 → 방향 돌리기', 'a': '광자 끌어 보내기', 'm': '손잡이 끌기', 't': '판 돌리기',
+# 11차시 · 중첩: 그냥 모르는 걸까? · jaeverse 과학 박재국  (build_quantum.py 가 불러 씀)
+CAPS['11'] = {'c': '흔들기 → 카메라 → 열기', 'w': '걷기 → 방향 돌리기', 'a': '광자 끌어 보내기', 'm': '손잡이 끌기', 't': '판 돌리기',
              'n': '도구 끌어 시험', 'r': '켜고 → 판 끼우기', 'g': '1분 기록', 'e': '카드 끌어 넣기'}
-WHY = {'c': '2장의 궁금증: 광자도 미리 정해져 있었을까?',
+WHY = {'c': '10차시의 궁금증: 광자도 미리 정해져 있었을까?',
        'w': '45°를 이해하려면 「비스듬한 방향」부터! (비유)',
        'a': '이제 45°로 흔들리는 광자를 재 봐요.',
        'm': '절반이네? 진짜 반반으로 섞은 것과 비교해요.',
@@ -11,7 +11,7 @@ WHY = {'c': '2장의 궁금증: 광자도 미리 정해져 있었을까?',
        'g': '배운 것을 써서 상자의 정체를 알아내요.',
        'e': '마지막으로 내 말로 설명해요.'}
 
-# 확인 문제 한 쪽 (heat 1차시 「문제로 확인하기」와 같은 틀 · 학생 기기로 보내는 문제는 quantum/quantum-3.items.js)
+# 확인 문제 한 쪽 (heat 1차시 「문제로 확인하기」와 같은 틀 · 학생 기기로 보내는 문제는 quantum/quantum-11.items.js)
 def qq(sid, push, short, h1, opts, a, expl, script, last=False):
     rows = ''.join(f'<div class="opt">{t}' + ('<span class="hl qa"></span><span class="mark qa">정답</span>' if i == a else '') +
                    f'<span class="lv" style="position:absolute;right:{150 if i == a else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
@@ -28,10 +28,10 @@ def qq(sid, push, short, h1, opts, a, expl, script, last=False):
 </section>'''
 
 SCENES = f'''
-<section class="scene s-black" id="sc-cover" data-title="표지 · 3장 중첩">
+<section class="scene s-black" id="sc-cover" data-title="표지 · 11차시 중첩">
   <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
   <div class="abs" style="left:120px;top:150px;width:1000px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
-    <div class="mid mute">양자역학 · 3장 중첩</div>
+    <div class="mid mute">양자역학 · 11차시 중첩</div>
     <div style="font-size:128px;font-weight:700;letter-spacing:-.03em;line-height:1.14;margin-top:30px">그냥<br>모르는 걸까?</div>
   </div>
   <div class="abs card" style="left:120px;top:760px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
@@ -79,7 +79,7 @@ SCENES = f'''
     [('a0', '0°'), ('a30', '30°'), ('a45', '45°'), ('a60', '60°'), ('a90', '90°'), ('rec', '기록하기')],
     '화살표 하나를 <b>세로·가로 두 방향으로 나눠</b> 볼 수 있어요. 45°에서는 두 성분이 <b>0.71씩</b>, 제곱을 더하면 늘 <b>1</b>이에요.',
     '「더하기」는 두 성분을 이어 붙여 화살표 하나를 만드는 일이에요. 광자를 반으로 나눠 섞는 게 아니에요. 「광자의 절반은 세로, 절반은 가로」는 <b>✕</b>예요. 광자는 쪼개지지 않고, 하나의 화살표를 두 방향으로 나눠 본 것뿐이에요. 제곱의 합이 1이라는 건 통과하거나 막히거나 둘 중 하나는 꼭 일어난다는 뜻이에요.<details><summary>심화 펼치기 (고등학생·교사)</summary>|H⟩는 가로, |V⟩는 세로로 흔들리는 상태예요. |45°⟩ = (|H⟩ + |V⟩)/√2 예요. 왼쪽은 하나의 상태, 오른쪽은 세로·가로 기준에서 본 두 성분이고 1/√2 는 0.71이에요. 135°는 (|H⟩ − |V⟩)/√2 로 부호만 달라요.</details>',
-    '2장의 화살표를 그대로 가져와요. 각도를 바꿔 가며 세로 성분과 가로 성분을 표로 쌓게 해요. 식은 심화 펼치기에서만 보여 주세요.',
+    '10차시의 화살표를 그대로 가져와요. 각도를 바꿔 가며 세로 성분과 가로 성분을 표로 쌓게 해요. 식은 심화 펼치기에서만 보여 주세요.',
     tip=''
   ) + lab('n', '중첩', '45° 광자의 정체는?',
     [],
@@ -149,7 +149,7 @@ SCENES += f'''
   <div class="script">도전 문제는 활동지에 직접 써요. 2~3분 줄게요. 판 각도와 결과, 그리고 친구 생각이 맞다면 어떻게 나와야 하는지까지 쓰게 해요. (예시 답 보기를 누르면 예시가 나와요.)</div>
 </section>'''
 SCENES += f'''
-<section class="scene s-black" id="sc-end" data-title="정리 · 3장">
+<section class="scene s-black" id="sc-end" data-title="정리 · 11차시">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
   <div class="abs" style="left:660px;top:122px;width:1200px;font-size:36px;line-height:1.4;font-weight:700;color:#FFD60A">중첩은 「세로 아니면 가로인데 모르는 것」과 다른, 하나의 상태!</div>
   <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{card(1,'동전 (모르는 것)','이미 정해졌고<br>우리가 모를 뿐')}{card(2,'45° 광자 (중첩)','섞은 것과<br>결과가 달라요')}{card(3,'재기','재면 상태가<br>바뀌어요')}</div>

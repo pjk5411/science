@@ -7,11 +7,11 @@ import re, sys, json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 V = sys.argv[1]
 CH = sys.argv[2] if len(sys.argv) > 2 else '1'
-CHNAME = {'1': '양자역학이 왜 나왔나', '2': '빛과 편광', '3': '중첩', '4': '얽힘', '5': '벨 부등식', '6': '실제 실험', '7': '양자 암호', '8': '재면 어떻게 될까?'}[CH]
-TOTAL = {'1': 15, '2': 13, '3': 16, '4': 13, '5': 14, '6': 11, '7': 7, '8': 7}[CH]
+CHNAME = {'1': '양자역학이 왜 나왔나', '4': '빛은 물결일까, 알갱이일까?', '10': '빛과 편광', '11': '중첩', '12': '재면 어떻게 될까?', '13': '얽힘', '14': '벨 부등식', '15': '실제 실험', '16': '양자 암호'}[CH]
+TOTAL = {'1': 15, '4': 13, '10': 13, '11': 16, '12': 7, '13': 13, '14': 14, '15': 11, '16': 7}[CH]
 # 「② 눌러 보기」 옆 안내: 결과가 열리려면 무엇을 눌러야 하는지
-CAPS = {'3': {'t1': '다섯 각도 기록', 'n1': '세 줄 모두', 'r1': '두 단계 모두'}, '1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '네 개 모두', 'b': '버튼 세 개 모두', 'p': '네 가지 모두', 'a': '전자 세 개 모두', '6a': '세 가지 모두', '6b': '5개 기록 + 비교', '8a': '세 가지 모두'},
-        '2': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다', '7a': '다섯 각도 기록', '8a': '1개·1000개 포함 4번', '9a': '펼치고 3번 보내요'}}
+CAPS = {'11': {'t1': '다섯 각도 기록', 'n1': '세 줄 모두', 'r1': '두 단계 모두'}, '1': {2: '50개까지 던져요', 3: '1개·2개 모두', 'w': '세 개 모두', 4: '1개·2개 모두', 5: '「아주 약하게」 점 5개', 6: '1000개까지', 'e': '세 개 모두', 7: '1000개까지', 8: '네 개 모두', 'b': '버튼 세 개 모두', 'p': '네 가지 모두', 'a': '전자 세 개 모두', '6a': '세 가지 모두', '6b': '5개 기록 + 비교', '8a': '세 가지 모두'},
+        '10': {2: '세 개 모두', 3: '위아래·좌우 모두', 4: '하나 골라요', 5: '하나 골라요', 6: '손잡이로 90°까지', 's': '세 가지 모두', 7: '다섯 각도 모두', 8: '5번 이상', 9: '세 각도 모두', 10: '둘 다', '7a': '다섯 각도 기록', '8a': '1개·1000개 포함 4번', '9a': '펼치고 3번 보내요'}}
 # 「왜 이 실험을 또 하지?」 를 화면 글자로 잇는 한 줄 (1장)
 WHY = {'1': {2: '빛은 알갱이일까, 물결일까? 먼저 확실한 알갱이부터!',
              3: '구슬(알갱이)은 두 곳에 쌓였어요. 물결도 그럴까?',
@@ -202,7 +202,7 @@ SCENES = re.sub('@@N@@', lambda m: str(next(_no)), SCENES)
 
 i0 = BASE.index('<!-- ============ 표지 ============ -->'); i1 = BASE.index('<div id="kw"></div>')
 head = BASE[:i0]; tail = BASE[i1:]
-head = re.sub(r'<title>.*?</title>', f'<title>양자역학 {CH}장 · {"왜 나왔나" if CH == "1" else CHNAME}</title>', head)
+head = re.sub(r'<title>.*?</title>', f'<title>양자역학 {CH}{'장' if CH == '1' else '차시'} · {"왜 나왔나" if CH == "1" else CHNAME}</title>', head)
 head = head.replace('content="heat-1"', f'content="quantum-{CH}"')
 head = re.sub(r'<style id="cvwait">.*?</style>', '', head, flags=re.S)
 head = re.sub(r'<!--\n 열 단원.*?-->', '<!-- quantum/tools/build_quantum.py 가 만든 파일 · jaeverse 과학 박재국 -->', head, flags=re.S)
@@ -213,9 +213,11 @@ a = tail.index('try{\n/* =======================================================
 em = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
 b = tail.index(em) + len(em)
 js = (R / 'quantum/src/lesson1.js').read_text(encoding='utf-8')
-if CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
+if CH in ('4', '5', '6'):  # 1장을 나눈 차시: 1장 그림·모의실험을 그대로 쓰고(없는 장면은 건너뜀) 새 장면을 더함
+    js = js.replace("function lab(id,o){\n  var sc=", "function lab(id,o){\n  if(!document.getElementById(id))return;\n  var sc=", 1) + '\n' + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
+elif CH != '1':  # 1장의 공통 도구(그리기·lab) + 해당 장 그림
     js = js[:js.index('/* 2 · 구슬 */')] + (R / f'quantum/src/lesson{CH}.js').read_text(encoding='utf-8')
-_tf = {'1': 'tipfx.js', '2': 'tipfx2.js', '3': 'tipfx3.js', '4': 'tipfx4.js', '5': 'tipfx5.js', '6': 'tipfx6.js', '7': 'tipfx7.js', '8': 'tipfx8.js'}.get(CH)
+_tf = {'1': 'tipfx.js', '4': 'tipfx.js', '5': 'tipfx.js', '6': 'tipfx.js', **{k: f'tipfx{k}.js' for k in ('10','11','12','13','14','15','16')}}.get(CH)
 if _tf:  # 쉽게 보기 카드 모션(공통 도우미 + 장별)
     js = (R / 'quantum/src/tipcommon.js').read_text(encoding='utf-8') + '\n' + (R / 'quantum/src' / _tf).read_text(encoding='utf-8') + '\n' + js
 tail = tail[:a] + 'try{\n' + js + '\n}catch(e){window.__simErr=String(e&&e.stack||e);console.warn("sim block skipped",e&&e.message)}' + tail[b:]

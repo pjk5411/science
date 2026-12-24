@@ -1,11 +1,11 @@
-# 8장 · 재면 어떻게 될까? 그리고 왜 큰 물체는 안 그럴까? · jaeverse 과학 박재국  (build_quantum.py 가 불러 씀)
-CAPS['8'] = {'a': '판 끌어 넣기 → 방향 돌리기 → 보내기', 'b': '판 장수 고르기', 'c': '알갱이 끌어 놓기 → 보내기', 'd': '물체 고르기'}
-WHY = {'a': '7장의 궁금증: 재는 순간 상태는 어떻게 될까? 판 두 장 사이를 열어 봐요.',
+# 12차시 · 재면 어떻게 될까? 그리고 왜 큰 물체는 안 그럴까? · jaeverse 과학 박재국  (build_quantum.py 가 불러 씀)
+CAPS['12'] = {'a': '판 끌어 넣기 → 방향 돌리기 → 보내기', 'b': '판 장수 고르기', 'c': '알갱이 끌어 놓기 → 보내기', 'd': '물체 고르기'}
+WHY = {'a': '11차시의 궁금증: 재는 순간 상태는 어떻게 될까? 판 두 장 사이를 열어 봐요.',
        'b': '같은 90°를 나눠 바꾸면 어떨까?',
        'c': '왜 흔적이 남으면 무늬가 사라질까?',
        'd': '그럼 왜 큰 물체에서는 중첩이 안 보일까?'}
 
-# 확인 문제 한 쪽 (학생 기기로 보내는 문제는 quantum/quantum-7.items.js)
+# 확인 문제 한 쪽 (학생 기기로 보내는 문제는 quantum/quantum-16.items.js)
 def qq(sid, push, short, h1, opts, a, expl, script, last=False):
     rows = ''.join(f'<div class="opt">{t}' + ('<span class="hl qa"></span><span class="mark qa">정답</span>' if i == a else '') +
                    f'<span class="lv" style="position:absolute;right:{150 if i == a else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
@@ -22,10 +22,10 @@ def qq(sid, push, short, h1, opts, a, expl, script, last=False):
 </section>'''
 
 SCENES = f'''
-<section class="scene s-black" id="sc-cover" data-title="표지 · 8장 재면 어떻게 될까?">
+<section class="scene s-black" id="sc-cover" data-title="표지 · 12차시 재면 어떻게 될까?">
   <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
   <div class="abs" style="left:120px;top:150px;width:1000px;text-shadow:0 4px 24px rgba(0,0,0,.85)">
-    <div class="mid mute">양자역학 · 8장 측정</div>
+    <div class="mid mute">양자역학 · 12차시 측정</div>
     <div style="font-size:120px;font-weight:700;letter-spacing:-.03em;line-height:1.14;margin-top:30px">재면<br>어떻게 될까?</div>
   </div>
   <div class="abs card" style="left:120px;top:760px;width:1680px;padding:28px 48px;background:rgba(18,18,20,.84)">
@@ -33,7 +33,7 @@ SCENES = f'''
     <div class="big" style="margin-top:8px;font-size:50px;color:#FFD60A">세로 판과 가로 판 사이에 판을 하나 더 끼우면 빛이 달라질까?</div>
   </div>
   {COPY}
-  <div class="script">7장 끝에서 이런 궁금증이 남았어요. 광자를 재는 순간 상태는 정확히 어떻게 될까요? 오늘은 편광판 사이에 판을 하나 더 끼워서 알아봐요. 그리고 왜 큰 물체에서는 이런 이상한 성질이 보이지 않는지도 알아봐요. 모든 결과는 컴퓨터 모의실험이에요.</div>
+  <div class="script">11차시 끝에서 이런 궁금증이 남았어요. 광자를 재는 순간 상태는 정확히 어떻게 될까요? 오늘은 편광판 사이에 판을 하나 더 끼워서 알아봐요. 그리고 왜 큰 물체에서는 이런 이상한 성질이 보이지 않는지도 알아봐요. 모든 결과는 컴퓨터 모의실험이에요.</div>
 </section>''' + lab('a', '판 사이에 한 장 끼우기', '세로 판과 가로 판 사이에 판을 끼워 봐요',
     ['판을 끼워도 계속 하나도 못 지나간다', '판을 끼우면 지나가는 광자가 생긴다', '판을 끼우면 모두 지나간다'],
     [('run', '광자 40개 보내기')],
@@ -77,7 +77,7 @@ SCENES = f'''
     last=True
   )
 SCENES += f'''
-<section class="scene s-black" id="sc-end" data-title="정리 · 8장">
+<section class="scene s-black" id="sc-end" data-title="정리 · 12차시">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
   <div class="abs" style="left:660px;top:122px;width:1200px;font-size:36px;line-height:1.4;font-weight:700;color:#FFD60A">재면 상태가 바뀌고, 흔적이 남으면 무늬가 사라져요!</div>
   <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{card(1,'재면 바뀌어요','지나간 광자는<br>판의 방향이 돼요')}{card(2,'흔적과 무늬','길 흔적이 남으면<br>간섭무늬가 사라져요')}{card(3,'열린 문제','재는 일이 정확히 무엇인지는<br>해석이 갈려요')}</div>
