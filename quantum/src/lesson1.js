@@ -261,7 +261,8 @@ pile('sc-q7','#64D2FF','전자');
 /* 8 · 어느 틈 */
 function ddGen(D){var V=Math.sqrt(1-D*D),f=function(u){return env(u)*(1+V*Math.cos(22*u))/2},r=[];for(var i=0;i<1400;i++)r.push([sample(f),Math.random()]);return r}
 lab('sc-q8',{init:function(){return {now:'',on:[],on2:[],off:[],dd:[],D:0,dm:0,ddOn:0,q:0,T:0}},
-  act:function(a,S){S.now=a;S.T=0;if(a==='dd'){S.ddOn=1;S.q=0;S.dd=ddGen(S.D)}else{S[a]=[];S.q=2500}},
+  act:function(a,S){var p=S.now;if(S.q>0&&p&&p!=='dd'){var f=p==='off'?I2:I1;while(S.q>0){S[p].push([sample(f),Math.random()]);S.q--}} /* 다 쌓이기 전에 다음 단추를 눌러도 앞 줄을 마저 채움 */
+    S.now=a;S.T=0;if(a==='dd'){S.ddOn=1;S.q=0;S.dd=ddGen(S.D)}else{S[a]=[];S.q=2500}},
   grab:function(S,x,y){return !!S.ddOn&&x>360&&x<650&&y>560&&y<630},
   drag:function(S,x,y){var d=Math.round(Math.max(0,Math.min(1,(x-390)/240))*20)/20;if(d!==S.D){S.D=d;S.dm++;S.dd=ddGen(d)}},
   draw:function(c,S,t,dt){
