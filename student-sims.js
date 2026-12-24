@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261228a1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261229a1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1268,6 +1268,7 @@ function loadSe(k) {
   return SE_LOAD[k];
 }
 const seSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSe(1) : Promise.resolve()).then(() => loadSe(k)).then(() => window['SE' + k]));
+const seSe9 = (make, hint) => rxSim(9, make, hint, () => loadSe(1).then(() => loadSe(7)).then(() => loadSe(9)).then(() => window.SE9));
 
 export const SIMS = {
   'sim-se-blind': seSim(1, 'createBlind', '태블릿은 약 30 cm(폰은 가로로 하고 약 20 cm) 앞에 두고 오른쪽 눈을 가볍게 가려요. 왼쪽 눈으로 숫자를 1부터 보며 고양이가 보이는지 눌러요. 네 번 넘게 해요.'),
@@ -1286,6 +1287,9 @@ export const SIMS = {
   'sim-se-knee': seSim(8, 'createKnee', '고무망치를 (가)나 (나)에 끌어 대고 걸린 시간을 봐요. 두 곳 모두 세 번씩 해요.'),
   'sim-se-way': seSim(8, 'createWay', '위에서 반응을 고르고, 노란 신호를 다음으로 지나갈 곳에 끌어요. 세 가지 모두 해요.'),
   'sim-se-react': seSim(8, 'createSort', '반응 카드를 「의식적 반응」과 「무조건반사」 상자에 끌어 넣어요.'),
+  'sim-se-flow': seSe9('createBlood', '[호르몬 분비]를 누르고, 돋보기를 혈관 세 곳과 세포 세 개에 끌어 놓아요. 다섯 곳 넘게 확인해요.'),
+  'sim-se-effect': seSe9('createEffect', '몸에서 내분비샘을 누르고 [분비] 단추를 눌러요. 호르몬 네 가지를 모두 해 봐요.'),
+  'sim-se-signal': seSe9('createSignal', '위와 아래의 [보내기]를 눌러 신경과 호르몬의 신호를 비교해요. 두 가지 모두 끝까지 봐요.'),
   'sim-se-stim': seSim(5, 'createStim', '위의 물건을 피부 위로 끌어다 놓고 어느 곳(가~마)이 밝아지는지 봐요. 세 가지 넘게 해요.'),
   'sim-se-two': seSim(5, 'createTwo', '자 위의 면봉을 끌어 1·2·3 cm로 맞추고, 손의 점선 동그라미를 눌러 대 봐요. 네 가지 넘게 해요.'),
   'sim-se-water': seSim(5, 'createWater', '손 ㉠은 20 ℃, 손 ㉡은 40 ℃ 물에 끌어 넣었다가 두 손을 30 ℃ 물로 옮겨요.'),

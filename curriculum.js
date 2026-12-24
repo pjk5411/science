@@ -454,6 +454,7 @@ export const UNITS = [
       { id: 'sense-6', n: 6, title: '자극을 전달하는 신경계 (1)', std: ['9과20-02'], page: 'lesson6.html' },
       { id: 'sense-7', n: 7, title: '자극을 전달하는 신경계 (2)', std: ['9과20-02'], page: 'lesson7.html' },
       { id: 'sense-8', n: 8, title: '여러 가지 반응', std: ['9과20-02'], page: 'lesson8.html' },
+      { id: 'sense-9', n: 9, title: '호르몬', std: ['9과20-03'], page: 'lesson9.html' },
     ],
   },
   {
