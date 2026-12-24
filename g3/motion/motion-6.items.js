@@ -1,5 +1,5 @@
 // 운동과 에너지 6차시 「중력이 한 일과 에너지」에서 학생 기기로 보내는 활동과 정답 (g3/motion/tools/build_motion.py 가 g3/motion/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225g1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261225h1';
 
 export const LESSON_ID = 'motion-6';
 export const LESSON_TITLE = '운동과 에너지 6차시 · 중력이 한 일과 에너지';

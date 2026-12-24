@@ -1,5 +1,5 @@
 // 운동과 에너지 4차시 「물체에 한 일」에서 학생 기기로 보내는 활동과 정답 (g3/motion/tools/build_motion.py 가 g3/motion/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225g1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261225h1';
 
 export const LESSON_ID = 'motion-4';
 export const LESSON_TITLE = '운동과 에너지 4차시 · 물체에 한 일';

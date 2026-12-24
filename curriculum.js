@@ -425,6 +425,7 @@ export const UNITS = [
       { id: 'motion-4', n: 4, title: '물체에 한 일', std: ['9과19-03'], page: 'lesson4.html' },
       { id: 'motion-5', n: 5, title: '중력에 대해서 한 일과 위치 에너지', std: ['9과19-03'], page: 'lesson5.html' },
       { id: 'motion-6', n: 6, title: '중력이 한 일과 운동 에너지', std: ['9과19-03'], page: 'lesson6.html' },
+      { id: 'motion-7', n: 7, title: '역학적 에너지의 전환과 보존', std: ['9과19-04'], page: 'lesson7.html' },
     ],
   },
   {
