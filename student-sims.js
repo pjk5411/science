@@ -1237,7 +1237,26 @@ function loadSr(k) {
 }
 const srSim = (k, make, hint) => rxSim(k, make, hint, () => (k > 1 ? loadSr(1) : Promise.resolve()).then(() => loadSr(k)).then(() => window['SR' + k]));
 
+/* 3학년 운동과 에너지 (mv<차시>-core.js → window.MV<차시>) · 교사 화면과 같은 core */
+const MV_LOAD = {};
+function loadMv(k) {
+  if (window['MV' + k]) return Promise.resolve();
+  if (!MV_LOAD[k]) {
+    MV_LOAD[k] = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225b1';
+      sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return MV_LOAD[k];
+}
+const mvSim = (k, make, hint) => rxSim(k, make, hint, () => loadMv(k).then(() => window['MV' + k]));
+
 export const SIMS = {
+  'sim-mv-belt': mvSim(1, 'createBelt', '시간 손잡이를 끌고 노란 선을 가방의 앞쪽 끝에 맞춘 뒤 [기록하기]를 눌러요. 네 번 넘게 해요.'),
+  'sim-mv-plot': mvSim(1, 'createPlot', '표를 보고 노란 점을 위아래로 끈 뒤 [확인하기]를 눌러요. 그래프 두 개 넘게 맞혀요.'),
+  'sim-mv-drive': mvSim(1, 'createDrive', '자동차를 잡고 오른쪽으로 끌면 5초 동안 그래프가 그려져요. 고르게, 멈춰 가며 해 봐요.'),
   'sim-sr-balloon': srSim(7, 'createBalloon', '손잡이를 끌어 풍선 크기를 정하고 [거리 재기]를 눌러요. 기준 딱지 두 개를 두 크기에서 재요.'),
   'sim-sr-view': srSim(7, 'createView', '은하를 눌러 볼 곳을 정하고 시간 손잡이를 끈 뒤 [기록하기]를 눌러요. 세 곳 넘게 해요.'),
   'sim-sr-mission': srSim(8,'createMission','임무 카드를 끌어 알맞은 그림에 올리고 [보내기]를 눌러요.'),
