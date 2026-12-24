@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231c1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231d1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1291,6 +1291,10 @@ export const SIMS = {
   'sim-se-sugar': seSe10('createSugar', '[밥 먹기]와 [오래 걷기] 카드를 사람에게 끌어다 놓고, 정상 범위로 돌아올 때까지 지켜봐요. 두 가지 모두 해요.'),
   'sim-se-temp': seSe10('createTemp', '위의 동그라미를 끌어 주위를 춥게, 덥게 바꾸고 [지금 모습 기록]을 눌러요. 두 곳 넘게 해요.'),
   'sim-se-loop': seSe10('createLoop', '카드를 끌어 체온이 높아졌을 때와 낮아졌을 때의 과정을 완성해요.'),
+  'sim-rp-prep': rpSim(4, 'createPrep', '보안경과 장갑을 착용하고, 지금 필요한 것을 그림으로 끌어 현미경 표본을 만들어요.'),
+  'sim-rp-skip': rpSim(4, 'createSkip', '단추를 눌러 한 과정을 빼면 어떻게 보이는지 네 가지 넘게 비교해요.'),
+  'sim-rp-scope': rpSim(4, 'createScope', '표본을 끌어 옮기고 세포를 눌러 어느 단계인지 골라요. 다섯 가지를 모두 찾아요.'),
+  'sim-rp-order': rpSim(4, 'createOrder', '사진 네 장을 분열 순서대로 끌어 놓고 [확인하기]를 눌러요.'),
   'sim-rp-mitosis': rpSim(3, 'createMitosis', '[DNA 복제]와 [분열 시작]을 누른 뒤, 염색체를 가운데 점선에 놓고, 옆으로 끌어 두 가닥을 나누고, 노란 동그라미를 가운데로 끌어요.'),
   'sim-rp-cyto': rpSim(3, 'createCyto', '동물 세포의 노란 동그라미는 안으로, 식물 세포의 노란 동그라미는 바깥으로 끌어요.'),
   'sim-rp-cut': rpSim(1, 'createCut', '칼끝을 ①②③ 동그라미에 끌어다 놓아 자르고 [표에 적기]를 눌러요. 조각 수를 바꿔 두 번 넘게 적어요.'),
