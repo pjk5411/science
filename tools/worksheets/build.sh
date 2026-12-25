@@ -30,3 +30,6 @@ python3 publish.py 5 "마찰력"
 python3 force-6/basic.py
 python3 force-6/render_handwriting.py
 python3 publish.py 6 "부력"
+python3 force-7/basic.py
+python3 force-7/render_handwriting.py
+python3 publish.py 7 "힘과 운동"
