@@ -94,6 +94,11 @@ lab('sc-qk4',{init:function(){return {got:{},at:0}},
 
 /* 1-5 · 가마 = 빛이 갇힌 상자, 금속 상자의 모양 */
 var MD5={m1:[1,1],m2:[2,1],m3:[3,1]};
+/* 빛이 벽에서 반사: 벽을 펼친 좌표에서 곧게 나아간 점을 접어 그린다 */
+function fold(v,L){v=((v%(2*L))+2*L)%(2*L);return v>L?2*L-v:v}
+function bounce(c,x,y,L,t){[[40,60,.62],[250,90,2.35],[90,250,-.9],[270,260,3.9],[180,170,1.9]].forEach(function(r,q){
+  var dx=Math.cos(r[2]),dy=Math.sin(r[2]);c.strokeStyle=BAND[q];c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  for(var i=0;i<=60;i++){var d=t*110-(60-i)*1.8,w=9*Math.sin((60-i)*1.8*(.16+q*.03));var px=x+fold(r[0]+dx*d-dy*w,L),py=y+fold(r[1]+dy*d+dx*w,L);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()})}
 function mirrorBox(c,x,y,s){box(c,x-22,y-22,s+44,s+44,'#aeb6c2',10);box(c,x-8,y-8,s+16,s+16,'#e8edf4',4);box(c,x,y,s,s,'#05070a',0)}
 lab('sc-qk5',{init:function(){return {box:0,mode:null,got:{}}},
   act:function(a,S){if(a==='box'){S.box=1;S.mode=null}else{S.mode=a;S.got[a]=1}},
@@ -108,8 +113,8 @@ lab('sc-qk5',{init:function(){return {box:0,mode:null,got:{}}},
     else if(S.box){
       kiln(c,230,250,'도자기',1,t);tx(c,'가마',230,70,32,WH);
       arr(c,400,280,560,280,WH,7);tx(c,'같은 것',480,250,26,LG);
-      mirrorBox(c,620,150,360);for(var q=0;q<5;q++)path(c,60,function(p){return[635+p*330,190+q*70+14*Math.sin(p*(14+q*3)+t*(3+q))]},BAND[q],4);
-      tx(c,'빛이 갇힌 상자',800,70,32,WH);
+      mirrorBox(c,620,150,360);bounce(c,628,158,344,t);
+      tx(c,'빛이 갇힌 상자',800,70,32,WH);tx(c,'거울 벽에서 계속 반사해요',800,560,28,LG);
       tx(c,'구멍의 빛 = 상자 속 빛의 일부가 새어 나온 것',560,640,30,YE);
       tx(c,'계산하기 쉬운 거울 같은 금속 상자로!',560,700,30,WH)}
     else{kiln(c,560,280,'도자기',1,t);tx(c,'구멍으로 빛이 새어 나와요',560,80,32,WH);tx(c,'「상자 보기」를 눌러요',560,700,30,GR)}
@@ -234,15 +239,15 @@ lab('sc-qk11',{init:function(){return {P:gasInit(),run:0,T:0,hist:[],A:null,acc:
   done:function(S){return S.run&&S.T>9}});
 
 /* 1-12 · 용수철 공: 당긴 만큼 에너지 */
-var SP={x0:400,y:230,max:260};
+var SP={x0:520,y:230,max:230};
 lab('sc-qk12',{init:function(){return {A:0,held:0,rel:0,rec:[],more:0,pend:false}},
   act:function(a,S,t){var last=S.rec.length?S.rec[S.rec.length-1]:.5;S.A=Math.min(1,last+(S.rec.length?.04:0));S.rec.push(S.A);if(S.rec.length>7)S.rec.shift();S.rel=t;S.held=0;S.more++},
   grab:function(S,x,y){return y<380&&x>150&&(S.held=1)},
   drag:function(S,x,y){S.A=Math.max(0,Math.min(1,(x-SP.x0)/SP.max));S.pend=true},
   drop:function(S){S.held=0;S.rel=-1;if(S.pend&&S.A>.08){S.rec.push(S.A);if(S.rec.length>7)S.rec.shift()}S.pend=false},
   draw:function(c,S,t){
-    if(S.rel<0)S.rel=t;var x=SP.x0+SP.max*(S.held?S.A:S.A*Math.cos((t-S.rel)*4)),i;
-    box(c,60,170,24,120,GR,4);c.strokeStyle=LG;c.lineWidth=6;c.beginPath();c.moveTo(84,SP.y);for(i=1;i<=30;i++)c.lineTo(84+(x-46-84)*i/31,SP.y+(i%2?-32:32));c.lineTo(x-46,SP.y);c.stroke();
+    if(S.rel<0)S.rel=t;var x=SP.x0+SP.max*(S.held?S.A:S.A*Math.cos((t-S.rel)*2.4)),i;
+    box(c,60,170,24,120,GR,4);c.strokeStyle=LG;c.lineWidth=6;c.beginPath();c.moveTo(84,SP.y);for(i=1;i<=12;i++)c.lineTo(84+(x-46-84)*i/13,SP.y+(i%2?-32:32));c.lineTo(x-46,SP.y);c.stroke();
     dot(c,x,SP.y,46,OR);ln(c,60,SP.y+54,1060,SP.y+54,'#48484a',4);ln(c,SP.x0,SP.y+54,SP.x0,SP.y+72,GR,3);tx(c,'가운데',SP.x0,SP.y+98,24,GR);
     if(!S.rec.length&&!S.held){arr(c,x+70,SP.y,x+210,SP.y,YE,7);tx(c,'공을 끌어 당겼다 놓아요',560,70,32,YE)}
     else tx(c,'많이 당길수록 에너지가 커요',560,70,30,WH);
@@ -258,10 +263,10 @@ function mixStep(E){var i=Math.floor(Math.random()*6),j=(i+1+Math.floor(Math.ran
 lab('sc-qk13',{init:function(){return {run:0,T:0,E:[2,1.8,1.4,.5,.2,.1],show:[2,1.8,1.4,.5,.2,.1],sum:[0,0,0,0,0,0],n:0,acc:0}},
   act:function(a,S){var z=this.init();for(var k in z)S[k]=z[k];S.run=1},
   draw:function(c,S,t,dt){
-    var i,k;if(S.run&&dt){S.T+=dt;for(k=0;k<Math.ceil(dt*600);k++){mixStep(S.E);for(i=0;i<6;i++)S.sum[i]+=S.E[i];S.n++}S.acc+=dt;if(S.acc>.35){S.acc=0;S.show=S.E.slice()}}
+    var i,k;if(S.run&&dt){S.T+=dt;for(k=0;k<Math.ceil(dt*600);k++){mixStep(S.E);for(i=0;i<6;i++)S.sum[i]+=S.E[i];S.n++}S.acc+=dt;if(!S.tgt||S.acc>.6){S.acc=0;S.tgt=S.E.slice()}var ease=1-Math.exp(-dt*5);for(i=0;i<6;i++)S.show[i]+=(S.tgt[i]-S.show[i])*ease;}
     tx(c,'진동 방식 6개 (왼쪽은 느리게, 오른쪽은 빠르게) · 교육용 모형',560,46,28,LG);
-    for(i=0;i<6;i++){var x=115+i*178,amp=S.run?Math.min(95,48*Math.sqrt(S.show[i])):60,y=215+amp*Math.sin(t*(2+i*1.3));
-      box(c,x-40,62,80,14,GR,4);c.strokeStyle=LG;c.lineWidth=4;c.beginPath();c.moveTo(x,76);for(k=1;k<=16;k++)c.lineTo(x+(k%2?-18:18),76+(y-28-76)*k/17);c.lineTo(x,y-28);c.stroke();dot(c,x,y,30,OR)}
+    for(i=0;i<6;i++){var x=115+i*178,amp=S.run?Math.min(70,42*Math.sqrt(S.show[i])):45,y=225+amp*Math.sin(t*(1.6+i*.6));
+      box(c,x-40,62,80,14,GR,4);c.strokeStyle=LG;c.lineWidth=4;c.beginPath();c.moveTo(x,76);for(k=1;k<=8;k++)c.lineTo(x+(k%2?-18:18),76+(y-28-76)*k/9);c.lineTo(x,y-28);c.stroke();dot(c,x,y,30,OR)}
     pnl(c,40,340,1040,305);tx(c,'에너지: 막대 = 지금 · 흰 선 = 평균',64,376,26,LG,'left');
     tx(c,'느림',115,636,24,GR);tx(c,'빠름',1005,636,24,GR);
     if(S.run){for(i=0;i<6;i++){var x2=115+i*178,h=Math.min(225,S.show[i]*75);box(c,x2-34,610-h,68,h,'#bf5af2',4);var av=S.sum[i]/(S.n||1);ln(c,x2-58,610-Math.min(225,av*75),x2+58,610-Math.min(225,av*75),WH,7)}}
@@ -313,7 +318,7 @@ lab('sc-qk16',{init:function(){return {p1:0,p2:0,p3:0}},
       var by=y+145,k;
       if(i===0){c.drawImage(tile(2,1),70,y+85,110,110);str(c,230,520,by,function(p){return 44*Math.sin(2*Math.PI*p)*Math.cos(t*3)},BL,5);peg(c,230,by);peg(c,520,by)}
       else if(i===1){for(k=0;k<6;k++){var h=55+35*Math.sin(t*(2+k*.7)+k*2);box(c,90+k*70,y+200-h,40,h,'#bf5af2',3)}ln(c,70,y+145,520,y+145,WH,5);tx(c,'평균',530,y+154,24,WH,'left')}
-      else{var x=330+120*Math.cos(t*3);box(c,80,by-35,16,70,GR,4);c.strokeStyle=LG;c.lineWidth=4;c.beginPath();c.moveTo(96,by);for(k=1;k<=18;k++)c.lineTo(96+(x-30-96)*k/19,by+(k%2?-20:20));c.lineTo(x-30,by);c.stroke();dot(c,x,by,30,OR)}
+      else{var x=330+120*Math.cos(t*3);box(c,80,by-35,16,70,GR,4);c.strokeStyle=LG;c.lineWidth=4;c.beginPath();c.moveTo(96,by);for(k=1;k<=10;k++)c.lineTo(96+(x-30-96)*k/11,by+(k%2?-20:20));c.lineTo(x-30,by);c.stroke();dot(c,x,by,30,OR)}
       if(on){tx(c,r[3][0],840,y+125,30,WH);tx(c,r[3][1],840,y+172,30,r[4])}else tx(c,'「'+r[1]+'」을 눌러요',840,y+150,28,GR)});
     if(S.p2&&S.p3){arr(c,620,20+2*245+10,620,20+245+215,YE,9);box(c,640,20+2*245-30,86,40,'#0b1119',8);tx(c,'바탕',683,20+2*245-2,26,YE)}
     note(c,'생각의 흐름을 정리한 것 (실제 역사의 순서가 아니에요)')},
