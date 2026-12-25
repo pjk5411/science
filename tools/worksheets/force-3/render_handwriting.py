@@ -90,7 +90,7 @@ def page_bg(n):
     for y in (110,560,1010): s+=f'<circle cx="26" cy="{y}" r="11" fill="#e3ded0"/><circle cx="27" cy="{y+1}" r="9" fill="#d6d0bf"/>'
     return s
 def foot(n):
-    return (P([(70,1089),(764,1089)],GRY,1,.6)+f'<image href="{SEAL}" x="715" y="1097" height="11" width="{11*254.92/64:.2f}"/>'+T(417,1109,f'- {n} -',12,GRY,'middle'))
+    return (P([(70,1089),(764,1089)],GRY,1,.6)+f'<image href="{SEAL}" x="715" y="1097" height="11" width="{11*254.92/64:.2f}"/>'+T(417,1109,f'- {n} -',12,GRY,'middle')+T(70,1109,'JAEVERSE · 궁금하게 · 이해하게 · 자기 것으로',12,GRY))
 
 class Blanks:
     def __init__(s,full): s.full=full; s.n=0

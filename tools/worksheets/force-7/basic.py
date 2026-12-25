@@ -77,7 +77,7 @@ def toss(ans):
 def ln(n,ans,text): return f'<div class="ln a">{text}</div>' if ans else '<div class="ln"></div>'*n
 def page(ans):
     tag='교사용 · 정답과 풀이' if ans else '복습 학습지'
-    foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
+    foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><span style="font-weight:800;color:#475569;white-space:nowrap">JAEVERSE · 궁금하게 · 이해하게 · 자기 것으로</span><b style="white-space:nowrap">{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
     p1=f"""<section class="page"><header><div><div class="tag">중1 과학 · 힘 7 · {tag}</div><h1>힘과 운동</h1>
 <p>① 힘의 방향에 따라 속력과 운동 방향이 어떻게 변하는지 설명할 수 있다.<br>② 여러 가지 운동을 힘의 방향에 따라 분류할 수 있다.</p></div>
 <div class="right"><div class="name">이름 <span></span></div><div class="qr">{QR}<small>시뮬레이션</small></div></div></header>

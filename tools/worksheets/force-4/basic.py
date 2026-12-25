@@ -80,7 +80,7 @@ def life(ans):
 def fill(ans,v): return f'<b class="r">{v}</b>' if ans else '　　　'
 def page(ans):
     tag='교사용 · 정답과 풀이' if ans else '복습 학습지'
-    foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
+    foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><span style="font-weight:800;color:#475569;white-space:nowrap">JAEVERSE · 궁금하게 · 이해하게 · 자기 것으로</span><b style="white-space:nowrap">{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
     p1=f"""<section class="page"><header><div><div class="tag">중1 과학 · 힘 4 · {tag}</div><h1>탄성력</h1>
 <p>① 탄성력의 뜻과 방향을 설명할 수 있다.<br>② 늘어난 길이와 탄성력의 관계를 설명할 수 있다.</p></div>
 <div class="right"><div class="name">이름 <span></span></div><div class="qr">{QR}<small>시뮬레이션</small></div></div></header>

@@ -88,7 +88,7 @@ def bl(n,w=64,v=''): return f'<span class="bl" style="min-width:{w}px"><i>{n}</i
 def sec(n,t,sub=''): return f'<div class="sec"><b>{n}</b><h2>{t}</h2><hr><span>{sub}</span></div>'
 import base64
 SEAL='data:image/svg+xml;base64,'+base64.b64encode(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','seal-blue-j3.svg'),'rb').read()).decode()
-def foot(p): return f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px;width:auto;display:block"></footer>'
+def foot(p): return f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><span style="font-weight:800;color:#475569;white-space:nowrap">JAEVERSE · 궁금하게 · 이해하게 · 자기 것으로</span><b style="white-space:nowrap">{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px;width:auto;display:block"></footer>'
 def ox(items,ans):
     out=''
     for i,(t,w) in enumerate(items,1):
