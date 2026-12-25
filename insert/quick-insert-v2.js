@@ -988,7 +988,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
 
   /* ---------------------------------------------------------------- 도구 패널에 두 항목 추가 */
   /* A4 학습지가 있는 차시만 (학습지를 만들면 여기에 더한다) */
-  var A4_LESSONS = { '1': '힘의 표현', '2': '힘의 평형', '3': '중력' };   /* 학습지를 만든 힘 차시 */
+  var A4_LESSONS = { '1': '힘의 표현', '2': '힘의 평형', '3': '중력', '4': '탄성력' };   /* 학습지를 만든 힘 차시 */
   var A4_M = location.pathname.match(/\/g1\/force\/lesson(\d+)(\.html)?$/);
   var A4_N = (A4_M && A4_LESSONS[A4_M[1]]) ? A4_M[1] : '';
   var HAS_A4 = !!A4_N;
