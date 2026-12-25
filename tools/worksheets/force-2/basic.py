@@ -20,7 +20,7 @@ def cases(ans):
           ('C',[(4,1,0,RED),(4,-1,0,PUR)],'0','없음','4 − 4'),('D',[(2,1,0,RED),(6,-1,0,PUR)],'4','왼쪽','6 − 2')]
     out=''
     for k,f,n,d,calc in data:
-        a=f'<span class="r">{calc} = {n} N, 방향 : {d}</span>' if ans else '알짜힘 (　　　) N,　방향 (　　　　)'
+        a=f'알짜힘 ( <b class="r">{n}</b> ) N,　방향 ( <b class="r">{d}</b> ) <span class="r" style="font-size:11px">{calc}</span>' if ans else '알짜힘 (　　　) N,　방향 (　　　　)'
         out+=f'<div class="card"><h4>{k}</h4>{svg(240,76,pull(120,42,f))}<p class="ans-line">{a}</p></div>'
     return f'<div class="opt4">{out}</div>'
 def grid(x0,y0,nx,ny,c=20):
@@ -66,6 +66,7 @@ def ox(ans):
         out+=f'<div class="ox"><em>{i}</em><p>{t}{f" <span class=r style=font-size:11px>{w}</span>" if ans else ""}</p>{u}</div>'
     return f'<div class="card">{out}</div>'
 def ln(n,ans,text): return f'<div class="ln a">{text}</div>' if ans else '<div class="ln"></div>'*n
+def fill(ans,v): return f'<b class="r">{v}</b>' if ans else '　　　'
 def page(ans):
     tag='교사용 · 정답과 풀이' if ans else '복습 학습지'
     foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
@@ -86,7 +87,7 @@ def page(ans):
 {sec('6','평형일까?','상자에 두 힘이 작용해요')}{trio(ans)}
 {sec('7','두 힘이 평형이면 운동은?','네모에 쓰기')}<div class="card fig">{state(ans)}</div>
 {sec('8','확인 문제','')}
-<div class="card"><h4 class="q">세 힘이 평형을 이룬다. 왼쪽으로 5 N, 오른쪽으로 3 N과 (가)가 작용할 때 (가)의 크기와 방향은?</h4>{'<p class="why r">오른쪽 2 N. 평형이므로 3 N + (가) = 5 N</p>' if ans else '<p class="ans-line">(가) = (　　　) N,　방향 (　　　　)</p>'}</div>
+<div class="card"><h4 class="q">세 힘이 평형을 이룬다. 왼쪽으로 5 N, 오른쪽으로 3 N과 (가)가 작용할 때 (가)의 크기와 방향은?</h4><p class="ans-line">(가) = ( {fill(ans,"2")} ) N,　방향 ( {fill(ans,"오른쪽")} )</p>{'<p class="why r">평형이므로 3 N + (가) = 5 N</p>' if ans else ''}</div>
 <div class="card"><h4>서술　정지해 있는 상자를 양쪽에서 5 N씩 잡아당겼다. 상자는 어떻게 될지 까닭과 함께 쓰시오.</h4>{ln(3,ans,"계속 정지해 있다. 두 힘이 크기가 같고 방향이 반대이며 한 직선 위에 있어 평형(알짜힘 0)이기 때문이다.")}</div>
 <div class="card"><h4>도전　“운동하던 물체에 작용하는 알짜힘이 0이 되면 물체는 멈춘다.” 바르게 고쳐 쓰시오.</h4>{ln(3,ans,"멈추지 않는다. 알짜힘이 0이면 운동 상태가 변하지 않아 같은 빠르기로, 같은 방향으로 계속 운동한다.")}</div>
 {sec('9','스스로 점검','할 수 있으면 ✔')}

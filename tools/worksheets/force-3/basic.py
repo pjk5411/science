@@ -103,7 +103,7 @@ def pick(ans,opts,k):
     return '　'.join((f'<b class=r>● {o}</b>' if ans and i==k else f'○ {o}') for i,o in enumerate(opts))
 def pages(ans):
     p1=f'''<section class="page">
-<header><div><div class="tag">중1 과학 · 힘 · {"교사용 · 정답과 풀이" if ans else "복습 학습지"}</div><h1>중력</h1>
+<header><div><div class="tag">중1 과학 · 힘 3 · {"교사용 · 정답과 풀이" if ans else "복습 학습지"}</div><h1>중력</h1>
 <p>① 중력의 뜻과 방향을 설명할 수 있다.<br>② 질량과 무게를 구별하고 지구와 달에서의 무게를 비교할 수 있다.</p></div>
 <div class="right"><div class="name">이름 <span></span></div><div class="qr">{QR}<small>시뮬레이션</small></div></div></header>
 <div class="how">혼자 공부하는 순서 : <b>{"빨간 글씨가 정답과 풀이" if ans else "먼저 내 생각 고르기 → 그리고 채우기 → 정답과 풀이로 확인"}</b></div>
@@ -126,7 +126,7 @@ def pages(ans):
 {foot(1)}</section>'''
 
     p2=f'''<section class="page">
-<div class="top">힘 · 중력 복습 <span>2쪽</span></div>
+<div class="top">중력 <span>2쪽{" · 교사용" if ans else ""}</span></div>
 {sec('4','저울로 재어 보면','같은 물체, 두 가지 저울')}
 <div class="two eq">
 <div class="card fig"><h4>양팔저울 · <em class="k">질량</em>을 재요</h4>{fig_balance()}<p class="why"><b>왜?</b> 달에서는 물체와 분동에 작용하는 중력이 똑같은 비율로 작아져서 그대로 수평이에요.</p></div>

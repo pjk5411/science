@@ -6,6 +6,7 @@ from basic import css,SEAL,arrow,T,dot,svg,bl,sec,why,RED,BLUE,INK
 css+='.bl b{line-height:1.25!important;display:block;padding:0 6px 0 15px}table.t{width:100%;border-collapse:collapse;font-size:12.5px;text-align:center}.t td,.t th{border:1px solid #cbd5e1;padding:4px 2px;height:27px}.t th{background:#eff6ff}.opt4{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.opt4 .card{padding:6px 9px}.opt4 svg{width:100%;display:block}.ans-line{font-size:12.5px;font-weight:700}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri svg{width:100%;display:block}'
 b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson5.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 GRN='#15803d'
+def fill(ans,v): return f'<b class="r">{v}</b>' if ans else '　　　'
 def grit(x,y,w,h,rough):
     """바닥 면: 거친 면은 알갱이 무늬"""
     g=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{"#8b7355" if rough else "#c3ccd6"}"/>'
@@ -80,7 +81,7 @@ def slope(ans):
         s+=f'<g transform="rotate(-{deg} {mx:.1f} {my:.1f})">{block(mx-20,my-23,40,20)}{grit(mx-20,my-8,40,5,rough) if rough else ""}</g>'
         s+=f'<path d="M{x0+40} {y0}A40 40 0 0 0 {x0+40*math.cos(t):.1f} {y0-40*math.sin(t):.1f}" fill="none" stroke="{BLUE}" stroke-width="1.5"/>'+T(x0+62,y0-8,f'{deg}°',12,BLUE,w=800)
         out+=f'<div><h4 style="font-size:12px;margin:0;text-align:center">{lab}</h4>{svg(200,118,s).replace("<svg ",chr(60)+"svg style=&quot;width:45%;margin:0 auto&quot; ".replace("&quot;",chr(34)),1)}</div>'
-    q=('<p class="why r">사포 면. 접촉면이 거칠어 마찰력이 크므로 더 크게 기울여야 미끄러진다.</p>' if ans else '<p class="ans-line">마찰력이 더 큰 면 : (　　　　) · 까닭 :</p><div class="ln"></div>')
+    q=f'<p class="ans-line">마찰력이 더 큰 면 : ( {fill(ans,"사포 면")} ) · 까닭 :</p>'+ln(1,ans,"접촉면이 거칠어 마찰력이 크므로 더 크게 기울여야 미끄러진다.")
     return f'<div class="card"><p style="font-size:11.5px;margin:0">미끄러지기 시작할 때의 각도 (예시 값)</p><div style="display:grid;grid-template-columns:1fr 1fr">{out}</div>{q}</div>'
 def ln(n,ans,text): return f'<div class="ln a">{text}</div>' if ans else '<div class="ln"></div>'*n
 def page(ans):
@@ -99,7 +100,7 @@ def page(ans):
 {sec('5','당겨 보면','움직이기 시작할 때 용수철저울의 눈금, 값은 예시')}{pull(ans)}{cmp(ans)}
 {sec('6','기울여 보면','같은 나무 도막, 바닥에 닿는 면만 바꾸기')}{slope(ans)}
 {sec('7','확인 문제','')}
-<div class="card">{'<p class="why r">5 N, 왼쪽 　/　 8 N — 움직이지 않는 동안 마찰력은 미는 힘과 평형을 이뤄요.</p>' if ans else '<p class="ans-line">상자를 오른쪽으로 5 N의 힘으로 밀었는데 안 움직였다. 마찰력 : (　　) N, 방향 (　　　)</p><p class="ans-line" style="margin-top:6px">8 N으로 밀어도 안 움직였다면 마찰력 : (　　) N</p>'}</div>
+<div class="card"><p class="ans-line">상자를 오른쪽으로 5 N의 힘으로 밀었는데 안 움직였다. 마찰력 : ( {fill(ans,"5")} ) N, 방향 ( {fill(ans,"왼쪽")} )</p><p class="ans-line" style="margin-top:6px">8 N으로 밀어도 안 움직였다면 마찰력 : ( {fill(ans,"8")} ) N</p>{'<p class="why r">움직이지 않는 동안 마찰력은 미는 힘과 평형을 이뤄요.</p>' if ans else ''}</div>
 <div class="card"><h4>서술　눈 오는 날 자동차 바퀴에 체인을 감는 까닭을 마찰력과 관련지어 쓰시오.</h4>{ln(2,ans,"체인을 감으면 바퀴와 눈길의 접촉면이 거칠어져 마찰력이 커지므로, 바퀴가 덜 미끄러진다.")}</div>
 <div class="card"><h4>도전　상자를 2 N으로 밀었더니 안 움직였고, 6 N이 되자 막 움직였다. “2 N으로 밀 때 마찰력은 6 N”이라는 말이 틀린 까닭은?</h4>{ln(2,ans,"안 움직이면 두 힘이 평형이므로 2 N으로 밀 때 마찰력은 2 N이다. 6 N은 막 움직이기 시작할 때의 값이다.")}</div>
 {sec('8','스스로 점검','할 수 있으면 ✔')}

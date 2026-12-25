@@ -74,9 +74,10 @@ def life(ans):
     data=[('양궁의 활','휘어진 활','원래 모양으로 펴지며 화살을 밀어요'),('컴퓨터 자판','눌린 용수철(고무)','다시 올라와요'),('집게','벌어진 용수철','오므라들며 물건을 잡아요')]
     out=''
     for k,a,b in data:
-        t=f'<p class="ans-line r" style="font-size:11.5px">{a} → {b}</p>' if ans else '<p class="ans-line" style="font-size:11.5px;line-height:2">변형되는 것 : (　　　　)<br>탄성력이 하는 일 :</p><div class="ln"></div><div class="ln"></div>'
+        t=f'<p class="ans-line" style="font-size:11.5px;line-height:2">변형되는 것 : <b class="r">{a}</b><br>탄성력이 하는 일 : <b class="r">{b}</b></p>' if ans else '<p class="ans-line" style="font-size:11.5px;line-height:2">변형되는 것 : (　　　　)<br>탄성력이 하는 일 :</p><div class="ln"></div><div class="ln"></div>'
         out+=f'<div class="card"><h4>{k}</h4>{t}</div>'
     return f'<div class="tri">{out}</div>'
+def fill(ans,v): return f'<b class="r">{v}</b>' if ans else '　　　'
 def page(ans):
     tag='교사용 · 정답과 풀이' if ans else '복습 학습지'
     foot=lambda p: f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px"></footer>'
@@ -95,7 +96,7 @@ def page(ans):
 {sec('6','그래프로 나타내기','점을 찍고 선으로 잇기')}<div class="card fig">{graph(ans)}
 <div style="line-height:2.4">늘어난 길이와 탄성력의 크기는 {bl('③','비례',ans)} 한다.<br>용수철이 많이 늘어날수록 탄성력이 {bl('④','크다',ans)} . <span style="font-size:10.5px;color:#64748b">(너무 많이 늘이면 원래 모양으로 돌아오지 않아요.)</span></div></div>
 {sec('7','확인 문제','위의 용수철')}
-<div class="card">{'<p class="why r">4 N → 늘어난 길이 8 cm, 전체 길이 18 cm　/　늘어난 길이 5 cm → 2.5 N</p>' if ans else '<p class="ans-line">4 N의 추를 매달면 : 늘어난 길이 (　　　) cm, 전체 길이 (　　　) cm</p><p class="ans-line" style="margin-top:6px">늘어난 길이가 5 cm일 때 탄성력 : (　　　) N</p>'}</div>
+<div class="card"><p class="ans-line">4 N의 추를 매달면 : 늘어난 길이 ( {fill(ans,"8")} ) cm, 전체 길이 ( {fill(ans,"18")} ) cm</p><p class="ans-line" style="margin-top:6px">늘어난 길이가 5 cm일 때 탄성력 : ( {fill(ans,"2.5")} ) N</p></div>
 <div class="card"><h4>서술　트램펄린에서 높이 튀어 오르는 까닭을 탄성력과 관련지어 쓰시오.</h4>{ln(2,ans,"그물이 아래로 늘어나면, 원래 모양으로 되돌아가려는 탄성력이 누른 방향과 반대인 위쪽으로 작용해 사람을 밀어 올린다.")}</div>
 <div class="card"><h4>도전　같은 힘으로 당겼더니 용수철 A는 4 cm, B는 2 cm 늘어났다. 같은 길이를 늘일 때 탄성력이 더 큰 것은?</h4>{ln(1,ans,"B. B는 같은 길이를 늘이는 데 A의 2배의 힘이 필요하므로 탄성력도 2배이다.")}</div>
 {sec('8','스스로 점검','할 수 있으면 ✔')}
