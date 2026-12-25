@@ -274,12 +274,25 @@ lab('sc-qk13',{init:function(){return {run:0,T:0,E:[2,1.8,1.4,.5,.2,.1],show:[2,
     plan(c,660,P1,S.T>8?P2:null)},
   done:function(S){return S.run&&S.T>8}});
 
+/* 1-14 · 낮은 진동수만 확대: 위 그래프 왼쪽 끝 1/10 (모두 적외선) */
+function zoomLow(c){
+  var x0=90,y0=640,w=960,h=440,top=rj(1,5000)*1.06;
+  function cv(f,col,lw){path(c,120,function(p){return[x0+p*w,y0-f(p)/top*h]},col,lw)}
+  c.fillStyle='rgba(48,209,88,.14)';c.fillRect(x0,y0-h,w*.22,h);
+  arr(c,x0,y0,x0+w+24,y0,GR,4);arr(c,x0,y0,x0,y0-h-18,GR,4);
+  tx(c,'낮은 진동수만 크게 (전체 그래프의 왼쪽 끝 1/10)',x0-6,y0-h-30,26,LG,'left');
+  cv(function(n){return rj(n,5000)},RD,7);cv(function(n){return planck(n,5000)},GN,7);
+  tx(c,'계산한 것',x0+w-90,y0-h+40,30,RD,'right');tx(c,'잰 것',x0+w-10,y0-planck(1,5000)/top*h+56,30,GN,'right');
+  tx(c,'여기서는 거의 겹쳐요',x0+16,y0-150,30,WH,'left');tx(c,'오른쪽으로 갈수록 벌어져요',x0+w*.62,y0-h*.78,28,YE);
+  tx(c,'진동수 → (여기는 모두 적외선)',x0+w,y0+44,24,GR,'right');
+  note(c,'「낮은 쪽 확대」를 다시 누르면 전체 그래프')}
 /* 1-14 · 곱하기와 비교 */
 var K4={x:90,y:640,w:960,h:470},T4=5000,YS=.92/PMAX;
-lab('sc-qk14',{init:function(){return {mul:0,real:0}},
-  act:function(a,S,t){if(a==='real'&&!S.mul)S.mul=t-2;if(!S[a])S[a]=t||.01},
+lab('sc-qk14',{init:function(){return {mul:0,real:0,zoom:0}},
+  act:function(a,S,t){if(a==='zoom'){S.zoom=!S.zoom;if(!S.mul)S.mul=t-2;if(!S.real)S.real=t-2;return}if(a==='real'&&!S.mul)S.mul=t-2;if(!S[a])S[a]=t||.01},
   draw:function(c,S,t){
     plan(c,8,P1,P2);
+    if(S.zoom){zoomLow(c);return}
     axes(c,K4.x,K4.y,K4.w,K4.h,S.real?'빛의 양 (모양 비교: 낮은 진동수에서 눈금을 맞춤)':'한 칸의 빛 에너지');
     var i;if(!S.mul){for(i=0;i<12;i++){var h=6+Math.pow((i+.5)/12,2)*200;box(c,K4.x+14+i*42,K4.y-h,28,h,'rgba(255,159,10,.75)',3)}for(i=0;i<12;i++)box(c,K4.x+590+i*30,K4.y-90,22,90,'rgba(100,210,255,.75)',3);
       tx(c,'① 늘어나는 방식 수',K4.x+250,K4.y-240,28,OR);tx(c,'② 똑같은 평균 에너지',K4.x+770,K4.y-130,28,BL);tx(c,'×',K4.x+545,K4.y-70,50,WH)}
@@ -302,7 +315,7 @@ lab('sc-qk15',{init:function(){return {add:0}},
     if(!S.add){tx(c,'「더하기」를 눌러요',560,260,30,GR);tx(c,'「더하기」를 눌러요',560,550,30,GR)}
     else{box(c,x0,210,Math.min(full+60,wo),70,RD,6);box(c,x0,500,wr,70,GN,6);
       if(wo>full){for(i=0;i<3;i++)arr(c,1000+i*30,245,1030+i*30,245,WH,6);tx(c,'화면을 넘어서도 계속 커져요 · 끝이 없어요',560,330,30,YE)}
-      if(nu>14){tx(c,'어느 곳부터 더 늘지 않아요 · 끝이 있어요',560,620,30,YE);tx(c,'계산 ≠ 실제 가마 → 「자외선 파탄」',560,716,36,WH)}}
+      if(nu>14){tx(c,'어느 곳부터 더 늘지 않아요 · 끝이 있어요',560,620,30,YE);tx(c,'계산 ≠ 실제 가마 → 「자외선 파탄」',560,690,36,WH);tx(c,'자외선 쪽(높은 진동수)으로 갈수록 끝없이 커진다는 뜻이에요',560,728,28,YE)}}
     note(c,'막대 길이 = 지금까지 더한 빛의 양 (모양 비교)')},
   done:function(S){return S.add&&S.shown>5.5}});
 
