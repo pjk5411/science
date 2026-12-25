@@ -1,5 +1,5 @@
 // 생식과 유전 9차시 「멘델의 유전 원리 (1)」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson9.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231i1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'repro-9';
 export const LESSON_TITLE = '생식과 유전 9차시 · 멘델의 유전 원리 (1)';

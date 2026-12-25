@@ -1,5 +1,5 @@
 // 자극과 반응 2차시 「밝기·거리에 따른 눈의 변화」에서 학생 기기로 보내는 활동과 정답 (g3/sense/tools/build_sense.py 가 g3/sense/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225k2';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'sense-2';
 export const LESSON_TITLE = '자극과 반응 2차시 · 밝기·거리에 따른 눈의 변화';

@@ -1,5 +1,5 @@
 // 수권과 해수의 순환 2차시 「수자원과 지하수」에서 학생 기기로 보내는 활동과 정답 (g3/ocean/tools/build_ocean.py 가 g3/ocean/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222f1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'ocean-2';
 export const LESSON_TITLE = '수권과 해수의 순환 2차시 · 수자원과 지하수';

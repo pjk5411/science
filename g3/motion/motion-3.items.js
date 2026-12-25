@@ -1,5 +1,5 @@
 // 운동과 에너지 3차시 「자유 낙하 하는 물체의 운동」에서 학생 기기로 보내는 활동과 정답 (g3/motion/tools/build_motion.py 가 g3/motion/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225h1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'motion-3';
 export const LESSON_TITLE = '운동과 에너지 3차시 · 자유 낙하 하는 물체의 운동';

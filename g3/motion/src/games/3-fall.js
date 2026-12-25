@@ -94,7 +94,7 @@ const FALL = { gate: true, id: 'fall', title: '낙하 장소 수사대', link: '
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.fall = function () {
   const S = FL_STAT;
-  if (S.early > S.n / 2) return { weak: '근거 모으기', hint: '맞히기 전에, 남은 곳이 하나뿐인지 따져 봐요.' };
+  if (S.early > S.n / 2) return { weak: '근거 모으기', hint: '맞히기 전에, 남은 곳이 하나뿐인지 확인해 봐요.' };
   if (!S.wm && !S.wa && !S.we) return { hint: '1초 동안의 속력 변화와 깃털 단서를 잘 읽었어요.' };
   if (S.wa >= S.wm && S.wa >= S.we) return { weak: '공기 중의 낙하', hint: '공기 중에서는 속력이 일정하게 증가하지 않고, 깃털이 늦게 도달해요.' };
   return { weak: '지구와 달의 속력 변화', hint: '진공에서 1초마다 지구는 9.8 m/s, 달은 약 1.6 m/s씩 증가해요.' };

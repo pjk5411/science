@@ -1,5 +1,5 @@
 // 생식과 유전 11차시 「사람의 유전 연구 방법」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson11.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231k1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'repro-11';
 export const LESSON_TITLE = '생식과 유전 11차시 · 사람의 유전 연구 방법';
@@ -8,7 +8,7 @@ const OX = [{"t": "사람은 완두처럼 원하는 대로 교배 실험을 할 
 export const ITEMS = {
   'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },
   'predict-repro11': {"type": "predict", "title": "예상하기 · 어떻게 될까?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "A", "t": "100년 동안 지나는 세대 수는 완두와 사람 가운데 어느 쪽이 많을까?", "options": ["완두", "사람", "비슷하다"], "a": ["완두"]}, {"k": "B", "t": "많은 사람의 키를 재어 그래프로 나타내면?", "options": ["두 무리로 뚜렷이 나뉜다", "연속적으로 이어진다"], "a": ["연속적으로 이어진다"]}, {"k": "C", "t": "수정란 1개에서 생긴 쌍둥이는 모든 형질이 똑같을까?", "options": ["늘 똑같다", "다를 수 있다"], "a": ["다를 수 있다"]}]},
-  "sim-years": {"type": "sim-rp-years", "title": "탐구 · 완두와 사람", "guide": "노란 손잡이를 끌어 햇수를 정하고 [기록하기]를 눌러요. 햇수를 바꿔 두 번 적어요.", "target": {"text": "두 번 넘게 기록하기"}, "ok": v => !!(v && v.n >= 2)},
+  "sim-years": {"type": "sim-rp-years", "title": "탐구 · 완두와 사람", "guide": "노란 손잡이를 끌어 기간을 정하고 [기록하기]를 눌러요. 기간을 바꿔 두 번 적어요.", "target": {"text": "두 번 넘게 기록하기"}, "ok": v => !!(v && v.n >= 2)},
   "sim-survey": {"type": "sim-rp-survey", "title": "탐구 · 여러 사람 조사", "guide": "형질을 고르고 조사 단추를 눌러요. 귀지 상태와 키를 모두 100명 넘게 조사해요.", "target": {"text": "두 형질 조사하기"}, "ok": v => !!(v && v.n >= 2)},
   "sim-family": {"type": "sim-rp-family", "title": "탐구 · 가족 관계를 기호로", "guide": "설명을 읽고 아래 기호를 빈자리에 끌어다 놓은 뒤 [확인하기]를 눌러요.", "target": {"text": "6명 모두 맞게 놓기"}, "ok": v => !!(v && v.n >= 6)},
   "sim-twin": {"type": "sim-rp-twin", "title": "탐구 · 쌍둥이 조사", "guide": "[25쌍씩 더 조사]를 눌러요. 형질 (가)와 (나)를 모두 100쌍까지 조사해요.", "target": {"text": "두 형질 조사하기"}, "ok": v => !!(v && v.n >= 2)},

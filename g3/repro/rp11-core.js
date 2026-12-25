@@ -53,7 +53,7 @@
       box(c, 30, top, 1060, 226, 18, 'rgba(255,255,255,.05)', k ? '#ffb3d6' : '#9be37a', 3);
       T(c, name, 56, top + 50, k ? '#ffd0e4' : '#c6f5ae', 36, 'left', 900, 600);
       T(c, k ? '약 30년에 한 세대 · 자녀 2명 (예시)' : '1년에 한 세대 · 씨 30개 (예시)', 56, top + 94, '#cfd8ea', 27, 'left', 800, 620);
-      if (!S.yr) { T(c, '햇수를 정해 보세요', 420, top + 180, '#ffd60a', 34, 'center', 800); return; }
+      if (!S.yr) { T(c, '기간을 정해 보세요', 420, top + 180, '#ffd60a', 34, 'center', 800); return; }
       T(c, '지난 세대  ' + g, 56, top + 160, '#fff', 40, 'left', 900); T(c, '살펴본 자손  ' + n, 56, top + 208, '#ffd60a', 40, 'left', 900);
       var m = Math.min(g, 100), cols = 25;
       for (var i = 0; i < m; i++) { var px = 480 + (i % cols) * 23, py = top + 130 + Math.floor(i / cols) * 24; if (k) sym(c, px + (i % cols) * 0, py, 9, i % 2, false); else el(c, px, py, 9, 10, '#f1c933', '#7a5f08', 2); }
@@ -77,7 +77,7 @@
         row(c, 14, '완두', 0); row(c, 270, '사람', 1);
         button(c, P, S.p ? '교배할 수 있어요 ✓' : '원하는 짝 고르기', S.p ? '#1f8a3f' : '#0a66c2', 30);
         button(c, H, S.h ? '정할 수 없어요 ✕' : '원하는 짝 고르기', S.h ? '#a3352c' : '#0a66c2', 30);
-        T(c, '연구한 햇수  ' + S.yr + '년', 560, 558, '#fff', 36, 'center', 900);
+        T(c, '연구한 기간  ' + S.yr + '년', 560, 558, '#fff', 36, 'center', 900);
         box(c, X0, Y - 8, X1 - X0, 16, 8, '#3b5572'); var hx = X0 + (X1 - X0) * S.yr / 100; box(c, X0, Y - 8, hx - X0, 16, 8, '#ffd60a'); dot(c, hx, Y, 28, '#ffd60a'); T(c, '↔', hx, Y + 12, '#111', 34, 'center', 900);
         T(c, '0년', 70, Y + 12, '#cfd8ea', 28, 'center', 800); T(c, '100년', 1058, Y + 12, '#cfd8ea', 28, 'center', 800);
         button(c, REC, '기록하기', S.yr ? '#0a66c2' : '#2c3a4e');

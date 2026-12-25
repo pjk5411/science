@@ -90,7 +90,7 @@ const OBG = { gate: true, id: 'ocboss', n: 8, title: '바다 대청소 보스전
     OBG._fresh = false;
     this.round = (used | 0) + (this.prac ? 0 : 1);
     this.newQ();
-    msg(this.prac ? '연습이에요(기록 없음). 물음을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OB_TEAM[this.team] + ' ' + OB_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
+    msg(this.prac ? '연습이에요(기록 없음). 질문을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OB_TEAM[this.team] + ' ' + OB_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
     loop((dt) => { if (this.done) return false; this.t += dt; if (this.lock > 0) this.lock -= dt; if (this.fbT > 0) this.fbT -= dt;
       if (OBG._fresh) { OBG._fresh = false; this.pend = 0; }
       if (!this.prac) { this.left -= dt; if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); const b = this.boss();

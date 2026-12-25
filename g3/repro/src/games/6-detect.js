@@ -104,7 +104,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.divx = function () {
   const S = DV_STAT, n = S.w[0] + S.w[1] + S.w[2];
   if (!n && !S.guess) return { hint: '나뉘는 것과 염색체 수의 변화를 잘 비교했어요.' };
-  if (S.guess > n) return { weak: '증거 따지기', hint: '그 증거로 분열이 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '증거 확인하기', hint: '그 증거로 분열이 하나만 남는지 확인한 뒤 골라요.' };
   const m = S.w.indexOf(Math.max(S.w[0], S.w[1], S.w[2]));
   return { weak: DV_NAME[m], hint: DV_WHY[m] };
 };

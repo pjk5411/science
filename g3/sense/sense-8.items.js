@@ -1,5 +1,5 @@
 // 자극과 반응 8차시 「여러 가지 반응」에서 학생 기기로 보내는 활동과 정답 (g3/sense/tools/build_sense.py 가 g3/sense/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261228a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'sense-8';
 export const LESSON_TITLE = '자극과 반응 8차시 · 여러 가지 반응';

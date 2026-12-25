@@ -136,7 +136,7 @@ window.GAME_REVIEW.vbet = function () {
   const mx = Math.max(r('m'), r('r'), r('w'), r('f'), r('h'));
   if (mx === r('h')) return { weak: '빗면의 알짜힘 방향', hint: '빗면에서는 올라갈 때도 내려갈 때도 알짜힘이 빗면 아래쪽이에요.' };
   if (mx === r('f')) return { weak: '힘의 방향과 운동 방향', hint: '알짜힘이 운동 방향과 같으면 빨라지고, 반대면 느려져요.' };
-  if (mx === r('w')) return { weak: '기울기 견주기', hint: '선의 높이가 아니라 1초 동안 얼마나 변하는지를 봐요.' };
+  if (mx === r('w')) return { weak: '기울기 비교하기', hint: '선의 높이가 아니라 1초 동안 얼마나 변하는지를 봐요.' };
   if (mx === r('r')) return { weak: '1초 동안의 속력 변화', hint: '속력이 변한 양을 걸린 시간으로 나눠요.' };
   return { weak: '속력 그래프 읽기', hint: '세로축이 속력이에요. 올라가면 빨라지고, 내려가면 느려져요.' };
 };

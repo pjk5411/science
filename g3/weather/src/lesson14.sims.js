@@ -120,7 +120,7 @@ scene('sc-ch-range','#rangeCv',function(c,W,H,t,st){
     tag(c,'전파가 닿는 범위',rx+w-110,Y+h-18,'#ffd60a',15)}
   /* 옆에서 본 모습: 땅이 둥글어 먼 곳은 전파가 구름보다 높이 지나감 */
   var by=Y+h+30,bh=H-by-24;rr(c,15,by,W-30,bh,18,'#13263d');
-  if(st<2){label(c,st?'빗금 친 곳은 무엇을 뜻했나요?':'두 자료를 견주어 봐요',W/2,by+bh/2+10,'rgba(255,255,255,.6)',22,'center',800)}
+  if(st<2){label(c,st?'빗금 친 곳은 무엇을 뜻했나요?':'두 자료를 비교해 봐요',W/2,by+bh/2+10,'rgba(255,255,255,.6)',22,'center',800)}
   else{c.save();c.beginPath();c.roundRect(15,by,W-30,bh,18);c.clip();
     var rX=180,base=by+bh-90,K2=8036,gy=function(x){return base+(x-rX)*(x-rX)/K2};
     c.fillStyle='#2f5c2a';c.beginPath();c.moveTo(15,by+bh);for(var x=15;x<=W-15;x+=10)c.lineTo(x,gy(x));c.lineTo(W-15,by+bh);c.closePath();c.fill();

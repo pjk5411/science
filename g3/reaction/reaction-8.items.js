@@ -1,5 +1,5 @@
 // 화학 반응 8차시 「일정 성분비 법칙이 성립하는 까닭」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217e';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'reaction-8';
 export const LESSON_TITLE = '화학 반응의 규칙성 8차시 · 일정 성분비 법칙이 성립하는 까닭';

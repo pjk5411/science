@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261210d';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261211g6';
+import { esc } from './live-common.js?v=20261231z1';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261231z1';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261210d';
+      sc.src = './g2/electricity/induction-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261210d';
+      sc.src = './g2/electricity/circuit-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261210d';
+      sc.src = './g2/electricity/ohm-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -621,7 +621,7 @@ function loadEO5() {
   if (!EO5_LOAD) {
     EO5_LOAD = loadEO().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm5-core.js?v=20261210d';
+      sc.src = './g2/electricity/ohm5-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EO5_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -737,7 +737,7 @@ function loadEC6() {
   if (!EC6_LOAD) {
     EC6_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/conn6-core.js?v=20261210d';
+      sc.src = './g2/electricity/conn6-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -856,7 +856,7 @@ function loadEB7() {
   if (!EB7_LOAD) {
     EB7_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/bill7-core.js?v=20261210v';
+      sc.src = './g2/electricity/bill7-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EB7_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -892,7 +892,7 @@ function loadECoil8() {
   if (!EC8_LOAD) {
     EC8_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/coil8-core.js?v=20261211a';
+      sc.src = './g2/electricity/coil8-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EC8_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -935,7 +935,7 @@ function loadEForce9() {
   if (!EF9_LOAD) {
     EF9_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/force9-core.js?v=20261211e';
+      sc.src = './g2/electricity/force9-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EF9_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -975,7 +975,7 @@ function loadEMotor10() {
   if (!EM10_LOAD) {
     EM10_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/motor10-core.js?v=20261211d';
+      sc.src = './g2/electricity/motor10-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EM10_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -1024,7 +1024,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = ((k === 4 || k === 6 || k === 8 || k === 9) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261215e';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     })).catch((e) => { RX_LOAD[k] = null; throw e; });
@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261219w14';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1080,7 +1080,7 @@ function loadSt(k) {
   if (!ST_LOAD[k]) {
     ST_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/state/st' + k + '-core.js?v=20261220e';
+      sc.src = './g1/state/st' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { ST_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1096,11 +1096,11 @@ function loadOc(k) {
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
       const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
-      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261220o8', res);
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231z1', res);
       /* 8차시 core 는 7차시 core(OC7: 지도·해류 길)를 함께 씀 */
       const pre = () => (k === 8 && !window.OC7) ? loadOc(7).then(core, rej) : core();
       /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */
-      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261220o8', pre); else pre();
+      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261231z1', pre); else pre();
     });
   }
   return OC_LOAD[k];
@@ -1114,7 +1114,7 @@ function loadPr(k) {
   if (!PR_LOAD[k]) {
     PR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/property/pr' + k + '-core.js?v=20261221r2';
+      sc.src = './g2/property/pr' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { PR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1130,7 +1130,7 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261223i1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1147,7 +1147,7 @@ function loadCr(k) {
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261222x1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1164,7 +1164,7 @@ function loadLt(k) {
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261223v1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1180,7 +1180,7 @@ function loadEl(k) {
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261224b1';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1196,7 +1196,7 @@ function loadPl(k) {
   if (!PL_LOAD[k]) {
     PL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/plant/pl' + k + '-core.js?v=20261224g1';
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1212,7 +1212,7 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261224s1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1228,7 +1228,7 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261225a1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1244,7 +1244,7 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261225i1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1260,7 +1260,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261230a1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1274,7 +1274,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231l1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231z1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1302,7 +1302,7 @@ export const SIMS = {
   'sim-rp-kids': rp12Sim('createKids', '부부를 고르고 [자녀 20명 보기]를 눌러요. 세 쌍 넘게 살펴봐요.'),
   'sim-rp-geno': rp12Sim('createGeno', '유전자형 카드를 가족에게 끌어 놓고 [확인하기]를 눌러요.'),
   'sim-rp-abo': rp12Sim('createAbo', '아버지와 어머니의 유전자형을 고르고 [자녀 조합 보기]를 눌러요. 네 가지 조합을 모두 살펴봐요.'),
-  'sim-rp-years': rp11Sim('createYears', '노란 손잡이를 끌어 햇수를 정하고 [기록하기]를 눌러요. 햇수를 바꿔 두 번 적어요.'),
+  'sim-rp-years': rp11Sim('createYears', '노란 손잡이를 끌어 기간을 정하고 [기록하기]를 눌러요. 기간을 바꿔 두 번 적어요.'),
   'sim-rp-survey': rp11Sim('createSurvey', '형질을 고르고 조사 단추를 눌러요. 귀지 상태와 키를 모두 100명 넘게 조사해요.'),
   'sim-rp-family': rp11Sim('createFamily', '설명을 읽고 아래 기호를 빈자리에 끌어다 놓은 뒤 [확인하기]를 눌러요.'),
   'sim-rp-twin': rp11Sim('createTwin', '[25쌍씩 더 조사]를 눌러요. 형질 (가)와 (나)를 모두 100쌍까지 조사해요.'),
@@ -1389,20 +1389,20 @@ export const SIMS = {
   'sim-sr-cluster': srSim(6, 'createCluster', '노란 원을 별 무리에 끌어 놓고 [살펴보기]를 눌러요. 두 종류를 넣어 세 곳 넘게 조사해요.'),
   'sim-sr-tele': srSim(5, 'createTele', '노란 망원경 원을 점선 자리에 끌어 놓고 [망원경으로 보기]를 눌러요. 세 곳 넘게 조사해요.'),
   'sim-sr-galaxy': srSim(5, 'createGalaxy', '은하 모형을 위아래로 끌어 기울이고 [모습 기록하기]를 눌러요. 위와 옆 모습을 모두 찾아요.'),
-  'sim-sr-home': srSim(5, 'createHome', '태양계를 끌어 놓고 [밤하늘 보기]를 눌러요. 실제 띠와 견주며 두 자리 넘게 해요.'),
+  'sim-sr-home': srSim(5, 'createHome', '태양계를 끌어 놓고 [밤하늘 보기]를 눌러요. 실제 띠와 비교하며 두 자리 넘게 해요.'),
   'sim-sr-sky': srSim(4, 'createSky', '관측 원을 별에 끌어 놓고 [색 기록하기]를 눌러요. 별 네 개 넘게 조사해요.'),
   'sim-sr-iron': srSim(4, 'createIron', '손잡이를 옆으로 끌어 온도를 정하고 [가열하기]를 눌러요. 온도 세 가지 넘게 해요.'),
   'sim-sr-temp': srSim(4, 'createTemp', '손잡이를 옆으로 끌어 별의 온도를 정하고 [별빛 보기]를 눌러요. 색 네 가지를 찾아요.'),
   'sim-sr-ladder': srSim(3, 'createLadder', '별을 위아래로 끌어 등급을 정하고 [빛 모으기]를 눌러요. 6, 5, 4등급처럼 세 가지 넘게 해요.'),
   'sim-sr-shift': srSim(3, 'createShift', '별을 고르고 [밝기 재기], 별을 10 pc 자리로 끌어 다시 [밝기 재기]를 눌러요. 별 세 개 넘게 해요.'),
   'sim-sr-zone': srSim(3, 'createZone', '별 카드의 두 등급을 읽고 알맞은 거리에 끌어 놓은 뒤 [확인하기]를 눌러요. 네 개를 모두 맞혀요.'),
-  'sim-sr-meter': srSim(2, 'createMeter', '센서를 좌우로 끌어 20 cm, 40 cm, 60 cm에 놓고 [재기]를 눌러요. 20 cm 때와 견줘요.'),
+  'sim-sr-meter': srSim(2, 'createMeter', '센서를 좌우로 끌어 20 cm, 40 cm, 60 cm에 놓고 [재기]를 눌러요. 20 cm 때와 비교해요.'),
   'sim-sr-spread': srSim(2, 'createSpread', '흰 판을 1, 2, 3칸 거리로 끌어 놓고 [비추기]를 눌러요. 비추는 칸 수와 한 칸의 점을 세요.'),
   'sim-sr-stars': srSim(2, 'createStars', '별 B를 좌우로 끌고 B가 내는 빛을 고른 뒤 [관측하기]를 눌러요. 찾아보기 세 가지를 모두 해 봐요.'),
   'sim-sr-eyes': srSim(1, 'createEyes', '풍선을 위아래로, 사진기를 좌우로 끌고 [사진 찍기]를 눌러요. 거리나 간격을 바꿔 세 번 이상 찍어요.'),
   'sim-sr-orbit': srSim(1, 'createOrbit', '지구를 ㉠에 두고 [사진 찍기], ㉡으로 끌어 또 찍어요. 별을 위아래로 끌어 거리가 다른 별 세 개를 재요.'),
   'sim-sr-place': srSim(1, 'createPlace', '겹친 사진을 보고 별 가·나·다를 알맞은 칸에 끌어 놓고 [확인하기]를 눌러요.'),
-  'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 견주며 여섯 칸 넘게 해요.'),
+  'sim-an-plate': anSim(1, 'createPlate', '[보안경·장갑 착용]을 누르고, 용액 병을 끌어 자기 줄의 홈에 떨어뜨려요. 증류수 칸과 색을 비교하며 여섯 칸 넘게 해요.'),
   'sim-an-air': anSim(7, 'createAir', '흰 공기 덩이를 흰 점을 따라 끌어, 가장 깊은 곳까지 가 보세요. 지나는 곳을 크게 살펴요.'),
   'sim-an-split': anSim(7, 'createSplit', '모양을 고르고 흰 손잡이를 → 로 끌어 테두리를 재요. 세 가지 모양 넘게 해요.'),
   'sim-an-gas': anSim(7, 'createGas', '노란 혈액을 왼쪽에서 오른쪽으로 천천히 끌어요. ① 폐에서와 ② 온몸에서를 모두 해요.'),
@@ -1416,17 +1416,17 @@ export const SIMS = {
   'sim-an-path': anSim(3, 'createPath', '영양소를 고르고, 구슬을 끌어 입 → 위 → 작은창자에 차례로 놓아요. 녹말·단백질·지방을 모두 해요.'),
   'sim-an-lungmodel': anSim(8, 'createModel', '병 아래의 노란 고리를 아래로 당기고, 위로도 밀어 올려요. 손을 멈추면 공기가 어떻게 되는지도 봐요.'),
   'sim-an-chest': anSim(8, 'createChest', '노란 동그라미(가로막)와 초록 동그라미(갈비뼈)를 끌어, 공기가 들어오는 자세와 나가는 자세를 둘 다 만들어요.'),
-  'sim-an-run': anSim(10, 'createRun', '아래 활동 카드를 끌어 사람 그림에 놓아요. 세 가지 활동을 모두 재고 값을 견주어요.'),
+  'sim-an-run': anSim(10, 'createRun', '아래 활동 카드를 끌어 사람 그림에 놓아요. 세 가지 활동을 모두 재고 값을 비교해요.'),
   'sim-an-cell': anSim(10, 'createCell', '영양소나 산소를 세포 속으로 끌어요. 하나씩만 넣어 보고(사이에 [세포 속 비우기]), 둘 다도 넣어 봐요.'),
   'sim-an-deliver': anSim(10, 'createMap', '아래에서 물질을 고르고, 다음에 갈 곳으로 한 칸씩 끌어요. 여섯 가지를 모두 날라요.'),
   'sim-an-sieve': anSim(9, 'createSieve', '혈액 속 알갱이를 하나씩 벽 아래(보먼주머니)로 끌어 보세요. 일곱 가지를 모두 해요.'),
-  'sim-an-sample': anSim(9, 'createSample', '스포이트를 ⓐ 혈액, ⓑ 보먼주머니, ⓒ 오줌에 끌어 놓고 표의 값을 견주어요.'),
+  'sim-an-sample': anSim(9, 'createSample', '스포이트를 ⓐ 혈액, ⓑ 보먼주머니, ⓒ 오줌에 끌어 놓고 표의 값을 비교해요.'),
   'sim-an-urine': anSim(9, 'createRoute', '아래에서 물질을 고르고, 노란 점선 동그라미 중 갈 곳에 끌어 놓아요. 다섯 길을 모두 그려요.'),
-  'sim-an-fold': anSim(3, 'createFold', '아래 손잡이로 벽을 접고 돌기를 세운 뒤 [영양소 흘려보내기]를 눌러요. 서로 다른 모양 세 가지를 견줘요.'),
+  'sim-an-fold': anSim(3, 'createFold', '아래 손잡이로 벽을 접고 돌기를 세운 뒤 [영양소 흘려보내기]를 눌러요. 서로 다른 모양 세 가지를 비교해요.'),
   'sim-an-route': anSim(2, 'createRoute', '주먹밥을 끌어 입부터 길을 따라가고, 옆의 기관도 눌러 액이 가는 곳을 봐요. 여섯 곳 넘게 해요.'),
   'sim-an-saliva': anSim(2, 'createSaliva', '[보안경·장갑] → 가설 → 증류수·침 희석액 넣기 → 35~40 ℃ → 녹말 검출 → 당 검출 → 80~90 ℃ 순서로 끌어 실험해요.'),
   'sim-an-sugar': anSim(1, 'createSugar', '[보안경·장갑 착용] 뒤에 베네딕트 용액을 시험관에 끌어 넣고, 시험관을 뜨거운 물에 끌어 담가요. 네 개를 모두 해요.'),
-  'sim-pl-willow': plSim(1, 'createWillow', '[무게 재기]를 누르고, 손잡이를 끌어 5년을 보낸 뒤 다시 재요. 나무와 흙의 무게가 얼마나 달라졌는지 견주어요.'),
+  'sim-pl-willow': plSim(1, 'createWillow', '[무게 재기]를 누르고, 손잡이를 끌어 5년을 보낸 뒤 다시 재요. 나무와 흙의 무게가 얼마나 달라졌는지 비교해요.'),
   'sim-pl-co2': plSim(1, 'createCO2', '시금칫잎을 용기에 끌어 넣고, LED를 끄고 5분 재요. [환기하기] 뒤에 LED를 켜고 다시 재요.'),
   'sim-pl-starch': plSim(1, 'createLeaf', '한 시험관만 포일로 감싸 햇빛에 두어요. 잎을 에탄올 물중탕으로 끌고, 색이 빠지면 접시로 옮겨 용액을 떨어뜨려요.'),
   'sim-pl-light': plSim(2, 'createLight', 'LED 등을 끌어 빛의 세기를 정하고 [5분 재기]를 눌러요. [환기하기] 뒤에 세기를 바꿔 네 번 넘게 재요.'),
@@ -1437,27 +1437,27 @@ export const SIMS = {
   'sim-pl-heat': plSim(3, 'createHeat', '두 가지 콩을 보온병에 하나씩 끌어 넣고, 손잡이로 때를 바꿔 [온도 재기]를 세 번 넘게 해요. 밤에도 재요.'),
   'sim-pl-match': plSim(4, 'createModel', '아래의 모형을 광합성과 호흡의 빈칸에 끌어 올리고 [확인하기]를 눌러요. 틀린 모형은 돌아와요. 열 칸을 모두 맞혀요.'),
   'sim-pl-bright': plSim(4, 'createBright', '밝기 손잡이를 끌고 [10분 재기] → [속 들여다보기]를 눌러요. [환기] 뒤에 밝기를 바꿔 결과가 다른 세 가지를 찾아요.'),
-  'sim-pl-day': plSim(5, 'createDay', '아래 손잡이로 시각을 바꾸고 [잎 따서 확인]을 눌러요. 네 번 넘게 해서 잎의 색을 견주어요.'),
+  'sim-pl-day': plSim(5, 'createDay', '아래 손잡이로 시각을 바꾸고 [잎 따서 확인]을 눌러요. 네 번 넘게 해서 잎의 색을 비교해요.'),
   'sim-pl-route': plSim(5, 'createRoute', '카드를 끌어 빈칸에 올리고 [확인하기]를 눌러요. 일곱 칸을 모두 맞히면 양분이 움직여요.'),
   'sim-pl-store': plSim(5, 'createStore', '작물을 끌어, 양분을 저장한 부분(뿌리·줄기·잎·열매·씨)의 칸에 놓아요.'),
   'sim-el-split': elSim(1, 'createSplit', '[전원 켜기]를 눌러 기체를 모은 뒤, 성냥불과 향불을 꼭지 위로 끌어 확인해요. 수소는 \'퍽\' 하며 타고, 산소는 불씨를 다시 타오르게 해요.'),
   'sim-el-sort': elSim(1, 'createSort', '입자 모형 카드를 끌어 원소 상자와 화합물 상자에 넣어요. 원자의 개수가 아니라 종류를 세어 봐요.'),
   'sim-el-make': elSim(2, 'createMake', '이름의 글자를 칸에 끌어 놓고, 칸의 글자를 눌러 대·소문자를 맞춘 뒤 [이 기호로!]를 눌러요.'),
-  'sim-el-match': elSim(2, 'createMatch', '원소 이름 카드를 끌어 알맞은 원소 기호 카드에 놓아요. 어려우면 이름 힌트를 켜고 철자를 견주어요.'),
-  'sim-el-build': elSim(3, 'createBuild', '물질을 고르고 원자를 주머니로 끌어 담은 뒤 [붙이기!]를 눌러요. 산소와 오존, 물과 과산화 수소의 식을 견주어 봐요.'),
+  'sim-el-match': elSim(2, 'createMatch', '원소 이름 카드를 끌어 알맞은 원소 기호 카드에 놓아요. 어려우면 이름 힌트를 켜고 철자를 비교해요.'),
+  'sim-el-build': elSim(3, 'createBuild', '물질을 고르고 원자를 주머니로 끌어 담은 뒤 [붙이기!]를 눌러요. 산소와 오존, 물과 과산화 수소의 식을 비교해 봐요.'),
   'sim-el-write': elSim(3, 'createWrite', '모형의 원자를 세어 원소 기호와 숫자를 칸에 놓고 [확인하기]를 눌러요. 그다음 원소인지 화합물인지 골라요.'),
   'sim-el-atom': elSim(4, 'createBuild', '양성자는 가운데 원자핵 자리에, 전자는 그 바깥에 끌어 놓고 [확인하기]를 눌러요. 리튬·붕소·산소 원자를 만들고, 전자만 하나 빼면 어떻게 되는지 살펴봐요.'),
-  'sim-el-gate': elSim(4, 'createGate', '알갱이 모형을 끌어 알맞은 원소의 방으로 보내요. 가운데 (+) 알갱이의 수를 세어 심사 기준표와 견주어요.'),
+  'sim-el-gate': elSim(4, 'createGate', '입자 모형을 끌어 알맞은 원소의 방으로 보내요. 가운데 (+) 알갱이의 수를 세어 심사 기준표와 비교해요.'),
   'sim-el-place': elSim(5, 'createPlace', '원소 카드를 끌어 빈 표에 놓아요. 양성자 수 차례로 왼쪽에서 오른쪽으로, 줄이 끝나면 다음 줄이에요.'),
   'sim-el-find': elSim(5, 'createFind', '위의 임무를 읽고 노란 핀을 끌어 알맞은 원소 칸에 놓아요. 가로줄은 주기, 세로줄은 족이에요.'),
   'sim-el-kin': elSim(6, 'createKin', '카드의 성질을 읽고 비슷한 것끼리 (가)·(나)에 3장씩 넣은 뒤 [확인하기]를 눌러요. 그다음 새 원소를 표의 자리를 보고 어느 무리에 넣을지 예상해요.'),
   'sim-el-water': elSim(6, 'createWater', '금속 카드를 화면에 끌어 놓고 영상을 끝까지 봐요. 리튬·나트륨·칼륨은 위험해서 직접 실험하지 않아요.'),
   'sim-el-particle': elSim(7, 'createSort', '물질 모형 카드를 끌어 세 상자에 넣어요. 원자가 붙어 있는지, (+)·(−) 표시가 있는지 살펴요.'),
-  'sim-el-shift': elSim(7, 'createShift', '원자를 고르고 전자를 끌어 전자 곳간으로 떼거나, 곳간에서 가져와 붙여요. 원자 4가지 이상 해 봐요.'),
+  'sim-el-shift': elSim(7, 'createShift', '원자를 고르고 전자를 끌어 원자에서 떼거나, 원자에 붙여요. 원자 4가지 이상 해 봐요.'),
   'sim-el-form': elSim(7, 'createForm', '모형의 양성자 수와 전자 수를 보고 원소 기호, 수, +·− 조각을 놓은 뒤 [확인하기]를 눌러요.'),
-  'sim-el-probe': elSim(8, 'createProbe', '전기 검사기를 끌어 컵에 담가 봐요. 불이 켜지는 컵의 알갱이를 확대 창에서 견주어요.'),
+  'sim-el-probe': elSim(8, 'createProbe', '전기 검사기를 끌어 컵에 담가 봐요. 불이 켜지는 컵의 입자를 확대 창에서 비교해요.'),
   'sim-el-konjac': elSim(8, 'createKonjac', '물질을 곤약 가운데에 올리고 빨간 (+) 집게와 검은 (−) 집게를 양쪽 클립에 끌어 연결한 뒤 전원을 켜요. 두 물질을 모두 관찰해요.'),
-  'sim-el-go': elSim(8, 'createGo', '알갱이 카드의 전하를 보고 (−)극 쪽, 쏠리지 않음, (+)극 쪽 칸에 끌어 넣어요.'),
+  'sim-el-go': elSim(8, 'createGo', '입자 카드의 전하를 보고 (−)극 쪽, 쏠리지 않음, (+)극 쪽 칸에 끌어 넣어요.'),
   'sim-lt-mirror': ltSim(1, 'createMirror', '광원 장치를 끌어 거울 가운데에 빛을 비춰요. 손을 떼면 각이 기록돼요. 빛을 눈에 직접 비추지 않아요.'),
   'sim-lt-water': ltSim(1, 'createWater', '빈 접시에 먼저 비춰 보고, [물 붓기]를 누른 뒤 광원 장치를 끌어 여러 각도로 비춰요.'),
   'sim-lt-shade': ltSim(2, 'createShade', '[전등 켜기]를 누르고 가림판을 끌어 여러 곳에 놓아요. 공이 언제 안 보이는지 비교해요.'),

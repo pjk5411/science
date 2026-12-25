@@ -1,5 +1,5 @@
 // 화학 반응 2차시 「새로운 물질이 생기는 화학 변화」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261217e';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'reaction-2';
 export const LESSON_TITLE = '화학 반응의 규칙성 2차시 · 새로운 물질이 생기는 화학 변화';
@@ -14,7 +14,7 @@ export const ITEMS = {
   "q-test": {"type": "choice", "title": "확인 문제 · 생긴 기체 확인하기", "guide": "탄산수소 나트륨에 식초를 떨어뜨릴 때 생긴 기체를 석회수로 확인했다. 옳은 것은?", "choices": ["① 석회수가 뿌옇게 흐려지므로 이산화 탄소가 생겼다.", "② 석회수가 붉게 변하므로 산소가 생겼다.", "③ 기포가 생겼으므로 석회수로 확인할 필요가 없다.", "④ 석회수에 변화가 없으므로 아무 물질도 생기지 않았다."], "a": 0},
   "q-state": {"type": "choice", "title": "확인 문제 · 상태 변화일까?", "guide": "탄산수소 나트륨(고체)과 식초(액체)에서 기체가 생겼다. 이 변화에 대한 설명으로 옳은 것은?", "choices": ["① 고체와 액체가 기체가 되었으니 상태 변화이다.", "② 성질이 다른 새로운 물질인 이산화 탄소가 생겼으니 화학 변화이다.", "③ 탄산수소 나트륨이 녹아 없어졌으니 물리 변화이다.", "④ 식초가 끓어 수증기가 생긴 것이다."], "a": 1},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
-  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 기체는 기포로 생긴 것을 알고, 석회수로 이산화 탄소인지 확인할 수 있다."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 고체와 액체에서 기체가 나오면 상태 변화라고 생각했는데, 새로운 물질인지 따져야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 화학 변화를 글이 아니라 기호로 간단히 쓸 수는 없을까?"}]},
+  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 기체는 기포로 생긴 것을 알고, 석회수로 이산화 탄소인지 확인할 수 있다."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 고체와 액체에서 기체가 나오면 상태 변화라고 생각했는데, 새로운 물질인지 확인해야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 화학 변화를 글이 아니라 기호로 간단히 쓸 수는 없을까?"}]},
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

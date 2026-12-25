@@ -56,7 +56,7 @@ const SAG = { gate: true, id: 'salty', n: 5, title: '더 짠 바다 확신 걸�
     this.prac = !SAG._pracDone; if (this.prac) { CTL.innerHTML = this.ui(); this.bind(); }
     else Object.keys(SA_STAT).forEach((k) => { SA_STAT[k] = 0; });
     this.score = 0; this.left = 60; this.t = 0; this.round = 0; this.hit = 0; this.pause = 0; this.conf = 0; this.res = null; this.lastK = ''; this.bagC = []; this.bagL = [];
-    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '물이 빠지는지, 더해지는지 따져요.', '');
+    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '물이 빠지는지, 더해지는지 생각해요.', '');
     let last = performance.now();
     loop(() => { if (this.done) return false; const now = performance.now(), raw = Math.min(1, (now - last) / 1000); last = now; this.t += raw; this.st += raw;
       if (this.pause > 0) { this.pause -= raw; if (this.pause <= 0) { if (this.prac && this.round >= 3) { this.endPrac(); return false; } this.next(); } }
@@ -153,5 +153,5 @@ window.GAME_REVIEW.salty = function () {
   const m = Math.max(r('cmp'), r('chg'), r('lat'));
   if (m === r('lat')) return { weak: '위도 비교', hint: '증발량이 강수량보다 많은 위도 20~30° 바다가 염분이 높아요. 적도는 비가 많이 와요.' };
   if (m === r('chg')) return { weak: '사건과 염분 변화', hint: '물이 빠져나가면(증발) 염분이 높아지고, 물이 더해지면(비·강물·녹은 빙하) 낮아져요.' };
-  return { weak: '두 바다 비교', hint: '햇빛·비·강물·빙하를 하나씩 따져 물이 빠지는 쪽과 더해지는 쪽을 찾아요.' };
+  return { weak: '두 바다 비교', hint: '햇빛·비·강물·빙하를 하나씩 확인해 물이 빠지는 쪽과 더해지는 쪽을 찾아요.' };
 };

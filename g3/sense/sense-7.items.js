@@ -1,5 +1,5 @@
 // 자극과 반응 7차시 「자극을 전달하는 신경계 (2)」에서 학생 기기로 보내는 활동과 정답 (g3/sense/tools/build_sense.py 가 g3/sense/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261227a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'sense-7';
 export const LESSON_TITLE = '자극과 반응 7차시 · 자극을 전달하는 신경계 (2)';

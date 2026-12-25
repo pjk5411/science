@@ -120,7 +120,7 @@ const MXG = { gate: true, id: 'mixm', n: 10, title: '뒤죽박죽 유전 괴물'
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.mixm = function () {
   const nm = { gam: '생식세포', kid: '자손의 모습', rule: '유전 원리', fin: '동물 그림' },
-    tip = { gam: '생식세포에는 쌍마다 하나씩 들어가요.', kid: '두 형질을 하나씩 따로 따져 봐요.', rule: '분리는 한 쌍 안에서, 독립은 두 쌍 사이에서의 이야기예요.', fin: '털 길이를 먼저, 털 색을 다음에 살펴요.' };
+    tip = { gam: '생식세포에는 쌍마다 하나씩 들어가요.', kid: '두 형질을 하나씩 따로 확인해 봐요.', rule: '분리는 한 쌍 안에서, 독립은 두 쌍 사이에서의 이야기예요.', fin: '털 길이를 먼저, 털 색을 다음에 살펴요.' };
   let worst = null, wr = 0; Object.keys(MX_STAT).forEach((k) => { const s = MX_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
-  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '두 가지 형질을 잘 따져 보았어요.' };
+  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '두 가지 형질을 잘 생각해 보았어요.' };
 };

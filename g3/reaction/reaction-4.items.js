@@ -1,5 +1,5 @@
 // 화학 반응 4차시 「화학 반응식으로 알 수 있는 것」에서 학생 기기로 보내는 활동과 정답 (g3/reaction/tools/build_reaction.py 가 g3/reaction/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261219q4';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'reaction-4';
 export const LESSON_TITLE = '화학 반응의 규칙성 4차시 · 화학 반응을 표현하는 화학 반응식 (2)';

@@ -312,9 +312,9 @@ const MXG = { gate: true, id: 'mixm', n: 10, title: '뒤죽박죽 유전 괴물'
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.mixm = function () {
   const nm = { gam: '생식세포', kid: '자손의 모습', rule: '유전 원리', fin: '동물 그림' },
-    tip = { gam: '생식세포에는 쌍마다 하나씩 들어가요.', kid: '두 형질을 하나씩 따로 따져 봐요.', rule: '분리는 한 쌍 안에서, 독립은 두 쌍 사이에서의 이야기예요.', fin: '털 길이를 먼저, 털 색을 다음에 살펴요.' };
+    tip = { gam: '생식세포에는 쌍마다 하나씩 들어가요.', kid: '두 형질을 하나씩 따로 확인해 봐요.', rule: '분리는 한 쌍 안에서, 독립은 두 쌍 사이에서의 이야기예요.', fin: '털 길이를 먼저, 털 색을 다음에 살펴요.' };
   let worst = null, wr = 0; Object.keys(MX_STAT).forEach((k) => { const s = MX_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
-  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '두 가지 형질을 잘 따져 보았어요.' };
+  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '두 가지 형질을 잘 생각해 보았어요.' };
 };
 
 /* ---------- 생식과 유전 11차시 · 유전 연구 확신 걸기 (확신 걸기: 답하기 전에 확신 카드를 건다) ----------
@@ -565,9 +565,9 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.pedg = function () {
   const S = PG_STAT, n = S.w.ee + S.w.Ee + S.w['?'];
   if (!n && !S.guess) return { hint: '필요한 가족을 골라 유전자형을 알아냈어요.' };
-  if (S.guess > n) return { weak: '단서 따지기', hint: '더 열어도 답이 바뀌지 않는지 생각한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '단서 확인하기', hint: '더 열어도 답이 바뀌지 않는지 생각한 뒤 골라요.' };
   const m = PG_ANS.slice().sort((a, b) => S.w[b] - S.w[a])[0];
-  return { weak: PG_TXT[m] + ' 가려내기', hint: PG_WHY[m] };
+  return { weak: PG_TXT[m] + ' 구별하기', hint: PG_WHY[m] };
 };
 
 /* ---------- 생식과 유전 2차시 · 염색체 짝 수사대 (사건 추리: 증거를 적게 열수록 높은 점수) ----------
@@ -687,7 +687,7 @@ window.GAME_REVIEW.chx = function () {
   const S = CH_STAT;
   if (!S.guess && !S.look && !S.info) return { hint: '크기와 모양, 유전자 자리를 잘 비교했어요.' };
   if (S.look >= S.guess && S.look >= S.info) return { weak: '상동염색체 찾기', hint: '상동염색체는 크기와 모양이 같고, 같은 자리에 같은 생김새를 결정하는 유전자가 있어요.' };
-  if (S.guess >= S.info) return { weak: '증거 따지기', hint: '후보가 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess >= S.info) return { weak: '증거 확인하기', hint: '후보가 하나만 남는지 확인한 뒤 골라요.' };
   return { weak: '유전정보 증거', hint: '상동염색체의 유전정보는 서로 다를 수 있어서, 짝을 찾는 데에는 크기·모양·유전자 자리를 먼저 봐요.' };
 };
 
@@ -1157,7 +1157,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.divx = function () {
   const S = DV_STAT, n = S.w[0] + S.w[1] + S.w[2];
   if (!n && !S.guess) return { hint: '나뉘는 것과 염색체 수의 변화를 잘 비교했어요.' };
-  if (S.guess > n) return { weak: '증거 따지기', hint: '그 증거로 분열이 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '증거 확인하기', hint: '그 증거로 분열이 하나만 남는지 확인한 뒤 골라요.' };
   const m = S.w.indexOf(Math.max(S.w[0], S.w[1], S.w[2]));
   return { weak: DV_NAME[m], hint: DV_WHY[m] };
 };
@@ -1531,9 +1531,9 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.seedx = function () {
   const S = SX_STAT, n = S.w.YY + S.w.Yy + S.w.yy;
   if (!n && !S.guess) return { hint: '단서를 알맞게 골라 유전자형을 좁혔어요.' };
-  if (S.guess > n) return { weak: '단서 따지기', hint: '그 단서로 유전자형이 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '단서 확인하기', hint: '그 단서로 유전자형이 하나만 남는지 확인한 뒤 골라요.' };
   const m = SX_G.slice().sort((a, b) => S.w[b] - S.w[a])[0];
-  return { weak: m + ' 가려내기', hint: SX_WHY[m] };
+  return { weak: m + ' 구별하기', hint: SX_WHY[m] };
 };
 
 const GAMES = { agar: AGAR, mixm: MXG, hgen: HGEN, pedg: PEDG, chx: CHX, mito: MITO, root: ROOTG, gam: GAM, divx: DIVX, cleave: CLVG, pollen: POLLEN, seedx: SEEDX }; let G = GAMES[root.dataset.game]; if (!G) return;

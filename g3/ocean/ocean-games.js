@@ -594,7 +594,7 @@ const SAG = { gate: true, id: 'salty', n: 5, title: '더 짠 바다 확신 걸�
     this.prac = !SAG._pracDone; if (this.prac) { CTL.innerHTML = this.ui(); this.bind(); }
     else Object.keys(SA_STAT).forEach((k) => { SA_STAT[k] = 0; });
     this.score = 0; this.left = 60; this.t = 0; this.round = 0; this.hit = 0; this.pause = 0; this.conf = 0; this.res = null; this.lastK = ''; this.bagC = []; this.bagL = [];
-    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '물이 빠지는지, 더해지는지 따져요.', '');
+    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '물이 빠지는지, 더해지는지 생각해요.', '');
     let last = performance.now();
     loop(() => { if (this.done) return false; const now = performance.now(), raw = Math.min(1, (now - last) / 1000); last = now; this.t += raw; this.st += raw;
       if (this.pause > 0) { this.pause -= raw; if (this.pause <= 0) { if (this.prac && this.round >= 3) { this.endPrac(); return false; } this.next(); } }
@@ -691,7 +691,7 @@ window.GAME_REVIEW.salty = function () {
   const m = Math.max(r('cmp'), r('chg'), r('lat'));
   if (m === r('lat')) return { weak: '위도 비교', hint: '증발량이 강수량보다 많은 위도 20~30° 바다가 염분이 높아요. 적도는 비가 많이 와요.' };
   if (m === r('chg')) return { weak: '사건과 염분 변화', hint: '물이 빠져나가면(증발) 염분이 높아지고, 물이 더해지면(비·강물·녹은 빙하) 낮아져요.' };
-  return { weak: '두 바다 비교', hint: '햇빛·비·강물·빙하를 하나씩 따져 물이 빠지는 쪽과 더해지는 쪽을 찾아요.' };
+  return { weak: '두 바다 비교', hint: '햇빛·비·강물·빙하를 하나씩 확인해 물이 빠지는 쪽과 더해지는 쪽을 찾아요.' };
 };
 
 /* ---------- 수권과 해수의 순환 6차시 · 어느 바다일까? 바다 탐정 (사건 추리) ----------
@@ -1039,7 +1039,7 @@ const OBG = { gate: true, id: 'ocboss', n: 8, title: '바다 대청소 보스전
     OBG._fresh = false;
     this.round = (used | 0) + (this.prac ? 0 : 1);
     this.newQ();
-    msg(this.prac ? '연습이에요(기록 없음). 물음을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OB_TEAM[this.team] + ' ' + OB_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
+    msg(this.prac ? '연습이에요(기록 없음). 질문을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OB_TEAM[this.team] + ' ' + OB_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
     loop((dt) => { if (this.done) return false; this.t += dt; if (this.lock > 0) this.lock -= dt; if (this.fbT > 0) this.fbT -= dt;
       if (OBG._fresh) { OBG._fresh = false; this.pend = 0; }
       if (!this.prac) { this.left -= dt; if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); const b = this.boss();

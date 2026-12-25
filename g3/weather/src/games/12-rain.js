@@ -157,7 +157,7 @@ const RNS = { gate: true, id: 'rain', n: 12, title: '비 오는 마을 찍기', 
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.rain = function () {
   const rc = RN_STAT.c ? RN_STAT.cx / RN_STAT.c : 0, rw = RN_STAT.w ? RN_STAT.wx / RN_STAT.w : 0;
-  if (!RN_STAT.cx && !RN_STAT.wx) return { hint: '기호를 먼저 보고 움직이는 쪽을 정한 뒤, 앞쪽인지 뒤쪽인지 따져요.' };
+  if (!RN_STAT.cx && !RN_STAT.wx) return { hint: '기호를 먼저 보고 움직이는 쪽을 정한 뒤, 앞쪽인지 뒤쪽인지 확인해요.' };
   return rc >= rw ? { weak: '한랭 전선 · 뒤쪽 좁은 곳', hint: '한랭 전선은 전선면이 가팔라서, 전선이 지나간 뒤쪽 가까운 마을에만 강한 비가 와요.' }
     : { weak: '온난 전선 · 앞쪽 넓은 곳', hint: '온난 전선은 전선면이 완만해서, 전선이 오기 전 앞쪽 넓은 곳에 약한 비가 오래 와요.' };
 };

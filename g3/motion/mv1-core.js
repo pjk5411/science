@@ -192,7 +192,7 @@
       var C = CARTS[S.cart], p = pts(), T0 = ts(), bad = [];
       T0.forEach(function (t, i) { var want = S.kind ? C.v : C.d[t]; if (Math.abs(p[i] - want) > .01) bad.push(i); });
       S.bad = bad;
-      if (bad.length) { S.good = false; S.note = '✕ 표시한 점을 표와 다시 견줘요' + (S.kind ? ' (1초마다 간 거리)' : ''); return; }
+      if (bad.length) { S.good = false; S.note = '✕ 표시한 점을 표와 다시 비교해요' + (S.kind ? ' (1초마다 간 거리)' : ''); return; }
       S.good = true; S.note = '맞았어요!';
       if (!S.ok[key()]) {
         S.ok[key()] = 1;

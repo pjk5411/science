@@ -1,5 +1,5 @@
 // 생식과 유전 7차시 「수정란이 개체가 되는 과정」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231g1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'repro-7';
 export const LESSON_TITLE = '생식과 유전 7차시 · 수정란이 개체가 되는 과정';

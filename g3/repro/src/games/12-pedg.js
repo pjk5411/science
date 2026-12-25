@@ -134,7 +134,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.pedg = function () {
   const S = PG_STAT, n = S.w.ee + S.w.Ee + S.w['?'];
   if (!n && !S.guess) return { hint: '필요한 가족을 골라 유전자형을 알아냈어요.' };
-  if (S.guess > n) return { weak: '단서 따지기', hint: '더 열어도 답이 바뀌지 않는지 생각한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '단서 확인하기', hint: '더 열어도 답이 바뀌지 않는지 생각한 뒤 골라요.' };
   const m = PG_ANS.slice().sort((a, b) => S.w[b] - S.w[a])[0];
-  return { weak: PG_TXT[m] + ' 가려내기', hint: PG_WHY[m] };
+  return { weak: PG_TXT[m] + ' 구별하기', hint: PG_WHY[m] };
 };

@@ -127,7 +127,7 @@ const STUCK = { gate: true, id: 'stuck', title: '멈춤 괴물 움직이기', li
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.stuck = function () {
-  const nm = { zero: '일을 했는지 가려내기', calc: '일의 양 구하기', energy: '일과 에너지', fin: '그림에서 일의 양 알기' },
+  const nm = { zero: '일을 했는지 구별하기', calc: '일의 양 구하기', energy: '일과 에너지', fin: '그림에서 일의 양 알기' },
     tip = { zero: '힘, 이동한 거리, 두 방향을 차례로 확인해요.', calc: '일의 양 = 힘의 크기 × 힘의 방향으로 이동한 거리예요.', energy: '일을 받으면 에너지가 증가해요. 그 에너지로 다시 일을 할 수 있어요.', fin: '힘의 방향과 이동 방향을 먼저 비교해요.' };
   let worst = null, wr = 0; Object.keys(WK_STAT).forEach((k) => { const s = WK_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '힘의 방향과 이동 방향을 잘 확인했어요.' };

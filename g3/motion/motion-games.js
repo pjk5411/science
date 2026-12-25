@@ -317,7 +317,7 @@ window.GAME_REVIEW.vbet = function () {
   const mx = Math.max(r('m'), r('r'), r('w'), r('f'), r('h'));
   if (mx === r('h')) return { weak: '빗면의 알짜힘 방향', hint: '빗면에서는 올라갈 때도 내려갈 때도 알짜힘이 빗면 아래쪽이에요.' };
   if (mx === r('f')) return { weak: '힘의 방향과 운동 방향', hint: '알짜힘이 운동 방향과 같으면 빨라지고, 반대면 느려져요.' };
-  if (mx === r('w')) return { weak: '기울기 견주기', hint: '선의 높이가 아니라 1초 동안 얼마나 변하는지를 봐요.' };
+  if (mx === r('w')) return { weak: '기울기 비교하기', hint: '선의 높이가 아니라 1초 동안 얼마나 변하는지를 봐요.' };
   if (mx === r('r')) return { weak: '1초 동안의 속력 변화', hint: '속력이 변한 양을 걸린 시간으로 나눠요.' };
   return { weak: '속력 그래프 읽기', hint: '세로축이 속력이에요. 올라가면 빨라지고, 내려가면 느려져요.' };
 };
@@ -418,7 +418,7 @@ const FALL = { gate: true, id: 'fall', title: '낙하 장소 수사대', link: '
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.fall = function () {
   const S = FL_STAT;
-  if (S.early > S.n / 2) return { weak: '근거 모으기', hint: '맞히기 전에, 남은 곳이 하나뿐인지 따져 봐요.' };
+  if (S.early > S.n / 2) return { weak: '근거 모으기', hint: '맞히기 전에, 남은 곳이 하나뿐인지 확인해 봐요.' };
   if (!S.wm && !S.wa && !S.we) return { hint: '1초 동안의 속력 변화와 깃털 단서를 잘 읽었어요.' };
   if (S.wa >= S.wm && S.wa >= S.we) return { weak: '공기 중의 낙하', hint: '공기 중에서는 속력이 일정하게 증가하지 않고, 깃털이 늦게 도달해요.' };
   return { weak: '지구와 달의 속력 변화', hint: '진공에서 1초마다 지구는 9.8 m/s, 달은 약 1.6 m/s씩 증가해요.' };
@@ -553,7 +553,7 @@ const STUCK = { gate: true, id: 'stuck', title: '멈춤 괴물 움직이기', li
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.stuck = function () {
-  const nm = { zero: '일을 했는지 가려내기', calc: '일의 양 구하기', energy: '일과 에너지', fin: '그림에서 일의 양 알기' },
+  const nm = { zero: '일을 했는지 구별하기', calc: '일의 양 구하기', energy: '일과 에너지', fin: '그림에서 일의 양 알기' },
     tip = { zero: '힘, 이동한 거리, 두 방향을 차례로 확인해요.', calc: '일의 양 = 힘의 크기 × 힘의 방향으로 이동한 거리예요.', energy: '일을 받으면 에너지가 증가해요. 그 에너지로 다시 일을 할 수 있어요.', fin: '힘의 방향과 이동 방향을 먼저 비교해요.' };
   let worst = null, wr = 0; Object.keys(WK_STAT).forEach((k) => { const s = WK_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '힘의 방향과 이동 방향을 잘 확인했어요.' };

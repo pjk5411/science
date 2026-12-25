@@ -116,7 +116,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.seedx = function () {
   const S = SX_STAT, n = S.w.YY + S.w.Yy + S.w.yy;
   if (!n && !S.guess) return { hint: '단서를 알맞게 골라 유전자형을 좁혔어요.' };
-  if (S.guess > n) return { weak: '단서 따지기', hint: '그 단서로 유전자형이 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess > n) return { weak: '단서 확인하기', hint: '그 단서로 유전자형이 하나만 남는지 확인한 뒤 골라요.' };
   const m = SX_G.slice().sort((a, b) => S.w[b] - S.w[a])[0];
-  return { weak: m + ' 가려내기', hint: SX_WHY[m] };
+  return { weak: m + ' 구별하기', hint: SX_WHY[m] };
 };

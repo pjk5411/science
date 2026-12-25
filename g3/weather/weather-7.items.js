@@ -1,5 +1,5 @@
 // 날씨와 기후 변화 7차시 「포화 수증기압과 상대 습도」에서 학생 기기로 보내는 활동과 정답 (g3/weather/tools/build_weather.py 가 g3/weather/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222f1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'weather-7';
 export const LESSON_TITLE = '날씨와 기후 변화 7차시 · 포화 수증기압과 상대 습도';

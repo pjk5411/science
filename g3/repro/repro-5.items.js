@@ -1,5 +1,5 @@
 // 생식과 유전 5차시 「생식세포 형성 과정」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231e1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'repro-5';
 export const LESSON_TITLE = '생식과 유전 5차시 · 생식세포 형성 과정';

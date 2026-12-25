@@ -115,6 +115,6 @@ window.GAME_REVIEW.chx = function () {
   const S = CH_STAT;
   if (!S.guess && !S.look && !S.info) return { hint: '크기와 모양, 유전자 자리를 잘 비교했어요.' };
   if (S.look >= S.guess && S.look >= S.info) return { weak: '상동염색체 찾기', hint: '상동염색체는 크기와 모양이 같고, 같은 자리에 같은 생김새를 결정하는 유전자가 있어요.' };
-  if (S.guess >= S.info) return { weak: '증거 따지기', hint: '후보가 하나만 남는지 확인한 뒤 골라요.' };
+  if (S.guess >= S.info) return { weak: '증거 확인하기', hint: '후보가 하나만 남는지 확인한 뒤 골라요.' };
   return { weak: '유전정보 증거', hint: '상동염색체의 유전정보는 서로 다를 수 있어서, 짝을 찾는 데에는 크기·모양·유전자 자리를 먼저 봐요.' };
 };

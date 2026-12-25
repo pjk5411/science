@@ -1,5 +1,5 @@
 // 수권과 해수의 순환 6차시 「우리나라 주변 바다의 수온과 염분」에서 학생 기기로 보내는 활동과 정답 (g3/ocean/tools/build_ocean.py 가 g3/ocean/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222f1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'ocean-6';
 export const LESSON_TITLE = '수권과 해수의 순환 6차시 · 우리나라 주변 바다의 수온과 염분';

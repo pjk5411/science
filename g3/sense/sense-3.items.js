@@ -1,5 +1,5 @@
 // 자극과 반응 3차시 「귀가 하는 일」에서 학생 기기로 보내는 활동과 정답 (g3/sense/tools/build_sense.py 가 g3/sense/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225m3';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'sense-3';
 export const LESSON_TITLE = '자극과 반응 3차시 · 청각과 평형감각을 담당하는 귀';
@@ -7,7 +7,7 @@ export const LESSON_TITLE = '자극과 반응 3차시 · 청각과 평형감각�
 const OX = [{"t": "귀는 진동을 자극으로 받아들인다.", "a": true}, {"t": "공기의 진동이 그대로 뇌까지 전달되어 소리를 듣는다.", "a": false}, {"t": "귓속뼈는 고막의 진동을 증폭한다.", "a": true}, {"t": "귀는 소리를 듣는 일만 한다.", "a": false}];
 export const ITEMS = {
   'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },
-  'predict-sense3': {"type": "predict", "title": "예상하기 · 어떻게 될까?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "A", "t": "귀를 막으면 소리가 잘 들리지 않는 까닭은?", "options": ["진동이 귀 안으로 잘 전달되지 않아서", "소리를 내는 물체가 덜 떨려서", "뇌가 쉬어서"], "a": ["진동이 귀 안으로 잘 전달되지 않아서"]}, {"k": "B", "t": "소리를 들을 때 뇌까지 전달되는 것은?", "options": ["공기의 진동 그대로", "신경을 따라가는 자극", "공기 알갱이"], "a": ["신경을 따라가는 자극"]}, {"k": "C", "t": "몸이 도는 것을 눈을 감고도 알 수 있을까?", "options": ["알 수 있다", "알 수 없다"], "a": ["알 수 있다"]}]},
+  'predict-sense3': {"type": "predict", "title": "예상하기 · 어떻게 될까?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "A", "t": "귀를 막으면 소리가 잘 들리지 않는 까닭은?", "options": ["진동이 귀 안으로 잘 전달되지 않아서", "소리를 내는 물체가 덜 떨려서", "뇌가 쉬어서"], "a": ["진동이 귀 안으로 잘 전달되지 않아서"]}, {"k": "B", "t": "소리를 들을 때 뇌까지 전달되는 것은?", "options": ["공기의 진동 그대로", "신경을 따라가는 자극", "공기 입자"], "a": ["신경을 따라가는 자극"]}, {"k": "C", "t": "몸이 도는 것을 눈을 감고도 알 수 있을까?", "options": ["알 수 있다", "알 수 없다"], "a": ["알 수 있다"]}]},
   "sim-drum": {"type": "sim-se-drum", "title": "탐구 · 북의 진동", "guide": "북채를 끌었다 놓아 북을 치고, 북의 거리도 바꿔 봐요.", "target": {"text": "세기나 거리를 바꿔 두 가지 넘게 해 보기"}, "ok": v => !!(v && v.n >= 2)},
   "sim-hear": {"type": "sim-se-hear", "title": "탐구 · 귀 속의 진동", "guide": "소리를 내 보고, 귀마개를 끼운 뒤 다시 내 봐요.", "target": {"text": "귀마개가 없을 때와 끼웠을 때 비교하기"}, "ok": v => !!(v && v.n >= 2)},
   "sim-spin": {"type": "sim-se-spin", "title": "탐구 · 도는 의자", "guide": "머리를 빙글 돌리고, 멈춰 보며 여러 때에 기록해요.", "target": {"text": "서로 다른 때 세 가지 기록하기"}, "ok": v => !!(v && v.n >= 3)},
