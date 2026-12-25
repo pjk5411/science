@@ -988,7 +988,11 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
 
   /* ---------------------------------------------------------------- 도구 패널에 두 항목 추가 */
   /* A4 학습지가 있는 차시만 (학습지를 만들면 여기에 더한다) */
-  var HAS_A4 = /\/g1\/force\/lesson3(\.html)?$/.test(location.pathname);
+  var A4_LESSONS = { '1': '힘의 표현', '3': '중력' };   /* 학습지를 만든 힘 차시 */
+  var A4_M = location.pathname.match(/\/g1\/force\/lesson(\d+)(\.html)?$/);
+  var A4_N = (A4_M && A4_LESSONS[A4_M[1]]) ? A4_M[1] : '';
+  var HAS_A4 = !!A4_N;
+  var A4_LABEL = '중1 과학 힘의 작용 ' + A4_N + '차시 「' + (A4_LESSONS[A4_N] || '') + '」';
   function injectToolsMenu() {
     var tools = document.getElementById('tools');
     if (!tools || tools.querySelector('.qi-tools-extra')) return;
@@ -996,7 +1000,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     wrap.className = 'qi-tools-extra ui';
     wrap.innerHTML =
       '<button type="button" class="qi-toolitem" id="qi-open-insert" data-qi-open="insert">📌 끼워넣기<span class="qi-kbd">I</span></button>' +
-      (HAS_A4 ? '<button type="button" class="qi-toolitem" id="qi-open-a4" data-qi-open="a4">📄 A4 학습지<span class="qi-kbd">3종</span></button>' : '');
+      (HAS_A4 ? '<button type="button" class="qi-toolitem" id="qi-open-a4" data-qi-open="a4">📄 A4 학습지<span class="qi-kbd">' + (A4_N === '3' ? 3 : 4) + '종</span></button>' : '');
     var box = tools.querySelector('.inkbox');
     if (box && box.nextSibling) tools.insertBefore(wrap, box.nextSibling);
     else if (box) tools.appendChild(wrap);
@@ -2141,7 +2145,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     var v = a4vInfo(ver); if (!v) return;
     a4v.ver = v.ver; a4v.aud = 'student';
     $('#qi-a4v-sub').textContent = 'A4 학습지 · ' + v.no + ' ' + v.name;
-    $('#qi-a4v-name').textContent = '중1 과학 힘의 작용 3차시 「중력」 · ' + v.name;
+    $('#qi-a4v-name').textContent = A4_LABEL + ' · ' + v.name;
     var fr = document.getElementById('qi-a4v-frame');
     fr.onload = function () {
       var doc = a4vFrameDoc();
@@ -2240,7 +2244,14 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     { ver: 'hw-blank', no: '②', name: '손글씨 · 빈칸용', desc: '2쪽 — 빈칸을 채우며 정리', file: 'hw-blank.html', thumb: 'hw-blank-1.jpg' },
     { ver: 'hw-full', no: '③', name: '손글씨 · 완성본', desc: '2쪽 — 정답이 적힌 소장용 노트', file: 'hw-full.html', thumb: 'hw-full-1.jpg' }
   ];
+  if (A4_N && A4_N !== '3') {   /* 3차시 뒤에 만든 차시: notes/force-N/ 에 4종 */
+    A4_VERSIONS = [['basic', '①', '기본형 · 학생용', '컬러 2쪽 — 문제'], ['basic-teacher', '②', '기본형 · 교사용', '컬러 2쪽 — 정답과 풀이'],
+      ['hw-blank', '③', '손글씨 · 빈칸용', '2쪽 — 빈칸을 채우며 정리'], ['hw-full', '④', '손글씨 · 완성본', '2쪽 — 정답이 적힌 소장용 노트']].map(function (a) {
+      return { ver: a[0], no: a[1], name: a[2], desc: a[3], file: 'force-' + A4_N + '/' + a[0] + '.html', thumb: 'force-' + A4_N + '/' + a[0] + '-1.jpg' };
+    });
+  }
   function renderA4() {
+    var head = $('#qi2-a4 .qi-title small'); if (head) head.textContent = 'A4 학습지 · ' + A4_LABEL;
     var box = $('#qi-a4-grid'); if (!box) return;
     box.innerHTML = A4_VERSIONS.map(function (v) {
       var thumb = new URL(v.thumb, A4_BASE).href;
