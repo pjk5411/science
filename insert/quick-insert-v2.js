@@ -918,7 +918,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
 
 <div id="qi2-a4" class="qi2-layer ui" role="dialog" aria-modal="true" aria-label="A4 학습지" tabindex="-1">
   <header class="qi-head">
-    <div class="qi-title"><small>A4 학습지 · 중1 과학 힘의 작용 3차시 「중력」</small><b>A4 학습지 — 골라서 열기</b></div>
+    <div class="qi-title"><small>A4 학습지</small><b>A4 학습지 — 골라서 열기</b></div>
     <span class="qi-sp" style="flex:1"></span>
     <button type="button" class="qi-x" id="qi-a4-close">✕ 닫기 (Esc)</button>
   </header>
@@ -987,12 +987,18 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
   }
 
   /* ---------------------------------------------------------------- 도구 패널에 두 항목 추가 */
-  /* A4 학습지가 있는 차시만 (학습지를 만들면 여기에 더한다) */
-  var A4_LESSONS = { '1': '힘의 표현', '2': '힘의 평형', '3': '중력', '4': '탄성력', '5': '마찰력', '6': '부력', '7': '힘과 운동', '8': '힘의 평형 관계' };   /* 학습지를 만든 힘 차시 */
-  var A4_M = location.pathname.match(/\/g1\/force\/lesson(\d+)(\.html)?$/);
-  var A4_N = (A4_M && A4_LESSONS[A4_M[1]]) ? A4_M[1] : '';
+  /* A4 학습지가 있는 차시만 (학습지를 만들면 여기에 더한다) — 단원별 차시 제목 */
+  var A4_LESSONS = {
+    force: { '1': '힘의 표현', '2': '힘의 평형', '3': '중력', '4': '탄성력', '5': '마찰력', '6': '부력', '7': '힘과 운동', '8': '힘의 평형 관계' },
+    heat: { '1': '온도와 입자 운동', '2': '열평형', '3': '전도', '4': '대류와 복사', '5': '열의 이동 정리와 단열', '6': '비열', '7': '열팽창', '8': '단원 정리와 열 사용 설명서' },
+    state: { '1': '증발', '2': '확산', '3': '세 가지 상태', '4': '상태 변화의 종류', '5': '질량과 부피', '6': '열 흡수', '7': '열 방출', '8': '열의 이용과 단원 정리' }
+  };
+  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화' };
+  var A4_M = location.pathname.match(/\/g1\/(force|heat|state)\/lesson(\d+)(\.html)?$/);
+  var A4_UNIT = (A4_M && A4_LESSONS[A4_M[1]] && A4_LESSONS[A4_M[1]][A4_M[2]]) ? A4_M[1] : '';
+  var A4_N = A4_UNIT ? A4_M[2] : '';
   var HAS_A4 = !!A4_N;
-  var A4_LABEL = '중1 과학 힘의 작용 ' + A4_N + '차시 「' + (A4_LESSONS[A4_N] || '') + '」';
+  var A4_LABEL = '중1 과학 ' + (A4_UNIT ? A4_UNIT_NAME[A4_UNIT] : '') + ' ' + A4_N + '차시 「' + (A4_UNIT ? A4_LESSONS[A4_UNIT][A4_N] : '') + '」';
   function injectToolsMenu() {
     var tools = document.getElementById('tools');
     if (!tools || tools.querySelector('.qi-tools-extra')) return;
@@ -2238,10 +2244,10 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
   }
   function closeViewer() { L['qi2-viewer'].classList.remove('on'); $('#qi-view-body').innerHTML = ''; state.viewing = null; }
 
-  /* ---- A4 4종: notes/force-N/ ---- */
+  /* ---- A4 4종: notes/<단원>-N/ ---- */
   var A4_VERSIONS = [['basic', '①', '기본형 · 학생용', '컬러 2쪽 — 문제'], ['basic-teacher', '②', '기본형 · 교사용', '컬러 2쪽 — 정답과 풀이'],
     ['hw-blank', '③', '손글씨 · 빈칸용', '2쪽 — 빈칸을 채우며 정리'], ['hw-full', '④', '손글씨 · 완성본', '2쪽 — 정답이 적힌 소장용 노트']].map(function (a) {
-    return { ver: a[0], no: a[1], name: a[2], desc: a[3], file: 'force-' + A4_N + '/' + a[0] + '.html', thumb: 'force-' + A4_N + '/' + a[0] + '-1.jpg' };
+    return { ver: a[0], no: a[1], name: a[2], desc: a[3], file: A4_UNIT + '-' + A4_N + '/' + a[0] + '.html', thumb: A4_UNIT + '-' + A4_N + '/' + a[0] + '-1.jpg' };
   });
   function renderA4() {
     var head = $('#qi2-a4 .qi-title small'); if (head) head.textContent = 'A4 학습지 · ' + A4_LABEL;
