@@ -35,28 +35,34 @@ lab2('sc-qk2',{init:function(){return {s:1,low:1}},
     note(c,'')},
   done:function(S){return S.low<.15}});
 
-/* ③ 비탈길과 계단 */
-var U3=170,AM={half:.5,one:1,two:2};
+/* ③ 비탈길과 계단: 노란 덩어리 = 건네는 에너지 (크기가 양) */
+var U3=170,AM={half:.5,one:1,two:2},NM={half:'반 덩어리',one:'한 덩어리',two:'두 덩어리'};
+function chunk(c,x,y,e){if(e<1){c.fillStyle=YE;c.beginPath();c.arc(x,y,26,Math.PI/2,Math.PI*1.5);c.closePath();c.fill();c.setLineDash([5,5]);ringC(c,x,y,26,'#8e8e93',2);c.setLineDash([])}
+  else for(var i=0;i<e;i++)dot(c,x+(e>1?(i-.5)*56:0),y,26,YE)}
 lab2('sc-qk3',{init:function(){return {cur:null,at:0,got:{}}},
   act:function(a,S,t){S.cur=a;S.at=t;S.got[a]=1},
   draw:function(c,S,t){
-    var base=470,i,p=S.cur?step2((t-S.at)/.9):0,e=S.cur?AM[S.cur]:0,q=S.cur?step2((t-S.at-.5)/.5):0;
+    var base=470,i,T=S.cur?t-S.at:0,e=S.cur?AM[S.cur]:0,f=step2((T-.3)/.9),p=step2((T-1.2)/.8);
     pnl(c,20,20,530,500);pnl(c,570,20,530,500);
     tx(c,'지난 시간의 규칙 · 비탈길',285,66,30,BL);tx(c,'새 규칙 · 계단',835,66,30,OR);
     c.fillStyle='#24344a';c.beginPath();c.moveTo(70,base);c.lineTo(500,base-2.3*U3*.98);c.lineTo(500,base);c.closePath();c.fill();
-    for(i=1;i<=2;i++){c.fillStyle='#4a3520';c.fillRect(620+(i-1)*145+145,base-i*U3,145,i*U3);tx(c,i+'덩어리',620+i*145+72,base-i*U3+34,26,OR)}
+    for(i=1;i<=2;i++){c.fillStyle='#4a3520';c.fillRect(620+i*145,base-i*U3,145,i*U3);tx(c,i+'덩어리',620+i*145+72,base-i*U3+34,26,OR)}
     ln(c,70,base,500,base,GR,4);ln(c,620,base,1055,base,GR,4);tx(c,'0',692,base+34,26,GR);
-    var eh=e*p*U3,rx=70+eh/(2.3*U3*.98)*430;dot(c,rx,base-eh-20,20,BL);
-    var lv=Math.floor(e),sx=692+(p>=1?lv*145*q:0),sy=base-(p>=1?lv*U3*q:0)-20-(e<1&&S.cur?14*Math.sin(Math.PI*p):0);dot(c,sx,sy,20,OR);
-    if(S.cur){[285,835].forEach(function(x){if(p<1){dot(c,x-160+p*60,150,14,YE)}});tx(c,'건넨 에너지: '+(S.cur==='half'?'반 덩어리':S.cur==='one'?'한 덩어리':'두 덩어리'),560,560,30,YE)}
-    else tx(c,'아래 높이가 에너지예요. 단추를 눌러 건네 봐요',560,560,28,GR);
+    var eh=e*p*U3,rx=80+eh/(2.3*U3*.98)*430,lv=Math.floor(e),sx=692+lv*145*p,sy=base-lv*U3*p-20;
+    dot(c,rx,base-eh-20,20,BL);dot(c,sx,sy,20,OR);
+    if(S.cur){
+      [[190,155,80,base-52],[690,155,692,base-52]].forEach(function(r,k){
+        if(f<1){var x=r[0]+(r[2]-r[0])*f*f,y=r[1]+(r[3]-r[1])*f*f;chunk(c,x,y,e);tx(c,'건네는 에너지',r[0]+40,108,26,YE)}
+        else if(k===1&&e<1){var b=step2((T-1.2)/1);c.globalAlpha=1-.55*b;chunk(c,692+70*b,base-52-150*b,e);c.globalAlpha=1;tx(c,'못 받고 튕겨 나와요',800,190,30,RD)}});
+      tx(c,'건넨 에너지: '+NM[S.cur],560,560,30,YE)}
+    else tx(c,'노란 덩어리로 에너지를 건네 봐요. 공의 높이 = 가진 에너지',560,560,28,GR);
     pnl(c,20,585,1080,180);tx(c,'기록',60,625,26,LG,'left');tx(c,'건넨 양',250,625,26,LG);tx(c,'비탈길',600,625,26,BL);tx(c,'계단',900,625,26,OR);
     [['half','반 덩어리','반 칸 높이','못 올라감'],['one','한 덩어리','한 칸 높이','한 칸'],['two','두 덩어리','두 칸 높이','두 칸']].forEach(function(r,k){var y=665+k*40;
-      if(!S.got[r[0]]||(S.cur===r[0]&&t-S.at<1))return;tx(c,r[1],250,y,28,WH);tx(c,r[2],600,y,28,BL);tx(c,r[3],900,y,28,r[0]==='half'?RD:OR)})},
+      if(!S.got[r[0]]||(S.cur===r[0]&&T<2))return;tx(c,r[1],250,y,28,WH);tx(c,r[2],600,y,28,BL);tx(c,r[3],900,y,28,r[0]==='half'?RD:OR)})},
   done:function(S){return S.got.half&&S.got.one&&S.got.two}});
 
 /* ④-1 입자 하나를 따라가며 에너지 모으기 */
-var G2b={x:40,y:60,w:1040,h:290},V0=260;
+var G2b={x:40,y:100,w:1040,h:255},V0=260;
 function gas2(){var P=[],i;for(i=0;i<48;i++){var a=Math.random()*TAU;P.push({m:1,r:11,x:G2b.x+50+(i%12)*(G2b.w-100)/11,y:G2b.y+40+Math.floor(i/12)*(G2b.h-80)/3,vx:V0*Math.cos(a),vy:V0*Math.sin(a)})}
   for(i=0;i<500;i++)gas2Step(P,1/60);return P}
 function gas2Step(P,dt){var i,j,p,q;for(i=0;i<P.length;i++){p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -74,7 +80,9 @@ lab2('sc-qk4',{init:function(){return {P:gas2(),run:0,T:0,acc:0,s:[],bins:[0,0,0
       else{gas2Step(S.P,dt*.55);if(S.run===1&&S.s.length<12){S.acc+=dt;if(S.acc>.7){S.acc=0;add(S,eOf(S.P[18]));S.fly={t:t,k:Math.min(NB-1,Math.floor(S.s[S.s.length-1]/BINW))}}}}}
     function add(S,e){S.s.push(e);S.bins[Math.min(NB-1,Math.floor(e/BINW))]++}
     pnl(c,G2b.x,G2b.y,G2b.w,G2b.h,'#05070a');S.P.forEach(function(p,i){dot(c,p.x,p.y,p.r,i===18?YE:'#5c6b80')});
-    var me=S.P[18];ringC(c,me.x,me.y,20,YE,3);tx(c,'노란 입자 하나를 따라가요 (교육용 모형)',560,40,28,LG);
+    var me=S.P[18];ringC(c,me.x,me.y,20,YE,3);
+    tx(c,'뜨거운 상자 속 입자들이 부딪치며 에너지를 주고받아요 (빛을 내는 장면이 아니에요)',560,36,27,WH);
+    tx(c,'같은 온도의 빛 진동 방식도 같은 규칙으로 에너지를 나눠 가져요 → 눈에 보이는 입자로 먼저!',560,78,26,YE);
     pnl(c,40,365,1040,385);
     for(k=0;k<NB;k++){var bx=75+k*124,n=S.bins[k];ln(c,bx,690,bx+104,690,GR,3);
       for(i=0;i<n;i++)dot(c,bx+12+(i%5)*20,678-Math.floor(i/5)*19,8,YE)}
@@ -85,31 +93,26 @@ lab2('sc-qk4',{init:function(){return {P:gas2(),run:0,T:0,acc:0,s:[],bins:[0,0,0
     if(S.s.length>=100){var mx=75+124*2;c.setLineDash([9,8]);ln(c,mx,425,mx,690,GN,4);c.setLineDash([]);box(c,mx+12,420,520,50,'#0b1119',8);tx(c,'점 전부의 평균 = 지난 시간의 평균 → 10이라고 해요',mx+22,455,23,GN,'left')}},
   done:function(S){return S.s.length>=100}});
 
-/* ④-2 계단에 담기 (1000개) */
-var QN=1000,QE=(function(){var a=[],i;for(i=0;i<QN;i++)a.push(-Math.log(1-(i+.5)/QN));return a})();
+/* ④-2 계단 자리만 남기기: 계단 규칙에서는 0, 1덩어리, 2덩어리 … 의 에너지만 있을 수 있다.
+   남은 값들을 앞 화면과 같은 비율(볼츠만)로 평균 내면 d/(e^d−1) */
 var CH4={s:[.1,'작은 덩어리',BL],m:[1,'중간 덩어리',OR],b:[5,'큰 덩어리',PU]};
-function mean4(d){return avgX(d)*10}   /* 버림한 값의 평균 = d/(e^d−1) */
-var H0=(function(){var h=[],i;for(i=0;i<60;i++)h.push(0);QE.forEach(function(e){var k=Math.floor(e/.1);if(k<60)h[k]++});return h})();
+function mean4(d){return avgX(d)*10}
 lab2('sc-qk4b',{init:function(){return {cur:null,at:0,got:{}}},
   act:function(a,S,t){S.cur=a;S.at=t;S.got[a]=1},
   draw:function(c,S,t){
-    var X=function(e){return 80+e*165},i,d=S.cur?CH4[S.cur][0]:0,p=S.cur?step2((t-S.at-.3)/1.6):0;
-    pnl(c,20,20,1080,215);tx(c,'모은 에너지의 점 1000개',50,58,28,LG,'left');
-    for(i=0;i<60;i++){var h=H0[i]/100*150;box(c,X(i*.1),215-h,14,h,'#ffd60a',2)}
-    ln(c,X(0),215,X(6),215,GR,3);c.setLineDash([8,8]);ln(c,X(1),60,X(1),215,GN,4);c.setLineDash([]);tx(c,'평균 10',X(1)+8,86,26,GN,'left');
-    pnl(c,20,250,1080,265);tx(c,S.cur?'계단에 담은 뒤 · '+CH4[S.cur][1]:'계단에 담은 뒤',50,290,28,S.cur?CH4[S.cur][2]:GR,'left');
-    ln(c,X(0),480,X(6),480,GR,3);
-    if(S.cur){for(i=0;i*d<6;i++){ln(c,X(i*d),480,X(i*d),d<.5?494:505,CH4[S.cur][2],d<.5?2:5)}
-      tx(c,'눈금 하나 = 계단 한 칸',1080,290,22,GR,'right');
-      var col={};for(i=0;i<60;i++){var from=i*.1+.05,to=Math.floor(from/d)*d,k=Math.round(to*1000);col[k]=(col[k]||0)+H0[i];
-        if(p<1){var x=X(i*.1)+(X(to)-X(i*.1))*p,hh=H0[i]/100*150,y=215+(480-215)*p;box(c,x,y-hh,14,hh,CH4[S.cur][2],2)}}
-      if(p>=1)Object.keys(col).forEach(function(k){var v=k/1000,n=col[k],hh=d<.5?Math.min(140,n/100*150):n/1000*140;box(c,X(v),480-hh,d<.5?14:26,hh,CH4[S.cur][2],2);
-        if(d>=.5&&n>=5)tx(c,n+'개',X(v)+13,470-hh,22,WH)});
-      if(p>=1&&S.cur==='b')tx(c,'거의 모두 0 칸에!',X(1.2),410,30,RD,'left')}
-    else tx(c,'덩어리 크기를 골라 점을 계단에 담아요',560,400,30,GR);
+    var X=function(e){return 100+e*160},Y0=450,H=300,i,d=S.cur?CH4[S.cur][0]:0,p=S.cur?step2((t-S.at-.2)/1.3):0;
+    pnl(c,20,20,1080,495);
+    tx(c,S.cur?CH4[S.cur][1]+' · 계단 자리의 에너지만 남겨요':'앞에서 모은 모양: 에너지가 클수록 드물어요',50,62,30,S.cur?CH4[S.cur][2]:LG,'left');
+    c.globalAlpha=S.cur?1-.86*p:1;for(i=0;i<60;i++){var h=Math.exp(-(i+.5)*.1)*H;box(c,X(i*.1),Y0-h,15,h,YE,2)}c.globalAlpha=1;
+    ln(c,X(0)-4,Y0,X(6)+10,Y0,GR,3);tx(c,'에너지의 크기 →',1070,Y0+58,22,GR,'right');
+    if(!S.cur){c.setLineDash([9,8]);ln(c,X(1),100,X(1),Y0,GN,4);c.setLineDash([]);tx(c,'평균 10',X(1)+10,120,28,GN,'left')}
+    else{for(i=0;i*d<6;i++){var hh=Math.max(4,Math.exp(-i*d)*H);c.globalAlpha=p;box(c,X(i*d),Y0-hh,d<.5?9:30,hh,CH4[S.cur][2],3);c.globalAlpha=1;
+        if(d>=.5)tx(c,i?i+'덩어리':'0',X(i*d)+15,Y0+36,24,CH4[S.cur][2])}
+      if(p>=1){var m=avgX(d);c.setLineDash([9,8]);ln(c,X(m),100,X(m),Y0,WH,4);c.setLineDash([]);tx(c,'남은 값의 평균',X(m)+12,120,28,WH,'left');
+        if(S.cur==='b'){tx(c,'거의 모두 0 !',X(1.3),260,34,RD,'left');tx(c,'1덩어리는 아주 드물어요',X(5)+15,Y0-24,22,PU)}}}
     pnl(c,20,530,1080,235);tx(c,'평균 에너지 (지난 시간 = 10)',50,568,28,LG,'left');
     [['s',0],['m',1],['b',2]].forEach(function(r){var k=r[0],y=590+r[1]*56;tx(c,CH4[k][1],50,y+32,28,CH4[k][2],'left');
-      if(!S.got[k]||(S.cur===k&&t-S.at<1.9))return;var v=mean4(CH4[k][0]);box(c,270,y+6,Math.max(5,v*68),34,CH4[k][2],5);tx(c,'약 '+(v<1?v.toFixed(1):v>9?v.toFixed(1):Math.round(v)),290+v*68,y+34,30,WH,'left')})},
+      if(!S.got[k]||(S.cur===k&&t-S.at<1.5))return;var v=mean4(CH4[k][0]);box(c,270,y+6,Math.max(5,v*68),34,CH4[k][2],5);tx(c,'약 '+(v<1||v>9?v.toFixed(1):Math.round(v)),290+v*68,y+34,30,WH,'left')})},
   done:function(S){return S.got.s&&S.got.m&&S.got.b}});
 
 /* ⑤ 진동수마다 덩어리 크기 */
