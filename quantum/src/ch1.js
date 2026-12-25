@@ -154,11 +154,11 @@ function binLab(id,dim,set){
   lab(id,{init:function(){return {at:[null,null,null]}},
     act:function(a,S,t){var i=+a.slice(1)-1;if(S.at[i]==null)S.at[i]=t},
     draw:function(c,S,t){
-      if(dim===2){c.drawImage(tile(3,2),40,30,116,116);tx(c,'예) 가로로 볼록한 곳 3개, 세로로 2개',180,78,30,WH,'left');tx(c,'볼록한 곳이 촘촘할수록 진동수가 높아요',180,126,26,LG,'left')}
-      else{c.drawImage(cube(3,2,1),40,26,128,128);tx(c,'상자 카드: 가로 · 세로 · 높이, 세 방향',190,78,30,WH,'left');tx(c,'막과 똑같은 폭의 칸 3개에 담아요',190,126,26,LG,'left')}
+      if(dim===2){c.drawImage(tile(3,2),40,30,116,116);tx(c,'네모난 북 가죽(2차원) · 예) 가로 볼록 3개, 세로 2개',180,78,30,WH,'left');tx(c,'볼록한 곳이 촘촘할수록 진동수가 높아요',180,126,26,LG,'left')}
+      else{c.drawImage(cube(3,2,1),40,26,128,128);tx(c,'상자 속(3차원): 가로 · 세로 · 높이, 세 방향',190,78,30,WH,'left');tx(c,'2차원과 똑같은 폭의 칸 3개에 담아요',190,126,26,LG,'left')}
       bins(c,S,t,set,dim===2?4:8,dim===2?72:38,dim===2?80:40,function(m,x,y,s){c.drawImage(dim===2?tile(m[0],m[1]):cube(m[0],m[1],m[2]),x,y,s,s)});
       var all=S.at.every(function(v){return v!=null&&t-v>3.6});
-      if(dim===3&&all)tx(c,'막: 1 → 7 → 14',930,126,30,GN);
+      if(dim===3&&all)tx(c,'2차원: 1 → 7 → 14',930,126,30,GN);
       plan(c,660,dim===3&&all?P1:null)},
     done:function(S){return S.at.every(function(v){return v!=null})}})}
 binLab('sc-qk7',2,M2);
