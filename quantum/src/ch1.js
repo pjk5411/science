@@ -263,9 +263,9 @@ function mixStep(E){var i=Math.floor(Math.random()*6),j=(i+1+Math.floor(Math.ran
 lab('sc-qk13',{init:function(){return {run:0,T:0,E:[2,1.8,1.4,.5,.2,.1],show:[2,1.8,1.4,.5,.2,.1],sum:[0,0,0,0,0,0],n:0,acc:0}},
   act:function(a,S){var z=this.init();for(var k in z)S[k]=z[k];S.run=1},
   draw:function(c,S,t,dt){
-    var i,k;if(S.run&&dt){S.T+=dt;for(k=0;k<Math.ceil(dt*600);k++){mixStep(S.E);for(i=0;i<6;i++)S.sum[i]+=S.E[i];S.n++}S.acc+=dt;if(!S.tgt||S.acc>.6){S.acc=0;S.tgt=S.E.slice()}var ease=1-Math.exp(-dt*5);for(i=0;i<6;i++)S.show[i]+=(S.tgt[i]-S.show[i])*ease;}
+    var i,k;if(S.run&&dt){S.T+=dt;for(k=0;k<Math.ceil(dt*600);k++){mixStep(S.E);for(i=0;i<6;i++)S.sum[i]+=S.E[i];S.n++}S.acc+=dt;if(!S.tgt||S.acc>.6){S.acc=0;S.tgt=S.E.slice()}if(!S.mid){S.mid=S.show.slice();S.amp=S.show.slice()}var ease=1-Math.exp(-dt*3.5);for(i=0;i<6;i++){S.mid[i]+=(S.tgt[i]-S.mid[i])*ease;S.show[i]+=(S.mid[i]-S.show[i])*ease;S.amp[i]+=(S.show[i]-S.amp[i])*(1-Math.exp(-dt*2))}}
     tx(c,'진동 방식 6개 (왼쪽은 느리게, 오른쪽은 빠르게) · 교육용 모형',560,46,28,LG);
-    for(i=0;i<6;i++){var x=115+i*178,amp=S.run?Math.min(70,42*Math.sqrt(S.show[i])):45,y=225+amp*Math.sin(t*(1.6+i*.6));
+    for(i=0;i<6;i++){var x=115+i*178,amp=S.run?Math.min(70,42*Math.sqrt((S.amp||S.show)[i])):45,y=225+amp*Math.sin(t*(1.6+i*.6));
       box(c,x-40,62,80,14,GR,4);c.strokeStyle=LG;c.lineWidth=4;c.beginPath();c.moveTo(x,76);for(k=1;k<=8;k++)c.lineTo(x+(k%2?-18:18),76+(y-28-76)*k/9);c.lineTo(x,y-28);c.stroke();dot(c,x,y,30,OR)}
     pnl(c,40,340,1040,305);tx(c,'에너지: 막대 = 지금 · 흰 선 = 평균',64,376,26,LG,'left');
     tx(c,'느림',115,636,24,GR);tx(c,'빠름',1005,636,24,GR);
