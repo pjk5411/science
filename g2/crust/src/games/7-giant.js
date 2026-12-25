@@ -72,7 +72,7 @@ const GING = { gate: true, id: 'giant', n: 7, title: '바위 거인 흙 만들�
     this.t = 0; this.shown = 0; this.gone = []; this.shake = 0; this.drag = null; this.sel = null; this.fb = null; this.prac = true;
     this.arena({ hp: 14, max: 14, fin: 3, live: false });
     text('바위 거인 흙 만들기', 811, 150, '#fff', 42, 'center');
-    ['① 물음을 읽어요', '② 알맞은 카드를 끌어요', '③ 거인에게 던져요'].forEach((s, i) => { cx.fillStyle = 'rgba(255,255,255,.09)'; GI_RR(576, 196 + i * 88, 470, 72, 16); cx.fill(); text(s, 600, 243 + i * 88, '#fff', 30, 'left'); });
+    ['① 질문을 읽어요', '② 알맞은 카드를 끌어요', '③ 거인에게 던져요'].forEach((s, i) => { cx.fillStyle = 'rgba(255,255,255,.09)'; GI_RR(576, 196 + i * 88, 470, 72, 16); cx.fill(); text(s, 600, 243 + i * 88, '#fff', 30, 'left'); });
     text('시작하기를 누르면 시간이 흘러요', 811, 510, '#ffd60a', 28, 'center');
     cx.restore(); },
   ui() { return this.prac ? '<button class="gb gh" data-r="skip" style="min-height:64px;font-size:24px">연습 건너뛰기</button>' : ''; },

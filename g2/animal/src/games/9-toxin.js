@@ -120,7 +120,7 @@ const TOXIN = { gate: true, id: 'toxin', n: 9, title: '노폐물 괴물 몰아�
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.toxin = function () {
   const nm = { organ: '기관의 이름', step: '여과·재흡수·분비', stuff: '물질의 길', fin: '모식도 읽기' },
-    tip = { organ: '콩팥 → 오줌관 → 방광 → 요도 차례로 떠올려요.', step: '어디에서 어디로 옮겨 가는지 방향을 견줘요.', stuff: '먼저 크기(여과), 그다음 몸에 필요한지(재흡수)를 따져요.', fin: '실뭉치(토리)를 감싼 컵이 보먼주머니, 이어진 관이 세뇨관이에요.' };
+    tip = { organ: '콩팥 → 오줌관 → 방광 → 요도 차례로 떠올려요.', step: '어디에서 어디로 옮겨 가는지 방향을 비교해요.', stuff: '먼저 크기(여과), 그다음 몸에 필요한지(재흡수)를 확인해요.', fin: '실뭉치(토리)를 감싼 컵이 보먼주머니, 이어진 관이 세뇨관이에요.' };
   let worst = null, wr = 0; Object.keys(BK9_STAT).forEach((k) => { const s = BK9_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '오줌이 만들어지는 길을 잘 지켰어요.' };
 };

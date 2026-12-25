@@ -1,5 +1,5 @@
 // 식물과 에너지 3차시 「식물의 호흡」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224e1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'plant-3';
 export const LESSON_TITLE = '식물과 에너지 3차시 · 식물의 호흡';

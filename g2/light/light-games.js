@@ -308,7 +308,7 @@ const WHY = { gate: true, id: 'why', title: '보일까? 빛 탐정', link: '2차
   how: '① 눈이 물건을 볼 수 있을까요? ② 증거 카드를 눌러 열어요(적게 열수록 점수가 커요). ③ 알맞은 답을 골라요. 첫 사건은 연습이에요. 방 안에 다른 빛은 없어요.',
   note: '기록 기준: 60초 동안 모은 점수예요. 꼭 필요한 증거만 골라 열면 커요.',
   better: 'high', fmt: (v) => v + '점',
-  ph: '예) 화면은 광원이라 전등 카드를 안 열어도 됐어요. 다음에는 물체가 광원인지부터 따져 볼래요.',
+  ph: '예) 화면은 광원이라 전등 카드를 안 열어도 됐어요. 다음에는 물체가 광원인지부터 확인해 볼래요.',
   ui() { return this.prac ? '<button class="gb gh" data-r="skip">연습 건너뛰기</button>' : ''; },
   bind() { const b = CTL.querySelector('[data-r=skip]'); if (b) b.onclick = () => this.endPrac(); },
   k() { return Math.min(W / 1100, H / 619); },
@@ -326,7 +326,7 @@ const WHY = { gate: true, id: 'why', title: '보일까? 빛 탐정', link: '2차
   init() {
     this.prac = !WHY._pracDone; if (this.prac) { CTL.innerHTML = this.ui(); this.bind(); } else { CTL.innerHTML = ''; for (const k in WHY_STAT) WHY_STAT[k] = 0; }
     this.score = 0; this.hit = 0; this.left = 60; this.round = 0; this.pause = 0; this.bag = []; this.t = 0;
-    this.next(); msg(this.prac ? '연습이에요(기록 없음). 증거를 열고 답을 골라요.' : '물체가 광원인지부터 따져 봐요.', '');
+    this.next(); msg(this.prac ? '연습이에요(기록 없음). 증거를 열고 답을 골라요.' : '물체가 광원인지부터 확인해 봐요.', '');
     let last = performance.now();
     loop(() => { if (this.done) return false; const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now; this.t += dt;
       if (this.res) { this.pause -= dt; if (this.pause <= 0) { if (this.prac) { this.endPrac(); return false; } this.next(); msg(''); } }
@@ -430,7 +430,7 @@ const WHY = { gate: true, id: 'why', title: '보일까? 빛 탐정', link: '2차
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.why = function () {
   const S = WHY_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '빛의 길을 잘 따져 봤어요.' };
+  if (!S[top]) return { hint: '빛의 길을 잘 생각해 봤어요.' };
   return { src: { weak: '광원을 보는 길', hint: '광원은 빛이 바로 눈에 와요. 전등이 꺼져 있어도 보여요.' }, other: { weak: '물체를 보는 길', hint: '광원 → 물체에서 반사 → 눈, 세 곳이 모두 이어지는지 확인해요.' }, dark: { weak: '비추는 빛이 없는 경우', hint: '광원이 아닌 물체는 비추는 빛이 없으면 안 보여요.' }, block: { weak: '빛의 길이 막힌 경우', hint: '눈까지 오는 길 가운데 하나만 끊겨도 안 보여요.' } }[top];
 };
 

@@ -1,5 +1,5 @@
 // 동물과 에너지 4차시 「쉬지 않는 펌프」에서 학생 기기로 보내는 활동과 정답 (g2/animal/tools/build_animal.py 가 g2/animal/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224k1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'animal-4';
 export const LESSON_TITLE = '동물과 에너지 4차시 · 쉬지 않는 펌프';

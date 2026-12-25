@@ -14,7 +14,7 @@ function EA_Q(kind, seed) {
       ['분자로 이루어진 물질은?', ['산소', '물', '오존', '이산화 탄소'], ['헬륨', '아르곤', '염화 나트륨', '염화 칼슘']],
       ['이온으로 이루어진 물질은?', ['염화 나트륨', '염화 칼슘', '탄산 칼슘'], ['헬륨', '산소', '물', '이산화 탄소']]][I(3)];
     const bad = shuf(G[2].slice()).slice(0, 2);
-    return Object.assign({ kind, q: G[0], sub: '알갱이의 모습을 떠올려요', why: '원자, 분자, 이온을 구별해요.', hint: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.' }, make(G[1][I(G[1].length)], bad));
+    return Object.assign({ kind, q: G[0], sub: '입자의 모습을 떠올려요', why: '원자, 분자, 이온을 구별해요.', hint: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.' }, make(G[1][I(G[1].length)], bad));
   }
   if (kind === 'move') {
     return Object.assign({ kind, q: v.atom + ' 원자가 전자 ' + n + '개를 ' + (q > 0 ? '잃으면?' : '얻으면?'), sub: '전자는 (−)전하를 띠어요', big: v.atom + ' 원자  ·  양성자 ' + v.p + '개, 전자 ' + v.p + '개',
@@ -24,12 +24,12 @@ function EA_Q(kind, seed) {
     return Object.assign({ kind, q: '이 이온의 전자는 몇 개일까?', sub: '원자일 때 전자는 ' + v.p + '개였어요', ion: [k, q], why: (q > 0 ? '전자를 ' + n + '개 잃어서 ' : '전자를 ' + n + '개 얻어서 ') + v.e + '개예요.', hint: '(+)는 전자를 잃은 것, (−)는 얻은 것이에요.' },
       make(v.e + '개', [(v.p + q) + '개', v.p + '개']));
   }
-  return Object.assign({ kind: 'fin', q: '이 모형을 기호로 나타내면?', sub: '', model: [v.p, v.e], why: '전자 수와 양성자 수의 차이가 전하예요.', hint: '원자핵의 (+) 수와 전자 수를 견줘요.' },
+  return Object.assign({ kind: 'fin', q: '이 모형을 기호로 나타내면?', sub: '', model: [v.p, v.e], why: '전자 수와 양성자 수의 차이가 전하예요.', hint: '원자핵의 (+) 수와 전자 수를 비교해요.' },
     make([k, q], [[k, -q], [k, q > 0 ? (n === 1 ? 2 : 1) : (n === 1 ? -2 : -1)]]));
 }
 (function () { const st = document.createElement('style'); st.textContent = '#sc-game[data-game="eat"] .lvb[data-k="board"]{left:120px!important;top:956px!important;width:1290px!important}#sc-game[data-game="eat"] .lvb .board{padding:6px 20px}'; document.head.appendChild(st); })();
-const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라', link: '7차시 알갱이와 전하',
-  how: '반 전체가 전자를 훔치는 전자 먹보와 싸워요. 알갱이의 모습과 전자 수를 따져 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」이 나와요. 60초 동안 풀어요.',
+const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라', link: '7차시 입자와 전하',
+  how: '반 전체가 전자를 훔치는 전자 먹보와 싸워요. 입자의 모습과 전자 수를 확인해 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」이 나와요. 60초 동안 풀어요.',
   note: '기록 기준: 60초 동안 맞힌 점수예요(마지막 한 방 2점). 높을수록 위예요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 전자를 잃으면 (−)라고 눌렀어요. 잃는 것이 (−)라서 (+)가 남는다고 먼저 생각할래요.',
@@ -104,8 +104,8 @@ const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라',
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.eat = function () {
-  const nm = { kind: '알갱이 구별', move: '전자를 잃고 얻기', read: '기호에서 전자 수 읽기', fin: '모형을 기호로' },
+  const nm = { kind: '입자 구별', move: '전자를 잃고 얻기', read: '기호에서 전자 수 읽기', fin: '모형을 기호로' },
     tip = { kind: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.', move: '전자를 잃으면 (+), 얻으면 (−)예요.', read: '(+)는 그만큼 전자가 줄고, (−)는 늘어요.', fin: '양성자 수와 전자 수의 차이를 세어요.' };
   let worst = null, wr = 0; Object.keys(EA_STAT).forEach((k) => { const s = EA_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
-  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '전자가 오가는 것을 잘 따졌어요.' };
+  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '전자가 오가는 것을 잘 생각했어요.' };
 };

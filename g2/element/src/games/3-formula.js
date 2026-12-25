@@ -19,7 +19,7 @@ const FM_TITLE = { elem: '① 들어 있는 원소', count: '② 원자는 모�
 function fmCount(f) { const p = f.match(/[A-Z][a-z]?|\d+/g), o = {}; for (let i = 0; i < p.length; i++) if (!/\d/.test(p[i])) o[p[i]] = /\d/.test(p[i + 1] || '') ? +p[i + 1] : 1; return o; }
 const fmEv = (f, k) => { const o = fmCount(f); return k === 'elem' ? Object.keys(o).map((e) => FM_ELEM[e]).sort().join(', ') : k === 'count' ? Object.values(o).reduce((a, b) => a + b, 0) + '개' : (o.O || 0) + '개'; };
 const FORMULA = { gate: true, id: 'formula', title: '비밀 화학식 수사대', link: '3차시 물질을 기호로 나타내기',
-  how: '① 비밀 물질은 후보 여섯 개 중 하나예요(알갱이 하나를 조사해요). ② 증거 카드를 눌러 열어요(적게 열수록 점수가 커요). ③ 알맞은 화학식을 골라요. 첫 사건은 연습이에요.',
+  how: '① 비밀 물질은 후보 여섯 개 중 하나예요(입자 하나를 조사해요). ② 증거 카드를 눌러 열어요(적게 열수록 점수가 커요). ③ 알맞은 화학식을 골라요. 첫 사건은 연습이에요.',
   note: '기록 기준: 60초 동안 모은 점수예요. 꼭 필요한 증거만 골라 열면 커요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 원소만 보고 골랐더니 H₂O와 H₂O₂가 헷갈렸어요. 원자 수까지 확인할래요.',

@@ -1,5 +1,5 @@
 // 빛과 파동 7차시 「파동의 발생」에서 학생 기기로 보내는 활동과 정답 (g2/light/tools/build_light.py 가 g2/light/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'light-7';
 export const LESSON_TITLE = '빛과 파동 7차시 · 파동의 발생과 전달';

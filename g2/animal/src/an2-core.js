@@ -301,7 +301,7 @@
       if (!a.iod || !b.iod) return '녹말 검출 용액을 두 접시에 끌어 떨어뜨려요';
       if (!a.ben || !b.ben) return '남은 용액의 시험관에 당 검출 용액을 끌어 넣어요';
       if (!a.res || !b.res) return '두 시험관을 80~90 ℃ 물에 끌어 담가요';
-      return '두 시험관의 결과를 견주어 보세요';
+      return '두 시험관의 결과를 비교해 보세요';
     }
     return {
       reset: function () { reset(); },

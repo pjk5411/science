@@ -1,5 +1,5 @@
 // 별과 우주 2차시 「별의 밝기와 거리」에서 학생 기기로 보내는 활동과 정답 (g2/star/tools/build_star.py 가 g2/star/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'star-2';
 export const LESSON_TITLE = '별과 우주 2차시 · 별의 밝기와 거리';
@@ -15,7 +15,7 @@ export const ITEMS = {
   "q-lux": {"type": "choice", "title": "확인 문제 · 빛의 세기 구하기", "guide": "작은 전등에서 2 m 떨어진 곳의 빛의 세기가 36 lx였다. 같은 전등에서 6 m 떨어진 곳에서는?", "choices": ["① 4 lx", "② 12 lx", "③ 108 lx", "④ 324 lx"], "a": 0},
   "q-same": {"type": "choice", "title": "확인 문제 · 같게 보이는 두 별", "guide": "별 가와 나는 눈에 똑같이 밝게 보인다. 나는 가보다 2배 멀리 있다. 옳은 것은?", "choices": ["① 두 별이 내는 빛의 양은 같다", "② 나는 가보다 빛을 2배 낸다", "③ 나는 가보다 빛을 4배 낸다", "④ 가는 나보다 빛을 4배 낸다"], "a": 2},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
-  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 거리가 2배면 받는 빛은 4분의 1이에요."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 밝게 보이면 빛을 많이 내는 별인 줄 알았는데 거리도 따져야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 별의 밝기는 숫자로 어떻게 나타낼까요?"}]},
+  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 거리가 2배면 받는 빛은 4분의 1이에요."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 밝게 보이면 빛을 많이 내는 별인 줄 알았는데 거리도 생각해야 했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 별의 밝기는 숫자로 어떻게 나타낼까요?"}]},
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

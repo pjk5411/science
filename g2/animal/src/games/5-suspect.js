@@ -103,5 +103,5 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.vblood = function () {
   const S = SU_STAT;
   if (!S.vessel && !S.blood) return { hint: '단서를 잘 골라 정체를 밝혔어요.' };
-  return S.vessel >= S.blood ? { weak: '혈관의 생김새', hint: '벽의 두께와 판막이 있는지를 견줘요.' } : { weak: '혈액 성분의 일', hint: '나르기, 지키기, 굳히기 중 누구의 일인지 견줘요.' };
+  return S.vessel >= S.blood ? { weak: '혈관의 생김새', hint: '벽의 두께와 판막이 있는지를 비교해요.' } : { weak: '혈액 성분의 일', hint: '나르기, 지키기, 굳히기 중 누구의 일인지 비교해요.' };
 };

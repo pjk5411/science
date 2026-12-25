@@ -1,5 +1,5 @@
 // 동물과 에너지 6차시 「돌아오는 두 갈래 길」에서 학생 기기로 보내는 활동과 정답 (g2/animal/tools/build_animal.py 가 g2/animal/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224n1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'animal-6';
 export const LESSON_TITLE = '동물과 에너지 6차시 · 돌아오는 두 갈래 길';

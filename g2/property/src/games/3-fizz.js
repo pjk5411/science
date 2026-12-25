@@ -109,9 +109,9 @@ const FZ_SC = [
 ];
 const FZG = { gate: true, id: 'fizz', n: 3, title: '더 톡 쏘는 쪽은?', link: '3차시 기체의 용해도',
   how: '두 그릇을 보고 질문에 답해요. 먼저 확신 카드를 고르고 A · B · 같아요 중 하나를 눌러요. 확신 1은 맞으면 1점, 확신 2는 맞으면 2점·틀리면 1점 깎임, 확신 3은 맞으면 3점·틀리면 2점 깎여요. 맨 처음 두 장면은 연습이에요.',
-  note: '기록 기준: 60초 동안 모은 점수예요. 높을수록 위예요. 온도와 압력을 함께 따져요.',
+  note: '기록 기준: 60초 동안 모은 점수예요. 높을수록 위예요. 온도와 압력을 함께 생각해요.',
   better: 'high', fmt: (v) => v + '점',
-  ph: '예) 기체도 고체처럼 따뜻하면 더 녹는 줄 알고 확신 3을 걸었다가 깎였어요. 다음엔 온도와 압력을 하나씩 따져 보고 걸래요.',
+  ph: '예) 기체도 고체처럼 따뜻하면 더 녹는 줄 알고 확신 3을 걸었다가 깎였어요. 다음엔 온도와 압력을 하나씩 생각해 보고 걸래요.',
   ui() { return this.prac ? '<button class="gb gh" data-r="skip" style="min-height:64px;font-size:24px">연습 건너뛰기</button>' : ''; },
   bind() { const b = CTL.querySelector('[data-r=skip]'); if (b) b.onclick = () => this.endPrac(); },
   sc() { return W / 1100; },
@@ -122,7 +122,7 @@ const FZG = { gate: true, id: 'fizz', n: 3, title: '더 톡 쏘는 쪽은?', lin
     this.prac = !FZG._pracDone; if (this.prac) { CTL.innerHTML = this.ui(); this.bind(); }
     else Object.keys(FZ_STAT).forEach((k) => { FZ_STAT[k] = 0; });
     this.score = 0; this.left = 60; this.t = 0; this.round = 0; this.hit = 0; this.pause = 0; this.conf = 0; this.res = null; this.bag = []; this.last = null;
-    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '온도와 압력을 하나씩 따져요.', '');
+    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '온도와 압력을 하나씩 생각해요.', '');
     let last = performance.now();
     loop(() => { if (this.done) return false; const now = performance.now(), raw = Math.min(1, (now - last) / 1000); last = now; this.t += raw; this.st += raw;
       if (this.pause > 0) { this.pause -= raw; if (this.pause <= 0) { if (this.prac && this.round >= 2) { this.endPrac(); return false; } this.next(); } }

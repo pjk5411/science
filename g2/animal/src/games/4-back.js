@@ -124,7 +124,7 @@ const BACK = { gate: true, id: 'back', n: 4, title: '역류 괴물 물리치기'
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.back = function () {
   const nm = { road: '혈액의 길', door: '판막', build: '심장의 생김새', fin: '네 방 찾기' },
-    tip = { road: '정맥 → 심방 → 심실 → 동맥 차례를 왼쪽·오른쪽 따로 따라가요.', door: '심실이 조일 때와 펴질 때 어느 문이 열리는지 견줘요.', build: '심방은 받고 심실은 보내요. 좌심실 벽이 가장 두꺼워요.', fin: '마주 본 그림에서는 그 사람의 오른쪽이 화면 왼쪽이에요.' };
+    tip = { road: '정맥 → 심방 → 심실 → 동맥 차례를 왼쪽·오른쪽 따로 따라가요.', door: '심실이 조일 때와 펴질 때 어느 문이 열리는지 비교해요.', build: '심방은 받고 심실은 보내요. 좌심실 벽이 가장 두꺼워요.', fin: '마주 본 그림에서는 그 사람의 오른쪽이 화면 왼쪽이에요.' };
   let worst = null, wr = 0; Object.keys(BK4_STAT).forEach((k) => { const s = BK4_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '심장의 길과 문을 잘 지켰어요.' };
 };

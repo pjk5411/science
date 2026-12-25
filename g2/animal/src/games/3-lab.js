@@ -15,7 +15,7 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
   how: '① 시험관 속 영양소와 붓는 액을 살펴요. ② 확신 1·2·3 가운데 하나를 걸어요. ③ 결과를 골라요. 맞히면 건 만큼 얻고, 틀리면 (건 수 − 1)점을 잃어요. 첫 두 장면은 연습이에요.',
   note: '모두 체온 정도에서 충분히 기다린 뒤의 결과예요. 60초 동안 모은 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
-  ph: '예) 쓸개즙이 지방을 분해한다고 골라서 틀렸어요. 다음에는 흩어 놓는 것과 분해하는 것을 나눠 생각할게요.',
+  ph: '예) 쓸개즙이 지방을 분해한다고 골라서 틀렸어요. 다음에는 작게 나누는 것과 분해하는 것을 구별해 생각할게요.',
   /* n: 영양소, l: 붓는 액, a: 0 = 첫 번째 보기, k: 따져야 할 것, r: 답한 뒤 모습 */
   POOL: [
     { n: 'starch', l: '침', a: 0, k: 'pair', r: 1, why: '침의 아밀레이스가 녹말을 엿당으로 분해해요.' },
@@ -27,7 +27,7 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
     { n: 'fat', l: '침', a: 1, k: 'pair', r: 0, why: '침에는 지방을 분해하는 효소가 없어요.' },
     { n: 'fat', l: '이자액', a: 0, k: 'pair', r: 1, why: '이자액의 라이페이스가 지방을 분해해요.' },
     { n: 'glucose', l: '침', a: 1, k: 'pair', r: 0, why: '포도당은 이미 흡수할 수 있는 작은 물질이에요.' },
-    { n: 'fat', l: '쓸개즙', a: 1, k: 'bile', r: 1, t: 1, why: '쓸개즙은 효소가 아니라 방울로 흩어 놓기만 해요.' },
+    { n: 'fat', l: '쓸개즙', a: 1, k: 'bile', r: 1, t: 1, why: '쓸개즙은 작은 방울로 나눌 뿐 분해하지 않아요.' },
     { n: 'starch', l: '쓸개즙', a: 1, k: 'bile', r: 0, why: '쓸개즙에는 소화효소가 없어요.' },
     { n: 'protein', l: '쓸개즙', a: 1, k: 'bile', r: 0, why: '쓸개즙에는 소화효소가 없어요.' },
     { wall: [0, 0, 1, 1], a: 1, k: 'area', why: 'B가 닿는 넓이가 더 넓어요.' },
@@ -123,6 +123,6 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.lab = function () {
   const S = LB_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '효소의 짝과 닿는 넓이를 정확하게 따졌어요.' };
-  return { pair: { weak: '효소의 짝', hint: '어떤 액에 무슨 효소가 있는지 떠올려요.' }, bile: { weak: '쓸개즙의 일', hint: '쓸개즙은 흩어 놓을 뿐 분해하지 않아요.' }, area: { weak: '닿는 넓이', hint: '주름과 돌기가 많을수록 넓게 닿아요.' } }[top];
+  if (!S[top]) return { hint: '효소의 짝과 닿는 넓이를 정확하게 확인했어요.' };
+  return { pair: { weak: '효소의 짝', hint: '어떤 액에 무슨 효소가 있는지 떠올려요.' }, bile: { weak: '쓸개즙의 일', hint: '쓸개즙은 작은 방울로 나눌 뿐 분해하지 않아요.' }, area: { weak: '닿는 넓이', hint: '주름과 돌기가 많을수록 넓게 닿아요.' } }[top];
 };

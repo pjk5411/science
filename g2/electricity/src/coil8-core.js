@@ -142,7 +142,7 @@ function createFiling() {
     if (i === 1 && F[1].length > 220) once(on ? 'c1' : 'c0', on ? '<b>코일 (스위치 닫힘)</b> · 가루가 줄을 지어 놓였어요.' : '<b>코일 (스위치 열림)</b> · 가루가 제멋대로 놓여요.');
     done();
   }
-  function done() { if (F[0].length > 220 && F[1].length > 220 && on) once('cmp', '👉 두 무늬를 견주어 보세요. <b>어디가 닮았나요?</b>'); }
+  function done() { if (F[0].length > 220 && F[1].length > 220 && on) once('cmp', '👉 두 무늬를 비교해 보세요. <b>어디가 닮았나요?</b>'); }
   o.setSwitch = function (v) {
     if (v === on) return; on = v;
     if (on) { F[1].forEach(function (f) { align(f, 1); }); if (F[1].length > 40) once('close', '스위치를 닫고 판을 톡톡 치자 코일 둘레의 가루가 <b>줄을 맞춰</b> 섰어요.'); }

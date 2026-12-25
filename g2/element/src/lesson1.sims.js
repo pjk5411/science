@@ -91,7 +91,7 @@ concept('sc-c1', '#c1Cv', function (c, W, H, st, t, ok) {
     c.setLineDash([10, 9]); c.beginPath(); c.moveTo(262, 335); c.lineTo(760, 160); c.moveTo(262, 405); c.lineTo(760, 600); c.stroke(); c.setLineDash([]);
     c.fillStyle = '#132438'; c.beginPath(); c.arc(790, 380, 240, 0, TAU); c.fill(); c.stroke();
     E.model(c, 'Cu', 790, 380, 40);
-    pill(c, ok(1) ? '작은 알갱이 = 원자' : '작은 알갱이 = ?', 560, 690, '#fff', 36);
+    pill(c, ok(1) ? '작은 입자 = 원자' : '작은 입자 = ?', 560, 690, '#fff', 36);
     return;
   }
   /* 물 → 수소 + 산소: 원자 개수 그대로 (물 알갱이 4 → 수소 4, 산소 2) */
@@ -99,7 +99,7 @@ concept('sc-c1', '#c1Cv', function (c, W, H, st, t, ok) {
   var from = [[470, 190], [650, 190], [470, 340], [650, 340]];
   var hTo = [[170, 470], [330, 470], [170, 590], [330, 590]], oTo = [[860, 470], [860, 600]];
   function mix(a, b) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
-  pill(c, k < 1 ? '물 알갱이 4개' : '물 알갱이 4개가 나뉘면', 560, 100, '#9fd3ff', 40);
+  pill(c, k < 1 ? '물 입자 4개' : '물 입자 4개가 나뉘면', 560, 100, '#9fd3ff', 40);
   if (k <= 0) from.forEach(function (p) { E.mol(c, 'H2O', p[0], p[1], u, 0); });
   else {
     var H2 = hTo.map(function (p, i) { return mix(from[i], p); }), O2 = oTo.map(function (p, i) { return mix(from[i * 2 + 1], p); });
@@ -118,7 +118,7 @@ concept('sc-c1', '#c1Cv', function (c, W, H, st, t, ok) {
 concept('sc-c2', '#c2Cv', function (c, W, H, st, t, ok) {
   var s = Math.max(1, st), u = 26;
   if (s <= 2) {
-    pill(c, '물 알갱이를 크게 보면', 560, 70, '#ffd60a', 38);
+    pill(c, '물 입자를 크게 보면', 560, 70, '#ffd60a', 38);
     E.mol(c, 'H2O', 560, 330, 120, 0);
     pill(c, '수소', 280, 560, '#fff', 36); pill(c, '산소', 560, 180, '#ff9d8f', 36); pill(c, '수소', 840, 560, '#fff', 36);
     pill(c, s === 1 ? '두 가지 원소가 결합' : (ok(4) ? '화합물' : '?'), 560, 690, '#9fd3ff', 46);
@@ -153,7 +153,7 @@ concept('sc-c3', '#c3Cv', function (c, W, H, st, t) {
     if (s === 1) { P.forEach(function (p, i) { dot(c, p[0], p[1] - 70, 30, '#ffd60a'); T(c, String(i + 1), p[0], p[1] - 57, '#000', 36); }); pill(c, '원자 1개, 2개, 3개', 560, 670, '#ffd60a', 44); }
     if (s === 2) { [['수소', 250, '#fff', 'H'], ['산소', 870, '#ff9d8f', 'O']].forEach(function (v) { E.atom(c, v[3], v[1], 600, 56); pill(c, v[0], v[1], 710, v[2], 34); }); pill(c, '원소 2종류', 560, 650, '#9fd3ff', 44); }
     if (s === 3) pill(c, '원자 3개 · 원소 2종류', 560, 670, '#7cf29a', 46);
-    pill(c, '물 알갱이 하나', 560, 70, '#fff', 36);
+    pill(c, '물 입자 하나', 560, 70, '#fff', 36);
     return;
   }
   [['구리', 'Cu', 190], ['철', 'Fe', 560], ['황', 'S', 930]].forEach(function (v) { bx(c, v[2] - 170, 80, 340, 300, 20, '#17283c', '#7cc4ff', 3); E.model(c, v[1], v[2], 200, 28); pill(c, v[0], v[2], 345, '#fff', 34); });

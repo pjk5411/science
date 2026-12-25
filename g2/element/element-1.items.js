@@ -1,5 +1,5 @@
 // 물질의 구성 1차시 「물질을 이루는 성분」에서 학생 기기로 보내는 활동과 정답 (g2/element/tools/build_element.py 가 g2/element/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223s1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'element-1';
 export const LESSON_TITLE = '물질의 구성 1차시 · 물질을 이루는 성분';

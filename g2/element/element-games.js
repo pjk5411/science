@@ -156,7 +156,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.which = function () {
   const S = WHICH_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '원자의 종류와 결합 여부를 잘 살폈어요.' };
-  return { e: { weak: '원소 가려내기', hint: '원자가 몇 개 붙어 있든 종류가 하나면 원소예요.' }, c: { weak: '화합물 가려내기', hint: '서로 다른 원자가 결합해 있으면 화합물이에요.' }, m: { weak: '혼합물 가려내기', hint: '결합하지 않고 섞여만 있으면 혼합물이에요.' } }[top];
+  return { e: { weak: '원소 구별하기', hint: '원자가 몇 개 붙어 있든 종류가 하나면 원소예요.' }, c: { weak: '화합물 구별하기', hint: '서로 다른 원자가 결합해 있으면 화합물이에요.' }, m: { weak: '혼합물 구별하기', hint: '결합하지 않고 섞여만 있으면 혼합물이에요.' } }[top];
 };
 
 /* ---------- 물질의 구성 2차시 · 뒤죽박죽 기호 괴물 (반 협동 보스전) ----------
@@ -297,7 +297,7 @@ const FM_TITLE = { elem: '① 들어 있는 원소', count: '② 원자는 모�
 function fmCount(f) { const p = f.match(/[A-Z][a-z]?|\d+/g), o = {}; for (let i = 0; i < p.length; i++) if (!/\d/.test(p[i])) o[p[i]] = /\d/.test(p[i + 1] || '') ? +p[i + 1] : 1; return o; }
 const fmEv = (f, k) => { const o = fmCount(f); return k === 'elem' ? Object.keys(o).map((e) => FM_ELEM[e]).sort().join(', ') : k === 'count' ? Object.values(o).reduce((a, b) => a + b, 0) + '개' : (o.O || 0) + '개'; };
 const FORMULA = { gate: true, id: 'formula', title: '비밀 화학식 수사대', link: '3차시 물질을 기호로 나타내기',
-  how: '① 비밀 물질은 후보 여섯 개 중 하나예요(알갱이 하나를 조사해요). ② 증거 카드를 눌러 열어요(적게 열수록 점수가 커요). ③ 알맞은 화학식을 골라요. 첫 사건은 연습이에요.',
+  how: '① 비밀 물질은 후보 여섯 개 중 하나예요(입자 하나를 조사해요). ② 증거 카드를 눌러 열어요(적게 열수록 점수가 커요). ③ 알맞은 화학식을 골라요. 첫 사건은 연습이에요.',
   note: '기록 기준: 60초 동안 모은 점수예요. 꼭 필요한 증거만 골라 열면 커요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 원소만 보고 골랐더니 H₂O와 H₂O₂가 헷갈렸어요. 원자 수까지 확인할래요.',
@@ -672,7 +672,7 @@ const KIN = { gate: true, id: 'kin', title: '원소 X의 가족 찾기', link: '
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.kin = function () {
   const S = KN_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '증거로 원소의 가족을 잘 가려냈어요.' };
+  if (!S[top]) return { hint: '증거로 원소의 가족을 잘 찾았어요.' };
   return { a: { weak: '1족 알아보기', hint: '무른 은백색 금속이고 물에서 수소가 생기는지 확인해요.' }, b: { weak: '18족 알아보기', hint: '색 없는 기체라고 모두 18족은 아니에요. 거의 반응하지 않는지 확인해요.' }, c: { weak: '닮은 것과 다른 것 가르기', hint: '겉모습이 비슷해도 반응하는 모습이 다를 수 있어요.' } }[top];
 };
 
@@ -692,7 +692,7 @@ function EA_Q(kind, seed) {
       ['분자로 이루어진 물질은?', ['산소', '물', '오존', '이산화 탄소'], ['헬륨', '아르곤', '염화 나트륨', '염화 칼슘']],
       ['이온으로 이루어진 물질은?', ['염화 나트륨', '염화 칼슘', '탄산 칼슘'], ['헬륨', '산소', '물', '이산화 탄소']]][I(3)];
     const bad = shuf(G[2].slice()).slice(0, 2);
-    return Object.assign({ kind, q: G[0], sub: '알갱이의 모습을 떠올려요', why: '원자, 분자, 이온을 구별해요.', hint: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.' }, make(G[1][I(G[1].length)], bad));
+    return Object.assign({ kind, q: G[0], sub: '입자의 모습을 떠올려요', why: '원자, 분자, 이온을 구별해요.', hint: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.' }, make(G[1][I(G[1].length)], bad));
   }
   if (kind === 'move') {
     return Object.assign({ kind, q: v.atom + ' 원자가 전자 ' + n + '개를 ' + (q > 0 ? '잃으면?' : '얻으면?'), sub: '전자는 (−)전하를 띠어요', big: v.atom + ' 원자  ·  양성자 ' + v.p + '개, 전자 ' + v.p + '개',
@@ -702,12 +702,12 @@ function EA_Q(kind, seed) {
     return Object.assign({ kind, q: '이 이온의 전자는 몇 개일까?', sub: '원자일 때 전자는 ' + v.p + '개였어요', ion: [k, q], why: (q > 0 ? '전자를 ' + n + '개 잃어서 ' : '전자를 ' + n + '개 얻어서 ') + v.e + '개예요.', hint: '(+)는 전자를 잃은 것, (−)는 얻은 것이에요.' },
       make(v.e + '개', [(v.p + q) + '개', v.p + '개']));
   }
-  return Object.assign({ kind: 'fin', q: '이 모형을 기호로 나타내면?', sub: '', model: [v.p, v.e], why: '전자 수와 양성자 수의 차이가 전하예요.', hint: '원자핵의 (+) 수와 전자 수를 견줘요.' },
+  return Object.assign({ kind: 'fin', q: '이 모형을 기호로 나타내면?', sub: '', model: [v.p, v.e], why: '전자 수와 양성자 수의 차이가 전하예요.', hint: '원자핵의 (+) 수와 전자 수를 비교해요.' },
     make([k, q], [[k, -q], [k, q > 0 ? (n === 1 ? 2 : 1) : (n === 1 ? -2 : -1)]]));
 }
 (function () { const st = document.createElement('style'); st.textContent = '#sc-game[data-game="eat"] .lvb[data-k="board"]{left:120px!important;top:956px!important;width:1290px!important}#sc-game[data-game="eat"] .lvb .board{padding:6px 20px}'; document.head.appendChild(st); })();
-const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라', link: '7차시 알갱이와 전하',
-  how: '반 전체가 전자를 훔치는 전자 먹보와 싸워요. 알갱이의 모습과 전자 수를 따져 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」이 나와요. 60초 동안 풀어요.',
+const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라', link: '7차시 입자와 전하',
+  how: '반 전체가 전자를 훔치는 전자 먹보와 싸워요. 입자의 모습과 전자 수를 확인해 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」이 나와요. 60초 동안 풀어요.',
   note: '기록 기준: 60초 동안 맞힌 점수예요(마지막 한 방 2점). 높을수록 위예요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 전자를 잃으면 (−)라고 눌렀어요. 잃는 것이 (−)라서 (+)가 남는다고 먼저 생각할래요.',
@@ -782,10 +782,10 @@ const EATG = { gate: true, id: 'eat', n: 7, title: '전자 먹보를 잡아라',
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.eat = function () {
-  const nm = { kind: '알갱이 구별', move: '전자를 잃고 얻기', read: '기호에서 전자 수 읽기', fin: '모형을 기호로' },
+  const nm = { kind: '입자 구별', move: '전자를 잃고 얻기', read: '기호에서 전자 수 읽기', fin: '모형을 기호로' },
     tip = { kind: '원자가 붙어 있는지, 전하를 띠는지 떠올려요.', move: '전자를 잃으면 (+), 얻으면 (−)예요.', read: '(+)는 그만큼 전자가 줄고, (−)는 늘어요.', fin: '양성자 수와 전자 수의 차이를 세어요.' };
   let worst = null, wr = 0; Object.keys(EA_STAT).forEach((k) => { const s = EA_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
-  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '전자가 오가는 것을 잘 따졌어요.' };
+  return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '전자가 오가는 것을 잘 생각했어요.' };
 };
 
 /* ---------- 물질의 구성 8차시 · 이온 택배 배달 (손맛 조준: 전극을 정하고 전원 단추를 꾹 눌러 이온을 옮기고, 손을 떼어 배달 칸에 세움) ----------
@@ -802,7 +802,7 @@ const PORT_STAT = { pos: 0, neg: 0, zero: 0 };
   document.head.appendChild(st);
 })();
 const PORTG = { gate: true, id: 'port', title: '이온 택배 배달', link: '8차시 이온의 이동',
-  how: '① 알갱이의 전하를 봐요. ② 어느 쪽을 (+)극으로 할지 골라요. ③ [전원]을 꾹 누르면 움직이고, 손을 떼면 멈춰요. 배달 칸에 세워요. 움직이지 않는 알갱이는 [안 움직여요]를 눌러요.',
+  how: '① 입자의 전하를 봐요. ② 어느 쪽을 (+)극으로 할지 골라요. ③ [전원]을 꾹 누르면 움직이고, 손을 떼면 멈춰요. 배달 칸에 세워요. 움직이지 않는 입자는 [안 움직여요]를 눌러요.',
   note: '기록 기준: 60초 동안 모은 점수예요. 배달 칸 가운데에 세울수록 커요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) (−)전하를 띤 염화 이온인데 가는 쪽을 (−)극으로 골랐어요. 음이온은 (+)극 쪽이니 배달 칸 쪽을 (+)로 정할래요.',
@@ -889,7 +889,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.port = function () {
   const S = PORT_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '전하를 보고 전극을 잘 정했어요.' };
-  return { pos: { weak: '양이온 보내기', hint: '(+)전하를 띤 이온은 (−)극 쪽으로 가요. 가야 할 쪽을 (−)극으로 정해요.' }, neg: { weak: '음이온 보내기', hint: '(−)전하를 띤 이온은 (+)극 쪽으로 가요. 가야 할 쪽을 (+)극으로 정해요.' }, zero: { weak: '전하가 없는 알갱이', hint: '전하가 없으면 어느 극으로도 쏠리지 않아요.' } }[top];
+  return { pos: { weak: '양이온 보내기', hint: '(+)전하를 띤 이온은 (−)극 쪽으로 가요. 가야 할 쪽을 (−)극으로 정해요.' }, neg: { weak: '음이온 보내기', hint: '(−)전하를 띤 이온은 (+)극 쪽으로 가요. 가야 할 쪽을 (+)극으로 정해요.' }, zero: { weak: '전하가 없는 입자', hint: '전하가 없으면 어느 극으로도 쏠리지 않아요.' } }[top];
 };
 
 const GAMES = { which: WHICH, sym: SYG, formula: FORMULA, atomaim: ATOMG, ptable: PTABLE, kin: KIN, eat: EATG, port: PORTG }; let G = GAMES[root.dataset.game]; if (!G) return;

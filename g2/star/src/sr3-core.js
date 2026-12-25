@@ -188,7 +188,7 @@
           var good = [], bad = [];
           S.c.forEach(function (k, i) { if (k.z < 0 || k.ok) return; var d = CARDS[i]; if (k.z === d.z) { k.ok = true; good.push(d); } else { bad.push(d); var h = home(i); k.x = h.x; k.y = h.y; k.z = -1; } });
           good.forEach(function (d) { out.push('<b style="color:#7cf29a">✓ 별 ' + d.n + '</b> 겉보기 ' + mt(d.m) + ' · 절대 ' + mt(d.M) + ' → <b>' + ZN[d.z] + '</b>'); });
-          if (bad.length) { out.push('<b style="color:#ffb4a8">별 ' + bad.map(function (d) { return d.n; }).join(', ') + '</b> 다시! 10 pc로 옮기면 밝아질까, 어두워질까?'); S.msg = '별 ' + bad.map(function (d) { return d.n; }).join(', ') + ' 카드는 돌아왔어요. 두 숫자를 다시 견줘요.'; }
+          if (bad.length) { out.push('<b style="color:#ffb4a8">별 ' + bad.map(function (d) { return d.n; }).join(', ') + '</b> 다시! 10 pc로 옮기면 밝아질까, 어두워질까?'); S.msg = '별 ' + bad.map(function (d) { return d.n; }).join(', ') + ' 카드는 돌아왔어요. 두 숫자를 다시 비교해요.'; }
           else S.msg = '놓은 별은 모두 맞았어요.';
           ever = Math.max(ever, S.c.filter(function (k) { return k.ok; }).length);
           return false;

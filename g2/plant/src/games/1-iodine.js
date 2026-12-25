@@ -130,6 +130,6 @@ const IODINE = { gate: true, id: 'iodine', title: '아이오딘 예보관', link
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.iodine = function () {
   const S = IO_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '필요한 조건을 정확하게 따졌어요.' };
-  return { light: { weak: '빛을 받았는지 따지기', hint: '어느 부분에 빛이 닿았는지 먼저 봐요.' }, co2: { weak: '재료 따지기', hint: '이산화 탄소가 있어야 양분을 만들어요.' }, green: { weak: '만드는 곳 따지기', hint: '엽록체가 있는 초록 부분에서 만들어요.' } }[top];
+  if (!S[top]) return { hint: '필요한 조건을 정확하게 확인했어요.' };
+  return { light: { weak: '빛을 받았는지 확인하기', hint: '어느 부분에 빛이 닿았는지 먼저 봐요.' }, co2: { weak: '재료 확인하기', hint: '이산화 탄소가 있어야 양분을 만들어요.' }, green: { weak: '만드는 곳 확인하기', hint: '엽록체가 있는 초록 부분에서 만들어요.' } }[top];
 };

@@ -1,5 +1,5 @@
 // 동물과 에너지 9차시 「오줌이 만들어지는 길」에서 학생 기기로 보내는 활동과 정답 (g2/animal/tools/build_animal.py 가 g2/animal/src/lesson9.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224r1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'animal-9';
 export const LESSON_TITLE = '동물과 에너지 9차시 · 오줌이 만들어지는 길';

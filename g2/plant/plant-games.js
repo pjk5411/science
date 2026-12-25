@@ -198,8 +198,8 @@ const IODINE = { gate: true, id: 'iodine', title: '아이오딘 예보관', link
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.iodine = function () {
   const S = IO_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '필요한 조건을 정확하게 따졌어요.' };
-  return { light: { weak: '빛을 받았는지 따지기', hint: '어느 부분에 빛이 닿았는지 먼저 봐요.' }, co2: { weak: '재료 따지기', hint: '이산화 탄소가 있어야 양분을 만들어요.' }, green: { weak: '만드는 곳 따지기', hint: '엽록체가 있는 초록 부분에서 만들어요.' } }[top];
+  if (!S[top]) return { hint: '필요한 조건을 정확하게 확인했어요.' };
+  return { light: { weak: '빛을 받았는지 확인하기', hint: '어느 부분에 빛이 닿았는지 먼저 봐요.' }, co2: { weak: '재료 확인하기', hint: '이산화 탄소가 있어야 양분을 만들어요.' }, green: { weak: '만드는 곳 확인하기', hint: '엽록체가 있는 초록 부분에서 만들어요.' } }[top];
 };
 
 /* ---------- 식물과 에너지 2차시 · 스마트팜 조절실 (손맛 조준: 꾹 눌러 값을 올리고 알맞은 때에 뗀다) ----------
@@ -350,7 +350,7 @@ const RU_BANK = {
     ['햇빛 밝은 낮의 잎은?', '광합성도 호흡도 해요', '광합성만 해요', '호흡만 해요', '낮에도 호흡은 멈추지 않아요.'],
     ['겨울에 잎이 다 진 나무는?', '살아 있어 호흡해요', '호흡을 완전히 멈춰요', '광합성만 해요', '줄기와 뿌리의 살아 있는 세포가 호흡해요.']],
   energy: [
-    ['호흡에서 분해되는 것은?', '포도당 같은 양분', '빛', '산소 알갱이만', '양분을 분해해 에너지를 얻어요.'],
+    ['호흡에서 분해되는 것은?', '포도당 같은 양분', '빛', '산소 입자만', '양분을 분해해 에너지를 얻어요.'],
     ['식물이 호흡을 하는 까닭은?', '에너지를 얻으려고', '양분을 만들려고', '빛을 저장하려고', '얻은 에너지로 생명활동을 해요.'],
     ['싹 트는 콩의 보온병이 따뜻해진 까닭은?', '호흡에서 열이 나와서', '보온병이 열을 만들어서', '광합성을 해서', '얻은 에너지의 일부가 열로 나가요.'],
     ['호흡이 주로 일어나는 세포 속 장소는?', '마이토콘드리아', '엽록체', '세포벽', '마이토콘드리아에서 주로 일어나요.'],
@@ -440,8 +440,8 @@ const RUMOR = { gate: true, id: 'rumor', n: 3, title: '헛소문 대왕 물리�
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.rumor = function () {
-  const nm = { gas: '드나드는 기체', where: '호흡하는 곳과 때', energy: '양분과 에너지', fin: '옳은 말 가려내기' },
-    tip = { gas: '산소를 쓰고 이산화 탄소를 내보내요.', where: '살아 있는 모든 세포에서 낮에도 밤에도 일어나요.', energy: '양분을 분해해 에너지를 얻고, 일부는 열이 돼요.', fin: '언제, 어디서, 무엇이 드나드는지 하나씩 따져요.' };
+  const nm = { gas: '드나드는 기체', where: '호흡하는 곳과 때', energy: '양분과 에너지', fin: '옳은 말 고르기' },
+    tip = { gas: '산소를 쓰고 이산화 탄소를 내보내요.', where: '살아 있는 모든 세포에서 낮에도 밤에도 일어나요.', energy: '양분을 분해해 에너지를 얻고, 일부는 열이 돼요.', fin: '언제, 어디서, 무엇이 드나드는지 하나씩 확인해요.' };
   let worst = null, wr = 0; Object.keys(RU_STAT).forEach((k) => { const s = RU_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '헛소문에 속지 않았어요.' };
 };
@@ -663,7 +663,7 @@ const HUNGER = { gate: true, id: 'hunger', n: 5, title: '굶주림 대왕 물리
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.hunger = function () {
   const nm = { move: '양분 옮기기', use: '양분 쓰기', store: '양분 저장', fin: '단원 전체' },
-    tip = { move: '낮의 녹말이 설탕으로 바뀌어 체관으로 가요.', use: '호흡의 에너지원이 되고, 몸을 만들어요.', store: '뿌리·줄기·잎·열매·씨와 저장 물질을 함께 떠올려요.', fin: '만들기, 호흡, 옮기기를 차례로 따져요.' };
+    tip = { move: '낮의 녹말이 설탕으로 바뀌어 체관으로 가요.', use: '호흡의 에너지원이 되고, 몸을 만들어요.', store: '뿌리·줄기·잎·열매·씨와 저장 물질을 함께 떠올려요.', fin: '만들기, 호흡, 옮기기를 차례로 생각해요.' };
   let worst = null, wr = 0; Object.keys(HU_STAT).forEach((k) => { const s = HU_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '양분 창고를 잘 지켰어요.' };
 };

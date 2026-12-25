@@ -1,5 +1,5 @@
 // 물질의 구성 6차시 「닮은 원소 찾기」에서 학생 기기로 보내는 활동과 정답 (g2/element/tools/build_element.py 가 g2/element/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223w1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'element-6';
 export const LESSON_TITLE = '물질의 구성 6차시 · 닮은 원소 찾기';
@@ -14,7 +14,7 @@ export const ITEMS = {
   "q-pos": {"type": "choice", "title": "확인 문제 · 자리로 예상", "guide": "처음 보는 원소 X가 주기율표의 18족에 있어요. X의 성질로 가장 알맞은 것은?", "choices": ["① 물과 활발하게 반응한다", "② 칼로 잘리는 무른 금속이다", "③ 다른 물질과 거의 반응하지 않는다", "④ 산소와 잘 반응해 녹슨다"], "a": 2},
   "q-pair": {"type": "choice", "title": "확인 문제 · 닮은 짝", "guide": "성질이 가장 비슷한 두 원소를 고르면?", "choices": ["① 나트륨(1족) · 염소(17족)", "② 네온(18족) · 아르곤(18족)", "③ 수소(1족) · 헬륨(18족)", "④ 리튬(1족) · 베릴륨(2족)"], "a": 1},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
-  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 같은 족 원소는 성질이 비슷해요."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 원자 번호가 가깝다고 닮은 것은 아니었어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 원소들은 어떤 알갱이로 모여 있을까요?"}]},
+  'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 같은 족 원소는 성질이 비슷해요."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 원자 번호가 가깝다고 닮은 것은 아니었어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 원소들은 어떤 입자로 모여 있을까요?"}]},
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

@@ -115,5 +115,5 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.neb = function () {
   const S = NB_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '성운과 성단을 잘 구별했어요.' };
-  return { 0: { weak: '방출 성운', hint: '뜨거운 별의 빛을 받아 기체가 스스로 빛을 내요.' }, 1: { weak: '반사 성운', hint: '스스로 빛나지 않고 곁의 별빛을 튕겨 내요.' }, 2: { weak: '암흑 성운', hint: '뒤에서 오는 별빛을 가로막아 어둡게 보여요.' }, 3: { weak: '산개 성단', hint: '수십~수만 개의 별이 엉성하게 모여 있고 나선팔에 많아요.' }, 4: { weak: '구상 성단', hint: '수만~수십만 개의 별이 공 모양으로 빽빽해요.' } }[top];
+  return { 0: { weak: '방출 성운', hint: '뜨거운 별의 빛을 받아 기체가 스스로 빛을 내요.' }, 1: { weak: '반사 성운', hint: '스스로 빛나지 않고 곁의 별빛을 반사해요.' }, 2: { weak: '암흑 성운', hint: '뒤에서 오는 별빛을 가로막아 어둡게 보여요.' }, 3: { weak: '산개 성단', hint: '수십~수만 개의 별이 엉성하게 모여 있고 나선팔에 많아요.' }, 4: { weak: '구상 성단', hint: '수만~수십만 개의 별이 공 모양으로 빽빽해요.' } }[top];
 };

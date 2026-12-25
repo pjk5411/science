@@ -49,7 +49,7 @@
     }
     function words(j) {
       var st = S.temp === 'hot' ? '뜨거운 별' : '덜 뜨거운 별', where = j.behind ? '구름 뒤' : j.near ? '구름 곁' : '구름에서 멀리', cl = S.cloud === 'gas' ? '기체 구름' : '티끌 구름';
-      var res = { emit: '구름이 <b>스스로</b> 붉게 빛남', refl: '<b>별빛을 튕겨 내</b> 뿌옇게 밝음', dark: '<b>뒤의 별빛을 가려</b> 검게 보임', none: '거의 빛나지 않음' }[j.r];
+      var res = { emit: '구름이 <b>스스로</b> 붉게 빛남', refl: '<b>별빛이 구름에서 되돌아 나와</b> 뿌옇게 밝음', dark: '<b>뒤의 별빛을 가려</b> 검게 보임', none: '거의 빛나지 않음' }[j.r];
       return '<b style="color:#d97706">' + cl + ' · ' + st + ' · ' + where + '</b> → ' + res;
     }
     function look(c) { /* 망원경에 보이는 모습 */
@@ -105,7 +105,7 @@
             box(c, 24, 500, 300, 96, 12, 'rgba(5,10,18,.92)', '#ff7a8a', 2); T(c, '구름이 낸 빛', 174, 540, '#ff9aa8', 28, 'center', 900); T(c, '(붉은빛)', 174, 580, '#ff9aa8', 24, 'center', 800);
             box(c, 430, 500, 290, 96, 12, 'rgba(5,10,18,.92)', '#c9a8ff', 2); T(c, '별의 강한 빛', 575, 540, '#d9c4ff', 28, 'center', 900); T(c, '(눈에 안 보임)', 575, 580, '#d9c4ff', 24, 'center', 800); }
           else if (j.r === 'refl') { cloud(c, CX, CY, 118, 'refl', 7, S.temp === 'hot' ? '' : 'warm'); arrow(c, S.x - ux * 30, S.y - uy * 30, hx, hy, col, 6); moving(c, S.x - ux * 30, S.y - uy * 30, hx, hy, '#fff', S.t); arrow(c, CX, CY + 108, CX, 605, col, 6); moving(c, CX, CY + 108, CX, 600, '#fff', S.t);
-            box(c, 24, 510, 300, 76, 12, 'rgba(5,10,18,.92)', col, 2); T(c, '튕겨 나온 별빛', 174, 558, col, 28, 'center', 900); }
+            box(c, 24, 510, 300, 76, 12, 'rgba(5,10,18,.92)', col, 2); T(c, '되돌아 나온 별빛', 174, 558, col, 28, 'center', 900); }
           else if (j.r === 'dark') { for (i = -1; i < 2; i++) { arrow(c, CX + i * 62, 66, CX + i * 62, CY - 86, '#fff2c0', 6); c.fillStyle = '#ff6b6b'; T(c, '✕', CX + i * 62, CY - 52, '#ff6b6b', 34, 'center', 900); } box(c, 24, 510, 330, 76, 12, 'rgba(5,10,18,.92)', '#ff9a8a', 2); T(c, '뒤의 별빛이 막혀요', 189, 558, '#ffb4a8', 28, 'center', 900, 310); }
           else { arrow(c, CX, 66, CX, 604, 'rgba(255,242,192,.75)', 5); box(c, 24, 510, 330, 76, 12, 'rgba(5,10,18,.92)', '#8ea6c4', 2); T(c, '빛이 대부분 지나가요', 189, 558, '#cfe0ff', 28, 'center', 900, 310); }
         }

@@ -1,5 +1,5 @@
 // 빛과 파동 8차시 「파동의 쓰임」에서 학생 기기로 보내는 활동과 정답 (g2/light/tools/build_light.py 가 g2/light/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'light-8';
 export const LESSON_TITLE = '빛과 파동 8차시 · 파동이 실어 나르는 것';

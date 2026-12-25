@@ -39,7 +39,7 @@
       down: function (x, y) {
         if (inb(BTN, x, y)) {
           var v = lux(S.d), k = S.d / 20; S.read = v; done[S.d] = 1; rec[S.d] = v;
-          out.push('<b style="color:#ffd60a">거리 ' + S.d + ' cm</b> → <b>' + v + ' lx</b>' + (S.d === 20 ? ' (기준)' : rec[20] ? ' (20 cm 때의 <b>' + FR[k] + '</b>)' : ' <span style="opacity:.75">(20 cm도 재면 견줄 수 있어요)</span>'));
+          out.push('<b style="color:#ffd60a">거리 ' + S.d + ' cm</b> → <b>' + v + ' lx</b>' + (S.d === 20 ? ' (기준)' : rec[20] ? ' (20 cm 때의 <b>' + FR[k] + '</b>)' : ' <span style="opacity:.75">(20 cm도 재면 비교할 수 있어요)</span>'));
           return false;
         }
         if (Math.abs(x - sx()) < 70 && y > 100 && y < 330) { S.drag = true; return true; }

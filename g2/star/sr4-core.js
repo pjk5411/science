@@ -144,7 +144,7 @@
         ln(c, X0 + DX, 586, X0 + 5 * DX, 586, '#4d6488', 10);
         for (i = 1; i <= 5; i++) { disc(c, X0 + i * DX, 586, 9, '#cfe0ff'); T(c, mk(IRON[i].t) + '℃', X0 + i * DX, 636, i === S.i ? '#ffd60a' : '#fff', 28, 'center', 900, 124); if (done[i]) T(c, '✓', X0 + i * DX, 674, '#7cf29a', 28, 'center', 900); }
         disc(c, X0 + S.i * DX, 586, 30, '#ffd60a'); T(c, '↔', X0 + S.i * DX, 597, '#14203a', 30, 'center', 900);
-        T(c, '온도는 어림한 값이에요.', 430, 718, 'rgba(255,255,255,.6)', 25, 'center', 700);
+        T(c, '온도는 대략적인 값이에요.', 430, 718, 'rgba(255,255,255,.6)', 25, 'center', 700);
         btn(c, BTN, '가열하기', !S.run && S.shown !== S.i);
       }
     };

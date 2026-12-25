@@ -96,7 +96,7 @@
         c.clearRect(0, 0, 1120, 760); c.fillStyle = '#0c1824'; c.fillRect(0, 0, 1120, 760);
         var q = BUILD[S.i];
         tabs(c, BUILD, S);
-        T(c, q.n + ' 알갱이 하나', 560, 154, '#9fd3ff', 36);
+        T(c, q.n + ' 입자 하나', 560, 154, '#9fd3ff', 36);
         T(c, says(q.f), 560, 200, '#fff', 36, 'center', 800, 1060);
         SRC.forEach(function (s) { E.atom(c, s.k, s.x, SY, 46); T(c, NAME[s.k] + ' 원자', s.x, SY + 82, '#fff', 28); });
         var sx = S.shake > 0 ? Math.sin(S.shake * 50) * 9 : 0;
@@ -186,7 +186,7 @@
         tabs(c, WRITE, S);
         box(c, 30, 124, 1060, 244, 24, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.3)', 2);
         mol(c, q.f, 330, 252, 58);
-        T(c, q.n + ' 알갱이 하나', 800, 190, '#9fd3ff', 38, 'center', 800, 540);
+        T(c, q.n + ' 입자 하나', 800, 190, '#9fd3ff', 38, 'center', 800, 540);
         T(c, q.w, 800, 246, '#ffd08f', 28, 'center', 800, 540);
         T(c, '탄 탄소 · 수 수소 · 산 산소', 800, 300, 'rgba(255,255,255,.75)', 26, 'center', 800, 540);
         T(c, '질 질소 · 황 황', 800, 342, 'rgba(255,255,255,.75)', 26, 'center', 800, 540);

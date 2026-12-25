@@ -111,7 +111,7 @@ const HUNGER = { gate: true, id: 'hunger', n: 5, title: '굶주림 대왕 물리
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.hunger = function () {
   const nm = { move: '양분 옮기기', use: '양분 쓰기', store: '양분 저장', fin: '단원 전체' },
-    tip = { move: '낮의 녹말이 설탕으로 바뀌어 체관으로 가요.', use: '호흡의 에너지원이 되고, 몸을 만들어요.', store: '뿌리·줄기·잎·열매·씨와 저장 물질을 함께 떠올려요.', fin: '만들기, 호흡, 옮기기를 차례로 따져요.' };
+    tip = { move: '낮의 녹말이 설탕으로 바뀌어 체관으로 가요.', use: '호흡의 에너지원이 되고, 몸을 만들어요.', store: '뿌리·줄기·잎·열매·씨와 저장 물질을 함께 떠올려요.', fin: '만들기, 호흡, 옮기기를 차례로 생각해요.' };
   let worst = null, wr = 0; Object.keys(HU_STAT).forEach((k) => { const s = HU_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '양분 창고를 잘 지켰어요.' };
 };

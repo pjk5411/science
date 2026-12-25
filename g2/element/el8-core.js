@@ -60,9 +60,9 @@
   var CUPS = [
     { n: '증류수', on: false, p: [], say: '불이 안 켜짐 · 전류가 거의 흐르지 않아요' },
     { n: '설탕물', on: false, p: ['Sugar', 'Sugar', 'Sugar', 'Sugar', 'Sugar', 'Sugar'], say: '불이 안 켜짐 · 설탕 분자는 전하가 없어요' },
-    { n: '고체 소금', on: false, p: 'solid', say: '불이 안 켜짐 · 전하를 띤 알갱이가 제자리에 붙들려 있어요' },
-    { n: '소금물', on: true, p: ['Na', 'Cl', 'Na', 'Cl', 'Na', 'Cl'], say: '<b>불이 켜짐</b> · 전하를 띤 알갱이가 물속에 흩어져 있어요' },
-    { n: '이온 음료', on: true, p: ['Na', 'Cl', 'K', 'Sugar', 'Ca', 'Cl', 'Cl'], say: '<b>불이 켜짐</b> · 여러 가지 전하를 띤 알갱이가 들어 있어요' }
+    { n: '고체 소금', on: false, p: 'solid', say: '불이 안 켜짐 · 전하를 띤 입자가 제자리에 붙들려 있어요' },
+    { n: '소금물', on: true, p: ['Na', 'Cl', 'Na', 'Cl', 'Na', 'Cl'], say: '<b>불이 켜짐</b> · 전하를 띤 입자가 물속에 흩어져 있어요' },
+    { n: '이온 음료', on: true, p: ['Na', 'Cl', 'K', 'Sugar', 'Ca', 'Cl', 'Cl'], say: '<b>불이 켜짐</b> · 여러 가지 전하를 띤 입자가 들어 있어요' }
   ];
   function createProbe() {
     var CW = 196, HOME = { x: 935, y: 132 }, S, out = [];
@@ -103,7 +103,7 @@
         for (var i = 0; i < CUPS.length; i++) cup(c, i);
         tester(c, S.x, S.y, S.shown && CUPS[S.at].on);
         box(c, 24, 500, 1072, 240, 20, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.3)', 3);
-        if (!S.shown) { T(c, '확대 창 · 검사기를 담근 곳의 알갱이가 보여요', 560, 634, 'rgba(255,255,255,.55)', 30); return; }
+        if (!S.shown) { T(c, '확대 창 · 검사기를 담근 곳의 입자가 보여요', 560, 634, 'rgba(255,255,255,.55)', 30); return; }
         var d = CUPS[S.at];
         T(c, '확대: ' + d.n, 44, 540, '#ffd60a', 28, 'left');
         if (d.p === 'solid') { for (var a = 0; a < 3; a++) for (var b = 0; b < 8; b++) ion(c, (a + b) % 2 ? 'Cl' : 'Na', 340 + b * 62 + Math.sin(S.t * 22 + b * 3 + a) * 1.2, 570 + a * 62, 30); return; }

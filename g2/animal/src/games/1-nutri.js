@@ -13,7 +13,7 @@ const NU_STAT = { read: 0, pick: 0 };
   document.head.appendChild(st);
 })();
 const NUTRI = { gate: true, id: 'nutri', title: '수상한 음료 감식반', link: '1차시 음식물 속 영양소',
-  how: '① 필요한 검사만 열고 증류수와 색을 견주어요. ② 음료 X를 골라요. 검사 1개 3점 · 2개 2점 · 3개 이상 1점, 틀리면 −1점.',
+  how: '① 필요한 검사만 열고 증류수와 색을 비교해요. ② 음료 X를 골라요. 검사 1개 3점 · 2개 2점 · 3개 이상 1점, 틀리면 −1점.',
   note: '음료는 게임용 예시예요. 당 검사는 데운 뒤의 색이에요. 60초 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 지방 검사를 먼저 열었는데 후보가 모두 지방이 있어 소용없었어요. 다음에는 후보가 갈리는 검사부터 열래요.',
@@ -67,7 +67,7 @@ const NUTRI = { gate: true, id: 'nutri', title: '수상한 음료 감식반', li
   },
   down(e) {
     if (this.done || !this.C || this.res) return; const p = this.p(e), hit = (b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
-    for (let i = 0; i < 4; i++) if (hit(this.test(i))) { const k = this.KEYS[i]; if (this.open.indexOf(k) < 0) this.open.push(k); msg(this.prac ? '연습 · 색을 견주고 후보를 골라요.' : '', ''); return; }
+    for (let i = 0; i < 4; i++) if (hit(this.test(i))) { const k = this.KEYS[i]; if (this.open.indexOf(k) < 0) this.open.push(k); msg(this.prac ? '연습 · 색을 비교하고 후보를 골라요.' : '', ''); return; }
     for (let i = 0; i < 4; i++) if (hit(this.cand(i))) { this.answer(i); return; }
   },
   draw() {
@@ -104,5 +104,5 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.nutri = function () {
   const S = NU_STAT;
   if (!S.read && !S.pick) return { hint: '필요한 검사를 잘 골라 읽었어요.' };
-  return S.read >= S.pick ? { weak: '색 견주어 읽기', hint: '증류수와 색이 다르면 그 영양소가 있어요.' } : { weak: '검사 고르기', hint: '후보가 둘로 갈리는 검사를 먼저 열어요.' };
+  return S.read >= S.pick ? { weak: '색 비교해 읽기', hint: '증류수와 색이 다르면 그 영양소가 있어요.' } : { weak: '검사 고르기', hint: '후보가 둘로 갈리는 검사를 먼저 열어요.' };
 };

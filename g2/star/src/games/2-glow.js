@@ -124,6 +124,6 @@ const GLOW = { gate: true, id: 'glow', title: '별빛 확신 걸기', link: '2�
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.glow = function () {
   const S = GW_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '거리와 내는 빛을 함께 잘 따졌어요.' };
-  return { dist: { weak: '거리에 따른 빛의 세기', hint: '거리가 2배면 ¼, 3배면 1/9이에요.' }, both: { weak: '거리와 내는 빛 함께 따지기', hint: '내는 빛을 (거리 × 거리)로 나눠 견줘요.' }, emit: { weak: '내는 빛과 보이는 밝기 구별', hint: '멀어져도 별이 내는 빛의 양은 그대로예요.' } }[top];
+  if (!S[top]) return { hint: '거리와 내는 빛을 함께 잘 생각했어요.' };
+  return { dist: { weak: '거리에 따른 빛의 세기', hint: '거리가 2배면 ¼, 3배면 1/9이에요.' }, both: { weak: '거리와 내는 빛 함께 비교하기', hint: '내는 빛을 (거리 × 거리)로 나눠 비교해요.' }, emit: { weak: '내는 빛과 보이는 밝기 구별', hint: '멀어져도 별이 내는 빛의 양은 그대로예요.' } }[top];
 };

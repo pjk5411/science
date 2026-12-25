@@ -99,6 +99,6 @@ const KIN = { gate: true, id: 'kin', title: '원소 X의 가족 찾기', link: '
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.kin = function () {
   const S = KN_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '증거로 원소의 가족을 잘 가려냈어요.' };
+  if (!S[top]) return { hint: '증거로 원소의 가족을 잘 찾았어요.' };
   return { a: { weak: '1족 알아보기', hint: '무른 은백색 금속이고 물에서 수소가 생기는지 확인해요.' }, b: { weak: '18족 알아보기', hint: '색 없는 기체라고 모두 18족은 아니에요. 거의 반응하지 않는지 확인해요.' }, c: { weak: '닮은 것과 다른 것 가르기', hint: '겉모습이 비슷해도 반응하는 모습이 다를 수 있어요.' } }[top];
 };

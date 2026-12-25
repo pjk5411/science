@@ -118,7 +118,7 @@ const WANTED = { gate: true, id: 'wanted', title: '수배 중인 별 X', link: '
       else { this.fit(t[0], mid, b.y + 45, b.w - 26, 33, seen ? '#fff' : '#a9b4c6', 900); this.fit(t[1], mid, b.y + 87, b.w - 26, 33, seen ? '#fff' : '#a9b4c6', 900); }
     }
     this.box({ x: 30, y: 552, w: 1040, h: 56 }, 'rgba(5,10,18,.88)', 0);
-    let line = '겉보기와 절대 숫자를 견주면 거리를 알 수 있어요';
+    let line = '겉보기와 절대 숫자를 비교하면 거리를 알 수 있어요';
     if (r) line = r.ok ? (r.sure ? '✓ 단서 ' + this.open.length + '장으로 별 ' + this.NM[Q.x] + '를 찾았어요' : '연 단서만으로는 ' + this.meet(Q.C, this.open).map((i) => this.NM[i]).join(', ') + ' 모두 가능했어요') : (r.bad ? '별 ' + this.NM[r.i] + '는 빨간 단서에 맞지 않아요' : '✓ 초록 카드가 별 X예요');
     this.fit(line, 550, 590, 1000, 28, r ? (r.ok ? '#7cf29a' : '#ffb4a8') : 'rgba(255,255,255,.7)', 800);
     cx.restore();
@@ -128,5 +128,5 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.wanted = function () {
   const S = WT_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '두 등급을 잘 구별해서 읽었어요.' };
-  return { dist: { weak: '두 등급으로 거리 견주기', hint: '겉보기 숫자가 더 작으면 10 pc보다 가까워요.' }, eye: { weak: '겉보기 등급 읽기', hint: '눈에 보이는 밝기는 겉보기 등급, 숫자가 작을수록 밝아요.' }, real: { weak: '절대 등급 읽기', hint: '10 pc에 세웠을 때는 절대 등급을 견줘요.' }, ratio: { weak: '등급 차와 밝기의 배수', hint: '1등급 차 약 2.5배, 2등급 차 약 6.3배, 5등급 차 약 100배예요.' } }[top];
+  return { dist: { weak: '두 등급으로 거리 비교하기', hint: '겉보기 숫자가 더 작으면 10 pc보다 가까워요.' }, eye: { weak: '겉보기 등급 읽기', hint: '눈에 보이는 밝기는 겉보기 등급, 숫자가 작을수록 밝아요.' }, real: { weak: '절대 등급 읽기', hint: '10 pc에 세웠을 때는 절대 등급을 비교해요.' }, ratio: { weak: '등급 차와 밝기의 배수', hint: '1등급 차 약 2.5배, 2등급 차 약 6.3배, 5등급 차 약 100배예요.' } }[top];
 };

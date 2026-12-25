@@ -1,5 +1,5 @@
 // 식물과 에너지 5차시 「양분의 저장과 이용」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261224g1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'plant-5';
 export const LESSON_TITLE = '식물과 에너지 5차시 · 광합성으로 만든 양분의 저장과 이용';

@@ -131,7 +131,7 @@
           if (hit(p, mx, my) && !S.got[t]) {
             var L = LIST[d.e];
             if (t === d.e) { S.got[t] = 1; out.push('✓ <b>' + L[1] + '</b> → <b>' + L[0] + '</b> (' + (LATIN[L[0]] ? '라틴어 ' : '영어 ') + L[2] + ')'); }
-            else { S.bad = { j: j, t: 0 }; out.push('✗ <b>' + L[1] + '</b> ↔ ' + LIST[t][0] + ' 은 짝이 아니에요. [이름 힌트]를 켜고 첫 글자를 견주어 봐요.'); }
+            else { S.bad = { j: j, t: 0 }; out.push('✗ <b>' + L[1] + '</b> ↔ ' + LIST[t][0] + ' 은 짝이 아니에요. [이름 힌트]를 켜고 첫 글자를 비교해 봐요.'); }
             break;
           }
         }

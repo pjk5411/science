@@ -143,7 +143,7 @@ const OPG = { gate: true, id: 'opn', n: 1, title: '지구 속 열기 보스전',
     OPG._fresh = false;
     this.round = (used | 0) + (this.prac ? 0 : 1);
     this.newQ();
-    msg(this.prac ? '연습이에요(기록 없음). 물음을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OP_TEAM[this.team] + ' ' + OP_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
+    msg(this.prac ? '연습이에요(기록 없음). 질문을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + OP_TEAM[this.team] + ' ' + OP_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
     loop((dt) => { if (this.done) return false; this.t += dt; if (this.lock > 0) this.lock -= dt; if (this.fbT > 0) this.fbT -= dt;
       if (OPG._fresh) { OPG._fresh = false; this.pend = 0; }
       if (!this.prac) { this.left -= dt; if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); const b = this.boss();
@@ -1164,7 +1164,7 @@ const GING = { gate: true, id: 'giant', n: 7, title: '바위 거인 흙 만들�
     this.t = 0; this.shown = 0; this.gone = []; this.shake = 0; this.drag = null; this.sel = null; this.fb = null; this.prac = true;
     this.arena({ hp: 14, max: 14, fin: 3, live: false });
     text('바위 거인 흙 만들기', 811, 150, '#fff', 42, 'center');
-    ['① 물음을 읽어요', '② 알맞은 카드를 끌어요', '③ 거인에게 던져요'].forEach((s, i) => { cx.fillStyle = 'rgba(255,255,255,.09)'; GI_RR(576, 196 + i * 88, 470, 72, 16); cx.fill(); text(s, 600, 243 + i * 88, '#fff', 30, 'left'); });
+    ['① 질문을 읽어요', '② 알맞은 카드를 끌어요', '③ 거인에게 던져요'].forEach((s, i) => { cx.fillStyle = 'rgba(255,255,255,.09)'; GI_RR(576, 196 + i * 88, 470, 72, 16); cx.fill(); text(s, 600, 243 + i * 88, '#fff', 30, 'left'); });
     text('시작하기를 누르면 시간이 흘러요', 811, 510, '#ffd60a', 28, 'center');
     cx.restore(); },
   ui() { return this.prac ? '<button class="gb gh" data-r="skip" style="min-height:64px;font-size:24px">연습 건너뛰기</button>' : ''; },

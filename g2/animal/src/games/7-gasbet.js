@@ -13,7 +13,7 @@ const GB_STAT = { count: 0, place: 0, area: 0 };
 })();
 const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸기', link: '7차시 숨이 닿는 곳',
   how: '① 얇은 벽 양쪽을 살펴요. ② 확신 1·2·3 가운데 하나를 걸어요. ③ 답을 골라요. 맞히면 건 만큼 얻고, 틀리면 (건 수 − 1)점을 잃어요. 첫 두 장면은 연습이에요.',
-  note: '알갱이 수가 보이면 수를, 안 보이면 그곳이 어디인지를 보고 생각해요. 60초 동안 모은 점수가 기록돼요.',
+  note: '입자 수가 보이면 수를, 안 보이면 그곳이 어디인지를 보고 생각해요. 60초 동안 모은 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 조직세포 쪽에 산소가 더 많다고 생각해서 틀렸어요. 세포는 산소를 계속 쓰니까 적다는 것을 먼저 떠올릴게요.',
   /* l·r: 양쪽 이름, g: 기체, n: 보이는 알갱이 수(없으면 숨김), h: 실제 곳의 [왼,오] 수, a: 0 왼→오, 1 오→왼, 2 치우치지 않음 */
@@ -24,8 +24,8 @@ const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸�
     { l: '온몸의 모세혈관', r: '조직세포', g: 'c', h: [3, 11], a: 1, k: 'place', why: '세포에서 이산화 탄소가 계속 생겨요.' },
     { l: '조직세포', r: '온몸의 모세혈관', g: 'o', h: [4, 12], a: 1, k: 'place', why: '산소는 혈액에서 세포 쪽으로 가요.' },
     { l: '폐의 모세혈관', r: '허파꽈리', g: 'c', h: [11, 3], a: 0, k: 'place', why: '이산화 탄소는 혈액에서 허파꽈리로 가요.' },
-    { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [4, 13], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 가는 알갱이가 더 많아요.' },
-    { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [14, 5], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 가는 알갱이가 더 많아요.' },
+    { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [4, 13], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 가는 입자가 더 많아요.' },
+    { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [14, 5], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 가는 입자가 더 많아요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [9, 9], a: 2, k: 'count', why: '양쪽이 같으면 오가는 수가 비슷해 치우치지 않아요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [2, 10], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 퍼져요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [15, 7], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 퍼져요.' },
@@ -102,20 +102,20 @@ const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸�
     hud(this.prac ? '연습 · 기록 없음' : '장면 <b>' + this.round + '</b> · 점수 <b>' + this.score + '</b>점', this.prac ? '' : '남은 시간 <b>' + Math.ceil(this.left) + '</b>초');
     cx.fillStyle = '#0c1824'; cx.fillRect(0, 0, 1100, 619);
     const Q = this.Q, r = this.res; if (!Q || !window.AN7) { cx.restore(); return; }
-    this.box({ x: 40, y: 58, w: 1020, h: 68 }, '#22344c', '#ffd60a'); this.fit(Q.area ? '같은 시간에 산소를 더 많이 받아들이는 폐 모형은?' : (Q.g === 'o' ? '산소' : '이산화 탄소') + ' 알갱이는 주로 어느 쪽으로 건너갈까?', 550, 104, 990, 36, '#ffd60a', 900);
+    this.box({ x: 40, y: 58, w: 1020, h: 68 }, '#22344c', '#ffd60a'); this.fit(Q.area ? '같은 시간에 산소를 더 많이 받아들이는 폐 모형은?' : (Q.g === 'o' ? '산소' : '이산화 탄소') + ' 입자는 주로 어느 쪽으로 건너갈까?', 550, 104, 990, 36, '#ffd60a', 900);
     this.scene(performance.now() / 1000);
     const o = this.opts();
     for (let i = 0; i < 3; i++) { const b = this.opt(i), right = r && i === Q.a, wrong = r && i === r.i && !r.ok; this.box(b, right ? '#1f7a44' : wrong ? '#8a2f2a' : '#1c2d45', right ? '#7cf29a' : wrong ? '#ffb4a8' : '#9fb6d6'); this.fit((right ? '✓ ' : wrong ? '✗ ' : '') + o[i], b.x + b.w / 2, b.y + 54, b.w - 24, 34, '#fff', 900); }
     this.fit('확신 걸기', 130, 562, 190, 32, '#ffd60a', 900);
     for (let i = 0; i < 3; i++) { const b = this.bet(i), on = this.stake === i + 1; this.box(b, on ? '#ffd60a' : '#2c2c2e', on ? '#fff' : '#8e8e93'); this.fit((i + 1) + ' 걸기', b.x + b.w / 2, b.y + 42, b.w - 12, 30, on ? '#000' : '#fff', 900); }
     this.fit(r ? (r.ok ? '✓ 맞았어요' : '초록 칸이 정답') : this.stake ? '이제 답을 골라요' : '먼저 확신을 걸어요', 930, 562, 240, 28, r && r.ok ? '#7cf29a' : '#fff', 800);
-    this.fit(Q.area ? '평면 그림으로 나타낸 모형이에요' : '알갱이 수는 견주기 위한 모형이에요', 550, 608, 700, 22, 'rgba(255,255,255,.55)', 700);
+    this.fit(Q.area ? '평면 그림으로 나타낸 모형이에요' : '입자 수는 비교하기 위한 모형이에요', 550, 608, 700, 22, 'rgba(255,255,255,.55)', 700);
     cx.restore();
   }
 };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.gasbet = function () {
   const S = GB_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '많은 쪽과 적은 쪽을 정확하게 따졌어요.' };
-  return { count: { weak: '많은 쪽과 적은 쪽', hint: '알갱이가 많은 쪽에서 적은 쪽으로 퍼져요.' }, place: { weak: '어디에 더 많은지', hint: '들이쉰 공기에는 산소가, 세포 곁에는 이산화 탄소가 많아요.' }, area: { weak: '닿는 넓이', hint: '잘게 나뉠수록 벽이 넓어요.' } }[top];
+  if (!S[top]) return { hint: '많은 쪽과 적은 쪽을 정확하게 비교했어요.' };
+  return { count: { weak: '많은 쪽과 적은 쪽', hint: '입자가 많은 쪽에서 적은 쪽으로 퍼져요.' }, place: { weak: '어디에 더 많은지', hint: '들이쉰 공기에는 산소가, 세포 곁에는 이산화 탄소가 많아요.' }, area: { weak: '닿는 넓이', hint: '잘게 나뉠수록 벽이 넓어요.' } }[top];
 };

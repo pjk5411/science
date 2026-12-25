@@ -88,5 +88,5 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.which = function () {
   const S = WHICH_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '원자의 종류와 결합 여부를 잘 살폈어요.' };
-  return { e: { weak: '원소 가려내기', hint: '원자가 몇 개 붙어 있든 종류가 하나면 원소예요.' }, c: { weak: '화합물 가려내기', hint: '서로 다른 원자가 결합해 있으면 화합물이에요.' }, m: { weak: '혼합물 가려내기', hint: '결합하지 않고 섞여만 있으면 혼합물이에요.' } }[top];
+  return { e: { weak: '원소 구별하기', hint: '원자가 몇 개 붙어 있든 종류가 하나면 원소예요.' }, c: { weak: '화합물 구별하기', hint: '서로 다른 원자가 결합해 있으면 화합물이에요.' }, m: { weak: '혼합물 구별하기', hint: '결합하지 않고 섞여만 있으면 혼합물이에요.' } }[top];
 };

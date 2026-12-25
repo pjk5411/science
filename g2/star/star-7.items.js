@@ -1,5 +1,5 @@
 // 별과 우주 7차시 「멀어지는 은하들」에서 학생 기기로 보내는 활동과 정답 (g2/star/tools/build_star.py 가 g2/star/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261225a1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'star-7';
 export const LESSON_TITLE = '별과 우주 7차시 · 멀어지는 은하들';

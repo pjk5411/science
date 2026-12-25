@@ -57,7 +57,7 @@ concept('sc-c1','#c1Cv',function(c,W,H,s,t,ok){
     if(s>=1){var q=P.rnd(3),i;for(i=0;i<240;i++){var x=q()*W,y=q()*H;disc(c,x+4*Math.sin(t+i),y+4*Math.cos(t*.8+i),2.2,i%2?'#c9a98e':'#9fc4e8')}
       bx(c,210,626,700,100,16,'rgba(5,10,18,.95)','#ffd60a',3);T(c,'성간 물질: 별 사이의 기체와 티끌',560,668,'#ffd60a',32,'center',900,670);T(c,'(점은 알아보기 쉽게 크게 그림)',560,708,'#cfe0ff',24,'center',700)}
     return}
-  var names=['방출','반사','암흑'],col=['#ff8a98','#9fc4ff','#d9c4a8'],ex=['예) 오리온대성운','예) 플레이아데스 둘레','예) 말머리성운'],how=['스스로 빛을 내요','별빛을 튕겨 내요','뒤의 빛을 가려요'];
+  var names=['방출','반사','암흑'],col=['#ff8a98','#9fc4ff','#d9c4a8'],ex=['예) 오리온대성운','예) 플레이아데스 둘레','예) 말머리성운'],how=['스스로 빛을 내요',(ok(2)?'별빛을 반사해요':'별빛이 되돌아 나와요'),'뒤의 빛을 가려요'];
   for(var i=0;i<3;i++){
     if(s<i+2)continue;
     var x0=14+i*370,w=352,cx=x0+w/2,cur=s===i+2;
@@ -130,7 +130,7 @@ COVER=function(c,W,H,t){
 function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#152238'],[1,'#070c14']]);c.fillRect(0,0,w,h)}
 END=[
   function(c,w,h,t){endBg(c,w,h);Q.field(c,0,0,w,210,120,8);var k=1+.04*Math.sin(t*2);Q.cloud(c,85,110,70*k,'emit',7);Q.cloud(c,248,110,70*k,'refl',7);P.star(c,272,80,6,'#cfe0ff');Q.cloud(c,414,110,70,'refl',41,'warm');Q.cloud(c,414,112,52*k,'dark',7);
-    T(c,'방출',85,240,'#ff8a98',32,'center',900);T(c,'반사',248,240,'#9fc4ff',32,'center',900);T(c,'암흑',414,240,'#d9c4a8',32,'center',900);T(c,'스스로 · 튕김 · 가림',248,284,'#fff',28,'center',800,470)},
+    T(c,'방출',85,240,'#ff8a98',32,'center',900);T(c,'반사',248,240,'#9fc4ff',32,'center',900);T(c,'암흑',414,240,'#d9c4a8',32,'center',900);T(c,'스스로 · 반사 · 가림',248,284,'#fff',28,'center',800,470)},
   function(c,w,h,t){endBg(c,w,h);Q.swarm(c,125,120,105,'o',611);Q.swarm(c,371,120,105,'g',612);T(c,'산개: 엉성',125,262,'#9fc4ff',30,'center',900,230);T(c,'구상: 빽빽',371,262,'#ffd27a',30,'center',900,230)},
   function(c,w,h,t){endBg(c,w,h);window.SR5.galaxy(c,248,130,12,Math.PI/2,0);[[-9,0],[-5,0],[6,0],[10,0]].forEach(function(p){disc(c,248+p[0]*12,130+p[1],6,'#bcd4ff')});[[-6,-6],[5,-7],[-3,5],[8,5],[0,-3],[2,3]].forEach(function(p,i){disc(c,248+p[0]*12,130+p[1]*12,6+Math.sin(t*3+i),'#ffd27a')});T(c,'나선팔: 성운·산개',248,246,'#9fc4ff',28,'center',900,470);T(c,'중심부·둘레: 구상',248,284,'#ffd27a',28,'center',900,470)}
 ];

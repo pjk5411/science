@@ -64,7 +64,7 @@ const FRIC_O = [['털가죽으로 문지른 에보나이트 막대', -1], ['에�
 const E1 = { gate: true, id: 'fric', n: 1, title: '끌까? 밀까?', link: '1차시 마찰 전기',
   how: '두 물체가 가까이 있어요. 두 물체 사이에 작용하는 전기력이 끌어당기는 힘인지 밀어내는 힘인지 빠르게 눌러요. 40초 동안 계속돼요.',
   note: '기록 기준: 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수예요. 높을수록 위예요.',
-  ph: '예) 같은 종류의 전하는 서로 밀어내요. 다음에는 두 물체의 전하 종류부터 먼저 따져 볼래요.',
+  ph: '예) 같은 종류의 전하는 서로 밀어내요. 다음에는 두 물체의 전하 종류부터 먼저 확인해 볼래요.',
   better: 'high', fmt: (v) => v + '점',
   ui() { return ['끌어당겨요', '밀어내요'].map((n, i) => '<button class="gb" data-r="s' + i + '" style="min-width:170px">' + n + '</button>').join(''); },
   bind() { [0, 1].forEach((i) => { CTL.querySelector('[data-r=s' + i + ']').onclick = () => this.choose(i); }); },

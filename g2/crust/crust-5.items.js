@@ -1,5 +1,5 @@
 // 지권의 변화 5차시 「변성암과 쓰임」에서 학생 기기로 보내는 활동과 정답 (g2/crust/tools/build_crust.py 가 g2/crust/src/lesson5.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222s2';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'crust-5';
 export const LESSON_TITLE = '지권의 변화 5차시 · 변성암과 암석의 쓰임';

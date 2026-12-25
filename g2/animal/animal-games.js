@@ -81,7 +81,7 @@ const NU_STAT = { read: 0, pick: 0 };
   document.head.appendChild(st);
 })();
 const NUTRI = { gate: true, id: 'nutri', title: '수상한 음료 감식반', link: '1차시 음식물 속 영양소',
-  how: '① 필요한 검사만 열고 증류수와 색을 견주어요. ② 음료 X를 골라요. 검사 1개 3점 · 2개 2점 · 3개 이상 1점, 틀리면 −1점.',
+  how: '① 필요한 검사만 열고 증류수와 색을 비교해요. ② 음료 X를 골라요. 검사 1개 3점 · 2개 2점 · 3개 이상 1점, 틀리면 −1점.',
   note: '음료는 게임용 예시예요. 당 검사는 데운 뒤의 색이에요. 60초 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 지방 검사를 먼저 열었는데 후보가 모두 지방이 있어 소용없었어요. 다음에는 후보가 갈리는 검사부터 열래요.',
@@ -135,7 +135,7 @@ const NUTRI = { gate: true, id: 'nutri', title: '수상한 음료 감식반', li
   },
   down(e) {
     if (this.done || !this.C || this.res) return; const p = this.p(e), hit = (b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
-    for (let i = 0; i < 4; i++) if (hit(this.test(i))) { const k = this.KEYS[i]; if (this.open.indexOf(k) < 0) this.open.push(k); msg(this.prac ? '연습 · 색을 견주고 후보를 골라요.' : '', ''); return; }
+    for (let i = 0; i < 4; i++) if (hit(this.test(i))) { const k = this.KEYS[i]; if (this.open.indexOf(k) < 0) this.open.push(k); msg(this.prac ? '연습 · 색을 비교하고 후보를 골라요.' : '', ''); return; }
     for (let i = 0; i < 4; i++) if (hit(this.cand(i))) { this.answer(i); return; }
   },
   draw() {
@@ -172,7 +172,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.nutri = function () {
   const S = NU_STAT;
   if (!S.read && !S.pick) return { hint: '필요한 검사를 잘 골라 읽었어요.' };
-  return S.read >= S.pick ? { weak: '색 견주어 읽기', hint: '증류수와 색이 다르면 그 영양소가 있어요.' } : { weak: '검사 고르기', hint: '후보가 둘로 갈리는 검사를 먼저 열어요.' };
+  return S.read >= S.pick ? { weak: '색 비교해 읽기', hint: '증류수와 색이 다르면 그 영양소가 있어요.' } : { weak: '검사 고르기', hint: '후보가 둘로 갈리는 검사를 먼저 열어요.' };
 };
 
 /* ---------- 동물과 에너지 10차시 · 몸속 택배 추적 (사건 추리) ----------
@@ -203,7 +203,7 @@ const PARCEL = { gate: true, id: 'parcel', title: '몸속 택배 추적', link: 
     ['암모니아', ['단백질이 분해될 때 생겨요', '혈액을 타고 가요', '간', '독성이 강해요'], ['암모니아', '요소', '아미노산', '산소'], '간에서 요소로 바뀌어요.', 'made', 'nh3'],
     ['대변', ['소화하고 남은 것', '혈액에 들어간 적이 없어요', '큰창자를 거쳐 몸 밖', '콩팥은 거치지 않아요'], ['대변', '오줌', '요소', '이산화 탄소'], '흡수되지 않은 찌꺼기는 배설이 아니라 배출해요.', 'out', 'rest'],
     ['아미노산', ['단백질이 분해되어 흡수돼요', '혈액을 타고 가요', '온몸의 세포', '몸을 만드는 데도 써요'], ['아미노산', '암모니아', '지방', '녹말'], '단백질의 최종 산물이에요.', 'in', 'nut'],
-    ['세포호흡에서 나온 열', ['세포 속에서 영양소가 분해될 때', '혈액이 온몸에 퍼뜨려요', '온몸, 그리고 몸 밖', '알갱이가 아니에요'], ['세포호흡에서 나온 열', '산소', '물', '이산화 탄소'], '에너지의 일부는 열이 되어 체온을 지켜요.', 'made', '']
+    ['세포호흡에서 나온 열', ['세포 속에서 영양소가 분해될 때', '혈액이 온몸에 퍼뜨려요', '온몸, 그리고 몸 밖', '입자가 아니에요'], ['세포호흡에서 나온 열', '산소', '물', '이산화 탄소'], '에너지의 일부는 열이 되어 체온을 지켜요.', 'made', '']
   ],
   ui() { return this.prac ? '<button class="gb gh" data-r="skip">연습 건너뛰기</button>' : ''; },
   bind() { const b = CTL.querySelector('[data-r=skip]'); if (b) b.onclick = () => this.endPrac(); },
@@ -276,7 +276,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.parcel = function () {
   const S = PC_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
   if (!S[top]) return { hint: '어디에서 와서 어디로 가는지 정확히 이었어요.' };
-  return { in: { weak: '몸에 들어오는 것', hint: '산소는 호흡계, 영양소는 소화계로 들어와 혈액을 타요.' }, made: { weak: '몸에서 생기는 것', hint: '세포에서 무엇이 생기고 어디에서 바뀌는지 떠올려요.' }, out: { weak: '몸 밖으로 나가는 것', hint: '폐, 콩팥, 큰창자 가운데 어디로 나가는지 견줘요.' } }[top];
+  return { in: { weak: '몸에 들어오는 것', hint: '산소는 호흡계, 영양소는 소화계로 들어와 혈액을 타요.' }, made: { weak: '몸에서 생기는 것', hint: '세포에서 무엇이 생기고 어디에서 바뀌는지 떠올려요.' }, out: { weak: '몸 밖으로 나가는 것', hint: '폐, 콩팥, 큰창자 가운데 어디로 나가는지 비교해요.' } }[top];
 };
 
 /* ---------- 동물과 에너지 2차시 · 꿀꺽! 여기서 멈춰 (손맛 조준: 꾹 눌러 음식을 보내고 알맞은 곳에서 손을 뗌) ----------
@@ -419,7 +419,7 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
   how: '① 시험관 속 영양소와 붓는 액을 살펴요. ② 확신 1·2·3 가운데 하나를 걸어요. ③ 결과를 골라요. 맞히면 건 만큼 얻고, 틀리면 (건 수 − 1)점을 잃어요. 첫 두 장면은 연습이에요.',
   note: '모두 체온 정도에서 충분히 기다린 뒤의 결과예요. 60초 동안 모은 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
-  ph: '예) 쓸개즙이 지방을 분해한다고 골라서 틀렸어요. 다음에는 흩어 놓는 것과 분해하는 것을 나눠 생각할게요.',
+  ph: '예) 쓸개즙이 지방을 분해한다고 골라서 틀렸어요. 다음에는 작게 나누는 것과 분해하는 것을 구별해 생각할게요.',
   /* n: 영양소, l: 붓는 액, a: 0 = 첫 번째 보기, k: 따져야 할 것, r: 답한 뒤 모습 */
   POOL: [
     { n: 'starch', l: '침', a: 0, k: 'pair', r: 1, why: '침의 아밀레이스가 녹말을 엿당으로 분해해요.' },
@@ -431,7 +431,7 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
     { n: 'fat', l: '침', a: 1, k: 'pair', r: 0, why: '침에는 지방을 분해하는 효소가 없어요.' },
     { n: 'fat', l: '이자액', a: 0, k: 'pair', r: 1, why: '이자액의 라이페이스가 지방을 분해해요.' },
     { n: 'glucose', l: '침', a: 1, k: 'pair', r: 0, why: '포도당은 이미 흡수할 수 있는 작은 물질이에요.' },
-    { n: 'fat', l: '쓸개즙', a: 1, k: 'bile', r: 1, t: 1, why: '쓸개즙은 효소가 아니라 방울로 흩어 놓기만 해요.' },
+    { n: 'fat', l: '쓸개즙', a: 1, k: 'bile', r: 1, t: 1, why: '쓸개즙은 작은 방울로 나눌 뿐 분해하지 않아요.' },
     { n: 'starch', l: '쓸개즙', a: 1, k: 'bile', r: 0, why: '쓸개즙에는 소화효소가 없어요.' },
     { n: 'protein', l: '쓸개즙', a: 1, k: 'bile', r: 0, why: '쓸개즙에는 소화효소가 없어요.' },
     { wall: [0, 0, 1, 1], a: 1, k: 'area', why: 'B가 닿는 넓이가 더 넓어요.' },
@@ -527,8 +527,8 @@ const LAB = { gate: true, id: 'lab', title: '분해될까? 확신 걸기', link:
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.lab = function () {
   const S = LB_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '효소의 짝과 닿는 넓이를 정확하게 따졌어요.' };
-  return { pair: { weak: '효소의 짝', hint: '어떤 액에 무슨 효소가 있는지 떠올려요.' }, bile: { weak: '쓸개즙의 일', hint: '쓸개즙은 흩어 놓을 뿐 분해하지 않아요.' }, area: { weak: '닿는 넓이', hint: '주름과 돌기가 많을수록 넓게 닿아요.' } }[top];
+  if (!S[top]) return { hint: '효소의 짝과 닿는 넓이를 정확하게 확인했어요.' };
+  return { pair: { weak: '효소의 짝', hint: '어떤 액에 무슨 효소가 있는지 떠올려요.' }, bile: { weak: '쓸개즙의 일', hint: '쓸개즙은 작은 방울로 나눌 뿐 분해하지 않아요.' }, area: { weak: '닿는 넓이', hint: '주름과 돌기가 많을수록 넓게 닿아요.' } }[top];
 };
 
 /* ---------- 동물과 에너지 4차시 · 역류 괴물 물리치기 (반 협동 보스전) ----------
@@ -657,7 +657,7 @@ const BACK = { gate: true, id: 'back', n: 4, title: '역류 괴물 물리치기'
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.back = function () {
   const nm = { road: '혈액의 길', door: '판막', build: '심장의 생김새', fin: '네 방 찾기' },
-    tip = { road: '정맥 → 심방 → 심실 → 동맥 차례를 왼쪽·오른쪽 따로 따라가요.', door: '심실이 조일 때와 펴질 때 어느 문이 열리는지 견줘요.', build: '심방은 받고 심실은 보내요. 좌심실 벽이 가장 두꺼워요.', fin: '마주 본 그림에서는 그 사람의 오른쪽이 화면 왼쪽이에요.' };
+    tip = { road: '정맥 → 심방 → 심실 → 동맥 차례를 왼쪽·오른쪽 따로 따라가요.', door: '심실이 조일 때와 펴질 때 어느 문이 열리는지 비교해요.', build: '심방은 받고 심실은 보내요. 좌심실 벽이 가장 두꺼워요.', fin: '마주 본 그림에서는 그 사람의 오른쪽이 화면 왼쪽이에요.' };
   let worst = null, wr = 0; Object.keys(BK4_STAT).forEach((k) => { const s = BK4_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '심장의 길과 문을 잘 지켰어요.' };
 };
@@ -767,7 +767,7 @@ window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.vblood = function () {
   const S = SU_STAT;
   if (!S.vessel && !S.blood) return { hint: '단서를 잘 골라 정체를 밝혔어요.' };
-  return S.vessel >= S.blood ? { weak: '혈관의 생김새', hint: '벽의 두께와 판막이 있는지를 견줘요.' } : { weak: '혈액 성분의 일', hint: '나르기, 지키기, 굳히기 중 누구의 일인지 견줘요.' };
+  return S.vessel >= S.blood ? { weak: '혈관의 생김새', hint: '벽의 두께와 판막이 있는지를 비교해요.' } : { weak: '혈액 성분의 일', hint: '나르기, 지키기, 굳히기 중 누구의 일인지 비교해요.' };
 };
 
 /* ---------- 동물과 에너지 6차시 · 적혈구 특급 배송 (손맛 조준: 꾹 누르는 동안 적혈구가 순환 길을 가고, 손을 떼면 멈춤) ----------
@@ -880,7 +880,7 @@ const GB_STAT = { count: 0, place: 0, area: 0 };
 })();
 const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸기', link: '7차시 숨이 닿는 곳',
   how: '① 얇은 벽 양쪽을 살펴요. ② 확신 1·2·3 가운데 하나를 걸어요. ③ 답을 골라요. 맞히면 건 만큼 얻고, 틀리면 (건 수 − 1)점을 잃어요. 첫 두 장면은 연습이에요.',
-  note: '알갱이 수가 보이면 수를, 안 보이면 그곳이 어디인지를 보고 생각해요. 60초 동안 모은 점수가 기록돼요.',
+  note: '입자 수가 보이면 수를, 안 보이면 그곳이 어디인지를 보고 생각해요. 60초 동안 모은 점수가 기록돼요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 조직세포 쪽에 산소가 더 많다고 생각해서 틀렸어요. 세포는 산소를 계속 쓰니까 적다는 것을 먼저 떠올릴게요.',
   /* l·r: 양쪽 이름, g: 기체, n: 보이는 알갱이 수(없으면 숨김), h: 실제 곳의 [왼,오] 수, a: 0 왼→오, 1 오→왼, 2 치우치지 않음 */
@@ -891,8 +891,8 @@ const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸�
     { l: '온몸의 모세혈관', r: '조직세포', g: 'c', h: [3, 11], a: 1, k: 'place', why: '세포에서 이산화 탄소가 계속 생겨요.' },
     { l: '조직세포', r: '온몸의 모세혈관', g: 'o', h: [4, 12], a: 1, k: 'place', why: '산소는 혈액에서 세포 쪽으로 가요.' },
     { l: '폐의 모세혈관', r: '허파꽈리', g: 'c', h: [11, 3], a: 0, k: 'place', why: '이산화 탄소는 혈액에서 허파꽈리로 가요.' },
-    { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [4, 13], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 가는 알갱이가 더 많아요.' },
-    { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [14, 5], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 가는 알갱이가 더 많아요.' },
+    { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [4, 13], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 가는 입자가 더 많아요.' },
+    { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [14, 5], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 가는 입자가 더 많아요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [9, 9], a: 2, k: 'count', why: '양쪽이 같으면 오가는 수가 비슷해 치우치지 않아요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'c', n: [2, 10], a: 1, k: 'count', why: '많은 B쪽에서 적은 A쪽으로 퍼져요.' },
     { l: 'A 쪽', r: 'B 쪽', g: 'o', n: [15, 7], a: 0, k: 'count', why: '많은 A쪽에서 적은 B쪽으로 퍼져요.' },
@@ -969,22 +969,22 @@ const GASBET = { gate: true, id: 'gasbet', title: '어느 쪽으로? 확신 걸�
     hud(this.prac ? '연습 · 기록 없음' : '장면 <b>' + this.round + '</b> · 점수 <b>' + this.score + '</b>점', this.prac ? '' : '남은 시간 <b>' + Math.ceil(this.left) + '</b>초');
     cx.fillStyle = '#0c1824'; cx.fillRect(0, 0, 1100, 619);
     const Q = this.Q, r = this.res; if (!Q || !window.AN7) { cx.restore(); return; }
-    this.box({ x: 40, y: 58, w: 1020, h: 68 }, '#22344c', '#ffd60a'); this.fit(Q.area ? '같은 시간에 산소를 더 많이 받아들이는 폐 모형은?' : (Q.g === 'o' ? '산소' : '이산화 탄소') + ' 알갱이는 주로 어느 쪽으로 건너갈까?', 550, 104, 990, 36, '#ffd60a', 900);
+    this.box({ x: 40, y: 58, w: 1020, h: 68 }, '#22344c', '#ffd60a'); this.fit(Q.area ? '같은 시간에 산소를 더 많이 받아들이는 폐 모형은?' : (Q.g === 'o' ? '산소' : '이산화 탄소') + ' 입자는 주로 어느 쪽으로 건너갈까?', 550, 104, 990, 36, '#ffd60a', 900);
     this.scene(performance.now() / 1000);
     const o = this.opts();
     for (let i = 0; i < 3; i++) { const b = this.opt(i), right = r && i === Q.a, wrong = r && i === r.i && !r.ok; this.box(b, right ? '#1f7a44' : wrong ? '#8a2f2a' : '#1c2d45', right ? '#7cf29a' : wrong ? '#ffb4a8' : '#9fb6d6'); this.fit((right ? '✓ ' : wrong ? '✗ ' : '') + o[i], b.x + b.w / 2, b.y + 54, b.w - 24, 34, '#fff', 900); }
     this.fit('확신 걸기', 130, 562, 190, 32, '#ffd60a', 900);
     for (let i = 0; i < 3; i++) { const b = this.bet(i), on = this.stake === i + 1; this.box(b, on ? '#ffd60a' : '#2c2c2e', on ? '#fff' : '#8e8e93'); this.fit((i + 1) + ' 걸기', b.x + b.w / 2, b.y + 42, b.w - 12, 30, on ? '#000' : '#fff', 900); }
     this.fit(r ? (r.ok ? '✓ 맞았어요' : '초록 칸이 정답') : this.stake ? '이제 답을 골라요' : '먼저 확신을 걸어요', 930, 562, 240, 28, r && r.ok ? '#7cf29a' : '#fff', 800);
-    this.fit(Q.area ? '평면 그림으로 나타낸 모형이에요' : '알갱이 수는 견주기 위한 모형이에요', 550, 608, 700, 22, 'rgba(255,255,255,.55)', 700);
+    this.fit(Q.area ? '평면 그림으로 나타낸 모형이에요' : '입자 수는 비교하기 위한 모형이에요', 550, 608, 700, 22, 'rgba(255,255,255,.55)', 700);
     cx.restore();
   }
 };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.gasbet = function () {
   const S = GB_STAT, top = Object.keys(S).sort((a, b) => S[b] - S[a])[0];
-  if (!S[top]) return { hint: '많은 쪽과 적은 쪽을 정확하게 따졌어요.' };
-  return { count: { weak: '많은 쪽과 적은 쪽', hint: '알갱이가 많은 쪽에서 적은 쪽으로 퍼져요.' }, place: { weak: '어디에 더 많은지', hint: '들이쉰 공기에는 산소가, 세포 곁에는 이산화 탄소가 많아요.' }, area: { weak: '닿는 넓이', hint: '잘게 나뉠수록 벽이 넓어요.' } }[top];
+  if (!S[top]) return { hint: '많은 쪽과 적은 쪽을 정확하게 비교했어요.' };
+  return { count: { weak: '많은 쪽과 적은 쪽', hint: '입자가 많은 쪽에서 적은 쪽으로 퍼져요.' }, place: { weak: '어디에 더 많은지', hint: '들이쉰 공기에는 산소가, 세포 곁에는 이산화 탄소가 많아요.' }, area: { weak: '닿는 넓이', hint: '잘게 나뉠수록 벽이 넓어요.' } }[top];
 };
 
 /* ---------- 동물과 에너지 8차시 · 숨 조종실 (손맛 조준: 고무막, 또는 가로막과 갈비뼈를 끌어 맞춰 놓고 [확인]) ----------
@@ -1232,7 +1232,7 @@ const TOXIN = { gate: true, id: 'toxin', n: 9, title: '노폐물 괴물 몰아�
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.toxin = function () {
   const nm = { organ: '기관의 이름', step: '여과·재흡수·분비', stuff: '물질의 길', fin: '모식도 읽기' },
-    tip = { organ: '콩팥 → 오줌관 → 방광 → 요도 차례로 떠올려요.', step: '어디에서 어디로 옮겨 가는지 방향을 견줘요.', stuff: '먼저 크기(여과), 그다음 몸에 필요한지(재흡수)를 따져요.', fin: '실뭉치(토리)를 감싼 컵이 보먼주머니, 이어진 관이 세뇨관이에요.' };
+    tip = { organ: '콩팥 → 오줌관 → 방광 → 요도 차례로 떠올려요.', step: '어디에서 어디로 옮겨 가는지 방향을 비교해요.', stuff: '먼저 크기(여과), 그다음 몸에 필요한지(재흡수)를 확인해요.', fin: '실뭉치(토리)를 감싼 컵이 보먼주머니, 이어진 관이 세뇨관이에요.' };
   let worst = null, wr = 0; Object.keys(BK9_STAT).forEach((k) => { const s = BK9_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '오줌이 만들어지는 길을 잘 지켰어요.' };
 };

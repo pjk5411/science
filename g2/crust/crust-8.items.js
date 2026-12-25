@@ -1,5 +1,5 @@
 // 지권의 변화 8차시 「대륙의 옛 모습」에서 학생 기기로 보내는 활동과 정답 (g2/crust/tools/build_crust.py 가 g2/crust/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261222w1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'crust-8';
 export const LESSON_TITLE = '지권의 변화 8차시 · 대륙의 옛 모습';
