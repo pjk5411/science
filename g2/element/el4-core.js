@@ -110,7 +110,7 @@
           box(c, 290, 636, 490, 110, 22, S.res.ok ? '#10331f' : '#3a2420', S.res.ok ? '#7cf29a' : '#ffb4a8', 4);
           T(c, S.res.ok ? S.res.name + ' 원자' : '원소는 ' + S.res.name, 535, 686, '#fff', 40, 'center', 800, 470);
           T(c, S.res.ok ? '(+)와 (−)의 합이 0' : (S.res.e > S.res.p ? '전자가 ' + (S.res.e - S.res.p) + '개 더 많아요' : '전자가 ' + (S.res.p - S.res.e) + '개 모자라요'), 535, 730, S.res.ok ? '#bfffd0' : '#ffd2cc', 30, 'center', 800, 470);
-        } else T(c, S.msg || '알갱이를 누르면 빠져요', 535, 706, S.msg ? '#ff9d8f' : 'rgba(255,255,255,.65)', 28, 'center', 800, 490);
+        } else T(c, S.msg || '입자를 누르면 빠져요', 535, 706, S.msg ? '#ff9d8f' : 'rgba(255,255,255,.65)', 28, 'center', 800, 490);
         box(c, GO.x, GO.y, GO.w, GO.h, 20, '#0a84ff', '#fff', 3); T(c, '확인하기', GO.x + GO.w / 2, GO.y + 55, '#fff', 36);
         box(c, CLR.x, CLR.y, CLR.w, CLR.h, 20, '#2c2c2e', '#8e8e93', 3); T(c, '비우기', CLR.x + CLR.w / 2, CLR.y + 55, '#fff', 34);
         if (S.drag && Math.hypot(S.drag.x - S.drag.x0, S.drag.y - S.drag.y0) >= 16) bead(c, S.drag.k, S.drag.x, S.drag.y, S.drag.k === 'p' ? 30 : 24);
@@ -147,7 +147,7 @@
           out.push('✓ 양성자 <b>' + a[0] + '</b> · 전자 ' + a[1] + ' → <b>' + ROOMS[to].n + '</b>');
           S.i++;
         } else {
-          S.good = false; S.shake = .5; S.msg = '이 방이 아니에요. 가운데 (+) 알갱이를 세어요.';
+          S.good = false; S.shake = .5; S.msg = '이 방이 아니에요. 가운데 (+) 입자를 세어요.';
           out.push('✗ 양성자 ' + a[0] + ' · 전자 ' + a[1] + ' 은 ' + ROOMS[to].n + '이 아니에요');
         }
       },

@@ -1,5 +1,5 @@
 // 생식과 유전 2차시 「염색체와 유전자」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson2.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z2';
 
 export const LESSON_ID = 'repro-2';
 export const LESSON_TITLE = '생식과 유전 2차시 · 염색체와 유전자';

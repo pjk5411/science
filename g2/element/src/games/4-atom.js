@@ -51,7 +51,7 @@ const ATOMG = { gate: true, id: 'atomaim', title: '원자 조립 조준', link: 
   },
   order() { const z = this.z; return this.kind === 'name' ? AT_EL[z] + ' 원자를 만들어 주세요' : this.kind === 'charge' ? '원자핵의 전하가 +' + z + '인 원자' : '전자가 ' + z + '개인 원자'; },
   judge() {
-    if (!this.v[0] && !this.v[1]) { msg('먼저 단추를 꾹 눌러 알갱이를 넣어요.', 'no'); return; }
+    if (!this.v[0] && !this.v[1]) { msg('먼저 단추를 꾹 눌러 입자를 넣어요.', 'no'); return; }
     const d = Math.abs(this.v[0] - this.z) + Math.abs(this.v[1] - this.z), pts = d === 0 ? 5 : d === 1 ? 3 : d === 2 ? 1 : 0;
     this.tries++; const val = this.tries > 1 ? Math.max(0, pts - 1) : pts, add = Math.max(0, val - this.got); this.got += add;
     const retry = !this.prac && this.tries < 2 && pts < 5;

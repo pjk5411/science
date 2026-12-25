@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 8차시 「보전 방법」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z2';
 
 export const LESSON_ID = 'life-8';
 export const LESSON_TITLE = '생물다양성 보전 방법과 단원 정리';

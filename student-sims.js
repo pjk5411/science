@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231z1';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231z2';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1180,7 +1180,7 @@ function loadEl(k) {
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261231z2';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1447,7 +1447,7 @@ export const SIMS = {
   'sim-el-build': elSim(3, 'createBuild', '물질을 고르고 원자를 주머니로 끌어 담은 뒤 [붙이기!]를 눌러요. 산소와 오존, 물과 과산화 수소의 식을 비교해 봐요.'),
   'sim-el-write': elSim(3, 'createWrite', '모형의 원자를 세어 원소 기호와 숫자를 칸에 놓고 [확인하기]를 눌러요. 그다음 원소인지 화합물인지 골라요.'),
   'sim-el-atom': elSim(4, 'createBuild', '양성자는 가운데 원자핵 자리에, 전자는 그 바깥에 끌어 놓고 [확인하기]를 눌러요. 리튬·붕소·산소 원자를 만들고, 전자만 하나 빼면 어떻게 되는지 살펴봐요.'),
-  'sim-el-gate': elSim(4, 'createGate', '입자 모형을 끌어 알맞은 원소의 방으로 보내요. 가운데 (+) 알갱이의 수를 세어 심사 기준표와 비교해요.'),
+  'sim-el-gate': elSim(4, 'createGate', '입자 모형을 끌어 알맞은 원소의 방으로 보내요. 가운데 (+) 입자의 수를 세어 심사 기준표와 비교해요.'),
   'sim-el-place': elSim(5, 'createPlace', '원소 카드를 끌어 빈 표에 놓아요. 양성자 수 차례로 왼쪽에서 오른쪽으로, 줄이 끝나면 다음 줄이에요.'),
   'sim-el-find': elSim(5, 'createFind', '위의 임무를 읽고 노란 핀을 끌어 알맞은 원소 칸에 놓아요. 가로줄은 주기, 세로줄은 족이에요.'),
   'sim-el-kin': elSim(6, 'createKin', '카드의 성질을 읽고 비슷한 것끼리 (가)·(나)에 3장씩 넣은 뒤 [확인하기]를 눌러요. 그다음 새 원소를 표의 자리를 보고 어느 무리에 넣을지 예상해요.'),

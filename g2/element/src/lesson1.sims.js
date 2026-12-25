@@ -63,7 +63,7 @@ function lens(c, x, y, r, t) {
 concept('sc-look', '#lkCv', function (c, W, H, st, t) {
   var s = Math.max(1, st);
   if (s === 1) {
-    pill(c, '옛날 사람들이 생각한 「바탕」', 560, 80, '#ffd60a', 40);
+    pill(c, '옛날 사람들이 생각한 「기본 성분」', 560, 80, '#ffd60a', 40);
     var nm = ['물', '불', '공기', '흙'], col = ['#2f7fd0', '#d4531f', '#5f8fa8', '#8a6337'];
     nm.forEach(function (n, i) {
       var x = 90 + i * 250; bx(c, x, 190, 210, 320, 24, col[i], '#fff', 3);
