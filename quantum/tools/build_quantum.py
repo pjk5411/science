@@ -240,3 +240,8 @@ _mv = {m: re.search(r"import '\./" + m + r"\.js\?v=([^']+)';", _lt).group(1) for
 tail = tail.replace('</body>', ''.join(f'<script type="module" src="../{m}.js?v={_mv[m]}"></script>\n' for m in ('ink', 'ui-fix', 'endfx')) + '<script>window.__bigtext=1 /* 양자역학 화면은 글자 크기를 장면에서 직접 정해요: 수업 연결이 부르는 글자 키우기(bigtext.js)는 끔 */</script>\n' + f'<script type="module" src="../live-tv.js?v={V}"></script>\n</body>')
 (R / f'quantum/lesson{CH}.html').write_text(head + SCENES + tail, encoding='utf-8')
 print(f'quantum/lesson{CH}.html', len((head + SCENES + tail).encode()) // 1024, 'KB')
+
+# 차시 목록(index.html)의 주소 버전도 같이 올린다. 안 올리면 브라우저에 남은 예전 화면이 열린다.
+import re as _re
+_ix = R / 'quantum/index.html'
+_ix.write_text(_re.sub(rf'lesson{CH}\.html\?v=[0-9a-z]+', f'lesson{CH}.html?v={V}', _ix.read_text(encoding='utf-8')), encoding='utf-8')
