@@ -96,9 +96,14 @@ lab('sc-qk4',{init:function(){return {got:{},at:0}},
 var MD5={m1:[1,1],m2:[2,1],m3:[3,1]};
 /* 빛이 벽에서 반사: 벽을 펼친 좌표에서 곧게 나아간 점을 접어 그린다 */
 function fold(v,L){v=((v%(2*L))+2*L)%(2*L);return v>L?2*L-v:v}
-function bounce(c,x,y,L,t){[[40,60,.62],[250,90,2.35],[90,250,-.9],[270,260,3.9],[180,170,1.9]].forEach(function(r,q){
-  var dx=Math.cos(r[2]),dy=Math.sin(r[2]);c.strokeStyle=BAND[q];c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();
-  for(var i=0;i<=60;i++){var d=t*110-(60-i)*1.8,w=9*Math.sin((60-i)*1.8*(.16+q*.03));var px=x+fold(r[0]+dx*d-dy*w,L),py=y+fold(r[1]+dy*d+dx*w,L);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()})}
+function bounce(c,x,y,L,t){[[40,60,.55,150],[250,90,2.3,135],[90,250,-.95,165],[270,260,3.85,125],[180,170,1.85,145],[60,180,-.35,155],[220,40,4.6,140]].forEach(function(r,q){
+  var dx=Math.cos(r[2]),dy=Math.sin(r[2]),col=BAND[q%BAND.length],N=60,T=150,px,py,qx,qy,i;c.strokeStyle=col;c.lineWidth=4;c.lineCap='round';
+  /* 지나온 길: 뒤로 갈수록 옅게 */
+  for(i=0;i<=N;i++){var d=t*r[3]-T*(1-i/N);px=x+fold(r[0]+dx*d,L);py=y+fold(r[1]+dy*d,L);
+    if(i){c.globalAlpha=.1+.9*i/N;c.beginPath();c.moveTo(qx,qy);c.lineTo(px,py);c.stroke()}qx=px;qy=py}
+  c.globalAlpha=1;
+  /* 나아가는 쪽 작은 화살촉 */
+  var h=fold(r[0]+dx*(t*r[3]-3),L)+x,v=fold(r[1]+dy*(t*r[3]-3),L)+y,a=Math.atan2(py-v,px-h);c.fillStyle=col;c.beginPath();c.moveTo(px+9*Math.cos(a),py+9*Math.sin(a));c.lineTo(px+8*Math.cos(a+2.4),py+8*Math.sin(a+2.4));c.lineTo(px+8*Math.cos(a-2.4),py+8*Math.sin(a-2.4));c.closePath();c.fill()})}
 function mirrorBox(c,x,y,s){box(c,x-22,y-22,s+44,s+44,'#aeb6c2',10);box(c,x-8,y-8,s+16,s+16,'#e8edf4',4);box(c,x,y,s,s,'#05070a',0)}
 lab('sc-qk5',{init:function(){return {box:0,mode:null,got:{}}},
   act:function(a,S){if(a==='box'){S.box=1;S.mode=null}else{S.mode=a;S.got[a]=1}},
@@ -114,7 +119,7 @@ lab('sc-qk5',{init:function(){return {box:0,mode:null,got:{}}},
       kiln(c,230,250,'도자기',1,t);tx(c,'가마',230,70,32,WH);
       arr(c,400,280,560,280,WH,7);tx(c,'같은 것',480,250,26,LG);
       mirrorBox(c,620,150,360);bounce(c,628,158,344,t);
-      tx(c,'빛이 갇힌 상자',800,70,32,WH);tx(c,'거울 벽에서 계속 반사해요',800,560,28,LG);
+      tx(c,'빛이 갇힌 상자',800,70,32,WH);tx(c,'여러 방향으로 나아가며 벽에서 계속 반사해요',800,560,26,LG);
       tx(c,'구멍의 빛 = 상자 속 빛의 일부가 새어 나온 것',560,640,30,YE);
       tx(c,'계산하기 쉬운 거울 같은 금속 상자로!',560,700,30,WH)}
     else{kiln(c,560,280,'도자기',1,t);tx(c,'구멍으로 빛이 새어 나와요',560,80,32,WH);tx(c,'「상자 보기」를 눌러요',560,700,30,GR)}
