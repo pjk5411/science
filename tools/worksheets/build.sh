@@ -33,3 +33,6 @@ python3 publish.py 6 "부력"
 python3 force-7/basic.py
 python3 force-7/render_handwriting.py
 python3 publish.py 7 "힘과 운동"
+python3 force-8/basic.py
+python3 force-8/render_handwriting.py
+python3 publish.py 8 "힘의 평형 관계"
