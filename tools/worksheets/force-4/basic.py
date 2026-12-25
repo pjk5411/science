@@ -7,16 +7,15 @@ css+='.bl b{line-height:1.25!important;display:block;padding:0 6px 0 15px}table.
 b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson4.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 GRN='#15803d'
 def spring(x1,y1,x2,y2,n=9,r=7,c='#475569'):
-    """두 점을 잇는 용수철"""
+    """두 점을 잇는 둥근 코일 용수철 (3차시와 같은 모양)"""
     import math
     dx,dy=x2-x1,y2-y1; L=math.hypot(dx,dy); ux,uy=dx/L,dy/L; px,py=-uy,ux
-    pts=[(x1,y1),(x1+ux*6,y1+uy*6)]
-    m=L-12
-    for i in range(n*2):
-        d=6+m*(i+.5)/(n*2); s=r if i%2 else -r
+    pts=[(x1,y1)]; m=L-12; k=n*30
+    for i in range(k+1):
+        a=2*math.pi*i/30; d=6+m*i/k+max(r*.3,m/n*.3)*(1-math.cos(a))*.8; s=r*math.sin(a)
         pts.append((x1+ux*d+px*s,y1+uy*d+py*s))
-    pts+=[(x2-ux*6,y2-uy*6),(x2,y2)]
-    return '<path d="M'+' L'.join(f'{a:.1f} {b:.1f}' for a,b in pts)+f'" fill="none" stroke="{c}" stroke-width="1.8" stroke-linejoin="round"/>'
+    pts.append((x2,y2))
+    return '<path d="M'+' L'.join(f'{a:.2f} {b:.2f}' for a,b in pts)+f'" fill="none" stroke="{c}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>'
 def wall(x,y,h): return f'<rect x="{x-8}" y="{y}" width="8" height="{h}" fill="#94a3b8"/>'
 def block(x,y,w,h,c='#fde7c0'): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{c}" stroke="#92400e" stroke-width="1.5"/>'
 def ghost(x,y1,y2): return f'<path d="M{x} {y1}V{y2}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>'
@@ -43,7 +42,7 @@ def hang(ans):
     s='<rect x="30" y="6" width="330" height="7" fill="#94a3b8"/>'
     for i,n in enumerate([0,1,2,3]):
         x=75+i*80; end=13+(10+2*n)*6
-        s+=spring(x,13,x,end,10,8)
+        s+=spring(x,13,x,end,8,8)
         if n: s+=block(x-17,end,34,22,'#cbd5e1')+T(x,end+15,f'{n} N',11.5,'#0f172a',w=800)
         s+=f'<path d="M{x+14} 13h10M{x+14} {end}h10M{x+19} 13V{end}" stroke="#2563eb" stroke-width="1.1" fill="none"/>'+T(x+23,13+(end-13)/2+4,f'{10+2*n}',11,BLUE,'start',800)
     s+=f'<path d="M30 73H330" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>'+T(362,77,'처음 끝 위치',10.5,'#64748b','middle')

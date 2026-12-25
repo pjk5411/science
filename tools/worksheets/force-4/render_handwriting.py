@@ -34,14 +34,15 @@ def grid(x,y,nx,ny,c=22):
     return s
 GR='#1f7a44'
 def spring(x1,y1,x2,y2,n=9,r=9,c=PEN):
+    """둥근 코일 용수철 (3차시와 같은 모양)"""
     import math
     dx,dy=x2-x1,y2-y1; L=math.hypot(dx,dy); ux,uy=dx/L,dy/L; px,py=-uy,ux
-    pts=[(x1,y1),(x1+ux*7,y1+uy*7)]
-    for i in range(n*2):
-        d=7+(L-14)*(i+.5)/(n*2); s=r if i%2 else -r
+    pts=[(x1,y1)]; m=L-14; k=n*24
+    for i in range(k+1):
+        a=2*math.pi*i/24; d=7+(m-max(r*.28,m/n*.3))*i/k+max(r*.28,m/n*.3)*(1-math.cos(a))/2*1.6; s=r*math.sin(a)
         pts.append((x1+ux*d+px*s,y1+uy*d+py*s))
-    pts+=[(x2-ux*7,y2-uy*7),(x2,y2)]
-    return P(pts,c,1.7,.3)
+    pts.append((x2,y2))
+    return P(pts,c,1.6,.12)
 def dash(x1,y1,x2,y2,c=GRY):
     n=int(max(abs(x2-x1),abs(y2-y1))//10)+1
     return ''.join(P([(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n),(x1+(x2-x1)*(i+.55)/n,y1+(y2-y1)*(i+.55)/n)],c,1.2,.2) for i in range(n))
@@ -77,6 +78,28 @@ def dirs(full):
             s+=dot((a+b)/2,cy+12)
         s+=T(x+171,y+154,f'{who}에 작용하는 탄성력 : '+(d if full else '(          )'),17,RED if full else PEN,'middle')
     return s
+def bow(x,y,full):
+    limb=[(x-20,y-28),(x-2,y-24),(x+12,y-13),(x+17,y),(x+12,y+13),(x-2,y+24),(x-20,y+28)]
+    s=P(limb,'#9a6a08',4,.25)+P([(x-20,y-28),(x-40,y),(x-20,y+28)],PEN,1.3,.2)
+    s+=arrow(x-40,y,x+44,y,PEN,1.8,9)+P([(x-48,y-6),(x-40,y),(x-48,y+6)],PEN,1.5,.2)+P([(x-41,y-6),(x-33,y),(x-41,y+6)],PEN,1.5,.2)
+    if full: s+=arrow(x-30,y-22,x-12,y-30,RED,1.8,7)
+    return s
+def keys(x,y,full):
+    s=rect(x-62,y+2,124,22,PEN,1.7,'#e3e8f0')
+    for i,dx in enumerate((-50,-16,18)):
+        down=8 if dx==-16 else 0
+        s+=P([(x+dx,y+2),(x+dx+4,y-14+down),(x+dx+28,y-14+down),(x+dx+32,y+2)],PEN,1.8,.2,'#ffffff')
+    s+=arrow(x,y-28,x,y-10,'#1f7a44',2.4,8)
+    for k in range(9): s+=P([(x-54+k*13,y+13),(x-48+k*13,y+13)],GRY,1.4,.2)
+    if full: s+=spring(x,y-4,x,y+22,4,7,RED)
+    return s
+def clip(x,y,full):
+    wood='#ffe0ae'
+    s=P([(x-52,y-21),(x-46,y-27),(x+50,y+3),(x+46,y+10),(x-52,y-21)],PEN,1.7,.2,wood)
+    s+=P([(x-52,y+21),(x-46,y+27),(x+50,y-3),(x+46,y-10),(x-52,y+21)],PEN,1.7,.2,wood)
+    s+=ell(x+4,y,8,8,RED if full else PEN,2.2 if full else 1.6,'#fff',.3)
+    s+=P([(x+10,y-4),(x+28,y-9)],RED if full else PEN,1.6,.2)+P([(x+10,y+4),(x+28,y+9)],RED if full else PEN,1.6,.2)
+    return s
 def page1(full,bk):
     s=title(full,bk,page_bg(1))
     s+=head(72,142,'1','탄성과 탄성력')
@@ -86,14 +109,14 @@ def page1(full,bk):
     s+=head(72,300,'2','●에서 시작! 탄성력 화살표',PK)+dirs(full)
     s+=head(72,706,'3','생활 속 탄성력',SK)
     for i,(k,a,b) in enumerate([('양궁의 활','휘어진 활이 펴지며','화살을 민다'),('컴퓨터 자판','눌린 용수철(고무)이','다시 올라온다'),('집게','벌어진 용수철이','오므라들며 잡는다')]):
-        x=74+i*232; s+=box(x,724,224,150)+B(x+112,754,k,18,PEN,'middle')
-        if full: s+=T(x+112,800,a,16,RED,'middle')+T(x+112,830,b,16,RED,'middle')
+        x=74+i*232; s+=box(x,724,224,172)+B(x+112,750,k,18,PEN,'middle')+(bow,keys,clip)[i](x+112,789,full)
+        if full: s+=T(x+112,848,a,16,RED,'middle')+T(x+112,878,b,16,RED,'middle')
         else:
-            s+=T(x+12,790,'✎ 무엇이 변형?',14,BLU)
-            for yy in (822,856): s+=P([(x+14,yy),(x+210,yy)],GRY,1.1)
-    if full: s+=sticky(96,902,620,96,'#fff3a0',-.8,T(122,938,'★ 탄성력의 방향 = 원래 모양으로 되돌아가려는 방향',19)+T(122,974,'너무 많이 늘이면 원래 모양으로 돌아오지 않는다.',17,GRY))
+            s+=T(x+12,838,'✎ 무엇이 변형?',14,BLU)
+            for yy in (862,886): s+=P([(x+14,yy),(x+210,yy)],GRY,1.1)
+    if full: s+=sticky(96,914,620,96,'#fff3a0',-.8,T(122,950,'★ 탄성력의 방향 = 원래 모양으로 되돌아가려는 방향',19)+T(122,986,'너무 많이 늘이면 원래 모양으로 돌아오지 않는다.',17,GRY))
     else:
-        s+=sticky(96,902,620,116,'#fff3a0',-.8,T(122,936,'★ 탄성력의 방향을 내 말로 써 보기',18)+P([(122,972),(690,971)],GRY,1.1)+P([(122,1000),(690,999)],GRY,1.1))
+        s+=sticky(96,914,620,116,'#fff3a0',-.8,T(122,948,'★ 탄성력의 방향을 내 말로 써 보기',18)+P([(122,984),(690,983)],GRY,1.1)+P([(122,1012),(690,1011)],GRY,1.1))
     return s+foot(1)
 def page2(full,bk):
     s=page_bg(2)
@@ -101,7 +124,7 @@ def page2(full,bk):
     s+=P([(150,82),(700,81)],PEN,4)
     for i,n in enumerate([0,1,2,3]):
         x=200+i*140; end=84+(10+2*n)*9
-        s+=spring(x,84,x,end,10,10)
+        s+=spring(x,84,x,end,9,10)
         if n: s+=block(x-22,end,44,28,'#e3e8f0')+T(x,end+21,f'{n} N',16,PEN,'middle')
         s+=P([(x+24,84),(x+24,end)],BLU,1.3,.2)+P([(x+18,end),(x+30,end)],BLU,1.3,.2)+T(x+34,84+(end-84)/2+6,str(10+2*n),16,BLU)
     s+=dash(150,174,706,174)+T(96,180,'처음 끝',13,GRY)
