@@ -14,6 +14,9 @@ fi
 python3 force-1/basic.py
 python3 force-1/render_handwriting.py
 python3 publish.py 1 "힘의 표현"
+python3 force-2/basic.py
+python3 force-2/render_handwriting.py
+python3 publish.py 2 "힘의 평형"
 python3 force-3/basic.py
 python3 force-3/basic_pdf.py
 (cd force-3 && python3 render_handwriting.py)
