@@ -1,276 +1,328 @@
-/* 양자역학 2차시 「플랑크와 아인슈타인」 · 장면 그림과 모의실험 · jaeverse 과학 박재국
+/* 양자역학 2차시 「에너지를 덩어리로 주고받는다면?」 · 장면 그림과 모의실험 · jaeverse 과학 박재국
    그래프·색 도구는 ch1.js 앞부분을 같이 쓴다(빌드가 붙임). 모두 교육용 모형이다. */
-var G2={x:90,y:640,w:960,h:500},Y2=.6/PMAX*1; /* 5000 K 곡선이 그래프 높이의 60% */
-function avgE(x){return x<1e-4?1:x/(Math.exp(x)-1)}      /* 모드 하나의 평균 에너지 ÷ k_BT, x = hν/k_BT */
-function wien(n,T){return n*n*n*Math.exp(-HK*n/T)}
-function ring2(c,x,y,w,h,col){ringR(c,x,y,w,h,col)}
-function chip(c,x,y,w,h,label,on,col){box(c,x,y,w,h,on?(col||'#2f7bff'):'#1c2a3a',12);if(on)ringR(c,x,y,w,h,WH);tx(c,label,x+w/2,y+h/2+9,26,on&&col===YE?'#000':WH)}
+var TIPFX={},PU='#bf5af2',YS=.92/PMAX;
+function avgX(x){return x<1e-4?1:x/(Math.exp(x)-1)}          /* 방식 하나의 평균 에너지 ÷ kT, x = hν/kT */
+function ratio(nu){return avgX(HK*nu/5000)}
 function hit(x,y,bx,by,w,h){return x>=bx&&x<=bx+w&&y>=by&&y<=by+h}
-var TIPFX1={},TIPFX=TIPFX1;
+function chip(c,x,y,w,h,label,on,col){box(c,x,y,w,h,on?(col||'#2f7bff'):'#1c2a3a',12);ringR(c,x,y,w,h,on?WH:'#48566a');tx(c,label,x+w/2,y+h/2+10,28,on&&col===YE?'#000':WH)}
+function step2(x){return x<0?0:x>1?1:x}
 
-/* 2-2 · 두 식 */
-lab('sc-qk2',{init:function(){return {wien:0,rj:0,ok:0}},
-  act:function(a,S,t){if(a==='ok'){S.wien=S.wien||t||.01;S.rj=S.rj||t||.01}if(!S[a])S[a]=t||.01},
+/* 「더 알아보기」 덮개 열고 닫기 */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-more]');if(!b)return;
+  var m=b.closest('section').querySelector('.morebox');if(m)m.classList.toggle('on',b.dataset.more==='1')});
+function moreClose(id){var m=document.querySelector('#'+id+' .morebox');if(m)m.classList.remove('on')}
+/* lab 을 감싸: 처음으로·장면에 다시 들어올 때 덮개를 닫는다 */
+function lab2(id,o){var init=o.init;o.init=function(){moreClose(id);return init.apply(o,arguments)};lab(id,o)}
+
+/* ② 무엇이 달라져야 할까: 높은 칸의 평균 에너지를 끌어내려 보기 */
+var B2={y0:620,h:300};
+lab2('sc-qk2',{init:function(){return {s:1,low:1}},
+  act:function(){},
+  grab:function(S,x,y){return x>740&&y>200&&y<690&&(S.g=1)},
+  drag:function(S,x,y){S.s=step2((B2.y0-y)/B2.h);S.low=Math.min(S.low,S.s)},
   draw:function(c,S,t){
-    var k=G2,f=function(g){return function(n){return g(n)*Y2}},i;
-    axes(c,k.x,k.y,k.w,k.h,'빛의 세기 (같은 폭의 진동수 칸마다)');
-    if(S.ok){c.fillStyle='rgba(48,209,88,.16)';c.fillRect(k.x+k.w*.55,k.y-k.h,k.w*.45,k.h);tx(c,'빈의 식이 맞는 구간',k.x+k.w*.8,500,28,OR)}
-    if(S.wien)curve(c,k.x,k.y,k.w,k.h,f(function(n){return wien(n,5000)}),OR,5,Math.min(1,(t-S.wien)/1.2));
-    if(S.rj)curve(c,k.x,k.y,k.w,k.h,f(function(n){return rj(n,5000)}),RD,5,Math.min(1,(t-S.rj)/1.2));
-    for(i=1;i<=34;i++){var nu=i*.29;dot(c,k.x+nu/10*k.w,k.y-planck(nu,5000)*Y2*k.h,6,WH)}
-    tx(c,'● 새로 잰 값',330,170,28,WH,'left');if(S.wien)tx(c,'— 빈의 식',330,210,28,OR,'left');if(S.rj)tx(c,'— 레일리–진스의 식',330,250,28,RD,'left');
-    /* 낮은 진동수 확대 */
-    var ix=660,iy=130,iw=400,ih=230;pnl(c,ix,iy,iw,ih,'#111d2c');ring2(c,ix,iy,iw,ih,'#48566a');tx(c,'낮은 진동수만 크게',ix+iw/2,iy+34,24,LG);
-    var bx=ix+24,by=iy+ih-24,bw=iw-48,bh=150,M=planck(1.5,5000)*1.15;
-    ln(c,bx,by,bx+bw,by,GR,3);ln(c,bx,by,bx,by-bh,GR,3);
-    function z(g,col){curve(c,bx,by,bw,bh,function(u){return g(u*.15)/M},col,5)}
-    if(S.wien)z(function(n){return wien(n,5000)},OR);if(S.rj)z(function(n){return rj(n,5000)},RD);
-    for(i=1;i<=7;i++){var n2=i*.2;dot(c,bx+n2/1.5*bw,by-planck(n2,5000)/M*bh,6,WH)}
-    if(S.ok){c.fillStyle='rgba(48,209,88,.16)';c.fillRect(bx,by-bh,bw*.3,bh);tx(c,'레일리–진스 ↓',bx+10,by-bh+4,22,RD,'left')}
-    note(c,'측정점과 곡선은 이상화한 그림')},
-  done:function(S){return S.ok}});
+    plan(c,10,P1,P2);
+    var x0=70,y0=640,w=600,h=430,i;axes(c,x0,y0,w,h,'한 칸의 빛 에너지');
+    curve(c,x0,y0,w,h,function(n){return planck(n,5000)*YS},GN,13);
+    curve(c,x0,y0,w,h,function(n){return (planck(n,5000)+S.s*(rj(n,5000)-planck(n,5000)))*YS},RD,6);
+    tx(c,'잰 것',x0+w,y0-60,30,GN,'right');tx(c,'① × ②',x0+w,y0-h+50,30,RD,'right');
+    pnl(c,740,135,360,580);tx(c,'② 평균 에너지',920,180,30,BL);tx(c,'손잡이를 아래로 끌어요',920,222,24,YE);
+    [['낮은',.2,0],['중간',3,1],['높은',7,1]].forEach(function(r,k){var v=r[2]?ratio(r[1])+S.s*(1-ratio(r[1])):1,bx=780+k*106,hh=Math.max(4,v*B2.h);
+      box(c,bx,B2.y0-hh,70,hh,r[2]?PU:BL,6);tx(c,r[0],bx+35,B2.y0+38,26,LG);
+      if(r[2]){box(c,bx-6,B2.y0-hh-16,82,26,WH,13);tx(c,'↕',bx+35,B2.y0-hh+4,22,'#000')}});
+    tx(c,'진동수',920,B2.y0+76,24,GR);
+    if(S.s<.15)tx(c,'높은 쪽을 낮추니 곡선이 내려와요',370,752,30,YE);
+    note(c,'')},
+  done:function(S){return S.low<.15}});
 
-/* 2-3 · 플랑크의 식 */
-lab('sc-qk3',{init:function(){return {pl:0,why:0}},
-  act:function(a,S,t){if(!S[a])S[a]=t||.01},
+/* ③ 비탈길과 계단 */
+var U3=170,AM={half:.5,one:1,two:2};
+lab2('sc-qk3',{init:function(){return {cur:null,at:0,got:{}}},
+  act:function(a,S,t){S.cur=a;S.at=t;S.got[a]=1},
   draw:function(c,S,t){
-    var x0=90,y0=520,w=960,h=390,i;axes(c,x0,y0,w,h,'빛의 세기');
-    for(i=1;i<=34;i++){var nu=i*.29;dot(c,x0+nu/10*w,y0-planck(nu,5000)*Y2*h,6,WH)}
-    if(S.pl){curve(c,x0,y0,w,h,function(n){return planck(n,5000)*Y2},GN,6,Math.min(1,(t-S.pl)/1.5));tx(c,'플랑크의 식 (1900년 10월 19일)',x0+w-10,y0-h+50,28,GN,'right');tx(c,'낮은 쪽도 높은 쪽도 겹쳐요',x0+w-10,y0-h+90,26,LG,'right')}
-    else tx(c,'● 새로 잰 값',x0+w-10,y0-h+50,28,WH,'right');
-    pnl(c,90,605,940,130,S.why?'#12253a':'#0f1824');
-    if(S.why){ring2(c,90,605,940,130,YE);tx(c,'1900년 12월 14일',120,652,28,YE,'left');tx(c,'벽 속 진동자의 에너지 = 0, hν, 2hν, 3hν … (hν 단위)',120,704,32,WH,'left')}
-    else{tx(c,'왜 이런 식이 될까?',560,660,34,YE);tx(c,'[12월 14일 카드]를 눌러 열어요',560,706,26,GR)}
-    note(c,'측정점은 이상화한 그림')},
-  done:function(S){return S.pl&&S.why}});
+    var base=470,i,p=S.cur?step2((t-S.at)/.9):0,e=S.cur?AM[S.cur]:0,q=S.cur?step2((t-S.at-.5)/.5):0;
+    pnl(c,20,20,530,500);pnl(c,570,20,530,500);
+    tx(c,'지난 시간의 규칙 · 비탈길',285,66,30,BL);tx(c,'새 규칙 · 계단',835,66,30,OR);
+    c.fillStyle='#24344a';c.beginPath();c.moveTo(70,base);c.lineTo(500,base-2.3*U3*.98);c.lineTo(500,base);c.closePath();c.fill();
+    for(i=1;i<=2;i++){c.fillStyle='#4a3520';c.fillRect(620+(i-1)*145+145,base-i*U3,145,i*U3);tx(c,i+'덩어리',620+i*145+72,base-i*U3+34,26,OR)}
+    ln(c,70,base,500,base,GR,4);ln(c,620,base,1055,base,GR,4);tx(c,'0',692,base+34,26,GR);
+    var eh=e*p*U3,rx=70+eh/(2.3*U3*.98)*430;dot(c,rx,base-eh-20,20,BL);
+    var lv=Math.floor(e),sx=692+(p>=1?lv*145*q:0),sy=base-(p>=1?lv*U3*q:0)-20-(e<1&&S.cur?14*Math.sin(Math.PI*p):0);dot(c,sx,sy,20,OR);
+    if(S.cur){[285,835].forEach(function(x){if(p<1){dot(c,x-160+p*60,150,14,YE)}});tx(c,'건넨 에너지: '+(S.cur==='half'?'반 덩어리':S.cur==='one'?'한 덩어리':'두 덩어리'),560,560,30,YE)}
+    else tx(c,'아래 높이가 에너지예요. 단추를 눌러 건네 봐요',560,560,28,GR);
+    pnl(c,20,585,1080,180);tx(c,'기록',60,625,26,LG,'left');tx(c,'건넨 양',250,625,26,LG);tx(c,'비탈길',600,625,26,BL);tx(c,'계단',900,625,26,OR);
+    [['half','반 덩어리','반 칸 높이','못 올라감'],['one','한 덩어리','한 칸 높이','한 칸'],['two','두 덩어리','두 칸 높이','두 칸']].forEach(function(r,k){var y=665+k*40;
+      if(!S.got[r[0]]||(S.cur===r[0]&&t-S.at<1))return;tx(c,r[1],250,y,28,WH);tx(c,r[2],600,y,28,BL);tx(c,r[3],900,y,28,r[0]==='half'?RD:OR)})},
+  done:function(S){return S.got.half&&S.got.one&&S.got.two}});
 
-/* 2-4 · 계단 실험 */
-var F4={lo:[.2,'낮은 진동수',BL],mid:[1.5,'중간 진동수',OR],hi:[6,'높은 진동수','#bf5af2']},U4=80;
-lab('sc-qk4',{init:function(){return {cur:null,n:0,show:0,sum:0,cnt:0,T:0,acc:0,got:{}}},
-  act:function(a,S){S.cur=a;S.n=0;S.show=0;S.sum=0;S.cnt=0;S.T=0;S.acc=0},
+/* ④-1 입자 하나를 따라가며 에너지 모으기 */
+var G2b={x:40,y:60,w:1040,h:290},V0=260;
+function gas2(){var P=[],i;for(i=0;i<48;i++){var a=Math.random()*TAU;P.push({m:1,r:11,x:G2b.x+50+(i%12)*(G2b.w-100)/11,y:G2b.y+40+Math.floor(i/12)*(G2b.h-80)/3,vx:V0*Math.cos(a),vy:V0*Math.sin(a)})}
+  for(i=0;i<500;i++)gas2Step(P,1/60);return P}
+function gas2Step(P,dt){var i,j,p,q;for(i=0;i<P.length;i++){p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<G2b.x+p.r){p.x=G2b.x+p.r;p.vx=Math.abs(p.vx)}if(p.x>G2b.x+G2b.w-p.r){p.x=G2b.x+G2b.w-p.r;p.vx=-Math.abs(p.vx)}
+    if(p.y<G2b.y+p.r){p.y=G2b.y+p.r;p.vy=Math.abs(p.vy)}if(p.y>G2b.y+G2b.h-p.r){p.y=G2b.y+G2b.h-p.r;p.vy=-Math.abs(p.vy)}}
+  for(i=0;i<P.length;i++)for(j=i+1;j<P.length;j++){p=P[i];q=P[j];var dx=q.x-p.x,dy=q.y-p.y,R=p.r+q.r,d2=dx*dx+dy*dy;if(d2>=R*R||!d2)continue;
+    var d=Math.sqrt(d2),nx=dx/d,ny=dy/d,rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(rv>=0)continue;p.vx+=rv*nx;p.vy+=rv*ny;q.vx-=rv*nx;q.vy-=rv*ny}}
+function eOf(p){return (p.vx*p.vx+p.vy*p.vy)/(V0*V0)}   /* 평균 = 1 */
+var BINW=.5,NB=8;
+lab2('sc-qk4',{init:function(){return {P:gas2(),run:0,T:0,acc:0,s:[],bins:[0,0,0,0,0,0,0,0],fly:null,full:0}},
+  act:function(a,S){if(a==='follow')S.run=Math.max(S.run,1);else{S.run=2}},
   draw:function(c,S,t,dt){
-    var base=660,x=S.cur?F4[S.cur][0]:0,i;
-    if(S.cur&&dt){S.T+=dt;var p=Math.exp(-x);for(i=0;i<900;i++){if(Math.random()<.5){if(Math.random()<p)S.n++}else if(S.n>0)S.n--;if(S.T>.4){S.sum+=S.n*x;S.cnt++}}
-      S.acc+=dt;if(S.acc>.16){S.acc=0;S.show=S.n}
-      if(S.T>5&&S.got[S.cur]==null)S.got[S.cur]=S.sum/S.cnt}
-    pnl(c,30,30,640,700);tx(c,S.cur?F4[S.cur][1]+' · 같은 온도':'진동수를 골라요',350,80,32,S.cur?F4[S.cur][2]:GR);
-    if(S.cur){var step=x*U4;for(i=0;i*step<=540;i++)ln(c,170,base-i*step,470,base-i*step,'#48566a',step<20?2:5);
-      var yy=base-Math.min(540,S.show*step);dot(c,320,yy-15,15,F4[S.cur][2]);
-      tx(c,'한 칸 = hν',150,base-step/2+9,26,F4[S.cur][2],'right')}
-    else ln(c,170,base,470,base,GR,5);
-    c.setLineDash([12,10]);ln(c,170,base-U4,520,base-U4,YE,3);c.setLineDash([]);tx(c,'k_BT',530,base-U4+9,28,YE,'left');
-    tx(c,'맨 아래 = 에너지 0',320,base+38,24,GR);
-    pnl(c,690,30,400,700);tx(c,'시간 평균 에너지',890,82,30,WH);tx(c,'(k_BT를 1로)',890,116,22,GR);
-    ['lo','mid','hi'].forEach(function(k,j){var bx=750+j*125,v=S.got[k]!=null?S.got[k]:(S.cur===k&&S.cnt?S.sum/S.cnt:null);
-      tx(c,['낮음','중간','높음'][j],bx+20,680,26,F4[k][2]);
-      if(v==null){tx(c,'?',bx+20,440,40,GR);return}
-      var h=Math.max(3,Math.min(1.2,v)*400);box(c,bx-20,650-h,80,h,F4[k][2],4);tx(c,v<.05?'거의 0':v.toFixed(1),bx+20,636-h,30,WH)});
-    ln(c,710,250,1070,250,GR,2);tx(c,'1',1076,240,20,GR,'right');
-    note(c,'사고 실험 · 교육용 모형 (큰 에너지를 받는 일은 드물어요)')},
-  done:function(S){return S.got.lo!=null&&S.got.mid!=null&&S.got.hi!=null}});
+    var i,k;if(dt){
+      if(S.run===2&&S.s.length<112){for(k=0;k<3&&S.s.length<112;k++){for(i=0;i<14;i++)gas2Step(S.P,1/60);add(S,eOf(S.P[18]))}}
+      else{gas2Step(S.P,dt*.55);if(S.run===1&&S.s.length<12){S.acc+=dt;if(S.acc>.7){S.acc=0;add(S,eOf(S.P[18]));S.fly={t:t,k:Math.min(NB-1,Math.floor(S.s[S.s.length-1]/BINW))}}}}}
+    function add(S,e){S.s.push(e);S.bins[Math.min(NB-1,Math.floor(e/BINW))]++}
+    pnl(c,G2b.x,G2b.y,G2b.w,G2b.h,'#05070a');S.P.forEach(function(p,i){dot(c,p.x,p.y,p.r,i===18?YE:'#5c6b80')});
+    var me=S.P[18];ringC(c,me.x,me.y,20,YE,3);tx(c,'노란 입자 하나를 따라가요 (교육용 모형)',560,40,28,LG);
+    pnl(c,40,365,1040,385);
+    for(k=0;k<NB;k++){var bx=75+k*124,n=S.bins[k];ln(c,bx,690,bx+104,690,GR,3);
+      for(i=0;i<n;i++)dot(c,bx+12+(i%5)*20,678-Math.floor(i/5)*19,8,YE)}
+    tx(c,'작음',125,728,30,WH);tx(c,'에너지의 크기 →',560,728,28,LG);tx(c,'큼',995,728,30,WH);
+    tx(c,'모은 점 '+S.s.length+'개',60,402,28,LG,'left');
+    if(S.fly&&t-S.fly.t<.45){var u=(t-S.fly.t)/.45,tx2=127+S.fly.k*124;dot(c,me.x+(tx2-me.x)*u,me.y+(660-me.y)*u,9,YE)}
+    if(!S.run)tx(c,'「따라가기」를 눌러요',560,560,32,GR);
+    if(S.s.length>=100){var mx=75+124*2;c.setLineDash([9,8]);ln(c,mx,425,mx,690,GN,4);c.setLineDash([]);box(c,mx+12,420,520,50,'#0b1119',8);tx(c,'점 전부의 평균 = 지난 시간의 평균 → 10이라고 해요',mx+22,455,23,GN,'left')}},
+  done:function(S){return S.s.length>=100}});
 
-/* 2-5 · 평균 에너지 그래프 */
-lab('sc-qk5',{init:function(){return {pts:0,line:0,old:0}},
-  act:function(a,S,t){if(!S[a])S[a]=t||.01},
+/* ④-2 계단에 담기 (1000개) */
+var QN=1000,QE=(function(){var a=[],i;for(i=0;i<QN;i++)a.push(-Math.log(1-(i+.5)/QN));return a})();
+var CH4={s:[.1,'작은 덩어리',BL],m:[1,'중간 덩어리',OR],b:[5,'큰 덩어리',PU]};
+function mean4(d){return avgX(d)*10}   /* 버림한 값의 평균 = d/(e^d−1) */
+var H0=(function(){var h=[],i;for(i=0;i<60;i++)h.push(0);QE.forEach(function(e){var k=Math.floor(e/.1);if(k<60)h[k]++});return h})();
+lab2('sc-qk4b',{init:function(){return {cur:null,at:0,got:{}}},
+  act:function(a,S,t){S.cur=a;S.at=t;S.got[a]=1},
   draw:function(c,S,t){
-    var x0=110,y0=620,w=920,h=440,X=function(v){return x0+v/8*w};
-    arr(c,x0,y0,x0+w+24,y0,GR,4);arr(c,x0,y0,x0,y0-h-90,GR,4);tx(c,'진동수 →',x0+w,y0+74,28,GR,'right');tx(c,'모드 하나의 평균 에너지 (k_BT를 1로)',x0-6,y0-h-106,26,LG,'left');
-    tx(c,'1',x0-22,y0-h+9,26,LG);tx(c,'0',x0-22,y0+9,26,LG);
-    if(S.old){ln(c,x0,y0-h,x0+w,y0-h,RD,5);tx(c,'옛 이론: 모두 같다',x0+w,y0-h-22,30,RD,'right')}
-    if(S.line){var p=Math.min(1,(t-S.line)/1.5);path(c,200,function(q){var v=q*p*8;return[X(v),y0-avgE(v)*h]},GN,6);tx(c,'계단 모형',X(2.6),y0-avgE(2.6)*h-20,30,GN,'left')}
-    if(S.pts)[[.2,'낮음',BL],[1.5,'중간',OR],[6,'높음','#bf5af2']].forEach(function(r){var y=y0-avgE(r[0])*h;dot(c,X(r[0]),y,13,r[2]);tx(c,r[1],X(r[0]),y0+40,26,r[2]);c.setLineDash([6,8]);ln(c,X(r[0]),y,X(r[0]),y0,r[2],2);c.setLineDash([])});
-    else tx(c,'[실험 점 찍기]부터 눌러요',560,380,32,GR);
-    note(c,'같은 온도일 때 · 계단 모형의 계산값')},
-  done:function(S){return S.pts&&S.line&&S.old}});
+    var X=function(e){return 80+e*165},i,d=S.cur?CH4[S.cur][0]:0,p=S.cur?step2((t-S.at-.3)/1.6):0;
+    pnl(c,20,20,1080,215);tx(c,'모은 에너지의 점 1000개',50,58,28,LG,'left');
+    for(i=0;i<60;i++){var h=H0[i]/100*150;box(c,X(i*.1),215-h,14,h,'#ffd60a',2)}
+    ln(c,X(0),215,X(6),215,GR,3);c.setLineDash([8,8]);ln(c,X(1),60,X(1),215,GN,4);c.setLineDash([]);tx(c,'평균 10',X(1)+8,86,26,GN,'left');
+    pnl(c,20,250,1080,265);tx(c,S.cur?'계단에 담은 뒤 · '+CH4[S.cur][1]:'계단에 담은 뒤',50,290,28,S.cur?CH4[S.cur][2]:GR,'left');
+    ln(c,X(0),480,X(6),480,GR,3);
+    if(S.cur){for(i=0;i*d<6;i++){ln(c,X(i*d),480,X(i*d),d<.5?494:505,CH4[S.cur][2],d<.5?2:5)}
+      tx(c,'눈금 하나 = 계단 한 칸',1080,290,22,GR,'right');
+      var col={};for(i=0;i<60;i++){var from=i*.1+.05,to=Math.floor(from/d)*d,k=Math.round(to*1000);col[k]=(col[k]||0)+H0[i];
+        if(p<1){var x=X(i*.1)+(X(to)-X(i*.1))*p,hh=H0[i]/100*150,y=215+(480-215)*p;box(c,x,y-hh,14,hh,CH4[S.cur][2],2)}}
+      if(p>=1)Object.keys(col).forEach(function(k){var v=k/1000,n=col[k],hh=d<.5?Math.min(140,n/100*150):n/1000*140;box(c,X(v),480-hh,d<.5?14:26,hh,CH4[S.cur][2],2);
+        if(d>=.5&&n>=5)tx(c,n+'개',X(v)+13,470-hh,22,WH)});
+      if(p>=1&&S.cur==='b')tx(c,'거의 모두 0 칸에!',X(1.2),410,30,RD,'left')}
+    else tx(c,'덩어리 크기를 골라 점을 계단에 담아요',560,400,30,GR);
+    pnl(c,20,530,1080,235);tx(c,'평균 에너지 (지난 시간 = 10)',50,568,28,LG,'left');
+    [['s',0],['m',1],['b',2]].forEach(function(r){var k=r[0],y=590+r[1]*56;tx(c,CH4[k][1],50,y+32,28,CH4[k][2],'left');
+      if(!S.got[k]||(S.cur===k&&t-S.at<1.9))return;var v=mean4(CH4[k][0]);box(c,270,y+6,Math.max(5,v*68),34,CH4[k][2],5);tx(c,'약 '+(v<1?v.toFixed(1):v>9?v.toFixed(1):Math.round(v)),290+v*68,y+34,30,WH,'left')})},
+  done:function(S){return S.got.s&&S.got.m&&S.got.b}});
 
-/* 2-6 · 다시 곱하기 */
-var T6={t1:[3000,'낮은 온도',RD],t2:[4000,'중간 온도',OR],t3:[5000,'높은 온도',YE]};
-lab('sc-qk6',{init:function(){return {mul:0,cur:'t3',got:{},real:0}},
-  act:function(a,S,t){if(a==='mul'){S.mul=S.mul||t||.01;S.got[S.cur]=1}else if(a==='real')S.real=1;else{S.cur=a;if(S.mul){S.got[a]=1}}},
+/* ⑤ 진동수마다 덩어리 크기 */
+var R5={dn:['높을수록 작게',[3,1,.3]],eq:['모두 같게',[1,1,1]],up:['높을수록 크게',[.1,1,5]]};
+lab2('sc-qk5',{init:function(){return {got:{},at:{}}},
+  act:function(a,S,t){if(!S.got[a]){S.got[a]=1;S.at[a]=t}},
   draw:function(c,S,t){
-    var T=T6[S.cur][0];
-    pnl(c,30,30,350,200);tx(c,'칸 하나의 모드 수',205,72,28,OR);
-    curve(c,60,205,290,105,function(n){return n*n/100},OR,5);ln(c,60,205,350,205,GR,3);
-    tx(c,'×',405,140,44,WH);
-    pnl(c,430,30,350,200);tx(c,'모드의 평균 에너지',605,72,28,BL);
-    curve(c,460,205,290,105,function(n){return avgE(HK*n/T)},BL,5);ln(c,460,205,750,205,GR,3);
-    tx(c,'=',805,140,44,WH);
-    pnl(c,830,30,260,200,S.mul?'#12253a':'#0f1824');tx(c,S.mul?T6[S.cur][1]:'[곱하기]',960,120,28,S.mul?T6[S.cur][2]:GR);if(!S.mul)tx(c,'?',960,180,50,GR);else tx(c,'↓ 아래 그래프',960,170,24,LG);
-    var x0=90,y0=670,w=960,h=330;axes(c,x0,y0,w,h,'빛의 양');
-    var f=function(TT){return function(n){return planck(n,TT)/PMAX*.9}};
-    ['t1','t2','t3'].forEach(function(k){if(!S.got[k])return;var cur=k===S.cur;c.globalAlpha=cur?1:.5;curve(c,x0,y0,w,h,f(T6[k][0]),T6[k][2],cur?7:4,cur&&S.got[k]?Math.min(1,(t-S.mul)/1.2):1);c.globalAlpha=1});
-    if(S.real&&S.mul){curve(c,x0,y0,w,h,f(T),GN,4,1,[14,12]);tx(c,'초록 점선 = 1차시의 실제 곡선',x0+w-10,y0-h+40,26,GN,'right')}
-    if(!S.mul)tx(c,'두 그래프를 곱하면?',560,500,34,YE);
-    note(c,'컴퓨터 모의 곡선 · 모양 비교')},
-  done:function(S){return S.mul&&S.real&&(S.got.t1||S.got.t2)}});
+    tx(c,'바라는 모습: 높은 진동수의 평균 에너지가 아주 작게!',560,48,30,YE);
+    ['dn','eq','up'].forEach(function(k,j){var y=70+j*232,on=S.got[k],r=R5[k];pnl(c,20,y,1080,218,on?'#12253a':'#0f1824');
+      tx(c,r[0],40,y+44,30,on?WH:GR,'left');
+      if(!on){tx(c,'「'+['작게','같게','크게'][j]+'」를 눌러요',660,y+120,28,GR);return}
+      tx(c,'덩어리',40,y+105,24,LG,'left');tx(c,'평균',40,y+180,24,LG,'left');
+      var p=step2((t-S.at[k])/.8);
+      ['낮은','중간','높은'].forEach(function(n,i){var x=290+i*280,d=r[1][i],s=12+Math.min(62,d*14);
+        tx(c,n+' 진동수',x+70,y+40,24,LG);box(c,x+70-s/2,y+105-s/2,s,s,OR,6);
+        var v=avgX(d)*10;box(c,x,y+154,Math.max(4,v*16*p),36,PU,5);tx(c,(v<1?v.toFixed(1):Math.round(v)),x+v*16*p+12,y+182,28,WH,'left')})})},
+  done:function(S){return S.got.dn&&S.got.eq&&S.got.up}});
 
-/* 2-7 · 모두 더하기 */
-lab('sc-qk7',{init:function(){return {add:0,hot:0}},
-  act:function(a,S,t){if(!S[a])S[a]=t||.01},
+/* ⑥ 평균 에너지의 새 그래프 */
+lab2('sc-qk6',{init:function(){return {pts:0,line:0}},
+  act:function(a,S,t){if(a==='line'&&!S.pts)S.pts=t-2;if(!S[a])S[a]=t||.01},
   draw:function(c,S,t){
-    function sum(nu,T,g){var s=0,i;for(i=.05;i<=nu&&i<=60;i+=.05)s+=g(i,T)*.05;return s}
-    S.ready=S.hot&&(t-S.hot)>4.6;var full=sum(30,5000,planck),T1=S.add?t-S.add:0,nu=T1*3.2,x0=60;
-    pnl(c,30,40,1060,220);tx(c,'1차시의 옛 이론',60,92,34,RD,'left');
-    pnl(c,30,290,1060,440);tx(c,'계단 모형 (플랑크)',60,342,34,GN,'left');
-    if(!S.add)tx(c,'「더하기」를 눌러요',560,180,30,GR);
-    else{var wo=420*sum(nu,4000,rj)/full;box(c,x0,130,Math.min(1040,wo),60,RD,6);if(wo>980){for(var i=0;i<3;i++)arr(c,1000+i*30,160,1028+i*30,160,WH,6);tx(c,'끝없이 커져요',560,238,28,YE)}
-      tx(c,'중간 온도',x0,390,28,OR,'left');var w1=640*sum(nu,4000,planck)/full;box(c,x0,405,w1,60,OR,6);if(nu>14)tx(c,'여기서 멈춰요',x0+w1+20,446,28,WH,'left')}
-    if(S.hot){var nu2=(t-S.hot)*3.2,w2=640*sum(nu2,5000,planck)/full;tx(c,'높은 온도',x0,540,28,YE,'left');box(c,x0,555,w2,60,YE,6);if(nu2>14){tx(c,'여기서 멈춰요',x0+w2+20,596,28,WH,'left');tx(c,'온도가 높으면 총합이 더 커요. 그래도 끝이 있어요.',560,690,30,YE)}}
-    note(c,'막대 길이 = 지금까지 더한 빛의 양 (모양 비교)')},
-  done:function(S){return S.ready}});
+    plan(c,10,P1,S.line&&t-S.line>1.6?'높은 칸일수록 작다':P2);
+    var x0=110,y0=680,w=940,h=440,X=function(v){return x0+v/8*w};
+    arr(c,x0,y0,x0+w+24,y0,GR,4);arr(c,x0,y0,x0,y0-h-60,GR,4);tx(c,'진동수 →',x0+w,y0+70,26,GR,'right');tx(c,'방식 하나의 평균 에너지',x0-6,y0-h-78,26,LG,'left');
+    tx(c,'10',x0-30,y0-h+9,28,LG);tx(c,'0',x0-24,y0+9,28,LG);
+    c.setLineDash([14,10]);ln(c,x0,y0-h,x0+w,y0-h,WH,4);c.setLineDash([]);tx(c,'지난 시간: 어느 방식이나 같다',x0+w,y0-h-20,28,WH,'right');
+    if(S.pts)[[.2,'낮은',BL],[1.5,'중간',OR],[6,'높은',PU]].forEach(function(r,i){if(t-S.pts<i*.5)return;var y=y0-ratio(r[0])*h;c.setLineDash([6,8]);ln(c,X(r[0]),y,X(r[0]),y0,r[2],2);c.setLineDash([]);dot(c,X(r[0]),y,14,r[2]);tx(c,r[1],X(r[0]),y0+36,26,r[2])});
+    else tx(c,'「점 세 개 찍기」를 눌러요',600,500,32,GR);
+    if(S.line){var p=step2((t-S.line)/1.5);path(c,200,function(q){var v=q*p*8;return[X(v),y0-ratio(v)*h]},GN,6);if(p>=1)tx(c,'새 규칙',X(2.3)+20,y0-ratio(2.3)*h-6,30,GN,'left')}},
+  done:function(S){return S.line}});
 
-/* 2-8 · 카드 세 장 */
-lab('sc-qk8',{init:function(){return {open:0,lock:0}},
+/* ⑦ 다시 곱하기 */
+var T7={lo:[3000,'낮은 온도',RD],mid:[4000,'중간 온도',OR],hi:[5000,'높은 온도',YE]};
+lab2('sc-qk7',{init:function(){return {mul:0,real:0,cur:'hi',got:{},at:0}},
+  act:function(a,S,t){if(a==='mul'){if(!S.mul)S.mul=t||.01}else if(a==='real'){if(!S.mul)S.mul=t-2;S.real=1}else{if(!S.mul)S.mul=t-2;S.cur=a;S.got[a]=1;S.at=t}},
+  draw:function(c,S,t){
+    var T=T7[S.cur][0],x0=90,y0=650,w=960,h=420;
+    plan(c,10,P1,'높은 칸일수록 작다');
+    axes(c,x0,y0,w,h,'한 칸의 빛 에너지');
+    var f=function(TT){return function(n){return planck(n,TT)*YS}};
+    if(!S.mul){curve(c,x0,y0,w,h,function(n){return n*n/110},OR,5);curve(c,x0,y0,w,h,function(n){return .85*ratio(n)},BL,5);
+      tx(c,'① 방식의 수',x0+w-10,y0-h+40,30,OR,'right');tx(c,'② 평균 에너지',x0+120,y0-h+40,30,BL,'left');tx(c,'둘을 곱하면?',560,y0-h*.55,36,YE);return}
+    var p=step2((t-S.mul)/1.8);
+    Object.keys(S.got).forEach(function(k){if(k!==S.cur){c.globalAlpha=.45;curve(c,x0,y0,w,h,f(T7[k][0]),T7[k][2],4);c.globalAlpha=1}});
+    curve(c,x0,y0,w,h,f(T),T7[S.cur][2],7,p);tx(c,'① × ② · '+T7[S.cur][1],x0+w-10,y0-h+40,30,T7[S.cur][2],'right');
+    if(S.real){for(var i=1;i<=30;i++){var nu=i*.33;dot(c,x0+nu/10*w,y0-planck(nu,T)*YS*h,7,WH)}tx(c,'● 지난 시간에 잰 것',x0+w-10,y0-h+82,28,WH,'right')}},
+  done:function(S){return S.mul&&S.real&&Object.keys(S.got).length>=2}});
+
+/* ⑧ 모두 더하기 */
+var UNIT=(function(){var s=0,i;for(i=.05;i<=20;i+=.05)s+=planck(i,5000)*.05;return s})();
+lab2('sc-qk8',{init:function(){return {add:0,shown:0}},
+  act:function(a,S,t){if(!S.add)S.add=t||.01},
+  draw:function(c,S,t){
+    var T=S.add?t-S.add:0,nu=T*3.2,i,old=0,now=0;S.shown=T;for(i=.05;i<=nu&&i<=60;i+=.05){old+=rj(i,5000)*.05;now+=planck(i,5000)*.05}
+    tx(c,'낮은 진동수 칸부터 하나씩 더해 가요',560,66,30,LG);
+    pnl(c,30,110,1060,270);tx(c,'지난 시간의 계산 (① × 같은 ②)',60,164,34,RD,'left');
+    pnl(c,30,420,1060,270);tx(c,'새 계산 (① × 작아지는 ②)',60,474,34,GN,'left');
+    if(!S.add){tx(c,'「더하기」를 눌러요',560,270,30,GR);tx(c,'「더하기」를 눌러요',560,580,30,GR)}
+    else{box(c,60,225,Math.min(1010,Math.max(2,420*old/UNIT)),80,RD,6);box(c,60,535,Math.max(2,420*now/UNIT),80,GN,6);
+      if(420*old/UNIT>980){for(i=0;i<3;i++)arr(c,1000+i*26,265,1024+i*26,265,WH,6);tx(c,'끝없이 커져요',560,354,30,YE)}
+      if(nu>14){ln(c,60+420,515,60+420,635,WH,4);tx(c,'여기서 멈춰요 · 끝이 있어요',500,590,32,WH,'left');tx(c,'자외선 파탄이 사라졌어요!',560,740,36,YE)}}},
+  done:function(S){return S.add&&S.shown>5.5}});
+
+/* ⑨ 1900년에는 */
+function spring(c,x,y0,y1,col){c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x,y0);var n=8,i;for(i=1;i<n;i++)c.lineTo(x+(i%2?-16:16),y0+(y1-y0)*i/n);c.lineTo(x,y1);c.stroke()}
+lab2('sc-qk9',{init:function(){return {old:0,now:0}},
   act:function(a,S){S[a]=1},
   draw:function(c,S,t){
-    var R=[['벽 속 진동자','플랑크 · 1900',S.open],['빛 자체','아인슈타인 · 1905',0],['이름 「광자」','1926',0]];
-    R.forEach(function(r,i){var x=40+i*355,on=r[2];pnl(c,x,70,330,620,on?'#12253a':'#0f1824');ring2(c,x,70,330,620,on?YE:'#48566a');
-      tx(c,r[0],x+165,140,36,on?YE:LG);
-      if(on){tx(c,r[1],x+165,192,26,LG);box(c,x+40,300,250,190,'#3a3330',10);for(var j=0;j<3;j++){var px=x+85+j*80,py=395+Math.sin(t*3+j*2)*40;ln(c,px,300,px,py,GR,4);dot(c,px,py,20,OR)}
-        tx(c,'에너지를 hν 단위로',x+165,560,30,WH);tx(c,'주고받는다고 놓았어요',x+165,604,30,WH)}
-      else{var lx=x+165,ly=370;c.strokeStyle=GR;c.lineWidth=8;c.beginPath();c.arc(lx,ly,30,Math.PI,0);c.stroke();box(c,lx-48,ly,96,74,GR,10);
-        if(S.lock)tx(c,i===1?'빛 이야기는 잠시 뒤에':'역사 시간에 열어요',x+165,560,28,LG);else if(i===0)tx(c,'[첫 카드 열기]',x+165,560,28,GR)}});
-    note(c,'진동자 그림은 모형')},
-  done:function(S){return S.open&&S.lock}});
+    tx(c,'덩어리 규칙을 어디에 썼을까?',560,56,32,LG);
+    pnl(c,20,80,530,600,S.old?'#12253a':'#0f1824');pnl(c,570,80,530,600,S.now?'#12253a':'#0f1824');
+    tx(c,'1900년 · 플랑크',285,132,32,S.old?YE:GR);tx(c,'오늘 우리',835,132,32,S.now?YE:GR);
+    var i;if(S.old){box(c,60,160,90,400,'#6b4a3a',8);box(c,420,160,90,400,'#6b4a3a',8);
+      for(i=0;i<4;i++){var y=205+i*95,a=18*Math.sin(t*(2+i*.6)+i);spring(c,105,y-36,y+a,LG);dot(c,105,y+a+10,14,OR);spring(c,465,y-36,y-a,LG);dot(c,465,y-a+10,14,OR)}
+      path(c,120,function(p){return[160+p*250,360+40*Math.sin(p*18-t*4)]},YE,5);
+      tx(c,'벽 속에서 떨며',285,610,30,WH);tx(c,'빛을 주고받는 것',285,652,30,WH)}
+    else tx(c,'「1900년의 생각」',285,380,30,GR);
+    if(S.now){box(c,620,170,430,390,'#aeb6c2',10);box(c,636,186,398,358,'#05070a',0);
+      for(i=1;i<=3;i++){var yy=240+(i-1)*120;path(c,100,function(p){return[636+p*398,yy+38*Math.sin(i*Math.PI*p)*Math.cos(i*t*2.2)]},[BL,GN,PU][i-1],5)}
+      tx(c,'상자 속 빛의',835,610,30,WH);tx(c,'진동 방식',835,652,30,WH)}
+    else tx(c,'「오늘 우리가 한 것」',835,380,30,GR);
+    if(S.old)tx(c,'1900년: 잰 값에 맞는 식 → 두 달 뒤 「덩어리로 나누면 이 식이 나온다」',560,736,28,YE);
+    note(c,'')},
+  done:function(S){return S.old&&S.now}});
 
-/* 2-9 · 광전효과 */
-var COL=[['빨강',1.9,'#ff453a'],['초록',2.3,'#30d158'],['파랑',2.7,'#2f7bff'],['자외선',4.9,'#bf5af2']],MET=[['세슘',2.1],['아연',4.3]],INT=[['약하게',2],['세게',8]];
-function chips(c,S,rows){rows.forEach(function(r){tx(c,r[0],50,r[1]+42,28,LG,'left');r[2].forEach(function(o,i){chip(c,170+i*r[3],r[1],r[3]-14,62,o[0],S[r[4]]===i,o[2])})})}
-function chipTap(S,x,y,rows){return rows.some(function(r){return r[2].some(function(o,i){if(hit(x,y,170+i*r[3],r[1],r[3]-14,62)){S[r[4]]=i;S.shot=0;return true}return false})})}
-var R9=[['색',20,COL,170,'col'],['세기',96,INT,170,'int'],['금속',172,MET,170,'met']];
+/* 빛으로 전자 꺼내기 */
+var COL=[['빨강',1.9,'#ff453a'],['초록',2.3,'#30d158'],['파랑',2.7,'#2f7bff']],W11=2.1;
 function metal(c,x,y,h){box(c,x,y,70,h,'#8e8e93',8);box(c,x+52,y,18,h,'#b8b8bd',8)}
+function elc(c,x,y){dot(c,x,y,12,BL);tx(c,'−',x,y+8,22,'#000')}
+var PRED={a:null,b:null},Q10=[['a','① 빨간빛을 아주 세게 비추면?',['전자가 나온다','안 나온다']],['b','② 빛을 더 세게 하면 전자 하나의 에너지는?',['커진다','같다']]];
+lab2('sc-qk10',{init:function(){PRED.a=PRED.b=null;return {save:0}},
+  act:function(a,S){if(PRED.a!=null&&PRED.b!=null)S.save=1},
+  grab:function(S,x,y){if(!S.save)Q10.forEach(function(q,i){[0,1].forEach(function(j){if(hit(x,y,60+j*320,484+i*150,300,66))PRED[q[0]]=j})});return false},drag:function(){},
+  draw:function(c,S,t){
+    pnl(c,20,20,1080,370,'#05070a');metal(c,140,60,290);
+    for(var i=0;i<12;i++)elc(c,160+(i%2)*28,86+i*21+3*Math.sin(t*5+i));
+    tx(c,'금속 (속에 전자)',175,378,24,LG);
+    for(i=0;i<3;i++)path(c,120,function(p){var x=1060-p*760;return[x,130+i*90+22*Math.sin(x*.05+t*6+i)]},YE,5);
+    arr(c,520,375,320,375,YE,5);tx(c,'빛',560,385,28,YE,'left');
+    tx(c,'나오려면 에너지가 어느 만큼 이상 필요 → 이 최소 에너지를 「일함수」라고 해요',650,52,23,WH);
+    tx(c,'빛을 물결로만 생각하면? 셀수록 전자를 세게 흔들 것 같아요',560,424,28,LG);
+    Q10.forEach(function(q,i){tx(c,q[1],60,466+i*150,30,WH,'left');[0,1].forEach(function(j){chip(c,60+j*320,484+i*150,300,66,q[2][j],PRED[q[0]]===j)})});
+    if(S.save)tx(c,'✓ 예상을 적었어요',900,748,30,GN)},
+  done:function(S){return !!S.save}});
+
+/* ⑪ 실험 */
+var R11=[['색',20,COL,210,'col'],['세기',94,[['약하게'],['세게']],210,'int']];
+function chips(c,S){R11.forEach(function(r){tx(c,r[0],50,r[1]+42,30,LG,'left');r[2].forEach(function(o,i){chip(c,170+i*r[3],r[1],r[3]-14,62,o[0],S[r[4]]===i,o[2])})})}
+function chipTap(S,x,y){R11.forEach(function(r){r[2].forEach(function(o,i){if(hit(x,y,170+i*r[3],r[1],r[3]-14,62)){S[r[4]]=i;S.shot=0}})});return false}
 function beam(c,t,col,n,x1,y1,x2,y2){for(var i=0;i<n;i++){var p=((t*.6+i/n)%1),x=x1+(x2-x1)*p,y=y1+(y2-y1)*p+((i*47)%9-4)*14;ln(c,x,y,x+34,y+(y2-y1)/(x2-x1)*34,col,6)}}
-lab('sc-qk9',{init:function(){return {col:0,int:1,met:0,shot:0,log:[],seen:{}}},
-  act:function(a,S,t){S.shot=t||.01;var E=COL[S.col][1],W0=MET[S.met][1],out=E>W0;
-    var row=[MET[S.met][0],COL[S.col][0],INT[S.int][0],out?INT[S.int][1]:0,out?E-W0:0];
-    if(!S.log.some(function(r){return r[0]===row[0]&&r[1]===row[1]&&r[2]===row[2]})){S.log.push(row);if(S.log.length>5)S.log.shift()}S.seen[out?'y':'n']=1},
-  grab:function(S,x,y){return chipTap(S,x,y,R9)},drag:function(){},
+lab2('sc-qk11',{init:function(){return {col:0,int:1,shot:0,log:[],seen:{}}},
+  act:function(a,S,t){S.shot=t||.01;var k=S.col+'-'+S.int;if(!S.seen[k]){S.seen[k]=1;S.log.push([S.col,S.int]);S.log.sort(function(p,q){return p[0]-q[0]||p[1]-q[1]})}},
+  grab:chipTap,drag:function(){},
   draw:function(c,S,t){
-    chips(c,S,R9);
-    pnl(c,30,250,620,260,'#05070a');metal(c,80,266,210);tx(c,MET[S.met][0],115,502,22,LG);
-    var col=COL[S.col],out=col[1]>MET[S.met][1];
-    if(S.shot){beam(c,t,col[2],INT[S.int][1]*2,620,270,160,380);
-      if(out){var n=INT[S.int][1],v=110+(col[1]-MET[S.met][1])*90;for(var i=0;i<n;i++){var p=((t-S.shot)*v/440+i/n)%1;if((t-S.shot)*v/440>i/n){var ex=160+p*440,ey=470-i*(150/n)-20;dot(c,ex,ey,11,BL);tx(c,'−',ex,ey+7,20,'#000')}}}
-      else tx(c,'전자가 안 나와요',400,480,30,WH)}
-    else tx(c,'[비추기]를 눌러요',380,390,30,GR);
-    pnl(c,670,250,420,260);tx(c,'나온 전자의 수',880,290,26,WH);
-    if(S.shot){box(c,700,310,out?INT[S.int][1]*44:4,40,BL,6);tx(c,out?'':'0',720,340,28,WH,'left')}
-    tx(c,'가장 빠른 전자의 에너지',880,406,26,WH);
-    if(S.shot){box(c,700,428,out?(col[1]-MET[S.met][1])*125:4,40,YE,6);tx(c,out?'':'0',720,458,28,WH,'left')}
-    pnl(c,30,526,1060,226);tx(c,'기록',50,560,26,WH,'left');['금속','색','세기','전자 수','에너지'].forEach(function(h,i){tx(c,h,[190,350,510,680,920][i],560,22,GR)});
-    S.log.forEach(function(r,i){var y=594+i*30;tx(c,r[0],190,y,24,WH);tx(c,r[1],350,y,24,WH);tx(c,r[2],510,y,24,WH);
-      if(r[3]){box(c,640,y-18,r[3]*11,18,BL,3);box(c,860,y-18,r[4]*55,18,YE,3)}else{tx(c,'안 나옴',680,y,24,RD);tx(c,'—',920,y,24,GR)}});
-    note(c,'')},
-  done:function(S){return S.seen.y&&S.seen.n&&S.log.length>=2}});
+    chips(c,S);
+    var col=COL[S.col],out=col[1]>W11,n=S.int?8:2,i;
+    pnl(c,30,175,700,285,'#05070a');metal(c,80,192,230);tx(c,'금속 (세슘)',120,450,22,LG);
+    if(S.shot){beam(c,t,col[2],n*2,720,200,160,310);
+      if(out){var v=110+(col[1]-W11)*190;for(i=0;i<n;i++){var u=(t-S.shot)*v/480-i/n;if(u>0){var q=u%1;elc(c,165+q*540,420-i*(150/n)-30)}}}
+      else tx(c,'전자가 안 나와요',450,420,32,WH)}
+    else tx(c,'「비추기」를 눌러요',430,320,30,GR);
+    pnl(c,750,175,340,285);tx(c,'나온 전자의 수',920,215,28,WH);tx(c,'전자 하나의 가장 큰 에너지',920,338,24,WH);
+    if(S.shot){if(out){box(c,780,240,n*30,44,BL,6);tx(c,S.int?'많음':'적음',792,272,28,'#000','left');box(c,780,365,(col[1]-W11)*440,44,YE,6)}else{tx(c,'0',920,272,36,RD);tx(c,'—',920,398,36,GR)}}
+    pnl(c,30,476,1060,290);tx(c,'기록',50,514,28,WH,'left');['색','세기','전자 수','전자 하나의 가장 큰 에너지'].forEach(function(h,i){tx(c,h,[190,330,500,850][i],514,24,GR)});
+    S.log.forEach(function(r,i){var y=552+i*40,cl=COL[r[0]],o=cl[1]>W11;tx(c,cl[0],190,y,28,cl[2]);tx(c,r[1]?'세게':'약하게',330,y,28,WH);
+      if(o){box(c,430,y-22,r[1]?150:40,24,BL,4);box(c,700,y-22,(cl[1]-W11)*500,24,YE,4)}else{tx(c,'안 나옴',500,y,28,RD);tx(c,'—',850,y,28,GR)}});
+    if(!S.log.length&&PRED.a!=null)tx(c,'내 예상: 빨강 세게 → '+Q10[0][2][PRED.a]+' · 세게 하면 에너지 → '+Q10[1][2][PRED.b],560,640,28,LG)},
+  done:function(S){return S.seen['0-1']&&((S.seen['1-0']&&S.seen['1-1'])||(S.seen['2-0']&&S.seen['2-1']))}});
 
-/* 2-10 · 예상과 관측 */
-var R10=[['① 빛이 셀수록 전자 하나의 에너지가 커진다','개수만 늘고, 에너지는 그대로'],['② 색과 상관없이 세게만 비추면 전자가 나온다','문턱보다 낮은 색은 안 나와요'],['③ 약한 빛이면 에너지를 모을 시간이 걸린다','문턱을 넘으면 바로 나와요']];
-lab('sc-qk10',{init:function(){return {g:[null,null,null],see:0}},
-  act:function(a,S){S.see=1},
-  grab:function(S,x,y){return R10.some(function(r,i){var by=24+i*238+80;if(hit(x,y,70,by,220,62)){S.g[i]=1;return true}if(hit(x,y,310,by,220,62)){S.g[i]=0;return true}return false})},drag:function(){},
-  draw:function(c,S,t){
-    R10.forEach(function(r,i){var y=24+i*238;pnl(c,40,y,1040,214);tx(c,r[0],70,y+56,32,WH,'left');
-      chip(c,70,y+80,220,62,'맞을 것 같다',S.g[i]===1);chip(c,310,y+80,220,62,'아닐 것 같다',S.g[i]===0);
-      if(S.see){box(c,70,y+154,980,48,'#4a3d08',10);tx(c,'관측: 아니에요. '+r[1],90,y+188,30,YE,'left')}});
-    note(c,'「파동으로만 생각한다면」의 예상이에요')},
-  done:function(S){return S.see}});
-
-/* 2-11 · 덩어리 던지기 */
-var R11=[['색',24,COL,170,'col'],['세기',102,INT,170,'int']],W11=2.1;
-lab('sc-qk11',{init:function(){return {col:0,int:0,shot:0,seen:{}}},
+/* ⑫ 광자 */
+lab2('sc-qk12',{init:function(){return {col:0,int:0,shot:0,seen:{}}},
   act:function(a,S,t){S.shot=t||.01;S.seen[S.col+'-'+S.int]=1},
-  grab:function(S,x,y){return chipTap(S,x,y,R11)},drag:function(){},
+  grab:chipTap,drag:function(){},
   draw:function(c,S,t){
-    chips(c,S,R11);
+    chips(c,S);
     var col=COL[S.col],E=col[1],out=E>W11,n=S.int?8:2,T=S.shot?t-S.shot:0,i;
-    pnl(c,30,190,1060,300,'#05070a');metal(c,90,210,250);tx(c,'세슘',125,486,22,LG);
-    if(S.shot){for(i=0;i<n;i++){var y=232+i*(216/(n-1)),p=T*.7-i*.06;if(p<1){if(p>0)dot(c,1050-p*880,y,8+E*4,col[2])}else if(out){var q=((p-1)*(.5+(E-W11)*.25))%1.1;if(q<1){dot(c,170+q*880,y,10,BL);tx(c,'−',170+q*880,y+6,18,'#000')}}}
-      if(!out&&T>1.6)tx(c,'덩어리를 받아도 못 빠져나와요',600,350,32,WH)}
-    else tx(c,'색과 세기를 고르고 [던지기]',600,350,30,GR);
-    pnl(c,30,506,700,222);tx(c,'덩어리 하나 · 전자 하나',380,548,28,WH);
-    var sc=110;tx(c,'덩어리의 에너지 hν',50,598,26,LG,'left');tx(c,'빠져나오는 데 필요',50,650,26,LG,'left');tx(c,'남은 것 = 전자의 운동',50,702,26,LG,'left');
-    if(S.shot){box(c,330,576,E*sc*.7,30,col[2],5);box(c,330,628,W11*sc*.7,30,GR,5);if(out)box(c,330,680,Math.max(6,(E-W11)*sc*.7),30,YE,5);else tx(c,'모자라요',330,704,28,RD,'left')}
-    pnl(c,750,506,340,222);tx(c,'나온 전자의 수',920,548,28,WH);
-    if(S.shot){tx(c,'덩어리 '+n+'개 →',920,620,28,LG);tx(c,out?'전자 '+n+'개':'전자 0개',920,690,40,out?BL:RD)}
-    note(c,'구슬 모양은 비유 · 대표값')},
-  done:function(S){return Object.keys(S.seen).length>=3}});
+    pnl(c,30,175,1060,305,'#05070a');metal(c,90,195,250);tx(c,'금속',125,470,22,LG);
+    if(S.shot){for(i=0;i<n;i++){var y=215+i*(212/7),p=T*.7-i*.06;if(n===2)y=270+i*110;if(p<1){if(p>0)dot(c,1050-p*880,y,9+E*4,col[2])}else if(out){var q=((p-1)*(.5+(E-W11)*.45))%1.1;if(q<1)elc(c,170+q*880,y)}}
+      if(!out&&T>1.6)tx(c,'광자를 받아도 못 빠져나와요',620,335,34,WH)}
+    else tx(c,'색과 세기를 고르고 「던지기」',600,335,30,GR);
+    pnl(c,30,496,1060,270);tx(c,'덩어리 하나를 전자 하나가 받으면',60,536,28,WH,'left');
+    var sc=230,x0=420,need=x0+W11*sc;tx(c,'덩어리의 에너지 h × 진동수',60,598,26,LG,'left');tx(c,'남는 것 = 전자의 운동',60,668,26,LG,'left');
+    if(S.shot){box(c,x0,574,E*sc,34,col[2],5);c.setLineDash([9,7]);ln(c,need,560,need,700,WH,4);c.setLineDash([]);tx(c,'나오는 데 필요(일함수)',need,730,24,WH,'right');
+      if(out)box(c,x0,644,(E-W11)*sc,34,YE,5);else tx(c,'모자라요',x0,670,30,RD,'left');
+      tx(c,'덩어리 '+n+'개 → '+(out?'전자 '+n+'개':'전자 0개'),1060,536,30,out?BL:RD,'right')}},
+  done:function(S){return Object.keys(S.seen).length>=3&&Object.keys(S.seen).some(function(k){return k[0]!=='0'})&&(S.seen['0-0']||S.seen['0-1'])}});
 
-/* 2-12 · 비교표 */
-var R12=['① 세기는 전자의 수만 바꾼다','② 문턱 아래 색은 아무리 세도 안 나온다','③ 약한 빛도 바로 나온다'];
-function cell(i,j){return [430+j*330,150+i*170,310,150]}
-lab('sc-qk12',{init:function(){return {on:{}}},
-  act:function(a,S){for(var i=0;i<3;i++)for(var j=0;j<2;j++)S.on[i+'-'+j]=1},
-  grab:function(S,x,y){for(var i=0;i<3;i++)for(var j=0;j<2;j++){var b=cell(i,j);if(hit(x,y,b[0],b[1],b[2],b[3])){S.on[i+'-'+j]=1;return true}}return false},drag:function(){},
-  draw:function(c,S,t){
-    tx(c,'관측',220,100,32,WH);tx(c,'파동으로만 본 모형',585,100,30,BL);tx(c,'덩어리 모형',915,100,30,OR);
-    R12.forEach(function(r,i){var y=150+i*170;pnl(c,30,y,380,150);var w=r.split(' '),a='',b='';w.forEach(function(s){if((a+' '+s).length<=13&&!b)a+=(a?' ':'')+s;else b+=(b?' ':'')+s});tx(c,a,220,y+66,28,WH);tx(c,b,220,y+108,28,WH);
-      for(var j=0;j<2;j++){var k=cell(i,j),on=S.on[i+'-'+j];pnl(c,k[0],k[1],k[2],k[3],on?'#12253a':'#1c2a3a');
-        if(on)tx(c,j?'○':'✕',k[0]+155,k[1]+105,88,j?GN:RD);else tx(c,'눌러요',k[0]+155,k[1]+86,28,GR)}});
-    if(Object.keys(S.on).length===6){tx(c,'그런데 간섭·회절 실험은? 파동 모형이 설명해요!',560,710,32,YE)}
-    note(c,'')},
-  done:function(S){return Object.keys(S.on).length===6}});
-
-/* 2-13 · 연표 */
-var Y13=[['1900','플랑크','벽 속 진동자의 에너지를 hν 단위로 놓음'],['1905','아인슈타인','빛 자체의 에너지가 덩어리라는 「빛의 양자」 제안'],['1906','아인슈타인','플랑크의 식에는 그 단위 제한이 꼭 필요함을 보임'],['1916','밀리컨','광전효과의 식을 정밀하게 확인 (덩어리 해석은 반대)'],['1926','루이스','「광자」라는 이름을 씀 (뜻은 지금과 달랐음)']];
-lab('sc-qk13',{init:function(){return {on:{}}},
-  act:function(a,S){S.on[a]=1},
-  draw:function(c,S,t){
-    ln(c,170,60,170,720,GR,6);
-    Y13.forEach(function(r,i){var y=90+i*145,on=S.on['y'+(i+1)];dot(c,170,y,18,on?YE:'#48566a');tx(c,r[0],80,y+12,36,on?YE:GR);
-      pnl(c,220,y-55,870,115,on?'#12253a':'#0f1824');
-      if(on){tx(c,r[1],250,y-10,32,BL,'left');tx(c,r[2],250,y+34,28,WH,'left')}else tx(c,'?',650,y+14,34,GR)});
-    note(c,'')},
-  done:function(S){return S.on.y1&&S.on.y2&&S.on.y3&&S.on.y4&&S.on.y5}});
-
-/* 2-14 · 두 실험 */
+/* ⑬ 두 실험 */
 function fringe(c,t,x,y,w,h){pnl(c,x,y,w,h,'#05070a');var i,sx=x+70,mid=y+h/2,s1=mid-60,s2=mid+60,bx=x+200;
   for(i=0;i<6;i++){var r=((t*40+i*34)%200);c.strokeStyle='rgba(100,210,255,'+(.7*(1-r/220))+')';c.lineWidth=4;[s1,s2].forEach(function(sy){c.beginPath();c.arc(bx,sy,r,-1.15,1.15);c.stroke()});if((t*40+i*34)%200<130)ln(c,sx+((t*40+i*34)%130),y+60,sx+((t*40+i*34)%130),y+h-60,'rgba(100,210,255,.5)',4)}
   box(c,bx-6,y+40,12,s1-y-55,GR,3);box(c,bx-6,s1+15,12,90,GR,3);box(c,bx-6,s2+15,12,y+h-s2-55,GR,3);
   for(i=0;i<h-80;i+=4){var v=Math.pow(Math.cos((i-(h-80)/2)*.075),2);c.fillStyle='rgba(100,210,255,'+v+')';c.fillRect(x+w-70,y+40+i,40,4)}}
-function popping(c,t,x,y,w,h){pnl(c,x,y,w,h,'#05070a');metal(c,x+50,y+60,h-120);for(var i=0;i<4;i++){var p=(t*.55+i*.25)%1,yy=y+100+i*(h-200)/3;if(p<.5)dot(c,x+w-40-(p/.5)*(w-170),yy,18,'#bf5af2');else{var q=(p-.5)*2,ex=x+125+q*(w-170);dot(c,ex,yy,11,BL);tx(c,'−',ex,yy+7,20,'#000')}}}
-lab('sc-qk14',{init:function(){return {wave:0,pe:0}},
+function popping(c,t,x,y,w,h){pnl(c,x,y,w,h,'#05070a');metal(c,x+50,y+60,h-120);for(var i=0;i<4;i++){var p=(t*.55+i*.25)%1,yy=y+100+i*(h-200)/3;if(p<.5)dot(c,x+w-40-(p/.5)*(w-170),yy,18,PU);else{var q=(p-.5)*2;elc(c,x+125+q*(w-170),yy)}}}
+lab2('sc-qk13',{init:function(){return {wave:0,pe:0}},
   act:function(a,S){S[a]=1},
   draw:function(c,S,t){
-    [['wave','두 틈을 지난 빛: 줄무늬',fringe,30],['pe','금속에 비춘 빛: 전자가 톡',popping,570]].forEach(function(r){
-      if(S[r[0]]){tx(c,r[1],r[3]+260,90,30,WH);r[2](c,t,r[3],120,520,520)}else{pnl(c,r[3],120,520,520);tx(c,'?',r[3]+260,400,80,GR)}});
-    if(S.wave&&S.pe)tx(c,'파동처럼도, 덩어리처럼도 — 빛은 무엇일까?',560,710,36,YE);
+    [['wave','두 틈 실험',fringe,30,'밝고 어두운 줄무늬','겹쳐 세지고 약해짐 = 간섭'],['pe','광전효과',popping,570,'전자가 하나씩 톡','에너지를 덩어리로 줌']].forEach(function(r){
+      if(S[r[0]]){tx(c,r[1],r[3]+260,80,34,WH);r[2](c,t,r[3],110,520,500);tx(c,r[4],r[3]+260,660,30,LG);tx(c,r[5],r[3]+260,708,30,YE)}
+      else{pnl(c,r[3],110,520,500);tx(c,r[1],r[3]+260,370,36,GR)}});
     note(c,'두 실험을 간단히 나타낸 그림')},
   done:function(S){return S.wave&&S.pe}});
 
-/* 내 말로 설명 */
-lab('sc-qm2',{init:function(){return {a:0,b:0,c:0}},
+/* ⑬-2 색 줄 */
+var LINES=[[410,'#8a5cff'],[434,'#5a6cff'],[486,'#32c8ff'],[656,'#ff453a']];
+function wlCol(l){return l<450?'#7a4dff':l<490?'#2f7bff':l<520?'#32c8c8':l<565?'#30d158':l<590?'#ffd60a':l<630?'#ff9f0a':'#ff453a'}
+function spec(l){return 120+(l-390)/(700-390)*900}
+lab2('sc-qk13b',{init:function(){return {oven:0,h:0}},
   act:function(a,S){S[a]=1},
   draw:function(c,S,t){
-    tx(c,'높은 진동수에서 옛 이론은 왜 틀렸고, 무엇이 바뀌었나?',560,62,30,YE);
-    var rows=[['a','① 옛 이론','옛 이론은 모든 모드의','평균 에너지가 같다고 했어요.'],
-      ['b','② 계단','에너지를 hν 단위로만 주고받으면 진동수가 높을수록','한 칸이 커서 올라가기 어려워요.'],
-      ['c','③ 그래서','높은 진동수의 평균 에너지가 줄고,','곡선이 내려와요.']];
-    rows.forEach(function(r,k){var y=100+k*210,on=S[r[0]];pnl(c,40,y,1040,190,on?'#12253a':'#0f1824');
-      tx(c,r[1],64,y+52,32,on?BL:GR,'left');
-      if(on){tx(c,r[2],64,y+112,30,WH,'left');tx(c,r[3],64,y+156,30,WH,'left')}
-      else tx(c,'내 말로 먼저 설명해 봐요',64,y+122,26,GR,'left')});
-    note(c,'예시와 내 말을 비교해 보세요')},
-  done:function(S){return S.a&&S.b&&S.c}});
+    [['oven','뜨거운 가마의 빛',60],['h','뜨거운 수소 기체의 빛',410]].forEach(function(r){var y=r[2],on=S[r[0]],l,i;pnl(c,20,y,1080,320,on?'#12253a':'#0f1824');tx(c,r[1],50,y+46,32,on?WH:GR,'left');
+      if(!on){tx(c,'?',560,y+210,80,GR);return}
+      if(r[0]==='oven'){dot(c,150,y+120,44,'#ffc45a');}else{box(c,90,y+96,130,48,'#26303f',24);box(c,100,y+108,110,24,'rgba(255,110,170,'+(.75+.2*Math.sin(t*9))+')',12)}
+      c.fillStyle='rgba(174,182,194,.5)';c.beginPath();c.moveTo(330,y+160);c.lineTo(380,y+70);c.lineTo(430,y+160);c.closePath();c.fill();ln(c,230,y+120,355,y+120,WH,5);ln(c,405,y+120,520,y+140,WH,3);tx(c,'프리즘',380,y+192,22,LG);
+      box(c,120,y+210,900,70,'#05070a',0);
+      if(r[0]==='oven')for(l=390;l<700;l+=2){c.fillStyle=wlCol(l);c.fillRect(spec(l),y+210,7,70)}
+      else LINES.forEach(function(q){box(c,spec(q[0])-4,y+210,8,70,q[1],0)});
+      tx(c,'보라',130,y+308,22,LG,'left');tx(c,'빨강',1010,y+308,22,LG,'right')});
+    note(c,'눈에 보이는 빛만 나타낸 모형')},
+  done:function(S){return S.oven&&S.h}});
 
-/* 확인 문제 그림 */
+/* 내 말로 */
+lab('sc-qm2',{init:function(){return {a:0,b:0}},
+  act:function(a,S){S[a]=1},
+  draw:function(c,S,t){
+    tx(c,'「높은 진동수의 방식은',560,130,44,WH);tx(c,'왜 에너지를 덜 가질까?」',560,190,44,WH);
+    pnl(c,60,260,1000,220,S.a?'#12253a':'#0f1824');tx(c,'도움말',90,308,28,BL,'left');
+    if(S.a){tx(c,'진동수가 높으면 덩어리가 ______ 서,',560,376,38,WH);tx(c,'그만한 에너지를 얻는 일이 ______ 때문이다.',560,436,38,WH)}
+    else tx(c,'먼저 도움말 없이 말해 봐요',560,400,32,GR);
+    pnl(c,60,500,1000,220,S.b?'#12253a':'#0f1824');tx(c,'예시',90,548,28,YE,'left');
+    if(S.b){tx(c,'진동수가 높으면 덩어리가 커서,',560,616,38,YE);tx(c,'그만한 에너지를 얻는 일이 드물기 때문이다.',560,676,38,YE)}
+    else tx(c,'내 말로 말한 뒤에 열어요',560,640,30,GR)},
+  done:function(S){return S.b}});
+
+/* 확인 문제 그림 (답을 미리 보여 주지 않음) */
 function qpic(id,f){var sc=document.getElementById(id);if(!sc)return;var c=hi(sc.querySelector('canvas.qpic'),640,560);
   function d(){c.clearRect(0,0,640,560);box(c,0,0,640,560,'#0b1119',16);f(c);tx(c,'모형 그림',320,540,22,GR)}d();reg(id,{enter:d})}
-qpic('sc-qq1',function(c){var x0=60,y0=450,w=520,h=340;ln(c,x0,y0,x0+w,y0,GR,4);ln(c,x0,y0,x0,y0-h,GR,4);for(var i=1;i<=24;i++){var n=i*.4;dot(c,x0+n/10*w,y0-planck(n,5000)*Y2*h,6,WH)}tx(c,'새로 잰 값',320,60,30,LG);tx(c,'진동수 →',x0+w,y0+36,24,GR,'right')});
-qpic('sc-qq2',function(c){for(var i=0;i<3;i++)ln(c,200,460-i*170,440,460-i*170,'#48566a',6);dot(c,320,444,16,'#bf5af2');c.setLineDash([12,10]);ln(c,200,410,480,410,YE,3);c.setLineDash([]);tx(c,'k_BT',490,419,28,YE,'left');tx(c,'한 칸 = hν',190,375,28,'#bf5af2','right');tx(c,'칸이 아주 높은 계단',320,60,30,LG)});
-qpic('sc-qq3',function(c){metal(c,90,120,320);for(var i=0;i<8;i++)dot(c,260+(i%4)*90+(i>3?40:0),170+i*34,16,RD);tx(c,'빨간빛을 세게',320,60,30,LG)});
+qpic('sc-qq1',function(c){[[60,40],[250,100],[440,170]].forEach(function(r,k){for(var i=0;i*r[1]<=340;i++)ln(c,r[0],450-i*r[1],r[0]+140,450-i*r[1],OR,5);tx(c,['작은','중간','큰'][k]+' 덩어리',r[0]+70,495,26,LG)})});
+qpic('sc-qq2',function(c){path(c,200,function(p){return[50+p*540,180+60*Math.sin(p*Math.PI*4)]},BL,6);path(c,400,function(p){return[50+p*540,390+60*Math.sin(p*Math.PI*14)]},PU,6);tx(c,'낮은 진동수',320,80,30,BL);tx(c,'높은 진동수',320,490,30,PU)});
+qpic('sc-qq3',function(c){metal(c,90,120,320);for(var i=0;i<8;i++)dot(c,260+(i%4)*90+(i>3?40:0),170+i*34,16,'#ff453a');tx(c,'빨간빛을 세게',320,60,30,LG)});
 
-/* 표지: 1차시의 두 곡선을 흐리게 (계단·hν는 그리지 않음) */
+/* 표지: 1차시의 잰 곡선과 옛 계산 (덩어리·답은 그리지 않음) */
 function cover(c,t){
   var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0a0f1a');g.addColorStop(1,'#050608');c.fillStyle=g;c.fillRect(0,0,1920,1080);
-  var x0=900,y0=690,w=920,h=560,p=Math.min(1,(t%10)/6);
+  var x0=1000,y0=690,w=820,h=560,p=Math.min(1,(t%10)/6),Y=.6/PMAX;
   ln(c,x0,y0,x0+w,y0,'#3a3a3c',4);ln(c,x0,y0,x0,y0-h,'#3a3a3c',4);
-  c.globalAlpha=.55;curve(c,x0,y0,w,h,function(n){return rj(n,5000)*Y2*1.4},RD,8,p);curve(c,x0,y0,w,h,function(n){return planck(n,5000)*Y2*1.4},GN,8,p);c.globalAlpha=1;
-  for(var i=0;i<40;i++){var a=(i*97%920),b=(i*53%560),s=.5+.5*Math.sin(t*1.5+i);dot(c,x0+a,y0-b,2+s*2,'rgba(150,170,210,'+(.12+.2*s)+')')}
+  curve(c,x0,y0,w,h,function(n){return rj(n,5000)*Y},RD,8,p);curve(c,x0,y0,w,h,function(n){return planck(n,5000)*Y},GN,8,p);
+  tx(c,'계산한 것',x0+w*.36,y0-h+30,34,RD,'left');tx(c,'잰 것',x0+w-10,y0-70,34,GN,'right');
+  for(var i=0;i<40;i++){var a=(i*97%820),b=(i*53%560),s=.5+.5*Math.sin(t*1.5+i);dot(c,x0+a,y0-b,2+s*2,'rgba(150,170,210,'+(.12+.2*s)+')')}
 }
 /* 정리 카드 */
 var END=[
- function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);[[24,60,BL],[75,210,OR],[200,360,'#bf5af2']].forEach(function(r){for(var i=0;i*r[0]<=230;i++)ln(c,r[1],270-i*r[0],r[1]+80,270-i*r[0],'#5c6b80',3);var n=r[0]<30?Math.round(3+2.5*Math.sin(t*4)):r[0]<100?(Math.sin(t*2)>.3?1:0):0;dot(c,r[1]+40,270-n*r[0]-11,11,r[2])});tx(c,'낮음',100,295,22,LG);tx(c,'높음',400,295,22,LG)},
- function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=Math.min(1,(t%5)/3);ln(c,40,260,440,260,GR,3);ln(c,40,260,40,20,GR,3);curve(c,40,260,400,230,function(n){return planck(n,5000)/PMAX*.8},GN,5,p);tx(c,'유한!',350,80,30,YE)},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);for(var i=1;i<=3;i++){c.fillStyle='#4a3520';c.fillRect(60+i*90,270-i*65,90,i*65)}ln(c,60,270,420,270,GR,3);var k=Math.floor(t)%4;dot(c,105+k*90,270-k*65-16,15,OR)},
+ function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);var p=Math.min(1,(t%5)/3);ln(c,40,260,440,260,GR,3);ln(c,40,260,40,20,GR,3);curve(c,40,260,400,230,function(n){return planck(n,5000)/PMAX*.8},GN,5,p);for(var i=1;i<=14;i++){var nu=i*.7;dot(c,40+nu*40,260-planck(nu,5000)/PMAX*.8*230,5,WH)}},
  function(c,w,h,t){box(c,0,0,w,h,'#0b1119',12);popping(c,t,20,10,432,280)}];
 (function(){
   function anim(id,fn){var rf=0,t0=0;function lp(ts){if(!t0)t0=ts;fn((ts-t0)/1000);rf=requestAnimationFrame(lp)}
@@ -278,22 +330,4 @@ var END=[
   var cc=hi(document.getElementById('coverCv'),1920,1080);anim('sc-cover',function(t){cover(cc,t)});
   var ec=$$('#sc-end canvas.endc'),cs=ec.map(function(e){return hi(e,472,300)});
   anim('sc-end',function(t){cs.forEach(function(c,i){END[i](c,472,300,t)})});
-})();
-
-/* 쉽게 보기 카드의 작은 움직임 */
-(function(){
-  function stairs(c,n,t){for(var i=0;i<=n;i++)ln(c,40,82-i*(70/n),130,82-i*(70/n),'#8e8e93',3);var k=n>2?Math.floor(t*3)%(n+1):0;dot(c,85,75-k*(70/n),7,OR)}
-  var F={k2:function(c,t){var x=(Math.sin(t)+1)*30;box(c,10,26,80,42,'#3a2f10',6);box(c,80,26,80,42,'#2a1620',6);dot(c,30+x*1.8,47,7,WH)},
-    k3:function(c,t){var n=1+Math.floor(t*2)%3;for(var i=0;i<n;i++)box(c,20+i*48,30,40,34,BL,6)},
-    k4:function(c,t){stairs(c,1,t)},k5:function(c,t){stairs(c,(t%4)>2?1:8,t)},
-    k6:function(c,t){for(var i=0;i<6;i++){var n=[1,3,4,3,2,1][i];for(var j=0;j<n;j++)dot(c,28+i*22,80-j*16,6,OR)}},
-    k7:function(c,t){var x=10,n=1+Math.floor(t*2)%5;for(var i=0;i<n;i++){var w=76/Math.pow(2,i);box(c,x,34,w-2,24,GN,3);x+=w}},
-    k8:function(c,t){box(c,20,24,50,48,'#3a3330',6);dot(c,45,48+12*Math.sin(t*3),9,OR);tx(c,'≠',90,58,30,WH);dot(c,135,48,12,YE)},
-    k9:function(c,t){box(c,100,10,56,74,'#3a3a3c',8);var p=(t*.6)%1;dot(c,20+p*90,45,9,YE);if(p<.6)box(c,112,66,32,8,GR,2)},
-    k10:function(c,t){tx(c,'?',50,66,50,BL);tx(c,'≠',85,62,32,WH);tx(c,'!',125,66,50,YE)},
-    k11:function(c,t){var p=(t*.8)%1;if(p<.5)dot(c,150-p*220,46,12,'#bf5af2');else dot(c,40+(p-.5)*220,46,8,BL);box(c,20,14,14,66,GR,3)},
-    k12:function(c,t){var i=Math.floor(t)%3;for(var k=0;k<3;k++){box(c,14+k*50,20,42,56,k<=i?'#1f4b66':'#2c3a4d',6);if(k<=i)tx(c,'○',35+k*50,58,26,GN)}},
-    k13:function(c,t){var i=Math.floor(t)%3;ln(c,20,46,150,46,GR,3);[30,85,140].forEach(function(x,k){dot(c,x,46,k===i?12:7,k===i?YE:'#8e8e93')})},
-    k14:function(c,t){for(var i=0;i<5;i++)box(c,14+i*14,20,8,56,BL,2);dot(c,130+14*Math.sin(t*3),48,13,'#bf5af2')}};
-  Object.keys(F).forEach(function(k){TIPFX1['sc-q'+k]=F[k]});
 })();

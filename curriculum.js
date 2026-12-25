@@ -494,7 +494,7 @@ export const UNITS = [
     standards: [],
     lessons: [
       { id: 'quantum-1', n: 1, title: '뜨거운 쇠는 왜 색이 변할까?', std: [], page: 'lesson1.html' },
-      { id: 'quantum-2', n: 2, title: '높은 진동수는 왜 덜 받을까?', std: [], page: 'lesson2.html' },
+      { id: 'quantum-2', n: 2, title: '에너지를 덩어리로 주고받는다면?', std: [], page: 'lesson2.html' },
       { id: 'quantum-3', n: 3, title: '원자는 왜 정해진 색만 낼까?', std: [], page: 'lesson3.html' },
       { id: 'quantum-4', n: 4, title: '빛은 물결일까, 알갱이일까?', std: [], page: 'lesson4.html' },
       { id: 'quantum-5', n: 5, title: '전자도 물결일까?', std: [], page: 'lesson5.html' },
