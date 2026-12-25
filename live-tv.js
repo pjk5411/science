@@ -653,5 +653,11 @@ function qNotice() {
 /* ---------- 시작 (학생 복습판 ?s=1 에서는 실시간 기능을 쓰지 않음) ---------- */
 if (!STU) init();
 
+if (!STU) {   /* 수업 끼워넣기 (교사 화면만, 모든 차시) */
+  const qi = document.createElement('script');
+  qi.src = new URL('./insert/quick-insert-v2.js?v=20261225q2', import.meta.url).href;
+  document.head.appendChild(qi);
+}
+
 import('./gamefx.js?v=20261217e').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
 import('./bossnet.js?v=20261218a').catch(() => {});   /* 반 협동 보스전: 학생 태블릿 게임 ↔ 학생 앱 연결 (solo 일 때만 동작) */

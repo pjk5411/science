@@ -1,7 +1,7 @@
 /* ============================================================================
  * 교사 수업 끼워넣기 v2 — 시범 미리보기 (2026-12-24)
  * ----------------------------------------------------------------------------
- * - lesson3.html 에는  <script src="../../quick-insert-v2.js" defer></script>  한 줄만 추가한다.
+ * - 모든 수업 화면에서 live-tv.js 가 불러온다 (차시 파일에는 따로 넣지 않는다).
  * - 안내·영상·뉴스·자료 데이터는 quick-insert-sample.json (또는 구글 시트 CSV) 에서 읽는다.
  *   → HTML 을 다시 배포해도 데이터 파일은 그대로 남는다.
  * - 수업 화면 위에 상시 버튼을 새로 띄우지 않는다.
@@ -187,8 +187,8 @@
     "_안내": "안내·영상·뉴스·자료를 여기에 적거나 구글 시트(웹에 게시 CSV)를 연결해요.",
     "version": 2,
     "lesson": {
-      "subject": "중1 과학",
-      "title": "힘의 작용 3차시 · 중력"
+      "subject": "과학",
+      "title": "수업 끼워넣기"
     },
     "badges": [
       {
@@ -227,7 +227,7 @@
 
   /* ---------------------------------------------------------------- 상태 */
   var state = {
-    lesson: { subject: '중1 과학', title: '힘의 작용 3차시 · 중력' },
+    lesson: { subject: '과학', title: '수업 끼워넣기' },
     base: null,             /* 파일/기본값 데이터 */
     sheet: null,            /* 시트에서 읽은 데이터 (있으면 우선) */
     source: 'file',         /* file | sheet | fallback */
@@ -742,7 +742,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     div.innerHTML = `
 <div id="qi2-overlay" class="qi2-layer ui" role="dialog" aria-modal="true" aria-label="수업 끼워넣기" tabindex="-1">
   <header class="qi-head">
-    <div class="qi-title"><small id="qi-head-sub">수업 끼워넣기</small><b id="qi-head-title">힘의 작용 3차시 · 중력</b></div>
+    <div class="qi-title"><small id="qi-head-sub">수업 끼워넣기</small><b id="qi-head-title">수업 끼워넣기</b></div>
     <div class="qi-tabs" role="tablist" aria-label="끼워넣기 탭">
       <button type="button" class="qi-tab on" role="tab" aria-selected="true" data-qi-tab="notice">📣 안내 · 일정</button>
       <button type="button" class="qi-tab" role="tab" aria-selected="false" data-qi-tab="media">🎬 영상 · 뉴스</button>
@@ -883,7 +883,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
             <select class="qi-in" id="qi-mat-type" aria-label="자료 종류"><option value="image">이미지</option><option value="pdf">PDF</option><option value="drive">드라이브 슬라이드</option><option value="link">웹 링크</option></select>
             <input class="qi-in" id="qi-mat-name" type="text" placeholder="이름 (예: 중력 도입 그림)">
             <input class="qi-in" id="qi-mat-url" type="text" inputmode="url" placeholder="주소(URL) 붙여넣기">
-            <select class="qi-in" id="qi-mat-scope" aria-label="보이는 범위"><option value="lesson">이 차시(힘 3차시)</option><option value="all">공통(항상 보임)</option></select>
+            <select class="qi-in" id="qi-mat-scope" aria-label="보이는 범위"><option value="lesson">자주 쓰는 자료</option><option value="all">그 밖의 자료</option></select>
             <button type="button" class="qi-btn primary" id="qi-mat-add">추가</button>
           </div>
           <div class="qi-stat" id="qi-mat-msg"></div>
@@ -903,7 +903,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
       </div>
       <div class="qi-mfilter">
         <div class="qi-chips2" role="group" aria-label="자료 거르기">
-          <button type="button" class="qi-fchip on" data-qi-mfilter="lesson" aria-pressed="true">이 차시</button>
+          <button type="button" class="qi-fchip on" data-qi-mfilter="lesson" aria-pressed="true">자주 쓰는 자료</button>
           <button type="button" class="qi-fchip" data-qi-mfilter="all" aria-pressed="false">전체</button>
           <button type="button" class="qi-fchip" data-qi-mfilter="archive" aria-pressed="false">보관함</button>
         </div>
@@ -987,6 +987,8 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
   }
 
   /* ---------------------------------------------------------------- 도구 패널에 두 항목 추가 */
+  /* A4 학습지가 있는 차시만 (학습지를 만들면 여기에 더한다) */
+  var HAS_A4 = /\/g1\/force\/lesson3(\.html)?$/.test(location.pathname);
   function injectToolsMenu() {
     var tools = document.getElementById('tools');
     if (!tools || tools.querySelector('.qi-tools-extra')) return;
@@ -994,7 +996,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     wrap.className = 'qi-tools-extra ui';
     wrap.innerHTML =
       '<button type="button" class="qi-toolitem" id="qi-open-insert" data-qi-open="insert">📌 끼워넣기<span class="qi-kbd">I</span></button>' +
-      '<button type="button" class="qi-toolitem" id="qi-open-a4" data-qi-open="a4">📄 A4 학습지<span class="qi-kbd">3종</span></button>';
+      (HAS_A4 ? '<button type="button" class="qi-toolitem" id="qi-open-a4" data-qi-open="a4">📄 A4 학습지<span class="qi-kbd">3종</span></button>' : '');
     var box = tools.querySelector('.inkbox');
     if (box && box.nextSibling) tools.insertBefore(wrap, box.nextSibling);
     else if (box) tools.appendChild(wrap);
@@ -1009,7 +1011,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     if (help && !help.querySelector('.qi-helpline')) {
       var hl = document.createElement('div');
       hl.className = 'qi-helpline';
-      hl.innerHTML = '<b>I</b>끼워넣기 &nbsp; · &nbsp; 도구 메뉴: 📌 끼워넣기 · 📄 A4 학습지';
+      hl.innerHTML = '<b>I</b>끼워넣기 &nbsp; · &nbsp; 도구 메뉴: 📌 끼워넣기' + (HAS_A4 ? ' · 📄 A4 학습지' : '');
       help.appendChild(hl);
     }
   }
@@ -1100,7 +1102,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     /* 머리말 문구 */
     var ht = $('#qi-head-title'), hs = $('#qi-head-sub');
     if (ht) ht.textContent = state.lesson.title || '수업 끼워넣기';
-    if (hs) hs.textContent = '수업 끼워넣기 · ' + (state.lesson.subject || '');
+    if (hs) hs.textContent = state.lesson.subject || '과학';
     renderAll();
   }
 
@@ -1393,7 +1395,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     idxs.sort(function (a, b) { return (state.materials[b].pinned ? 1 : 0) - (state.materials[a].pinned ? 1 : 0) || a - b; });
     var nLesson = 0, nAll = 0, nArch = 0;
     state.materials.forEach(function (m) { if (m.archived) nArch++; else { nAll++; if (m.scope === 'lesson' || m.pinned) nLesson++; } });
-    var cnt = $('#qi-mat-count'); if (cnt) cnt.textContent = '이 차시 ' + nLesson + ' · 전체 ' + nAll + ' · 보관함 ' + nArch;
+    var cnt = $('#qi-mat-count'); if (cnt) cnt.textContent = '자주 씀 ' + nLesson + ' · 전체 ' + nAll + ' · 보관함 ' + nArch;
     $$('.qi-fchip', box.parentNode).forEach(function (b) { var on = b.dataset.qiMfilter === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     if (!idxs.length) {
       var empt = f === 'archive' ? '보관함이 비어 있어요. 카드의 「보관」을 누르면 여기로 옮겨져요.'
@@ -1407,7 +1409,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
       return '<div class="qi-mcard' + (m.archived ? ' arch' : '') + '" data-qi-mat="' + i + '" data-qi-mid="' + esc(m.id) + '">' +
         '<span class="qi-mtag ' + esc(m.type) + '">' + (MAT_LABEL[m.type] || 'LINK') + '</span>' +
         '<span class="qi-mmeta"><span class="qi-mname">' + esc(m.name) + '</span><span class="qi-msub2"><span class="qi-msub">' + esc(hostOf(absUrl(m.url))) + '</span>' +
-        '<span class="qi-mscope' + (m.pinned ? ' pin' : '') + '">' + (m.pinned ? '★ 고정 · ' : '') + (m.scope === 'all' ? '공통' : '이 차시') + '</span></span></span>' +
+        '<span class="qi-mscope' + (m.pinned ? ' pin' : '') + '">' + (m.pinned ? '★ 고정 · ' : '') + (m.scope === 'all' ? '그 밖' : '자주 씀') + '</span></span></span>' +
         '<span class="qi-mact">' +
         '<button type="button" class="qi-mpin' + (m.pinned ? ' on' : '') + '" data-qi-matpin="' + i + '" aria-pressed="' + (m.pinned ? 'true' : 'false') + '" aria-label="' + esc(m.name) + ' 고정" title="고정(★)">' + (m.pinned ? '★' : '☆') + '</button>' +
         (m.archived ? '' : '<button type="button" class="qi-btn sm primary" data-qi-matopen="' + i + '">열기</button>') +
@@ -2031,7 +2033,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
       '<label>주소(URL) <input class="qi-in" id="qi-me-url" value="' + esc(m.url) + '"></label>' +
       '<div class="qi-mrow">' +
       '<label>종류 <select class="qi-in" id="qi-me-type">' + types.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === m.type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label>보이는 범위 <select class="qi-in" id="qi-me-scope"><option value="lesson"' + (m.scope === 'lesson' ? ' selected' : '') + '>이 차시(힘 3차시)</option><option value="all"' + (m.scope === 'all' ? ' selected' : '') + '>공통(항상 보임)</option></select></label>' +
+      '<label>보이는 범위 <select class="qi-in" id="qi-me-scope"><option value="lesson"' + (m.scope === 'lesson' ? ' selected' : '') + '>자주 쓰는 자료</option><option value="all"' + (m.scope === 'all' ? ' selected' : '') + '>그 밖의 자료</option></select></label>' +
       '</div><p class="qi-hint">저장하면 이 기기의 자료 카드에 바로 반영돼요.</p><div class="qi-merr" id="qi-modal-err"></div></div>';
     openModal({
       title: '수업자료 수정', body: html,
@@ -2067,7 +2069,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     var m = state.materials[idx]; if (!m) return;
     var meta = matMeta[m.id] || (matMeta[m.id] = {});
     meta.pinned = !m.pinned;
-    saveMatMeta(); applyData(); toast(m.pinned ? '고정을 풀었어요' : '★ 고정했어요 — 「이 차시」에 항상 보여요');
+    saveMatMeta(); applyData(); toast(m.pinned ? '고정을 풀었어요' : '★ 고정했어요 — 「자주 쓰는 자료」에 항상 보여요');
   }
 
   /* ---------------------------------------------------------------- 레이어 열기/닫기 */
@@ -2454,7 +2456,7 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
       state.customMats.push({ id: id, type: type, name: name || hostOf(url), url: url });
       matMeta[id] = { scope: scope };
       lsSet(K.mats, state.customMats); saveMatMeta();
-      msg.textContent = (scope === 'all' ? '공통 자료로' : '이 차시 자료로') + ' 추가했어요. 바로 열어 볼게요.'; msg.className = 'qi-stat ok';
+      msg.textContent = (scope === 'all' ? '그 밖의 자료로' : '자주 쓰는 자료로') + ' 추가했어요. 바로 열어 볼게요.'; msg.className = 'qi-stat ok';
       $('#qi-mat-name').value = ''; $('#qi-mat-url').value = '';
       applyData();
       var idx = state.materials.map(function (m) { return m.id; }).indexOf(id);
