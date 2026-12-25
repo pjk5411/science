@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 7차시 「다양성 보전의 필요성」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223i1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'life-7';
 export const LESSON_TITLE = '생물다양성보전의 필요성';

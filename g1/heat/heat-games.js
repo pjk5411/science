@@ -131,7 +131,7 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
 const H2 = { gate: true, id: 'mix', n: 2, title: '최종 온도 맞히기', link: '2차시 열평형',
   how: '두 비커의 물을 큰 통에 부어 섞어요. 섞은 뒤 몇 ℃에서 열평형이 될지 막대를 움직여 고르고 「섞기」를 눌러요. 질량이 큰 쪽의 온도에 더 가까워져요.',
   note: '기록 기준: 다섯 판에서 예상 온도와 실제 열평형 온도의 차이를 모두 더한 값이에요. 작을수록 위예요. 열은 밖으로 빠져나가지 않아요.',
-  ph: '예) 질량이 큰 물 쪽의 온도에 가깝게 섞인다고 생각했어요. 다음에는 두 물의 질량 차이를 더 따져 볼래요.',
+  ph: '예) 질량이 큰 물 쪽의 온도에 가깝게 섞인다고 생각했어요. 다음에는 두 물의 질량 차이를 더 생각해 볼래요.',
   better: 'low', fmt: (v) => '오차 ' + v.toFixed(1) + ' ℃',
   ui() { return '<div class="grow"><span>예상</span><input type="range" min="0" max="100" step="1" value="50" data-r="g"><span class="val" data-r="gv">50 ℃</span></div><button class="gb" data-r="mix">섞기</button>'; },
   bind() {

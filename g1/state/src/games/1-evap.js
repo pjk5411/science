@@ -112,7 +112,7 @@ const EVG = { gate: true, id: 'evap', n: 1, title: '증발일까?', link: '1차�
   how: '장면을 보고 먼저 확신 카드를 골라요. 그다음 증발인지 아닌지 답해요. 확신 1은 맞으면 1점, 확신 2는 맞으면 2점·틀리면 1점 깎임, 확신 3은 맞으면 3점·틀리면 2점 깎여요. 맨 처음 세 장면은 연습이에요.',
   note: '기록 기준: 60초 동안 모은 점수예요. 높을수록 위예요. 장면의 시간은 빠르게 보여 줘요.',
   better: 'high', fmt: (v) => v + '점',
-  ph: '예) 김 서림도 물이 생기는 거라 헷갈렸는데, 액체가 기체로 변하는지만 따져야 했다. 다음엔 확실할 때만 3을 걸래요.',
+  ph: '예) 김 서림도 물이 생기는 거라 헷갈렸는데, 액체가 기체로 변하는지만 확인해야 했다. 다음엔 확실할 때만 3을 걸래요.',
   ui() { return this.prac ? '<button class="gb gh" data-r="skip" style="min-height:64px;font-size:24px">연습 건너뛰기</button>' : ''; },
   bind() { const b = CTL.querySelector('[data-r=skip]'); if (b) b.onclick = () => this.endPrac(); },
   sc() { return W / 1100; },
@@ -123,7 +123,7 @@ const EVG = { gate: true, id: 'evap', n: 1, title: '증발일까?', link: '1차�
     this.prac = !EVG._pracDone; if (this.prac) { CTL.innerHTML = this.ui(); this.bind(); }
     else Object.keys(EV_STAT).forEach((k) => { EV_STAT[k] = 0; });
     this.score = 0; this.left = 60; this.t = 0; this.round = 0; this.hit = 0; this.pause = 0; this.conf = 0; this.res = null; this.bag = []; this.last = null; this.since = 0;
-    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '액체가 기체로 변하는지 따져요.', '');
+    this.next(); msg(this.prac ? '연습이에요(기록 없음). 확신 카드를 고르고 답을 눌러요.' : '액체가 기체로 변하는지 확인해요.', '');
     let last = performance.now();
     loop(() => { if (this.done) return false; const now = performance.now(), raw = Math.min(1, (now - last) / 1000); last = now; this.t += raw; this.st += raw;
       if (this.pause > 0) { this.pause -= raw; if (this.pause <= 0) { if (this.prac && this.round >= 3) { this.endPrac(); return false; } this.next(); } }
@@ -191,7 +191,7 @@ window.GAME_REVIEW.evap = function () {
   const ry = EV_STAT.y ? EV_STAT.yx / EV_STAT.y : 0, rn = EV_STAT.n ? EV_STAT.nx / EV_STAT.n : 0, rc = EV_STAT.c ? EV_STAT.cx / EV_STAT.c : 0;
   if (!EV_STAT.yx && !EV_STAT.nx && !EV_STAT.cx) return { hint: EV_STAT.b3 ? '모두 맞혔어요. 확신 3도 잘 걸었어요.' : '모두 맞혔어요. 확실할 때는 확신 3을 걸어 봐요.' };
   const m = Math.max(ry, rn, rc);
-  if (m === rn) return { weak: '증발이 아닌 장면', hint: '물이 생기거나 녹는 것은 증발이 아니에요. 액체가 기체로 변하는지만 따져요.' };
+  if (m === rn) return { weak: '증발이 아닌 장면', hint: '물이 생기거나 녹는 것은 증발이 아니에요. 액체가 기체로 변하는지만 확인해요.' };
   if (m === ry) return { weak: '증발인 장면', hint: '물이 「없어진」 것처럼 보이면, 표면의 입자가 기체가 되어 날아간 거예요.' };
   return { weak: '햇빛과 그늘 비교', hint: '햇빛을 받으면 입자의 운동이 더 활발해져서 더 빨리 증발해요.' };
 };

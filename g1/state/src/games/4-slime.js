@@ -74,7 +74,7 @@ function SLM_SNAP(x, y, w, h, st, seed) {
   cx.strokeStyle = 'rgba(220,235,255,.85)'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x, y - 4); cx.lineTo(x, y + h); cx.lineTo(x + w, y + h); cx.lineTo(x + w, y - 4); cx.stroke();
 }
 const SLM = { gate: true, id: 'slime', n: 4, title: '변신 슬라임 대작전', link: '4차시 상태 변화의 종류',
-  how: '반 전체가 변신 슬라임과 싸워요. 상태 변화 사례, 입자 모형, 이름 가운데 하나가 나와요. 물음에 맞는 것을 오른쪽에서 골라요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 입자 모형과 같은 변화인 사례를 찾는 「마지막 한 방」 문제가 나와요. 60초 동안 풀어요.',
+  how: '반 전체가 변신 슬라임과 싸워요. 상태 변화 사례, 입자 모형, 이름 가운데 하나가 나와요. 질문에 맞는 것을 오른쪽에서 골라요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 입자 모형과 같은 변화인 사례를 찾는 「마지막 한 방」 문제가 나와요. 60초 동안 풀어요.',
   note: '기록 기준: 60초 동안 맞힌 점수예요(마지막 한 방 문제는 2점). 높을수록 위예요. 입자 모형은 크기를 과장했어요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 서리가 생기는 것을 액화로 골랐는데 액체를 거치지 않고 기체가 바로 고체가 되는 승화였어요. 다음엔 처음과 나중 상태부터 찾을래요.',
@@ -91,7 +91,7 @@ const SLM = { gate: true, id: 'slime', n: 4, title: '변신 슬라임 대작전'
     SLM._fresh = false;
     this.round = (used | 0) + (this.prac ? 0 : 1);
     this.newQ();
-    msg(this.prac ? '연습이에요(기록 없음). 물음을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + SLM_TEAM[this.team] + ' ' + SLM_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
+    msg(this.prac ? '연습이에요(기록 없음). 질문을 읽고 알맞은 것을 눌러요.' : (B ? '반 보스전 시작! 내 모둠은 ' + SLM_TEAM[this.team] + ' ' + SLM_SH[this.team] + ' 모둠이에요.' : '혼자 하는 보스전이에요.'), '');
     loop((dt) => { if (this.done) return false; this.t += dt; if (this.lock > 0) this.lock -= dt; if (this.fbT > 0) this.fbT -= dt;
       if (SLM._fresh) { SLM._fresh = false; this.pend = 0; }
       if (!this.prac) { this.left -= dt; if (this.left <= 0) { this.left = 0; this.done = true; this.draw(); const b = this.boss();

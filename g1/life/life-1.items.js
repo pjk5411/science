@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 1차시 「세포 관찰」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson1.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261223i1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
 
 export const LESSON_ID = 'life-1';
 export const LESSON_TITLE = '생물의 구성과 다양성 1차시 · 세포 관찰';

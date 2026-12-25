@@ -45,8 +45,8 @@ concept1('sc-intro','#introCv',function(c,W,H,st,t){var s=Math.max(1,st),i;
     for(i=0;i<4;i++){var u=(t*.08+i/4)%1;LF5.animal(c,'frog',120+u*640,480-u*90+40*Math.sin(i*2)-14*Math.abs(Math.sin(t*5+i)),.85)}tag(c,'물가로 가는 길',560,700,'#ffe27a',32);return}
   at(c,20,20,0,1080,720,t,false);if(s>=3){label(c,'?',560,150+8*Math.sin(t*2),'#ffd60a',150,'center',900)}});
 /* ---------- 원인 ---------- */
-concept1('sc-cause','#causeCv',function(c,W,H,st,t){var s=Math.max(1,st);
-  LF8.CAUSE.forEach(function(q,i){var x=20+(i%2)*550,y=20+Math.floor(i/2)*368,on=i===s-1,seen=i<s;c.save();c.globalAlpha=seen?(on?1:.45):.15;at(c,x,y,i,530,296,t,false);panel(c,x,y+300,530,52);label(c,seen&&i!==0&&i!==2?q.nm:seen?(i===0?'살 곳이 사라짐':'밖에서 온 생물'):'?',x+265,y+337,'#2a241b',28,'center',900);c.restore();if(on)ring(c,x,y,530,352)})});
+concept1('sc-cause','#causeCv',function(c,W,H,st,t,ok){var s=Math.max(1,st);
+  LF8.CAUSE.forEach(function(q,i){var x=20+(i%2)*550,y=20+Math.floor(i/2)*368,on=i===s-1,seen=i<s;c.save();c.globalAlpha=seen?(on?1:.45):.15;at(c,x,y,i,530,296,t,false);panel(c,x,y+300,530,52);label(c,seen&&i!==0&&i!==2?q.nm:seen?(i===0?(ok(1)?'서식지 파괴':'살 곳이 사라짐'):(ok(2)?'외래종 유입':'밖에서 온 생물')):'?',x+265,y+337,'#2a241b',28,'center',900);c.restore();if(on)ring(c,x,y,530,352)})});
 /* ---------- 방법 ---------- */
 concept1('sc-how','#howCv',function(c,W,H,st,t){var s=Math.max(1,st);
   [['개인',1],['사회',0],['국가',2],['국제',null]].forEach(function(q,i){var x=20+(i%2)*550,y=20+Math.floor(i/2)*368,on=i===s-1,seen=i<s;c.save();c.globalAlpha=seen?(on?1:.45):.15;

@@ -62,7 +62,7 @@
   var CAUSE = [
     { nm: '서식지 파괴', what: '도로가 숲과 습지를 갈라놓았어요', fix: '생태통로 만들기', done: '동물이 길 위로 건너다닐 수 있어요' },
     { nm: '불법·과도한 포획', what: '예쁜 난초를 마구 캐 갔어요', fix: '채취 금지와 단속', done: '캐 가지 않으면 다시 늘어날 수 있어요' },
-    { nm: '외래종 유입', what: '밖에서 온 배스가 작은 물고기를 먹어요', fix: '외래종 감시와 관리', done: '토박이 물고기가 다시 늘 수 있어요' },
+    { nm: '외래종 유입', what: '밖에서 온 배스가 작은 물고기를 먹어요', fix: '외래종 감시와 관리', done: '토종 물고기가 다시 늘 수 있어요' },
     { nm: '기후 변화', what: '안개 숲이 점점 덥고 말라 가요', fix: '온실 기체 줄이기', done: '더 마르는 것을 늦춰요. 시간이 오래 걸려요' }
   ];
   function base(api, logs) { api.step = api.step || function () { }; api.take = function () { return logs.splice(0); }; return api; }

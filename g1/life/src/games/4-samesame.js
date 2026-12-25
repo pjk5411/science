@@ -95,7 +95,7 @@ const SSG = { gate: true, id: 'samesame', n: 4, title: '똑같아 대마왕', li
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.samesame = function () {
-  const nm = { var: '변이 가려내기', sel: '살아남는 쪽 추리', div: '생물다양성 비교', fin: '변이와 다양성 함께 생각하기' },
+  const nm = { var: '변이 구별하기', sel: '살아남는 쪽 추리', div: '생물다양성 비교', fin: '변이와 다양성 함께 생각하기' },
     tip = { var: '같은 종류 안의 차이인지 먼저 봐요.', sel: '땅 색과 비슷해 눈에 덜 띄는 쪽이 더 살아남아 자손을 남겨요.', div: '종류 수와 고르게 사는지를 함께 봐요.', fin: '특징이 여러 가지면 견디는 것이 남을 수 있어요.' };
   let worst = null, wr = 0; Object.keys(SS_STAT).forEach((k) => { const s = SS_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '같은 종류 안의 차이가 다양할수록 환경이 바뀌어도 살아남는 것이 있어요.' };

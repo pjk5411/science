@@ -479,7 +479,7 @@ const SSG = { gate: true, id: 'samesame', n: 4, title: '똑같아 대마왕', li
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.samesame = function () {
-  const nm = { var: '변이 가려내기', sel: '살아남는 쪽 추리', div: '생물다양성 비교', fin: '변이와 다양성 함께 생각하기' },
+  const nm = { var: '변이 구별하기', sel: '살아남는 쪽 추리', div: '생물다양성 비교', fin: '변이와 다양성 함께 생각하기' },
     tip = { var: '같은 종류 안의 차이인지 먼저 봐요.', sel: '땅 색과 비슷해 눈에 덜 띄는 쪽이 더 살아남아 자손을 남겨요.', div: '종류 수와 고르게 사는지를 함께 봐요.', fin: '특징이 여러 가지면 견디는 것이 남을 수 있어요.' };
   let worst = null, wr = 0; Object.keys(SS_STAT).forEach((k) => { const s = SS_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '같은 종류 안의 차이가 다양할수록 환경이 바뀌어도 살아남는 것이 있어요.' };
@@ -734,7 +734,7 @@ function KP_Q(kind, seed) {
   return { kind: 'fin', q: '「' + a[0] + '」', sub: '주로 누가 하는 실천일까요?', opts: ['개인', '사회·국가', '국제'], ans: a[1], why: '개인, 사회·국가, 국제가 함께해야 해요.', hint: '나 혼자 할 수 있는 일인지 생각해 봐요.' };
 }
 const KPG = { gate: true, id: 'keeper', n: 8, title: '생물 지킴이', link: '8차시 보전 방법과 단원 정리',
-  how: '반 전체가 살 곳을 삼키는 회색 먹보와 싸워요. 문제를 읽고 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」 문제가 나와요. 60초 동안 풀어요.',
+  how: '반 전체가 서식지를 삼키는 회색 먹보와 싸워요. 문제를 읽고 알맞은 답을 눌러요. 맞히면 보스 체력이 줄고, 틀리면 조금 회복돼요. 체력이 거의 없어지면 「마지막 한 방」 문제가 나와요. 60초 동안 풀어요.',
   note: '기록 기준: 60초 동안 맞힌 점수예요(마지막 한 방 2점). 높을수록 위예요. 그림은 모형이에요.',
   better: 'high', fmt: (v) => v + '점',
   ph: '예) 외래종 문제인데 온실 기체 줄이기를 골랐어요. 다음에는 원인을 직접 줄이는 방법인지 볼래요.',
@@ -804,8 +804,8 @@ const KPG = { gate: true, id: 'keeper', n: 8, title: '생물 지킴이', link: '
   } };
 window.GAME_REVIEW = window.GAME_REVIEW || {};
 window.GAME_REVIEW.keeper = function () {
-  const nm = { cause: '감소 원인 가려내기', fix: '원인에 맞는 노력 고르기', unit: '단원 개념', fin: '실천의 주체' },
-    tip = { cause: '무엇이 달라져서 살기 어려워졌는지 봐요.', fix: '원인을 직접 줄이는 방법인지 따져 봐요.', unit: '틀린 내용의 차시를 다시 열어 봐요.', fin: '혼자 할 수 있는지, 법이나 나라 사이 약속이 필요한지 생각해요.' };
+  const nm = { cause: '감소 원인 구별하기', fix: '원인에 맞는 노력 고르기', unit: '단원 개념', fin: '실천의 주체' },
+    tip = { cause: '무엇이 달라져서 살기 어려워졌는지 봐요.', fix: '원인을 직접 줄이는 방법인지 확인해 봐요.', unit: '틀린 내용의 차시를 다시 열어 봐요.', fin: '혼자 할 수 있는지, 법이나 나라 사이 약속이 필요한지 생각해요.' };
   let worst = null, wr = 0; Object.keys(KP_STAT).forEach((k) => { const s = KP_STAT[k]; if (s[1] && s[1] / (s[0] + s[1]) >= wr) { wr = s[1] / (s[0] + s[1]); worst = k; } });
   return worst ? { weak: nm[worst], hint: tip[worst] } : { hint: '원인을 알면 알맞은 노력이 보여요.' };
 };
