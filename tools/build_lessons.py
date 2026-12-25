@@ -740,7 +740,7 @@ if __name__ == '__main__':
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
         html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
-                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + ('<script src="endcards.js?v=%s"></script>\n' % V if L['n'] >= 2 else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + ('<script src="endcards.js?v=%s"></script>\n' % V if L['n'] >= 2 else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n' % V + ('<script src="../../insert/quick-insert-v2.js?v=20261225i1" defer></script>\n' if L['n'] == 3 else '') + '</body>\n</html>\n')
         import solo_patch
         html = html.replace('<div class="mid mute">바람(힘)의 방향</div>', '<div class="mid mute">힘의 방향</div>')
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')
