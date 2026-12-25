@@ -296,5 +296,5 @@ if __name__=='__main__':
             (OUT/f'n{full}.html').write_text(render(full))
             g=b.new_page(viewport={'width':794,'height':1123}); g.goto((OUT/f'n{full}.html').as_uri()); g.wait_for_timeout(700)
             for i,e in enumerate(g.query_selector_all('body>svg')): e.screenshot(path=str(OUT/f'n{full}-{i+1}.png'))
-            g.pdf(path=str(OUT/f'힘 3차시 중력 손글씨 노트 {name}.pdf'),format='A4',print_background=True)
+            g.pdf(path=str(OUT/f'f3-hw-{"full" if full else "blank"}.pdf'),format='A4',print_background=True)
         b.close()

@@ -2,7 +2,7 @@
 
 수업 시간 활동지(.docx)와 별개다. 만들기: `tools/worksheets/build.sh` → `out/` (저장소에 올리지 않음).
 
-- `force-3/basic.py` 기본형(컬러, 3쪽: 문제 2쪽 + 정답·풀이)
+- `force-3/basic.py` 기본형(컬러, 학생용·교사용 각 2쪽), PDF 저장은 `basic_pdf.py`
 - `force-3/render_handwriting.py` 손글씨 노트(완성본·빈칸용, 2쪽). `pen.py` 펜 획, `pen_font.py` 글씨
 - `seal-blue-j3.svg` 각인(높이 11px)
 

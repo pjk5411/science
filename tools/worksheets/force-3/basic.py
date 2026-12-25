@@ -84,71 +84,66 @@ def fig_spring(answer):
         s+=T(x+36,end+4,lab,12,'#dc2626','start',800)
     return f'<svg viewBox="0 0 410 172">{s}</svg>'
 
-def bl(n,w=64): return f'<span class="bl" style="min-width:{w}px"><i>{n}</i></span>'
+def bl(n,w=64,v=''): return f'<span class="bl" style="min-width:{w}px"><i>{n}</i>{"<b>"+v+"</b>" if v else ""}</span>'
 def sec(n,t,sub=''): return f'<div class="sec"><b>{n}</b><h2>{t}</h2><hr><span>{sub}</span></div>'
 import base64
 SEAL='data:image/svg+xml;base64,'+base64.b64encode(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','seal-blue-j3.svg'),'rb').read()).decode()
-def foot(p): return f'<footer><span>© 2026 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 3쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px;width:auto;display:block"></footer>'
-def ox(items): return ''.join(f'<div class="ox"><em>{i}</em><p>{t}</p><u>O</u><u>X</u></div>' for i,t in enumerate(items,1))
-def lines(n): return '<div class="ln"></div>'*n
+def foot(p): return f'<footer><span>© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</span><b>{p} / 2쪽</b><img src="{SEAL}" alt="jaeverse" style="height:11px;width:auto;display:block"></footer>'
+def ox(items,ans):
+    out=''
+    for i,(t,w) in enumerate(items,1):
+        x=' class="on"' if ans else ''
+        out+=f'<div class="ox"><em>{i}</em><p>{t}{f" <span class=r>{w}</span>" if ans else ""}</p><u>O</u><u{x}>X</u></div>'
+    return out
+def lines(n,text=''):
+    return f'<div class="model" style="min-height:{n*25}px">{text}</div>' if text else '<div class="ln"></div>'*n
+def why(ans,text): return f'<p class="key">{text}</p>' if ans else ''
 
-p1=f'''<section class="page">
-<header><div><div class="tag">중1 과학 · 힘 · 복습 학습지</div><h1>중력</h1>
+def pick(ans,opts,k):
+    return '　'.join((f'<b class=r>● {o}</b>' if ans and i==k else f'○ {o}') for i,o in enumerate(opts))
+def pages(ans):
+    p1=f'''<section class="page">
+<header><div><div class="tag">중1 과학 · 힘 · {"교사용 · 정답과 풀이" if ans else "복습 학습지"}</div><h1>중력</h1>
 <p>① 중력의 뜻과 방향을 설명할 수 있다.<br>② 질량과 무게를 구별하고 지구와 달에서의 무게를 비교할 수 있다.</p></div>
 <div class="right"><div class="name">이름 <span></span></div><div class="qr">{QR}<small>시뮬레이션</small></div></div></header>
-<div class="how">혼자 공부하는 순서 : <b>먼저 내 생각 고르기 → 그리고 채우기 → 맨 뒤 3쪽에서 정답과 풀이 확인</b></div>
-{sec('1','먼저 내 생각','정답은 맨 뒤에')}
+<div class="how">혼자 공부하는 순서 : <b>{"빨간 글씨가 정답과 풀이" if ans else "먼저 내 생각 고르기 → 그리고 채우기 → 정답과 풀이로 확인"}</b></div>
+{sec('1','먼저 내 생각','')}
 <div class="three">
-<div class="card"><h4>같은 역기를 달에서 들면?</h4><span>○ 더 쉽다　○ 더 어렵다　○ 같다</span></div>
-<div class="card"><h4>같은 힘으로 제자리에서 뛰면?</h4><span>○ 더 높이　○ 더 낮게　○ 같다</span></div>
-<div class="card"><h4>달에 가면 내 질량은?</h4><span>○ 그대로　○ 줄어든다　○ 늘어난다</span></div></div>
+<div class="card"><h4>같은 역기를 달에서 들면?</h4><span>{pick(ans,['더 쉽다','더 어렵다','같다'],0)}</span></div>
+<div class="card"><h4>같은 힘으로 제자리에서 뛰면?</h4><span>{pick(ans,['더 높이','더 낮게','같다'],0)}</span>{why(ans,"달은 당기는 힘이 작아요")}</div>
+<div class="card"><h4>달에 가면 내 질량은?</h4><span>{pick(ans,['그대로','줄어든다','늘어난다'],0)}</span>{why(ans,"물질의 양은 그대로")}</div></div>
 {sec('2','사과는 어느 쪽으로 떨어질까?','직접 그리기')}
 <div class="two">
-<div class="card fig"><div class="do">✏️ 사과 <b>가~라</b>를 가만히 놓았어요. 각 사과의 <b>중심 ●에서 시작해</b> 중력의 방향을 화살표로 그려 보세요.</div>{fig_apples()}</div>
-<div class="card note"><h4>중력</h4><p>{bl(1,70)}가 물체를 당기는 힘</p><h4>중력의 방향</h4><p>지구 {bl(2,70)} 방향</p>
-<h4>내가 그린 그림을 보고</h4><p>지구 반대편에 사는 사람에게 ‘아래’는 어느 쪽일까요?</p>{lines(3)}</div></div>
+<div class="card fig"><div class="do">✏️ 사과 <b>가~라</b>를 가만히 놓았어요. 각 사과의 <b>중심 ●에서 시작해</b> 중력의 방향을 화살표로 그려 보세요.</div>{fig_apples(ans)}{why(ans,"네 화살표가 모두 지구 중심을 향해요.")}</div>
+<div class="card note"><h4>중력</h4><p>{bl(1,70,"지구" if ans else "")}가 물체를 당기는 힘</p><h4>중력의 방향</h4><p>지구 {bl(2,70,"중심" if ans else "")} 방향</p>
+<h4>내가 그린 그림을 보고</h4><p>지구 반대편에 사는 사람에게 ‘아래’는 어느 쪽일까요?</p>{lines(3,"지구 중심 쪽. 지구 반대편에서도 ‘아래’는 지구 중심을 향해요." if ans else "")}</div></div>
 {sec('3','달에 가면 무게는?','직접 그리기')}
 <div class="two">
-<div class="card fig"><div class="do">✏️ 화살표 길이는 무게를 나타내요. <b>달에서의 무게</b>를 화살표로 그려 보세요. (지구 화살표는 6칸)</div>{fig_moon()}</div>
-<div class="card note"><h4>질량</h4><p>물체의 고유한 양 · 단위 kg<br>장소가 달라져도 {bl(3,100)}</p>
-<h4>무게</h4><p>물체에 작용하는 중력의 크기 · 단위 N<br>장소에 따라 {bl(4,100)}</p>
-<h4>꼭 기억할 값</h4><p>지구에서 질량 1 kg인 물체의 무게는 약 {bl(5,50)} N<br>달에서 무게는 지구에서의 약 {bl(6,50)}</p></div></div>
+<div class="card fig"><div class="do">✏️ 화살표 길이는 무게를 나타내요. <b>달에서의 무게</b>를 화살표로 그려 보세요. (지구 화살표는 6칸)</div>{fig_moon(ans)}{why(ans,"6칸의 1/6은 1칸. 질량은 6 kg 그대로예요.")}</div>
+<div class="card note"><h4>질량</h4><p>물체의 고유한 양 · 단위 kg<br>장소가 달라져도 {bl(3,100,"변하지 않아요" if ans else "")}</p>
+<h4>무게</h4><p>물체에 작용하는 중력의 크기 · 단위 N<br>장소에 따라 {bl(4,100,"달라져요" if ans else "")}</p>
+<h4>꼭 기억할 값</h4><p>지구에서 질량 1 kg인 물체의 무게는 약 {bl(5,50,"9.8" if ans else "")} N<br>달에서 무게는 지구에서의 약 {bl(6,50,"1/6" if ans else "")}</p></div></div>
 {foot(1)}</section>'''
 
-p2=f'''<section class="page">
+    p2=f'''<section class="page">
 <div class="top">힘 · 중력 복습 <span>2쪽</span></div>
 {sec('4','저울로 재어 보면','같은 물체, 두 가지 저울')}
 <div class="two eq">
 <div class="card fig"><h4>양팔저울 · <em class="k">질량</em>을 재요</h4>{fig_balance()}<p class="why"><b>왜?</b> 달에서는 물체와 분동에 작용하는 중력이 똑같은 비율로 작아져서 그대로 수평이에요.</p></div>
-<div class="card fig"><h4>용수철저울 · <em class="k">무게</em>를 재요</h4>{fig_spring(False)}<p class="why"><b>왜?</b> 물체에 작용하는 중력이 클수록 용수철이 더 많이 늘어나요.</p></div></div>
+<div class="card fig"><h4>용수철저울 · <em class="k">무게</em>를 재요</h4>{fig_spring(ans)}<p class="why"><b>왜?</b> 물체에 작용하는 중력이 클수록 용수철이 더 많이 늘어나요.</p></div></div>
 {sec('5','계산 따라 하기','')}
 <div class="three">
 <div class="card ex"><h4>보기 · 지구에서 2 kg</h4><p>무게 = 2 × 9.8 = 19.6 N</p><p>달에서는 19.6 N의 1/6<br>→ 약 3.3 N</p></div>
-<div class="card"><h4>지구에서 3 kg인 물체</h4><p>3 × 9.8 = {bl(7,60)} N</p><p>달에 가져가면<br>약 {bl(8,60)} N</p></div>
-<div class="card"><h4>60 kg인 사람이 달에 가면</h4><p>질량 {bl(9,60)} kg</p><p>무게 약 {bl(10,60)} N</p></div></div>
+<div class="card"><h4>지구에서 3 kg인 물체</h4><p>3 × 9.8 = {bl(7,60,"29.4" if ans else "")} N</p><p>달에 가져가면<br>약 {bl(8,60,"4.9" if ans else "")} N</p></div>
+<div class="card"><h4>60 kg인 사람이 달에 가면</h4><p>질량 {bl(9,60,"60" if ans else "")} kg</p><p>무게 약 {bl(10,60,"98" if ans else "")} N</p></div></div>
 {sec('6','문제로 확인하기','')}
-<div class="card"><h4>지구에서 질량이 12 kg인 물체를 달에 가져가면?</h4><div class="opt"><span>① 질량 2 kg, 무게 약 19.6 N</span><span>② 질량 12 kg, 무게 약 19.6 N</span><span>③ 질량 12 kg, 무게 117.6 N</span><span>④ 질량 2 kg, 무게 117.6 N</span></div></div>
-<div class="card">{ox(['중력의 방향은 어디에서나 종이의 아래쪽이다.','질량의 단위는 N이다.','달에서는 물체에 중력이 작용하지 않는다.'])}</div>
-<div class="card"><h4>서술　지구에서보다 달에서 역기를 들기 쉬운 까닭을 <u class="w">무게</u>와 <u class="w">중력</u>이라는 말을 써서 설명해 보세요.</h4>{lines(6)}</div>
+<div class="card"><h4>지구에서 질량이 12 kg인 물체를 달에 가져가면?</h4><div class="opt"><span>① 질량 2 kg, 무게 약 19.6 N</span><span class="{"hit" if ans else ""}">② 질량 12 kg, 무게 약 19.6 N</span><span>③ 질량 12 kg, 무게 117.6 N</span><span>④ 질량 2 kg, 무게 117.6 N</span></div>{why(ans,"질량은 그대로, 무게는 12 × 9.8 = 117.6 N의 1/6 → 약 19.6 N")}</div>
+<div class="card">{ox([('중력의 방향은 어디에서나 종이의 아래쪽이다.','지구 중심 쪽'),('질량의 단위는 N이다.','질량은 kg, 무게가 N'),('달에서는 물체에 중력이 작용하지 않는다.','작을 뿐, 작용해요')],ans)}</div>
+<div class="card"><h4>서술　지구에서보다 달에서 역기를 들기 쉬운 까닭을 <u class="w">무게</u>와 <u class="w">중력</u>이라는 말을 써서 설명해 보세요.</h4>{lines(6,"(예시) 달의 중력은 지구의 약 1/6이어서 같은 역기라도 무게가 약 1/6로 작아지기 때문이다. 역기의 질량은 변하지 않는다." if ans else "")}</div>
 {sec('7','스스로 점검','할 수 있으면 ✔')}
 <div class="card chk"><p>□ 지구 어느 곳에서든 중력의 방향을 그릴 수 있다.</p><p>□ 질량과 무게의 차이를 친구에게 설명할 수 있다.</p><p>□ 질량을 보고 지구와 달에서의 무게를 구할 수 있다.</p></div>
 {foot(2)}</section>'''
-
-def A(n,v): return f'<span class="a"><i>{n}</i>{v}</span>'
-p3=f'''<section class="page ans">
-<div class="top">정답과 풀이 <span>다 풀고 나서 보기</span></div>
-{sec('1','먼저 내 생각','')}
-<div class="card"><p><b>더 쉽다 · 더 높이 · 그대로</b></p><p>달에서는 당기는 힘이 작아서 역기는 쉽게 들리고 몸은 더 높이 올라가요. 물체를 이루는 물질의 양은 그대로이므로 질량은 변하지 않아요.</p></div>
-<div class="two"><div>{sec('2','사과 화살표','')}<div class="card fig">{fig_apples(True)}<p>네 화살표가 모두 <b>지구 중심</b>을 향해요. 그래서 지구 반대편 사람에게도 ‘아래’는 지구 중심 쪽이에요. 사과가 우주로 떨어지지 않아요.</p></div></div>
-<div>{sec('3','달에서의 화살표','')}<div class="card fig">{fig_moon(True)}<p>6칸의 1/6은 <b>1칸</b>이에요. 질량은 6 kg 그대로이고 무게만 작아져요.</p><p class="why"><b>왜 작을까?</b> 달은 지구보다 질량이 훨씬 작아서, 달 표면에서 물체를 당기는 힘도 약해요.</p></div></div></div>
-{sec('✎','빈칸','')}
-<div class="card grid">{A(1,'지구')}{A(2,'중심')}{A(3,'변하지 않아요')}{A(4,'달라져요')}{A(5,'9.8')}{A(6,'1/6')}{A(7,'29.4')}{A(8,'4.9')}{A(9,'60')}{A(10,'98')}</div>
-<div class="card"><p><b>4. 달에서 용수철저울 눈금</b> : 약 9.8 N</p><p><b>5. 풀이</b> : 29.4 N × 1/6 = 약 4.9 N　/　60 × 9.8 = 588 N, 588 N × 1/6 = 약 98 N (질량은 60 kg 그대로)</p></div>
-{sec('6','문제','')}
-<div class="card"><p><b>선택형 ②</b> : 질량은 12 kg 그대로, 무게는 12 × 9.8 = 117.6 N의 1/6인 약 19.6 N</p>
-<p><b>O·X  1번 X</b> : 지구 중심 쪽이에요.　<b>2번 X</b> : 질량은 kg, 무게가 N이에요.　<b>3번 X</b> : 지구보다 작을 뿐 중력은 작용해요.</p>
-<p><b>서술 (예시)</b> : 달의 중력은 지구의 약 1/6이어서 같은 역기라도 무게가 약 1/6로 작아지기 때문이다. 역기의 질량은 변하지 않는다.</p></div>
-{foot(3)}</section>'''
+    return p1+p2
 
 css='''@font-face{font-family:P;src:url(../.cache/PretendardVariable.woff2);font-weight:100 900}
 @page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}
@@ -164,7 +159,7 @@ header{display:flex;justify-content:space-between;background:#eff6ff;border-left
 .card{border:1.2px solid #dbe3ef;border-radius:11px;padding:8px 11px;font-size:12.5px;line-height:1.55}
 h4{font-size:13px;font-weight:800;margin-bottom:3px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .two{display:grid;grid-template-columns:1.28fr 1fr;gap:7px}.two.eq{grid-template-columns:1fr 1fr}
-.fig svg{width:100%;display:block;font-family:P}.do{background:#eff6ff;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.5}
+.fig svg{width:100%;display:block;font-family:P}.two:not(.eq) .fig>svg[viewBox='20 -8 290 262']{width:86%;margin:0 auto}.do{background:#eff6ff;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.5}
 .note h4{color:#1d4ed8;margin-top:7px}.note h4:first-child{margin-top:0}.note p{line-height:1.9}
 .bl{display:inline-block;border:1.4px solid #93c5fd;border-bottom:2px solid #2563eb;border-radius:5px;height:23px;vertical-align:middle;position:relative;margin:0 3px}
 .bl i{position:absolute;left:3px;top:0;font-size:9px;font-style:normal;font-weight:800;color:#2563eb;line-height:12px}
@@ -175,7 +170,9 @@ em.k{font-style:normal;color:#2563eb}.why{font-size:11.5px;background:#f8fafc;bo
 .ox u{text-decoration:none;border:1.2px solid #cbd5e1;border-radius:6px;width:24px;height:21px;text-align:center;line-height:20px;font-weight:800;color:#64748b}
 u.w{text-decoration:none;color:#2563eb}.chk p{line-height:2}
 .ans .two{grid-template-columns:1fr 1.15fr;align-items:stretch}.ans .two>div{display:flex;flex-direction:column;gap:7px}.ans .two .card{flex:1}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.a{font-weight:800}.a i{display:inline-block;font-style:normal;font-size:10px;color:#2563eb;margin-right:6px}
+.bl{text-align:center}.bl b{display:block;color:#dc2626;font-size:12.5px;line-height:22px;padding:0 8px 0 14px}.r{color:#dc2626;font-weight:800}.key{color:#dc2626;font-weight:700;font-size:11.5px;margin-top:3px}.model{color:#dc2626;font-weight:700;line-height:1.7;margin-top:4px}.ox u.on{background:#dc2626;color:#fff;border-color:#dc2626}.opt .hit{color:#dc2626;font-weight:800}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.a{font-weight:800}.a i{display:inline-block;font-style:normal;font-size:10px;color:#2563eb;margin-right:6px}
 footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dbe3ef;padding-top:5px;font-size:9.5px;color:#64748b}
 @media screen{body{background:#e8eef6}.page{background:#fff;margin:10px auto}}'''
-(__import__('pathlib').Path(__file__).resolve().parent.parent/'out'/'basic.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{css}</style>{p1}{p2}{p3}')
+OUT=__import__('pathlib').Path(__file__).resolve().parent.parent/'out'
+for ans,name in [(0,'basic'),(1,'basic-teacher')]:
+    (OUT/f'f3-{name}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{css}</style>{pages(ans)}')

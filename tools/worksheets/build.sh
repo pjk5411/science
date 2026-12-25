@@ -1,5 +1,5 @@
 #!/bin/sh
-# 사용법: tools/worksheets/build.sh   → tools/worksheets/out/ 에 PDF 3개
+# 사용법: tools/worksheets/build.sh   → tools/worksheets/out/ 에 만들고 insert/notes/ 에 올림
 # 필요: python3 (playwright, segno, fonttools, brotli), npm
 set -e
 cd "$(dirname "$0")"
@@ -20,3 +20,4 @@ python3 publish.py 2 "힘의 평형"
 python3 force-3/basic.py
 python3 force-3/basic_pdf.py
 (cd force-3 && python3 render_handwriting.py)
+python3 publish.py 3 "중력"
