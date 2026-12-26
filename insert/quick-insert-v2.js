@@ -994,16 +994,21 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     state: { '1': '증발', '2': '확산', '3': '세 가지 상태', '4': '상태 변화의 종류', '5': '질량과 부피', '6': '열 흡수', '7': '열 방출', '8': '열의 이용과 단원 정리' },
     life: { '1': '세포 관찰', '2': '세포의 구조와 기능', '3': '생물의 구성 단계', '4': '변이와 생물다양성', '5': '생물 분류와 종', '6': '생물의 5계', '7': '생물다양성 보전의 필요성', '8': '생물다양성 보전 방법과 단원 정리' },
     solar: { '1': '태양계 구성 천체', '2': '행성 관측과 행성 분류', '3': '태양의 표면과 대기', '4': '태양의 활동이 지구에 미치는 영향', '5': '지구의 자전과 천체의 일주 운동', '6': '지구의 공전과 별자리의 변화', '7': '달의 위상 변화', '8': '일식과 월식', '9': '천체 망원경 관측' },
-    gas: { '1': '기체의 압력', '2': '기체의 압력과 부피 (탐구)', '3': '보일 법칙', '4': '생활 속 압력과 부피', '5': '오줌싸개 인형의 비밀', '6': '기체의 온도와 부피 (탐구)', '7': '샤를 법칙', '8': '생활 속 온도와 부피' }
+    gas: { '1': '기체의 압력', '2': '기체의 압력과 부피 (탐구)', '3': '보일 법칙', '4': '생활 속 압력과 부피', '5': '오줌싸개 인형의 비밀', '6': '기체의 온도와 부피 (탐구)', '7': '샤를 법칙', '8': '생활 속 온도와 부피' },
+    property: { '1': '물질의 특성과 밀도', '2': '용해와 용해도', '3': '기체의 용해도', '4': '녹는점과 끓는점', '5': '순물질과 혼합물', '6': '밀도·용해도 차를 이용한 분리', '7': '끓는점·녹는점 차를 이용한 분리', '8': '혼합물 분리 실험 설계와 단원 정리' },
+    crust: { '1': '지구계와 지권의 층상 구조', '2': '광물의 특성', '3': '화성암', '4': '퇴적암', '5': '변성암과 암석의 쓰임', '6': '암석의 순환', '7': '풍화와 토양', '8': '대륙의 옛 모습', '9': '흔들리는 땅의 지도' }
   };
-  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질' };
+  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질', property: '물질의 특성', crust: '지권의 변화' };
+  var A4_GRADE = { property: '중2', crust: '중2' };
   /* gas 차시는 파일 이름이 lessonN.html 이 아니라 gasN.html 이다 */
   var A4_M = location.pathname.match(/\/g1\/(force|heat|state|life|solar)\/lesson(\d+)(\.html)?$/);
   if (!A4_M) { var A4_GM = location.pathname.match(/\/g1\/gas\/gas(\d+)(\.html)?$/); if (A4_GM) A4_M = [A4_GM[0], 'gas', A4_GM[1]]; }
+  /* 중2 차시는 g2/<단원>/lessonN.html 이다 (property 1~8 · crust 1~9) */
+  if (!A4_M) { var A4_G2 = location.pathname.match(/\/g2\/(property|crust)\/lesson(\d+)(\.html)?$/); if (A4_G2) A4_M = [A4_G2[0], A4_G2[1], A4_G2[2]]; }
   var A4_UNIT = (A4_M && A4_LESSONS[A4_M[1]] && A4_LESSONS[A4_M[1]][A4_M[2]]) ? A4_M[1] : '';
   var A4_N = A4_UNIT ? A4_M[2] : '';
   var HAS_A4 = !!A4_N;
-  var A4_LABEL = '중1 과학 ' + (A4_UNIT ? A4_UNIT_NAME[A4_UNIT] : '') + ' ' + A4_N + '차시 「' + (A4_UNIT ? A4_LESSONS[A4_UNIT][A4_N] : '') + '」';
+  var A4_LABEL = (A4_GRADE[A4_UNIT] || '중1') + ' 과학 ' + (A4_UNIT ? A4_UNIT_NAME[A4_UNIT] : '') + ' ' + A4_N + '차시 「' + (A4_UNIT ? A4_LESSONS[A4_UNIT][A4_N] : '') + '」';
   function injectToolsMenu() {
     var tools = document.getElementById('tools');
     if (!tools || tools.querySelector('.qi-tools-extra')) return;
