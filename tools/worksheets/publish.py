@@ -11,3 +11,5 @@ for key,name in [('basic','기본형 학생용'),('basic-teacher','기본형 교
     pages=sorted(D.glob(f'{key}-[0-9].jpg'))
     imgs=''.join(f'<img src="{p.name}" alt="{name} {i}쪽">' for i,p in enumerate(pages,1))
     (D/f'{key}.html').write_text(f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>힘 {n}차시 {title} {name}</title><style>{CSS}</style><a href="{key}.pdf" target="_blank" rel="noopener">PDF 열기 · 인쇄</a>{imgs}\n',encoding='utf-8')
+# 인쇄용 보정(직인 크기·회색 글씨·쪽 아래 저작권 줄과 슬로건). 쪽 그림도 함께 다시 만든다.
+subprocess.run([sys.executable,str(H/'printfix.py'),str(D)],check=True)
