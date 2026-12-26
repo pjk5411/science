@@ -6,7 +6,7 @@
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
 import './bigtext.js?v=20261225r10';
 import './feedback.js?v=20261210d';
-import './ui-fix.js?v=20261211t3';
+import './ui-fix.js?v=20261227a';
 import './ink.js?v=20261211t3';
 import './endfx.js?v=20261211s8';
 import {
@@ -51,6 +51,56 @@ function fitHeadToPush(sc, pb) {
   };
   run();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+}
+// 화면 크기에 따라 글자가 커지면 단추가 내용을 가릴 수 있다 → 장면이 열리거나 바뀔 때 다시 재서 비켜 놓는다
+function watchPush(sc, pb) {
+  let timer = 0;
+  const place = () => {
+    if (!sc.classList.contains('active') || !pb.offsetWidth) return;
+    const box = sc.getBoundingClientRect(), k = box.width / 1920;
+    if (!k) return;
+    const rel = (r) => ({ l: (r.left - box.left) / k, t: (r.top - box.top) / k, r: (r.right - box.left) / k, b: (r.bottom - box.top) / k });
+    const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    if (!pb.classList.contains('low')) {
+      // 위쪽 단추: 제목이 단추 밑으로 들어가면 제목 글자를 줄인다
+      const h1 = sc.querySelector('.head h1');
+      if (!h1) return;
+      const range = document.createRange();
+      range.selectNodeContents(h1);
+      for (let n = 0; n < 12; n++) {
+        const p = rel(pb.getBoundingClientRect());
+        if (!Array.from(range.getClientRects()).some((r) => area(rel(r), p) > 60)) break;
+        h1.style.fontSize = parseFloat(getComputedStyle(h1).fontSize) * 0.94 + 'px';
+      }
+      return;
+    }
+    // 아래쪽 단추: 글·그림·단추를 가장 덜 가리는 자리를 고른다
+    const items = [];
+    sc.querySelectorAll('*').forEach((el) => {
+      if (pb.contains(el) || el === pb) return;
+      const text = Array.from(el.childNodes).some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!text && !/^(BUTTON|INPUT|CANVAS|IMG|SVG)$/i.test(el.tagName) && !el.classList.contains('card')) return;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+      const r = rel(el.getBoundingClientRect());
+      if ((r.r - r.l) * (r.b - r.t) > 1920 * 1080 * 0.3) return;
+      items.push(r);
+    });
+    let best = null;
+    for (const right of [420, 650, 900, 1150, 1360, 120]) {
+      pb.style.right = right + 'px';
+      const p = rel(pb.getBoundingClientRect());
+      let cost = items.reduce((sum, r) => sum + area(p, r), 0);
+      if (right === 120) cost += 4000; // 쪽수·도구 단추 자리
+      if (!best || cost < best.cost) best = { right, cost };
+      if (!cost) break;
+    }
+    pb.style.right = best.right + 'px';
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(place, 250); };
+  new MutationObserver(later).observe(sc, { attributes: true, attributeFilter: ['class'], subtree: true });
+  window.addEventListener('resize', later);
+  later();
 }
 const TRY_SEL = 'input[type=range], button:not(.ansbtn), .rvc, svg [data-p], svg [data-i], [data-mv], [data-pick]';
 const tryId = (i) => 'scene-' + i;
@@ -111,7 +161,9 @@ css.textContent = `
 #lvFind .r.sel,#lvFind .r:hover{background:rgba(41,151,255,.25)}
 .pushbox{position:absolute;right:120px;top:150px;z-index:4;display:none;gap:12px;align-items:center}
 .pushbox.withans{right:420px}
-.pushbox.low{top:968px}
+#sc-end .pushbox:not(.low){top:126px}
+.pushbox.low{top:968px;right:420px}
+.pushbox.low .pbmenu{top:auto;bottom:76px}
 .lvb{display:none}
 body.live .lvb.on{display:block}
 .board{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(255,214,10,.14);border-radius:18px;padding:16px 24px;font-size:28px}
@@ -226,6 +278,7 @@ function init() {
     if (clash) pb.classList.add('low');
     sc.appendChild(pb);
     fitHeadToPush(sc, pb);
+    watchPush(sc, pb);
     $('.pb-send', pb).addEventListener('click', (e) => {
       e.stopPropagation(); e.target.blur();
       const cur = sess && sess.push && sess.push.id;
@@ -659,5 +712,5 @@ if (!STU) {   /* 수업 끼워넣기 (교사 화면만, 모든 차시) */
   document.head.appendChild(qi);
 }
 
-import('./gamefx.js?v=20261227a').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
+import('./gamefx.js?v=20261227b').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
 import('./bossnet.js?v=20261218a').catch(() => {});   /* 반 협동 보스전: 학생 태블릿 게임 ↔ 학생 앱 연결 (solo 일 때만 동작) */

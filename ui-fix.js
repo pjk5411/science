@@ -21,6 +21,8 @@
     'color:#fff;font:inherit;font-size:17px;font-weight:600;line-height:44px;z-index:31;opacity:.85;cursor:pointer;white-space:nowrap}' +
     '#pg:hover,#pg:active,#pg.on{opacity:1;background:rgba(60,60,64,.95)}' +
     '.solo #pg{display:none!important}' +
+    /* 옆으로 긴 폰 화면: 쪽수·도구 단추를 화면 오른쪽 여백에 세워 수업 내용을 가리지 않는다 */
+    '@media (min-aspect-ratio:21/10) and (max-height:520px){#pg{right:4px;bottom:80px;padding:0 7px;font-size:13px}#toolbtn{right:8px!important}}' +
     '#tools{max-height:calc(100vh - 100px);overflow-y:auto;-webkit-overflow-scrolling:touch}' +
     /* 도구 메뉴: 낮은 화면은 2열 + 스크롤 */
     '#tools .note{font-size:12px;line-height:1.4;color:#a1a1a6;padding:0 6px 2px}' +

@@ -31,6 +31,8 @@
     '.gm.gfull .gwrap{position:relative;flex:none;margin:0 auto}.gm.gfull.grow .gwrap{margin:0}' +
     '.gm.gfull .gst{position:absolute;left:0;top:0;transform-origin:0 0;width:' + SW + 'px;height:' + SH + 'px}' +
     '.gm.gfull .gside{flex:1;min-width:0;min-height:0;max-height:none;overflow:auto;gap:10px 18px;padding:2px 4px}' +
+    /* 옆으로 놓일 때 조작 칸 높이를 화면에 맞춰야 손가락으로 내릴 수 있다 */
+    '.gm.gfull.grow .gside{align-self:stretch;height:auto!important;min-height:0!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
     '.gm.gfull:not(.grow) .gside{flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:center}' +
     '.gm.gfull:not(.grow) .ghow,.gm.gfull:not(.grow) .gnote{flex:1 1 100%}' +
     '.gm.gfull:not(.grow) .gctl{flex:1 1 auto}.gm.gfull:not(.grow) .gmsg{flex:1 1 220px}' +
@@ -38,6 +40,7 @@
     '.gm.gfull .gside,.gm.gfull .gside *{font-size:22px!important}.gm.gfull .gside .gnote{font-size:20px!important}' +
     '.gm.gfull .gb{min-height:56px!important;padding:8px 22px!important;font-size:22px!important}' +
     '.gm.gfull .gside .val{font-size:28px!important}.gm.gfull .gside textarea{font-size:22px!important;min-height:96px}' +
+    '@media (max-height:520px){.gm.gfull .gside,.gm.gfull .gside *{font-size:17px!important}.gm.gfull .gside .gnote{font-size:15px!important}.gm.gfull .gb{min-height:44px!important;padding:6px 14px!important;font-size:17px!important}.gm.gfull .gside .val{font-size:21px!important}}' +
     '.gm.gfull .gres:not(:empty){position:fixed;left:50%;top:max(10px,4vh);transform:translateX(-50%);width:min(800px,94vw);max-height:92vh;overflow:auto;z-index:9100;background:#1c1c1f;border:2px solid #3a3a3f;border-radius:22px;padding:20px 24px;box-shadow:0 0 0 200vmax rgba(0,0,0,.74)}' +
     '.gm.gfull .gres .gcard{display:grid;gap:10px;margin:10px 0 12px}' +
     '.gm.gfull .gres .gcard>div{background:#2a2a2e;border-radius:14px;padding:10px 14px;line-height:1.4}' +
