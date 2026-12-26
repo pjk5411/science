@@ -1008,6 +1008,9 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
   var A4_UNIT = (A4_M && A4_LESSONS[A4_M[1]] && A4_LESSONS[A4_M[1]][A4_M[2]]) ? A4_M[1] : '';
   var A4_N = A4_UNIT ? A4_M[2] : '';
   var HAS_A4 = !!A4_N;
+  /* A4 학습지는 학년별 저장소에 있다: science-notes-g1 · g2 · g3 (2026-12-26) */
+  var A4_REPO = { '중2': 'g2', '중3': 'g3' }[A4_GRADE[A4_UNIT]] || 'g1';
+  A4_BASE = new URL('../../science-notes-' + A4_REPO + '/notes/', SCRIPT_URL).href;
   var A4_LABEL = (A4_GRADE[A4_UNIT] || '중1') + ' 과학 ' + (A4_UNIT ? A4_UNIT_NAME[A4_UNIT] : '') + ' ' + A4_N + '차시 「' + (A4_UNIT ? A4_LESSONS[A4_UNIT][A4_N] : '') + '」';
   function injectToolsMenu() {
     var tools = document.getElementById('tools');

@@ -1,7 +1,9 @@
-"""out/ 의 PDF를 insert/notes/force-N/ 에 PDF·쪽 그림·보기 화면으로 올린다. 사용: python3 publish.py 1 "힘의 표현" """
+"""out/ 의 PDF를 ../science-notes-g1/notes/force-N/ 에 PDF·쪽 그림·보기 화면으로 올린다. 사용: python3 publish.py 1 "힘의 표현" """
 import sys, shutil, subprocess, pathlib
 H=pathlib.Path(__file__).resolve().parent; n,title=sys.argv[1],sys.argv[2]
-D=H.parent.parent/'insert'/'notes'/f'force-{n}'; D.mkdir(parents=True,exist_ok=True)
+R=H.parent.parent.parent/'science-notes-g1'   # 학년별 학습지 저장소를 science 옆에 받아 둔다
+if not (R/'.git').is_dir(): sys.exit(f'{R} 가 없습니다. science-notes-g1 저장소를 먼저 받으세요.')
+D=R/'notes'/f'force-{n}'; D.mkdir(parents=True,exist_ok=True)
 CSS='body{margin:0;background:#2a2a2e;font-family:system-ui,sans-serif;text-align:center}a{display:inline-block;margin:12px;padding:12px 22px;border-radius:12px;background:#2997ff;color:#00131f;font-weight:800;text-decoration:none}img{display:block;width:min(900px,96%);margin:0 auto 14px;background:#fff}'
 for key,name in [('basic','기본형 학생용'),('basic-teacher','기본형 교사용'),('hw-blank','손글씨 빈칸용'),('hw-full','손글씨 완성본')]:
     shutil.copy(H/'out'/f'f{n}-{key}.pdf',D/f'{key}.pdf')
