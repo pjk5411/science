@@ -659,5 +659,5 @@ if (!STU) {   /* 수업 끼워넣기 (교사 화면만, 모든 차시) */
   document.head.appendChild(qi);
 }
 
-import('./gamefx.js?v=20261217e').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
+import('./gamefx.js?v=20261227a').catch(() => {});   /* 학생 태블릿 게임 큰 화면 (solo 일 때만 동작) */
 import('./bossnet.js?v=20261218a').catch(() => {});   /* 반 협동 보스전: 학생 태블릿 게임 ↔ 학생 앱 연결 (solo 일 때만 동작) */

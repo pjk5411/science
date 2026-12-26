@@ -10,7 +10,10 @@
   if (!/[?&]solo=1/.test(location.search)) return;
   let tries = 0;
   (function wait() {   /* 게임 판은 장면이 만들어진 뒤에 생기므로 잠시 기다린다 */
-    const r = document.querySelector('.gm[data-game]');
+    /* 학생에게 보낸 장면이 게임 장면일 때만 판을 꺼낸다. 문서 전체에서 찾으면 실험 장면을 보내도 게임판이 화면을 덮는다(2026-12-26). */
+    const sc = document.querySelector('.scene.active');
+    if (sc && !sc.querySelector('[data-game]')) return;
+    const r = sc && sc.querySelector('.gm[data-game]');
     if (r && r.querySelector('.gst') && r.querySelector('.gside')) return go(r);
     if (++tries < 80) setTimeout(wait, 150);
   })();
