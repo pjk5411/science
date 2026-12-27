@@ -996,15 +996,17 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     solar: { '1': '태양계 구성 천체', '2': '행성 관측과 행성 분류', '3': '태양의 표면과 대기', '4': '태양의 활동이 지구에 미치는 영향', '5': '지구의 자전과 천체의 일주 운동', '6': '지구의 공전과 별자리의 변화', '7': '달의 위상 변화', '8': '일식과 월식', '9': '천체 망원경 관측' },
     gas: { '1': '기체의 압력', '2': '기체의 압력과 부피 (탐구)', '3': '보일 법칙', '4': '생활 속 압력과 부피', '5': '오줌싸개 인형의 비밀', '6': '기체의 온도와 부피 (탐구)', '7': '샤를 법칙', '8': '생활 속 온도와 부피' },
     property: { '1': '물질의 특성과 밀도', '2': '용해와 용해도', '3': '기체의 용해도', '4': '녹는점과 끓는점', '5': '순물질과 혼합물', '6': '밀도·용해도 차를 이용한 분리', '7': '끓는점·녹는점 차를 이용한 분리', '8': '혼합물 분리 실험 설계와 단원 정리' },
-    crust: { '1': '지구계와 지권의 층상 구조', '2': '광물의 특성', '3': '화성암', '4': '퇴적암', '5': '변성암과 암석의 쓰임', '6': '암석의 순환', '7': '풍화와 토양', '8': '대륙의 옛 모습', '9': '흔들리는 땅의 지도' }
+    crust: { '1': '지구계와 지권의 층상 구조', '2': '광물의 특성', '3': '화성암', '4': '퇴적암', '5': '변성암과 암석의 쓰임', '6': '암석의 순환', '7': '풍화와 토양', '8': '대륙의 옛 모습', '9': '흔들리는 땅의 지도' },
+    element: { '1': '물질을 이루는 성분', '2': '원소를 나타내는 약속', '3': '물질을 기호로 나타내기', '4': '원자의 구조', '5': '원소를 배치한 표', '6': '닮은 원소 찾기', '7': '입자와 전하', '8': '이온의 이동' },
+    electricity: { '1': '마찰 전기', '2': '정전기 유도', '3': '전류와 전압', '4': '전류, 전압, 저항 사이의 관계', '5': '옴의 법칙과 도체·부도체·반도체', '6': '저항의 직렬연결과 병렬연결', '7': '전기 에너지의 전환과 소비 전력', '8': '전류가 흐르는 코일 주위의 자기장', '9': '자기장 속에서 전류가 흐르는 코일이 받는 힘', '10': '전동기의 원리와 생활 속 활용' }
   };
-  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질', property: '물질의 특성', crust: '지권의 변화' };
-  var A4_GRADE = { property: '중2', crust: '중2' };
+  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질', property: '물질의 특성', crust: '지권의 변화', element: '물질의 구성', electricity: '전기와 자기' };
+  var A4_GRADE = { property: '중2', crust: '중2', element: '중2', electricity: '중2' };
   /* gas 차시는 파일 이름이 lessonN.html 이 아니라 gasN.html 이다 */
   var A4_M = location.pathname.match(/\/g1\/(force|heat|state|life|solar)\/lesson(\d+)(\.html)?$/);
   if (!A4_M) { var A4_GM = location.pathname.match(/\/g1\/gas\/gas(\d+)(\.html)?$/); if (A4_GM) A4_M = [A4_GM[0], 'gas', A4_GM[1]]; }
-  /* 중2 차시는 g2/<단원>/lessonN.html 이다 (property 1~8 · crust 1~9) */
-  if (!A4_M) { var A4_G2 = location.pathname.match(/\/g2\/(property|crust)\/lesson(\d+)(\.html)?$/); if (A4_G2) A4_M = [A4_G2[0], A4_G2[1], A4_G2[2]]; }
+  /* 중2 차시는 g2/<단원>/lessonN.html 이다 (property 1~8 · crust 1~9 · element 1~8 · electricity 1~10) */
+  if (!A4_M) { var A4_G2 = location.pathname.match(/\/g2\/(property|crust|element|electricity)\/lesson(\d+)(\.html)?$/); if (A4_G2) A4_M = [A4_G2[0], A4_G2[1], A4_G2[2]]; }
   var A4_UNIT = (A4_M && A4_LESSONS[A4_M[1]] && A4_LESSONS[A4_M[1]][A4_M[2]]) ? A4_M[1] : '';
   var A4_N = A4_UNIT ? A4_M[2] : '';
   var HAS_A4 = !!A4_N;
