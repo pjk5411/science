@@ -1,5 +1,5 @@
 import segno, math, io
-qr=segno.make('https://pjk5411.github.io/science/g1/force/lesson3.html?s=1&solo=1',error='m')
+qr=segno.make('https://jaeverse.com/g1/force/lesson3.html?s=1&solo=1',error='m')
 b=io.BytesIO(); qr.save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 BLUE='#2563eb'; INK='#0f172a'
 

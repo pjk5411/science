@@ -4,7 +4,7 @@ H=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(H.parent/'force-1'))
 from basic import css,SEAL,arrow,T,dot,svg,bl,sec,why,RED,BLUE,INK
 css+='.bl b{line-height:1.25!important}.opt4{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.opt4 .card{padding:6px 9px}.opt4 svg{width:100%;display:block}.ans-line{font-size:12.5px;font-weight:700}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri svg{width:100%;display:block}'
-b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson2.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
+b=io.BytesIO(); segno.make('https://jaeverse.com/g1/force/lesson2.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 U=15  # 1 N = 15 px
 def crate(x,y,w=54,h=36): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#fde7c0" stroke="#92400e" stroke-width="1.6"/>'
 def pull(cx,cy,forces):

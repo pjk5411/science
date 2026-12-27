@@ -10,7 +10,7 @@ css+='''
 .h{display:flex;gap:7px}.h>div{flex:1}.q{margin-bottom:3px}.opt span{font-size:12px}
 .ln.a{height:auto;min-height:23px;color:#dc2626;font-weight:700;font-size:12px;line-height:23px}
 svg text{font-family:P}'''
-b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson1.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
+b=io.BytesIO(); segno.make('https://jaeverse.com/g1/force/lesson1.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 SEAL='data:image/svg+xml;base64,'+base64.b64encode((H.parent/'seal-blue-j3.svg').read_bytes()).decode()
 RED='#dc2626'; BLUE='#2563eb'; GRN='#15803d'; GOLD='#a16207'; INK='#0f172a'
 def arrow(x1,y1,x2,y2,c=RED,w=2.6):

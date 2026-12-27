@@ -4,7 +4,7 @@ H=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(H.parent/'force-1'))
 from basic import css,SEAL,arrow,T,dot,svg,bl,sec,why,RED,BLUE,INK
 css+='.bl b{line-height:1.25!important;display:block;padding:0 6px 0 15px}table.t{width:100%;border-collapse:collapse;font-size:12.5px;text-align:center}.t td,.t th{border:1px solid #cbd5e1;padding:4px 2px;height:27px}.t th{background:#eff6ff}.opt4{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.opt4 .card{padding:6px 9px}.opt4 svg{width:100%;display:block}.ans-line{font-size:12.5px;font-weight:700}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri svg{width:100%;display:block}.mo{width:100%;border-collapse:collapse;font-size:12px}.mo td{padding:1px 4px}.mo .res td{border-bottom:1px solid #e2e8f0;font-weight:800;text-align:right;padding-bottom:3px}.un td{text-align:left;padding:3px 8px;height:25px}.un th{width:64px}.last p{font-size:12.5px;font-weight:700;line-height:1.9}'
-b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson8.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
+b=io.BytesIO(); segno.make('https://jaeverse.com/g1/force/lesson8.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 GRN='#15803d'
 def fill(ans,v): return f'<b class="r">{v}</b>' if ans else '　　　'
 def spring(x1,y1,x2,y2,n=9,r=7,c='#475569'):

@@ -1,7 +1,7 @@
 # 중1 과학 수업 화면 (science)
 
 2022 개정 교육과정 중학교 1학년 과학 수업용 인터랙티브 강의 화면 모음입니다.
-https://pjk5411.github.io/science/
+https://jaeverse.com/
 
 ## 폴더 구조
 

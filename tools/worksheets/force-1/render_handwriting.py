@@ -7,7 +7,7 @@ import render_handwriting as K
 from render_handwriting import P,ell,hatch,rect,marker,arrow,T,B,seg,head,sticky,page_bg,foot,Blanks,box,W,width,pen,R,PEN,BLU,RED,GRY,YL,MT,PK,SK
 GRN='#1f7a44'; GOLD='#9a6a08'
 def qr(x,y,sz):
-    q=segno.make('https://pjk5411.github.io/science/g1/force/lesson1.html?s=1&solo=1',error='m'); b=io.BytesIO()
+    q=segno.make('https://jaeverse.com/g1/force/lesson1.html?s=1&solo=1',error='m'); b=io.BytesIO()
     q.save(b,kind='svg',xmldecl=False,border=0,dark=PEN,scale=1)
     return f'<image href="data:image/svg+xml;base64,{base64.b64encode(b.getvalue()).decode()}" x="{x}" y="{y}" width="{sz}" height="{sz}"/>'+rect(x-6,y-6,sz+12,sz+12,PEN,1.5)
 def dot(x,y,r=3.5): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#111"/>'

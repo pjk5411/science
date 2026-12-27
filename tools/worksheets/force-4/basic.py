@@ -4,7 +4,7 @@ H=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(H.parent/'force-1'))
 from basic import css,SEAL,arrow,T,dot,svg,bl,sec,why,RED,BLUE,INK
 css+='.bl b{line-height:1.25!important;display:block;padding:0 6px 0 15px}table.t{width:100%;border-collapse:collapse;font-size:12.5px;text-align:center}.t td,.t th{border:1px solid #cbd5e1;padding:4px 2px;height:27px}.t th{background:#eff6ff}.opt4{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.opt4 .card{padding:6px 9px}.opt4 svg{width:100%;display:block}.ans-line{font-size:12.5px;font-weight:700}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri svg{width:100%;display:block}'
-b=io.BytesIO(); segno.make('https://pjk5411.github.io/science/g1/force/lesson4.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
+b=io.BytesIO(); segno.make('https://jaeverse.com/g1/force/lesson4.html?s=1&solo=1',error='m').save(b,kind='svg',xmldecl=False,omitsize=True,border=0,dark='#0f172a'); QR=b.getvalue().decode()
 GRN='#15803d'
 def spring(x1,y1,x2,y2,n=9,r=7,c='#475569'):
     """두 점을 잇는 둥근 코일 용수철 (3차시와 같은 모양)"""

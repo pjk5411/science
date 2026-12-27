@@ -103,7 +103,7 @@ class Blanks:
         return P([(x+4,y+4),(x+ww,y+3+R.uniform(-1,1))],PEN,1.8)+T(x+4,y-7,'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'[s.n-1],11,BLU),x+ww+4
 
 def qr(x,y,sz):
-    q=segno.make('https://pjk5411.github.io/science/g1/force/lesson3.html?s=1&solo=1',error='m')
+    q=segno.make('https://jaeverse.com/g1/force/lesson3.html?s=1&solo=1',error='m')
     b=io.BytesIO(); q.save(b,kind='svg',xmldecl=False,border=0,dark=PEN,scale=1)
     n=q.symbol_size(border=0)[0]
     u=base64.b64encode(b.getvalue()).decode()

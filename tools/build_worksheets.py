@@ -14,7 +14,7 @@ NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
       'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
 W = '{%s}' % NS['w']
 XS = '{http://www.w3.org/XML/1998/namespace}space'
-SITE = 'https://pjk5411.github.io/science/'
+SITE = 'https://jaeverse.com/'
 
 def circ(n):
     return chr(0x2460 + n - 1) if n <= 20 else chr(0x3251 + n - 21) if n <= 35 else chr(0x32B1 + n - 36)
