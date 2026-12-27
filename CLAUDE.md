@@ -4,6 +4,13 @@
 
 순서: ① 먼저 지킬 것 → ② 모든 단원 공통 → ③ 만드는 방법 → ④ 단원별 특별 규칙
 
+## 새 공식 도메인 — `https://jaeverse.com/` (2026-12-27)
+
+- **새 공식 주소는 `https://jaeverse.com/` 하나다(`https://www.jaeverse.com/` 포함).** 옛 `https://pjk5411.github.io/science/...` 주소는 링크·QR·안내 문구 어디에도 쓰지 않는다.
+- **배포**: Cloudflare Pages 프로젝트(`science-3zz.pages.dev`)가 이 저장소(`pjk5411/science`)의 `main` 을 자동 배포한다. `main` 에 푸시하면 잠시 뒤 `https://jaeverse.com/` 에 반영된다.
+- **학습지 저장소는 프록시로 잇는다**: `science-notes-g1`·`science-notes-g2`·`science-notes-g3` 저장소(`pjk5411.github.io/science-notes-gN`)는 `functions/science-notes-g1/[[path]].js`·`functions/science-notes-g2/[[path]].js`·`functions/science-notes-g3/[[path]].js` Cloudflare Pages Functions 가 `https://jaeverse.com/science-notes-gN/...` 요청을 경로·쿼리 그대로 각 저장소로 넘긴다(리다이렉트가 아닌 프록시). 새 학년 학습지 저장소를 더하면 같은 모양의 프록시 파일을 `functions/` 에 더한다.
+- **PDF·JPG 를 새로 만들 때**: QR URL 은 무조건 `https://jaeverse.com/...` 으로 생성한다(`tools/build_worksheets.py` 의 `SITE`, `tools/worksheets/*` 의 `segno.make('https://jaeverse.com/...')`). 옛 `https://pjk5411.github.io/science` QR 을 넣지 않는다.
+
 # ① 먼저 지킬 것: 차시 수업자료 제작 절차 (모든 단원 공통)
 
 **승인과 수정의 기준:** 새 차시 제작과 큰 변경은 승인 후 시작한다. 승인한 작업 안에서 발견한 오류·글자 겹침은 바로 고치고 보고한다. 다른 차시까지 바꿔야 하면 먼저 묻는다.
