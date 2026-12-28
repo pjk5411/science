@@ -18,7 +18,7 @@
 
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
-const NEW_INK = 'ink.js?v=20261228solo2';
+const NEW_INK = 'ink.js?v=20261228solo3';
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -39,7 +39,7 @@ export async function onRequest(context) {
     const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');
     headers.set('cache-control', 'no-store');
-    if (changed) headers.set('x-jv-only-ink', '20261228solo2');
+    if (changed) headers.set('x-jv-only-ink', '20261228solo3');
     return new Response(body, { status: 200, headers });
   } catch (e) {
     return res;
