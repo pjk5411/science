@@ -78,8 +78,10 @@
     '#jvOnlyBar .jv-nav:disabled{opacity:.28;cursor:default}',
     '#jvOnlyBar .jv-nav:focus-visible,#jvOnlyBar .jv-back:focus-visible{outline:2px solid #2997ff;outline-offset:2px}',
     '#jvOnlyBar .jv-count{min-width:42px;text-align:center;font-size:13px;font-weight:600;color:#d2d2d7;font-variant-numeric:tabular-nums;letter-spacing:.02em;flex:0 0 auto}',
-    /* 짧은 화면(작은 노트북 창·폰 가로)에서는 장면 머리말과 겹치지 않게 아래 가운데로 */
-    '@media (max-height:660px),(max-width:560px){#jvOnlyBar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);left:50%;transform:translateX(-50%)}}',
+    /* 짧은 화면(작은 노트북 창·폰 가로): 장면 머리말과 겹치지 않게 아래 가운데로 — 좌·우 아래 모서리 단추와는 가로로 떨어져 있음 */
+    '@media (max-height:660px) and (min-width:561px){#jvOnlyBar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);left:50%;transform:translateX(-50%)}}',
+    /* 좁은 세로 화면(폰 세로): 아래 모서리의 「수업 연결」·「도구」 단추와 겹치지 않게 위쪽 가운데(회전 안내 글자 아래)로 */
+    '@media (max-width:560px){#jvOnlyBar{top:calc(env(safe-area-inset-top,0px) + 42px);bottom:auto;left:50%;transform:translateX(-50%)}}',
     '#jvOnlyEmpty{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#000;color:#f5f5f7;font-family:\'Pretendard Variable\',Pretendard,system-ui,-apple-system,\'Apple SD Gothic Neo\',sans-serif;font-size:22px;font-weight:500}',
     '#jvOnlyEmpty a{color:#2997ff;text-decoration:none;font-size:18px;font-weight:600;padding:10px 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px}',
     '#jvOnlyEmpty a:hover{background:rgba(255,255,255,.1)}'

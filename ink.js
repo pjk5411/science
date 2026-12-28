@@ -15,7 +15,7 @@
 // 손가락으로 그리기: 자동/켬/끔 (자동 = 최근 5분 안에 펜을 썼으면 손가락은 안 그림, 손바닥 방지).
 // 단축키: L 레이저 · P 펜 · G 형광펜 · E 지우개 · Z 되돌리기 · C 모두 지우기 · D 화이트 판서 · Esc 도구 끄기
 // 단독 모드(?only=sim|game|ox|quiz)는 공통 파일 only.js 가 맡는다 (모든 차시가 ink.js 를 함께 부름 · 2026-12-28). 없으면 아무 일도 없음.
-import './only.js?v=20261228a';
+import './only.js?v=20261228b';
 (function () {
   'use strict';
   if (window.INK) return;
