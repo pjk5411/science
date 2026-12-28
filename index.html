@@ -115,6 +115,9 @@ html,body{overflow-x:clip}
 .lead{max-width:640px;font-size:clamp(1rem,1.25vw,1.1rem);line-height:1.72;color:var(--soft);text-wrap:pretty}
 .lead b{color:var(--ink);font-weight:650}
 .cta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.end-cta{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:64px 20px 84px;border-top:1px solid var(--line);position:relative}
+.end-cta p{margin:0;font-size:clamp(1.05rem,2vw,1.35rem);font-weight:700;color:var(--ink);word-break:keep-all}
+.end-cta .button{width:auto;justify-content:center}
 .button{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 22px;border:0;border-radius:13px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1.0625rem;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:transform .15s var(--ease),filter .15s var(--ease)}
 .button:hover{filter:brightness(1.08)}
 .button:active{transform:scale(.97)}
@@ -312,6 +315,19 @@ html,body{overflow-x:clip}
 .pressbar input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--card-bg)}
 .pressbar input[type=range]:focus-visible{outline:none}
 .pressbar input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--accent)}
+.apparatus .read-col,.apparatus .warr,.apparatus .leader,.apparatus .svg-t.soft{transition:opacity .45s var(--ease)}
+[data-demo="1"] .read-col,[data-demo="2"] .read-col{opacity:.32}
+[data-demo="1"] .warr,[data-demo="1"] .leader,[data-demo="1"] .svg-t.soft,[data-demo="2"] .leader,[data-demo="2"] .svg-t.soft{opacity:.18}
+[data-demo="3"] .card{border-color:var(--accent)}
+.cyl .floor{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;opacity:0;transition:opacity .3s}
+[data-demo="2"] .cyl .floor{opacity:1}
+[data-demo="1"] .cyl .dot.tag{stroke:var(--ink);stroke-width:2.4;r:5.6px}
+.cyl .qmark{font-size:64px;font-weight:800;fill:var(--accent);opacity:0;transition:opacity .35s}
+.apparatus[data-app="hero"][data-demo="1"] .qmark{opacity:1}
+.cyl-cap.demo-cap{font-size:.86rem;line-height:1.45;color:var(--ink);word-break:keep-all;min-height:2.9em;font-variant-numeric:tabular-nums}
+.cyl-cap.demo-cap b{color:var(--accent);font-size:1.06em}
+.stepper li{cursor:pointer;transition:border-color .3s,opacity .3s}
+.stepper li:not(.on){opacity:.55}
 .lab-cap{margin-top:10px;padding:0 4px;font-size:.875rem;line-height:1.6;color:var(--soft);min-height:1.6em}
 .lab-cap b{color:var(--ink);font-weight:700}
 
@@ -757,9 +773,8 @@ html,body{overflow-x:clip}
       <p class="eyebrow"><span class="k-idx">01 / 06</span>JAEVERSE — 과학교사 박재국의 과학 수업 생태계</p>
       <h1 id="heroTitle">궁금하게, 이해하게,<br><span class="nowrap">자기 것으로<em class="dot">.</em></span></h1>
       <div class="hero-foot">
-        <p class="lead"><b class="lead-free">중1~3 과학, 로그인 없이 무료.</b> 교과서는 정확하지만, 글과 멈춘 그림만으로는 머릿속에 그리기 쉽지 않습니다. 그래서 궁금증을 열고, 직접 만지며 이해해서, 결국 자기 것으로 만들게 합니다.</p>
+        <p class="lead"><b class="lead-free">중1~3 과학, 로그인 없이 무료.</b> 교과서는 정확하지만, 글과 멈춘 그림만으로는 머릿속에 그리기 쉽지 않습니다. 그래서 궁금증을 열고, 직접 만지며 이해하고, 결국 자기 것으로 만들게 합니다.</p>
         <div class="cta">
-          <a class="button" href="lessons.html">180차시 수업 목록 보기 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="text-link" href="#boyle">직접 만져 보기 <span class="ar">↓</span></a>
         </div>
       </div>
@@ -1243,6 +1258,11 @@ html,body{overflow-x:clip}
       </ol>
     </div>
   </section>
+
+  <div class="end-cta">
+    <p>다 둘러보셨나요? 이제 수업을 직접 열어 보세요.</p>
+    <a class="button" href="lessons.html">180차시 수업 목록 보기 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
 </main>
 
 <footer class="site-foot">
@@ -1442,8 +1462,24 @@ html,body{overflow-x:clip}
       this.parts[i].y = d.y1 + Math.random() * (d.y2 - d.y1);
     }
     this.apply(true);
+    this.demo = null; this.forceMotion = false;
+    this.capEl = $('.cyl-cap', root); this.capDefault = this.capEl ? this.capEl.innerHTML : ''; this.capNow = '';
+    var floor = el('path', { 'class': 'floor', d: 'M86 312 H214' });
+    var wallEl = $('.wall', this.svg);
+    wallEl.parentNode.insertBefore(floor, wallEl.nextSibling);
+    this.parts[0].el.setAttribute('class', 'dot tag');
     if (this.interactive) this.bind();
   }
+  Cyl.prototype.say = function (html) {
+    if (!this.capEl || html === this.capNow) return;
+    this.capNow = html; this.capEl.innerHTML = html; this.capEl.classList.add('demo-cap');
+  };
+  Cyl.prototype.ease = function (target, dt) { this.setV(this.V + (target - this.V) * Math.min(1, dt * 9)); };
+  Cyl.prototype.startDemo = function (demo) { demo.t = 0; this.demo = demo; this.capNow = ''; };
+  Cyl.prototype.stopDemo = function () {
+    this.demo = null; this.root.removeAttribute('data-demo');
+    if (this.capEl) { this.capEl.innerHTML = this.capDefault; this.capEl.classList.remove('demo-cap'); this.capNow = ''; }
+  };
 
   Cyl.prototype.yB = function () { return CY - FULL * this.V; };
   Cyl.prototype.domain = function () {
@@ -1537,10 +1573,10 @@ html,body{overflow-x:clip}
       if (first) { p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1)); }
     }
   };
-  Cyl.prototype.spawnRipple = function (x, y) {
+  Cyl.prototype.spawnRipple = function (x, y, force) {
     var active = 0;
     for (var i = 0; i < this.ripples.length; i++) if (this.ripples[i].age < 0.42) active++;
-    if (active >= 4) return;
+    if (active >= 4 && !force) return;
     var r = this.ripples[this.ripIdx];
     this.ripIdx = (this.ripIdx + 1) % this.ripples.length;
     r.age = 0; r.x = x; r.y = y;
@@ -1549,6 +1585,8 @@ html,body{overflow-x:clip}
   };
   Cyl.prototype.step = function (dt) {
     if (document.hidden) return;
+    var demo = this.demo;
+    if (demo) { demo.t += dt; demo.frame(this, demo.t, dt); }
     var d = this.domain(), i, p;
     for (i = 0; i < this.parts.length; i++) {
       p = this.parts[i];
@@ -1558,7 +1596,10 @@ html,body{overflow-x:clip}
       else if (p.x > d.x2) { p.x = d.x2; p.vx = -Math.abs(p.vx); hx = d.x2 + 2.6; hy = p.y; }
       if (p.y < d.y1) { p.y = d.y1; p.vy = Math.abs(p.vy); hx = p.x; hy = d.y1 - 2.2; }
       else if (p.y > d.y2) { p.y = d.y2; p.vy = -Math.abs(p.vy); hx = p.x; hy = d.y2 + 2.6; }
-      if (hx !== null && Math.random() < 0.4) this.spawnRipple(hx, hy);
+      var floorHit = hy !== null && hy > d.y2;
+      if (demo && floorHit && demo.onFloor) demo.onFloor();
+      var force = !!(demo && (demo.allHits || (demo.floorHits && floorHit)));
+      if (hx !== null && (force || Math.random() < 0.4)) this.spawnRipple(hx, hy, force);
       p.el.setAttribute('cx', p.x.toFixed(1));
       p.el.setAttribute('cy', p.y.toFixed(1));
     }
@@ -1579,6 +1620,7 @@ html,body{overflow-x:clip}
     svg.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
+      self.stopDemo();
       rect = svg.getBoundingClientRect();
       startY = e.clientY; startV = self.V; self.drag = true;
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1596,6 +1638,7 @@ html,body{overflow-x:clip}
     svg.addEventListener('pointercancel', end);
     if (this.press) {
       this.press.addEventListener('input', function () {
+        self.stopDemo();
         var t = Number(self.press.value) / 100;
         self.V = clamp(VMAX - (VMAX - VMIN) * t, VMIN, VMAX);
         self.apply(false);
@@ -1606,6 +1649,66 @@ html,body{overflow-x:clip}
 
   var cyls = [];
   var heroCyl = null, simCyl = null;
+  var TAU = Math.PI * 2;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 문장 1·2·3 에 맞춘 시연 */
+  function labDemo(n) {
+    if (n === 1) return { frame: function (c, t, dt) {
+      c.root.setAttribute('data-demo', '1');
+      c.ease(0.8 + 0.2 * Math.cos(t * TAU / 6), dt);
+      c.say('피스톤이 움직여도 입자는 <b>24개</b>, 빠르기도 <b>그대로</b><br>테두리 친 입자 하나를 따라가 보세요');
+    } };
+    if (n === 2) {
+      var d2 = { floorHits: true, wide: 0, narrow: 0, ph: 0, cycle: -1 };
+      d2.onFloor = function () {
+        if (d2.ph > 0.2 && d2.ph <= 3.0) d2.wide++;
+        else if (d2.ph > 4.2 && d2.ph <= 7.0) d2.narrow++;
+      };
+      d2.frame = function (c, t, dt) {
+        c.root.setAttribute('data-demo', '2');
+        var cy = Math.floor(t / 9.5);
+        if (cy !== d2.cycle) { d2.cycle = cy; d2.wide = 0; d2.narrow = 0; }
+        var ph = d2.ph = t - cy * 9.5;
+        var open = ph < 3.0 || ph >= 8.4;
+        c.ease(open ? 1.0 : 0.5, open ? dt : dt * 0.45);
+        var head = '같은 시간 동안 바닥에 부딪힌 횟수<br>';
+        c.say(ph <= 4.2 ? head + '넓을 때 <b>' + d2.wide + '번</b>' : head + '넓을 때 ' + d2.wide + '번 → 좁을 때 <b>' + d2.narrow + '번</b>');
+      };
+      return d2;
+    }
+    return { frame: function (c, t, dt) {
+      c.root.setAttribute('data-demo', '3');
+      c.ease(0.75 + 0.25 * Math.cos(t * TAU / 6), dt);
+      c.say('부피 ' + c.V.toFixed(2) + ' L → 압력 <b>' + c.P.toFixed(2) + ' atm</b><br>곱하면 늘 <b>1.00</b>');
+    } };
+  }
+
+  /* 비교 화면 오른쪽: 궁금 → 이해 → 내 것 자동 반복 */
+  var HERO_AT = [0, 3.6, 8.2], HERO_LEN = 13.2;
+  function heroDemo(root) {
+    var items = $$('.stepper li', root.parentNode), now = 0;
+    var demo = { frame: function (c, t, dt) {
+      var ph = t % HERO_LEN, n = ph < HERO_AT[1] ? 1 : ph < HERO_AT[2] ? 2 : 3;
+      if (n !== now) {
+        now = n; demo.allHits = n === 2;
+        root.setAttribute('data-demo', String(n));
+        items.forEach(function (li, i) { li.classList.toggle('on', i === n - 1); });
+      }
+      if (n === 1) { c.ease(0.82 + 0.18 * Math.cos(ph * TAU / 1.8), dt); c.say('누를수록 왜 점점 더 <b>버틸까?</b>'); }
+      else if (n === 2) { c.ease(0.5, dt * 0.35); c.say('좁아지면 벽에 <b>더 자주</b> 부딪혀요'); }
+      else { c.ease(0.75 + 0.25 * Math.cos((ph - HERO_AT[2]) * TAU / 5), dt); c.say('직접 확인: ' + c.V.toFixed(2) + ' L × ' + c.P.toFixed(2) + ' atm = <b>1.00</b>'); }
+    } };
+    items.forEach(function (li, i) { li.addEventListener('click', function () { demo.t = Math.floor(demo.t / HERO_LEN) * HERO_LEN + HERO_AT[i]; }); });
+    return demo;
+  }
+  function whenSeen(node, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (ents) {
+      for (var i = 0; i < ents.length; i++) if (ents[i].isIntersecting) { io.disconnect(); fn(); return; }
+    }, { threshold: 0.25 });
+    io.observe(node);
+  }
 
   /* ============================================================
      1) 히어로 비교 슬라이더
@@ -1726,7 +1829,7 @@ html,body{overflow-x:clip}
       return toRel(svgToViewport(svg, CX, yMid), lr);
     }
     if (n === 2) {
-      return toRel(svgToViewport(svg, CX, simCyl.yB() + 3), lr);
+      return toRel(svgToViewport(svg, CX, CY - 3), lr);
     }
     if (n === 3) {
       var e = $('.gval', simCyl.root);
@@ -1801,9 +1904,14 @@ html,body{overflow-x:clip}
       cyls.push(simCyl);
     }
     $$('.concept', lab).forEach(function (btn) {
-      btn.addEventListener('click', function () { setActive(Number(btn.dataset.n)); });
+      btn.addEventListener('click', function () {
+        var n = Number(btn.dataset.n);
+        setActive(n);
+        if (simCyl) { simCyl.forceMotion = true; simCyl.startDemo(labDemo(n)); }
+      });
     });
     setActive(1);
+    if (simCyl && !reducedMotion) whenSeen(panel, function () { if (!simCyl.demo && !simCyl.forceMotion) simCyl.startDemo(labDemo(activeN)); });
     window.addEventListener('resize', requestConnector);
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () { if (activeN) requestConnector(); }).observe(lab);
@@ -2365,6 +2473,10 @@ html,body{overflow-x:clip}
     if (heroRoot) {
       heroCyl = new Cyl(heroRoot, { interactive: false, V: 0.5 });
       cyls.push(heroCyl);
+      var q = el('text', { 'class': 'qmark', x: 184, y: 92 });
+      q.textContent = '?';
+      heroCyl.svg.appendChild(q);
+      if (!reducedMotion) whenSeen(heroRoot, function () { heroCyl.startDemo(heroDemo(heroRoot)); });
     }
     initCompare();
     initLab();
@@ -2378,9 +2490,7 @@ html,body{overflow-x:clip}
     function tick(now) {
       var dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
-      if (!(rm && rm.matches)) {
-        for (var i = 0; i < cyls.length; i++) cyls[i].step(dt);
-      }
+      for (var i = 0; i < cyls.length; i++) if (!(rm && rm.matches) || cyls[i].forceMotion) cyls[i].step(dt);
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
