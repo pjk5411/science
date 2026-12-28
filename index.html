@@ -147,6 +147,17 @@ html,body{overflow-x:clip}
 
 /* 교과서 쪽 */
 .tb-main{display:flex;flex-direction:column;min-width:0}
+.layer-text .hl{background:linear-gradient(transparent 52%,#FFDF4D 52%) no-repeat;background-size:0% 100%;transition:background-size .45s ease;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.layer-text .hq{display:inline-block;width:.62em;font-style:normal;font-family:"Pretendard Var",Pretendard,sans-serif;font-weight:850;font-size:.95em;line-height:1;color:#0A6CE0;vertical-align:.35em;text-align:center;opacity:0;transform:scale(.2) rotate(-20deg);transition:opacity .25s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.layer-text .hl.on{background-size:100% 100%}
+.layer-text .hl.on+.hq{opacity:1;transform:none}
+.layer-text .tb-main,.layer-text .tb-side{transition:filter .6s ease,opacity .6s ease}
+.layer-text.stuck .tb-main,.layer-text.stuck .tb-side{filter:blur(3.5px);opacity:.42}
+.tb-ask{position:absolute;left:50%;top:36%;z-index:3;width:max-content;max-width:calc(100% - 32px);transform:translate(-50%,12px);opacity:0;text-align:center;background:#14181D;color:#F2F4F7;border-radius:16px;padding:18px 24px 16px;box-shadow:0 18px 40px rgba(0,0,0,.28);pointer-events:none;transition:opacity .35s ease,transform .35s ease;word-break:keep-all}
+.tb-ask p{margin:0;font-size:clamp(1.15rem,2.2vw,1.6rem);font-weight:800;letter-spacing:-.02em}
+.tb-ask span{display:block;margin-top:6px;font-size:.92rem;font-weight:650;color:#6FB6FF;opacity:0;transition:opacity .35s ease}
+.layer-text.stuck .tb-ask{opacity:1;transform:translate(-50%,0)}
+.layer-text.stuck .tb-ask.more span{opacity:1}
 .tb-foot{margin-top:auto;padding-top:22px;font-size:.8rem;line-height:1.6;color:var(--paper-soft);letter-spacing:.01em}
 .tb-ex-f sub{font-size:.7em;line-height:0}
 .tb-kicker{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--paper-soft)}
@@ -850,11 +861,12 @@ html,body{overflow-x:clip}
 
             <!-- 위에 덮인 교과서 층: 왼쪽에서 --x 만큼만 보인다 -->
             <div class="layer-text" aria-hidden="true">
+              <div class="tb-ask"><p>읽어도 잘 안 그려지죠?</p><span>그럼, 직접 눌러 볼까요?</span></div>
               <div class="tb-main">
                 <p class="tb-kicker">교과서 · 기체의 성질</p>
                 <h3 class="tb-title">보일 법칙</h3>
-                <p class="tb-body">온도가 일정할 때 일정량의 기체의 부피가 작아지면 기체의 압력이 커지고, 부피가 커지면 압력이 작아진다. 이와 같이 기체의 압력과 부피가 서로 반비례하는 관계를 보일 법칙이라고 한다.</p>
-                <p class="tb-formula">압력 × 부피 = 일정</p>
+                <p class="tb-body">온도가 일정할 때 <span class="hl">일정량</span><i class="hq">?</i>의 기체의 부피가 작아지면 기체의 압력이 커지고, 부피가 커지면 압력이 작아진다. 이와 같이 기체의 압력과 부피가 서로 <span class="hl">반비례</span><i class="hq">?</i>하는 관계를 보일 법칙이라고 한다.</p>
+                <p class="tb-formula"><span class="hl">압력 × 부피 = 일정</span><i class="hq">?</i></p>
                 <p class="tb-foot">정의 읽기 → 공식 외우기 → 예제 풀기</p>
               </div>
               <div class="tb-side">
@@ -1754,26 +1766,38 @@ html,body{overflow-x:clip}
     input.addEventListener('keydown', touch);
     var easeIO = function (t) { return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2; };
     var introRaf = 0;
-    var stopIntro = function () { if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; } };
+    var cancelStory = null;
+    var stopIntro = function () { if (cancelStory) cancelStory(); if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; } };
     if (knob) knob.addEventListener('pointerdown', stopIntro, { passive: true });
     input.addEventListener('keydown', stopIntro, { passive: true });
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       input.value = '50'; setX(50);
+      $$('.hl', sheet).forEach(function (m) { m.classList.add('on'); });
     } else {
-      input.value = '14'; setX(14);
-      var playIntro = function () {
-        if (input.dataset.touched) return;
+      input.value = '100'; setX(100);
+      var paper = sheet.querySelector('.layer-text'), ask = sheet.querySelector('.tb-ask');
+      var marks = $$('.hl', paper), timers = [];
+      var later = function (ms, fn) { timers.push(setTimeout(function () { if (!input.dataset.touched) fn(); }, ms)); };
+      cancelStory = function () {
+        timers.forEach(clearTimeout); timers = [];
+        paper.classList.remove('stuck'); ask.classList.remove('more');
+        marks.forEach(function (m) { m.classList.add('on'); });
+      };
+      /* 교과서 화면에서 시작해 오른쪽 그림을 열고, 살짝 더 갔다가 가운데로 */
+      var openUp = function () {
+        paper.classList.remove('stuck'); ask.classList.remove('more');
+        if (heroCyl && heroCyl.demo) heroCyl.demo.t = 0;
         var t0 = performance.now();
-        var d1 = 850, d2 = 950;
+        var d1 = 1100, d2 = 700;
         var step = function (now) {
           if (input.dataset.touched) return;
           var e = now - t0;
           var v;
           if (e < d1) {
-            v = 14 + (72 - 14) * easeIO(e / d1);
+            v = 100 + (28 - 100) * easeIO(e / d1);
           } else if (e < d1 + d2) {
-            v = 72 + (50 - 72) * easeIO((e - d1) / d2);
+            v = 28 + (50 - 28) * easeIO((e - d1) / d2);
           } else {
             input.value = '50'; setX(50); introRaf = 0; return;
           }
@@ -1781,6 +1805,13 @@ html,body{overflow-x:clip}
           introRaf = requestAnimationFrame(step);
         };
         introRaf = requestAnimationFrame(step);
+      };
+      var playIntro = function () {
+        if (input.dataset.touched) return;
+        marks.forEach(function (m, i) { later(300 + i * 550, function () { m.classList.add('on'); }); });
+        later(2200, function () { paper.classList.add('stuck'); });
+        later(3200, function () { ask.classList.add('more'); });
+        later(4600, openUp);
       };
       var seen = document.querySelector('.compare');
       if (seen && 'IntersectionObserver' in window) {
