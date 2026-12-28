@@ -872,17 +872,10 @@ animScene('sc-cover',function(ms){var t=ms/1000,V=16+4*Math.cos(t*1.2),x0=110,k=
 
 /* 1. 고무공 예상하기 : 위에서 누르는 무게가 클수록 공이 더 찌그러진다
    세로 반지름 (1−q)배, 가로 반지름 (1+0.35q)배 → 단면 넓이(부피)가 처음보다 줄어듦 */
-function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 봄). 발이 바닥에 닿지 않아 몸무게가 모두 공을 누름 */
-  var sh=big?'#5E5CE6':'#30D158',pa='#3a3f58',sk='#F2C49B',tw=big?96:70,c=cx+8,s='';
-  var hip=[cx+4,top-24],knee=[cx-92,top-30],foot=[cx-100+3*Math.sin(t*2),top+70];
-  s+='<path d="M'+hip[0]+' '+hip[1]+' L'+knee[0]+' '+knee[1]+' L'+foot[0]+' '+foot[1]+'" stroke="'+pa+'" stroke-width="'+(big?38:30)+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
-  s+='<ellipse cx="'+(foot[0]-12)+'" cy="'+(foot[1]+12)+'" rx="24" ry="11" fill="#1d1d1f"/>';
-  s+='<path d="M'+(c-tw/2)+' '+(top-26)+' C'+(c-tw/2-4)+' '+(top-110)+' '+(c-tw/2+4)+' '+(top-162)+' '+c+' '+(top-178)+' C'+(c+tw/2-4)+' '+(top-162)+' '+(c+tw/2+4)+' '+(top-110)+' '+(c+tw/2)+' '+(top-26)+' Z" fill="'+sh+'"/>';
-  s+='<ellipse cx="'+c+'" cy="'+(top-24)+'" rx="'+(tw*.62)+'" ry="26" fill="'+pa+'"/>';
-  s+='<rect x="'+(cx+1)+'" y="'+(top-194)+'" width="14" height="24" rx="5" fill="'+sk+'"/><circle cx="'+(cx+6)+'" cy="'+(top-220)+'" r="30" fill="'+sk+'"/>';
-  s+='<path d="M'+(cx-23)+' '+(top-226)+' A30 30 0 0 1 '+(cx+36)+' '+(top-228)+' Q'+(cx+8)+' '+(top-238)+' '+(cx-23)+' '+(top-226)+'z" fill="#3a2a1a"/><circle cx="'+(cx-12)+'" cy="'+(top-222)+'" r="3.5" fill="#1d1d1f"/>';
-  s+='<path d="M'+(cx+2)+' '+(top-150)+' Q'+(cx-34)+' '+(top-96)+' '+(knee[0]+18)+' '+(knee[1]-8)+'" stroke="'+sh+'" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="'+(knee[0]+16)+'" cy="'+(knee[1]-8)+'" r="10" fill="'+sk+'"/>';
-  return s}
+var SITIMG=new Image();SITIMG.src='../../assets/img/student-sit.png';
+/* 공 위에 앉은 학생 PNG(옆모습, 왼쪽을 봄). 엉덩이 밑면(유닛 16, 1005.7)을 공 꼭대기 (cx, top+2)에 맞춤. 앉은 키 약 255px */
+var SITS=.507, SITL=(16-(-250))*SITS, SITW=371.3*SITS, SITH=503.0*SITS;
+function sitter(cx,top,big,t){return '<image href="../../assets/img/student-sit.png" x="'+(cx-SITL).toFixed(1)+'" y="'+(top+2-SITH).toFixed(1)+'" width="'+SITW.toFixed(1)+'" height="'+SITH.toFixed(1)+'" preserveAspectRatio="none"/>'}
 (function(){var p=0,q=0,hold=null,sv=$('#ballSvg'),gy=540,R=150,cx=400,SC=.42,tray=[[690,520,1],[790,520,2]];
   function inBall(pt){return Math.abs(pt.x-cx)<R+90&&pt.y<gy+10&&pt.y>120}
   dragSvg(sv,{down:function(pt){
@@ -904,7 +897,7 @@ function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 �
       /* 누르는 힘 : 공과 닿은 곳에서 아래로, 무거울수록 길고 굵게 */
       var L=big?120:70,w=big?14:8;s+=AR(cx+64,top+4,cx+64,top+4+L,'#4DA3FF',w)+(document.querySelector('#sc-ball').classList.contains('show-ans')?TX(cx+64-20,top-14,big?'누르는 힘 (더 큼)':'누르는 힘','#4DA3FF',26,'start'):'')}
     s+=TX(430,40,document.querySelector('#sc-ball').classList.contains('show-ans')?['공기 입자 14개 · 처음 부피','공기 입자 14개 · 부피가 줄어들었어요','공기 입자 14개 · 부피가 더 크게 줄어들었어요 · 압력 상승'][p]:'고무공 속 공기',p===2&&document.querySelector('#sc-ball').classList.contains('show-ans')?'#FF6A3D':'#a1a1a6',26);
-    tray.forEach(function(T){if(p===T[2]||(hold&&hold.k===T[2]))return;s+='<g transform="translate('+T[0]+' '+(T[1]-10)+') scale('+SC+')">'+sitter(0,0,T[2]===2,t)+'</g>'});
+    tray.forEach(function(T){if(p===T[2]||(hold&&hold.k===T[2]))return;s+='<g transform="translate('+T[0]+' '+(T[1]+16)+') scale('+SC+')">'+sitter(0,0,T[2]===2,t)+'</g>'});
     s+=TX(430,570,'앉힐 사람을 끌어다 공 위에 올려 보세요','#a1a1a6',22);
     if(hold)s+='<g transform="translate('+hold.x+' '+(hold.y+60)+') scale('+SC+')">'+sitter(0,0,hold.k===2,t)+'</g>';
     sv.innerHTML=s},function(){p=0;q=0;hold=null});

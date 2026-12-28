@@ -1119,11 +1119,11 @@ try{
   var ls=$('#liftSvg'),js=$('#jumpSvg'),lm=$('#liftM'),jv=$('#jumpV'),lt=0,lrf=0,jt=0,jrf=0,FMAX=800;
   function bg(x,w,moon){return '<rect x="'+x+'" y="0" width="'+w+'" height="400" fill="'+(moon?'#15151a':'#BFE3F5')+'" rx="12"/><rect x="'+x+'" y="350" width="'+w+'" height="50" fill="'+(moon?'#9a9aa0':'#7FBF8A')+'"/>'+
     (moon?'<circle cx="'+(x+w-40)+'" cy="40" r="18" fill="#3FA0E0"/>':'<circle cx="'+(x+w-40)+'" cy="40" r="18" fill="#FFD60A"/>')+TX(x+16,36,moon?'달':'지구',moon?'#fff':'#1d1d1f',28,'start')}
-  function lifter(cx,up,shake,col){var bary=up?150:250,dx=shake?Math.sin(performance.now()/40)*4:0,s='';
-    s+='<circle cx="'+cx+'" cy="200" r="22" fill="'+col+'"/><rect x="'+(cx-18)+'" y="225" width="36" height="75" rx="14" fill="'+col+'"/>'+
-      '<line x1="'+(cx-10)+'" y1="295" x2="'+(cx-28)+'" y2="350" stroke="'+col+'" stroke-width="12" stroke-linecap="round"/><line x1="'+(cx+10)+'" y1="295" x2="'+(cx+28)+'" y2="350" stroke="'+col+'" stroke-width="12" stroke-linecap="round"/>'+
-      '<line x1="'+(cx-14)+'" y1="235" x2="'+(cx-60+dx)+'" y2="'+bary+'" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/><line x1="'+(cx+14)+'" y1="235" x2="'+(cx+60+dx)+'" y2="'+bary+'" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/>'+
-      '<line x1="'+(cx-130+dx)+'" y1="'+bary+'" x2="'+(cx+130+dx)+'" y2="'+bary+'" stroke="#555" stroke-width="10"/><rect x="'+(cx-140+dx)+'" y="'+(bary-34)+'" width="22" height="68" rx="5" fill="#2F2F33"/><rect x="'+(cx+118+dx)+'" y="'+(bary-34)+'" width="22" height="68" rx="5" fill="#2F2F33"/>';return s}
+  /* 역기 드는 학생 PNG (assets/img/student-lift.png · student-lift-up.png).
+     공통 배율 .1833 → 바벨 높이가 아래 자세 250 · 위 자세 150, 발바닥은 바닥 y=350에 정확히 닿음 */
+  var LS=.1833, LWD=1157.3, LHD=1007.7, LHU=1259.3;
+  function lifter(cx,up,shake,col){var dx=shake?Math.sin(performance.now()/40)*4:0, h=up?LHU:LHD, w=LWD*LS, hh=h*LS;
+    return '<image href="../../assets/img/'+(up?'student-lift-up.png':'student-lift.png')+'" x="'+(cx-w/2+dx).toFixed(1)+'" y="'+(350-hh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" preserveAspectRatio="none"/>'}
   function drawL(){var m=+lm.value,we=m*9.8,wm=we/6,okE=we<=FMAX,okM=wm<=FMAX,p=Math.min(1,lt);
     var s=bg(0,370,0)+bg(390,370,1);
     s+=lifter(185,p>.5&&okE,p>0&&p<1.6&&!okE,'#1d1d1f')+lifter(575,p>.5&&okM,p>0&&p<1.6&&!okM,'#f5f5f7');
@@ -1135,7 +1135,8 @@ try{
     function yAt(T,g,tot){if(T<=0||T>=tot)return 0;var y=v*T-.5*g*T*T;return y*100}
     var yE=yAt(t,9.8,tE)*PX,yM=yAt(t,9.8/6,tM)*PX;
     for(var c=50;c*PX<320;c+=50){var yy=350-c*PX;s+='<line x1="10" y1="'+yy+'" x2="40" y2="'+yy+'" stroke="#6e6e73"/><line x1="400" y1="'+yy+'" x2="430" y2="'+yy+'" stroke="#a1a1a6"/>';if(c%100===0)s+=TX(46,yy+8,c+'cm','#6e6e73',20,'start',500)+TX(436,yy+8,c+'cm','#a1a1a6',20,'start',500)}
-    function jumper(cx,y,col){var b=350-y;return '<circle cx="'+cx+'" cy="'+(b-108)+'" r="20" fill="'+col+'"/><rect x="'+(cx-16)+'" y="'+(b-86)+'" width="32" height="56" rx="12" fill="'+col+'"/><line x1="'+(cx-8)+'" y1="'+(b-34)+'" x2="'+(cx-16)+'" y2="'+b+'" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/><line x1="'+(cx+8)+'" y1="'+(b-34)+'" x2="'+(cx+16)+'" y2="'+b+'" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/>'}
+    var JS=.15, JW=572.7*JS, JH=1044.3*JS;   /* 뛰어오른 학생 PNG: 발바닥(그림 아래)을 y=350-y에 맞춤 */
+    function jumper(cx,y,col){return '<image href="../../assets/img/student-jump.png" x="'+(cx-JW/2).toFixed(1)+'" y="'+(350-y-JH).toFixed(1)+'" width="'+JW.toFixed(1)+'" height="'+JH.toFixed(1)+'" preserveAspectRatio="none"/>'}
     s+=jumper(200,yE,'#1d1d1f')+jumper(590,yM,'#f5f5f7');
     if(t>0){s+='<line x1="140" y1="'+(350-hE*PX)+'" x2="260" y2="'+(350-hE*PX)+'" stroke="#C4391B" stroke-width="3" stroke-dasharray="8 6"/>'+TX(270,350-hE*PX+8,Math.round(hE)+' cm','#C4391B',28,'start')+
       '<line x1="530" y1="'+(350-hM*PX)+'" x2="650" y2="'+(350-hM*PX)+'" stroke="#FF8A65" stroke-width="3" stroke-dasharray="8 6"/>'+TX(660,350-hM*PX+8,Math.round(hM)+' cm','#FF8A65',28,'start')}

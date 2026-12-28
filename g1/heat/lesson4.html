@@ -1014,8 +1014,9 @@ try{
   /* 높이 구역의 입자 평균 온도 */
   function band(h0,h1){var s2=0,n=0;P.forEach(function(q){var h=(RH-q.y)/PXM;if(h>=h0&&h<h1){s2+=q.T;n++}});return n?s2/n:null}
   function bandC(key,h0,h1){var v=band(h0,h1);if(v!=null)hist[key]=hist[key]==null?v:hist[key]+(v-hist[key])*.15;return hist[key]}
-  function person(x){var y=Y0+RH,h=1.7*PXM,hd=h/7.5;c.globalAlpha=.9;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,y-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
-    c.fillRect(x-hd*.55,y-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,y-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,y-h+hd/2,hd/2,0,6.2832);c.fill();c.globalAlpha=1}
+  /* 서 있는 학생 PNG (student-stand.png): 키 1.7 m = 453.3px, 발바닥을 방바닥 y=750에 맞춤 */
+  var RM_IMG=new Image();RM_IMG.src='../../assets/img/student-stand.png';
+  function person(x){var h=1.7*PXM,rs=h/953.3;if(!(RM_IMG.complete&&RM_IMG.naturalWidth))return;c.globalAlpha=.9;c.drawImage(RM_IMG,x-126.3*rs,Y0+RH-h,202.3*rs,h);c.globalAlpha=1}
   function draw(){c.clearRect(0,0,W,H);c.fillStyle='#1f2630';c.fillRect(X0,Y0,RW,RH);
     if(!mode){c.fillStyle='#a1a1a6';c.font='600 30px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('오른쪽에서 기기와 위치를 골라 보세요',X0+RW/2,Y0+RH/2);c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8);return}
     var k=cfg(),top=k.top;
@@ -1053,8 +1054,9 @@ try{
 (function(){var cv=$('#rdCv');if(!cv)return;
   var W=1100,H=780,c=hiDPI(cv,W,H),PXM=200,HX=120,FY=680,d=2,block=false,vac=false,run=false,rf=0,t=0,air=[],airA=1;
   for(var k=0;k<140;k++)air.push([Math.random()*W,80+Math.random()*(FY-90),Math.random()*6.3]);
-  function person(x){var h=1.7*PXM,hd=h/7.5;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,FY-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
-    c.fillRect(x-hd*.55,FY-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,FY-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,FY-h+hd/2,hd/2,0,6.2832);c.fill()}
+  /* 서 있는 학생 PNG (student-stand.png): 키 1.7 m = 340px, 발바닥을 바닥 FY=680에 맞춤 */
+  var RAD_IMG=new Image();RAD_IMG.src='../../assets/img/student-stand.png';
+  function person(x){var h=1.7*PXM,rs=h/953.3;if(!(RAD_IMG.complete&&RAD_IMG.naturalWidth))return;c.drawImage(RAD_IMG,x-126.3*rs,FY-h,202.3*rs,h)}
   function draw(){c.clearRect(0,0,W,H);c.fillStyle=vac?'#050508':'#101822';c.fillRect(0,0,W,FY);c.fillStyle='#3a3a3c';c.fillRect(0,FY,W,H-FY);
     if(airA>.02){c.fillStyle='rgba(180,200,220,'+(.55*airA)+')';air.forEach(function(a){c.beginPath();c.arc(a[0]+3*Math.sin(t*9+a[2]),a[1]+3*Math.cos(t*7+a[2]),3,0,6.2832);c.fill()})}
     var px=HX+d*PXM,bx=HX+d*PXM/2,cy=FY-.35*PXM;
@@ -1088,19 +1090,30 @@ try{
            r:'<div class="mid" style="color:#FFD60A;font-weight:700">복사</div><div class="mid" style="margin-top:10px;line-height:1.6">난로가 <b>빛 공(전자기파)</b>을 곧게 던져요. 공을 받은 친구만 흔들림이 커져요. 사이의 공기 친구들은 공을 거의 받지 않고 통과시켜요(공기는 복사를 거의 흡수하지 않아요).</div>'};
   var throws=[];
   function reset(){E=[];for(var i=0;i<7;i++)E.push(i===0&&mode!=='r'?1:.1);t=0;throws=[]}
-  function kid(x,y,e,col){var a=4+26*e,dx=a*Math.sin(t*14+x);
-    dot(c,x,y-80,24,'#e0a66b');rr(c,x-28,y-52,56,90,22,col||'#5e5ce6');dot(c,x+40+dx,y-8,15,'#FF9F0A');
-    rr(c,x-30,y-150,60,14,7,'#3a3a3c');c.fillStyle=tCol2(e,0,1);c.fillRect(x-30,y-150,60*e,14);
-    arrow(c,x+40,y+22,x+40+a,y+22,'#FFD60A',3);arrow(c,x+40,y+22,x+40-a,y+22,'#FFD60A',3)}
+  /* 학생 PNG (student-stand.png). 전도·복사: 발바닥을 바닥 y=560에, 대류: 이동 경로 y 기준(y+38)에 붙임. 키 약 190px */
+  var BD_IMG=new Image();BD_IMG.src='../../assets/img/student-stand.png';
+  var BDS=190/953.3, BDW=202.3*BDS, BDH=190;
+  function kid(x,y,e,col,idx){var a=4+26*e,dx=a*Math.sin(t*14+x),fy=(mode==='v')?(y+38):560,bx=x+36,by=fy-86;
+    if(BD_IMG.complete&&BD_IMG.naturalWidth){
+      c.save();
+      if(col==='#7a7a90'){c.globalAlpha=.55;try{c.filter='grayscale(.8)'}catch(_){}}
+      var flip=(mode!=='r')&&(idx%2===1);
+      if(flip){c.translate(x,0);c.scale(-1,1);c.drawImage(BD_IMG,-BDW/2,fy-BDH,BDW,BDH)}
+      else c.drawImage(BD_IMG,x-BDW/2,fy-BDH,BDW,BDH);
+      c.restore();
+    }else{dot(c,x,fy-110,24,'#e0a66b');rr(c,x-28,fy-142,56,90,22,col||'#5e5ce6')}
+    dot(c,bx+dx,by,15,'#FF9F0A');
+    rr(c,x-30,fy-228,60,14,7,'#3a3a3c');c.fillStyle=tCol2(e,0,1);c.fillRect(x-30,fy-228,60*e,14);
+    arrow(c,bx,by+24,bx+a,by+24,'#FFD60A',3);arrow(c,bx,by+24,bx-a,by+24,'#FFD60A',3)}
   function heater(){rr(c,20,330,70,200,10,'#3a3a3c');for(var i=0;i<4;i++)rr(c,32,350+i*44,46,14,7,'#FF6A3D')}
   function draw(dt){c.clearRect(0,0,W,H);c.fillStyle='#2c2c2e';c.fillRect(0,560,W,80);heater();
-    if(mode==='c'){for(var i=1;i<7;i++)E[i]+=dt*1.2*(E[i-1]-E[i])-dt*.05*E[i];for(var j=0;j<7;j++)kid(170+j*140,470,E[j])}
-    if(mode==='v'){for(var k=0;k<5;k++){var ph=(t*.07+k/5)%1,x=ph<.5?170+ph*2*820:990-(ph-.5)*2*820,y=ph<.5?360:520,e=ph<.5?1-ph*1.2:.3+(ph-.5)*1.2;kid(x,y,Math.max(.1,Math.min(1,e)))}
+    if(mode==='c'){for(var i=1;i<7;i++)E[i]+=dt*1.2*(E[i-1]-E[i])-dt*.05*E[i];for(var j=0;j<7;j++)kid(170+j*140,470,E[j],undefined,j)}
+    if(mode==='v'){for(var k=0;k<5;k++){var ph=(t*.07+k/5)%1,x=ph<.5?170+ph*2*820:990-(ph-.5)*2*820,y=ph<.5?360:520,e=ph<.5?1-ph*1.2:.3+(ph-.5)*1.2;kid(x,y,Math.max(.1,Math.min(1,e)),undefined,k)}
       c.setLineDash([12,10]);c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.moveTo(160,250);c.lineTo(1000,250);c.stroke();c.beginPath();c.moveTo(1000,600);c.lineTo(160,600);c.stroke();c.setLineDash([])}
     if(mode==='r'){if(!throws.length||Math.random()<dt*1.5)throws.push({x:90,y:420,u:0});
       throws.forEach(function(q){q.u+=dt*.9;var x=90+q.u*880;emWave(c,Math.max(90,x-90),420,x,420,t,'#FFD60A',8,30,1)});
       throws=throws.filter(function(q){if(q.u>=1){E[6]=Math.min(1,E[6]+.12);return false}return true});E[6]=Math.max(.1,E[6]-dt*.04);
-      for(var m=0;m<6;m++)kid(170+m*120,470,.12,'#7a7a90');kid(1010,470,E[6],'#bf5af2');label(c,'공기 친구들 (거의 통과)',470,290,'#a1a1a6',24);label(c,'받는 친구',1010,290,'#bf5af2',24)}
+      for(var m=0;m<6;m++)kid(170+m*120,470,.12,'#7a7a90',m);kid(1010,470,E[6],'#bf5af2',0);label(c,'공기 친구들 (거의 통과)',470,290,'#a1a1a6',24);label(c,'받는 친구',1010,290,'#bf5af2',24)}
     label(c,'머리 위 막대: 흔드는 세기(온도)',W-20,40,'#a1a1a6',22,'right')}
   function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;draw(dt);rf=requestAnimationFrame(loop)}
   function set(m){mode=m;reset();$$('#sc-body [data-bd]').forEach(function(b){b.className='btn'+(b.dataset.bd===m?'':' ghost')});$('#bdTxt').innerHTML=TXT[m]}
