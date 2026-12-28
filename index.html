@@ -321,6 +321,7 @@ html,body{overflow-x:clip}
 [data-demo="3"] .card{border-color:var(--accent)}
 .cyl .floor{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;opacity:0;transition:opacity .3s}
 [data-demo="2"] .cyl .floor{opacity:1}
+[data-demo="2"] .cyl .plate{stroke:var(--accent)}
 [data-demo="1"] .cyl .dot.tag{stroke:var(--ink);stroke-width:2.4;r:5.6px}
 .cyl .qmark{font-size:64px;font-weight:800;fill:var(--accent);opacity:0;transition:opacity .35s}
 .apparatus[data-app="hero"][data-demo="1"] .qmark{opacity:1}
@@ -1596,7 +1597,7 @@ html,body{overflow-x:clip}
       else if (p.x > d.x2) { p.x = d.x2; p.vx = -Math.abs(p.vx); hx = d.x2 + 2.6; hy = p.y; }
       if (p.y < d.y1) { p.y = d.y1; p.vy = Math.abs(p.vy); hx = p.x; hy = d.y1 - 2.2; }
       else if (p.y > d.y2) { p.y = d.y2; p.vy = -Math.abs(p.vy); hx = p.x; hy = d.y2 + 2.6; }
-      var floorHit = hy !== null && hy > d.y2;
+      var floorHit = hy !== null && (hy > d.y2 || hy < d.y1);  // 가로 벽(바닥·피스톤)만
       if (demo && floorHit && demo.onFloor) demo.onFloor();
       var force = !!(demo && (demo.allHits || (demo.floorHits && floorHit)));
       if (hx !== null && (force || Math.random() < 0.4)) this.spawnRipple(hx, hy, force);
@@ -1662,18 +1663,18 @@ html,body{overflow-x:clip}
     if (n === 2) {
       var d2 = { floorHits: true, wide: 0, narrow: 0, ph: 0, cycle: -1 };
       d2.onFloor = function () {
-        if (d2.ph > 0.2 && d2.ph <= 3.0) d2.wide++;
-        else if (d2.ph > 4.2 && d2.ph <= 7.0) d2.narrow++;
+        if (d2.ph > 0.3 && d2.ph <= 3.8) d2.wide++;
+        else if (d2.ph > 5.1 && d2.ph <= 8.6) d2.narrow++;
       };
       d2.frame = function (c, t, dt) {
         c.root.setAttribute('data-demo', '2');
-        var cy = Math.floor(t / 9.5);
+        var cy = Math.floor(t / 11);
         if (cy !== d2.cycle) { d2.cycle = cy; d2.wide = 0; d2.narrow = 0; }
-        var ph = d2.ph = t - cy * 9.5;
-        var open = ph < 3.0 || ph >= 8.4;
+        var ph = d2.ph = t - cy * 11;
+        var open = ph < 3.8 || ph >= 10;
         c.ease(open ? 1.0 : 0.5, open ? dt : dt * 0.45);
-        var head = '같은 시간 동안 바닥에 부딪힌 횟수<br>';
-        c.say(ph <= 4.2 ? head + '넓을 때 <b>' + d2.wide + '번</b>' : head + '넓을 때 ' + d2.wide + '번 → 좁을 때 <b>' + d2.narrow + '번</b>');
+        var head = '같은 시간 동안 바닥·피스톤에 부딪힌 횟수<br>';
+        c.say(ph <= 5.1 ? head + '넓을 때 <b>' + d2.wide + '번</b>' : head + '넓을 때 ' + d2.wide + '번 → 좁을 때 <b>' + d2.narrow + '번</b>');
       };
       return d2;
     }
