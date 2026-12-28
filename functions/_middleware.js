@@ -12,8 +12,9 @@
 //     `ink.js?v=20261228solo` 로 바꿔 내려보낸다. 브라우저는 캐시에 없는 새 주소라 ink.js 를 새로 받고,
 //     새 ink.js 가 only.js 를 불러 단독 모드가 바로 켜진다. (HTML 자체는 no-store 로 내려 캐시하지 않는다)
 //   - ?only= 가 없는 평소 요청은 context.next() 그대로 통과시킨다. 아무 일도 하지 않는다.
-//   - 루트 `_headers` 와 함께 쓴다: /ink.js·/only.js 는 매번 재검증(must-revalidate)해 다음 수정부터는
-//     버전 주소를 바꾸지 않아도 최신 판이 가게 한다.
+//   - 참고: Cloudflare Pages 는 정적 JS 의 `cache-control` 을 _headers 로 바꿀 수 없어(max-age=14400 그대로),
+//     다음에 ink.js·only.js 내용을 고칠 때는 아래 NEW_INK 버전값을 올려 준다. (그리면 단독 모드 요청은 바로 새 판)
+//   - 깔끔한 주소로 가는 308 리다이렉트(.html → 확장자 없음)와 ?only= 쿼리는 브라우저가 그대로 이어 간다.
 
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
