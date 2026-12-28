@@ -338,19 +338,79 @@ html,body{overflow-x:clip}
 .bridge-go svg{animation:bob 2.6s var(--ease) infinite}
 @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 
-/* ---------- 교과 영역별 맛보기 4선 (물리·화학·생명·지구 각 1장면) ---------- */
-.showcase{padding:clamp(52px,7vw,88px) 0 clamp(56px,7vw,92px);border-top:1px solid var(--line)}
-.sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.8vw,20px)}
-.sc-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:clamp(204px,18vw,252px);padding:clamp(22px,2.6vw,34px);border:1px solid var(--line);border-radius:16px;background:var(--jv-bg);color:var(--ink);text-decoration:none;
-  transition:transform .28s var(--ease),border-color .28s var(--ease),box-shadow .28s var(--ease)}
-.sc-card:hover,.sc-card:focus-visible{transform:translateY(-4px);border-color:rgba(41,151,255,.62);box-shadow:0 20px 44px -24px rgba(0,0,0,.92),0 0 0 1px rgba(41,151,255,.22)}
-.sc-area{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.09em;color:var(--accent)}
-.sc-area::before{content:"";width:14px;height:1px;background:currentColor;opacity:.85}
-.sc-title{margin-top:12px;font-size:clamp(1.3rem,1.9vw,1.62rem);font-weight:750;line-height:1.32;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
-.sc-hook{margin-top:8px;flex:1 1 auto;font-size:.98rem;line-height:1.66;color:var(--soft);text-wrap:pretty}
-.sc-go{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:.9rem;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
-.sc-go .ar{display:inline-block;color:var(--accent);transition:transform .25s var(--ease)}
-.sc-card:hover .sc-go .ar{transform:translate(3px,-3px)}
+/* ---------- 교과 영역별 맛보기 12장면 — 3D 회전 원통 쇼케이스 ----------
+   실제 jaeverse.com 시뮬레이션 화면 12장(assets/showcase/*.webp)을 1겹 12장 원통에 세운다.
+   원통 회전(자동 드리프트 · 스크롤 연동 · 좌우 드래그 · ‹ › · 영역 칩)은 아래 스크립트 initShowcase() 가 맡고,
+   카드 크기·원통 반지름은 --cw 하나로 함께 조절한다. */
+.showcase{position:relative;padding:clamp(52px,7vw,88px) 0 clamp(56px,7vw,92px);border-top:1px solid var(--line);overflow-x:clip}
+.jv-cyl{--cw:clamp(168px,21vw,268px);--r:calc(var(--cw)*1.9);--rs:calc(var(--cw)*.5625);--step:30deg;
+  position:relative;isolation:isolate;margin-top:clamp(4px,1.2vw,12px);
+  -webkit-user-select:none;user-select:none}
+.jc-glow{position:absolute;left:50%;top:calc(var(--rs)*1.15);width:min(920px,125%);height:calc(var(--rs)*3.3);transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse at center,rgba(41,151,255,.20) 0%,rgba(41,151,255,.07) 40%,rgba(41,151,255,0) 70%);
+  filter:blur(6px);pointer-events:none;z-index:0}
+.jc-stage{position:relative;z-index:1;height:calc(var(--rs)*2.55);cursor:grab;touch-action:pan-y;outline:none;
+  perspective:calc(var(--cw)*4.5);perspective-origin:50% 50%;transform-style:preserve-3d}
+.jc-stage.dragging{cursor:grabbing}
+.jc-stage:focus-visible{outline:2px solid var(--accent);outline-offset:10px;border-radius:18px}
+.jc-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.jc-card{position:absolute;left:calc(var(--cw)*-.5);top:calc(var(--rs)*-.5);width:var(--cw);height:var(--rs);
+  display:block;overflow:hidden;border-radius:clamp(10px,1.1vw,15px);text-decoration:none;background:#0D1219;
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:0 30px 54px -24px rgba(0,0,0,.92),0 2px 8px rgba(0,0,0,.5);
+  transform:rotateY(calc(var(--i)*var(--step))) translateZ(var(--r));
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity,filter;
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease)}
+.jc-card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-select:none;user-select:none}
+.jc-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(to top,rgba(6,9,13,.34) 0%,rgba(6,9,13,0) 20%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.jc-card.is-front{border-color:rgba(41,151,255,.9);
+  box-shadow:0 34px 64px -26px rgba(0,0,0,.95),0 0 0 1px rgba(41,151,255,.55),0 0 54px -4px rgba(41,151,255,.5)}
+.jc-fade{position:absolute;left:0;right:0;top:0;height:calc(var(--rs)*2.55);z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,var(--bg) 0%,rgba(11,13,16,.72) 5%,rgba(11,13,16,0) 15%,rgba(11,13,16,0) 85%,rgba(11,13,16,.72) 95%,var(--bg) 100%)}
+.jc-nav{position:absolute;top:calc(var(--rs)*1.275 - 22px);z-index:6;width:44px;height:44px;padding:0 0 4px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.65rem;font-weight:400;line-height:1;color:var(--ink);
+  border:1px solid rgba(255,255,255,.16);background:rgba(17,21,27,.78);
+  -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);
+  box-shadow:0 14px 28px -14px rgba(0,0,0,.8);
+  transition:border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),background .2s var(--ease)}
+.jc-nav:hover{border-color:rgba(41,151,255,.7);color:var(--accent);background:rgba(23,30,40,.9);transform:scale(1.06)}
+.jc-nav:active{transform:scale(.95)}
+.jc-prev{left:0}
+.jc-next{right:0}
+.jc-below{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 32px;margin-top:clamp(4px,1vw,10px)}
+.jc-info{flex:1 1 320px;min-width:0;max-width:660px}
+.jc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jc-area{display:inline-flex;align-items:center;padding:2px 11px;border-radius:999px;border:1px solid rgba(41,151,255,.4);background:rgba(41,151,255,.12);
+  font-size:.76rem;font-weight:750;letter-spacing:.08em;color:#8FCCFF}
+.jc-grade{font-size:.8rem;font-weight:650;color:var(--soft)}
+.jc-count{font-family:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,monospace;font-size:.76rem;letter-spacing:.06em;color:var(--mute);font-variant-numeric:tabular-nums}
+.jc-title{margin-top:10px;font-size:clamp(1.4rem,2.3vw,1.9rem);font-weight:780;line-height:1.26;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.jc-hook{margin-top:8px;font-size:clamp(.94rem,1.1vw,1.02rem);line-height:1.66;color:var(--soft);text-wrap:pretty}
+.jc-info.swap .jc-title,.jc-info.swap .jc-hook{animation:jcSwap .42s var(--ease)}
+@keyframes jcSwap{from{opacity:0;transform:translateY(7px)}}
+.jc-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:0 1 auto}
+.jc-go{min-height:48px;padding:0 20px;font-size:.98rem;border-radius:13px}
+.jc-go .ar{display:inline-block;color:var(--accent-ink);transition:transform .25s var(--ease)}
+.jc-go:hover .ar{transform:translate(3px,-3px)}
+.jc-areas{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.jc-area-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);
+  color:var(--soft);font-size:.82rem;font-weight:650;letter-spacing:-.01em;
+  transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease)}
+.jc-area-btn i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.jc-area-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.32)}
+.jc-area-btn.on{color:var(--accent);border-color:rgba(41,151,255,.55);background:rgba(41,151,255,.12)}
+.jc-hint{font-size:.78rem;line-height:1.5;color:var(--mute);text-align:right}
+
+/* 자동 회전을 줄인 환경: 원통 대신 12장을 깔끔한 그리드로 폴백 */
+@media (prefers-reduced-motion: reduce){
+  .jv-cyl{perspective:none}
+  .jc-glow,.jc-fade,.jc-nav,.jc-below{display:none}
+  .jc-stage{height:auto;cursor:default;perspective:none;transform-style:flat}
+  .jc-ring{position:static;width:auto;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);transform:none!important;will-change:auto}
+  .jc-card{position:relative;left:auto;top:auto;width:auto;height:auto;aspect-ratio:16/9;transform:none!important;opacity:1!important;filter:none!important;pointer-events:auto!important;
+    -webkit-backface-visibility:visible;backface-visibility:visible;will-change:auto}
+}
 
 /* ---------- 세계관 3막 (#about) — 스크롤리텔링 시네마 무대 (sticky) ---------- */
 .about{position:relative;border-top:1px solid var(--line);background:var(--bg)}
@@ -619,8 +679,14 @@ html,body{overflow-x:clip}
   .sec-head{margin-bottom:20px}
   .bridge{padding:78px 0 64px}
   .bridge-line,.bridge-ask{font-size:clamp(1.6rem,7.3vw,2.05rem)}
-  .sc-grid{grid-template-columns:minmax(0,1fr)}
-  .sc-card{min-height:0;padding:20px 18px 22px}
+  .jv-cyl{--cw:clamp(136px,41vw,176px)}
+  .jc-nav{width:40px;height:40px;font-size:1.5rem;top:calc(var(--rs)*1.275 - 20px)}
+  .jc-below{gap:14px}
+  .jc-side{width:100%;align-items:stretch}
+  .jc-areas{justify-content:flex-start}
+  .jc-go{width:100%}
+  .jc-hint{text-align:left}
+  .jc-ring{grid-template-columns:repeat(2,minmax(0,1fr))}
   .world-track{height:270vh}
   .world-text{font-size:clamp(1.62rem,7.4vw,2.05rem);line-height:1.45}
   .world-act-3 .world-text{font-size:clamp(1.36rem,6.1vw,1.78rem);line-height:1.55}
@@ -852,47 +918,86 @@ html,body{overflow-x:clip}
     <div class="frame">
       <p class="bridge-line">직접 눌러 보니까 다르죠?</p>
       <p class="bridge-ask">더 체험해 보고 싶지 <span class="bridge-blue">않으세요?</span></p>
-      <a class="bridge-go" href="#showcase" aria-label="교과 영역별 맛보기 4선으로 내려가기">
+      <a class="bridge-go" href="#showcase" aria-label="실제 시뮬레이션 12장면 원통으로 내려가기">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </div>
   </section>
 
-  <!-- ④ 교과 영역별 맛보기 4선 (물리·화학·생명·지구) -->
+  <!-- ④ 교과 영역별 맛보기 12장면 — 실제 시뮬레이션 화면이 도는 3D 원통 쇼케이스 -->
   <section class="showcase" id="showcase" aria-labelledby="showcaseTitle">
     <div class="frame">
       <div class="sec-head">
         <div>
-          <p class="kicker"><span class="k-idx">03 / 06</span>물·화·생·지 맛보기 · 4선</p>
-          <h2 id="showcaseTitle">교과서 한 쪽 대신,<br>직접 열어 볼 4장면.</h2>
+          <p class="kicker"><span class="k-idx">03 / 06</span>물·화·생·지 맛보기 · 12장면</p>
+          <h2 id="showcaseTitle">교과서 한 쪽 대신,<br>직접 돌려 보는 12장면.</h2>
         </div>
-        <p class="sec-sub">물리·화학·생명·지구에서 한 차시씩 골랐습니다. 카드를 누르면 해당 시뮬레이션 장면만 새 창에서 바로 열립니다.</p>
+        <p class="sec-sub">중1부터 중3까지 물리·화학·생명·지구의 실제 시뮬레이션 화면을 원통에 세웠습니다. 끌어서 돌리거나, 정면의 장면을 눌러 그 장면만 새 창에서 바로 열어 보세요.</p>
       </div>
-      <div class="sc-grid">
-        <a class="sc-card" href="https://jaeverse.com/g2/electricity/lesson2.html?only=sim#8" target="_blank" rel="noopener" data-lesson="electricity-2" data-anchor="8">
-          <span class="sc-area">물리</span>
-          <h3 class="sc-title">정전기 유도</h3>
-          <p class="sc-hook">대전체를 깡통에 가까이 가져가기만 해도, 전자들은 왜 쏠릴까요?</p>
-          <span class="sc-go">바로 체험하기 <span class="ar" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="sc-card" href="https://jaeverse.com/g2/element/lesson8.html?only=sim#7" target="_blank" rel="noopener" data-lesson="element-8" data-anchor="7">
-          <span class="sc-area">화학</span>
-          <h3 class="sc-title">이온의 이동</h3>
-          <p class="sc-hook">전구가 켜지는 컵에는, 공통으로 무엇이 들어 있을까요?</p>
-          <span class="sc-go">바로 체험하기 <span class="ar" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="sc-card" href="https://jaeverse.com/g2/animal/lesson4.html?only=sim#9" target="_blank" rel="noopener" data-lesson="animal-4" data-anchor="9">
-          <span class="sc-area">생명</span>
-          <h3 class="sc-title">심장의 구조와 판막</h3>
-          <p class="sc-hook">심방을 누르고 심실을 누르면, 피는 어느 문으로만 지나갈까요?</p>
-          <span class="sc-go">바로 체험하기 <span class="ar" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="sc-card" href="https://jaeverse.com/g2/star/lesson7.html?only=sim#7" target="_blank" rel="noopener" data-lesson="star-7" data-anchor="7">
-          <span class="sc-area">지구</span>
-          <h3 class="sc-title">팽창하는 우주</h3>
-          <p class="sc-hook">풍선을 불면 딱지 사이는 멀어져요. 기준 딱지를 바꿔도 그럴까요?</p>
-          <span class="sc-go">바로 체험하기 <span class="ar" aria-hidden="true">↗</span></span>
-        </a>
+
+      <div class="jv-cyl" id="jvCyl">
+        <div class="jc-glow" aria-hidden="true"></div>
+        <div class="jc-stage" id="jcStage" tabindex="0" role="group" aria-roledescription="3D 원통 쇼케이스" aria-label="실제 시뮬레이션 12장면 원통. 좌우로 끌거나 키보드 ← → 키로 돌려 보세요.">
+          <div class="jc-ring" id="jcRing">
+            <a class="jc-card" style="--i:0" href="https://jaeverse.com/g1/life/lesson2.html?only=sim#7" target="_blank" rel="noopener" data-area="생명" data-grade="중1" data-title="세포의 구조와 기능" data-hook="돋보기를 세포 위에 대면, 입안 상피세포와 잎의 세포에서 서로 다른 구조가 보여요. 무엇이 다를까요?">
+              <img src="assets/showcase/01-cell.webp" alt="중1 생명 — 세포의 구조와 기능 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:1" href="https://jaeverse.com/g1/force/lesson6.html?only=sim#7" target="_blank" rel="noopener" data-area="물리" data-grade="중1" data-title="부력" data-hook="빈 페트병을 물속으로 밀어 넣는 손이 느끼는 무게. 위로 밀어 올리는 부력은 무엇에 비례할까요?">
+              <img src="assets/showcase/02-buoyancy.webp" alt="중1 물리 — 부력 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:2" href="https://jaeverse.com/g1/gas/gas3.html?only=sim#5" target="_blank" rel="noopener" data-area="화학" data-grade="중1" data-title="보일 법칙" data-hook="용기 위에 추를 하나씩 올리면, 공기의 부피는 왜 점점 줄어들까요?">
+              <img src="assets/showcase/03-boyle.webp" alt="중1 화학 — 보일 법칙 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:3" href="https://jaeverse.com/g1/solar/lesson7.html?only=sim#5" target="_blank" rel="noopener" data-area="지구" data-grade="중1" data-title="달의 위상" data-hook="달은 늘 반쪽이 밝은데, 지구에서 보면 왜 모양이 바뀌어 보일까요?">
+              <img src="assets/showcase/04-moon.webp" alt="중1 지구 — 달의 위상 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:4" href="https://jaeverse.com/g2/electricity/lesson2.html?only=sim#8" target="_blank" rel="noopener" data-area="물리" data-grade="중2" data-title="정전기 유도" data-hook="대전체를 깡통에 가까이 가져가기만 해도, 전자들은 왜 쏠릴까요?">
+              <img src="assets/showcase/05-static.webp" alt="중2 물리 — 정전기 유도 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:5" href="https://jaeverse.com/g2/element/lesson8.html?only=sim#7" target="_blank" rel="noopener" data-area="화학" data-grade="중2" data-title="이온의 이동" data-hook="전구가 켜지는 컵에는, 공통으로 무엇이 들어 있을까요?">
+              <img src="assets/showcase/06-ion.webp" alt="중2 화학 — 이온의 이동 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:6" href="https://jaeverse.com/g2/star/lesson7.html?only=sim#7" target="_blank" rel="noopener" data-area="지구" data-grade="중2" data-title="팽창하는 우주" data-hook="풍선을 불면 딱지 사이는 멀어져요. 기준 딱지를 바꿔도 그럴까요?">
+              <img src="assets/showcase/07-universe.webp" alt="중2 지구 — 팽창하는 우주 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:7" href="https://jaeverse.com/g2/animal/lesson4.html?only=sim#9" target="_blank" rel="noopener" data-area="생명" data-grade="중2" data-title="심장의 구조와 판막" data-hook="심방을 누르고 심실을 누르면, 피는 어느 문으로만 지나갈까요?">
+              <img src="assets/showcase/08-heart.webp" alt="중2 생명 — 심장의 구조와 판막 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:8" href="https://jaeverse.com/g3/reaction/lesson5.html?only=sim#8" target="_blank" rel="noopener" data-area="화학" data-grade="중3" data-title="질량 보존" data-hook="두 비커를 섞어 앙금이 생겨도, 전자저울의 숫자는 왜 그대로일까요?">
+              <img src="assets/showcase/09-mass.webp" alt="중3 화학 — 질량 보존 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:9" href="https://jaeverse.com/g3/weather/lesson12.html?only=sim#7" target="_blank" rel="noopener" data-area="지구" data-grade="중3" data-title="전선" data-hook="찬 공기와 따뜻한 공기가 만나는 경계에서, 왜 비구름이 만들어질까요?">
+              <img src="assets/showcase/10-front.webp" alt="중3 지구 — 전선 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:10" href="https://jaeverse.com/g3/motion/lesson7.html?only=sim#7" target="_blank" rel="noopener" data-area="물리" data-grade="중3" data-title="역학적 에너지의 전환과 보존" data-hook="공을 위로 던지면 위치 에너지와 운동 에너지가 서로 바뀝니다. 합은 왜 변하지 않을까요?">
+              <img src="assets/showcase/11-energy.webp" alt="중3 물리 — 역학적 에너지의 전환과 보존 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+            <a class="jc-card" style="--i:11" href="https://jaeverse.com/g3/sense/lesson2.html?only=sim#7" target="_blank" rel="noopener" data-area="생명" data-grade="중3" data-title="밝기·거리에 따른 눈의 변화" data-hook="손전등을 가까이 대면 동공은 어떻게 달라질까요?">
+              <img src="assets/showcase/12-eye.webp" alt="중3 생명 — 밝기·거리에 따른 눈의 변화 시뮬레이션 화면" width="1280" height="720" loading="eager" decoding="async" draggable="false">
+            </a>
+          </div>
+        </div>
+        <div class="jc-fade" aria-hidden="true"></div>
+        <button type="button" class="jc-nav jc-prev" id="jcPrev" aria-label="이전 장면">‹</button>
+        <button type="button" class="jc-nav jc-next" id="jcNext" aria-label="다음 장면">›</button>
+
+        <div class="jc-below">
+          <div class="jc-info" id="jcInfo" aria-live="polite">
+            <div class="jc-meta"><span class="jc-area" id="jcArea">생명</span><span class="jc-grade" id="jcGrade">중1</span><span class="jc-count" id="jcCount">01 / 12</span></div>
+            <h3 class="jc-title" id="jcTitle">세포의 구조와 기능</h3>
+            <p class="jc-hook" id="jcHook">돋보기를 세포 위에 대면, 입안 상피세포와 잎의 세포에서 서로 다른 구조가 보여요. 무엇이 다를까요?</p>
+          </div>
+          <div class="jc-side">
+            <a class="button jc-go" id="jcGo" href="https://jaeverse.com/g1/life/lesson2.html?only=sim#7" target="_blank" rel="noopener">바로 체험하기 <span class="ar" aria-hidden="true">↗</span></a>
+            <div class="jc-areas" role="group" aria-label="영역별로 원통 돌리기">
+              <button type="button" class="jc-area-btn" data-area="물리"><i aria-hidden="true"></i>물리</button>
+              <button type="button" class="jc-area-btn" data-area="화학"><i aria-hidden="true"></i>화학</button>
+              <button type="button" class="jc-area-btn" data-area="생명"><i aria-hidden="true"></i>생명</button>
+              <button type="button" class="jc-area-btn" data-area="지구"><i aria-hidden="true"></i>지구</button>
+            </div>
+            <p class="jc-hint">끌어서 돌리기 · ← → 키 · 스크롤로도 돌아갑니다</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1797,6 +1902,201 @@ html,body{overflow-x:clip}
   }
 
   /* ============================================================
+     5-b) 교과 영역별 맛보기 12장면 — 3D 회전 원통 쇼케이스
+        · 자동 드리프트(마우스를 올리거나 끌고 있는 동안 멈춤)
+        · 스크롤 이동량만큼 회전각 추가(스크롤로 돌리기)
+        · 좌우 드래그(포인터)로 직접 돌리기, 놓으면 가장 가까운 카드에 자석처럼 정렬
+        · ‹ › 버튼, ← → 키, 물·화·생·지 영역 칩으로 그 영역 카드까지 회전
+        · 정면 카드 정보(영역·학년·차시명·훅·바로 체험하기 링크) 갱신
+        · prefers-reduced-motion 이면 CSS 그리드 폴백(회전 없음)
+     ============================================================ */
+  function initShowcase() {
+    var root = document.getElementById('jvCyl');
+    var stage = document.getElementById('jcStage');
+    var ring = document.getElementById('jcRing');
+    if (!root || !stage || !ring) return;
+    var cards = $$('.jc-card', ring);
+    var N = cards.length; if (!N) return;
+    var STEP = 360 / N;
+    var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var infoEl = document.getElementById('jcInfo');
+    var elArea = document.getElementById('jcArea'), elGrade = document.getElementById('jcGrade');
+    var elCount = document.getElementById('jcCount'), elTitle = document.getElementById('jcTitle');
+    var elHook = document.getElementById('jcHook'), elGo = document.getElementById('jcGo');
+    var areaBtns = $$('.jc-area-btn', root);
+    var prevBtn = document.getElementById('jcPrev'), nextBtn = document.getElementById('jcNext');
+
+    var rot = 0;              /* 원통 회전각(deg) */
+    var anim = null;          /* { from, to, start, dur } 회전 이징 */
+    var dragging = false, lastX = 0, moved = 0, lastT = 0, pid = null, vel = 0;
+    var hovering = false, inView = false, front = -1, raf = 0, prevT = 0;
+    var suppressClick = false;
+    var AUTO = 3.2, SENS = 0.3, SCROLL_K = 0.05;   /* deg/s · deg/px · deg/px */
+
+    function mod(a, m) { return ((a % m) + m) % m; }
+    function reduced() { return !!(reduceMq && reduceMq.matches); }
+
+    function setInfo(i, animate) {
+      var c = cards[i];
+      if (elArea) elArea.textContent = c.getAttribute('data-area');
+      if (elGrade) elGrade.textContent = c.getAttribute('data-grade');
+      if (elCount) elCount.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + N).slice(-2);
+      if (elTitle) elTitle.textContent = c.getAttribute('data-title');
+      if (elHook) elHook.textContent = c.getAttribute('data-hook');
+      if (elGo) elGo.setAttribute('href', c.getAttribute('href'));
+      var a = c.getAttribute('data-area');
+      for (var k = 0; k < areaBtns.length; k++) {
+        var on = areaBtns[k].getAttribute('data-area') === a;
+        areaBtns[k].classList.toggle('on', on);
+        areaBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (infoEl && animate) { infoEl.classList.remove('swap'); void infoEl.offsetWidth; infoEl.classList.add('swap'); }
+    }
+
+    /* 회전각 rot → 링 transform · 카드별 깊이(밝기·투명도) · 정면 카드 강조 */
+    function apply() {
+      ring.style.transform = 'rotateY(' + rot.toFixed(3) + 'deg)';
+      var idx = mod(Math.round(-rot / STEP), N);
+      for (var i = 0; i < N; i++) {
+        var d = mod(rot + i * STEP + 180, 360) - 180;          /* 정면과의 각도 차(deg) */
+        var ad = Math.abs(d), c = Math.max(0, Math.cos(d * Math.PI / 180));
+        var op = ad >= 90 ? 0 : (0.30 + 0.70 * Math.pow(c, 0.75));
+        cards[i].style.opacity = op.toFixed(3);
+        cards[i].style.filter = 'brightness(' + (0.48 + 0.52 * c).toFixed(3) + ') saturate(' + (0.55 + 0.45 * c).toFixed(2) + ')';
+        cards[i].style.pointerEvents = ad < 58 ? 'auto' : 'none';
+        cards[i].classList.toggle('is-front', i === idx);
+        cards[i].setAttribute('aria-hidden', ad >= 90 ? 'true' : 'false');
+        cards[i].tabIndex = (i === idx) ? 0 : -1;
+      }
+      if (idx !== front) { var first = front === -1; front = idx; setInfo(idx, !first); }
+    }
+
+    function easeTo(target, dur) {
+      anim = { from: rot, to: target, start: performance.now(), dur: dur || 520 };
+      vel = 0;
+      kick();
+    }
+    /* dir +1 = 다음 카드(index+1), -1 = 이전 카드 — rot 이 STEP 만큼 줄면 인덱스가 하나 커진다 */
+    function stepDir(dir) {
+      var base = Math.round(rot / STEP) * STEP;
+      easeTo(base - dir * STEP, 560);
+    }
+    function gotoArea(area) {
+      var best = null;
+      for (var i = 0; i < N; i++) {
+        if (cards[i].getAttribute('data-area') !== area) continue;
+        var base = -i * STEP;
+        var to = base + Math.round((rot - base) / 360) * 360;
+        if (best === null || Math.abs(to - rot) < Math.abs(best - rot)) best = to;
+      }
+      if (best !== null) easeTo(best, 720);
+    }
+
+    /* ----- 좌우 드러그 (포인터 · 터치는 가로 끌기만, 세로는 페이지 스크롤) ----- */
+    stage.addEventListener('pointerdown', function (e) {
+      if (reduced()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; pid = e.pointerId; lastX = e.clientX; lastT = performance.now();
+      moved = 0; vel = 0; anim = null; suppressClick = false;
+      stage.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging || e.pointerId !== pid) return;
+      var now = performance.now();
+      var dx = e.clientX - lastX;
+      var dt = Math.max(1, now - lastT) / 1000;
+      lastX = e.clientX; lastT = now;
+      if (!dx) return;
+      moved += Math.abs(dx);
+      rot += dx * SENS;
+      vel = (dx * SENS) / dt;
+      if (moved > 6) suppressClick = true;
+      apply();
+    });
+    function endDrag(e) {
+      if (!dragging || (e && e.pointerId !== pid)) return;
+      dragging = false; pid = null;
+      stage.classList.remove('dragging');
+      if (suppressClick) {
+        /* 휙 끌었으면 관성만큼 더 굴러간 뒤, 가장 가까운 카드에 정렬 */
+        var target = Math.round((rot + vel * 0.22) / STEP) * STEP;
+        if (Math.abs(target - rot) > 0.5) easeTo(target, 480); else apply();
+      } else { vel = 0; }
+    }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    /* 드래그 뒤에 따라오는 click 한 번은 막아 버린다(카드 링크가 잘못 열리지 않게) */
+    stage.addEventListener('click', function (e) {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+    }, true);
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* ----- 마우스를 올리면 자동 회전 잠시 멈춤 ----- */
+    root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
+    root.addEventListener('pointerleave', function () { hovering = false; });
+
+    /* ----- ‹ › 버튼 · 영역 칩 · 키보드 ----- */
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepDir(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepDir(1); });
+    areaBtns.forEach(function (b) { b.addEventListener('click', function () { gotoArea(b.getAttribute('data-area')); }); });
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepDir(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepDir(1); }
+    });
+
+    /* ----- 스크롤 연동: 페이지를 내리는 만큼 원통이 같이 돈다 ----- */
+    var lastY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var dy = y - lastY; lastY = y;
+      if (!dy || reduced() || !inView) return;
+      var d = -dy * SCROLL_K;
+      if (anim) { anim.from += d; anim.to += d; }
+      else rot += d;
+      apply();
+    }, { passive: true });
+
+    /* ----- 회전 루프 (화면에 보일 때만) ----- */
+    function frame(now) {
+      raf = 0;
+      if (reduced() || !inView) return;
+      var dt = prevT ? Math.min(0.05, (now - prevT) / 1000) : 0.016;
+      prevT = now;
+      if (anim) {
+        var t = Math.min(1, (now - anim.start) / anim.dur);
+        var e = 1 - Math.pow(1 - t, 3);
+        rot = anim.from + (anim.to - anim.from) * e;
+        if (t >= 1) anim = null;
+        apply();
+      } else if (!dragging && !hovering) {
+        rot += AUTO * dt;
+        apply();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (raf || reduced() || !inView) return;
+      prevT = 0; raf = requestAnimationFrame(frame);
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (ents) {
+        for (var i = 0; i < ents.length; i++) {
+          inView = ents[i].isIntersecting;
+          if (inView) kick();
+        }
+      }, { threshold: 0.06 }).observe(root);
+    } else { inView = true; kick(); }
+
+    if (reduceMq) {
+      var onReduce = function () { if (!reduced()) { apply(); kick(); } };
+      if (reduceMq.addEventListener) reduceMq.addEventListener('change', onReduce);
+      else if (reduceMq.addListener) reduceMq.addListener(onReduce);
+    }
+    if (!reduced()) apply();
+  }
+
+  /* ============================================================
      6) 세계관 3막 — 스크롤리텔링 시네마 무대 (sticky)
         .world-track(300vh) 안의 .world-stage(100svh, sticky) 가 한 화면에 고정된 채,
         스크롤 진행도 p(0→1) 하나로 1막 → 2막(3줄 순차 포커스) → 3막(줌-안착) 이 이어진다.
@@ -1912,7 +2212,7 @@ html,body{overflow-x:clip}
     var STOPS = [
       { el: $('.hero'), tip: '“계속 내려 보세요.”' },
       { el: document.getElementById('boyle'), tip: '“직접 눌러 봐요!”' },
-      { el: document.getElementById('showcase'), tip: '“물·화·생·지 한 장씩!”' },
+      { el: document.getElementById('showcase'), tip: '“원통을 끌어 돌려 봐요!”' },
       { el: document.getElementById('worksheets'), tip: '“정답이 슥 채워져요.”' },
       { el: document.getElementById('worldTrack'), tip: '“천천히 내려 보세요.”' },
       { el: document.querySelector('.world-bio'), tip: '“여기까지 왔네요!”' }
@@ -2003,6 +2303,7 @@ html,body{overflow-x:clip}
     }
     initCompare();
     initLab();
+    initShowcase();
     initWorksheets();
     initActs();
     initChrome();
