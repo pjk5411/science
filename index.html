@@ -122,6 +122,7 @@ html,body{overflow-x:clip}
 .hero.pin h1 .say{display:inline-block}
 .focus-in{transition:opacity .35s ease,filter .35s ease,transform .35s ease}
 .hero .compare{scroll-margin-top:76px}
+.hero .compare.pinned{position:sticky}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.875rem;font-weight:650;color:var(--soft);letter-spacing:.01em}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 .hero h1{margin-top:10px;font-size:clamp(2.4rem,5vw,4.05rem);font-weight:800;line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
@@ -273,7 +274,7 @@ html,body{overflow-x:clip}
 .sheet input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:100%;background:transparent;border:0}
 .sheet input[type=range]::-moz-range-thumb{width:2px;height:100%;background:transparent;border:0}
 .sheet:has(input:focus-visible) .knob{outline:2px solid var(--ink);outline-offset:3px}
-.knob-hint{position:absolute;left:var(--x);top:calc(50% - 82px);z-index:7;transform:translate(-50%,10px);opacity:0;pointer-events:none;white-space:nowrap;
+.knob-hint{position:absolute;left:clamp(150px,var(--x),calc(100% - 150px));top:calc(50% - 82px);z-index:7;transform:translate(-50%,10px);opacity:0;pointer-events:none;white-space:nowrap;
   padding:12px 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:1rem;font-weight:750;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:opacity .4s,transform .4s}
 .knob-hint.on{opacity:1;transform:translate(-50%,0)}
 .sheet.hinting > .handle .knob{animation:knobPing 1.2s ease-out 3}
@@ -1808,8 +1809,8 @@ html,body{overflow-x:clip}
       var wiggle = function (now) {
         if (input.dataset.touched) return;
         var k = Math.min(1, (now - from) / dur);
-        var v = 50 + 12 * Math.sin(k * Math.PI * 2);
-        if (k >= 1) v = 50;
+        var v = 22 * Math.sin(k * Math.PI);
+        if (k >= 1) v = 0;
         input.value = Math.round(v); setX(v);
         introRaf = k < 1 ? requestAnimationFrame(wiggle) : 0;
       };
@@ -1825,57 +1826,62 @@ html,body{overflow-x:clip}
     } else {
       input.value = '100'; setX(100);
       var paper = sheet.querySelector('.layer-text'), ask = sheet.querySelector('.tb-ask');
-      var marks = $$('.hl', paper), timers = [];
-      var later = function (ms, fn) { timers.push(setTimeout(function () { if (!input.dataset.touched) fn(); }, ms)); };
+      var marks = $$('.hl', paper);
+      var box = sheet.closest('.compare');
+      var rail = document.createElement('div');
+      rail.className = 'compare-track';
+      box.parentNode.insertBefore(rail, box);
+      rail.appendChild(box);
+      box.classList.add('pinned');
+      var stickTop = 76, runway = 1600, goal = 100, cur = 100, opened = false;
+      var clamp01c = function (v) { return Math.max(0, Math.min(1, v)); };
+      /* 손잡이를 잡으면 그때부터는 손이 정한다 */
       cancelStory = function () {
-        timers.forEach(clearTimeout); timers = [];
         paper.classList.remove('stuck'); ask.classList.remove('more');
         marks.forEach(function (m) { m.classList.add('on'); });
       };
-      /* 교과서 화면에서 시작해 오른쪽 그림을 열고, 살짝 더 갔다가 가운데로 */
-      var openUp = function () {
-        paper.classList.remove('stuck'); ask.classList.remove('more');
-        if (heroCyl && heroCyl.demo) heroCyl.demo.t = 0;
-        var t0 = performance.now();
-        var d1 = 1900, d2 = 1100;
-        var step = function (now) {
-          if (input.dataset.touched) return;
-          var e = now - t0;
-          var v;
-          if (e < d1) {
-            v = 100 + (28 - 100) * easeIO(e / d1);
-          } else if (e < d1 + d2) {
-            v = 28 + (50 - 28) * easeIO((e - d1) / d2);
-          } else {
-            input.value = '50'; setX(50); introRaf = 0; hintTimer = setTimeout(showHint, 500); return;
-          }
-          input.value = Math.round(v); setX(v);
-          introRaf = requestAnimationFrame(step);
-        };
-        introRaf = requestAnimationFrame(step);
-      };
-      var playIntro = function () {
+      var glide = function () {
+        introRaf = 0;
         if (input.dataset.touched) return;
-        marks.forEach(function (m, i) { later(600 + i * 1000, function () { m.classList.add('on'); }); });
-        later(4000, function () { paper.classList.add('stuck'); });
-        later(5600, function () { ask.classList.add('more'); });
-        later(8000, openUp);
+        cur += (goal - cur) * 0.16;
+        if (Math.abs(goal - cur) < 0.4) cur = goal;
+        input.value = Math.round(cur); setX(cur);
+        if (cur !== goal) { introRaf = requestAnimationFrame(glide); return; }
+        if (cur === 0 && !opened) { opened = true; hintTimer = setTimeout(showHint, 300); }
       };
-      var seen = sheet.querySelector('.tb-formula');
-      if (seen && 'IntersectionObserver' in window) {
-        var introIo = new IntersectionObserver(function (ents) {
-          for (var i = 0; i < ents.length; i++) {
-            if (ents[i].isIntersecting && ents[i].intersectionRatio >= 0.99) {
-              introIo.disconnect();
-              setTimeout(playIntro, 350);
-              return;
-            }
-          }
-        }, { rootMargin: '-90px 0px -30% 0px', threshold: [0, 0.99, 1] });
-        introIo.observe(seen);
-      } else {
-        setTimeout(playIntro, 250);
-      }
+      var follow = function () {
+        if (input.dataset.touched) return;
+        var q = clamp01c((stickTop - rail.getBoundingClientRect().top) / runway);
+        marks.forEach(function (m, i) { m.classList.toggle('on', q >= 0.04 + i * 0.1); });
+        var asking = q >= 0.36 && q < 0.58;
+        paper.classList.toggle('stuck', asking);
+        ask.classList.toggle('more', asking && q >= 0.45);
+        var k = clamp01c((q - 0.58) / 0.32);
+        var next = 100 - 100 * easeIO(k);
+        if (next === goal) return;
+        if (goal === 100 && next < 100 && heroCyl && heroCyl.demo) heroCyl.demo.t = 0;
+        goal = next;
+        /* 안내가 떠서 손잡이를 흔드는 중에 되돌려 내리면 안내를 거둔다 */
+        hideHint();
+        if (introRaf) cancelAnimationFrame(introRaf);
+        introRaf = requestAnimationFrame(glide);
+      };
+      var measure = function () {
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var h = box.offsetHeight;
+        stickTop = Math.max(76, Math.round((vh - h) / 2));
+        runway = Math.round(vh * 2);
+        box.style.top = stickTop + 'px';
+        rail.style.height = (h + runway) + 'px';
+        follow();
+      };
+      var pending = 0;
+      window.addEventListener('scroll', function () {
+        if (!pending) pending = requestAnimationFrame(function () { pending = 0; follow(); });
+      }, { passive: true });
+      window.addEventListener('resize', measure);
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(box);
+      measure();
     }
 
   }
@@ -2489,7 +2495,7 @@ html,body{overflow-x:clip}
 
     var STOPS = [
       { el: $('.hero'), tip: '“계속 내려 보세요.”' },
-      { el: $('.hero .compare'), tip: '“계속 내려 보세요.”' },
+      { el: $('.hero .compare-track') || $('.hero .compare'), tip: '“계속 내려 보세요.”' },
       { el: document.getElementById('boyle'), tip: '“직접 눌러 봐요!”' },
       { el: document.getElementById('showcase'), tip: '“원통을 끌어 돌려 봐요!”' },
       { el: document.getElementById('worksheets'), tip: '“정답이 슥 채워져요.”' },
