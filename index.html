@@ -106,6 +106,12 @@ html,body{overflow-x:clip}
   100%{transform:none;opacity:1;color:rgba(41,151,255,.2);text-shadow:0 0 0 transparent}
 }
 .hero .frame{position:relative;z-index:1}
+/* 첫 화면에는 소개 글만 보이고, 아래로 내리면 교과서 비교가 나온다 */
+.hero-intro{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  min-height:calc(100vh - clamp(88px,7vw,106px));min-height:calc(100svh - clamp(88px,7vw,106px));padding:24px 0 80px}
+.hero-intro .hero-foot{width:100%}
+.hero-scroll{position:absolute;left:50%;bottom:30px;width:14px;height:14px;margin-left:-7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+.hero .compare{scroll-margin-top:76px}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.875rem;font-weight:650;color:var(--soft);letter-spacing:.01em}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 .hero h1{margin-top:10px;font-size:clamp(2.4rem,5vw,4.05rem);font-weight:800;line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
@@ -634,10 +640,18 @@ html,body{overflow-x:clip}
 }
 
 @media (prefers-reduced-motion: no-preference){
-  .js .hero .eyebrow,.js .hero h1,.js .hero-foot{animation:rise .7s cubic-bezier(.22,1,.36,1) backwards}
-  .js .hero h1{animation-delay:.06s}
-  .js .hero-foot{animation-delay:.14s}
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+  /* 위에서부터 한 줄씩 천천히 읽히도록 */
+  .js .hero .eyebrow,.js .hero .say,.js .hero-scroll{animation:say 1.1s cubic-bezier(.22,1,.36,1) backwards}
+  .js .hero h1 .say{display:inline-block}
+  .js .hero .eyebrow{animation-delay:.5s}
+  .js .hero .s1{animation-delay:1.2s}
+  .js .hero .s2{animation-delay:2.1s}
+  .js .hero .s3{animation-delay:3.4s}
+  .js .hero .s4{animation-delay:4.6s}
+  .js .hero .s5{animation-delay:6.4s}
+  .js .hero-scroll{animation:say 1.1s ease 8s backwards,nudge 1.8s ease-in-out 9.1s 3}
+  @keyframes say{from{opacity:0;filter:blur(6px)}}
+  @keyframes nudge{50%{translate:0 7px}}
 }
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
@@ -709,6 +723,7 @@ html,body{overflow-x:clip}
   .pill-cta{min-height:32px;margin-left:auto;padding:0 12px;font-size:.8rem}
   .pill-prog{left:12px;right:12px;bottom:2px}
   .hero{padding-top:74px}
+  .hero-intro{min-height:calc(100vh - 74px);min-height:calc(100svh - 74px)}
   .hero-word{margin-top:52px}
   .hero-foot{margin-top:16px}
   .cta{width:100%}
@@ -782,10 +797,13 @@ html,body{overflow-x:clip}
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-typo" aria-hidden="true"><span class="hero-word hero-jae"><b>JAE</b></span><span class="hero-word hero-verse"><b>VERSE</b></span></div>
     <div class="frame">
+      <div class="hero-intro">
       <p class="eyebrow"><span class="k-idx">01 / 06</span>JAEVERSE — 과학교사 박재국의 과학 수업 생태계</p>
-      <h1 id="heroTitle">궁금하게, 이해하게,<br><span class="nowrap">자기 것으로<em class="dot">.</em></span></h1>
+      <h1 id="heroTitle"><span class="say s1">궁금하게, 이해하게,</span><br><span class="nowrap say s2">자기 것으로<em class="dot">.</em></span></h1>
       <div class="hero-foot">
-        <p class="lead"><b class="lead-free">중1~3 과학, 로그인 없이 무료.</b> 교과서는 정확하지만, 글과 멈춘 그림만으로는 머릿속에 그리기 쉽지 않습니다. 그래서 궁금증을 열고, 직접 만지며 이해하고, 결국 자기 것으로 만들게 합니다.</p>
+        <p class="lead"><b class="lead-free say s3">중1~3 과학, 로그인 없이 무료.</b> <span class="say s4">교과서는 정확하지만, 글과 멈춘 그림만으로는 머릿속에 그리기 쉽지 않습니다.</span> <span class="say s5">그래서 궁금증을 열고, 직접 만지며 이해하고, 결국 자기 것으로 만들게 합니다.</span></p>
+      </div>
+      <span class="hero-scroll" aria-hidden="true"></span>
       </div>
 
       <div class="compare">
@@ -2399,6 +2417,7 @@ html,body{overflow-x:clip}
 
     var STOPS = [
       { el: $('.hero'), tip: '“계속 내려 보세요.”' },
+      { el: $('.hero .compare'), tip: '“계속 내려 보세요.”' },
       { el: document.getElementById('boyle'), tip: '“직접 눌러 봐요!”' },
       { el: document.getElementById('showcase'), tip: '“원통을 끌어 돌려 봐요!”' },
       { el: document.getElementById('worksheets'), tip: '“정답이 슥 채워져요.”' },
