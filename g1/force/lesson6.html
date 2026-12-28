@@ -274,7 +274,9 @@ body.stu .stu-only{display:block}
 <!-- ============ 6. ============ -->
 <section class="scene s-gray" id="sc-bottle" data-title="6 · 물속에서 받는 힘" data-sec="6">
   <div class="head"><div class="tag">6 부력 · 실험</div><h1>빈 페트병을 물속으로 밀어 넣으면?</h1></div>
-  <svg id="botSvg" class="abs nonav" style="left:120px;top:220px;touch-action:none" width="940" height="790" viewBox="0 0 940 790"></svg>
+  <svg id="botSvg" class="abs nonav" style="left:120px;top:220px;touch-action:none;pointer-events:none" width="940" height="790" viewBox="0 0 940 790"></svg>
+  <!-- 드래그용 투명 판: 매 프레임 innerHTML 로 갈아끼워지지 않는 고정 요소. svg 바로 위(같은 자리)를 덮는다 -->
+  <div id="botHit" class="abs nonav" aria-hidden="true" style="left:120px;top:220px;width:940px;height:790px;touch-action:none;cursor:grab;z-index:2"></div>
   <div class="abs card nonav" style="left:1100px;top:240px;width:700px;padding:28px 36px">
     <div class="mid">페트병을 손가락이나 마우스로 <b>끌어내려</b> 보세요.</div>
     <input id="botD" type="range" min="0" max="100" step="1" value="0" style="margin:22px 0 22px" aria-label="누르는 깊이">
@@ -293,7 +295,9 @@ body.stu .stu-only{display:block}
 <!-- ============ 6. 시뮬 ============ -->
 <section class="scene s-dark" id="sc-buoy" data-title="6 · 물속에서 부력 측정하기" data-sec="6" data-push="sim-buoy">
   <div class="head"><div class="tag">6 부력 · 실험</div><h1>물속에서 부력 측정하기</h1></div>
-  <svg id="buoySvg" class="abs nonav" style="left:120px;top:220px;touch-action:none" width="900" height="790" viewBox="0 0 900 790"></svg>
+  <svg id="buoySvg" class="abs nonav" style="left:120px;top:220px;touch-action:none;pointer-events:none" width="900" height="790" viewBox="0 0 900 790"></svg>
+  <!-- 드래그용 투명 판: 매 프레임 innerHTML 로 갈아끼워지지 않는 고정 요소. svg 바로 위(같은 자리)를 덮는다 -->
+  <div id="buoyHit" class="abs nonav" aria-hidden="true" style="left:120px;top:220px;width:900px;height:790px;touch-action:none;cursor:grab;z-index:2"></div>
   <div class="abs card nonav" style="left:1080px;top:240px;width:720px;padding:28px 40px">
     <div class="mid" style="font-weight:600">용수철저울 내리기 <span id="bS" style="float:right;color:var(--ang)"></span></div>
     <input id="sub" type="range" min="0" max="100" step="1" value="0" style="margin:22px 0 22px" aria-label="용수철저울 내리기">
@@ -638,10 +642,14 @@ function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return 
 function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
 var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
 function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+/* 손가락·마우스 좌표 → SVG 안쪽 좌표 (스테이지 배율·화면 크기와 무관).
+   예전에는 아래 첫 try(풍선) 블록 안에 있어서, 이 차시에 없는 #balSvg 때문에 그 블록이 건너뛰어지면 SP 가 정의되지 않아
+   sc-bottle·sc-buoy 의 pointerdown 이 그 자리에서 ReferenceError 로 죽었다(드래그 시작 불가). 공통 영역으로 꺼내 항상 정의한다. */
+function SP(svg,e){var m=svg.getScreenCTM&&svg.getScreenCTM();if(m&&svg.createSVGPoint){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse())}
+  var r=svg.getBoundingClientRect(),vb=svg.viewBox&&svg.viewBox.baseVal,w=(vb&&vb.width)||svg.clientWidth||1,h=(vb&&vb.height)||svg.clientHeight||1;return {x:(vb?vb.x:0)+(e.clientX-r.left)/r.width*w,y:(vb?vb.y:0)+(e.clientY-r.top)/r.height*h}}
 
 try{
 /* 0. 풍선 */
-function SP(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 (function(){
   var sv=$('#balSvg'),pull=0,pullTo=0,rel=0,ry=0,rx=0,vy=0,rf=0;
   function person(x,handY,raised){var s='<circle cx="'+x+'" cy="470" r="34" fill="#1d1d1f"/><rect x="'+(x-24)+'" y="510" width="48" height="130" rx="20" fill="#1d1d1f"/>'+
@@ -963,10 +971,17 @@ try{
     $('#bS').textContent=S.f<=0?'물 위':(S.f<1?'잠긴 정도 '+Math.round(S.f*100)+'%':(S.bot>=FLOOR-14?'바닥 바로 위':'완전히 잠김'))}
   var rf=0;function loop(){draw();rf=requestAnimationFrame(loop)}
   sb.addEventListener('input',draw);
-  sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);drag={y:p.y,v:+sb.value};sv.setPointerCapture(e.pointerId);e.preventDefault()});
-  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);sb.value=Math.max(0,Math.min(100,drag.v+(p.y-drag.y)/(Y1-Y0)*100))});
-  sv.addEventListener('pointerup',function(){drag=null});sv.addEventListener('pointercancel',function(){drag=null});
-  reg('sc-buoy',{enter:function(){sb.value=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf)}});
+  /* 드래그는 매 프레임 innerHTML 로 갈아끼워지지 않는 투명 판(#buoyHit)에서 시작하고,
+     이동·끝은 window 가 맡는다(setPointerCapture 가 풀려도 마지막까지 추적). */
+  var hit=$('#buoyHit');
+  function endDrag(){if(!drag)return;drag=null;hit.style.cursor='grab'}
+  function onMove(e){if(!drag||e.pointerId!==drag.id)return;var p=SP(sv,e);sb.value=Math.max(0,Math.min(100,drag.v+(p.y-drag.y)/(Y1-Y0)*100));draw();if(e.cancelable)e.preventDefault()}
+  function onUp(e){if(drag&&e.pointerId===drag.id)endDrag()}
+  hit.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;var p=SP(sv,e);drag={id:e.pointerId,y:p.y,v:+sb.value};
+    try{hit.setPointerCapture(e.pointerId)}catch(err){} hit.style.cursor='grabbing';e.preventDefault()});
+  window.addEventListener('pointermove',onMove,{passive:false});
+  window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onUp);
+  reg('sc-buoy',{enter:function(){sb.value=0;endDrag();cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf);endDrag()}});
 })();
 
 
@@ -1136,19 +1151,25 @@ try{
     if(B0>.01)s+=AR(cx-90,mid,cx-90,mid-B0*45,B,10)+TX(cx-104,mid-B0*45+10,'부력 '+B0.toFixed(1)+' N',B,30,'end');
     s+=AR(cx+90,bot-40,cx+90,bot-40+W*90,'#FF3B30',6)+TX(cx+104,bot-10,'중력 '+W.toFixed(1)+' N','#FF3B30',22,'start');
     if(bot>=FLOOR-1)s+=TX(cx,FLOOR-14,'바닥에 닿았어요','#fff',26);
-    s+='<rect id="botHit" x="'+(cx-BW)+'" y="'+(top-170)+'" width="'+(BW*2)+'" height="'+(BH+190)+'" fill="transparent" style="cursor:grab"/>';
     sv.innerHTML=s;
     $('#botB').textContent=B0.toFixed(1)+' N';$('#botP').textContent=hold?push.toFixed(1)+' N':'0 N (손 놓음)';
     ds.value=Math.round((dep-DMIN)/(DMAX-DMIN)*100)}
   function loop(){ph+=.06;if(releasing){for(var k=0;k<2;k++){var dt=1/120,fs=Math.max(0,Math.min(1,dep/BH)),m=.03+.25*fs,Fd=W-Bof(dep)-Math.sign(vel)*2.25*vel*vel*fs-.08*vel*fs,a=Fd/m;vel+=a*dt;dep+=vel*dt*1360}
       if(Math.abs(vel)<.01&&Math.abs(dep-DMIN)<.5){releasing=false;dep=DMIN;vel=0}}draw();rf=requestAnimationFrame(loop)}
   function setDep(d){dep=Math.max(DMIN,Math.min(DMAX,d));hold=dep>DMIN+.5;releasing=false;vel=0}
-  sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);drag={y:p.y,d:dep};sv.setPointerCapture(e.pointerId);e.preventDefault()});
-  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);setDep(drag.d+(p.y-drag.y))});
-  sv.addEventListener('pointerup',function(){drag=null});sv.addEventListener('pointercancel',function(){drag=null});
+  /* 드래그는 매 프레임 innerHTML 로 갈아끼워지지 않는 투명 판(#botHit)에서 시작하고,
+     이동·끝은 window 가 맡는다(setPointerCapture 가 풀려도 마지막까지 추적). */
+  var hit=$('#botHit');
+  function endDrag(){if(!drag)return;drag=null;hit.style.cursor='grab'}
+  function onMove(e){if(!drag||e.pointerId!==drag.id)return;var p=SP(sv,e);setDep(drag.d+(p.y-drag.y));if(e.cancelable)e.preventDefault()}
+  function onUp(e){if(drag&&e.pointerId===drag.id)endDrag()}
+  hit.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;var p=SP(sv,e);drag={id:e.pointerId,y:p.y,d:dep};
+    try{hit.setPointerCapture(e.pointerId)}catch(err){} hit.style.cursor='grabbing';e.preventDefault()});
+  window.addEventListener('pointermove',onMove,{passive:false});
+  window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onUp);
   ds.addEventListener('input',function(){setDep(DMIN+(+ds.value)/100*(DMAX-DMIN))});
   $('#botRel').addEventListener('click',function(){hold=false;releasing=true;vel=0});
-  reg('sc-bottle',{enter:function(){dep=DMIN;hold=false;releasing=false;cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf)}});
+  reg('sc-bottle',{enter:function(){dep=DMIN;hold=false;releasing=false;endDrag();cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf);endDrag()}});
 })();
 
 
