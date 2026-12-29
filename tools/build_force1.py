@@ -313,7 +313,7 @@ new_script = engine + keep + new_js + start
 # ---------- 합치기 ----------
 title_fix = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>힘의 작용 1차시 · 힘의 표현</title>\n<meta name="lesson" content="force-1">')
 out = (title_fix + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + new_script +
-       '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script src="endcards.js?v=%s"></script>\n' % V + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+       '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script src="endcards.js?v=%s"></script>\n' % V + '<script src="reset.js?v=%s"></script>\n' % V + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
 out = out.replace('/* ---------- 시작', MS_JS + '\n/* ---------- 시작', 1)
 out = illust_patch.apply(solo_patch.apply(out))
 import cover_tags

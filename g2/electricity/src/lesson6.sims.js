@@ -119,6 +119,7 @@ try{
   var core=EEConn6.createZero(),W=core.W,H=core.H,msg=$('#zeroMsg');
   bindDrag(cv,W,H,core);
   function start(){core.reset();say(msg,'전원을 연결하기 전인데 바늘이 0에서 벗어나 있어요. 나사를 끌어 보세요.')}
+  $('#zeroRe').addEventListener('click',function(e){e.stopPropagation();start()});
   figLoop('sc-parts',cv,W,H,function(c,dt){
     core.setTerms(stepOf($('#sc-parts'))>=1);
     core.step(dt);core.draw(c);
