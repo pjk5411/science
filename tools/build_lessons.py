@@ -239,6 +239,7 @@ def one_newton_scene(L):
     <div id="onRows" style="margin-top:8px">{rows}</div>
     <div class="mid" style="margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">내가 읽은 눈금 <input id="onIn" type="number" inputmode="decimal" step="0.01" min="0" max="2" placeholder="0.00"> N <button class="btn" id="onChk">확인</button></div>
     <div style="display:flex;align-items:flex-start;gap:14px;margin-top:12px"><div id="onMsg" class="mid" style="flex:1;min-height:80px;line-height:1.4"></div><button class="btn ghost" id="onReset" style="font-size:28px;padding:8px 22px;white-space:nowrap">모두 빼기</button></div>
+    <!-- 줄 수 유지: 열 단원 틀(build_heat.py)이 이 파일의 줄 번호를 씀 -->
   </div>
   <div class="abs mid mute st" data-s="1" style="left:1000px;top:982px;width:800px;font-size:24px;line-height:1.3">눈금 한 칸 = 0.1 N · 1 N ≈ 질량 102 g인 물체의 무게</div>
   {COPY}
