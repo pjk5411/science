@@ -114,7 +114,7 @@ COVER=function(c,W,H,t){
     c.restore()}
   /* 5차시와 같은 모양의 작은 통: 알갱이 수(염류)는 같고 물 양만 다름 */
   function OC5c(c,x,y,w,h,water,t,name){var top=y+h*(1-water/1400);c.fillStyle='rgba(255,255,255,.05)';c.fillRect(x,y,w,h);c.fillStyle='rgba(50,125,205,.85)';c.fillRect(x,top,w,y+h-top);
-    for(var i=0;i<20;i++){var u=(i*.618)%1,v=(i*.414+.2)%1;c.fillStyle='#f5f5f7';c.beginPath();c.arc(x+12+u*(w-24)+Math.sin(t+i)*3,top+12+v*(y+h-top-24),5,0,TAU6);c.fill()}
+    for(var i=0;i<20;i++){var u=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),v=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.fillStyle='#f5f5f7';c.beginPath();c.arc(x+12+u*(w-24)+Math.sin(t+i)*3,top+12+v*(y+h-top-24),5,0,TAU6);c.fill()}
     c.strokeStyle='rgba(220,235,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,y+h);c.lineTo(x+w,y+h);c.lineTo(x+w,y-6);c.stroke();label(c,name,x+w/2,y+h+36,'#fff',22,'center',800)}
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-three',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(now)}});

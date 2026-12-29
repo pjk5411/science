@@ -43,7 +43,7 @@ COVER=function(c,W,H,t){
   /* 구름 */
   for(var k=0;k<7;k++){var x=180+k*270+Math.sin(t*.15+k)*20,y=70+(k%2)*30;c.fillStyle='rgba(120,135,155,.9)';c.beginPath();c.ellipse(x,y,150,44,0,0,TAU2);c.ellipse(x-90,y+18,90,34,0,0,TAU2);c.ellipse(x+90,y+18,100,34,0,0,TAU2);c.fill()}
   /* 비 */
-  c.strokeStyle='rgba(190,220,255,.55)';c.lineWidth=2;for(var i=0;i<150;i++){var rx=(i*137.7)%W,ry=110+((t*420+i*53)%460);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+18);c.stroke()}
+  c.strokeStyle='rgba(190,220,255,.55)';c.lineWidth=2;for(var i=0;i<150;i++){var rx=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W,ry=110+((t*420+(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*460)%460);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+18);c.stroke()}
   var GY=560;
   /* 땅 단면 */
   c.fillStyle='#8f6a40';c.fillRect(0,GY,W,H-GY);
@@ -111,7 +111,7 @@ COVER=function(c,W,H,t){
   var cv=$('#keepCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
   function draw(t){now=t;c.save();rr(c,0,0,W,H,18);c.clip();
     var sk=c.createLinearGradient(0,0,0,420);sk.addColorStop(0,'#3a4d63');sk.addColorStop(1,'#93aabf');c.fillStyle=sk;c.fillRect(0,0,W,H);
-    c.strokeStyle='rgba(200,225,255,.6)';c.lineWidth=2;for(var i=0;i<70;i++){var rx=(i*97.3)%W,ry=((t*300+i*61)%420);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-4,ry+14);c.stroke()}
+    c.strokeStyle='rgba(200,225,255,.6)';c.lineWidth=2;for(var i=0;i<70;i++){var rx=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W,ry=((t*300+(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*420)%420);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-4,ry+14);c.stroke()}
     c.fillStyle='#6fa553';c.fillRect(0,520,W,H-520);
     /* 집 + 홈통 + 빗물 저금통 */
     if(VILH_IMG.complete&&VILH_IMG.naturalWidth){var hh2=300,hw2=hh2*VILH_IMG.naturalWidth/VILH_IMG.naturalHeight;c.drawImage(VILH_IMG,282-hw2/2,220,hw2,hh2)}

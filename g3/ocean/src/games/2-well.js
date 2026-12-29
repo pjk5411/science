@@ -76,7 +76,7 @@ const WLG = { gate: true, id: 'well', n: 2, title: '마을 우물 지키기', li
     if (dry) { cx.fillStyle = '#ffd34d'; cx.beginPath(); cx.arc(620, 100, 28, 0, 6.283); cx.fill(); }
     const nc = wet ? 5 : dry ? 1 : 3; cx.fillStyle = dry ? 'rgba(255,255,255,.6)' : 'rgba(205,214,226,.95)';
     for (let i = 0; i < nc; i++) { const x = 80 + i * 130, y = 90 + (i % 2) * 12; cx.beginPath(); cx.ellipse(x, y, 58, 18, 0, 0, 6.283); cx.ellipse(x - 30, y + 6, 30, 13, 0, 0, 6.283); cx.ellipse(x + 32, y + 6, 34, 13, 0, 0, 6.283); cx.fill(); }
-    if (run && !dry || wet) { cx.strokeStyle = 'rgba(190,225,255,.7)'; cx.lineWidth = 2; const n = wet ? 40 : 22; for (let i = 0; i < n; i++) { const x = (i * 97.3) % 660 + 20, y = 110 + ((this.t * 300 + i * 61) % 130); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 4, y + 13); cx.stroke(); } }
+    if (run && !dry || wet) { cx.strokeStyle = 'rgba(190,225,255,.7)'; cx.lineWidth = 2; const n = wet ? 40 : 22; for (let i = 0; i < n; i++) { const x = (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1) * 660 + 20, y = 110 + ((this.t * 300 + (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1) * 130) % 130); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 4, y + 13); cx.stroke(); } }
     /* 땅 */
     const h = run && this.res ? this.h0 + (this.res.h - this.h0) * this.anim : this.h, ty = this.ty(h);
     cx.fillStyle = '#c69a62'; cx.fillRect(L.x, 250, L.w, 340);

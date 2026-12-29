@@ -42,7 +42,7 @@ function coldCup(c,x,y,k,n,t){c.save();c.translate(x,y);c.scale(k,k);
   c.fillStyle='rgba(255,140,60,.55)';c.beginPath();c.moveTo(-74,-170);c.lineTo(74,-170);c.lineTo(66,0);c.lineTo(-66,0);c.closePath();c.fill();
   [[-30,-160,0.2],[22,-150,-.3],[-4,-120,.5]].forEach(function(q){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);rr(c,-24,-22,48,44,8,'rgba(235,248,255,.7)');c.restore()});
   c.strokeStyle='rgba(230,240,255,.8)';c.lineWidth=4;c.beginPath();c.moveTo(-80,-230);c.lineTo(-66,0);c.lineTo(66,0);c.lineTo(80,-230);c.stroke();
-  for(var i=0;i<n;i++){var a=(i*0.6180339)%1,b=(i*0.4142)%1,yy=-215+b*205,half=80-14*(yy+230)/230,xx=-half+8+a*(2*half-16);var r=2.5+((i*7)%5)*.9,sl=(i>n-6)?0:Math.min(30,((t*6+i*13)%400)/40);dot(c,xx,yy+sl,r,'rgba(255,255,255,.85)');dot(c,xx-r*.3,yy+sl-r*.3,r*.35,'#fff')}
+  for(var i=0;i<n;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1),yy=-215+b*205,half=80-14*(yy+230)/230,xx=-half+8+a*(2*half-16);var r=2.5+((i*7)%5)*.9,sl=(i>n-6)?0:Math.min(30,((t*6+i*13)%400)/40);dot(c,xx,yy+sl,r,'rgba(255,255,255,.85)');dot(c,xx-r*.3,yy+sl-r*.3,r*.35,'#fff')}
   c.restore()}
 
 /* 도입 · 물을 붓지 않았는데 생긴 물방울 */

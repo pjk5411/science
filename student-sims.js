@@ -1200,7 +1200,7 @@ function loadOc(k) {
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
       const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
-      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231p1', res);
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231p6', res);
       /* 8차시 core 는 7차시 core(OC7: 지도·해류 길)를 함께 씀 */
       const pre = () => (k === 8 && !window.OC7) ? loadOc(7).then(core, rej) : core();
       /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */

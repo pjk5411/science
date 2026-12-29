@@ -41,8 +41,8 @@ function glass5(c,x,y,w,h,f,t){c.fillStyle='rgba(210,230,250,.12)';c.fillRect(x,
   c.strokeStyle='rgba(230,240,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(x-4,y-8);c.lineTo(x,y+h);c.lineTo(x+w,y+h);c.lineTo(x+w+4,y-8);c.stroke();return top}
 /* 돋보기 속: 물 입자(작은 점) 사이에 녹아 있는 알갱이 (kinds 가 여러 개면 바닷물, 하나면 소금물) */
 function lens5(c,x,y,r,kinds,t){c.save();c.beginPath();c.arc(x,y,r,0,TAU5);c.clip();c.fillStyle='#1d5f9e';c.fillRect(x-r,y-r,2*r,2*r);
-  for(var i=0;i<70;i++){var a=(i*.618)%1,b=(i*.414+.13)%1;c.fillStyle='rgba(190,225,255,.55)';c.beginPath();c.arc(x-r+a*2*r+Math.sin(t*1.5+i)*3,y-r+b*2*r+Math.cos(t*1.3+i)*3,4,0,TAU5);c.fill()}
-  for(var j=0;j<14;j++){var u=(j*.7548+.2)%1,v=(j*.5698+.3)%1,k=kinds[j%kinds.length];OC5.grain(c,x-r*.8+u*1.6*r+Math.sin(t+j)*4,y-r*.8+v*1.6*r+Math.cos(t*.8+j)*4,k,10)}
+  for(var i=0;i<70;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.fillStyle='rgba(190,225,255,.55)';c.beginPath();c.arc(x-r+a*2*r+Math.sin(t*1.5+i)*3,y-r+b*2*r+Math.cos(t*1.3+i)*3,4,0,TAU5);c.fill()}
+  for(var j=0;j<14;j++){var u=(Math.abs(Math.sin((j+7)*12.9898+4.1)*43758.5453)%1),v=(Math.abs(Math.sin((j+7)*78.233+1.3)*24634.6345)%1),k=kinds[j%kinds.length];OC5.grain(c,x-r*.8+u*1.6*r+Math.sin(t+j)*4,y-r*.8+v*1.6*r+Math.cos(t*.8+j)*4,k,10)}
   c.restore();c.strokeStyle='#d6dde6';c.lineWidth=8;c.beginPath();c.arc(x,y,r,0,TAU5);c.stroke()}
 /* ---------- 표지 · 바다와 염전 (숫자·결과 없음) ---------- */
 COVER=function(c,W,H,t){
@@ -86,7 +86,7 @@ COVER=function(c,W,H,t){
   var cv=$('#salcCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
   function draw(t){now=t;c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
     /* 남은 흰 고체 */
-    c.fillStyle='#d8d3c9';c.beginPath();c.ellipse(170,140,130,30,0,0,TAU5);c.fill();c.fillStyle='#f6f6f8';for(var i=0;i<60;i++){var a=(i*.618)%1*TAU5,r=Math.sqrt((i*.414)%1)*95;c.fillRect(170+Math.cos(a)*r-3,140+Math.sin(a)*r*.22-3,6,6)}
+    c.fillStyle='#d8d3c9';c.beginPath();c.ellipse(170,140,130,30,0,0,TAU5);c.fill();c.fillStyle='#f6f6f8';for(var i=0;i<60;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*TAU5,r=Math.sqrt((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1))*95;c.fillRect(170+Math.cos(a)*r-3,140+Math.sin(a)*r*.22-3,6,6)}
     label(c,'남은 흰 고체',170,212,'#fff',22,'center',800);
     if(st<1)label(c,'이 흰 고체는 무엇일까?',620,150,'#ffd60a',30,'center',800);
     /* ① 염류: 여러 가지 물질 (막대 길이 = 양, 외우지 않음) */

@@ -100,7 +100,7 @@ function coldpack(c,x,y,k,squeezed){c.save();c.translate(x,y);c.scale(k,k);rr(c,
       label(c,'차가운 뚜껑',X-lw/2-12,84,'#9fb3c8',20,'right',700);}
     else{rr(c,X-200,96,400,26,8,'#9fb3c8');label(c,'차가운 판',X+260,116,'#9fb3c8',20,'left',700)}
     /* 수증기 입자: 아래에서 위로 흩어지며 일렁이다 뚜껑 밑면에 닿아 응결 */
-    for(i=0;i<18;i++){var p3=((t*.24+i*.137)%1);var sx0=X-118+((i*67.3)%236)+Math.sin(t*1.6+i*1.3)*16*(.4+p3);var sy0=302-p3*108;var al2=Math.sin(Math.min(1,p3*6)*1.57)*Math.sin(Math.min(1,(1-p3)*7)*1.57);
+    for(i=0;i<18;i++){var p3=((t*.24+(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1))%1);var sx0=X-118+(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*236+Math.sin(t*1.6+i*1.3)*16*(.4+p3);var sy0=302-p3*108;var al2=Math.sin(Math.min(1,p3*6)*1.57)*Math.sin(Math.min(1,(1-p3)*7)*1.57);
       c.globalAlpha=al2*.95;dot(c,sx0,sy0,4.2+2.2*p3,'#eaf4ff');c.globalAlpha=al2*.35;dot(c,sx0-1.5,sy0-1.5,1.8+1.2*p3,'#ffffff');c.globalAlpha=1}
     /* 응결 순간 퍼지는 호박빛 잔열 파동 + 아지랑이 글로우 */
     for(var q=0;q<3;q++){var p2=(t*.42+q/3)%1,rad2=34+p2*150,al3=(1-p2)*(1-p2)*.75;
@@ -198,7 +198,7 @@ COVER=function(c,W,H,t){
   if(ANK_IMG.complete&&ANK_IMG.naturalWidth){var ah=360,aw=ah*ANK_IMG.naturalWidth/ANK_IMG.naturalHeight;c.drawImage(ANK_IMG,1530,740-ah,aw,ah);
     if(COLD_IMG.complete&&COLD_IMG.naturalWidth){var cw=176,ch=cw*COLD_IMG.naturalHeight/COLD_IMG.naturalWidth;c.save();c.translate(1650,540);c.rotate(-.36);c.drawImage(COLD_IMG,-cw/2,-ch/2,cw,ch);c.restore()}
   }else{rr(c,1560,430,70,260,30,'#d9a787');rr(c,1520,640,180,90,30,'#e9edf2');rr(c,1520,700,190,30,12,'#c7564a');coldpack(c,1595,520,.9,true);}
-  for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1,x=(a*W+Math.sin(t*.6+i)*30)%W,y=(b*H+t*40*(0.5+a))%H;c.globalAlpha=.35+.4*a;dot(c,x,y,2+a*3,'#f2f6ff')}c.globalAlpha=1;
+  for(var i=0;i<70;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1),x=(a*W+Math.sin(t*.6+i)*30)%W,y=(b*H+t*40*(0.5+a))%H;c.globalAlpha=.35+.4*a;dot(c,x,y,2+a*3,'#f2f6ff')}c.globalAlpha=1;
   label(c,'?',1498,350,'#ffd60a',90,'center',900);
 };
 

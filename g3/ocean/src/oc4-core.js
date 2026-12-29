@@ -90,7 +90,7 @@
     var TA = { x: 58, y: 236, w: 240 }, TB = { x: 338, y: 236, w: 240 }, LB = { x: 20, y: 14, w: 230, h: 54 };
     var GR = { x: 812, w: 280 }, FX0 = 612, FX1 = 742, LIM = 600, SPD = 24;
     var S, logs = [], T = 0, runs = [];
-    function dots(tk) { var a = []; for (var i = 0; i < 46; i++) a.push({ x: 12 + ((i * .618034) % 1) * (tk.w - 24), z: .3 + ((i * .754878) % 1) * 14.4 }); return a; }
+    function dots(tk) { var a = []; for (var i = 0; i < 46; i++) a.push({ x: 12 + (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1) * (tk.w - 24), z: .3 + (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1) * 14.4 }); return a; }
     function reset() { S = { A: tankNew(), B: tankNew(), on: false, seen: false, t: 0, done: false, fx: S ? S.fx : FX1, drag: false, da: dots(TA), db: dots(TB) }; }
     reset();
     function wind() { return cl((FX1 - S.fx) / (FX1 - FX0 - 12), 0, 1); }

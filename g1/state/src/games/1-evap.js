@@ -85,14 +85,14 @@ const EV_SCENES = {
       cx.save(); cx.translate(304, 330); cx.fillStyle = 'rgba(200,225,255,.16)'; cx.beginPath(); cx.moveTo(-90, -250); cx.lineTo(90, -250); cx.lineTo(74, 0); cx.lineTo(-74, 0); cx.closePath(); cx.fill();
       cx.fillStyle = 'rgba(255,150,70,.6)'; cx.beginPath(); cx.moveTo(-84, -190); cx.lineTo(84, -190); cx.lineTo(74, 0); cx.lineTo(-74, 0); cx.closePath(); cx.fill();
       cx.strokeStyle = 'rgba(230,240,255,.85)'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(-90, -250); cx.lineTo(-74, 0); cx.lineTo(74, 0); cx.lineTo(90, -250); cx.stroke();
-      const n = Math.floor(70 * u); for (let i = 0; i < n; i++) { const a = (i * .618) % 1, b = (i * .414) % 1, yy = -235 + b * 225, half = 88 - 14 * (yy + 250) / 250; evDrop(-half + 10 + a * (2 * half - 20), yy, 2.5 + (i % 4)); }
+      const n = Math.floor(70 * u); for (let i = 0; i < n; i++) { const a = (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1), b = (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1), yy = -235 + b * 225, half = 88 - 14 * (yy + 250) / 250; evDrop(-half + 10 + a * (2 * half - 20), yy, 2.5 + (i % 4)); }
       cx.restore(); } },
   mirror: { yes: false, cap: '따뜻한 물로 샤워하자 욕실 거울이 뿌옇게 흐려졌어요.', why: '공기 중의 수증기(기체)가 차가운 거울에 닿아 작은 물방울(액체)이 되었어요. 증발이 아니에요.',
     draw(t) { const u = EV_CL((t % 5) / 4); cx.fillStyle = '#cfd6dc'; cx.fillRect(0, 0, EV_PW, EV_PH); for (let x = 0; x < EV_PW; x += 60) for (let y = 0; y < EV_PH; y += 60) { cx.strokeStyle = 'rgba(0,0,0,.08)'; cx.strokeRect(x, y, 60, 60); }
       cx.fillStyle = '#8f969e'; EV_RR(124, 34, 360, 270, 14); cx.fill(); const g = cx.createLinearGradient(140, 50, 470, 290); g.addColorStop(0, '#a9c3d6'); g.addColorStop(1, '#6f8da5'); cx.fillStyle = g; cx.fillRect(140, 50, 328, 238);
       cx.fillStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.moveTo(170, 60); cx.lineTo(220, 60); cx.lineTo(160, 280); cx.lineTo(150, 280); cx.closePath(); cx.fill();
       cx.fillStyle = 'rgba(236,240,244,' + (.85 * u) + ')'; cx.fillRect(140, 50, 328, 238);
-      if (u > .5) for (let i = 0; i < 14; i++) evDrop(150 + (i * 23) % 310, 70 + (i * 47) % 200, 2.5 + i % 3, EV_CL((u - .5) * 2));
+      if (u > .5) for (let i = 0; i < 14; i++) evDrop(150 + (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1) * 310, 70 + (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1) * 200, 2.5 + i % 3, EV_CL((u - .5) * 2));
       cx.fillStyle = '#eef1f4'; EV_RR(150, 320, 310, 70, 20); cx.fill(); cx.fillStyle = '#b8bfc7'; cx.fillRect(296, 300, 16, 24); } },
   sugar: { yes: false, cap: '물에 넣은 각설탕이 점점 작아지더니 보이지 않게 되었어요.', why: '설탕이 물에 녹아 골고루 섞였어요. 액체가 기체로 변한 게 아니라서 증발이 아니에요.',
     draw(t) { const u = EV_CL((t % 5) / 4); cx.fillStyle = '#2f3a48'; cx.fillRect(0, 0, EV_PW, EV_PH); cx.fillStyle = '#7a5a3c'; cx.fillRect(0, 340, EV_PW, 60);

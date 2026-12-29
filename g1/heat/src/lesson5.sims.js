@@ -344,7 +344,7 @@ try{(function(){var p=$('#homePick');if(!p)return;
 
 /* ---------- 표지: 눈 오는 밤, 보온병에서 따르는 김 나는 코코아 · 보온병 속 구조는 보여 주지 않음 ---------- */
 COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1020');g.addColorStop(1,'#1a2030');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<120;i++){var a=(i*97.13)%1,b=(i*61.7)%1,x=(a*W+30*Math.sin(t*.8+i))%W,y=(b*H+t*(40+(i%5)*12))%H;dot(c,x,y,1.5+(i%4),'rgba(255,255,255,.75)')}
+  for(var i=0;i<120;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1),x=(a*W+30*Math.sin(t*.8+i))%W,y=(b*H+t*(40+(i%5)*12))%H;dot(c,x,y,1.5+(i%4),'rgba(255,255,255,.75)')}
   c.fillStyle='#e8eef5';c.beginPath();c.moveTo(0,H);c.lineTo(0,710);c.quadraticCurveTo(700,650,W,720);c.lineTo(W,H);c.fill();
   /* 기울여 따르는 보온병 (바깥 모습) — 아래 "생각 열기" 카드와 겹치지 않도록 화면 위쪽에만 그림 */
   c.save();c.translate(1330,410);c.rotate(-1.0+.06*Math.sin(t*.8));var fg=c.createLinearGradient(-80,0,80,0);fg.addColorStop(0,'#7a1f2b');fg.addColorStop(.35,'#d84a5a');fg.addColorStop(1,'#5a1620');
@@ -357,6 +357,6 @@ var E5={};END=[
  function(c,w,h,t){potCut(c,170,40,190,170,t,E5,{fire:2,handle:1,hand:1})},
  function(c,w,h,t){rr(c,150,30,140,250,30,'#3d4248');rr(c,166,46,108,218,22,'#07070c');rr(c,178,58,84,194,18,'#c0392b');c.fillStyle='#f4f4f6';c.fillRect(176,58,3,194);c.fillRect(262,58,3,194);c.fillRect(166,46,3,218);c.fillRect(272,46,3,218);
    emWave(c,250,110,272,110,t,'#FFD60A',4,14,.9);emWave(c,272,124,250,138,t,'#FFD60A',4,14,.5);label(c,'진공',360,160,'#a1a1a6',22);label(c,'은색 면',90,160,'#f4f4f6',22)},
- function(c,w,h,t){c.fillStyle='#3a2a20';c.fillRect(20,30,200,250);c.fillStyle='#1d2a3a';c.fillRect(260,30,200,250);for(var i=0;i<14;i++){var a=(i*97.13)%1;dot(c,270+a*180,30+((i*61.7%1)*250+t*25)%250,2,'#fff')}
+ function(c,w,h,t){c.fillStyle='#3a2a20';c.fillRect(20,30,200,250);c.fillStyle='#1d2a3a';c.fillRect(260,30,200,250);for(var i=0;i<14;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1);dot(c,270+a*180,30+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*250+t*25)%250,2,'#fff')}
    rr(c,210,40,60,230,4,'#d8d0c0');c.fillStyle='rgba(170,210,240,.6)';c.fillRect(218,48,10,214);c.fillRect(252,48,10,214);c.fillStyle='#141c26';c.fillRect(228,48,24,214);for(var k=0;k<9;k++)dot(c,240+5*Math.sin(t*3+k*2),60+k*24+4*Math.cos(t*2.6+k),3.5,'#9fb4c8');
    label(c,'방 안',110,60,'#FFB36B',20);label(c,'바깥',370,60,'#64D2FF',20);label(c,'갇힌 공기',240,300,'#9fb4c8',18)}];

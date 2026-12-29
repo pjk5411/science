@@ -59,7 +59,7 @@ function night7(c,W,H,t){
   c.globalAlpha=1;c.fillStyle='#e9eef7';c.beginPath();c.arc(W*.82,H*.14,H*.045,0,TAU2);c.fill();
   c.fillStyle='#1c2c24';c.fillRect(0,H*.82,W,H*.18);
 }
-function frost7(c,W,H,t,n){for(var i=0;i<n;i++){var a=(i*97.13)%1,b=(i*61.7)%1,x=a*W,y=(H*(((t*.04+b)%1)));c.globalAlpha=.25+.45*Math.abs(Math.sin(t*1.7+i));c.fillStyle='#dff1ff';c.beginPath();c.arc(x,y,2+(i%3),0,TAU2);c.fill()}c.globalAlpha=1}
+function frost7(c,W,H,t,n){for(var i=0;i<n;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1),x=a*W,y=(H*(((t*.04+b)%1)));c.globalAlpha=.25+.45*Math.abs(Math.sin(t*1.7+i));c.fillStyle='#dff1ff';c.beginPath();c.arc(x,y,2+(i%3),0,TAU2);c.fill()}c.globalAlpha=1}
 
 /* ---------- 도입 · 한파의 과수원 (온도 숫자·열 표시 없음) ---------- */
 (function(){
