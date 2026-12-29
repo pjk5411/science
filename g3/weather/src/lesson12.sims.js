@@ -36,6 +36,22 @@ bindLab('sc-occ','#occCv','#occLog','#occRe',function(){return WX12.createOcc()}
 try{
 /* AI 일러스트 PNG (assets/img): 마을 스트립 */
 var VIL12_IMG=new Image();VIL12_IMG.src='../../assets/img/village-strip.png';
+/* cloud.png : 맑은 구름은 그대로, 소나기 먹구름은 어두운 톤을 캐시해 입힌다 (dark 0~1) */
+var CL12_IMG=new Image();CL12_IMG.src='../../assets/img/cloud.png';
+var _ct12={};
+function cld12(k){if(!(CL12_IMG.complete&&CL12_IMG.naturalWidth))return null;var b=Math.round(k*100);if(!_ct12[b]){var cv=document.createElement('canvas');cv.width=CL12_IMG.naturalWidth;cv.height=CL12_IMG.naturalHeight;var x=cv.getContext('2d');x.drawImage(CL12_IMG,0,0);if(b>0){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(22,32,52,'+(b/100)+')';x.fillRect(0,0,cv.width,cv.height)}_ct12[b]=cv}return _ct12[b]}
+function cloud12(c,x,y,w,h,dark,alpha){var im=cld12(dark||0);if(!im)return false;var s=Math.min(w/im.width,h/im.height),dw=im.width*s,dh=im.height*s;c.save();if(alpha!=null)c.globalAlpha=alpha;c.drawImage(im,x+(w-dw)/2,y+h-dh,dw,dh);c.restore();return true}
+/* 천둥 순간 번쩍임: 2.8초마다 한 번, 아주 짧게 두 번(뒤쪽은 약하게) */
+function bolt12(t){var u=(t+.045)%2.8;if(u<.09)return Math.sin(u/.09*Math.PI);if(u>.16&&u<.25)return .65*Math.sin((u-.16)/.09*Math.PI);return 0}
+/* 번개 줄기 섬광 : 먹구름에서 땅으로 떨어지는 지그재그 줄기 하나와 짧은 가지 (마을은 건드리지 않음) */
+function bolt12draw(c,f){
+  var P=[[950,238],[924,302],[958,312],[930,384],[966,396],[938,470],[974,484],[946,552],[966,600]],B=[[966,396],[1006,444],[990,480],[1014,522]];
+  c.save();c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='round';
+  function ln(a,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();a.forEach(function(p,i){i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke()}
+  ln(P,22,'rgba(140,190,255,'+(.26*f)+')');ln(P,10,'rgba(190,220,255,'+(.55*f)+')');ln(P,4.5,'rgba(244,249,255,'+(.98*f)+')');
+  ln(B,14,'rgba(140,190,255,'+(.14*f)+')');ln(B,4,'rgba(224,240,255,'+(.8*f)+')');
+  c.restore();
+}
 function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
   draw(c,W,H,0,0);reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(c,W,H,0,s)}})}
@@ -61,19 +77,26 @@ function hFront(c,x0,x1,y,kind,side,t){c.save();c.translate(x0,y);c.rotate(-Math
 /* 도입 · 한 마을의 오후 (화살표·정답 단서 없음) */
 scene('sc-intro','#introCv',function(c,W,H,t,st){
   var ph=Math.max(0,st-1),GY=600;
-  var top=[[96,160,220],[40,46,58],[120,170,215]][ph],bot=[[210,230,245],[96,102,112],[200,220,235]][ph];
+  var top=[[96,160,220],[34,40,54],[120,170,215]][ph],bot=[[210,230,245],[88,94,106],[200,220,235]][ph];
   sky(c,0,0,W,GY,lerpC(top,top,0),lerpC(bot,bot,0));
   if(ph!==1){var sx=ph?640:820,sy=ph?130:120;var g=c.createRadialGradient(sx,sy,40,sx,sy,150);g.addColorStop(0,'rgba(255,236,170,.35)');g.addColorStop(1,'rgba(255,236,170,0)');c.fillStyle=g;c.fillRect(sx-160,sy-160,320,320);dot(c,sx,sy,46,'rgba(255,236,170,.95)')}
-  if(ph===0){[[420,150,1],[640,110,.8]].forEach(function(p){[[0,0,34],[30,8,26],[-30,8,24],[12,-16,22]].forEach(function(q){WX12.puff(c,p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],.9)})})}
-  if(ph===1){WX12.tower(c,640,GY-250,40,330,1);WX12.rain(c,470,870,GY-250,GY,2,t,1);
-    c.fillStyle='rgba(20,24,32,.25)';c.fillRect(0,0,W,GY)}
-  if(ph===2){WX12.tower(c,1060,GY-250,40,300,.9);WX12.rain(c,960,1120,GY-250,GY,2,t,.8);
-    [[400,170,.9],[300,100,.7]].forEach(function(p){[[0,0,30],[28,8,22],[-28,8,22]].forEach(function(q){WX12.puff(c,p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],.85)})})}
-  /* 땅 · 마을 */
+  /* 구름은 cloud.png 로 : 맑은 날 밝은 구름, 소나기 때는 어두운 톤 두 겹 */
+  if(ph===0){cloud12(c,350,50,260,128,0,.94);cloud12(c,600,26,215,106,.05,.9)}
+  if(ph===1){cloud12(c,150,-34,600,330,.58,1);cloud12(c,420,-2,600,344,.80,1);WX12.rain(c,470,870,300,GY,2,t,1)}
+  if(ph===2){cloud12(c,824,-24,430,236,.72,1);cloud12(c,1010,18,300,172,.62,.95);WX12.rain(c,900,1120,210,GY,2,t,.75);
+    cloud12(c,330,56,235,120,0,.9);cloud12(c,120,112,190,100,.05,.86)}
+  /* 번개 : 하늘·먹구름이 은은하게 번쩍이고 줄기가 짧게 번쩍 (마을은 흔들지 않음) */
+  var fl=ph===1?bolt12(t):0;
+  if(ph===1){
+    c.save();c.globalCompositeOperation='lighter';
+    var fg=c.createRadialGradient(690,170,20,690,170,380);fg.addColorStop(0,'rgba(206,228,255,'+(.10+.46*fl)+')');fg.addColorStop(.45,'rgba(150,190,240,'+(.04+.20*fl)+')');fg.addColorStop(1,'rgba(120,170,230,0)');
+    c.fillStyle=fg;c.fillRect(300,0,760,600);c.restore();
+    if(fl>.01){c.fillStyle='rgba(170,205,245,'+(.11*fl)+')';c.fillRect(0,0,W,GY);bolt12draw(c,fl)}
+  }
+  /* 땅 · 마을 (땅 위에 수평·고정) */
   var gg=c.createLinearGradient(0,GY,0,H);gg.addColorStop(0,ph===1?'#3f5a34':'#5f8a46');gg.addColorStop(1,'#2e4527');c.fillStyle=gg;c.fillRect(0,GY,W,H-GY);
-  var bend=ph===1?Math.sin(t*3)*6+10:0;
-  if(VIL12_IMG.complete&&VIL12_IMG.naturalWidth){c.save();c.translate(560,GY);c.rotate(bend*.012);var vw12=680,vh12=vw12*VIL12_IMG.naturalHeight/VIL12_IMG.naturalWidth;c.drawImage(VIL12_IMG,-vw12/2,6-vh12,vw12,vh12);c.restore()}
-  else{[[330,1.5],[400,1.3],[860,1.4],[940,1.6]].forEach(function(p){c.save();c.translate(p[0],GY);c.rotate(bend*.012);WX12.tree(c,0,0,p[1]*1.6);c.restore()});
+  if(VIL12_IMG.complete&&VIL12_IMG.naturalWidth){var vw12=680,vh12=vw12*VIL12_IMG.naturalHeight/VIL12_IMG.naturalWidth;c.drawImage(VIL12_IMG,560-vw12/2,GY+6-vh12,vw12,vh12)}
+  else{[[330,1.5],[400,1.3],[860,1.4],[940,1.6]].forEach(function(p){WX12.tree(c,p[0],GY,p[1]*1.6)});
   [[500,2],[590,2.2],[690,1.9],[780,2.1]].forEach(function(p){WX12.house(c,p[0],GY,p[1])});}
   /* 기온 알림판 */
   var T=[26,24,17][ph];rr(c,40,300,220,250,18,'rgba(10,14,22,.82)');c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke();
@@ -113,7 +136,8 @@ scene('sc-face','#faceCv',function(c,W,H,t,st){
     tag(c,'따뜻한 공기가 전선면을 타고 올라가요',560,200,'#ffb37a',21)}
   if(on1)tag(c,'전선면 · 두 공기의 경계면',300,GY-h(300)-36,'#ffd60a',22);
   if(on2)tag(c,'전선 · 전선면이 땅과 만나는 선',xf+DX/2+40,GY+DY/2+52,'#ffd60a',22);
-  if(!st)label(c,'찬 공기와 따뜻한 공기가 만난 곳을 크게 그렸어요',W/2,H-24,'rgba(255,255,255,.85)',22,'center',800);
+  /* 안내문 두 개는 왼쪽(상자 아래)·오른쪽 아래로 나눠 폰 글자 확대에서도 겹치지 않게 한다 */
+  if(!st)label(c,'찬 공기와 따뜻한 공기가 만난 곳을 크게 그렸어요',440,H-24,'rgba(255,255,255,.85)',22,'center',800);
   label(c,'높이 과장 · 입체로 간단히 그린 그림',W-14,H-10,'rgba(255,255,255,.7)',16,'right',700);
 });
 
