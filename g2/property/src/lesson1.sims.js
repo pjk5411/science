@@ -51,7 +51,7 @@ function stone1(c,x,y,r){c.fillStyle='#7d7a74';c.beginPath();c.ellipse(x,y,r,r*.
   var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
   function pile(x,y,w,col,grain){c.fillStyle='#d9dee5';c.beginPath();c.ellipse(x,y,w*.75,w*.16,0,0,TAU2);c.fill();
     c.fillStyle=col;c.beginPath();c.moveTo(x-w*.55,y-4);c.quadraticCurveTo(x,y-w*.8,x+w*.55,y-4);c.closePath();c.fill();
-    c.fillStyle='rgba(255,255,255,.8)';for(var i=0;i<grain;i++){c.fillRect(x-w*.4+((i*37)%(w*.8)),y-8-((i*23)%(w*.4)),4,4)}}
+    c.fillStyle='rgba(255,255,255,.8)';for(var i=0;i<grain;i++){c.fillRect(x-w*.4+(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*(w*.8))),y-8-(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*(w*.4))),4,4)}}
   function draw(t){now=t;c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();
     PR1.bench(c,W,H,640);
     if(st===3){

@@ -128,7 +128,7 @@ function thermo(c,x,y,h,fr,col){rr(c,x-10,y,20,h,10,'rgba(255,255,255,.85)');rr(
 var GLOBE=new Image();GLOBE.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   c.fillStyle='#02040a';c.fillRect(0,0,W,H);
-  for(var i=0;i<80;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.2+i));dot(c,a*W,b*H*.75,1.4+((i*13)%3)/2,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<80;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.2+i));dot(c,a*W,b*H*.75,1.4+((i*13)%3)/2,'#fff')}c.globalAlpha=1;
   var sg=c.createRadialGradient(W*.55,-200,40,W*.55,-200,900);sg.addColorStop(0,'rgba(255,230,140,.35)');sg.addColorStop(1,'rgba(255,230,140,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
   var r=210+6*Math.sin(t*.6);earth(c,1380,440,r,true);
   if(GLOBE.complete&&GLOBE.naturalWidth)c.drawImage(GLOBE,1380-r,440-r,2*r,2*r);

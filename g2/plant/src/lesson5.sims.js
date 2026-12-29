@@ -51,7 +51,7 @@ function sprout(c, x, y, k, g, w, t) {
   c.beginPath(); c.moveTo(0, -84); c.bezierCurveTo(22, -62, 112, -40, 110, 14); c.bezierCurveTo(108, 56, 56, 68, 0, 68); c.bezierCurveTo(-56, 68, -108, 56, -110, 14); c.bezierCurveTo(-112, -40, -22, -62, 0, -84); c.closePath();
   var gr = c.createRadialGradient(-34, -20, 8, 0, 0, 122); gr.addColorStop(0, '#f8d690'); gr.addColorStop(1, '#a5621d'); c.fillStyle = gr; c.fill(); c.strokeStyle = '#734310'; c.lineWidth = 3; c.stroke();
   [-70, -36, 0, 36, 70].forEach(function (d) { cv3(c, [0, -80, d * .7, -48, d * 1.55, -20, d * 1.2, 56], 'rgba(120,66,12,.55)', 2); });
-  for (i = 0; i < 16 * w; i++) { var px = -82 + (i * 53) % 164, py = -16 + (i * 29) % 64; cv3(c, [px, py, px + 6, py + 7, px - 3, py + 14, px + 4, py + 21], 'rgba(90,45,8,.75)', 2.4); }
+  for (i = 0; i < 16 * w; i++) { var px = -82 + ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*164), py = -16 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*64); cv3(c, [px, py, px + 6, py + 7, px - 3, py + 14, px + 4, py + 21], 'rgba(90,45,8,.75)', 2.4); }
   c.restore();
   c.restore();
 }
@@ -135,7 +135,7 @@ concept('sc-unit', '#unCv', function (c, W, H, s, t) {
     T(c, b[2], x + 30, y + 62, b[4], 42, 'left', 900, 330); T(c, b[3], x + 495, y + 58, '#cfe0ff', 28, 'right');
     if (on) {
       if (i === 0) { P.sun(c, x + 100, y + 170, 40, t); P.leaf(c, x + 180, y + 270, 240, 150, -.55, { shadow: true }); arrow(c, x + 150, y + 190, x + 236, y + 210, '#ffd60a', 10); hexa(c, x + 440, y + 220, 36, '#ffd60a'); }
-      if (i === 1) { P.sun(c, x + 90, y + 190, 40, t); T(c, '빛의 세기', x + 90, y + 296, '#ffe98a', 27); for (var k = 0; k < 5; k++) { var px = x + 236 + (k * 41) % 80, py = y + 140 + (k * 53) % 100 + Math.sin(t * 2 + k) * 6; el(c, px - 11, py, 9, 9, 0, '#e5675a'); el(c, px + 11, py, 9, 9, 0, '#e5675a'); el(c, px, py, 9, 9, 0, '#8b95a3'); } T(c, '이산화 탄소', x + 270, y + 296, '#cfe0ff', 27); bx(c, x + 430, y + 120, 26, 130, 13, '#e9eef4'); el(c, x + 443, y + 258, 27, 27, 0, '#ff6b5a'); bx(c, x + 436, y + 165, 14, 92, 7, '#ff6b5a'); T(c, '온도', x + 443, y + 324, '#ffb4a8', 27); }
+      if (i === 1) { P.sun(c, x + 90, y + 190, 40, t); T(c, '빛의 세기', x + 90, y + 296, '#ffe98a', 27); for (var k = 0; k < 5; k++) { var px = x + 236 + ((Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*80), py = y + 140 + ((Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*100) + Math.sin(t * 2 + k) * 6; el(c, px - 11, py, 9, 9, 0, '#e5675a'); el(c, px + 11, py, 9, 9, 0, '#e5675a'); el(c, px, py, 9, 9, 0, '#8b95a3'); } T(c, '이산화 탄소', x + 270, y + 296, '#cfe0ff', 27); bx(c, x + 430, y + 120, 26, 130, 13, '#e9eef4'); el(c, x + 443, y + 258, 27, 27, 0, '#ff6b5a'); bx(c, x + 436, y + 165, 14, 92, 7, '#ff6b5a'); T(c, '온도', x + 443, y + 324, '#ffb4a8', 27); }
       if (i === 2) { el(c, x + 200, y + 200, 140, 84, -.1, '#c9643a', '#ffc9a6', 6); c.strokeStyle = '#8f3d1f'; c.lineWidth = 8; for (var m = -3; m <= 3; m++) { c.beginPath(); c.moveTo(x + 200 + m * 34, y + 200 + (m % 2 ? 1 : -1) * 56); c.quadraticCurveTo(x + 220 + m * 34, y + 200, x + 200 + m * 34, y + 200 - (m % 2 ? 1 : -1) * 12); c.stroke(); } arrow(c, x + 350, y + 200, x + 400, y + 200, '#fff', 10); T(c, '에너지', x + 456, y + 212, '#ffb86b', 30, 'center', 900, 110); T(c, '낮에도 밤에도', x + 262, y + 326, '#fff', 30); }
       if (i === 3) { V.crop(c, 'sweet', x + 100, y + 200, .95); V.crop(c, 'grape', x + 262, y + 200, .95); V.crop(c, 'soy', x + 420, y + 200, .95); T(c, '뿌리 · 열매 · 씨 …', x + 262, y + 326, '#fff', 30); }
     }
@@ -149,7 +149,7 @@ COVER = function (c, W, H, t) {
   c.fillStyle = P.lg(c, 0, 0, 0, 600, [[0, '#1b2a52'], [.65, '#7a5a86'], [1, '#e8a06a']]); c.fillRect(0, 0, W, 600);
   P.sun(c, 1800, 430, 44, t);
   c.fillStyle = P.lg(c, 0, 560, 0, H, [[0, '#6a4a30'], [1, '#2a1c13']]); c.fillRect(0, 560, W, H - 560);
-  for (var i = 0; i < 420; i++) el(c, (i * 197) % W, 578 + (i * 83) % 470, 2 + i % 5, 2 + i % 3, i, i % 2 ? 'rgba(150,115,80,.45)' : 'rgba(20,12,6,.45)');
+  for (var i = 0; i < 420; i++) el(c, ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W), 578 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*470), 2 + i % 5, 2 + i % 3, i, i % 2 ? 'rgba(150,115,80,.45)' : 'rgba(20,12,6,.45)');
   c.fillStyle = '#4d7a38'; c.beginPath(); c.moveTo(0, 566); for (var x = 0; x <= W; x += 40) c.lineTo(x, 556 + (x / 40 % 2) * 7); c.lineTo(W, 572); c.lineTo(0, 576); c.fill();
   function plant(px, k, ph) {
     c.save(); c.translate(px, 566); c.scale(k, k);

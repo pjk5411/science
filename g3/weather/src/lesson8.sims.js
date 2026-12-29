@@ -103,7 +103,7 @@ function thermo(c,x,y,h,u,col){rr(c,x-11,y,22,h,11,'rgba(255,255,255,.85)');rr(c
   var MOL=WX8.seeded(16,5),NUC=WX8.seeded(8,13);
   function draw(t){sky(c,W,GY,'#0d2340','#3a78ad');c.fillStyle='#5b7a40';c.fillRect(0,GY,W,H-GY);
     /* 왼쪽 기둥: 위로 갈수록 공기 알갱이가 드묾 = 기압 낮음 */
-    if(st>=1){for(var r=0;r<6;r++){var y=GY-40-r*105,n=Math.round(14-r*2.2);for(var i=0;i<n;i++)dot(c,40+((i*53+r*17)%160),y-((i*31)%70),5,'rgba(255,255,255,.55)')}
+    if(st>=1){for(var r=0;r<6;r++){var y=GY-40-r*105,n=Math.round(14-r*2.2);for(var i=0;i<n;i++)dot(c,40+((((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*160+r*17)%160)),y-(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*70)),5,'rgba(255,255,255,.55)')}
       label(c,'기압 낮음',120,60,'#7fd6ff',24,'center',900);label(c,'기압 높음',120,GY-120,'#ffb340',24,'center',900);
       arrow(c,120,GY-150,120,90,'rgba(255,255,255,.6)',4)}
     /* 공기 덩어리: 올라가며 커짐 */

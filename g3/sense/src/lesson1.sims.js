@@ -147,7 +147,7 @@ COVER=function(c,W,H,t){
   c.fillStyle=rg(c,1360,420,60,760,[[0,'#e9b99b'],[.55,'#c48a70'],[1,'rgba(122,79,66,0)']]);c.fillRect(0,0,W,H);
   bigEye(c,1390,490,1,t);
   c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(8,10,18,.92)'],[.4,'rgba(8,10,18,.55)'],[.55,'rgba(8,10,18,0)']]);c.fillRect(0,0,W,H);
-  for(var i=0;i<22;i++){var px=(i*173+t*14)%900,py=420+(i*97)%300+Math.sin(t+i)*12;c.globalAlpha=.18+.18*Math.sin(t*1.5+i);E.dot(c,px,py,3,'#ffe9b0')}c.globalAlpha=1;
+  for(var i=0;i<22;i++){var px=(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*900+t*14)%900),py=420+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*300)+Math.sin(t+i)*12;c.globalAlpha=.18+.18*Math.sin(t*1.5+i);E.dot(c,px,py,3,'#ffe9b0')}c.globalAlpha=1;
 };
 function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#1d2f45'],[1,'#0b121c']]);c.fillRect(0,0,w,h)}
 END=[

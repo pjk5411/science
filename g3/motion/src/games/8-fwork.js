@@ -33,7 +33,7 @@ const FWORK = { gate: true, id: 'fwork', title: '폭죽 높이 맞추기', link:
   stage(v, target, shot) {
     const M = window.MV1; if (!M) return; const FY = this.FY, PM = this.PM, X = 250;
     cx.fillStyle = M.lg(cx, 0, 0, 0, FY, [[0, '#070f22'], [1, '#2b4a74']]); cx.fillRect(0, 0, 1100, 619);
-    for (let i = 0; i < 36; i++) M.disc(cx, (i * 353) % 460 + 20, (i * 137) % 450 + 70, 1.5, 'rgba(255,255,255,.4)');
+    for (let i = 0; i < 36; i++) M.disc(cx, ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*460) + 20, ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*450) + 70, 1.5, 'rgba(255,255,255,.4)');
     cx.fillStyle = '#3b4a33'; cx.fillRect(0, FY, 1100, 619 - FY); M.ln(cx, 0, FY, 1100, FY, '#c9d79a', 4);
     M.ln(cx, 92, FY - 20 * PM, 92, FY, '#e8f0ff', 3);
     for (let i = 0; i <= 20; i += 1) { const y = FY - i * PM; M.ln(cx, 92, y, i % 5 ? 102 : 114, y, '#e8f0ff', 3); if (i % 5 === 0) M.T(cx, i + ' m', 84, y + (i ? 9 : -2), '#cfe0ff', 26, 'right', 800); }

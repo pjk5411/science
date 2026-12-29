@@ -49,7 +49,7 @@ function createProbe() {
   function reset() {
     S = { z: 0, inst: 'balloon', maxZ: 0, started: false, burst: -1, fall: 0, rocketOK: false, drag: null, pred: [], predOn: false,
       marks: [], judged: false, allOk: false, reveal: false, logged: {}, complete: false, prevZ: 0, up: 0, stars: [] };
-    for (var i = 0; i < 46; i++) S.stars.push([COLX0 + ((i * 97.3) % 1) * 0 + ((i * 53.71) % 1) * (COLX1 - COLX0), 92 + ((i * 31.17) % 1) * 200, ((i * 7.3) % 1)]);
+    for (var i = 0; i < 46; i++) S.stars.push([COLX0 + (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1) * (COLX1 - COLX0), 92 + (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1) * 200, ((i * 7.3) % 1)]);
   }
   reset();
   function say(s) { out.push(s); }

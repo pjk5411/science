@@ -29,7 +29,7 @@
       c.beginPath(); c.moveTo(-68, 2); c.bezierCurveTo(-70, -40, -20, -52, 24, -42); c.bezierCurveTo(70, -32, 80, 6, 58, 30); c.bezierCurveTo(32, 54, -30, 46, -52, 32); c.bezierCurveTo(-64, 24, -68, 14, -68, 2); c.closePath();
       c.fillStyle = rg(c, 0, 0, 80, '#eacb8a', '#a57b41'); c.fill(); c.strokeStyle = '#7a5527'; c.lineWidth = 2; c.stroke();
       [[-34, -18], [6, -28], [36, -6], [-8, 14], [26, 28], [-46, 14]].forEach(function (p) { curve(c, [p[0] - 8, p[1] - 3, p[0] - 3, p[1] + 5, p[0] + 4, p[1] + 5, p[0] + 8, p[1] - 2], '#72501f', 2.4); ell(c, p[0], p[1] + 1, 3, 2.4, 0, '#d9d3a0'); });
-      for (i = 0; i < 26; i++) ell(c, -50 + (i * 37) % 104, -30 + (i * 23) % 62, 1.6, 1.6, 0, 'rgba(110,75,30,.45)');
+      for (i = 0; i < 26; i++) ell(c, -50 + ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*104), -30 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*62), 1.6, 1.6, 0, 'rgba(110,75,30,.45)');
     } else if (key === 'onion') {
       [[-12, -44, -22, -70, -26, -80, -38, -92], [2, -46, 2, -74, 10, -84, 8, -98], [12, -42, 24, -62, 34, -66, 44, -82]].forEach(function (p, i) { curve(c, p, i === 1 ? '#7cc454' : '#579a3c', 8); });
       c.beginPath(); c.moveTo(0, -48); c.bezierCurveTo(10, -36, 60, -22, 60, 10); c.bezierCurveTo(60, 40, 28, 52, 0, 52); c.bezierCurveTo(-28, 52, -60, 40, -60, 10); c.bezierCurveTo(-60, -22, -10, -36, 0, -48); c.closePath();
@@ -77,7 +77,7 @@
       box(c, 18, 24, 604, 520, 22, lg(c, 0, 24, 0, 544, [[0, cols[0]], [1, cols[1]]]), '#7e93ad', 3);
       if (S.i === 1) P.sun(c, 320, 100, 34, S.t);
       else if (S.i === 2) P.sun(c, 540, 300, 34, S.t);
-      else if (S.i === 3) { ell(c, 500, 110, 34, 34, 0, '#f2efd5'); ell(c, 486, 100, 30, 30, 0, '#141d40'); for (var k = 0; k < 14; k++) ell(c, 50 + (k * 143) % 540, 50 + (k * 67) % 190, 2.4, 2.4, 0, 'rgba(255,255,255,.75)'); }
+      else if (S.i === 3) { ell(c, 500, 110, 34, 34, 0, '#f2efd5'); ell(c, 486, 100, 30, 30, 0, '#141d40'); for (var k = 0; k < 14; k++) ell(c, 50 + ((Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*540), 50 + ((Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*190), 2.4, 2.4, 0, 'rgba(255,255,255,.75)'); }
       else P.sun(c, 100, 320, 34, S.t);
     }
     return {

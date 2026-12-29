@@ -124,7 +124,7 @@ COVER = function (c, W, H, t) {
   sky(c, 0, W / 2 + 300, 640, false); sky(c, W / 2 + 300, W / 2 - 300, 640, true);
   var g = c.createLinearGradient(1140, 0, 1380, 0); g.addColorStop(0, 'rgba(13,20,48,0)'); g.addColorStop(1, 'rgba(13,20,48,1)'); c.fillStyle = g; c.fillRect(1140, 0, 120, 640);
   P.sun(c, 1040, 110, 56, t); moon(c, 1790, 120, 46, '#111a3a');
-  for (var i = 0; i < 16; i++) { c.fillStyle = 'rgba(255,255,255,' + (.4 + .4 * Math.sin(t * 2 + i)) + ')'; c.fillRect(1330 + (i * 137) % 560, 50 + (i * 71) % 300, 4, 4); }
+  for (var i = 0; i < 16; i++) { c.fillStyle = 'rgba(255,255,255,' + (.4 + .4 * Math.sin(t * 2 + i)) + ')'; c.fillRect(1330 + ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*560), 50 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*300), 4, 4); }
   L.soilBg(c, 0, 600, W, H - 600); c.fillStyle = '#3f6a34'; c.fillRect(0, 590, W, 14);
   L.plant(c, 1120, 596, 1.5, t); L.plant(c, 1610, 596, 1.5, t);
 };

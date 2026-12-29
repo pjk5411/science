@@ -133,7 +133,7 @@ function glass(c, x, y, k) { c.save(); c.translate(x, y); c.scale(k, k); c.fillS
 /* 표지: 물컵 두 개에 전극과 전구 (어느 컵에 불이 켜지는지는 보여 주지 않음) */
 COVER = function (c, W, H, t) {
   var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#152c48'); g.addColorStop(1, '#060a14'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (.12 + .3 * Math.abs(Math.sin(t * .8 + i))) + ')'; c.beginPath(); c.arc((i * 397) % 1920, (i * 151) % 720, 1.8, 0, TAU); c.fill(); }
+  for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (.12 + .3 * Math.abs(Math.sin(t * .8 + i))) + ')'; c.beginPath(); c.arc(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*1920), ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*720), 1.8, 0, TAU); c.fill(); }
   [1190, 1620].forEach(function (x, j) {
     var y = 540 + Math.sin(t * .8 + j * 2) * 5;
     M.wire(c, [[x - 34, y - 10], [x - 34, y - 250], [x, y - 270]], '#8d97a5', 8); M.wire(c, [[x + 34, y - 10], [x + 34, y - 250], [x, y - 270]], '#8d97a5', 8);

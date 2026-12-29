@@ -52,7 +52,7 @@ function thermo(c,x,y,h,u,col){rr(c,x-12,y-h,24,h,12,'#2a3440');rr(c,x-8,y-h*u,1
     label(c,'오늘 우리 동네',300,90,'#f5f5f7',34,'center',900);
     var g=c.createLinearGradient(0,120,0,560);g.addColorStop(0,'#5b8fc9');g.addColorStop(1,'#cfe6f7');c.fillStyle=g;c.fillRect(60,120,480,440);
     cloud(c,200+Math.sin(t*.4)*20,200,1);cloud(c,420+Math.sin(t*.3+1)*20,260,.8,'#e8edf2');
-    for(var i=0;i<40;i++){var a=(i*97.13)%1,b=((i*61.7)%1+t*.12)%1;dot(c,70+a*460,130+b*420,3,'#ffffff')}
+    for(var i=0;i<40;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)+t*.12)%1;dot(c,70+a*460,130+b*420,3,'#ffffff')}
     c.fillStyle='#e9f0f5';c.fillRect(60,520,480,40);
     thermo(c,480,470,200,.25+.05*Math.sin(t),'#64d2ff');
     label(c,'눈이 오는 추운 날',300,620,'#c8e6ff',30,'center',800);

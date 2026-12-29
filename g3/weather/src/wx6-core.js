@@ -76,7 +76,7 @@ function createBeam() {
   }
   function draw(c) {
     c.fillStyle = '#05070d'; c.fillRect(0, 0, W, H);
-    for (var i = 0; i < 40; i++) { var a = (i * 97.13) % 1, b = (i * 61.7) % 1; c.globalAlpha = .25 + .4 * Math.abs(Math.sin(t * .9 + i)); dot(c, a * W, b * H, 1.3, '#fff'); } c.globalAlpha = 1;
+    for (var i = 0; i < 40; i++) { var a = (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1), b = (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1); c.globalAlpha = .25 + .4 * Math.abs(Math.sin(t * .9 + i)); dot(c, a * W, b * H, 1.3, '#fff'); } c.globalAlpha = 1;
     sun(c, 46, CY, 34, t);
     txt(c, '태양', 46, CY + 66, SUN, 18, 'center', 800);
     /* 다른 햇빛(흐리게): 모두 나란히 */

@@ -65,9 +65,9 @@ function water(c,W,H,t){
   c.fillStyle=lg(c,0,0,0,H,[[0,'#2a7f9e'],[.55,'#134a69'],[1,'#08243a']]);c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.09;for(var i=0;i<6;i++){var x=W*(i+.3)/6+Math.sin(t*.4+i)*30;E.poly(c,[[x,0],[x+W*.04,0],[x-W*.06,H],[x-W*.16,H]],'#fff')}c.restore();
   c.fillStyle=lg(c,0,H*.88,0,H,[[0,'#b79a63'],[1,'#6d5833']]);c.beginPath();c.moveTo(0,H);c.lineTo(0,H*.91);c.bezierCurveTo(W*.25,H*.86,W*.45,H*.95,W*.65,H*.9);c.bezierCurveTo(W*.82,H*.86,W*.92,H*.92,W,H*.89);c.lineTo(W,H);c.fill();
-  for(var j=0;j<40;j++){var px=(j*137.5)%W,py=H*.925+(j*53%31)/31*H*.065;el(c,px,py,6+(j%5)*2,4+(j%3)*2,0,['#8d7a52','#c9b383','#70603f'][j%3])}
+  for(var j=0;j<40;j++){var px=((Math.abs(Math.sin(j*12.9898+4.1)*43758.5453)%1)*W),py=H*.925+(((Math.abs(Math.sin(j*78.233+1.3)*24634.6345)%1)*31))/31*H*.065;el(c,px,py,6+(j%5)*2,4+(j%3)*2,0,['#8d7a52','#c9b383','#70603f'][j%3])}
   weed(c,W*.06,H*.93,H*.34,t,'#2f8f52');weed(c,W*.93,H*.92,H*.42,t,'#3ba05c');
-  for(var b=0;b<14;b++){var by=H-((t*(30+b*3)+b*97)%H),bx0=W*((b*.173)%1)+Math.sin(t*2+b)*8;c.strokeStyle='rgba(220,245,255,.5)';c.lineWidth=2;c.beginPath();c.arc(bx0,by,3+b%4*2,0,TAU);c.stroke()}
+  for(var b=0;b<14;b++){var by=H-((t*(30+b*3)+b*97)%H),bx0=W*(Math.abs(Math.sin(b*12.9898+4.1)*43758.5453)%1)+Math.sin(t*2+b)*8;c.strokeStyle='rgba(220,245,255,.5)';c.lineWidth=2;c.beginPath();c.arc(bx0,by,3+b%4*2,0,TAU);c.stroke()}
 }
 /* 세포 (동물 세포 모형). q = 가운데가 잘록해지는 정도(0~1.0), nuc 핵 */
 function cell(c,x,y,r,q){

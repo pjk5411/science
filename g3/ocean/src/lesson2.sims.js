@@ -47,7 +47,7 @@ COVER=function(c,W,H,t){
   var GY=560;
   /* 땅 단면 */
   c.fillStyle='#8f6a40';c.fillRect(0,GY,W,H-GY);
-  for(var g=0;g<520;g++){var gx=((g*.6180339)%1)*W,gy=GY+16+((g*.7548777)%1)*(H-GY-20);var gr=c.createRadialGradient(gx-2,gy-2,1,gx,gy,7);gr.addColorStop(0,'#e2c08c');gr.addColorStop(1,'#9c7444');c.fillStyle=gr;c.beginPath();c.arc(gx,gy,5+(g%3),0,TAU2);c.fill()}
+  for(var g=0;g<520;g++){var gx=((Math.abs(Math.sin(g*12.9898+4.1)*43758.5453)%1))*W,gy=GY+16+((Math.abs(Math.sin(g*78.233+1.3)*24634.6345)%1))*(H-GY-20);var gr=c.createRadialGradient(gx-2,gy-2,1,gx,gy,7);gr.addColorStop(0,'#e2c08c');gr.addColorStop(1,'#9c7444');c.fillStyle=gr;c.beginPath();c.arc(gx,gy,5+(g%3),0,TAU2);c.fill()}
   /* 아래쪽은 흙 틈이 물로 참 */
   c.fillStyle='rgba(50,120,215,.42)';c.fillRect(0,820,W,H-820);
   c.strokeStyle='rgba(140,210,255,.8)';c.lineWidth=3;c.setLineDash([14,10]);c.beginPath();c.moveTo(0,820);c.lineTo(W,820);c.stroke();c.setLineDash([]);
@@ -58,8 +58,8 @@ COVER=function(c,W,H,t){
     c.fillStyle='#ffd77a';c.fillRect(-42,-62,30,26);c.fillRect(14,-62,30,26);c.fillStyle='#6b4a2e';c.fillRect(-12,-36,24,36);c.restore()}
   house(1180,1.1);house(1420,1.25);house(1660,1);
   /* 빗물이 흙 틈으로 스며드는 모습 (천천히 아래로) */
-  for(var p=0;p<90;p++){var px=(p*211.7)%W,u=((t*.05+p*.137)%1),py=GY+10+u*250;c.globalAlpha=Math.min(1,(1-u)*2);c.fillStyle='#9fd8ff';c.beginPath();c.arc(px+Math.sin(u*12+p)*6,py,4,0,TAU2);c.fill()}c.globalAlpha=1;
-  label(c,'잘라 본 모습 · 흙 알갱이 크기는 과장',W-30,1040,'rgba(255,255,255,.45)',20,'right',600);
+  for(var p=0;p<90;p++){var px=((Math.abs(Math.sin(p*12.9898+4.1)*43758.5453)%1)*W),u=((((Math.abs(Math.sin(p*78.233+1.3)*24634.6345)%1)+t*.05)%1)),py=GY+10+u*250;c.globalAlpha=Math.min(1,(1-u)*2);c.fillStyle='#9fd8ff';c.beginPath();c.arc(px+Math.sin(u*12+p)*6,py,4,0,TAU2);c.fill()}c.globalAlpha=1;
+  label(c,'잘라 본 모습 · 흙 알갱이 크기는 과장',W-30,596,'rgba(255,255,255,.85)',22,'right',600);
 };
 
 /* ---------- 도입 · 틀어 둔 수돗물 ---------- */
@@ -125,7 +125,7 @@ COVER=function(c,W,H,t){
       c.strokeStyle='#ffd60a';c.lineWidth=5;c.beginPath();c.moveTo(550,500);c.quadraticCurveTo(600,470,640,510);c.stroke();label(c,'화단·청소에 써요',740,600,'#ffd60a',22,'center',800)}
     /* 돋보기: 빗물 속 먼지 */
     if(st>=2){var zx=880,zy=250,zr=150;c.save();c.beginPath();c.arc(zx,zy,zr,0,TAU2);c.clip();c.fillStyle='#5f9be0';c.fillRect(zx-zr,zy-zr,zr*2,zr*2);
-      for(var d=0;d<40;d++){var dx=zx-zr+((d*71+t*12)%(zr*2)),dy=zy-zr+((d*47)%(zr*2));c.fillStyle=d%3?'#5b4a3a':'#2b2b2b';c.beginPath();c.arc(dx,dy,3+(d%3),0,TAU2);c.fill()}
+      for(var d=0;d<40;d++){var dx=zx-zr+((((Math.abs(Math.sin(d*12.9898+4.1)*43758.5453)%1)*(zr*2)+t*12)%(zr*2))),dy=zy-zr+(((Math.abs(Math.sin(d*78.233+1.3)*24634.6345)%1)*(zr*2)));c.fillStyle=d%3?'#5b4a3a':'#2b2b2b';c.beginPath();c.arc(dx,dy,3+(d%3),0,TAU2);c.fill()}
       c.restore();c.strokeStyle='#ffd60a';c.lineWidth=8;c.beginPath();c.arc(zx,zy,zr,0,TAU2);c.stroke();c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(zx-zr*.72,zy+zr*.72);c.lineTo(zx-zr*1.05,zy+zr*1.05);c.stroke();c.lineCap='butt';
       tag(c,'빗물 속 먼지·대기 오염 물질 (크게 그림)',zx,zy+zr+40,'#ffd60a',19)}
     c.restore()}

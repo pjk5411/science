@@ -129,7 +129,7 @@ function ptsOf(L){var o=[];for(var i=0;i<L.length-1;i++){for(var k=0;k<20;k++){v
 var GLOBE=new Image();GLOBE.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0b1f3a');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*620,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<70;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*620,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
   var X=1460,Y=400,Rr=300;
   c.save();c.beginPath();c.arc(X,Y,Rr,0,6.2832);c.clip();
   var gg=c.createRadialGradient(X-90,Y-100,40,X,Y,Rr);gg.addColorStop(0,'#3a86c8');gg.addColorStop(1,'#0f2f52');c.fillStyle=gg;c.fillRect(X-Rr,Y-Rr,2*Rr,2*Rr);

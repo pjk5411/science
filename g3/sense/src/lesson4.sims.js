@@ -120,7 +120,7 @@ COVER=function(c,W,H,t){
   c.fillStyle=rg(c,1450,430,60,640,[[0,'rgba(255,190,90,.28)'],[1,'rgba(255,190,90,0)']]);c.fillRect(0,0,W,H);
   c.fillStyle='#4a3526';c.fillRect(940,640,980,26);c.fillStyle='#2f2119';c.fillRect(940,666,980,60);
   bowl(c,1270,500,1.2,t);V.cup(c,1570,556,1.5,'#f2c14a','');V.cup(c,1750,556,1.5,'#f4a86a','');
-  for(var i=0;i<30;i++){c.globalAlpha=.2+.2*Math.sin(t*1.4+i);E.dot(c,(i*163+t*12)%1920,90+(i*89)%480+Math.sin(t+i)*14,3,'#ffe7c0')}c.globalAlpha=1;
+  for(var i=0;i<30;i++){c.globalAlpha=.2+.2*Math.sin(t*1.4+i);E.dot(c,(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*1920+t*12)%1920),90+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*480)+Math.sin(t+i)*14,3,'#ffe7c0')}c.globalAlpha=1;
 };
 function endBg(c,w,h){c.fillStyle=lg(c,0,0,0,h,[[0,'#1d2f45'],[1,'#0b121c']]);c.fillRect(0,0,w,h)}
 END=[

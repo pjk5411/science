@@ -89,7 +89,7 @@ concept4('sc-c3','#c3Cv',function(c,s,t,u,ok){
 /* 표지: 물에서 뿌리가 자라는 양파와 현미경 (세포의 모습은 그리지 않음) */
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14324a');g.addColorStop(1,'#07121f');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<26;i++){var a=(i*97.13)%1,x=(a*W+i*71)%W,y=H-((t*14+i*83)%H);c.globalAlpha=.1+.12*Math.abs(Math.sin(t+i));el4(c,x,y,3+i%4,3+i%4,'#bfe2ff')}c.globalAlpha=1;
+  for(var i=0;i<26;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),x=(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*W+a*W)%W),y=H-((t*14+i*83)%H);c.globalAlpha=.1+.12*Math.abs(Math.sin(t+i));el4(c,x,y,3+i%4,3+i%4,'#bfe2ff')}c.globalAlpha=1;
   E4.onionCup(c,1500,350,1.45,t,.55+.45*Math.min(1,(t%12)/8));
   E4.microscope(c,1030,560+Math.sin(t*.8)*3,1.05);
 };

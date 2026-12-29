@@ -235,7 +235,7 @@ function eWaves(c,cx,cy,r0,span,warm,env,t,sp){
     c.beginPath();c.ellipse(cx,cy,rad,rad*.84,0,0,6.283);c.stroke();c.restore();
   }
 }
-var EP=[];for(var _ei=0;_ei<24;_ei++)EP.push([(_ei*.61803)%1,(_ei*.3819)%1,(_ei*.774)%1]);
+var EP=[];for(var _ei=0;_ei<24;_ei++)EP.push([(Math.abs(Math.sin(_ei*12.9898+4.1)*43758.5453)%1),(Math.abs(Math.sin(_ei*78.233+1.3)*24634.6345)%1),(Math.abs(Math.sin(_ei*39.3468+2.7)*31415.9265)%1)]);
 /* 주변 입자: warm 이면 안→밖으로 따뜻해지며 활발히 퍼지고, 아니면 밖→안으로 차가워지며 느려짐 (8/18 개념 화면과 같은 규칙) */
 function eParts(c,cx,cy,rIn,rOut,warm,env,t,sp,amp){
   var tc=warm?[255,160,80]:[90,200,255];

@@ -297,7 +297,7 @@ function createCell(opt) {
   }
   function draw(c) {
     c.fillStyle = '#05070d'; c.fillRect(0, 0, W, H);
-    for (var i = 0; i < 40; i++) dot(c, (i * 197.3) % W, (i * 113.7) % H, 1.2, 'rgba(255,255,255,.35)');
+    for (var i = 0; i < 40; i++) dot(c, ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W), ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*H), 1.2, 'rgba(255,255,255,.35)');
     /* 대기 (두께 과장) */
     c.fillStyle = 'rgba(120,190,255,.10)'; c.beginPath(); c.arc(CX, CY, R + HS, 0, 6.2832); c.fill();
     c.fillStyle = 'rgba(120,190,255,.16)'; c.beginPath(); c.arc(CX, CY, R + HS, -Math.PI / 2, Math.PI / 2); c.arc(CX, CY, R, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fill();

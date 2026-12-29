@@ -107,7 +107,7 @@ concept('sc-c3', '#c3Cv', function (c, W, H, st, t, ok) {
 /* 표지: 비행선 · 네온 광고판 · 기름 속 금속 (이름·족·성질은 쓰지 않음) */
 COVER = function (c, W, H, t) {
   var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#152a4a'); g.addColorStop(1, '#060a14'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (.2 + .4 * Math.abs(Math.sin(t + i))) + ')'; c.beginPath(); c.arc((i * 397) % 1920, (i * 151) % 700, 1.8, 0, TAU); c.fill(); }
+  for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (.2 + .4 * Math.abs(Math.sin(t + i))) + ')'; c.beginPath(); c.arc(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*1920), ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*700), 1.8, 0, TAU); c.fill(); }
   c.save(); c.translate(1340 + Math.sin(t * .35) * 40, 230 + Math.sin(t * .8) * 12); c.scale(1.15, 1.15); flask(c, 0, 0, t); c.restore();
   neon(c, 1130, 560, 1.1, t); jar(c, 1600, 550, 1.25);
 };

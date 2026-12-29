@@ -75,7 +75,7 @@ function sun(c,x,y,t){for(var i=0;i<12;i++){var a=i/12*6.283+t*.2;c.strokeStyle=
 (function(){
   var cv=$('#packSumCv');if(!cv)return;var W=1640,H=330,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,t0=0;
   function bag(x,y,dark){rr(c,x-110,y-80,220,170,22,dark?'rgba(127,190,255,.45)':'rgba(220,232,244,.25)');c.strokeStyle='rgba(220,232,244,.8)';c.lineWidth=3;c.beginPath();c.moveTo(x-100,y-60);c.lineTo(x+100,y-60);c.stroke()}
-  function grains(x,y,n,t,drop){for(var i=0;i<n;i++){var a=(i*37.3)%1,b=(i*71.9)%1;dot(c,x-80+a*160,y+40+b*36+(drop?Math.sin(t*3+i)*2:0),5,'#f1f1ea')}}
+  function grains(x,y,n,t,drop){for(var i=0;i<n;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);dot(c,x-80+a*160,y+40+b*36+(drop?Math.sin(t*3+i)*2:0),5,'#f1f1ea')}}
   function draw(t){
     c.clearRect(0,0,W,H);
     for(var p=0;p<3;p++){rr(c,p*550,0,530,H,16,p===0?'#0c1824':p===1?'#0f1e2e':'#122336')}

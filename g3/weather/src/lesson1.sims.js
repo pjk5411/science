@@ -187,7 +187,7 @@ function wxBalloon(c,x,y,r){c.fillStyle='rgba(245,245,250,.92)';c.beginPath();c.
 /* 표지 모션: 땅에서 별이 보이는 하늘까지, 올라가며 부푸는 관측 풍선 (숫자·권역 이름 없음) */
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03060f');g.addColorStop(.35,'#0d2347');g.addColorStop(.75,'#3f86c4');g.addColorStop(1,'#a9d6f2');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<60;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=(.2+.6*Math.abs(Math.sin(t*1.3+i)))*(1-b);dot(c,1100+a*820,b*420,1.5+2*((i*13)%3)/2,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<60;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=(.2+.6*Math.abs(Math.sin(t*1.3+i)))*(1-b);dot(c,1100+a*820,b*420,1.5+2*((i*13)%3)/2,'#fff')}c.globalAlpha=1;
   /* 둥근 지구 */
   c.fillStyle='#3f6a28';c.beginPath();c.ellipse(1500,1600,1100,640,0,0,6.283);c.fill();
   c.strokeStyle='rgba(140,200,255,.55)';c.lineWidth=16;c.beginPath();c.ellipse(1500,1600,1110,650,0,3.6,5.8);c.stroke();

@@ -55,7 +55,7 @@ function sprinkler7(c,x,y,s,t,on){
 }
 function night7(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#08111f');g.addColorStop(1,'#13233a');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<26;i++){var x=((i*131)%100)/100*W,y=((i*57)%46)/100*H;c.globalAlpha=.35+.5*Math.abs(Math.sin(t*1.2+i));c.fillStyle='#fff';c.beginPath();c.arc(x,y,1.8+(i%3)*.5,0,TAU2);c.fill()}
+  for(var i=0;i<26;i++){var x=(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*100))/100*W,y=(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*46))/100*H;c.globalAlpha=.35+.5*Math.abs(Math.sin(t*1.2+i));c.fillStyle='#fff';c.beginPath();c.arc(x,y,1.8+(i%3)*.5,0,TAU2);c.fill()}
   c.globalAlpha=1;c.fillStyle='#e9eef7';c.beginPath();c.arc(W*.82,H*.14,H*.045,0,TAU2);c.fill();
   c.fillStyle='#1c2c24';c.fillRect(0,H*.82,W,H*.18);
 }

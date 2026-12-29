@@ -149,7 +149,7 @@
       draw: function (c) {
         c.fillStyle = lg(c, 0, 0, 0, GY, [[0, '#070f22'], [1, '#2b4a74']]); c.fillRect(0, 0, 1120, 760);
         var i;
-        for (i = 0; i < 40; i++) disc(c, (i * 353) % 700 + 20, (i * 137) % 480 + 20, 1.5, 'rgba(255,255,255,.35)');
+        for (i = 0; i < 40; i++) disc(c, ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*700) + 20, ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*480) + 20, 1.5, 'rgba(255,255,255,.35)');
         c.fillStyle = '#3b4a33'; c.fillRect(0, GY, 1120, 60); ln(c, 0, GY, 1120, GY, '#c9d79a', 4);
         /* 높이 자 */
         ln(c, 700, GY, 700, GY - 20 * PM, '#e8f0ff', 3);

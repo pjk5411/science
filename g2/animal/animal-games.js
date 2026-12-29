@@ -1023,7 +1023,7 @@ const BREATH = { gate: true, id: 'breath', title: '숨 조종실', link: '8차�
   cover() {
     cx.clearRect(0, 0, W, H); const k = this.k(); cx.save(); cx.translate((W - 1100 * k) / 2, (H - 619 * k) / 2); cx.scale(k, k);
     cx.fillStyle = '#0c1824'; cx.fillRect(0, 0, 1100, 619);
-    for (let i = 0; i < 26; i++) { const x = 70 + (i * 397) % 960, y = i % 2 ? 60 + (i * 71) % 100 : 460 + (i * 53) % 120; cx.fillStyle = 'rgba(200,232,255,.45)'; cx.beginPath(); cx.arc(x, y, 5 + (i % 4) * 2, 0, 7); cx.fill(); }
+    for (let i = 0; i < 26; i++) { const x = 70 + ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*960), y = i % 2 ? 60 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*100) : 460 + (i * 53) % 120; cx.fillStyle = 'rgba(200,232,255,.45)'; cx.beginPath(); cx.arc(x, y, 5 + (i % 4) * 2, 0, 7); cx.fill(); }
     this.box({ x: 250, y: 190, w: 600, h: 240 }, 'rgba(6,10,16,.95)', '#ffd60a'); this.fit('숨 조종실', 550, 298, 560, 70, '#fff', 900); this.fit('시작하기를 누르면 시간이 흘러요', 550, 378, 540, 34, '#ffd60a', 800); cx.restore();
   },
   init() {

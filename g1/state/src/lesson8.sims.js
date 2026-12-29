@@ -37,7 +37,7 @@ function cl8(v,a,b){return Math.max(a,Math.min(b,v))}
 (function(){
   var cv=$('#introCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,now=0;
   function panel(x,w,k,col1,col2,nm,go){c.save();rr(c,x,70,w,640,18);c.clip();var g=c.createLinearGradient(0,70,0,710);g.addColorStop(0,col1);g.addColorStop(1,col2);c.fillStyle=g;c.fillRect(x,70,w,640);
-    if(k==='orchard'){for(var i=0;i<18;i++){var sx=x+((i*131)%100)/100*w,sy=80+((i*57)%40)/100*300;c.globalAlpha=.3+.5*Math.abs(Math.sin(now*1.2+i));c.fillStyle='#fff';c.beginPath();c.arc(sx,sy,1.8,0,TAU8);c.fill()}c.globalAlpha=1}
+    if(k==='orchard'){for(var i=0;i<18;i++){var sx=x+(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*100))/100*w,sy=80+(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*40))/100*300;c.globalAlpha=.3+.5*Math.abs(Math.sin(now*1.2+i));c.fillStyle='#fff';c.beginPath();c.arc(sx,sy,1.8,0,TAU8);c.fill()}c.globalAlpha=1}
     var s=Math.min(w/262,560/236);ST8.art(c,k,x,120,w,560,{f:0,t:now,go:go});
     c.restore();label(c,nm,x+w/2,56,'#e8eef6',34,'center',900)}
   function draw(t){now=t;c.clearRect(0,0,W,H);c.fillStyle='#0d1520';c.fillRect(0,0,W,H);
@@ -123,7 +123,7 @@ COVER=function(c,W,H,t){
   c.fillStyle='#ffd60a';c.beginPath();c.arc(W*.84,150,64,0,TAU8);c.fill();
   c.fillStyle='#7d9fb4';c.beginPath();c.moveTo(0,640);c.lineTo(260,520);c.lineTo(520,610);c.lineTo(800,490);c.lineTo(1120,620);c.lineTo(1420,540);c.lineTo(1700,630);c.lineTo(1920,560);c.lineTo(1920,700);c.lineTo(0,700);c.fill();
   c.fillStyle='#4f7a4a';c.fillRect(0,660,W,420);
-  c.fillStyle='#8b8578';c.beginPath();c.moveTo(1136,640);c.lineTo(1184,640);c.lineTo(2010,1080);c.lineTo(1230,1080);c.closePath();c.fill();c.fillStyle='rgba(60,56,50,.35)';for(var gq=0;gq<70;gq++){var gy=650+((gq*53)%420),gx=VPX(gy)+((gq*97)%520)*(gy-640)/440;c.fillRect(gx,gy,3+(gy-640)/60,2+(gy-640)/120)}
+  c.fillStyle='#8b8578';c.beginPath();c.moveTo(1136,640);c.lineTo(1184,640);c.lineTo(2010,1080);c.lineTo(1230,1080);c.closePath();c.fill();c.fillStyle='rgba(60,56,50,.35)';for(var gq=0;gq<70;gq++){var gy=650+(((Math.abs(Math.sin(gq*12.9898+4.1)*43758.5453)%1)*420)),gx=VPX(gy)+(((Math.abs(Math.sin(gq*78.233+1.3)*24634.6345)%1)*520))*(gy-640)/440;c.fillRect(gx,gy,3+(gy-640)/60,2+(gy-640)/120)}
   var VP=[1160,640];
   function xAt(x1,y){return VP[0]+(x1-VP[0])*((y-VP[1])/(1080-VP[1]))}
   for(var k=0;k<26;k++){var s=Math.pow(k/26,1.7),y=VP[1]+(1080-VP[1])*s,hw=(250+20)*(y-VP[1])/(1080-VP[1]);if(hw<4)continue;

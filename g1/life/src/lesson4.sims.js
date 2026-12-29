@@ -37,7 +37,7 @@ function concept1(scId,cvId,draw){
   function lp(ts){if(!t0)t0=ts;frame((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   frame(0);reg(scId,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){var b=BK(scId,s),same=b.st===st;st=b.st;ok=b.ok;if(!same)t0=0;frame(0)}});
 }
-function sand(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7e6f5c');g.addColorStop(1,'#a8947a');c.fillStyle=g;c.fillRect(0,0,W,H);for(var i=0;i<380;i++)dot(c,(i*97.7)%W,(i*53.3)%H,1+i%3,i%2?'rgba(60,48,35,.35)':'rgba(240,228,200,.35)')}
+function sand(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7e6f5c');g.addColorStop(1,'#a8947a');c.fillStyle=g;c.fillRect(0,0,W,H);for(var i=0;i<380;i++)dot(c,((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W),((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*H),1+i%3,i%2?'rgba(60,48,35,.35)':'rgba(240,228,200,.35)')}
 /* ---------- 도입: 바지락 모으기 ---------- */
 concept1('sc-intro','#introCv',function(c,W,H,st,t){
   var s=Math.max(1,st);sand(c,W,H);
@@ -80,7 +80,7 @@ concept1('sc-div','#divCv',function(c,W,H,st,t,ok){var s=Math.max(1,st),i;
 /* ---------- 표지: 갯벌의 바지락 ---------- */
 COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#132236');g.addColorStop(.36,'#2b4a5e');g.addColorStop(.4,'#6d604d');g.addColorStop(1,'#4a3f31');c.fillStyle=g;c.fillRect(0,0,W,H);
   c.strokeStyle='rgba(190,225,240,.35)';c.lineWidth=3;for(var j=0;j<5;j++){c.beginPath();for(var x=0;x<=W;x+=30){var y=220+j*46+7*Math.sin(x*.012+t*(.8+j*.15)+j);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-  for(var i=0;i<420;i++)dot(c,(i*131.7)%W,450+(i*67.9)%620,1+i%3,i%2?'rgba(30,22,14,.4)':'rgba(220,205,170,.25)');
+  for(var i=0;i<420;i++)dot(c,((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W),450+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*620),1+i%3,i%2?'rgba(30,22,14,.4)':'rgba(220,205,170,.25)');
   var P=[[1180,520,1.2],[1420,470,1.0],[1660,540,1.25],[1300,660,1.45],[1560,680,1.35],[1090,690,1.0],[1780,400,.85],[1760,690,1.1],[960,560,.75]];
   P.forEach(function(p,i){var u=Math.min(1,Math.max(0,(t-i*.35)*.7));c.save();c.globalAlpha=u;LF4.clam(c,p[0],p[1]+(1-u)*24,p[2]*1.05,i,(i%5-2)*.22);c.restore()});sparkles(c,W,440,t,24,'#bfe6ff',7)};
 /* ---------- 정리 카드 ---------- */

@@ -1127,7 +1127,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = ((k === 4 || k === 6 || k === 8 || k === 9) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261231p1';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     })).catch((e) => { RX_LOAD[k] = null; throw e; });
@@ -1166,7 +1166,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231p1';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1183,7 +1183,7 @@ function loadSt(k) {
   if (!ST_LOAD[k]) {
     ST_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/state/st' + k + '-core.js?v=20261231p1';
+      sc.src = './g1/state/st' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { ST_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1200,7 +1200,7 @@ function loadOc(k) {
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
       const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
-      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231p6', res);
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231z5', res);
       /* 8차시 core 는 7차시 core(OC7: 지도·해류 길)를 함께 씀 */
       const pre = () => (k === 8 && !window.OC7) ? loadOc(7).then(core, rej) : core();
       /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */
@@ -1218,7 +1218,7 @@ function loadPr(k) {
   if (!PR_LOAD[k]) {
     PR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/property/pr' + k + '-core.js?v=20261231p1';
+      sc.src = './g2/property/pr' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { PR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1284,7 +1284,7 @@ function loadEl(k) {
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261231p1';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1300,7 +1300,7 @@ function loadPl(k) {
   if (!PL_LOAD[k]) {
     PL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/plant/pl' + k + '-core.js?v=20261231p1';
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1348,7 +1348,7 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261231p1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261231z5';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });

@@ -380,7 +380,7 @@ function createSalt() {
     if (S.fall > 0) for (var g = 0; g < 14; g++) { var u = 1 - S.fall, yy = BK[1] - 10 + u * 160 + g * 7; if (yy < wy) disc(c, BK[0] + BK[2] / 2 - 30 + (g * 13) % 60, yy, 4, '#f4f6f8'); }
     // 소금 통과 숟가락
     box(c, JAR[0], JAR[1] + 40, JAR[2], JAR[3] - 40, 18, 'rgba(240,244,248,.18)', '#cfd6de', 3);
-    for (var q = 0; q < 18; q++) disc(c, JAR[0] + 20 + (q * 37) % (JAR[2] - 40), JAR[1] + 72 + (q * 23) % 50, 5, '#f4f6f8');
+    for (var q = 0; q < 18; q++) disc(c, JAR[0] + 20 + ((Math.abs(Math.sin(q*12.9898+4.1)*43758.5453)%1)*(JAR[2] - 40)), JAR[1] + 72 + ((Math.abs(Math.sin(q*78.233+1.3)*24634.6345)%1)*50), 5, '#f4f6f8');
     txt(c, '소금 (한 숟가락 ' + PER + ' g)', JAR[0] + JAR[2] / 2, JAR[1] + JAR[3] - 12, '#d6dde6', 19);
     var sp = drag ? drag : spoonHome();
     c.strokeStyle = '#b9c2cc'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(sp.x + 24, sp.y - 10); c.lineTo(sp.x + 66, sp.y - 84); c.stroke(); c.lineCap = 'butt';

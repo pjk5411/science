@@ -112,7 +112,7 @@ scene('sc-ch-snow','#snowCv',function(c,W,H,t,st){
     label(c,'열과 수증기를 받아요',550,GY-48,'#ffd27a',20,'center',900)}
   if(st>=2){for(k=0;k<3;k++){var ux=620+k*80,uy=GY-60-((t*50+k*40)%170);arrow(c,ux,uy+40,ux,uy-10,'#ffd60a',5)}
     cloud(c,760,GY-300,1.4,'rgba(230,236,242,.95)');cloud(c,900,GY-290,1.6,'rgba(220,228,236,.95)');cloud(c,640,GY-320,1.1,'rgba(235,240,245,.9)');
-    for(k=0;k<22;k++){var sx=820+((k*41)%260),sy=GY-240+((t*60+k*37)%230);flake(c,sx,sy,5,'#fff')}
+    for(k=0;k<22;k++){var sx=820+(((Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*260)),sy=GY-240+((((Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*230+t*60)%230));flake(c,sx,sy,5,'#fff')}
     tag(c,'올라가며 식어 눈구름 → 큰 눈',900,GY-380,'#fff',21);tag(c,'아래가 따뜻하고 습하게 바뀜 = 기단의 변질',560,110,'#ffd60a',22)}
   label(c,'옆에서 본 단면 · 높이·거리는 과장',W-14,H-10,'rgba(255,255,255,.75)',16,'right',700);
 });
@@ -135,7 +135,7 @@ scene('sc-ch-fog','#fogCv',function(c,W,H,t,st){
 (function(){var CL=[];for(var i=0;i<16;i++)CL.push([Math.random(),Math.random(),.6+Math.random()*.9,Math.random()]);
 COVER=function(c,W,H,t){
   c.fillStyle='#02040b';c.fillRect(0,0,W,H);
-  for(var i=0;i<60;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.15+.4*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H*.3,1.3,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<60;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=.15+.4*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H*.3,1.3,'#fff')}c.globalAlpha=1;
   var s=1.2,ox=1010,oy=90;WX11.drawMap(c,ox,oy,s,{lat:false,korea:false});
   c.save();c.beginPath();c.roundRect(ox,oy,740*s,640*s,16);c.clip();
   CL.forEach(function(p,k){var x=ox-150+((p[0]*1200+t*(18+p[3]*16))%1200),y=oy+p[1]*640*s;c.globalAlpha=.45+.3*p[3];cloud(c,x,y,p[2],'rgba(255,255,255,.75)')});c.globalAlpha=1;c.restore();

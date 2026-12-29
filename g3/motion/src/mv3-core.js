@@ -39,7 +39,7 @@
   function createTube() {
     var H = 1.5, TOP = 118, BOT = 518, PX = (BOT - TOP) / H, SLOW = .25, SL = { x0: 90, x1: 640, y: 668 }, GO = { x: 760, y: 610, w: 340, h: 112 };
     var XB = 250, XF = 410, S, out = [], seen = {};
-    var dots = [], i; for (i = 0; i < 150; i++) dots.push([(i * .618034) % 1, (i * .754877 + .13) % 1, (i * .569840) % 1]);
+    var dots = [], i; for (i = 0; i < 150; i++) dots.push([(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1), (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1), (Math.abs(Math.sin(i*39.3468+2.7)*31415.9265)%1)]);
     function reset() { S = { air: 1, t: 0, phase: 0, b: { y: 0, v: 0, t: 0, g: [] }, f: { y: 0, v: 0, t: 0, g: [] }, drag: false, clock: 0 }; }
     function hard() { reset(); seen = {}; }
     reset();

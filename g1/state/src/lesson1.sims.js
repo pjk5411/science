@@ -59,7 +59,7 @@ function yard(c,k,dry,tray,t,X){
   c.strokeStyle='rgba(60,70,60,.8)';c.lineWidth=3;c.beginPath();c.moveTo(-X,352);c.lineTo(W,352);c.moveTo(-X,330);c.lineTo(W,330);c.stroke();for(var f=-Math.floor(X/28)*28;f<W;f+=28){c.beginPath();c.moveTo(f,322);c.lineTo(f,372);c.stroke()}
   /* 운동장 흙 */
   var gr=c.createLinearGradient(0,HZ,0,H);gr.addColorStop(0,mix([170,146,112],[214,184,140],k));gr.addColorStop(1,mix([150,124,92],[196,164,118],k));c.fillStyle=gr;c.fillRect(-X,HZ,W+X,H-HZ);
-  c.fillStyle='rgba(120,96,70,.18)';for(var s=0;s<260;s++){var px=(s*137.5)%(W+X)-X,py=HZ+8+((s*71.3)%(H-HZ-8));c.beginPath();c.arc(px,py,1.4+(s%3)*.6,0,6.2832);c.fill()}
+  c.fillStyle='rgba(120,96,70,.18)';for(var s=0;s<260;s++){var px=((Math.abs(Math.sin(s*12.9898+4.1)*43758.5453)%1)*(W+X))-X,py=HZ+8+(((Math.abs(Math.sin(s*78.233+1.3)*24634.6345)%1)*(H-HZ-8)));c.beginPath();c.arc(px,py,1.4+(s%3)*.6,0,6.2832);c.fill()}
   /* 젖은 흙 (마를수록 옅어짐) */
   var wet=1-dry;if(wet>.01){c.save();c.globalAlpha=.55*wet;c.fillStyle='#5f4630';blob(c,500,566,430,150,1);c.fill();blob(c,170,700,170,60,1);c.fill();blob(c,950,520,150,40,1);c.fill();c.restore()}
   /* 운동장 선 */

@@ -59,7 +59,7 @@ COVER=function(c,W,H,t){
   /* 해파리·물고기 */
   jelly(c,1180,420+Math.sin(t*.8)*20,1.6,t);fish(c,1500+Math.sin(t*.4)*60,330,1.2,t);fish(c,1350-Math.sin(t*.3)*80,600,.9,t,'#9fd3ff');
   /* 깊은 곳의 작은 빛 알갱이 */
-  for(var p=0;p<40;p++){c.globalAlpha=.25+.3*Math.abs(Math.sin(t+p));c.fillStyle='#cfe8ff';c.beginPath();c.arc((p*211.7)%W,760+(p*53.3)%300,2,0,TAU3);c.fill()}c.globalAlpha=1;
+  for(var p=0;p<40;p++){c.globalAlpha=.25+.3*Math.abs(Math.sin(t+p));c.fillStyle='#cfe8ff';c.beginPath();c.arc(((Math.abs(Math.sin(p*12.9898+4.1)*43758.5453)%1)*W),760+((Math.abs(Math.sin(p*78.233+1.3)*24634.6345)%1)*300),2,0,TAU3);c.fill()}c.globalAlpha=1;
   label(c,'바다를 잘라 본 모습 · 깊이는 줄여서 그림',W-30,1040,'rgba(255,255,255,.45)',20,'right',600);
 };
 /* ---------- 도입 · 해파리의 말 ---------- */

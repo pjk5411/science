@@ -144,7 +144,7 @@ function graph(c,x,y,w,h,o){o=o||{};
 var EARTH6=new Image();EARTH6.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0b1f3a');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<70;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
   var X=1420,Y=470,Rr=290;
   /* 나란한 햇빛 */
   for(var y=Y-Rr+16;y<=Y+Rr-16;y+=34){var xe=X-Math.sqrt(Rr*Rr-(Y-y)*(Y-y)),ph=(t*160+y*3)%120;c.strokeStyle='rgba(255,214,10,.25)';c.lineWidth=3;c.beginPath();c.moveTo(900,y);c.lineTo(xe,y);c.stroke();

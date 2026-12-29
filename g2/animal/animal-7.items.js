@@ -1,5 +1,5 @@
 // 동물과 에너지 7차시 「숨이 닿는 곳」에서 학생 기기로 보내는 활동과 정답 (g2/animal/tools/build_animal.py 가 g2/animal/src/lesson7.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z5';
 
 export const LESSON_ID = 'animal-7';
 export const LESSON_TITLE = '동물과 에너지 7차시 · 숨이 닿는 곳';

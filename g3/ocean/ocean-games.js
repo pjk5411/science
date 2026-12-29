@@ -265,7 +265,7 @@ const WLG = { gate: true, id: 'well', n: 2, title: '마을 우물 지키기', li
     /* 땅 */
     const h = run && this.res ? this.h0 + (this.res.h - this.h0) * this.anim : this.h, ty = this.ty(h);
     cx.fillStyle = '#c69a62'; cx.fillRect(L.x, 250, L.w, 340);
-    for (let g = 0; g < 220; g++) { const gx = 14 + ((g * .6180339) % 1) * 686, gy = 262 + ((g * .7548777) % 1) * 320; cx.fillStyle = 'rgba(225,190,140,.7)'; cx.beginPath(); cx.arc(gx, gy, 3 + g % 3, 0, 6.283); cx.fill(); }
+    for (let g = 0; g < 220; g++) { const gx = 14 + ((Math.abs(Math.sin(g*12.9898+4.1)*43758.5453)%1)) * 686, gy = 262 + ((Math.abs(Math.sin(g*78.233+1.3)*24634.6345)%1)) * 320; cx.fillStyle = 'rgba(225,190,140,.7)'; cx.beginPath(); cx.arc(gx, gy, 3 + g % 3, 0, 6.283); cx.fill(); }
     cx.fillStyle = 'rgba(50,120,215,.5)'; cx.fillRect(L.x, ty, L.w, 590 - ty);
     cx.fillStyle = '#5b5550'; cx.fillRect(L.x, 590, L.w, 20);
     cx.fillStyle = this.surf === 'soil' ? '#6fae55' : '#9aa1a8'; cx.fillRect(L.x, 246, L.w, 10);

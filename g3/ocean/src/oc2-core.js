@@ -55,7 +55,7 @@
       c.fillStyle = 'rgba(40,110,190,.8)'; c.fillRect(-60, 30, 120, 12);
     } else if (id === 'ground') {
       c.fillStyle = '#7bb661'; c.fillRect(-60, -42, 120, 12); c.fillStyle = '#b98d5a'; c.fillRect(-60, -30, 120, 30); c.fillStyle = '#8f6a40'; c.fillRect(-60, 0, 120, 42);
-      for (var j = 0; j < 30; j++) { var gx = -56 + (j * 23) % 112, gy = 4 + ((j * 13) % 36); c.fillStyle = '#c8a06c'; c.beginPath(); c.arc(gx, gy, 5, 0, TAU); c.fill(); }
+      for (var j = 0; j < 30; j++) { var gx = -56 + ((Math.abs(Math.sin(j*12.9898+4.1)*43758.5453)%1)*112), gy = 4 + (((Math.abs(Math.sin(j*78.233+1.3)*24634.6345)%1)*36)); c.fillStyle = '#c8a06c'; c.beginPath(); c.arc(gx, gy, 5, 0, TAU); c.fill(); }
       c.fillStyle = 'rgba(70,160,255,.75)'; for (var q = 0; q < 14; q++) { c.beginPath(); c.arc(-50 + (q * 37) % 104 + Math.sin(t + q) * 1.5, 8 + (q * 11) % 30, 3, 0, TAU); c.fill(); }
       c.strokeStyle = 'rgba(120,200,255,.9)'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(-60, 0); c.lineTo(60, 0); c.stroke(); c.setLineDash([]);
     } else if (id === 'river') {
@@ -135,7 +135,7 @@
     }
     /* 땅속 지하수가 있는 곳 (작은 단면 창) */
     c.save(); rr(c, 880, 470, 200, 110, 14); c.clip(); c.fillStyle = '#b98d5a'; c.fillRect(880, 470, 200, 110); c.fillStyle = '#7d6a55'; c.fillRect(880, 520, 200, 60); c.fillStyle = 'rgba(60,140,230,.5)'; c.fillRect(880, 520, 200, 60);
-    for (var g = 0; g < 40; g++) { c.fillStyle = 'rgba(215,180,130,.85)'; c.beginPath(); c.arc(886 + (g * 47.7) % 190, 474 + (g * 31.3) % 104, 5, 0, TAU); c.fill(); }
+    for (var g = 0; g < 40; g++) { c.fillStyle = 'rgba(215,180,130,.85)'; c.beginPath(); c.arc(886 + ((Math.abs(Math.sin(g*12.9898+4.1)*43758.5453)%1)*190), 474 + ((Math.abs(Math.sin(g*78.233+1.3)*24634.6345)%1)*104), 5, 0, TAU); c.fill(); }
     c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(880, 520); c.lineTo(1080, 520); c.stroke(); c.setLineDash([]); c.restore();
     c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; rr(c, 880, 470, 200, 110, 14); c.stroke();
     tagBox(c, '땅속 (지하수)', 980, 462, '#9fe0ff', 16);
@@ -300,7 +300,7 @@
       logs.push(line);
       if (runs === 3) logs.push('기록을 비교해 봐요. 지하수면이 내려간 때는 스며드는 물과 퍼 올리는 물 가운데 무엇이 더 많았나요?');
     }
-    function rainDrops(c, t) { var n = Math.round(RAIN[S.rain].r * 14); c.strokeStyle = 'rgba(190,225,255,.7)'; c.lineWidth = 2; for (var i = 0; i < n; i++) { var x = (i * 97.3) % 800 + 20, y = 110 + ((t * 300 + i * 61) % 180); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 14); c.stroke(); } }
+    function rainDrops(c, t) { var n = Math.round(RAIN[S.rain].r * 14); c.strokeStyle = 'rgba(190,225,255,.7)'; c.lineWidth = 2; for (var i = 0; i < n; i++) { var x = ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*800) + 20, y = 110 + ((((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*180+t * 300)%180)); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 14); c.stroke(); } }
     function surfDraw(c, x0, x1, y, kind) {
       if (kind === 'asph') { c.fillStyle = '#3d4046'; c.fillRect(x0, y - 4, x1 - x0, 14); c.strokeStyle = '#e6e6e6'; c.setLineDash([24, 18]); c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y + 3); c.lineTo(x1, y + 3); c.stroke(); c.setLineDash([]); }
       else if (kind === 'block') { c.fillStyle = '#9aa1a8'; c.fillRect(x0, y - 4, x1 - x0, 14); c.fillStyle = '#6b5a45'; for (var x = x0; x < x1; x += 26) c.fillRect(x, y - 4, 4, 14); }
@@ -359,11 +359,11 @@
         var sd = S.sub * 14;
         c.fillStyle = '#c69a62'; c.beginPath(); c.moveTo(0, GY0 + sd); c.lineTo(820, GY0 + sd); c.lineTo(840, GY0); c.lineTo(W, GY0); c.lineTo(W, 640); c.lineTo(0, 640); c.closePath(); c.fill();
         /* 흙 알갱이 */
-        for (var g = 0; g < 260; g++) { var gx = (g * 53.7) % W, gy = GY0 + 14 + (g * 31.3) % 320; if (gy > 636) continue; c.fillStyle = 'rgba(225,190,140,.7)'; c.beginPath(); c.arc(gx, gy + (gx < 820 ? sd : 0), 3 + (g % 3), 0, TAU); c.fill(); }
+        for (var g = 0; g < 260; g++) { var gx = ((Math.abs(Math.sin(g*12.9898+4.1)*43758.5453)%1)*W), gy = GY0 + 14 + ((Math.abs(Math.sin(g*78.233+1.3)*24634.6345)%1)*320); if (gy > 636) continue; c.fillStyle = 'rgba(225,190,140,.7)'; c.beginPath(); c.arc(gx, gy + (gx < 820 ? sd : 0), 3 + (g % 3), 0, TAU); c.fill(); }
         /* 지하수가 찬 층 (지하수면 아래) */
         c.save(); c.beginPath(); c.moveTo(0, 640); for (var xs = 0; xs <= W; xs += 8) c.lineTo(xs, tableY(xs)); c.lineTo(W, 640); c.closePath(); c.clip();
         c.fillStyle = 'rgba(45,115,220,.6)'; c.fillRect(0, 280, W, 380);
-        for (var g2 = 0; g2 < 260; g2++) { var hx = (g2 * 53.7) % W, hy = GY0 + 14 + (g2 * 31.3) % 320; c.fillStyle = 'rgba(225,190,140,.85)'; c.beginPath(); c.arc(hx, hy + (hx < 820 ? sd : 0), 3 + (g2 % 3), 0, TAU); c.fill(); }
+        for (var g2 = 0; g2 < 260; g2++) { var hx = ((Math.abs(Math.sin(g2*12.9898+4.1)*43758.5453)%1)*W), hy = GY0 + 14 + ((Math.abs(Math.sin(g2*78.233+1.3)*24634.6345)%1)*320); c.fillStyle = 'rgba(225,190,140,.85)'; c.beginPath(); c.arc(hx, hy + (hx < 820 ? sd : 0), 3 + (g2 % 3), 0, TAU); c.fill(); }
         c.restore();
         c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); for (var xt = 0; xt <= W; xt += 8) { var yt = tableY(xt); if (!xt) c.moveTo(xt, yt); else c.lineTo(xt, yt); } c.stroke(); c.setLineDash([]);
         tagBox(c, '지하수면', 470, tableY(470) - 14, '#9fe0ff', 17);
@@ -469,7 +469,7 @@
         c.save(); rr(c, GND.x, GND.y, GND.w, GND.h, 16); c.clip(); c.translate(GND.x, GND.y);
         c.fillStyle = '#8fb8de'; c.fillRect(0, 0, GND.w, 110); c.fillStyle = '#c69a62'; c.fillRect(0, 110, GND.w, GND.h - 110);
         c.fillStyle = '#6fae55'; c.fillRect(0, 104, GND.w, 10);
-        for (var q = 0; q < 160; q++) { c.fillStyle = 'rgba(225,190,140,.75)'; c.beginPath(); c.arc((q * 53.7) % GND.w, 120 + (q * 31.3) % 390, 3 + (q % 3), 0, TAU); c.fill(); }
+        for (var q = 0; q < 160; q++) { c.fillStyle = 'rgba(225,190,140,.75)'; c.beginPath(); c.arc(((Math.abs(Math.sin(q*12.9898+4.1)*43758.5453)%1)*GND.w), 120 + ((Math.abs(Math.sin(q*78.233+1.3)*24634.6345)%1)*390), 3 + (q % 3), 0, TAU); c.fill(); }
         c.fillStyle = 'rgba(50,120,215,.5)'; c.fillRect(0, GWT, GND.w, GND.h - GWT);
         c.strokeStyle = 'rgba(140,210,255,.95)'; c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); c.moveTo(0, GWT); c.lineTo(GND.w, GWT); c.stroke(); c.setLineDash([]); txt(c, '지하수면', 12, GWT - 8, '#9fe0ff', 16, 'left', 800);
         /* 우물 */

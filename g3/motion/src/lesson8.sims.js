@@ -106,7 +106,7 @@ concept('sc-wrap','#wrCv',function(c,W,H,s,t){
 COVER=function(c,W,H,t){
   if(!COVER.bg){var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),i;
     g.fillStyle=lg(g,0,0,0,H,[[0,'#050a18'],[.7,'#152c52'],[1,'#27446b']]);g.fillRect(0,0,W,H);
-    for(i=0;i<110;i++)disc(g,(i*353)%W,(i*137)%600,1.2+(i%3)*.8,'rgba(255,255,255,.45)');
+    for(i=0;i<110;i++)disc(g,((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W),((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*600),1.2+(i%3)*.8,'rgba(255,255,255,.45)');
     g.fillStyle='#0b1424';g.beginPath();g.moveTo(0,H);g.lineTo(0,900);for(i=0;i<=W;i+=96){var hh=830+((i*7)%130);g.lineTo(i,hh);g.lineTo(i+80,hh);g.lineTo(i+80,900)}g.lineTo(W,H);g.fill();
     for(i=0;i<=W;i+=96){var top=830+((i*7)%130);for(var r=0;r<4;r++)for(var q=0;q<3;q++){var wy=top+18+r*30;if(wy<1010&&(i/96+r*3+q*5)%4<1.5){g.fillStyle='rgba(255,214,120,.45)';g.fillRect(i+14+q*22,wy,10,13)}}}
     COVER.bg=cv}

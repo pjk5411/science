@@ -129,7 +129,7 @@ END=[
     function bottle(x,y,a,lv,yellow,cloud){c.save();c.translate(x,y);c.rotate(a);
       c.save();c.beginPath();c.roundRect(-41,-38,82,96,9);c.clip();c.rotate(-a);
       if(lv>0.01){var top=58-96*lv;c.fillStyle=yellow?'rgba(245,214,90,.7)':'rgba(190,220,255,.45)';c.fillRect(-120,top,240,240);
-        if(yellow)for(var i=0;i<26*cloud;i++)dot(c,-34+(i*37.7)%68,top+8+(i*19.3)%Math.max(8,52-top),3,'#e9b81c')}
+        if(yellow)for(var i=0;i<26*cloud;i++)dot(c,-34+((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*68),top+8+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*Math.max(8,52-top)),3,'#e9b81c')}
       c.restore();c.strokeStyle='rgba(220,240,255,.9)';c.lineWidth=3.5;
       c.beginPath();c.roundRect(-45,-42,90,104,12);c.stroke();c.beginPath();c.roundRect(-24,-62,48,20,5);c.stroke();c.restore()}
     bottle(520,282,0,.4+.4*pour,pour>.05,pour);

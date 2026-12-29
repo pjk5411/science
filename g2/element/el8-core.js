@@ -72,7 +72,7 @@
     function cup(c, i) {
       var x = cupX(i), y = 250, d = CUPS[i];
       if (i !== 2) { c.fillStyle = i === 4 ? 'rgba(255,240,190,.28)' : 'rgba(130,190,255,.22)'; c.beginPath(); c.moveTo(x + 24, y + 30); c.lineTo(x + CW - 24, y + 30); c.lineTo(x + CW - 34, y + 140); c.lineTo(x + 34, y + 140); c.fill(); }
-      else { for (var j = 0; j < 60; j++) { var a = x + 40 + (j * 37) % 110, b = y + 136 - ((j * 19) % 44) * (1 - Math.abs(a - x - 98) / 80); c.fillStyle = j % 3 ? '#e4eaf2' : '#fff'; c.fillRect(a, b, 9, 9); } }
+      else { for (var j = 0; j < 60; j++) { var a = x + 40 + ((Math.abs(Math.sin(j*12.9898+4.1)*43758.5453)%1)*110), b = y + 136 - (((Math.abs(Math.sin(j*78.233+1.3)*24634.6345)%1)*44)) * (1 - Math.abs(a - x - 98) / 80); c.fillStyle = j % 3 ? '#e4eaf2' : '#fff'; c.fillRect(a, b, 9, 9); } }
       wire(c, [[x + 16, y], [x + 32, y + 144], [x + CW - 32, y + 144], [x + CW - 16, y]], '#cfd8e3', 4);
       T(c, d.n, x + CW / 2, y + 190, '#fff', 30, 'center', 800, CW);
       if (S.seen[i]) T(c, d.on ? '켜짐' : '안 켜짐', x + CW / 2, y + 226, d.on ? '#ffd60a' : '#9aa6b5', 28);
@@ -171,7 +171,7 @@
         T(c, '질산 칼륨 수용액에 적신 곤약 (위에서 본 모습)', 560, 46, '#fff', 30);
         c.fillStyle = 'rgba(200,225,255,.08)'; c.beginPath(); c.ellipse(CX, CY, 470, 232, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(220,235,255,.55)'; c.lineWidth = 4; c.stroke();
         box(c, 190, 150, 740, 300, 26, '#8d9297', '#c6ccd2', 3);
-        for (var i = 0; i < 170; i++) { c.fillStyle = 'rgba(60,64,70,.35)'; c.fillRect(200 + (i * 233) % 716, 158 + (i * 131) % 280, 4, 4); }
+        for (var i = 0; i < 170; i++) { c.fillStyle = 'rgba(60,64,70,.35)'; c.fillRect(200 + ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*716), 158 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*280), 4, 4); }
         c.fillStyle = 'rgba(60,66,74,.45)'; c.beginPath(); c.ellipse(CX, CY, 40, 30, 0, 0, TAU); c.fill();
         if (S.sub) {
           var s = SUB[S.sub], d = S.p > 0 ? dir() : 0, head = CX + d * S.p * 270, n = 26, j, age = Math.min(1, S.t / 20);

@@ -220,7 +220,7 @@ END=[
    /* 모래가 담긴 그릇 */c.fillStyle='#8a6a4a';c.beginPath();c.moveTo(330,190);c.quadraticCurveTo(336,236,390,236);c.quadraticCurveTo(444,236,450,190);c.closePath();c.fill();
    c.fillStyle=tColor(20+40*T,15,60);c.globalAlpha=.5;c.beginPath();c.moveTo(332,192);c.quadraticCurveTo(390,150,448,192);c.closePath();c.fill();c.globalAlpha=1;
    c.fillStyle='#E3B04B';c.beginPath();c.moveTo(336,192);c.quadraticCurveTo(390,156,444,192);c.closePath();c.globalAlpha=.75;c.fill();c.globalAlpha=1;
-   for(var g=0;g<14;g++)dot(c,350+((g*37)%90),178+((g*23)%12),1.6,'#b8862e');
+   for(var g=0;g<14;g++)dot(c,350+(((Math.abs(Math.sin(g*12.9898+4.1)*43758.5453)%1)*90)),178+(((Math.abs(Math.sin(g*78.233+1.3)*24634.6345)%1)*12)),1.6,'#b8862e');
    c.strokeStyle='#636366';c.lineWidth=2;c.beginPath();c.moveTo(150,30);c.lineTo(150,110);c.lineTo(330,110);c.stroke();
    c.strokeStyle='#FF9F0A';c.lineWidth=4;c.beginPath();for(var k=0;k<=60;k++){var u=k/60*f,v=u<.5?1-Math.exp(-u/.5*5):Math.exp(-(u-.5)/.5*5);var px=150+180*k/60*f,py=110-74*v;k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
    label(c,'금속 팬',140,262,'#d1d1d6',18);label(c,'모래',390,262,'#E3B04B',18);label(c,'빨리 오르내림',340,40,'#FF9F0A',17,'left')}];

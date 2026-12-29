@@ -1,5 +1,5 @@
 // 생식과 유전 11차시 「사람의 유전 연구 방법」에서 학생 기기로 보내는 활동과 정답 (g3/repro/tools/build_repro.py 가 g3/repro/src/lesson11.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z5';
 
 export const LESSON_ID = 'repro-11';
 export const LESSON_TITLE = '생식과 유전 11차시 · 사람의 유전 연구 방법';

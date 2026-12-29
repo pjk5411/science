@@ -1,5 +1,5 @@
 // 물질의 구성 6차시 「닮은 원소 찾기」에서 학생 기기로 보내는 활동과 정답 (g2/element/tools/build_element.py 가 g2/element/src/lesson6.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z5';
 
 export const LESSON_ID = 'element-6';
 export const LESSON_TITLE = '물질의 구성 6차시 · 닮은 원소 찾기';

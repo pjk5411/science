@@ -36,7 +36,7 @@ var TAU2=6.2832;
 function cl2(v,a,b){return Math.max(a,Math.min(b,v))}
 
 /* ---------- 얼음 탄산음료 컵 (옆에서 본 모습) · 도입과 표지가 같이 씀 · 입자·상태 이름은 그리지 않음 ---------- */
-var BUB=[];for(var bi=0;bi<46;bi++)BUB.push({x:(bi*53%100)/100,p:(bi*37%100)/100,s:.6+(bi*29%10)/14,w:(bi*13%7)});
+var BUB=[];for(var bi=0;bi<46;bi++)BUB.push({x:(((Math.abs(Math.sin(bi*12.9898+4.1)*43758.5453)%1)*100))/100,p:(((Math.abs(Math.sin(bi*78.233+1.3)*24634.6345)%1)*100))/100,s:.6+(bi*29%10)/14,w:(bi*13%7)});
 function sodaCup(c,x,y,sc,t,lab){
   c.save();c.translate(x,y);c.scale(sc,sc);
   /* 컵 (위 넓고 아래 좁음) */

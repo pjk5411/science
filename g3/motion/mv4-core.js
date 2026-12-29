@@ -301,7 +301,7 @@
         stake(c, X, sy, GROUND);
         c.fillStyle = lg(c, 0, GROUND, 0, 760, [[0, '#8a6a43'], [1, '#4a3520']]); c.globalAlpha = .93; c.fillRect(0, GROUND, 1120, 220); c.globalAlpha = 1;
         ln(c, 0, GROUND, 1120, GROUND, '#c9a472', 5);
-        var i; for (i = 0; i < 60; i++) disc(c, (i * 173) % 1120, GROUND + 14 + (i * 37) % 80, 3 + i % 4, 'rgba(50,32,16,.45)');
+        var i; for (i = 0; i < 60; i++) disc(c, ((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*1120), GROUND + 14 + ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*80), 3 + i % 4, 'rgba(50,32,16,.45)');
         ln(c, X - 110, 30, X - 110, GROUND, '#59616f', 16); ln(c, X + 110, 30, X + 110, GROUND, '#59616f', 16); box(c, X - 130, 14, 260, 28, 8, '#39404d'); disc(c, X, 40, 14, '#c9d2de');
         /* 높이 눈금: 말뚝 위가 0 */
         ln(c, 160, TOPY - 3 * PM, 160, TOPY, '#fff', 3);

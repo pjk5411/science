@@ -1,5 +1,5 @@
 // 식물과 에너지 4차시 「광합성과 호흡의 관계」에서 학생 기기로 보내는 활동과 정답 (g2/plant/tools/build_plant.py 가 g2/plant/src/lesson4.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z5';
 
 export const LESSON_ID = 'plant-4';
 export const LESSON_TITLE = '식물과 에너지 4차시 · 광합성과 호흡의 관계';

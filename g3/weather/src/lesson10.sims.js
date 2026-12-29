@@ -157,7 +157,7 @@ scene('sc-link','#linkCv',function(c,W,H,t,st){
 /* 표지 모션: 산을 오르는 위치 표시와 점점 부푸는 과자 봉지 (화살표·정답 단서 없음) */
 COVER=function(c,W,H,t){
   sky(c,W,H,'#02040b','#123a63');
-  for(var i=0;i<50;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.1+i));dot(c,1000+a*920,b*300,1.3,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<50;i++){var a=(Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1),b=(Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1);c.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.1+i));dot(c,1000+a*920,b*300,1.3,'#fff')}c.globalAlpha=1;
   mountain(c,1060,1900,160,740,'#3f5e30');
   var u=(t*.08)%1,x=1110+u*370,y=740-u*580;hiker(c,x,y,1.3);
   var v=1+.5*Math.min(1,u*1.15);bag(c,1720,420,v,1.6);

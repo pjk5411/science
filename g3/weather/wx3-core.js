@@ -113,7 +113,7 @@ function createGreen() {
   function draw(c) {
     c.clearRect(0, 0, W, H);
     var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#02040b'); g.addColorStop(1, S.on ? '#123a63' : '#0b1220'); c.fillStyle = g; c.fillRect(SX0, 0, SX1 - SX0, GY);
-    for (var i = 0; i < 30; i++) { var a = (i * 97.13) % 1, b = (i * 61.7) % 1; c.globalAlpha = .25 + .5 * Math.abs(Math.sin(t + i)); dot(c, 20 + a * 640, 20 + b * 240, 1.6, '#fff'); } c.globalAlpha = 1;
+    for (var i = 0; i < 30; i++) { var a = (Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1), b = (Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1); c.globalAlpha = .25 + .5 * Math.abs(Math.sin(t + i)); dot(c, 20 + a * 640, 20 + b * 240, 1.6, '#fff'); } c.globalAlpha = 1;
     /* 태양 */
     var sg = c.createRadialGradient(54, 52, 6, 54, 52, 90); sg.addColorStop(0, '#fff6c0'); sg.addColorStop(.4, '#ffd60a'); sg.addColorStop(1, 'rgba(255,214,10,0)'); c.fillStyle = sg; c.fillRect(0, 0, 150, 150);
     txt(c, '태양', 110, 40, '#ffd60a', 20, 'left', 800);

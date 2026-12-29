@@ -157,7 +157,7 @@
       },
       draw: function (c) {
         c.fillStyle = '#05080f'; c.fillRect(0, 0, W, H);
-        for (var i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect((i * 151.7) % W, (i * 97.3) % 560, 2, 2); }
+        for (var i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W), ((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*560), 2, 2); }
         /* 지구 단면 (AI 지구 PNG) */
         if (EG.complete && EG.naturalWidth) { c.save(); c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.clip(); c.drawImage(EG, GX - R, GY - R, R * 2, R * 2); c.restore(); c.strokeStyle = 'rgba(140,200,255,.65)'; c.lineWidth = 2.5; c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.stroke(); }
         else { var g = c.createRadialGradient(GX - 80, GY - 80, 40, GX, GY, R); g.addColorStop(0, '#3d8fe0'); g.addColorStop(1, '#14427a'); c.fillStyle = g; c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.fill(); }

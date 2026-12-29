@@ -152,7 +152,7 @@ function createPpt() {
     if (v > 0.01) {
       c.fillStyle = liquidCol(b); c.fillRect(-200, top, 400, 400);
       if (b.mixT) { /* 노란 앙금 알갱이 */
-        for (var i = 0; i < 40 * b.cloud; i++) { var px = -44 + ((i * 37.7) % 88), py0 = top + 8 + ((i * 53.1) % Math.max(8, span / 2 - top - 10)), py = lerp(py0, span / 2 - 6 - (i % 4) * 3, b.sed); c.beginPath(); c.arc(px, py, 2.6, 0, TAU); c.fillStyle = '#e9b81c'; c.fill(); }
+        for (var i = 0; i < 40 * b.cloud; i++) { var px = -44 + (((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*88)), py0 = top + 8 + (((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*Math.max(8, span / 2 - top - 10))), py = lerp(py0, span / 2 - 6 - (i % 4) * 3, b.sed); c.beginPath(); c.arc(px, py, 2.6, 0, TAU); c.fillStyle = '#e9b81c'; c.fill(); }
       }
       c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-200, top, 400, 2);
     }

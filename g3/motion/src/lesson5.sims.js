@@ -124,7 +124,7 @@ concept('sc-c4','#c4Cv',function(c,W,H,s,t,ok){
 COVER=function(c,W,H,t){
   if(!COVER.bg){var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),i,j;
     g.fillStyle=lg(g,0,0,0,760,[[0,'#0e1a38'],[.6,'#4a3f6a'],[1,'#f09a5a']]);g.fillRect(0,0,W,760);
-    for(i=0;i<80;i++)disc(g,(i*241)%W,(i*97)%300,1+(i%3)*.6,'rgba(255,255,255,.55)');
+    for(i=0;i<80;i++)disc(g,((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W),((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*300),1+(i%3)*.6,'rgba(255,255,255,.55)');
     var x=0;i=0;while(x<W){var bw=90+(i*47)%80,bh=70+(i*83)%150;g.fillStyle='#1b2240';g.fillRect(x,760-bh,bw,bh);for(j=0;j<bh/40-1;j++)for(var k=0;k<bw/34-1;k++)if((i+j*3+k*5)%4===0){g.fillStyle='rgba(255,214,120,.65)';g.fillRect(x+16+k*34,760-bh+18+j*40,14,18)}x+=bw+8;i++}
     /* 짓는 중인 건물 */
     for(j=0;j<6;j++){ln(g,1000,740-j*78,1300,740-j*78,'#8b95a8',14)}for(i=0;i<5;i++)ln(g,1000+i*75,350,1000+i*75,740,'#6a7488',12);

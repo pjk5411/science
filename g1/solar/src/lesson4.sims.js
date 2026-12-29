@@ -114,7 +114,7 @@ try{
       ctx_t(c,ok?'수신 양호':'신호 끊김',940,160,ok?'#30D158':'#FF453A',22,'left',800);
       ctx_t(c,bad?'전리층이 바뀌어 전파를 흡수 → 통신이 끊겨요':'평소 : 전파가 전리층에서 반사되어 멀리까지 가요',W/2,350,bad?'#FF9F0A':'#64D2FF',24,'center',700)}
     else if(mode==='sa'){S.body(c,'ea',540,700,420,t,Math.PI*.7);var a=t*.3,sx=540+Math.cos(a)*300,sy=180+Math.sin(a)*40,hit=(u%6)>3;
-      for(i=0;i<60;i++){var px=((i*97+t*400)%(W+200))-100,py=(i*53)%300;c.fillStyle='rgba(255,106,213,.7)';c.fillRect(px,py,3,3)}
+      for(i=0;i<60;i++){var px=((((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*(W+200)+t*400)%(W+200)))-100,py=((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*300);c.fillStyle='rgba(255,106,213,.7)';c.fillRect(px,py,3,3)}
       c.save();c.translate(sx,sy);c.fillStyle='#c9a227';c.fillRect(-14,-14,28,28);c.fillStyle=hit&&Math.sin(t*20)>0?'#3a3a3c':'#2a5bd7';c.fillRect(-90,-10,70,20);c.fillRect(20,-10,70,20);c.restore();
       if(hit){S.glow(c,sx+40,sy,30,'rgba(255,255,255,.9)');ctx_t(c,'고에너지 입자 → 전자 장치 오작동!',sx,sy-40,'#FF6A3D',24,'center',700)}ctx_t(c,'인공위성',sx,sy+40,'#fff',20,'center',600)}
     else if(mode==='pw'){var out=(u%9)>4,prog=Math.min(1,((u%9)-4)/1.5);c.fillStyle='#0a0f1c';c.fillRect(0,0,W,H);S.stars(c,W,H,t,80,65,0);if(out)for(i=0;i<3;i++)S.glow(c,200+i*340,60,160,'rgba(70,255,140,.15)');
@@ -144,7 +144,7 @@ try{
       [['북극 항로 (평소)',D1,f1,'#ffffff'],['돌아가는 길 (태양 폭발 때)',D2,f2,'#FFD60A']].forEach(function(q,k){var y=120+k*110;ctx_t(c,q[0]+' · 약 '+q[1].toLocaleString()+' km',bx,y,q[3],22,'left',700);c.fillStyle='#2c2c2e';c.fillRect(bx,y+16,460,18);c.fillStyle=q[3];c.fillRect(bx,y+16,460*q[1]/D2*q[2],18);ctx_t(c,q[2]>=1?'도착!':'',bx+470,y+32,'#30D158',20,'left',800)});
       ctx_t(c,'→ 약 '+Math.round((D2-D1)/100)*100+' km 더 날아서 1시간쯤 늦어요',bx,375,'#FFD60A',22,'left',800);ctx_t(c,'분홍 지역 : 방사선·통신 장애 위험',bx,412,'#ff6ad5',20,'left',700)}
     else if(mode==='as'){var storm=(u%10)>4,k2=storm?Math.min(1,((u%10)-4)/2):0;S.body(c,'ea',540,880,620,t*.3,Math.PI*.75);
-      if(storm)for(i=0;i<70;i++){var px2=((i*91+t*420)%(W+100))-50,py2=(i*47)%400;c.fillStyle='rgba(255,106,213,.75)';c.fillRect(px2,py2,3,3)}
+      if(storm)for(i=0;i<70;i++){var px2=((((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*(W+100)+t*420)%(W+100)))-50,py2=((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*400);c.fillStyle='rgba(255,106,213,.75)';c.fillRect(px2,py2,3,3)}
       /* 국제 우주 정거장 */ var sx=540,sy=170;c.fillStyle='#9a9aa0';c.fillRect(sx-330,sy-6,660,12);
       [-300,-230,230,300].forEach(function(x){for(var s=-1;s<=1;s+=2){c.fillStyle='#1c3f8a';c.fillRect(sx+x-26,sy+(s<0?-128:12),52,116);c.strokeStyle='rgba(255,214,10,.6)';c.lineWidth=1;for(var g=0;g<7;g++){c.beginPath();c.moveTo(sx+x-26,sy+(s<0?-128:12)+g*16.5);c.lineTo(sx+x+26,sy+(s<0?-128:12)+g*16.5);c.stroke()}c.beginPath();c.moveTo(sx+x,sy+(s<0?-128:12));c.lineTo(sx+x,sy+(s<0?-12:128));c.stroke()}});
       c.fillStyle='#d8d8dc';[[sx-110,sy-22,220,44],[sx-24,sy-80,48,160]].forEach(function(r){c.beginPath();c.roundRect(r[0],r[1],r[2],r[3],18);c.fill()});c.fillStyle='#b0b0b6';c.beginPath();c.roundRect(sx+100,sy-16,70,32,14);c.fill();

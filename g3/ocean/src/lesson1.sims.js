@@ -65,14 +65,14 @@ function globe(c,cx,cy,R,lon0,lat0,t,o){
   /* 북극 바다 얼음 */
   c.fillStyle='rgba(240,248,255,.85)';c.beginPath();for(var a=0;a<=360;a+=10){var p2=P(a,79+3*Math.sin(a*D*3));if(a)c.lineTo(p2[0],p2[1]);else c.moveTo(p2[0],p2[1])}c.closePath();var pole=P(0,90);if(pole[2]>0)c.fill();
   /* 구름 (경위도에 붙어 같이 돎) */
-  if(o.cloud!==false){for(var k=0;k<46;k++){var clon=(k*83.7)%360-180+t*1.5,clat=((k*47.3)%140)-70,q2=P(clon,clat);if(q2[2]<.05)continue;var rr2=R*(.05+.04*((k*7)%5)/4)*q2[2];c.fillStyle='rgba(255,255,255,'+(.5*q2[2])+')';c.beginPath();c.ellipse(q2[0],q2[1],rr2*1.8,rr2*.7,(k%3)*.3,0,TAU1);c.fill()}}
+  if(o.cloud!==false){for(var k=0;k<46;k++){var clon=(Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*360-180+t*1.5,clat=(Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*140-70,q2=P(clon,clat);if(q2[2]<.05)continue;var rr2=R*(.05+.04*((k*7)%5)/4)*q2[2];c.fillStyle='rgba(255,255,255,'+(.5*q2[2])+')';c.beginPath();c.ellipse(q2[0],q2[1],rr2*1.8,rr2*.7,(k%3)*.3,0,TAU1);c.fill()}}
   /* 낮·밤 */
   var sh=c.createRadialGradient(cx-R*.45,cy-R*.4,R*.2,cx,cy,R*1.05);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,10,30,.55)');c.fillStyle=sh;c.fillRect(cx-R,cy-R,2*R,2*R);
   c.restore();
 }
 COVER=function(c,W,H,t){
   c.fillStyle='#02050c';c.fillRect(0,0,W,H);
-  for(var i=0;i<160;i++){var x=(i*197.31)%W,y=(i*113.77)%H,s=.6+((i*7)%10)/8;c.globalAlpha=.25+.55*Math.abs(Math.sin(t*.6+i));dot(c,x,y,s,'#fff')}c.globalAlpha=1;
+  for(var i=0;i<160;i++){var x=((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*W),y=((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*H),s=.6+((i*7)%10)/8;c.globalAlpha=.25+.55*Math.abs(Math.sin(t*.6+i));dot(c,x,y,s,'#fff')}c.globalAlpha=1;
   globe(c,1380,400,330,150-t*6,18,t,{});
   label(c,'구름 · 대기 두께는 과장',1730,770,'rgba(255,255,255,.45)',20,'center',600);
 };
@@ -113,7 +113,7 @@ COVER=function(c,W,H,t){
     if(st>=4){/* 지하수 확대 말풍선 */
       var bx=470,by=640,br=86;c.strokeStyle='#ffd60a';c.lineWidth=3;c.beginPath();c.moveTo(bx+60,by-60);c.lineTo(620,470);c.stroke();
       c.save();c.beginPath();c.arc(bx,by,br,0,TAU1);c.fillStyle='#2e6fb8';c.fill();c.clip();
-      for(var i=0;i<22;i++){var gx=bx-br+8+(i*47.3)%(br*2-8),gy=by-br+8+(i*29.1)%(br*2-8),r=13+(i*5)%7;var gg=c.createRadialGradient(gx-r*.3,gy-r*.3,2,gx,gy,r);gg.addColorStop(0,'#e2c08c');gg.addColorStop(1,'#9c7444');c.fillStyle=gg;c.beginPath();c.arc(gx,gy,r,0,TAU1);c.fill()}
+      for(var i=0;i<22;i++){var gx=bx-br+8+((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*(br*2-8)),gy=by-br+8+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*(br*2-8)),r=13+(i*5)%7;var gg=c.createRadialGradient(gx-r*.3,gy-r*.3,2,gx,gy,r);gg.addColorStop(0,'#e2c08c');gg.addColorStop(1,'#9c7444');c.fillStyle=gg;c.beginPath();c.arc(gx,gy,r,0,TAU1);c.fill()}
       for(var q=0;q<10;q++){var u=(t*.03+q/10)%1;dot(c,bx+br-u*br*2,by-br+16+(q*37)%(br*2-30),3,'#dff1ff')}
       c.restore();c.strokeStyle='#ffd60a';c.lineWidth=5;c.beginPath();c.arc(bx,by,br,0,TAU1);c.stroke();
       tag(c,'흙 알갱이 사이의 물',bx,by-br-14,'#ffd60a',18)}

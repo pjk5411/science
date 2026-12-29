@@ -1106,7 +1106,7 @@ const FRG = { gate: true, id: 'fruit', n: 7, title: '오렌지 지키기', link:
     const g = cx.createLinearGradient(0, S.y, 0, S.y + S.h); g.addColorStop(0, '#08111f'); g.addColorStop(1, '#13233a'); cx.fillStyle = g; FR_RR(S.x, S.y, S.w, S.h, 14); cx.fill();
     cx.save(); FR_RR(S.x, S.y, S.w, S.h, 14); cx.clip();
     cx.fillStyle = '#1c2c24'; cx.fillRect(S.x, S.y + S.h - 70, S.w, 70);
-    for (let i = 0; i < 16; i++) { const x = S.x + ((i * 131) % 100) / 100 * S.w, y = S.y + ((i * 57) % 40) / 100 * S.h; cx.globalAlpha = .3 + .5 * Math.abs(Math.sin(t * 1.2 + i)); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 1.8, 0, 6.283); cx.fill(); }
+    for (let i = 0; i < 16; i++) { const x = S.x + (((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*100)) / 100 * S.w, y = S.y + (((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*40)) / 100 * S.h; cx.globalAlpha = .3 + .5 * Math.abs(Math.sin(t * 1.2 + i)); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 1.8, 0, 6.283); cx.fill(); }
     cx.globalAlpha = 1;
     const tx = S.x + 250, ty = S.y + S.h - 60, sk = 1.5;
     cx.fillStyle = '#5a3d28'; cx.fillRect(tx - 9 * sk, ty - 90 * sk, 18 * sk, 90 * sk);

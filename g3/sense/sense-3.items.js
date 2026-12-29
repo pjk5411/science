@@ -1,5 +1,5 @@
 // 자극과 반응 3차시 「귀가 하는 일」에서 학생 기기로 보내는 활동과 정답 (g3/sense/tools/build_sense.py 가 g3/sense/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231z5';
 
 export const LESSON_ID = 'sense-3';
 export const LESSON_TITLE = '자극과 반응 3차시 · 청각과 평형감각을 담당하는 귀';

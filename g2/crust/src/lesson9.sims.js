@@ -98,13 +98,13 @@ function section9(c,t,s){
   /* 판: 맨틀 윗부분 */
   c.save();c.beginPath();c.rect(x0,SY-90,x1-x0,yk(100)-SY+90);c.clip();c.translate(slide,0);
   c.fillStyle='#8a5a38';c.fillRect(x0-80,yk(20),x1-x0+160,yk(100)-yk(20));
-  for(var j=0;j<300;j++){var mx=x0-70+((j*97.3)%(x1-x0+140)),my=yk(38)+((j*41.7)%(yk(98)-yk(38)));dot(c,mx,my,2.5+(j%3),j%2?'rgba(255,205,150,.22)':'rgba(50,25,10,.3)')}
+  for(var j=0;j<300;j++){var mx=x0-70+(((Math.abs(Math.sin(j*12.9898+4.1)*43758.5453)%1)*(x1-x0+140))),my=yk(38)+(((Math.abs(Math.sin(j*78.233+1.3)*24634.6345)%1)*(yk(98)-yk(38))));dot(c,mx,my,2.5+(j%3),j%2?'rgba(255,205,150,.22)':'rgba(50,25,10,.3)')}
   /* 바다 지각 (왼쪽) · 대륙 지각 (오른쪽) */
   c.fillStyle='#1f5f93';c.fillRect(x0-80,SY,470,yk(8)-SY);
   c.fillStyle='#3d3f46';c.fillRect(x0-80,yk(8),470,yk(20)-yk(8));
   c.fillStyle='#b99a72';c.beginPath();c.moveTo(390,yk(20));c.lineTo(390,yk(8));c.lineTo(470,SY);c.lineTo(600,SY-14);c.lineTo(680,SY-70);c.lineTo(730,SY-42);c.lineTo(770,SY-82);c.lineTo(840,SY-20);c.lineTo(x1+80,SY-8);c.lineTo(x1+80,yk(36));c.lineTo(820,yk(36));c.lineTo(760,yk(48));c.lineTo(680,yk(46));c.lineTo(600,yk(36));c.lineTo(470,yk(32));c.closePath();c.fill();
   c.fillStyle='#b99a72';c.fillRect(x0-80,yk(20)-1,1,1);
-  for(var k=0;k<90;k++){var qx=480+((k*83.1)%(x1-480+60)),qy=SY+6+((k*29.7)%(yk(31)-SY-6));dot(c,qx,qy,3+(k%3),k%2?'rgba(255,240,210,.35)':'rgba(80,55,30,.3)')}
+  for(var k=0;k<90;k++){var qx=480+(((Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*(x1-480+60))),qy=SY+6+(((Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*(yk(31)-SY-6)));dot(c,qx,qy,3+(k%3),k%2?'rgba(255,240,210,.35)':'rgba(80,55,30,.3)')}
   c.restore();
 }
 function brace(c,x,y0,y1,col,txt){c.save();c.strokeStyle=col;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(x-12,y0);c.lineTo(x,y0);c.lineTo(x,y1);c.lineTo(x-12,y1);c.stroke();c.restore();CR9.pill(c,txt,x-118,(y0+y1)/2+10,col,32)}
@@ -146,11 +146,11 @@ concept9('sc-match','#mtCv',function(c,W,H,st,t,ok){
 /* ---------- 표지: 화산섬과 지진계 (분포는 그리지 않음) ---------- */
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05081a');g.addColorStop(.55,'#24213c');g.addColorStop(.72,'#6a3a3a');g.addColorStop(.73,'#0d2741');g.addColorStop(1,'#050f1e');c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(var i=0;i<110;i++){var x=((i*97.13)%1920),y=((i*61.7)%420);c.globalAlpha=.2+.5*Math.abs(Math.sin(t*.8+i));dot(c,x,y,1.4+(i%3)*.6,'#dfeaff')}c.globalAlpha=1;
+  for(var i=0;i<110;i++){var x=(((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*1920)),y=(((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*420));c.globalAlpha=.2+.5*Math.abs(Math.sin(t*.8+i));dot(c,x,y,1.4+(i%3)*.6,'#dfeaff')}c.globalAlpha=1;
   CRA.volcano(c,1440,300,940,492,t);
   /* 바다 */
   var sea=c.createLinearGradient(0,786,0,1080);sea.addColorStop(0,'#123455');sea.addColorStop(1,'#050f1e');c.fillStyle=sea;c.fillRect(0,786,W,294);
-  c.strokeStyle='rgba(255,170,110,.35)';c.lineWidth=4;for(var k=0;k<22;k++){var yy=800+(k*13.7)%250,xx=1180+((k*173)%520)+Math.sin(t+k)*14;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+40+(k%4)*20,yy);c.stroke()}
+  c.strokeStyle='rgba(255,170,110,.35)';c.lineWidth=4;for(var k=0;k<22;k++){var yy=800+((Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1)*250),xx=1180+(((Math.abs(Math.sin(k*78.233+1.3)*24634.6345)%1)*520))+Math.sin(t+k)*14;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+40+(k%4)*20,yy);c.stroke()}
   /* 지진계 종이: 펜이 흔들리며 기록 */
   var px=1010,py=600,pw=800,ph=130;c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=26;c.shadowOffsetY=12;rr(c,px,py,pw,ph,16,'#efe8d8');c.restore();
   c.strokeStyle='rgba(120,100,70,.28)';c.lineWidth=1.5;for(var gx=px+20;gx<px+pw;gx+=40){c.beginPath();c.moveTo(gx,py+8);c.lineTo(gx,py+ph-8);c.stroke()}

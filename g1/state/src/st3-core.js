@@ -232,7 +232,7 @@
         /* 쌓인 모양: 좁은 곳은 높고 뾰족하게, 넓은 곳은 낮고 퍼지게 (부피 12칸 분량의 모양 예시) */
         var pw = Math.min(k.w - 10, 150 + k.w * .2), ph = Math.min(k.h - 10, 12 * CELL * CELL / pw * 1.15) * u;
         c.fillStyle = '#e9edf3'; c.beginPath(); c.moveTo(k.x + k.w / 2 - pw / 2, BASE); c.quadraticCurveTo(k.x + k.w / 2 - pw / 4, BASE - ph, k.x + k.w / 2, BASE - ph); c.quadraticCurveTo(k.x + k.w / 2 + pw / 4, BASE - ph, k.x + k.w / 2 + pw / 2, BASE); c.closePath(); c.fill();
-        for (var z = 0; z < 36; z++) { c.fillStyle = z % 2 ? '#fff' : '#c4ccd8'; c.fillRect(k.x + k.w / 2 - pw / 2 + 8 + (z * 29) % (pw - 20), BASE - 8 - ((z * 17) % Math.max(10, ph - 14)), 4, 4); }
+        for (var z = 0; z < 36; z++) { c.fillStyle = z % 2 ? '#fff' : '#c4ccd8'; c.fillRect(k.x + k.w / 2 - pw / 2 + 8 + ((Math.abs(Math.sin(z*12.9898+4.1)*43758.5453)%1)*(pw - 20)), BASE - 8 - (((Math.abs(Math.sin(z*78.233+1.3)*24634.6345)%1)*Math.max(10, ph - 14))), 4, 4); }
         if (S.at[i] > .8) { c.fillStyle = 'rgba(12,14,20,.9)'; rr(c, k.x + k.w / 2 - 74, k.y - 130, 148, 104, 12); c.fill(); c.strokeStyle = '#ffd60a'; c.lineWidth = 2; rr(c, k.x + k.w / 2 - 74, k.y - 130, 148, 104, 12); c.stroke(); c.fillStyle = '#fff'; c.save(); c.translate(k.x + k.w / 2, k.y - 90); c.rotate(.3); c.fillRect(-20, -20, 40, 40); c.fillStyle = '#c4ccd8'; c.fillRect(-20, 6, 40, 14); c.restore(); txt(c, '알갱이 하나', k.x + k.w / 2, k.y - 44, '#ffd60a', 17, 'center', 800); }
       }
     }

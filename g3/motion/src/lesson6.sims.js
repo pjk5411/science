@@ -40,7 +40,7 @@ function sky(c,W,H,G){c.fillStyle=lg(c,0,0,0,G,[[0,'#1b4a7a'],[1,'#9ccbe6']]);c.
 /* 상자: (x,y) = 아래 가운데 */
 function vdim(c,x,y1,y2){ln(c,x,y1,x,y2,'#fff',4);M.head(c,x,y1,-1.5708,18,'#fff');M.head(c,x,y2,1.5708,18,'#fff')}
 /* 얼음판과 컬링 스톤: (x,y) = 스톤 아래 가운데, k = 크기 */
-function ice(c,x,y,w,h){c.fillStyle=lg(c,0,y,0,y+h,[[0,'#cfe6f4'],[1,'#eef8ff']]);c.fillRect(x,y,w,h);for(var i=0;i<14;i++)ln(c,x+(i*137)%w,y+(i*61)%h,x+(i*137)%w+70,y+(i*61)%h,'rgba(120,170,205,.35)',3)}
+function ice(c,x,y,w,h){c.fillStyle=lg(c,0,y,0,y+h,[[0,'#cfe6f4'],[1,'#eef8ff']]);c.fillRect(x,y,w,h);for(var i=0;i<14;i++)ln(c,x+((Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1)*w),y+((Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1)*h),x+(i*137)%w+70,y+(i*61)%h,'rgba(120,170,205,.35)',3)}
 function house(c,x,y,r){[[1,'#2f78c4'],[.7,'#f4fbff'],[.44,'#d6453c'],[.18,'#f4fbff']].forEach(function(a){c.fillStyle=a[1];c.beginPath();c.ellipse(x,y,r*a[0],r*a[0]*.34,0,0,TAU);c.fill()})}
 function stone(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='rgba(20,50,80,.25)';c.beginPath();c.ellipse(0,0,74,17,0,0,TAU);c.fill();
   c.fillStyle=lg(c,-70,0,70,0,[[0,'#565d6b'],[.3,'#b9c0cc'],[.7,'#6c7482'],[1,'#3a404b']]);c.beginPath();c.moveTo(-70,-30);c.bezierCurveTo(-74,-4,-50,0,0,0);c.bezierCurveTo(50,0,74,-4,70,-30);c.bezierCurveTo(74,-52,50,-60,0,-60);c.bezierCurveTo(-50,-60,-74,-52,-70,-30);c.fill();
