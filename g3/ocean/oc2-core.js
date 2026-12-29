@@ -18,6 +18,7 @@
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
   var TAU = Math.PI * 2, W = 1120, H = 760;
+  var OCV_IMG = new Image(); OCV_IMG.src = '../../assets/img/ocean-village.png';   /* AI 해안 마을 배경 */
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
   function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
@@ -111,6 +112,8 @@
      o.labels: 건물 이름표 · o.dim: 흐리게 할 건물 id 목록 */
   function village(c, Wd, Hd, t, o) {
     o = o || {};
+    if (OCV_IMG.complete && OCV_IMG.naturalWidth) { c.drawImage(OCV_IMG, 0, 0, Wd, Hd); }
+    else {
     var sk = c.createLinearGradient(0, 0, 0, 260); sk.addColorStop(0, '#2a4e7a'); sk.addColorStop(1, '#a6cdec'); c.fillStyle = sk; c.fillRect(0, 0, Wd, Hd);
     c.fillStyle = 'rgba(255,255,255,.85)'; [[260, 60], [640, 44], [900, 74]].forEach(function (p, i) { var x = p[0] + Math.sin(t * .2 + i) * 12; c.beginPath(); c.ellipse(x, p[1], 50, 16, 0, 0, TAU); c.ellipse(x - 28, p[1] + 5, 28, 12, 0, 0, TAU); c.ellipse(x + 30, p[1] + 5, 30, 12, 0, 0, TAU); c.fill(); });
     /* 산과 빙하 (오른쪽 위) */
@@ -129,6 +132,7 @@
     c.fillStyle = 'rgba(255,255,255,.65)'; for (var f = 0; f < 8; f++) { var u = (t * .06 + f / 8) % 1; var px, py; if (u < .5) { px = 900 - u * 2 * 540; py = 430 + Math.sin(u * 9) * 18; } else { px = 360 - (u - .5) * 2 * 280; py = 470 + (u - .5) * 40; } c.fillRect(px - 6, py - 1, 12, 3); }
     /* 호수 */
     c.fillStyle = '#3a86d6'; c.beginPath(); c.ellipse(700, 560, 90, 34, 0, 0, TAU); c.fill(); c.strokeStyle = '#d9c28f'; c.lineWidth = 4; c.stroke();
+    }
     /* 땅속 지하수가 있는 곳 (작은 단면 창) */
     c.save(); rr(c, 880, 470, 200, 110, 14); c.clip(); c.fillStyle = '#b98d5a'; c.fillRect(880, 470, 200, 110); c.fillStyle = '#7d6a55'; c.fillRect(880, 520, 200, 60); c.fillStyle = 'rgba(60,140,230,.5)'; c.fillRect(880, 520, 200, 60);
     for (var g = 0; g < 40; g++) { c.fillStyle = 'rgba(215,180,130,.85)'; c.beginPath(); c.arc(886 + (g * 47.7) % 190, 474 + (g * 31.3) % 104, 5, 0, TAU); c.fill(); }

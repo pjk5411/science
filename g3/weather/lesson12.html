@@ -1242,6 +1242,8 @@ bindLab('sc-occ','#occCv','#occLog','#occRe',function(){return WX12.createOcc()}
 }catch(e){console.error(e)}
 
 try{
+/* AI 일러스트 PNG (assets/img): 마을 스트립 */
+var VIL12_IMG=new Image();VIL12_IMG.src='../../assets/img/village-strip.png';
 function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
   draw(c,W,H,0,0);reg(id,{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(c,W,H,0,s)}})}
@@ -1278,8 +1280,9 @@ scene('sc-intro','#introCv',function(c,W,H,t,st){
   /* 땅 · 마을 */
   var gg=c.createLinearGradient(0,GY,0,H);gg.addColorStop(0,ph===1?'#3f5a34':'#5f8a46');gg.addColorStop(1,'#2e4527');c.fillStyle=gg;c.fillRect(0,GY,W,H-GY);
   var bend=ph===1?Math.sin(t*3)*6+10:0;
-  [[330,1.5],[400,1.3],[860,1.4],[940,1.6]].forEach(function(p){c.save();c.translate(p[0],GY);c.rotate(bend*.012);WX12.tree(c,0,0,p[1]*1.6);c.restore()});
-  [[500,2],[590,2.2],[690,1.9],[780,2.1]].forEach(function(p){WX12.house(c,p[0],GY,p[1])});
+  if(VIL12_IMG.complete&&VIL12_IMG.naturalWidth){c.save();c.translate(560,GY);c.rotate(bend*.012);var vw12=680,vh12=vw12*VIL12_IMG.naturalHeight/VIL12_IMG.naturalWidth;c.drawImage(VIL12_IMG,-vw12/2,6-vh12,vw12,vh12);c.restore()}
+  else{[[330,1.5],[400,1.3],[860,1.4],[940,1.6]].forEach(function(p){c.save();c.translate(p[0],GY);c.rotate(bend*.012);WX12.tree(c,0,0,p[1]*1.6);c.restore()});
+  [[500,2],[590,2.2],[690,1.9],[780,2.1]].forEach(function(p){WX12.house(c,p[0],GY,p[1])});}
   /* 기온 알림판 */
   var T=[26,24,17][ph];rr(c,40,300,220,250,18,'rgba(10,14,22,.82)');c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke();
   label(c,'마을 기온',150,342,'#c7c7cc',22,'center',800);label(c,T+' ℃',150,410,T>20?'#ffb37a':'#9fd0ff',54,'center',900);
@@ -1408,7 +1411,8 @@ COVER=function(c,W,H,t){
   var cx0=W*.3+Math.sin(t*.15)*W*.02;WX12.rain(c,cx0-W*.14,cx0+W*.1,GY*.5,GY,2,t,.8);WX12.tower(c,cx0,GY*.52,H*.04,W*.2,1);
   c.fillStyle='rgba(10,12,18,.22)';c.fillRect(0,0,W*.42,GY);
   var gg=c.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#5f8a46');gg.addColorStop(1,'#24381f');c.fillStyle=gg;c.fillRect(0,GY,W,H-GY);
-  var s=H/360;[.5,.56,.62,.69,.75].forEach(function(f,i){WX12.house(c,W*f,GY,s*(1+.15*(i%2)))});[.53,.66,.8,.88].forEach(function(f){WX12.tree(c,W*f,GY,s*1.3)});
+  if(VIL12_IMG.complete&&VIL12_IMG.naturalWidth){var vw12c=780,vh12c=vw12c*VIL12_IMG.naturalHeight/VIL12_IMG.naturalWidth;c.drawImage(VIL12_IMG,780,GY-vh12c+8,vw12c,vh12c)}
+  else{var s=H/360;[.5,.56,.62,.69,.75].forEach(function(f,i){WX12.house(c,W*f,GY,s*(1+.15*(i%2)))});[.53,.66,.8,.88].forEach(function(f){WX12.tree(c,W*f,GY,s*1.3)});}
 };
 
 /* 정리 카드 */
@@ -1442,7 +1446,7 @@ if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 <script src="weather-games.js?v=20261231z1"></script>
 <script src="../../coverfx.js?v=20261231z1"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261231z4"></script>
+<script type="module" src="../../live-tv.js?v=20261231z1"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>

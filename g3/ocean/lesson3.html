@@ -1088,13 +1088,20 @@ bindLab('sc-dive','#diveCv','#diveLog','#diveRe',function(){return OC3.createDiv
 
 try{
 var TAU3=6.2832;
+/* AI 일러스트 PNG (assets/img): 해파리 · 금붕어 */
+var JELLY3_IMG=new Image();JELLY3_IMG.src='../../assets/img/jellyfish.png';
+var FISH3_IMG=new Image();FISH3_IMG.src='../../assets/img/fish.png';
 /* 해파리 (둥근 갓 + 물결 촉수) */
-function jelly(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);var p=1+.06*Math.sin(t*2.2);
+function jelly(c,x,y,s,t){
+  if(JELLY3_IMG.complete&&JELLY3_IMG.naturalWidth){var jh=186*s,jw=jh*JELLY3_IMG.naturalWidth/JELLY3_IMG.naturalHeight;c.save();c.translate(x,y+Math.sin(t*2.2)*3*s);c.drawImage(JELLY3_IMG,-jw/2,-52*s,jw,jh);c.restore();return}
+  c.save();c.translate(x,y);c.scale(s,s);var p=1+.06*Math.sin(t*2.2);
   for(var i=0;i<6;i++){var tx=-30+i*12;c.strokeStyle='rgba(255,190,230,.7)';c.lineWidth=3;c.beginPath();c.moveTo(tx,6);for(var k=1;k<=8;k++)c.lineTo(tx+Math.sin(t*2+k*.8+i)*6,6+k*11);c.stroke()}
   var g=c.createRadialGradient(-8,-18,4,0,-6,44);g.addColorStop(0,'rgba(255,225,245,.95)');g.addColorStop(1,'rgba(230,140,200,.75)');c.fillStyle=g;c.beginPath();c.moveTo(-42*p,6);c.bezierCurveTo(-44*p,-44,44*p,-44,42*p,6);c.quadraticCurveTo(28,14,14,6);c.quadraticCurveTo(0,14,-14,6);c.quadraticCurveTo(-28,14,-42*p,6);c.closePath();c.fill();
   c.fillStyle='#3b1033';c.beginPath();c.arc(-12,-14,4,0,TAU3);c.arc(12,-14,4,0,TAU3);c.fill();c.restore()}
 /* 물고기 (유선형 몸 + 꼬리) */
-function fish(c,x,y,s,t,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col||'#ffb340';c.beginPath();c.moveTo(-40,0);c.bezierCurveTo(-20,-24,26,-24,40,0);c.bezierCurveTo(26,22,-20,22,-40,0);c.fill();
+function fish(c,x,y,s,t,col){
+  if(FISH3_IMG.complete&&FISH3_IMG.naturalWidth){var fw=112*s,fh=fw*FISH3_IMG.naturalHeight/FISH3_IMG.naturalWidth;c.save();c.translate(x,y+Math.sin(t*3)*2*s);c.drawImage(FISH3_IMG,-fw/2,-fh/2,fw,fh);c.restore();return}
+  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col||'#ffb340';c.beginPath();c.moveTo(-40,0);c.bezierCurveTo(-20,-24,26,-24,40,0);c.bezierCurveTo(26,22,-20,22,-40,0);c.fill();
   var w=Math.sin(t*6)*6;c.beginPath();c.moveTo(-36,0);c.lineTo(-62,-18+w);c.lineTo(-58,0);c.lineTo(-62,18+w);c.closePath();c.fill();c.fillStyle='#1b1b1b';c.beginPath();c.arc(24,-5,4,0,TAU3);c.fill();c.restore()}
 /* ---------- 표지 · 햇빛이 비치는 바다를 잘라 본 모습 (깊어질수록 어두워짐, 숫자·층 이름 없음) ---------- */
 COVER=function(c,W,H,t){

@@ -12,6 +12,9 @@
    공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · 캔버스 1120×760
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
+/* AI 일러스트 PNG (assets/img): 구름 · 마을 스트립 */
+var CLOUD9_IMG = new Image(); CLOUD9_IMG.src = '../../assets/img/cloud.png';
+var VIL9_IMG = new Image(); VIL9_IMG.src = '../../assets/img/village-strip.png';
 var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
 function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
 function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
@@ -45,6 +48,9 @@ function shade(col, k) { /* '#rrggbb' 또는 'rgb(..)' 색을 k배로 밝게/어
 }
 /* 구름: 원래 모양을 지키고 색만 입체감 있게(위는 밝게, 아래는 어둡게) */
 function cloudBlob(c, x0, y0, x1, y1, col) {
+  if (CLOUD9_IMG.complete && CLOUD9_IMG.naturalWidth) {
+    c.save(); c.globalAlpha = .94; c.drawImage(CLOUD9_IMG, x0, y0 - (y1 - y0) * .04, x1 - x0, (y1 - y0) * 1.06); c.restore(); return;
+  }
   var bg = c.createLinearGradient(0, y0, 0, y1); bg.addColorStop(0, shade(col, 1.1)); bg.addColorStop(1, shade(col, .75));
   c.fillStyle = bg; c.beginPath(); c.roundRect(x0, y0 + 30, x1 - x0, y1 - y0 - 30, 40); c.fill();
   var n = Math.max(3, Math.round((x1 - x0) / 120)); for (var i = 0; i < n; i++) { var cx = x0 + 60 + i * (x1 - x0 - 120) / (n - 1), r = 56 + (i % 2) * 18, cy = y0 + 50;
@@ -59,6 +65,12 @@ function tree(c, x, y, h, snow) {
 function village(c, y, W0, W1, snow) {
   var gg = c.createLinearGradient(0, y, 0, y + 120); gg.addColorStop(0, '#4f7a3a'); gg.addColorStop(1, '#2f4a28'); c.fillStyle = gg; c.fillRect(W0, y, W1 - W0, 800);
   if (snow > 0) { c.globalAlpha = Math.min(1, snow); c.fillStyle = '#f2f6fa'; c.fillRect(W0, y, W1 - W0, 8 + 10 * Math.min(1, snow)); c.globalAlpha = 1; }
+  if (VIL9_IMG.complete && VIL9_IMG.naturalWidth) {
+    var vw = W1 - W0, vh = vw * VIL9_IMG.naturalHeight / VIL9_IMG.naturalWidth;
+    if (vh > 152) { vh = 152; vw = vh * VIL9_IMG.naturalWidth / VIL9_IMG.naturalHeight; }
+    c.drawImage(VIL9_IMG, W0 + Math.max(0, (W1 - W0 - vw) * .5), y + 6 - vh, vw, vh);
+    return;
+  }
   [W0 + 30, W0 + 160, W0 + 330, W0 + 490, W0 + 640].forEach(function (x, i) { if (x < W1 - 20) tree(c, x, y + 4, 44 + (i % 3) * 8, snow); });
   [[W0 + 80, 70], [W0 + 230, 54], [W0 + 400, 66], [W0 + 560, 50]].forEach(function (h) { if (h[0] > W1 - 40) return;
     c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(h[0] + 10, y + 30, 52, 8, 0, 0, 6.2832); c.fill();

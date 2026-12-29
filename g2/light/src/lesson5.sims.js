@@ -40,7 +40,19 @@ function pill(c,s,x,y,col,px){c.font='800 '+px+'px Pretendard Variable, system-u
 function glow(c,x,y,r,col){var g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
 
 var G5 = LT5, HX = LT5.HEX;
-function scenery(c, light, x, y, k) { c.save(); c.translate(x, y); c.scale(k, k); G5.berry(c, 160, 420, 84, light); G5.cactus(c, 480, 406, 1.15, light); G5.pot(c, 480, 420, 1.1, light); G5.cup(c, 800, 398, 1.1, light); c.restore(); }
+/* AI 일러스트 PNG (assets/img): 딸기 · 선인장 화분 · 컵 */
+var STRAW5_IMG=new Image();STRAW5_IMG.src='../../assets/img/strawberry.png';
+var CACTUS5_IMG=new Image();CACTUS5_IMG.src='../../assets/img/cactus-pot.png';
+var MUG5_IMG=new Image();MUG5_IMG.src='../../assets/img/mug.png';
+function scenery(c, light, x, y, k) {
+  if(STRAW5_IMG.complete&&STRAW5_IMG.naturalWidth&&CACTUS5_IMG.complete&&CACTUS5_IMG.naturalWidth&&MUG5_IMG.complete&&MUG5_IMG.naturalWidth){
+    c.save(); c.translate(x, y); c.scale(k, k);
+    var sw=135,sh=sw*STRAW5_IMG.naturalHeight/STRAW5_IMG.naturalWidth; c.drawImage(STRAW5_IMG, 160-sw/2, 518-sh, sw, sh);
+    var ch=310,cw=ch*CACTUS5_IMG.naturalWidth/CACTUS5_IMG.naturalHeight; c.drawImage(CACTUS5_IMG, 480-cw/2, 520-ch, cw, ch);
+    c.drawImage(MUG5_IMG, 800-66, 394, 133, 132);
+    c.restore(); return;
+  }
+  c.save(); c.translate(x, y); c.scale(k, k); G5.berry(c, 160, 420, 84, light); G5.cactus(c, 480, 406, 1.15, light); G5.pot(c, 480, 420, 1.1, light); G5.cup(c, 800, 398, 1.1, light); c.restore(); }
 function table(c, y) { c.fillStyle = '#1d2433'; c.fillRect(0, y, 1120, 760 - y); }
 concept('sc-look', '#lkCv', function (c, W, H, st, t) {
   var s = Math.max(1, st);

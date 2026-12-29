@@ -35,6 +35,10 @@ bindLab('sc-ch-mountain','#mountainCv','#mountainLog','#mountainRe',function(){r
 }catch(e){console.error(e)}
 
 try{
+/* AI 일러스트 PNG (assets/img): 해 · 구름 · 마을 */
+var SUN8_IMG=new Image();SUN8_IMG.src='../../assets/img/sun.png';
+var CLOUD8_IMG=new Image();CLOUD8_IMG.src='../../assets/img/cloud.png';
+var VIL8_IMG=new Image();VIL8_IMG.src='../../assets/img/village-strip.png';
 function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 function sky(c,W,GY,top,bot){var g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,W,GY)}
 function sun(c,x,y,r,a){c.globalAlpha=a;var g=c.createRadialGradient(x,y,r*.2,x,y,r*2.4);g.addColorStop(0,'rgba(255,214,10,.9)');g.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.4,0,6.2832);c.fill();dot(c,x,y,r,'#ffd60a');c.globalAlpha=1}
@@ -47,14 +51,17 @@ function thermo(c,x,y,h,u,col){rr(c,x-11,y,22,h,11,'rgba(255,255,255,.85)');rr(c
   var cv=$('#introCv');if(!cv)return;var W=1120,H=760,GY=600,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,tt=0;
   function draw(t){var k1=st>=2?sm((t)/1.5):0,k3=st>=3?sm(t/4):0;
     sky(c,W,GY,st>=3?'#1b4f86':'#24609c',st>=3?'#8fc2ea':'#a8d4f4');
-    sun(c,st>=2?560:220,st>=2?110:220,40,1);
+    var sx8=st>=2?560:220,sy8=st>=2?110:220;
+    if(SUN8_IMG.complete&&SUN8_IMG.naturalWidth){var sw8=138,sh8=sw8*SUN8_IMG.naturalHeight/SUN8_IMG.naturalWidth;c.drawImage(SUN8_IMG,sx8-sw8/2,sy8-sh8/2,sw8,sh8)}else sun(c,sx8,sy8,40,1);
     /* 땅 (데워지면 붉게) */
     hills(c,W,H,GY,'rgb('+Math.round(92+70*k1)+','+Math.round(122-10*k1)+','+Math.round(64-14*k1)+')');
+    /* 마을 (지평선 위) */
+    if(VIL8_IMG.complete&&VIL8_IMG.naturalWidth){var vw8=430,vh8=vw8*VIL8_IMG.naturalHeight/VIL8_IMG.naturalWidth;c.drawImage(VIL8_IMG,40,GY-vh8+10,vw8,vh8)}
     c.fillStyle='rgba(255,255,255,.08)';c.fillRect(0,GY+60,W,2);
     /* 데워진 땅 위 아지랑이 */
     if(st>=2)for(var i=0;i<8;i++){var x=80+i*135,ph=(t*.4+i*.17)%1,y=GY-10-ph*90;c.globalAlpha=k1*.55*Math.sin(ph*Math.PI);c.strokeStyle='#ffcc80';c.lineWidth=3;c.beginPath();for(var j=0;j<=20;j++){var yy=y-j*2.5;if(j)c.lineTo(x+7*Math.sin(j*.6+t*3),yy);else c.moveTo(x+7*Math.sin(t*3),yy)}c.stroke()}c.globalAlpha=1;
     /* 오후 적운 */
-    if(st>=3){WX8.cloud(c,330,300,.55+.25*k3,k3,.55);WX8.cloud(c,800,260,.75+.2*k3,k3,.6);}
+    if(st>=3){if(CLOUD8_IMG.complete&&CLOUD8_IMG.naturalWidth){var cw8=(250+50*k3),ch8=cw8*CLOUD8_IMG.naturalHeight/CLOUD8_IMG.naturalWidth;c.save();c.globalAlpha=k3;c.drawImage(CLOUD8_IMG,330-cw8/2,300-ch8/2,cw8,ch8);var cw82=300+50*k3,ch82=cw82*CLOUD8_IMG.naturalHeight/CLOUD8_IMG.naturalWidth;c.drawImage(CLOUD8_IMG,800-cw82/2,260-ch82/2,cw82,ch82);c.restore()}else{WX8.cloud(c,330,300,.55+.25*k3,k3,.55);WX8.cloud(c,800,260,.75+.2*k3,k3,.6);}}
     /* 시각 꼬리표 */
     tag(c,st>=3?'오후':st>=2?'한낮':'아침',90,58,'#ffd60a',24);
     if(st>=3)label(c,'구름 속 물은 어디서?',W/2,GY+110,'#ffd60a',30,'center',900);

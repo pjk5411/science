@@ -34,10 +34,13 @@ bindLab('sc-syr','#syrCv','#syrLog','#syrRe',function(){return PR3.createSyringe
 
 try{
 var TAU3=6.2832;
+/* AI 일러스트 PNG (assets/img): 금붕어 */
+var FISH3_IMG=new Image();FISH3_IMG.src='../../assets/img/fish.png';
 function hsh(i){var s=Math.sin(i*12.9898+4.1414)*43758.5453;return s-Math.floor(s)}
 function cl3(v,a,b){return Math.max(a,Math.min(b,v))}
 /* ---------- 물고기 (유기적인 곡선 윤곽) · 가운데 x,y · 크기 s · 방향 dir(1 오른쪽) · 시간 t · 입 벌림 m(0~1) ---------- */
 function fish(c,x,y,s,dir,t,m,col){
+  if(FISH3_IMG.complete&&FISH3_IMG.naturalWidth){var fw=116*s,fh=fw*FISH3_IMG.naturalHeight/FISH3_IMG.naturalWidth;c.save();c.translate(x,y+Math.sin(t*3)*2*s);c.scale(dir<0?-1:1,1);c.drawImage(FISH3_IMG,-fw/2,-fh/2,fw,fh);c.restore();return}
   col=col||['#ff9f43','#e8632b'];m=m||0;var sw=Math.sin(t*6)*.12;
   c.save();c.translate(x,y);c.scale(s*dir,s);
   /* 꼬리 지느러미 */

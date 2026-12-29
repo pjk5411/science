@@ -31,6 +31,8 @@ var HHP_IMG=new Image();HHP_IMG.src='../../assets/img/hand-hold-pouch.png';
 var COLD_IMG=new Image();COLD_IMG.src='../../assets/img/cold-pack.png';
 var ANK_IMG=new Image();ANK_IMG.src='../../assets/img/ankle-shoe.png';
 var HPRESS_IMG=new Image();HPRESS_IMG.src='../../assets/img/hand-press.png';
+var ICE_IMG=new Image();ICE_IMG.src='../../assets/img/ice-melting.png';
+var LID_IMG=new Image();LID_IMG.src='../../assets/img/cold-lid.png';
 function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 function hand(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle=col||'#e8b796';c.beginPath();c.roundRect(-40,-34,80,80,24);c.fill();for(var i=0;i<4;i++){c.beginPath();c.roundRect(-38+i*20,-72,16,46,8);c.fill()}c.beginPath();c.roundRect(32,-20,36,16,8);c.fill();c.restore()}
 /* 손난로 봉지 (부직포) */
@@ -70,21 +72,46 @@ function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'
 /* 떠올리기 · 얼음이 녹을 때 열 흡수, 수증기가 물이 될 때 열 방출 */
 (function(){
   var cv=$('#recallCv');if(!cv)return;var W=1640,H=330,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,t0=0;
+  function mixCol(a,b,u){return 'rgba('+Math.round(a[0]+(b[0]-a[0])*u)+','+Math.round(a[1]+(b[1]-a[1])*u)+','+Math.round(a[2]+(b[2]-a[2])*u)+','}
   function draw(t){
     c.clearRect(0,0,W,H);rr(c,0,0,W,H,16,'#0c1824');rr(c,830,0,810,H,16,'#101f2e');
-    /* 왼쪽: 얼음이 녹음 */
-    var u=(t%6)/6,s=1-.45*u,x=410,y=190;
-    rr(c,x-110,y-60,220,150,18,'rgba(127,190,255,.18)');c.strokeStyle='rgba(220,232,244,.7)';c.lineWidth=3;c.strokeRect(x-110,y-60,220,150);
-    rr(c,x-46*s,y-10-46*s+40,92*s,92*s,12,'#dff3ff');
-    for(var i=0;i<6;i++){var a=i/6*6.283+.3,r1=200,r2=130,ax=Math.cos(a),ay=Math.sin(a)*.55;var k=(t*.8+i/6)%1;c.globalAlpha=.4+.6*Math.sin(k*3.14);
-      arrow(c,x+ax*r1,y+ay*r1*.8,x+ax*r2,y+ay*r2*.8,HEAT,5);c.globalAlpha=1}
-    label(c,'얼음이 녹을 때',x,40,'#f5f5f7',28,'center',800);label(c,'주변의 열을 흡수',x,312,HEAT,26,'center',800);
-    /* 오른쪽: 수증기가 물이 됨 (차가운 판에 물방울) */
-    var X=1235;rr(c,X-200,96,400,26,8,'#9fb3c8');label(c,'차가운 판',X+260,116,'#9fb3c8',20,'left',700);
-    for(i=0;i<9;i++){var v=((t*.5+i/9)%1),px=X-150+i*38,py=290-v*160;c.globalAlpha=1-v;dot(c,px,py,7,'#e8f0ff');c.globalAlpha=1}
-    for(i=0;i<6;i++)dot(c,X-150+i*60,130+3*Math.sin(t*2+i),7+(t*.6%4),'#7fbfff');
-    for(i=0;i<4;i++){var b=-2.4+i*.55;arrow(c,X-120+i*80,140,X-120+i*80+Math.cos(b)*0,60,HEAT,5)}
-    label(c,'수증기가 물이 될 때',X,40,'#f5f5f7',28,'center',800);label(c,'열을 방출',X,312,HEAT,26,'center',800);
+    /* ── 왼쪽: 얼음이 녹음 (흡열) ── */
+    var x=410,y=176,br=.5+.5*Math.sin(t*2.2);
+    /* 얼음 주변 시원한 냉기 아우라 */
+    var cg=c.createRadialGradient(x,y+8,20,x,y+8,168);cg.addColorStop(0,'rgba(110,225,255,'+(.26+.10*br)+')');cg.addColorStop(.6,'rgba(80,190,255,.10)');cg.addColorStop(1,'rgba(80,190,255,0)');
+    c.fillStyle=cg;c.beginPath();c.ellipse(x,y+8,168,142,0,0,6.283);c.fill();
+    /* 따뜻한 공기 기운이 얼음 쪽으로 수축하며 스며드는 파동 (동심 타원) */
+    for(var r=0;r<4;r++){var p=(t*.34+r/4)%1,rad=330-p*200,al=Math.sin(p*3.1416);al=al*al;
+      c.save();c.globalAlpha=al*.7;c.strokeStyle='rgba(255,175,80,.9)';c.lineWidth=4-p*1.5;c.beginPath();c.ellipse(x,y+8,rad,rad*.68,0,0,6.283);c.stroke();
+      c.globalAlpha=al*.16;c.fillStyle='rgba(255,165,70,.9)';c.beginPath();c.ellipse(x,y+8,rad,rad*.68,0,0,6.283);c.fill();c.restore()}
+    /* 얼음 조각 + 물웅덩이 (AI PNG) */
+    if(ICE_IMG.complete&&ICE_IMG.naturalWidth){var ih=200,iw=ih*ICE_IMG.naturalWidth/ICE_IMG.naturalHeight;c.drawImage(ICE_IMG,x-iw/2,288-ih,iw,ih)}
+    else{var u=(t%6)/6,s=1-.45*u;rr(c,x-110,y-60,220,150,18,'rgba(127,190,255,.18)');c.strokeStyle='rgba(220,232,244,.7)';c.lineWidth=3;c.strokeRect(x-110,y-60,220,150);rr(c,x-46*s,y-10-46*s+40,92*s,92*s,12,'#dff3ff')}
+    /* 물웅덩이 반짝임 */
+    for(var i=0;i<5;i++){var sp=(t*.7+i*.2)%1;c.globalAlpha=(1-sp)*.8;dot(c,x-70+i*36,y+36-8*Math.sin(i*1.7),2.5,'#eaffff');c.globalAlpha=1}
+    /* 주변 공기 입자: 얼음에 가까울수록 따뜻한 톤 → 차가운 톤으로 식으며 느려짐 (나선) */
+    for(i=0;i<16;i++){var ph=((t*.13+i/16)%1),d2=ph;var rr2=118+d2*190,ang=i*2.399+t*(.18+.55*d2);var j=Math.sin(d2*6.283)*16;
+      var px2=x+Math.cos(ang)*(rr2+j),py2=y+10+Math.sin(ang)*(rr2+j)*.66;
+      var uu=1-d2;
+      var col=mixCol([255,176,84],[120,225,255],uu);
+      c.globalAlpha=Math.sin(Math.min(1,ph*5)*1.57)*Math.sin(Math.min(1,(1-ph)*5)*1.57)*.95;dot(c,px2,py2,3.4+2.4*uu,col+'.95)');c.globalAlpha=1}
+    label(c,'얼음이 녹을 때',x,40,'#f5f5f7',28,'center',800);label(c,'주변의 열을 흡수',x,314,HEAT,26,'center',800);
+    /* ── 오른쪽: 수증기가 물이 될 때 (발열) ── */
+    var X=1235;
+    if(LID_IMG.complete&&LID_IMG.naturalWidth){var lw=300,lh=lw*LID_IMG.naturalHeight/LID_IMG.naturalWidth;c.drawImage(LID_IMG,X-lw/2,56,lw,lh);
+      label(c,'차가운 뚜껑',X-lw/2-12,84,'#9fb3c8',20,'right',700);}
+    else{rr(c,X-200,96,400,26,8,'#9fb3c8');label(c,'차가운 판',X+260,116,'#9fb3c8',20,'left',700)}
+    /* 수증기 입자: 아래에서 위로 흩어지며 일렁이다 뚜껑 밑면에 닿아 응결 */
+    for(i=0;i<18;i++){var p3=((t*.24+i*.137)%1);var sx0=X-118+((i*67.3)%236)+Math.sin(t*1.6+i*1.3)*16*(.4+p3);var sy0=302-p3*108;var al2=Math.sin(Math.min(1,p3*6)*1.57)*Math.sin(Math.min(1,(1-p3)*7)*1.57);
+      c.globalAlpha=al2*.95;dot(c,sx0,sy0,4.2+2.2*p3,'#eaf4ff');c.globalAlpha=al2*.35;dot(c,sx0-1.5,sy0-1.5,1.8+1.2*p3,'#ffffff');c.globalAlpha=1}
+    /* 응결 순간 퍼지는 호박빛 잔열 파동 + 아지랑이 글로우 */
+    for(var q=0;q<3;q++){var p2=(t*.42+q/3)%1,rad2=34+p2*150,al3=(1-p2)*(1-p2)*.75;
+      c.save();c.globalAlpha=al3;c.strokeStyle='rgba(255,180,90,.95)';c.lineWidth=4*(1-p2)+1;c.beginPath();c.ellipse(X,206,rad2,rad2*.72,0,0,6.283);c.stroke();
+      c.globalAlpha=al3*.14;c.fillStyle='rgba(255,170,80,.9)';c.beginPath();c.ellipse(X,206,rad2,rad2*.72,0,0,6.283);c.fill();c.restore()}
+    var hg=c.createRadialGradient(X,196,14,X,196,150);hg.addColorStop(0,'rgba(255,190,110,'+(.10+.06*Math.sin(t*2.4))+')');hg.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=hg;c.beginPath();c.ellipse(X,196,150,120,0,0,6.283);c.fill();
+    /* 뚜껑 밑에 맺혀 떨어지는 물방울 */
+    for(i=0;i<3;i++){var q2=((t*.5+i/3)%1),dx=X-74+i*66,dy=214+q2*82;c.globalAlpha=q2<.85?1:(1-q2)*6.6;c.fillStyle='#8fd3ff';c.beginPath();var dr=5;c.moveTo(dx,dy-dr*1.7);c.quadraticCurveTo(dx+dr,dy,dx,dy+dr);c.quadraticCurveTo(dx-dr,dy,dx,dy-dr*1.7);c.fill();c.globalAlpha=1}
+    label(c,'수증기가 물이 될 때',X,40,'#f5f5f7',28,'center',800);label(c,'열을 방출',X,314,HEAT,26,'center',800);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-recall',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
@@ -93,20 +120,65 @@ function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'
 /* 개념 · 발열(열이 물질 → 주변, 주변 온도계 올라감)과 흡열(주변 → 물질, 내려감) */
 (function(){
   var cv=$('#conceptCv');if(!cv)return;var W=1640,H=340,c=cv.getContext('2d'),d=rxD(cv);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);var rf=0,t0=0;
-  var P=[];for(var i=0;i<40;i++)P.push([Math.random(),Math.random(),Math.random()*6.28]);
+  var P=[];for(var i=0;i<44;i++)P.push([Math.random(),Math.random(),Math.random()]);
+  function mix(a,b,u){return 'rgba('+Math.round(a[0]+(b[0]-a[0])*u)+','+Math.round(a[1]+(b[1]-a[1])*u)+','+Math.round(a[2]+(b[2]-a[2])*u)+','}
+  /* 정밀 눈금 온도계: yBase 아래 끝, h 자루 길이, u 수은 높이(0~1) */
+  function thermo2(c,x,yBase,h,u,lab){
+    c.save();
+    c.fillStyle='rgba(230,240,250,.10)';c.strokeStyle='rgba(220,235,250,.85)';c.lineWidth=3;
+    c.beginPath();c.roundRect(x-13,yBase-h-8,26,h+8,13);c.fill();c.stroke();
+    c.strokeStyle='rgba(220,232,246,.75)';c.lineWidth=2.2;
+    for(var i=0;i<=10;i++){var ty=yBase-h+i*h/10,tl=(i%5===0)?11:6;c.beginPath();c.moveTo(x+14,ty);c.lineTo(x+14+tl,ty);c.stroke()}
+    var my=yBase-h*u;
+    var mg=c.createLinearGradient(x-7,0,x+7,0);mg.addColorStop(0,'#ff8a6e');mg.addColorStop(.5,'#e5392f');mg.addColorStop(1,'#a8241c');
+    c.fillStyle=mg;c.beginPath();c.roundRect(x-7,my,14,yBase-my+4,7);c.fill();
+    var bg=c.createRadialGradient(x-6,yBase+8,2,x,yBase+14,20);bg.addColorStop(0,'#ff9a80');bg.addColorStop(.55,'#e5392f');bg.addColorStop(1,'#981a14');
+    c.fillStyle=bg;c.beginPath();c.arc(x,yBase+14,19,0,6.283);c.fill();c.strokeStyle='rgba(220,235,250,.85)';c.lineWidth=3;c.stroke();
+    c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(x-6,yBase+7,5,7,-.4,0,6.283);c.fill();
+    c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.roundRect(x-9,yBase-h+4,4,h-12,2);c.fill();
+    c.fillStyle='#5b6b7c';c.beginPath();c.roundRect(x-15,yBase-h-16,30,12,5);c.fill();
+    if(lab)label(c,lab,x,yBase+54,'#c8d2dc',22,'center',700);
+    c.restore();
+  }
   function panel(x0,exo,t){
-    var cx=x0+330,cy=180,u=sm((t%7)/5),sp=exo?1+u*1.6:1-u*.7;
-    rr(c,x0,0,800,H,16,'#0c1824');
-    for(var i=0;i<P.length;i++){var p=P[i],a=p[2]+t*2.4*sp,px=x0+40+p[0]*580,py=40+p[1]*270;if(Math.hypot(px-cx,py-cy)<80)continue;dot(c,px+Math.cos(a*1.3)*8*sp,py+Math.sin(a*1.7)*8*sp,6,'#9fb3c8')}
-    dot(c,cx,cy,62,'#2f4a66');label(c,'반응하는',cx,cy-6,'#f5f5f7',22,'center',800);label(c,'물질',cx,cy+22,'#f5f5f7',22,'center',800);
-    for(var k=0;k<8;k++){var an=k/8*6.283,r1=74,r2=150,k2=(t*.7+k/8)%1;c.globalAlpha=.5+.5*Math.sin(k2*3.14);var ax=Math.cos(an),ay=Math.sin(an)*.8;
-      if(exo)arrow(c,cx+ax*r1,cy+ay*r1,cx+ax*r2,cy+ay*r2,HEAT,6);else arrow(c,cx+ax*r2,cy+ay*r2,cx+ax*r1,cy+ay*r1,HEAT,6);c.globalAlpha=1}
-    label(c,'열',cx+120,cy-100,HEAT,28,'center',900);
-    thermo(c,x0+720,250,170,exo?.4+.5*u:.6-.45*u,'주변 온도');
-    /* 빈칸 정답이 미리 보이지 않게: 이름은 빈칸 ①·③, 주변 온도 문장은 ②·④ 을 연 뒤에만 */
+    var cx=x0+330,cy=176,u=sm((t%7)/5);
+    var ac=exo?[255,140,70]:[90,200,255];
+    rr(c,x0,0,800,H,16,exo?'#1b1410':'#0b1826');
+    /* 열기 / 냉기 글로우 */
+    var gl=c.createRadialGradient(cx,cy+6,24,cx,cy+6,185);gl.addColorStop(0,'rgba('+ac[0]+','+ac[1]+','+ac[2]+','+(.12+.16*u)+')');gl.addColorStop(1,'rgba('+ac[0]+','+ac[1]+','+ac[2]+',0)');
+    c.fillStyle=gl;c.fillRect(x0,0,800,H);
+    /* 동심원 열/냉 파동: 발열은 밖으로 확산, 흡열은 안으로 수축 */
+    for(var q=0;q<3;q++){
+      var p=(t*.36+q/3)%1,rad=exo?(92+p*104):(196-p*104),al=Math.sin(p*3.1416);al=al*al;
+      c.save();c.globalAlpha=al*(.55+.25*u);c.strokeStyle='rgba('+ac[0]+','+ac[1]+','+ac[2]+',.95)';c.lineWidth=4.5-p*2;c.beginPath();c.ellipse(cx,cy+6,rad,rad*.86,0,0,6.283);c.stroke();c.restore();
+    }
+    /* 주변 입자: 발열은 안→밖으로 따뜻해지며 활발, 흡열은 밖→안으로 차가워지며 둔해짐 */
+    for(var i=0;i<P.length;i++){var p2=P[i];
+      var ph=((t*(exo?.24:.16)+p2[2])%1);
+      var dd=exo?ph:(1-ph);            /* dd: 0 가까이 ~ 1 멀리 */
+      var rad2=96+dd*108,ang=p2[0]*6.283+t*(exo?.5:.22)*(.4+.8*dd)+p2[1]*1.2;
+      var vAmp=1.5+4.5*dd;var vib=vAmp*Math.sin(t*(exo?9:4)+i*1.7);
+      var px=cx+Math.cos(ang)*rad2+vib*Math.cos(ang*1.3),py=cy+6+Math.sin(ang)*rad2*.82+vib*Math.sin(ang*1.7);
+      if(Math.hypot(px-cx,py-(cy+6))<82)continue;
+      var warm=exo?dd:1-dd;
+      var col=mix([159,179,200],exo?[255,160,80]:[90,200,255],warm);
+      c.globalAlpha=Math.sin(Math.min(1,ph*5)*1.57)*Math.sin(Math.min(1,(1-ph)*5)*1.57)*.9;dot(c,px,py,4.2+2.2*warm,col+'.95)');c.globalAlpha=1;
+    }
+    /* 유리 반응 용기 (둥근 플라스크) */
+    c.save();
+    c.fillStyle='rgba(200,230,255,.14)';c.strokeStyle='rgba(220,238,255,.85)';c.lineWidth=3.5;
+    c.beginPath();c.roundRect(cx-15,cy-100,30,48,10);c.fill();c.stroke();
+    c.beginPath();c.arc(cx,cy+6,70,0,6.283);c.fill();c.stroke();
+    var lg=c.createLinearGradient(0,cy-40,0,cy+76);lg.addColorStop(0,exo?'rgba(255,150,80,.28)':'rgba(110,200,255,.28)');lg.addColorStop(1,exo?'rgba(255,100,50,.42)':'rgba(70,150,240,.42)');
+    c.fillStyle=lg;c.beginPath();c.arc(cx,cy+6,64,0,6.283);c.fill();
+    c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.ellipse(cx-32,cy-24,18,9,-.6,0,6.283);c.fill();
+    c.restore();
+    label(c,'반응하는',cx,cy-2,'#f5f5f7',24,'center',800);label(c,'물질',cx,cy+28,'#f5f5f7',24,'center',800);
+    label(c,'열',cx+128,cy-86,'rgb('+ac[0]+','+ac[1]+','+ac[2]+')',30,'center',900);
+    thermo2(c,x0+716,262,168,exo?.32+.5*u:.82-.52*u,'주변 온도');
     var sn=(typeof step==='number')?step:0;
     if(sn>=(exo?1:3))label(c,exo?'발열 반응':'흡열 반응',x0+40,44,'#ffd60a',32,'left',900);else label(c,exo?'반응 ㉠':'반응 ㉡',x0+40,44,'#c8d2dc',32,'left',900);
-    if(sn>=(exo?2:4))label(c,exo?'열을 방출 → 주변이 따뜻해져요':'열을 흡수 → 주변이 차가워져요',x0+40,322,'#f5f5f7',24,'left',800);else label(c,'열 화살표와 주변 온도계를 봐요',x0+40,322,'#c8d2dc',24,'left',800);
+    if(sn>=(exo?2:4))label(c,exo?'열을 방출 → 주변이 따뜻해져요':'열을 흡수 → 주변이 차가워져요',x0+40,322,'#f5f5f7',24,'left',800);else label(c,'열 파동과 주변 온도계를 봐요',x0+40,322,'#c8d2dc',24,'left',800);
   }
   function draw(t){c.clearRect(0,0,W,H);panel(0,true,t);panel(840,false,t)}
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}

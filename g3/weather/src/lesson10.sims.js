@@ -35,6 +35,10 @@ bindLab('sc-coast','#coastCv','#coastLog','#coastRe',function(){return WX10.crea
 }catch(e){console.error(e)}
 
 try{
+/* AI 일러스트 PNG (assets/img): 눈 덮인 산 · 과자 봉지 · 가게 */
+var MTN10_IMG=new Image();MTN10_IMG.src='../../assets/img/mountain.png';
+var SNACK10_IMG=new Image();SNACK10_IMG.src='../../assets/img/snack-bag.png';
+var STORE10_IMG=new Image();STORE10_IMG.src='../../assets/img/store.png';
 var LOWC='#ffb340',HIC='#64d2ff',WARM='#ff9f0a';
 /* 그림 장면 공통: 장면에 들어오면 움직이고, 단계(st)에 따라 더 그림 */
 function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
@@ -44,16 +48,19 @@ function sky(c,W,H,a,b){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,a
 function mountain(c,x0,x1,top,gy,col){c.fillStyle=col||'#4d6b3a';c.beginPath();c.moveTo(x0,gy);c.lineTo((x0+x1)/2,top);c.lineTo(x1,gy);c.closePath();c.fill();
   c.fillStyle='#e8eef5';var mx=(x0+x1)/2,k=.22;c.beginPath();c.moveTo(mx,top);c.lineTo(mx-(mx-x0)*k,top+(gy-top)*k);c.lineTo(mx+(x1-mx)*k,top+(gy-top)*k);c.closePath();c.fill()}
 function hiker(c,x,y,s){WX10.pin(c,x,y,(s||1)*1.1)}
-function bag(c,x,y,v,s){s=s||1;var w=92*s,h=(34+46*(v-1)/.5+14)*s;c.save();c.translate(x,y);
+function bag(c,x,y,v,s){s=s||1;
+  if(SNACK10_IMG.complete&&SNACK10_IMG.naturalWidth){var w2=84*s,h2=(50+45*(v-1)/.5)*s;c.save();c.drawImage(SNACK10_IMG,x-w2/2,y-h2/2,w2,h2);label(c,'과자',x,y+7*s,'#5a2d00',20*s,'center',900);c.restore();return}
+  var w=92*s,h=(34+46*(v-1)/.5+14)*s;c.save();c.translate(x,y);
   c.fillStyle='#ffcc00';c.beginPath();c.moveTo(-w/2,-h/2);c.quadraticCurveTo(0,-h/2-12*v*s,w/2,-h/2);c.lineTo(w/2,h/2);c.quadraticCurveTo(0,h/2+12*v*s,-w/2,h/2);c.closePath();c.fill();
   c.fillStyle='#c0392b';c.fillRect(-w/2,-h/2-3*s,w,8*s);c.fillRect(-w/2,h/2-5*s,w,8*s);label(c,'과자',0,8*s,'#5a2d00',20*s,'center',900);c.restore()}
 
 /* 도입 · 산 아래와 꼭대기의 과자 봉지 (화살표·정답 단서 없음) */
 scene('sc-intro','#introCv',function(c,W,H,t,st){
   sky(c,W,H,'#0d2340','#4a86b8');
-  mountain(c,240,1000,110,700,'#4d6b3a');c.fillStyle='#3a5a2c';c.fillRect(0,700,W,60);
-  dot(c,120,600,40,'#2f6b2a');c.fillStyle='#5a3d1e';c.fillRect(114,630,12,70);
-  rr(c,20,610,150,90,6,'#b5651d');label(c,'가게',95,668,'#fff',24,'center',900);
+  if(MTN10_IMG.complete&&MTN10_IMG.naturalWidth){var mw10=900,mh10=mw10*MTN10_IMG.naturalHeight/MTN10_IMG.naturalWidth;c.drawImage(MTN10_IMG,620-mw10/2,700-mh10,mw10,mh10)}else mountain(c,240,1000,110,700,'#4d6b3a');
+  c.fillStyle='#3a5a2c';c.fillRect(0,700,W,60);
+  if(STORE10_IMG.complete&&STORE10_IMG.naturalWidth){var sh10=128,sw10=sh10*STORE10_IMG.naturalWidth/STORE10_IMG.naturalHeight;c.drawImage(STORE10_IMG,95-sw10/2,700-sh10+6,sw10,sh10);label(c,'가게',95,732,'#fff',26,'center',900)}
+  else{rr(c,20,610,150,90,6,'#b5651d');label(c,'가게',95,668,'#fff',24,'center',900)}
   hiker(c,220,700,1.1);
   if(st>=1){rr(c,250,470,150,150,14,'rgba(10,14,22,.6)');bag(c,325,545,1,1);label(c,'산 아래',325,600,'#c7c7cc',20,'center',800)}
   if(st>=2){var v=1+.5*Math.min(1,Math.max(0,(t-.2)/1.4))||1.5;hiker(c,620,112,1.1);rr(c,700,40,190,190,14,'rgba(10,14,22,.65)');bag(c,795,130,t?v:1.5,1.1);label(c,'꼭대기',795,215,'#c7c7cc',20,'center',800)}

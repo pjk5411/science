@@ -62,18 +62,24 @@ function fanBlades(c,x,y,r,a){
     c.beginPath();c.moveTo(0,-14);c.bezierCurveTo(r*.28,-r*.5,r*.95,-r*.62,r*.9,-r*.12);c.bezierCurveTo(r*.86,r*.26,r*.36,r*.2,0,14);c.closePath();c.fill();c.restore()}
 }
 try{
+var FAN9_IMG=new Image();FAN9_IMG.src='../../assets/img/fan.png';
 (function(){
   var cv=$('#fanCv');if(!cv)return;var W=1120,H=760,a=0;
   figLoop('sc-fan',cv,W,H,function(c,dt,t){
     var s=stepOf($('#sc-fan'));bgFig(c,W,H);a+=dt*4.5;
-    /* 선풍기 */
+    /* 선풍기 (AI PNG) */
+    if(FAN9_IMG.complete&&FAN9_IMG.naturalWidth){
+      var fh9=628,fw9=fh9*FAN9_IMG.naturalWidth/FAN9_IMG.naturalHeight;c.drawImage(FAN9_IMG,250-fw9/2,64,fw9,fh9);
+      c.save();c.translate(250,238);c.rotate(a*.35);c.globalAlpha=.22;c.strokeStyle='#dff2ff';c.lineWidth=10;c.lineCap='round';c.beginPath();c.arc(0,0,88,0,4.2);c.stroke();c.restore();
+    }else{
     K.line(c,[[250,360],[250,640]],'#8fa3b8',26);box8(c,140,636,220,40,18,'#5d6f82','#dfe8f2',2);
     K.disc(c,250,310,200,'rgba(255,255,255,.03)','#8fa3b8',5);
     fanBlades(c,250,310,180,a);
     for(var i=0;i<16;i++){var q=i*.3927;K.line(c,[[250+46*Math.cos(q),310+46*Math.sin(q)],[250+198*Math.cos(q),310+198*Math.sin(q)]],'rgba(200,215,230,.28)',2)}
-    K.disc(c,250,310,46,'#33475c','#dfe8f2',4);txt2(c,'선풍기',250,724,'#E6EDF5',28);
+    K.disc(c,250,310,46,'#33475c','#dfe8f2',4);}
+    txt2(c,'선풍기',250,724,'#E6EDF5',28);
     if(s>=1){
-      c.setLineDash([8,10]);K.line(c,[[290,286],[560,130]],'rgba(255,214,10,.6)',2);K.line(c,[[290,334],[560,520]],'rgba(255,214,10,.6)',2);c.setLineDash([]);
+      c.setLineDash([8,10]);K.line(c,[[394,238],[560,130]],'rgba(255,214,10,.6)',2);K.line(c,[[394,290],[560,520]],'rgba(255,214,10,.6)',2);c.setLineDash([]);
       K.disc(c,780,325,230,'#101d2b','#FFD60A',3);
       /* 전동기 속: 양쪽 자석 + 가운데 감은 코일 (아직 극과 힘은 표시하지 않음) */
       [[-1,'#7f8fa1'],[1,'#7f8fa1']].forEach(function(m){c.strokeStyle=m[1];c.lineWidth=52;c.lineCap='butt';c.beginPath();c.arc(780,325,160,m[0]>0?-.72:Math.PI-.72,m[0]>0?.72:Math.PI+.72);c.stroke()});

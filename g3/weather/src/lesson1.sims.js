@@ -36,6 +36,11 @@ bindLab('sc-layer','#layerCv','#layerLog','#layerRe',function(){return WX1.creat
 
 try{
 var HEAT='#ff9f43',UV='#bf5af2',COLD='#64d2ff';
+/* AI 일러스트 PNG (assets/img): 해 · 구름 · 눈 덮인 산 · 열기구 */
+var SUN1_IMG=new Image();SUN1_IMG.src='../../assets/img/sun.png';
+var CLOUD1_IMG=new Image();CLOUD1_IMG.src='../../assets/img/cloud.png';
+var MTN1_IMG=new Image();MTN1_IMG.src='../../assets/img/mountain.png';
+var BALLOON1_IMG=new Image();BALLOON1_IMG.src='../../assets/img/hot-air-balloon.png';
 function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 /* 구름 */
 function cloud(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle=col||'#f2f5f8';c.beginPath();c.arc(-40,8,30,0,6.283);c.arc(0,-8,40,0,6.283);c.arc(42,6,30,0,6.283);c.arc(0,16,32,0,6.283);c.fill();c.restore()}
@@ -58,16 +63,17 @@ function wxBalloon(c,x,y,r){c.fillStyle='rgba(245,245,250,.92)';c.beginPath();c.
   var cv=$('#introCv');if(!cv)return;var W=1180,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   function draw(t){
     var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c4f86');g.addColorStop(.75,'#8fc5ec');g.addColorStop(.75,'#5a8a3c');g.addColorStop(1,'#3f6a28');c.fillStyle=g;c.fillRect(0,0,W,H);
-    dot(c,1060,110,52,'#ffd60a');
-    cloud(c,260+Math.sin(t*.2)*20,130,1.1);cloud(c,760+Math.sin(t*.25+1)*20,220,.9);
-    mountain(c,330,570,620,440);
+    if(SUN1_IMG.complete&&SUN1_IMG.naturalWidth){var sw=150,sh=sw*SUN1_IMG.naturalHeight/SUN1_IMG.naturalWidth;c.drawImage(SUN1_IMG,1060-sw/2,110-sh/2,sw,sh)}else dot(c,1060,110,52,'#ffd60a');
+    var cx1=260+Math.sin(t*.2)*20,cx2=760+Math.sin(t*.25+1)*20;
+    if(CLOUD1_IMG.complete&&CLOUD1_IMG.naturalWidth){var ch=96,cw=ch*CLOUD1_IMG.naturalWidth/CLOUD1_IMG.naturalHeight;c.drawImage(CLOUD1_IMG,cx1-cw/2,130-ch/2,cw,ch);var ch2=78,cw2=ch2*CLOUD1_IMG.naturalWidth/CLOUD1_IMG.naturalHeight;c.drawImage(CLOUD1_IMG,cx2-cw2/2,220-ch2/2,cw2,ch2)}else{cloud(c,cx1,130,1.1);cloud(c,cx2,220,.9)}
+    if(MTN1_IMG.complete&&MTN1_IMG.naturalWidth){var mw=700,mh=mw*MTN1_IMG.naturalHeight/MTN1_IMG.naturalWidth;c.drawImage(MTN1_IMG,330-mw/2,570-mh,mw,mh)}else mountain(c,330,570,620,440);
     /* 1단계: 산꼭대기 눈 반짝임 */
     if(st>=1){for(var i=0;i<6;i++){var a=(i*53)%60-30;c.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+i));dot(c,330+a*1.6,170+(i*29)%60,5,'#ffffff');c.globalAlpha=1}
       tag(c,'한여름에도 눈',330,104,'#f5f5f7',24)}
     /* 2단계: 열기구가 오르내림 */
     var by=st>=2?430-sm((t%8)/4)*170+sm(((t%8)-4)/4)*170:460;
-    hotBalloon(c,860,by,1.1);
-    if(st>=2)tag(c,'올라가면 쌀쌀',860,by-120,'#f5f5f7',24);
+    if(BALLOON1_IMG.complete&&BALLOON1_IMG.naturalWidth){var bh=235,bw=bh*BALLOON1_IMG.naturalWidth/BALLOON1_IMG.naturalHeight;c.drawImage(BALLOON1_IMG,860-bw/2,by-bh/2,bw,bh)}else hotBalloon(c,860,by,1.1);
+    if(st>=2)tag(c,'올라가면 쌀쌀',860,by-142,'#f5f5f7',24);
     /* 3단계: 더 높이는? */
     if(st>=3){c.globalAlpha=.6+.4*Math.sin(t*3);arrow(c,1060,620,1060,250,'#ffd60a',8);c.globalAlpha=1;label(c,'?',1060,220,'#ffd60a',72,'center',900)}
     label(c,'그림 속 크기와 높이는 실제 비율이 아니에요',W-24,746,'rgba(255,255,255,.85)',20,'right',600);

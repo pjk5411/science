@@ -10,6 +10,7 @@
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
   var TAU = 6.283185;
+  var CAR1_IMG = new Image(); CAR1_IMG.src = '../../assets/img/car.png';   /* AI 일러스트: 장난감 자동차 */
   function T(c, s, x, y, col, px, al, wt, mw) {
     px = px || 28; c.textAlign = al || 'left'; c.textBaseline = 'alphabetic';
     function f() { c.font = (wt || 800) + ' ' + px + 'px "Pretendard Variable",Pretendard,system-ui,sans-serif'; }
@@ -66,6 +67,12 @@
   /* ---------- 장난감 자동차: x = 앞 범퍼, y = 바닥, d = 굴러간 거리(px) ---------- */
   function car(c, x, y, k, d, col) {
     k = k || 1; col = col || ['#7fd0ff', '#1e86d6', '#0d5596'];
+    if (CAR1_IMG.complete && CAR1_IMG.naturalWidth) {
+      var cw = 144 * k, ch = cw * CAR1_IMG.naturalHeight / CAR1_IMG.naturalWidth;
+      c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(x - cw * .5, y + 1, cw * .5, 6 * k, 0, 0, TAU); c.fill();
+      c.drawImage(CAR1_IMG, x - cw + 1 * k, y - ch + 2 * k, cw, ch);
+      return;
+    }
     c.save(); c.translate(x, y); c.scale(k, k);
     c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(-70, 1, 76, 6, 0, 0, TAU); c.fill();
     var g = lg(c, 0, -86, 0, -14, [[0, col[0]], [.5, col[1]], [1, col[2]]]);

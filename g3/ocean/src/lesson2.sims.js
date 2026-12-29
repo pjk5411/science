@@ -35,6 +35,8 @@ bindLab('sc-spill','#spillCv','#spillLog','#spillRe',function(){return OC2.creat
 
 try{
 var TAU2=6.2832;
+/* AI 일러스트 PNG (assets/img): 마을 집 */
+var VILH_IMG=new Image();VILH_IMG.src='../../assets/img/village-house.png';
 /* ---------- 표지 · 비 오는 마을을 잘라 본 모습 (빗물이 땅으로 스며듦 · 답·화살표 없음) ---------- */
 COVER=function(c,W,H,t){
   var sk=c.createLinearGradient(0,0,0,560);sk.addColorStop(0,'#141c28');sk.addColorStop(1,'#43566c');c.fillStyle=sk;c.fillRect(0,0,W,H);
@@ -112,11 +114,12 @@ COVER=function(c,W,H,t){
     c.strokeStyle='rgba(200,225,255,.6)';c.lineWidth=2;for(var i=0;i<70;i++){var rx=(i*97.3)%W,ry=((t*300+i*61)%420);c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-4,ry+14);c.stroke()}
     c.fillStyle='#6fa553';c.fillRect(0,520,W,H-520);
     /* 집 + 홈통 + 빗물 저금통 */
-    c.fillStyle='#e9dcc6';c.fillRect(120,300,300,220);c.fillStyle='#b04a38';c.beginPath();c.moveTo(90,304);c.lineTo(270,170);c.lineTo(450,304);c.closePath();c.fill();
-    c.fillStyle='#ffd77a';c.fillRect(160,350,70,60);c.fillRect(310,350,70,60);c.fillStyle='#6b4a2e';c.fillRect(240,430,50,90);
-    c.strokeStyle='#8c97a3';c.lineWidth=12;c.beginPath();c.moveTo(450,304);c.lineTo(470,304);c.lineTo(470,430);c.stroke();
-    c.fillStyle='#2f7f62';rr(c,440,430,110,110,14);c.fill();c.fillStyle='rgba(120,190,255,.7)';var lvl=30+20*Math.sin(t*.3);c.fillRect(448,532-lvl,94,lvl);c.fillStyle='#d3e6dd';c.fillRect(440,430,110,10);
-    label(c,'빗물 저금통',495,575,'#fff',22,'center',800);
+    if(VILH_IMG.complete&&VILH_IMG.naturalWidth){var hh2=300,hw2=hh2*VILH_IMG.naturalWidth/VILH_IMG.naturalHeight;c.drawImage(VILH_IMG,282-hw2/2,220,hw2,hh2)}
+    else{c.fillStyle='#e9dcc6';c.fillRect(120,300,300,220);c.fillStyle='#b04a38';c.beginPath();c.moveTo(90,304);c.lineTo(270,170);c.lineTo(450,304);c.closePath();c.fill();
+    c.fillStyle='#ffd77a';c.fillRect(160,350,70,60);c.fillRect(310,350,70,60);c.fillStyle='#6b4a2e';c.fillRect(240,430,50,90);}
+    c.strokeStyle='#8c97a3';c.lineWidth=12;c.beginPath();c.moveTo(490,300);c.lineTo(510,300);c.lineTo(510,430);c.stroke();
+    c.fillStyle='#2f7f62';rr(c,468,430,110,110,14);c.fill();c.fillStyle='rgba(120,190,255,.7)';var lvl=30+20*Math.sin(t*.3);c.fillRect(476,532-lvl,94,lvl);c.fillStyle='#d3e6dd';c.fillRect(468,430,110,10);
+    label(c,'빗물 저금통',523,575,'#fff',22,'center',800);
     /* 화단에 물 주기 */
     if(st>=1){c.fillStyle='#4f7f3a';for(var f=0;f<6;f++){c.beginPath();c.arc(640+f*34,540,16,0,TAU2);c.fill()}c.fillStyle='#ff8ab0';for(var f2=0;f2<6;f2++){c.beginPath();c.arc(640+f2*34,526,7,0,TAU2);c.fill()}
       c.strokeStyle='#ffd60a';c.lineWidth=5;c.beginPath();c.moveTo(550,500);c.quadraticCurveTo(600,470,640,510);c.stroke();label(c,'화단·청소에 써요',740,600,'#ffd60a',22,'center',800)}

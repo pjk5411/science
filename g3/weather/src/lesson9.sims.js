@@ -35,6 +35,7 @@ bindLab('sc-ch-hail','#hailCv','#hailLog','#hailRe',function(){return WX9.create
 
 try{
 var DRP=WX9.drop,FLK=WX9.flake;
+var CLOUD9S_IMG=new Image();CLOUD9S_IMG.src='../../assets/img/cloud.png';
 function cloudG(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y+h*.3,w,h*.7,h*.3);c.fill();var n=Math.max(3,Math.round(w/130));for(var i=0;i<n;i++){c.beginPath();c.arc(x+w*(i+.5)/n,y+h*.35,h*(.32+.08*(i%2)),0,6.283);c.fill()}}
 function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.7)';c.lineWidth=3;c.lineCap='round';for(var i=0;i<n;i++){var a=(i*.618)%1,b=(i*.377)%1,x=x0+a*(x1-x0),y=y0+((b+t*.9)%1)*(y1-y0);c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+26);c.stroke()}}
 
@@ -88,7 +89,9 @@ function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.
 (function(){
   var cv=$('#conceptCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   function panel(x0,cold,t){
-    var w=530;rr(c,x0,20,w,720,20,'#0f1826');cloudG(c,x0+20,60,w-40,420,'rgba(200,210,224,.16)');
+    var w=530;rr(c,x0,20,w,720,20,'#0f1826');
+    if(CLOUD9S_IMG.complete&&CLOUD9S_IMG.naturalWidth){c.save();c.globalAlpha=.34;c.drawImage(CLOUD9S_IMG,x0+20,60,w-40,420);c.restore()}
+    else cloudG(c,x0+20,60,w-40,420,'rgba(200,210,224,.16)');
     label(c,cold?'차가운 구름 · 빙정설':'따뜻한 구름 · 병합설',x0+w/2,58,cold?'#dbeeff':'#ffd2a8',26,'center',800);
     var cx=x0+w/2;
     if(!cold){
