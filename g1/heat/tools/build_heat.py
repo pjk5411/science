@@ -24,8 +24,12 @@ assert L[177] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 178'
 assert L[194].startswith('<div id="stage">'), '195'
 assert L[459].startswith('<div id="kw">'), '460'
 assert L[685].startswith('function reg('), '686'
-assert L[1389] == 'try{' and L[1413].startswith('}catch'), '1390~1414'
-assert L[1549].startswith('/* ---------- 시작') and L[1554] == '</script>', '1550~1555'
+# 아래 두 덩어리(정답 보기·타이머, 시작)는 lesson3.html 이 늘거나 줄면 줄 번호가 밀리므로 내용으로 찾는다
+a9 = L.index('/* 9. 정답 보기 · 타이머 */')   # 0부터 세는 자리. 바로 윗줄이 try{
+e9 = next(i for i in range(a9, len(L)) if L[i].startswith('}catch'))
+st = next(i for i, l in enumerate(L) if l.startswith('/* ---------- 시작'))
+assert L[a9 - 1] == 'try{' and e9 - a9 == 23, '정답 보기 · 타이머 묶음이 바뀌었어요'
+assert L[st + 5] == '</script>', '시작 묶음이 바뀌었어요'
 
 head = rng(1, 178)
 head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
@@ -44,12 +48,18 @@ if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 �
     (R / 'g1' / 'heat' / f"{meta['id']}.items.js").write_text(std_scenes.build_items(meta, V), encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 common = (SRC / 'heat-common.js').read_text(encoding='utf-8')
+# 완성 화면 기준(2026-12-29): 냄비 옆 손 그림(hand-side.png)은 5차시 화면에만 들어가 있고, 다른 차시 화면은 코드로 그린 손이다.
+# 다른 차시에도 그림 손을 넣으려면 이 묶음을 지운다.
+if n != '5':
+    common, k1 = re.subn(r"/\* 냄비 옆 옆모습 손 일러스트 PNG[^\n]*\nvar HSIMG=new Image\(\);[^\n]*\n", '', common)
+    common, k2 = re.subn(r"    if\(HSIMG\.complete&&HSIMG\.naturalWidth\)c\.drawImage\(HSIMG,[^\n]*\n", '    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}\n', common)
+    assert k1 == 1 and k2 == 1, 'heat-common.js 의 냄비 손 부분이 바뀌었어요'
 
 out = '\n'.join([
     head, rng(179, 196), scenes, frame,
-    rng(1390, 1414),
+    rng(a9, e9 + 1),
     'try{\n' + common + '\n' + sims + '\nrunScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
-    rng(1550, 1555),
+    rng(st + 1, st + 6),
     f'<script src="heat-games.js?v={V}"></script>',
     f'<script type="module" src="../../live-tv.js?v={V}"></script>',
     '</body>', '</html>', ''])

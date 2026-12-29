@@ -65,6 +65,8 @@ concept('sc-c1', '#c1Cv', function (c, W, H, st, t, ok) {
     bowl(c, 490, 470, true); pill(c, ok(2) ? '전자기파(마이크로파)' : '? (마이크로파)', 560, 110, '#ffd60a', 38); return; }
   [[300, 30, '살살'], [700, 85, '세게']].forEach(function (v, k) { var y = 180 + k * 300; c.strokeStyle = '#59c8ff'; c.lineWidth = 7; c.beginPath(); for (var x = 80; x <= 800; x += 4) { var yy = y - v[1] * Math.sin(TAU * (x / 240 - t * .7)); if (x > 80) c.lineTo(x, yy); else c.moveTo(x, yy); } c.stroke(); G8.boat(c, 910, y - v[1] * Math.sin(TAU * (910 / 240 - t * .7)), 1.2); pill(c, v[2], 1040, y + 10, '#7cf29a', 34); });
 });
+var SPEAK_A = new Image(); SPEAK_A.src = '../../assets/img/student-speak-a.png';
+var SPEAK_B = new Image(); SPEAK_B.src = '../../assets/img/student-speak-b.png';
 concept('sc-c2', '#c2Cv', function (c, W, H, st, t, ok) {
   var s = Math.max(1, st); bg(c, W, H);
   if (s === 1) { c.strokeStyle = '#26405e'; c.lineWidth = 2; for (var gy = 200; gy <= 560; gy += 60) seg(c, 80, gy, 1040, gy, '#26405e', 2); c.strokeStyle = '#ff8a75'; c.lineWidth = 5; c.beginPath(); for (var x = 80; x <= 1040; x += 3) { var u = x - 80, a = u < 260 ? 8 : u < 420 ? 60 : u < 700 ? 150 * Math.exp(-(u - 420) / 260) + 12 : 30 * Math.exp(-(u - 700) / 200) + 6; var y = 380 + a * Math.sin(u / 7 - t * 8) * (0.7 + .3 * Math.sin(u / 31)); if (x > 80) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); pill(c, '지진계에 기록된 지진파', 560, 110, '#ff8a75', 38); pill(c, ok(3) ? '정보를 알아내요' : '무엇을 알아낼까?', 560, 660, '#ffd60a', 38); return; }
@@ -72,7 +74,11 @@ concept('sc-c2', '#c2Cv', function (c, W, H, st, t, ok) {
   if (s === 3) { c.fillStyle = '#0f4266'; c.fillRect(40, 250, 500, 420); G8.boat(c, 290, 240, 1.3); arcs(c, 290, 270, t, .9, 2.25, 330, '#59c8ff', 4); [[240, 500], [300, 520], [340, 490]].forEach(function (p) { c.fillStyle = '#cfe8ff'; c.beginPath(); c.ellipse(p[0], p[1], 24, 12, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(p[0] + 22, p[1]); c.lineTo(p[0] + 40, p[1] - 12); c.lineTo(p[0] + 40, p[1] + 12); c.closePath(); c.fill(); });
     c.fillStyle = '#05070c'; rr(c, 600, 250, 470, 420, 18); c.fill(); c.save(); c.translate(835, 290); c.fillStyle = '#1b2b3f'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 350, .95, 2.19); c.closePath(); c.fill(); c.fillStyle = 'rgba(215,230,245,.8)'; c.beginPath(); c.arc(30, 190, 46, 0, TAU); c.fill(); c.beginPath(); c.ellipse(-40, 250, 72, 46, -.4, 0, TAU); c.fill(); c.restore(); pill(c, '어군 탐지기', 290, 130, '#9fd3ff', 36); pill(c, '몸속 진단 화면', 835, 130, '#ffd60a', 36); return; }
   phone(c, 180, 250); phone(c, 940, 250); arcs(c, 180, 250, t, -.5, .5, 660, '#7cf29a', 6); pill(c, '휴대 전화: 전파', 560, 130, '#7cf29a', 34);
-  [180, 940].forEach(function (x) { dot(c, x, 540, 52, '#e0b48c'); c.fillStyle = '#4f6d9a'; rr(c, x - 70, 598, 140, 90, 30); c.fill(); }); arcs(c, 240, 540, t, -.6, .6, 620, '#59c8ff', 6); pill(c, '말: 소리', 560, 450, '#59c8ff', 34);
+  /* 말하는 두 학생(2026-12-29 AI 일러스트 상반신): 왼쪽 A=오른쪽을 봄 321×520·입 (150,152) · 오른쪽 B=왼쪽을 봄 386×520·입 (205,175). 입을 살짝 벌리고 서로 마주 보며 말해요 */
+  var hs = 300 / 520;
+  if (SPEAK_A.complete && SPEAK_A.naturalWidth) c.drawImage(SPEAK_A, 180 - 150 * hs, 400, 321 * hs, 300); else { dot(c, 180, 540, 52, '#e0b48c'); c.fillStyle = '#4f6d9a'; rr(c, 110, 598, 140, 90, 30); c.fill(); }
+  if (SPEAK_B.complete && SPEAK_B.naturalWidth) c.drawImage(SPEAK_B, 940 - 205 * hs, 400, 386 * hs, 300); else { dot(c, 940, 540, 52, '#e0b48c'); c.fillStyle = '#7a4f6d'; rr(c, 870, 598, 140, 90, 30); c.fill(); }
+  arcs(c, 180, 400 + 152 * hs, t, -.6, .6, 620, '#59c8ff', 6); arcs(c, 940, 400 + 175 * hs, t, Math.PI - .6, Math.PI + .6, 620, '#59c8ff', 6); pill(c, '말: 소리', 560, 450, '#59c8ff', 34);
 });
 COVER = function (c, W, H, t) {
   bg(c, W, H, '#0d2b45', '#04121f'); c.fillStyle = '#0f3f63'; c.fillRect(0, 300, W, H - 300); seg(c, 0, 300, W, 300, '#9fd3ff', 4);

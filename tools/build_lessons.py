@@ -750,6 +750,8 @@ if __name__ == '__main__':
         assert not missing, (L['n'], missing)
         import cover_tags
         html = cover_tags.add(html, V)
+        import force_fix
+        html = force_fix.apply(html, L['n'])
         open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
         open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))
         print('%d차시 %s: 장면 %d개, 학생 활동 %s, %dKB' % (L['n'], L['name'], len(scenes), ', '.join(pushes), len(html) // 1024))

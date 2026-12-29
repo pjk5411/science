@@ -12,22 +12,23 @@ function hotBox(g,x,yb,w,h,T){g.b=[x,yb-h,x+w,yb];if(!g.ini){g.ini=1;g.pb=g.b.sl
     s+=TX(540,260,T.toFixed(0)+' °C',tcol(T),40,'middle',700);$('#cvSvg').innerHTML=s})})();
 
 /* 1. 스포이트 : 손으로 감싸면 안의 공기가 데워져 부피가 늘고 잉크가 밀려 올라감 */
-(function(){var hx=700,hy=230,T=20,dr=null,sv=$('#drSvg');
+(function(){var hx=770,hy=230,T=20,dr=null,sv=$('#drSvg');
   dragSvg(sv,{down:function(p){if(Math.hypot(p.x-hx,p.y-(hy+10))<110){dr={x:p.x-hx,y:p.y-hy};return true}return false},move:function(p){hx=cl(p.x-dr.x,90,790);hy=cl(p.y-dr.y,110,470)},up:function(){dr=null}});
-  $('#drReset').addEventListener('click',function(){hx=700;hy=230;T=20});
+  $('#drReset').addEventListener('click',function(){hx=770;hy=230;T=20});
   animScene('sc-dropper',function(ms){var t=ms/1000;var h=Math.hypot(hx-500,hy-470)<150?1:0;T+=((h?34:20)-T)*.01;var k=(T+273)/293,s='';
-    var HB='<g transform="translate('+hx+' '+hy+')">'+handPart(false)+'</g>',HF='<g transform="translate('+hx+' '+hy+')">'+handPart(true)+'</g>';
+    /* 손은 고퀄 손 일러스트(hand-cup.png)로 : 스포이트·고무 부분 뒤에 두어 감싸 쥔 모습 */
+    var HIMG='<image href="../../assets/img/hand-cup.png" x="'+(hx-215)+'" y="'+(hy-250)+'" width="447" height="480" preserveAspectRatio="none"/>';
     /* 거꾸로 세운 스포이트 : 위가 유리관 입구, 아래가 고무 부분 */
     var x=500,top=60,bulbY=470,gl=24,air0=150,air=air0*((k-1)*7+1),ink=60;
-    s+='<rect x="'+(x-gl/2)+'" y="'+top+'" width="'+gl+'" height="'+(bulbY-top-60)+'" rx="8" fill="rgba(255,255,255,.08)" stroke="#d1d1d6" stroke-width="4"/>';
-    s+=HB+'<ellipse cx="'+x+'" cy="'+bulbY+'" rx="70" ry="90" fill="#FF6A3D"/>';
+    s+=HIMG+'<rect x="'+(x-gl/2)+'" y="'+top+'" width="'+gl+'" height="'+(bulbY-top-60)+'" rx="8" fill="rgba(255,255,255,.08)" stroke="#d1d1d6" stroke-width="4"/>';
+    s+='<ellipse cx="'+x+'" cy="'+bulbY+'" rx="70" ry="90" fill="#FF6A3D"/>';
     var inkTop=bulbY-60-air-ink;s+='<rect x="'+(x-gl/2+3)+'" y="'+inkTop+'" width="'+(gl-6)+'" height="'+ink+'" fill="#5E5CE6"/>';
     s+=(function(){var cyA=bulbY-60-air/2,hw=gl/2-2,hh=air/2,S=sg('drP',{n:5,r:4.5,v:1.6,rel:.06,fs:.5,box:[-hw,-hh,hw,hh],f:function(x,y){return -50}});S.f=function(x,y){return Math.max(Math.abs(x)-hw,Math.abs(y)-hh)};S.v=1.4+2.0*(T-20)/14+.8;S.p.forEach(function(q){q.y=cl(q.y,-hh,hh)});S.step();return '<g transform="translate('+x+' '+cyA+')">'+S.svg(tcol(T))+'</g>'})();
-    s+=HF+(h?'':TX(940,60,'손을 끌어서 스포이트에 감싸 보세요','#a1a1a6',22,'end'));
+    s+=(h?'':TX(500,34,'손을 끌어서 스포이트에 감싸 보세요','#a1a1a6',22,'middle'));
     if(T>22)s+=AR(x+60,inkTop+ink/2,x+60,inkTop-40,'#FFD60A',6);
     s+=TX(x+90,inkTop+ink/2,'잉크','#a29bfe',28,'start');
-    s+=TX(x-90,bulbY-60-air/2,'공기','#a1a1a6',26,'end')+TX(40,560,'스포이트 속 공기 '+T.toFixed(0)+' °C',T>22?'#FF6A3D':'#a1a1a6',30,'start');
-    $('#drSvg').innerHTML=s},function(){hx=700;hy=230;T=20});
+    s+=TX(x-90,bulbY-60-air/2,'공기','#a1a1a6',26,'end')+TX(30,592,'스포이트 속 공기 '+T.toFixed(0)+' °C',T>22?'#FF6A3D':'#a1a1a6',30,'start');
+    $('#drSvg').innerHTML=s},function(){hx=770;hy=230;T=20});
 })();
 
 /* 1. 샤를 법칙 그래프 : 실선은 측정, 점선은 0 °C까지 이어 본 선 */

@@ -318,5 +318,7 @@ out = out.replace('/* ---------- 시작', MS_JS + '\n/* ---------- 시작', 1)
 out = illust_patch.apply(solo_patch.apply(out))
 import cover_tags
 out = cover_tags.add(out, V)
+import force_fix
+out = force_fix.apply(out, 1)
 open(OUT, 'w', encoding='utf-8').write(out)
 print('장면', len(scenes), '개 ·', round(len(out) / 1024), 'KB')

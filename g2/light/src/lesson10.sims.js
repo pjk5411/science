@@ -58,11 +58,19 @@ concept('sc-c1', '#c1Cv', function (c, W, H, st, t, ok) {
   if (s === 2) { wv(c, 100, 1020, 250, 90, 2, 'fork', t * .4, '#59c8ff'); wv(c, 100, 1020, 530, 90, 5, 'fork', t, '#7cf29a'); lab2(c, '낮은 소리', 190, 120, '#59c8ff'); lab2(c, '높은 소리', 190, 700, '#7cf29a'); lab2(c, ok(2) ? '진동수가 달라요' : '되풀이 횟수가 달라요', 790, 700, '#ffd60a'); return; }
   bars(c, 150, 420, t); [0, 1, 2, 3, 4].forEach(function (i) { var h = 300 - i * 45; c.fillStyle = '#c79a6b'; rr(c, 640 + i * 75, 250, 56, h, 10); c.fill(); }); lab2(c, '실로폰 막대', 330, 640, '#cfe0ff'); lab2(c, '팬 플루트 관', 820, 640, '#cfe0ff');
 });
+var SPEAK_A = new Image(); SPEAK_A.src = '../../assets/img/student-speak-a.png';
+var SPEAK_B = new Image(); SPEAK_B.src = '../../assets/img/student-speak-b.png';
 concept('sc-c2', '#c2Cv', function (c, W, H, st, t, ok) {
   var s = Math.max(1, st); bg(c, W, H);
   if (s <= 2) { [[260, 440, '낮은 소리', '#59c8ff'], [540, 220, '높은 소리', '#7cf29a']].forEach(function (v) { wv(c, 80, 1040, v[0], 80, 960 / v[1], 'fork', 0, v[3]); var a = 80 + v[1] / 4, b = a + v[1], y = v[0] - 104; seg(c, a, y, b, y, '#fff', 5); seg(c, a, y - 12, a, y + 12, '#fff', 5); seg(c, b, y - 12, b, y + 12, '#fff', 5); pill(c, v[2], 940, v[0] - 100, v[3], 30); }); pill(c, s === 2 && ok(3) ? '파장이 짧아요' : '마루 사이 거리', 560, 710, '#ffd60a', 36); return; }
   if (s === 3) { wv(c, 250, 1040, 260, 90, 3, 'rec', t * .3, '#7cf29a'); wv(c, 250, 1040, 510, 90, 3, 'vio', t * .3, '#ffd60a'); pill(c, '리코더', 140, 270, '#cfe0ff', 32); pill(c, '바이올린', 140, 520, '#cfe0ff', 32); pill(c, ok(4) ? '파형이 달라요' : '생긴 모양이 달라요', 560, 690, '#ffd60a', 36); return; }
-  [['rec', 250, '#59c8ff'], ['vio', 540, '#ff8a75']].forEach(function (v, i) { dot(c, 140, v[1] - 20, 50, '#e0b48c'); c.fillStyle = i ? '#7a4f6d' : '#4f6d9a'; rr(c, 74, v[1] + 34, 132, 90, 30); c.fill(); wv(c, 280, 1040, v[1], 80, 3.5, v[0], t * .4, v[2]); }); pill(c, '목소리마다 다른 모양', 620, 110, '#ffd60a', 34);
+  /* 말하는 두 학생(2026-12-29 AI 일러스트 상반신): 위 A=오른쪽을 봄 321×520·입 (150,152) · 아래 B=왼쪽을 봄 386×520·입 (205,175). 서로 마주 보며 저마다 다른 목소리 모양을 내요 */
+  var hs = 250 / 520;
+  if (SPEAK_A.complete && SPEAK_A.naturalWidth) c.drawImage(SPEAK_A, 140 - 150 * hs, 250 - 152 * hs, 321 * hs, 250); else { dot(c, 140, 250, 50, '#e0b48c'); c.fillStyle = '#4f6d9a'; rr(c, 74, 284, 132, 90, 30); c.fill(); }
+  wv(c, 250, 1040, 250, 80, 3.5, 'rec', t * .4, '#59c8ff');
+  if (SPEAK_B.complete && SPEAK_B.naturalWidth) c.drawImage(SPEAK_B, 965 - 205 * hs, 540 - 175 * hs, 386 * hs, 250); else { dot(c, 965, 540, 50, '#e0b48c'); c.fillStyle = '#7a4f6d'; rr(c, 899, 574, 132, 90, 30); c.fill(); }
+  wv(c, 90, 930, 540, 80, 3.5, 'vio', t * .4, '#ff8a75');
+  pill(c, '목소리마다 다른 모양', 620, 110, '#ffd60a', 34);
 });
 COVER = function (c, W, H, t) {
   bg(c, W, H, '#0d1f33', '#05100c');
