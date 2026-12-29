@@ -1324,6 +1324,9 @@ var MTN10_IMG=new Image();MTN10_IMG.src='../../assets/img/mountain.png';
 var SNACK10_IMG=new Image();SNACK10_IMG.src='../../assets/img/snack-bag.png';
 var STORE10_IMG=new Image();STORE10_IMG.src='../../assets/img/store.png';
 var LOWC='#ffb340',HIC='#64d2ff',WARM='#ff9f0a';
+/* 공기 기둥 입자 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 대신 고른 랜덤 분포 */
+var rng10=(function(){var s=1017;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}})();
+var AIR10=(function(){var a=[];for(var i=0;i<240;i++)a.push([rng10(),rng10(),rng10()*6.283]);return a})();
 /* 그림 장면 공통: 장면에 들어오면 움직이고, 단계(st)에 따라 더 그림 */
 function scene(id,cvId,draw){var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   function lp(ts){if(!t0)t0=ts;draw(c,W,H,(ts-t0)/1000,st);rf=requestAnimationFrame(lp)}
@@ -1385,7 +1388,7 @@ scene('sc-height','#heightCv',function(c,W,H,t,st){
   sky(c,W,H,'#060c1a','#2a5f93');
   /* 왼쪽: 공기 기둥(위로 갈수록 듬성) */
   var GY=680;c.fillStyle='#4d6b3a';c.fillRect(0,GY,W,80);
-  for(var i=0;i<240;i++){var u=Math.pow((i*0.6180339)%1,1),y=GY-8-(-Math.log(1-u*.94))*170,x=40+((i*97.13)%1)*360+Math.sin(t+i)*3;if(y>40)dot(c,x,y,4.5,'rgba(160,210,255,.7)')}
+  for(var i=0;i<240;i++){var ap=AIR10[i],u=ap[0],y=GY-8-(-Math.log(1-u*.94))*170,x=40+ap[1]*360+Math.sin(t+ap[2])*3;if(y>40)dot(c,x,y,4.5,'rgba(160,210,255,.7)')}
   label(c,'공기',220,30+30,'rgba(255,255,255,.8)',22,'center',800);
   /* 오른쪽: 높이-기압 그래프 */
   var GX0=560,GX1=1060,GT=70,GB=620;function gx(p){return GX0+(GX1-GX0)*p/1100}function gy(h){return GB-(GB-GT)*h/9000}
@@ -1476,10 +1479,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="weather-games.js?v=20261231z1"></script>
-<script src="../../coverfx.js?v=20261231z1"></script>
+<script src="weather-games.js?v=20261229wx1"></script>
+<script src="../../coverfx.js?v=20261229wx1"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261231z1"></script>
+<script type="module" src="../../live-tv.js?v=20261229wx1"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>

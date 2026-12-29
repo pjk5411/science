@@ -33,6 +33,9 @@ function nAir(z) { return Math.round(36 * Math.pow(Math.exp(-z / 7.2), 0.3)); }
 var BOUND = [11, 50, 80], NAMES = ['대류권', '성층권', '중간권', '열권'];
 var LCOL = ['rgba(90,170,255,.20)', 'rgba(191,90,242,.18)', 'rgba(255,159,67,.16)', 'rgba(255,69,58,.16)'];
 function fmtT(v) { var r = Math.round(v); return (r < 0 ? '−' + (-r) : String(r)) + ' ℃'; }
+/* 시드 고정 난수(mulberry32) · 공기 입자 자리: 격자점(j*.618, j*.382) 대각선 줄 대신 고른 랜덤 분포 */
+function rng32(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+var PAIR1 = (function () { var r = rng32(1116), a = []; for (var i = 0; i < 36; i++) a.push([r(), r()]); return a; })();
 
 /* ============================================================
    1. 풍선과 관측 로켓으로 기온 재기
@@ -163,7 +166,7 @@ function createProbe() {
       rr(c, 524, 520, 118, 166, 12, 'rgba(10,14,22,.88)'); txt(c, '지금 높이의 공기', 583, 540, '#c8d2dc', 15, 'center', 700); txt(c, '(입자 수 과장)', 583, 560, 'rgba(255,255,255,.6)', 13, 'center', 600);
       rr(c, 532, 570, 102, 108, 8, '#10213a');
       var n = nAir(S.z);
-      for (var j = 0; j < n; j++) { var a = (j * 0.618034) % 1, b = (j * 0.38197 + .13) % 1; dot(c, 542 + a * 82 + Math.sin(t * 3 + j) * 4, 580 + b * 88 + Math.cos(t * 2.6 + j * 1.7) * 4, 5, '#8fd3ff'); }
+      for (var j = 0; j < n; j++) { var a = PAIR1[j][0], b = PAIR1[j][1]; dot(c, 542 + a * 82 + Math.sin(t * 3 + j) * 4, 580 + b * 88 + Math.cos(t * 2.6 + j * 1.7) * 4, 5, '#8fd3ff'); }
       if (n === 0) txt(c, '거의 없음', 583, 630, '#8fd3ff', 18, 'center', 700);
     }
     /* 풍선 · 로켓 */

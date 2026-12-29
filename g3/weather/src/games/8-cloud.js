@@ -50,7 +50,9 @@ const CLD = { gate: true, id: 'cloud', n: 8, title: '구름 생길까?', link: '
   /* 구름 덩이 */
   puff(x, y, r, a) { const g = cx.createRadialGradient(x - r * .25, y - r * .3, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.7, 'rgba(232,237,244,' + a * .9 + ')'); g.addColorStop(1, 'rgba(225,230,238,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); },
   cloud(x, yb, s, a, k) { if (a < .02) return; k = k || 1; const w = (520 - 380 * s) * k, ht = (20 + 210 * s) * k;
-    for (let i = 0; i < 26; i++) { const u = ((i * 0.618) % 1) * 2 - 1, v = ((i * 0.381) % 1), dome = 1 - u * u * (.25 + .75 * s); this.puff(x + u * w / 2, yb - 10 * k - v * ht * dome, (18 + 30 * s) * k * (.75 + .4 * ((i * .27) % 1)), a); } },
+    /* 구름 덩이 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 대신 돔 모양 안에 고른 랜덤 분포 */
+    const rnd = seedRnd(7717 + Math.round(s * 1000) + Math.round(k * 100));
+    for (let i = 0; i < 26; i++) { const u = rnd() * 2 - 1, v = rnd(), rr = rnd(), dome = 1 - u * u * (.25 + .75 * s); this.puff(x + u * w / 2, yb - 10 * k - v * ht * dome, (18 + 30 * s) * k * (.75 + .4 * rr), a); } },
   sky(x0, w) { const g = cx.createLinearGradient(0, 100, 0, this.GY); g.addColorStop(0, '#0d2340'); g.addColorStop(1, '#3a78ad'); cx.fillStyle = g; cx.beginPath(); cx.roundRect(x0, 100, w, 470, 20); cx.fill();
     cx.fillStyle = '#5b7a40'; cx.beginPath(); cx.roundRect(x0, this.GY, w, 30, [0, 0, 20, 20]); cx.fill(); },
   parcel(x, y, r, col) { cx.fillStyle = 'rgba(255,179,64,.2)'; cx.strokeStyle = col || '#ffb340'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); cx.stroke(); cx.setLineDash([]); },

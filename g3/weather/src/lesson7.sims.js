@@ -156,23 +156,58 @@ COVER=function(c,W,H,t){
   coldCup(c,1420,700,1.75,Math.min(120,Math.floor(t*4)),t);
 };
 
-/* 정리 카드 */
-function endCurve(c,w,h){var G=G7(46,w-20,h-34,24,40,80);c.save();var f=c.font;var P=WX7.curvePlot(c,G,{px:14,w:4});c.restore();return {G:G,P:P}}
+/* 정리 카드 (3장 모두 부드러운 루프 모션그래픽) */
+function endCurve(c,w,h){var G=G7(44,w-18,h-54,44,40,80);var P=WX7.curvePlot(c,G,{px:14,w:4});return {G:G,P:P}}
 END=[
-  /* ① 기온이 높을수록 포화 수증기압이 큼 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),P=o.P,T=40*((t*.12)%1);dot(c,P.gx(T),P.gy(WX7.es(T)),8,'#ffd60a');
-    label(c,'기온 ↑ → 포화 수증기압 ↑',w-16,o.G.y1+30,'#ffd60a',19,'right',900)},
-  /* ② 이슬점은 수증기량(수증기압)으로 정해짐 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),P=o.P,e=WX7.es(20);
-    [[34,'#ff9f0a'],[27,'#d9a5ff']].forEach(function(q){c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.moveTo(P.gx(q[0]),P.gy(e));c.lineTo(P.gx(20),P.gy(e));c.stroke();c.setLineDash([]);dot(c,P.gx(q[0]),P.gy(e),8,q[1])});
-    diamond(c,P.gx(20),P.gy(e),'#ffd60a');label(c,'수증기압 같음 → 이슬점 같음',w-16,o.G.y1+30,'#ffd60a',19,'right',900)},
-  /* ③ 상대 습도는 수증기량과 기온 둘 다로 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var X0=40,X1=w-40,Y0=h-40,Y1=40;
+  /* ① 포화 수증기압: 노란 점이 곡선을 따라 오르내리며 포화값 변화를 보여 줌 (4.8초 루프) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),G=o.G,P=o.P,es=WX7.es;
+    var T=4.8,u=(t%T)/T,k=u<.5?u/.5:(1-u)/.5,Tc=5+33*sm(k),x=P.gx(Tc),y=P.gy(es(Tc));
+    c.strokeStyle='rgba(255,255,255,.4)';c.setLineDash([5,5]);c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,G.y0);c.stroke();c.setLineDash([]);
+    var gl=c.createRadialGradient(x,y,2,x,y,20);gl.addColorStop(0,'rgba(255,214,10,.5)');gl.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,20,0,6.2832);c.fill();
+    dot(c,x,y,8,'#ffd60a');
+    var v=Math.round(es(Tc))+' hPa';c.font='800 16px Pretendard Variable, system-ui';c.textAlign='left';c.textBaseline='alphabetic';var tw=c.measureText(v).width;
+    var tx=(x<w*.55)?Math.min(w-18-tw,x+14):Math.max(G.x0+8,x-14-tw),ty=Math.max(G.y1+20,y-16);
+    c.lineWidth=5;c.strokeStyle='rgba(12,24,36,.92)';c.strokeText(v,tx,ty);c.fillStyle='#ffd60a';c.fillText(v,tx,ty);
+    label(c,'기온 ↑ → 포화 수증기압 ↑',60,68,'#ffd60a',17,'left',900)},
+  /* ② 이슬점: 공기 점이 오른쪽 → 왼쪽으로 식으며 곡선에 닿을 때 파란 글로우·물방울 펄스 (5.4초 루프) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var o=endCurve(c,w,h),G=o.G,P=o.P,e=WX7.es(20),x0=P.gx(20),y0=P.gy(e);
+    c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);c.lineTo(P.gx(36),y0);c.stroke();c.setLineDash([]);
+    var T=5.4,u=(t%T)/T,sl=sm(Math.min(1,u/.55)),p=u<.55?0:(u-.55)/.45;
+    if(p>0){var gR=24+18*p,gA=(1-p)*.75,gl=c.createRadialGradient(x0,y0,2,x0,y0,28);gl.addColorStop(0,'rgba(100,210,255,'+(.75*(1-p*.55)).toFixed(3)+')');gl.addColorStop(1,'rgba(100,210,255,0)');c.fillStyle=gl;c.beginPath();c.arc(x0,y0,28,0,6.2832);c.fill();
+      c.strokeStyle='rgba(100,210,255,'+gA.toFixed(3)+')';c.lineWidth=3;c.beginPath();c.arc(x0,y0,gR,0,6.2832);c.stroke();
+      var dr=6.05*(.4+.6*sm(Math.min(1,p/.25)))*(1+.08*Math.sin(t*7));
+      c.fillStyle='#64d2ff';c.beginPath();c.arc(x0,y0-26,dr,0,6.2832);c.fill();c.beginPath();c.moveTo(x0-dr*.82,y0-28);c.lineTo(x0,y0-26-dr*1.75);c.lineTo(x0+dr*.82,y0-28);c.closePath();c.fill();
+      c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x0-dr*.3,y0-26-dr*.3,dr*.28,0,6.2832);c.fill();}
+    var a=(u<.9?1:(1-u)/.1)*Math.min(1,u/.06);c.globalAlpha=a;
+    dot(c,P.gx(36-16*sl),y0,8,'#ff9f0a');dot(c,P.gx(28-8*sl),y0,8,'#d9a5ff');c.globalAlpha=1;
+    diamond(c,x0,y0,p>0?'#64d2ff':'#ffd60a');
+    label(c,'이슬점',x0,y0-46,'#ffd60a',18,'center',800);
+    label(c,'수증기압 같음 → 이슬점 같음',60,68,'#ffd60a',17,'left',900)},
+  /* ③ 상대 습도: 하루 시간축 마커가 움직이며 기온 ↔ 상대 습도 반비례 강조 (8.4초 루프) */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var X0=40,X1=w-36,Y0=h-42,Y1=46;
     c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(X0,Y1);c.lineTo(X0,Y0);c.lineTo(X1,Y0);c.stroke();
-    function ln(fn,col,dash){c.save();c.strokeStyle=col;c.lineWidth=4;if(dash)c.setLineDash(dash);c.beginPath();for(var hh=0;hh<=24;hh+=.25){var x=X0+(X1-X0)*hh/24,y=fn(hh);if(hh)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke();c.restore()}
-    ln(function(hh){return Y0-(Y0-Y1)*WX7.dayT(hh,false)/30},'#ffb067');ln(function(hh){return Y0-(Y0-Y1)*WX7.rh(WX7.dayT(hh,false),12)/100},'#64aaff',[12,7]);
-    label(c,'기온',X1,Y0-(Y0-Y1)*WX7.dayT(24,false)/30-10,'#ffb067',17,'right',800);label(c,'상대 습도',X1,Y0-(Y0-Y1)*WX7.rh(WX7.dayT(24,false),12)/100-10,'#64aaff',17,'right',800);
-    label(c,'수증기량 그대로, 기온 ↑ → 습도 ↓',w/2,26,'#ffd60a',18,'center',900);label(c,'하루(예시)',X1,Y0+26,'#c8d2dc',15,'right',600)}
+    function tx(hh){return X0+(X1-X0)*hh/24}
+    function yT(T){return Y0-(Y0-Y1)*Math.max(0,Math.min(1,T/30))}
+    function yR(r){return Y0-(Y0-Y1)*Math.max(0,Math.min(1,r/100))}
+    function rrH(hh){return WX7.rh(WX7.dayT(hh,false),12)}
+    function ln(fn,col,dash){c.save();c.strokeStyle=col;c.lineWidth=4;if(dash)c.setLineDash(dash);c.beginPath();for(var hh=0;hh<=24;hh+=.25){var x=tx(hh),y=fn(hh);if(hh)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke();c.restore()}
+    ln(function(hh){return yT(WX7.dayT(hh,false))},'#ffb067');
+    ln(function(hh){return yR(rrH(hh))},'#64aaff',[12,7]);
+    /* 시간축 마커: 0시 → 24시 */
+    var P=8.4,u=(t%P)/P,hh=u*24,x=tx(hh),Tm=WX7.dayT(hh,false),Rm=rrH(hh),yt=yT(Tm),yr=yR(Rm);
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.moveTo(x,Y1-4);c.lineTo(x,Y0);c.stroke();c.setLineDash([]);
+    dot(c,x,yt,8,'#ffb067');dot(c,x,yr,8,'#64aaff');
+    /* 반비례: 기온이 오르는 낮(6~15시)엔 기온 ↑·습도 ↓, 밤에는 그 반대 */
+    var rising=hh>=6&&hh<=15,ax=Math.min(X1-4,Math.max(X0+4,x+(rising?18:-18)));
+    arrow(c,ax,yt+(rising?16:-16),ax,yt+(rising?4:-4),'#ffb067',3);
+    arrow(c,ax,yr+(rising?-16:16),ax,yr+(rising?-4:4),'#64aaff',3);
+    /* 라벨은 서로 떨어진 자리에: 기온은 한낮 꼭대기 위, 상대 습도는 새벽 꼭대기 아래 */
+    function lbl(s,lx,ly,col,px){c.font='800 '+px+'px Pretendard Variable, system-ui';c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=5;c.strokeStyle='rgba(12,24,36,.9)';c.strokeText(s,lx,ly);c.fillStyle=col;c.fillText(s,lx,ly)}
+    lbl('기온',tx(15)+2,yT(WX7.dayT(15,false))-19,'#ffb067',17);
+    lbl('상대 습도',tx(6),yR(rrH(6))+38,'#64aaff',17);
+    label(c,'수증기량 그대로, 기온 ↑ → 습도 ↓',w/2,28,'#ffd60a',17,'center',900);
+    label(c,'지금 '+Math.floor(hh)+'시',X0,Y0+28,'#e5e5ea',15,'left',700);
+    label(c,'하루(예시)',X1,Y0+28,'#c8d2dc',15,'right',600)}
 ];
 }catch(e){console.error(e)}
 runScenes();

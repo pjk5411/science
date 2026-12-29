@@ -37,7 +37,8 @@ try{
 var DRP=WX9.drop,FLK=WX9.flake;
 var CLOUD9S_IMG=new Image();CLOUD9S_IMG.src='../../assets/img/cloud.png';
 function cloudG(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y+h*.3,w,h*.7,h*.3);c.fill();var n=Math.max(3,Math.round(w/130));for(var i=0;i<n;i++){c.beginPath();c.arc(x+w*(i+.5)/n,y+h*.35,h*(.32+.08*(i%2)),0,6.283);c.fill()}}
-function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.7)';c.lineWidth=3;c.lineCap='round';for(var i=0;i<n;i++){var a=(i*.618)%1,b=(i*.377)%1,x=x0+a*(x1-x0),y=y0+((b+t*.9)%1)*(y1-y0);c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+26);c.stroke()}}
+/* 빗줄기: 시드 고정 난수(mulberry32)로 자리를 한 번만 정해 고른 분포 (i*.618, i*.377 격자점 대각선 띠 제거) */
+function rainLines(c,x0,x1,y0,y1,t,n,col){c.strokeStyle=col||'rgba(180,215,255,.7)';c.lineWidth=3;c.lineCap='round';var r=seedRnd(9151),a=[];for(var i=0;i<n;i++)a.push([r(),r()]);for(i=0;i<n;i++){var x=x0+a[i][0]*(x1-x0),y=y0+a[i][1]*(y1-y0);c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+26);c.stroke()}}
 /* ---- 2026-12-29: 구름 모양 통일(cloud.png) · 빗줄기 고른 랜덤 분포 ----
    (i*.618, i*.377) 격자점을 쓰면 점들이 대각선 띠로 줄을 서므로, 시드 고정 난수로 자리를 한 번만 정해 둔다. */
 function seedRnd(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
@@ -130,7 +131,7 @@ var RAIN_INTRO=makeRain(4102,52,20,900,250);
 (function(){
   var cv=$('#modelCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H);
   c.fillStyle='#f3efe6';c.fillRect(0,0,W,H);rr(c,30,30,W-60,H-60,18,'#fffdf7');
-  function cotton(x,y,w,h){for(var i=0;i<40;i++){var a=(i*.618)%1,b=(i*.377)%1;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x+a*w,y+b*h,22+((i*5)%14),0,6.283);c.fill();c.strokeStyle='rgba(180,180,190,.35)';c.lineWidth=1.5;c.stroke()}}
+  function cotton(x,y,w,h){var r=seedRnd(x+y),cols=6,rows=6,dx=w/cols,dy=h/rows;for(var i=0;i<cols*rows;i++){var cx=x+(i%cols+.5+(r()-.5)*.85)*dx,cy=y+(Math.floor(i/cols)+.5+(r()-.5)*.85)*dy,rad=26+r()*12;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(cx,cy,rad,0,6.283);c.fill();c.strokeStyle='rgba(180,180,190,.35)';c.lineWidth=1.5;c.stroke()}}
   cotton(90,80,400,360);cotton(620,80,400,360);
   label(c,'따뜻한 구름',290,500,'#c25a1a',28,'center',800);label(c,'차가운 구름',820,500,'#1a5fa8',28,'center',800);
   [[160,180],[300,260],[400,160],[220,340],[360,380]].forEach(function(d,i){dot(c,d[0],d[1],8+(i%3)*4,'#4aa3f0')});arrow(c,240,170,290,240,'#c25a1a',5);

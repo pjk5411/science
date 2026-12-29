@@ -87,6 +87,9 @@ function wxBalloon(c,x,y,r){c.fillStyle='rgba(245,245,250,.92)';c.beginPath();c.
   var cv=$('#whyCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
   /* 높이(km) → 화면 y : 권역마다 칸 높이를 비슷하게(비율 아님) */
   var ZB=[0,11,50,80,120],YB=[720,560,390,230,40];
+  /* 같은 부피 속 공기 입자 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 없이 고른 랜덤 분포 */
+  function rng32(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+  var AIRW=(function(){var r=rng32(1141),a=[];for(var i=0;i<42;i++)a.push([r(),r()]);return a})();
   function Y(z){for(var i=0;i<4;i++)if(z<=ZB[i+1]||i===3){var u=(Math.min(z,120)-ZB[i])/(ZB[i+1]-ZB[i]);return YB[i]+(YB[i+1]-YB[i])*u}}
   function X(T){return 900+1.75*T}
   var NAMES=['대류권','성층권','중간권','열권'],COL=['rgba(90,170,255,.22)','rgba(191,90,242,.20)','rgba(255,159,67,.18)','rgba(255,69,58,.18)'],TC=['#64d2ff','#d9a5ff','#ffb067','#ff8a80'];
@@ -168,7 +171,7 @@ function wxBalloon(c,x,y,r){c.fillStyle='rgba(245,245,250,.92)';c.beginPath();c.
       label(c,'같은 부피 속 공기 입자 (수는 과장)',565,66,'#c8d2dc',17,'center',800);
       var bx=[440,575],bw=120,byy=82;
       for(k=0;k<2;k++){rr(c,bx[k],byy,bw,bw,10,'rgba(0,0,0,.35)');c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.beginPath();c.roundRect(bx[k],byy,bw,bw,10);c.stroke()}
-      for(k=0;k<42;k++){var ax0=bx[0]+10+((k*37.3)%1)*100,ay0=byy+10+((k*.618*7)%1)*100;dot(c,ax0+4*Math.sin(t*5+k*1.3)+3*Math.sin(t*8.3+k),ay0+4*Math.cos(t*4.7+k*2.1)+3*Math.sin(t*7.1+k*.7),4,'#8fd0ff')}
+      for(k=0;k<42;k++){var ap=AIRW[k],ax0=bx[0]+12+ap[0]*92,ay0=byy+12+ap[1]*92;dot(c,ax0+4*Math.sin(t*5+k*1.3)+3*Math.sin(t*8.3+k),ay0+4*Math.cos(t*4.7+k*2.1)+3*Math.sin(t*7.1+k*.7),4,'#8fd0ff')}
       var V=[[73,51],[-61,83],[47,-89]];
       for(k=0;k<3;k++){var w=bw-16,qx=((k*31+V[k][0]*t)%(2*w)+2*w)%(2*w),qy=((k*53+V[k][1]*t)%(2*w)+2*w)%(2*w);dot(c,bx[1]+8+(qx<w?qx:2*w-qx),byy+8+(qy<w?qy:2*w-qy),4.5,'#ffb0a8')}
       label(c,'대류권',bx[0]+bw/2,222,'#8fd0ff',18,'center',900);label(c,'열권',bx[1]+bw/2,222,'#ffb0a8',18,'center',900);

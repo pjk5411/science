@@ -49,6 +49,8 @@ function arrow(x1, y1, x2, y2, col, w, label) {
 const text = (t, x, y, col, size, al) => { cx.fillStyle = col || '#fff'; cx.font = (size ? '600 ' + size : '600 15') + 'px system-ui'; cx.textAlign = al || 'left'; cx.fillText(t, x, y); };
 let raf = 0; const loop = (f) => { cancelAnimationFrame(raf); let t0 = performance.now(); const step = (t) => { const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (f(dt) !== false) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
 const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+/* 시드 고정 난수(mulberry32): 게임 입자 자리를 격자점(i*.618, i*.377) 대각선 줄 대신 고른 랜덤 분포로 */
+const seedRnd = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const post = (o) => { try { parent.postMessage(o, '*'); } catch (e) {} };
 
 /* 한 판이 끝났을 때: 기록 보내기 · 돌아보기 · 다시 하기 */
@@ -1196,6 +1198,8 @@ const DEW = { gate: true, id: 'dew', n: 7, title: '이슬점 조준', link: '7�
   note: '기록 기준: 60초 동안 얻은 점수예요. 첫 번에 맞히면 3점, 다시 해서 맞히면 2점, 조금 지나치면 1점이에요.',
   better: 'high', fmt: (v) => v + '점', ph: '예) 수증기압 17 hPa을 곡선에서 따라가 보니 15 ℃여서 컵을 15 ℃까지만 식혔어요.',
   pracDone: false,
+  /* 가습 판 수증기 입자 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 대신 고른 랜덤 분포 */
+  vp: (() => { const r = seedRnd(7141), a = []; for (let i = 0; i < 110; i++) a.push([r(), r(), r() * 6.283]); return a; })(),
   ui() { return ''; },
   init() { this.prac = !this.pracDone; this.left = this.prac ? 30 : 60; this.sc = 0; this.k = 0; this.hits = 0; this.t = 0; this.hold = false; this.ht = 0; this.newCh(); msg(this.prac ? '연습 판이에요. 기록은 남지 않아요.' : '본 게임! 60초 동안 점수를 모아요.');
     let last = performance.now();
@@ -1302,7 +1306,7 @@ const DEW = { gate: true, id: 'dew', n: 7, title: '이슬점 조준', link: '7�
   drawRoom(show) {
     const c = this.ch, es = DW_ES(c.T);
     cx.fillStyle = 'rgba(255,255,255,.05)'; cx.beginPath(); cx.roundRect(20, 166, 330, 312, 16); cx.fill();
-    const n = Math.round(this.e * 2.2); for (let i = 0; i < Math.min(110, n); i++) { const a = (i * .618 + this.t * .03 * (1 + i % 3)) % 1, b2 = (i * .377 + .02 * Math.sin(this.t + i) + 1) % 1; cx.fillStyle = '#9fe7ff'; cx.beginPath(); cx.arc(36 + a * 298, 182 + b2 * 220, 4, 0, 6.2832); cx.fill(); }
+    const n = Math.min(110, Math.round(this.e * 2.2)); for (let i = 0; i < n; i++) { const p = this.vp[i], a = p[0], b2 = p[1], ph = p[2]; cx.fillStyle = '#9fe7ff'; cx.beginPath(); cx.arc(36 + a * 298 + Math.cos(this.t * 1.1 + ph) * 5, 182 + b2 * 220 + Math.sin(this.t * .9 + ph * 1.6) * 5, 4, 0, 6.2832); cx.fill(); }
     cx.fillStyle = '#c9ced6'; cx.beginPath(); cx.roundRect(40, 410, 90, 60, 14); cx.fill(); cx.fillStyle = '#7d8590'; cx.fillRect(74, 398, 22, 14);
     if (this.hold) for (let k = 0; k < 4; k++) { const ph = (this.t * 1.5 + k * .25) % 1; cx.fillStyle = 'rgba(230,245,255,' + (.6 * (1 - ph)) + ')'; cx.beginPath(); cx.arc(85 + Math.sin(k * 2 + this.t) * 8, 392 - ph * 90, 10 + ph * 16, 0, 6.2832); cx.fill(); }
     if (show && this.e >= es - .05) { cx.fillStyle = 'rgba(235,245,255,.45)'; cx.beginPath(); cx.roundRect(20, 166, 330, 312, 16); cx.fill(); }
@@ -1364,7 +1368,9 @@ const CLD = { gate: true, id: 'cloud', n: 8, title: '구름 생길까?', link: '
   /* 구름 덩이 */
   puff(x, y, r, a) { const g = cx.createRadialGradient(x - r * .25, y - r * .3, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.7, 'rgba(232,237,244,' + a * .9 + ')'); g.addColorStop(1, 'rgba(225,230,238,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); },
   cloud(x, yb, s, a, k) { if (a < .02) return; k = k || 1; const w = (520 - 380 * s) * k, ht = (20 + 210 * s) * k;
-    for (let i = 0; i < 26; i++) { const u = ((i * 0.618) % 1) * 2 - 1, v = ((i * 0.381) % 1), dome = 1 - u * u * (.25 + .75 * s); this.puff(x + u * w / 2, yb - 10 * k - v * ht * dome, (18 + 30 * s) * k * (.75 + .4 * ((i * .27) % 1)), a); } },
+    /* 구름 덩이 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 대신 돔 모양 안에 고른 랜덤 분포 */
+    const rnd = seedRnd(7717 + Math.round(s * 1000) + Math.round(k * 100));
+    for (let i = 0; i < 26; i++) { const u = rnd() * 2 - 1, v = rnd(), rr = rnd(), dome = 1 - u * u * (.25 + .75 * s); this.puff(x + u * w / 2, yb - 10 * k - v * ht * dome, (18 + 30 * s) * k * (.75 + .4 * rr), a); } },
   sky(x0, w) { const g = cx.createLinearGradient(0, 100, 0, this.GY); g.addColorStop(0, '#0d2340'); g.addColorStop(1, '#3a78ad'); cx.fillStyle = g; cx.beginPath(); cx.roundRect(x0, 100, w, 470, 20); cx.fill();
     cx.fillStyle = '#5b7a40'; cx.beginPath(); cx.roundRect(x0, this.GY, w, 30, [0, 0, 20, 20]); cx.fill(); },
   parcel(x, y, r, col) { cx.fillStyle = 'rgba(255,179,64,.2)'; cx.strokeStyle = col || '#ffb340'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); cx.stroke(); cx.setLineDash([]); },

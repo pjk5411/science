@@ -49,6 +49,8 @@ function arrow(x1, y1, x2, y2, col, w, label) {
 const text = (t, x, y, col, size, al) => { cx.fillStyle = col || '#fff'; cx.font = (size ? '600 ' + size : '600 15') + 'px system-ui'; cx.textAlign = al || 'left'; cx.fillText(t, x, y); };
 let raf = 0; const loop = (f) => { cancelAnimationFrame(raf); let t0 = performance.now(); const step = (t) => { const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (f(dt) !== false) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
 const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+/* 시드 고정 난수(mulberry32): 게임 입자 자리를 격자점(i*.618, i*.377) 대각선 줄 대신 고른 랜덤 분포로 */
+const seedRnd = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const post = (o) => { try { parent.postMessage(o, '*'); } catch (e) {} };
 
 /* 한 판이 끝났을 때: 기록 보내기 · 돌아보기 · 다시 하기 */

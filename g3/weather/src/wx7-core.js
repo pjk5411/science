@@ -26,6 +26,8 @@ function btn(c, b, s, on, dis) {
   txt(c, s, b.x + b.w / 2, b.y + b.h / 2 + 9, dis ? 'rgba(255,255,255,.4)' : on ? '#1d1d1f' : '#fff', 24, 'center', 800);
 }
 function inB(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+/* 시드 고정 난수(mulberry32): 격자점(i*.618, i*.377) 대신 고른 랜덤 분포로 흩어지게 */
+function rng32(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /* ---------- 모형 ---------- */
 function es(T) { return 6.1121 * Math.exp((18.678 - T / 234.5) * (T / (257.14 + T))); }
@@ -174,6 +176,9 @@ function createDew() {
   var W = 1120, H = 760;
   var G = { x0: 110, x1: 740, y0: 650, y1: 80, t0: 0, t1: 40, e1: 80, tg: 5, eg: 10, tl: 10, el: 20 };
   var S, out = [], t = 0, P;
+  /* 입자 자리를 한 번만 정해 둔다: 수증기 분자(시드 7007) · 물방울(시드 7017) — 대각선 줄 없이 고른 랜덤 분포 */
+  var rv = rng32(7007), MV = []; for (var ii = 0; ii < 110; ii++) MV.push({ a: rv(), b: rv(), ph: rv() * 6.283, sp: .5 + rv() * .9 });
+  var rd = rng32(7017), DRP = []; for (ii = 0; ii < 90; ii++) DRP.push({ a: rd(), b: rd(), r: rd() });
   var MK = ['①', '②', '③', '④', '⑤', '⑥'];
   function reset() { S = { T: 30, Wt: 17, drag: null, moved: false, recs: [], wasL: false, clearNote: false }; }
   reset();
@@ -214,13 +219,15 @@ function createDew() {
       txt(c, '공기 점을 끌어요', ex, ey + 80, '#ffd60a', 22, 'center', 800); }
     /* 오른쪽: 공기 모습 */
     var X = 790, Y = 90; rr(c, X, Y, 310, 330, 16, 'rgba(255,255,255,.06)');
-    var n = Math.round(e() * 1.3); for (var i = 0; i < Math.min(110, n); i++) { var a = (i * 0.618 + t * .05 * (1 + i % 3)) % 1, b = (i * 0.377 + Math.sin(t * .7 + i) * .02 + 1) % 1; dot(c, X + 16 + a * 278, Y + 16 + b * 230, 4.5, '#9fe7ff'); }
-    var nl = Math.round(L() * 2.2); for (i = 0; i < Math.min(90, nl); i++) { var a2 = (i * .41) % 1, b2 = (i * .73) % 1; dot(c, X + 20 + a2 * 270, Y + 270 + b2 * 46, 3 + (i % 3), 'rgba(255,255,255,.9)'); }
-    txt(c, '● 수증기 분자(과장)', X + 14, Y + 310 - (nl ? 70 : 0) + (nl ? 0 : 6), '#9fe7ff', 18, 'left', 700);
+    var n = Math.min(110, Math.round(e() * 1.3));
+    for (var i = 0; i < n; i++) { var p = MV[i]; dot(c, X + 22 + p.a * 266 + Math.cos(t * p.sp + p.ph) * 7, Y + 14 + p.b * 196 + Math.sin(t * p.sp * .85 + p.ph * 1.7) * 5, 4.5, '#9fe7ff'); }
+    var nl = Math.min(90, Math.round(L() * 2.2));
+    for (i = 0; i < nl; i++) { var d = DRP[i]; dot(c, X + 24 + d.a * 260, Y + 254 + d.b * 36, 3 + Math.floor(d.r * 3), 'rgba(255,255,255,.9)'); }
+    txt(c, '● 수증기 분자(과장)', X + 14, Y + (nl ? 240 : 316), '#9fe7ff', 18, 'left', 700);
     if (nl) txt(c, '○ 물방울', X + 296, Y + 322, '#fff', 18, 'right', 700);
     if (S.moved) {
-      var lines = [['기온', f1(S.T) + ' ℃', '#ffb067'], ['수증기압', f1(e()) + ' hPa', '#9fe7ff'], ['곡선의 값(포화 수증기압)', f1(es(S.T)) + ' hPa', '#64d2ff'], ['물방울', L() > 0 ? '생김' : '없음', L() > 0 ? '#fff' : '#a1a1a8']];
-      lines.forEach(function (q, j) { txt(c, q[0], X, 470 + j * 62, '#c8d2dc', 20, 'left', 700); txt(c, q[1], X + 310, 498 + j * 62, q[2], 28, 'right', 900); });
+      var lines = [['기온', f1(S.T) + ' ℃', '#ffb067'], ['수증기압', f1(e()) + ' hPa', '#9fe7ff'], ['곡선의 값', f1(es(S.T)) + ' hPa', '#64d2ff'], ['물방울', L() > 0 ? '생김' : '없음', L() > 0 ? '#fff' : '#a1a1a8']];
+      lines.forEach(function (q, j) { var y = 500 + j * 62; txt(c, q[0], X + 2, y, '#c8d2dc', 20, 'left', 700); txt(c, q[1], X + 308, y, q[2], 28, 'right', 900); if (j === 2) txt(c, '포화 수증기압', X + 2, y + 24, '#8fb3cc', 14, 'left', 600); });
     } else txt(c, '끌어 보면 값이 보여요', X + 155, 520, 'rgba(255,255,255,.55)', 22, 'center', 700);
     txt(c, '눈금 값은 계산값 · 분자 수 과장', 1100, 740, 'rgba(255,255,255,.5)', 16, 'right', 600);
   }

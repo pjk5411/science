@@ -140,7 +140,8 @@ function graph(c,x,y,w,h,o){o=o||{};
   reg('sc-ch-area',{enter:function(){cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
 })();
 
-/* 표지 모션: 나란한 햇빛과 도는 지구, 적도와 극의 온도계 (결과·수치 없음) */
+/* 표지 모션: 나란한 햇빛과 지구(earth-globe.png), 적도선과 적도·극의 온도계 (결과·수치 없음) */
+var EARTH6=new Image();EARTH6.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0b1f3a');c.fillStyle=g;c.fillRect(0,0,W,H);
   for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
@@ -148,16 +149,24 @@ COVER=function(c,W,H,t){
   /* 나란한 햇빛 */
   for(var y=Y-Rr+16;y<=Y+Rr-16;y+=34){var xe=X-Math.sqrt(Rr*Rr-(Y-y)*(Y-y)),ph=(t*160+y*3)%120;c.strokeStyle='rgba(255,214,10,.25)';c.lineWidth=3;c.beginPath();c.moveTo(900,y);c.lineTo(xe,y);c.stroke();
     for(var xx=900+ph;xx<xe-30;xx+=120){c.strokeStyle='rgba(255,214,10,.8)';c.lineWidth=3;c.beginPath();c.moveTo(xx,y);c.lineTo(xx+40,y);c.stroke()}}
+  /* 옅은 대기 빛 */
+  var hl=c.createRadialGradient(X,Y,Rr*.94,X,Y,Rr*1.14);hl.addColorStop(0,'rgba(90,170,255,.26)');hl.addColorStop(1,'rgba(90,170,255,0)');c.fillStyle=hl;c.beginPath();c.arc(X,Y,Rr*1.14,0,6.2832);c.fill();
+  /* 지구: AI 일러스트 earth-globe.png (원으로 클리핑) */
   c.save();c.beginPath();c.arc(X,Y,Rr,0,6.2832);c.clip();
-  var gg=c.createRadialGradient(X-90,Y-100,40,X,Y,Rr);gg.addColorStop(0,'#3a86c8');gg.addColorStop(1,'#0f2f52');c.fillStyle=gg;c.fillRect(X-Rr,Y-Rr,2*Rr,2*Rr);
-  for(var k=0;k<5;k++){var lon=((t*.06+k*.21)%1)*2-1,lat=[.42,-.18,.6,.05,-.5][k],sx=X+Rr*Math.sin(lon*Math.PI/2)*Math.cos(lat),sy=Y-Rr*Math.sin(lat),scl=Math.cos(lon*Math.PI/2);c.fillStyle='rgba(98,140,70,.9)';c.beginPath();c.ellipse(sx,sy,60*scl+4,34,0,0,6.2832);c.fill()}
-  c.fillStyle='rgba(240,248,255,.85)';c.fillRect(X-Rr,Y-Rr,2*Rr,52);
-  var sh=c.createLinearGradient(X-Rr,0,X+Rr,0);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.55,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=sh;c.fillRect(X-Rr,Y-Rr,2*Rr,2*Rr);
+  if(EARTH6.complete&&EARTH6.naturalWidth){
+    c.drawImage(EARTH6,X-Rr,Y-Rr,2*Rr,2*Rr);
+    var sh=c.createRadialGradient(X-Rr*.32,Y-Rr*.38,Rr*.3,X,Y,Rr*1.08);sh.addColorStop(.62,'rgba(3,8,18,0)');sh.addColorStop(1,'rgba(3,8,18,.4)');c.fillStyle=sh;c.fillRect(X-Rr,Y-Rr,2*Rr,2*Rr);
+  }else{
+    var gg=c.createRadialGradient(X-90,Y-100,40,X,Y,Rr);gg.addColorStop(0,'#3a86c8');gg.addColorStop(1,'#0f2f52');c.fillStyle=gg;c.fillRect(X-Rr,Y-Rr,2*Rr,2*Rr);
+    c.fillStyle='rgba(240,248,255,.85)';c.fillRect(X-Rr,Y-Rr,2*Rr,52);
+  }
   c.restore();
-  c.strokeStyle='rgba(255,214,10,.7)';c.lineWidth=3;c.beginPath();c.moveTo(X-Rr,Y);c.lineTo(X+Rr,Y);c.stroke();
-  /* 온도계 두 개 (눈금 숫자 없음) */
+  c.strokeStyle='rgba(150,205,255,.5)';c.lineWidth=3;c.beginPath();c.arc(X,Y,Rr,0,6.2832);c.stroke();
+  /* 적도선: 지구를 가로질러 적도 온도계 쪽으로 */
+  c.strokeStyle='rgba(255,214,10,.75)';c.lineWidth=3;c.beginPath();c.moveTo(X-Rr,Y);c.lineTo(1746,Y);c.stroke();
+  /* 온도계 두 개 (눈금 숫자 없음) · 지구 오른쪽에 나란히 */
   function th(x,y,v,col,name){rr(c,x-18,y,36,300,18,'rgba(255,255,255,.18)');dot(c,x,y+312,30,col);rr(c,x-9,y+12+276*(1-v),18,276*v+16,9,col);c.fillStyle='#fff';c.font='800 30px Pretendard Variable, system-ui';c.textAlign='center';c.fillText(name,x,y+390)}
-  th(1830,120,.75+.02*Math.sin(t),'#ff9f6a','적도');th(1830-140,120,.2+.02*Math.sin(t+1),'#7fc8ff','극');
+  th(1770,120,.75+.02*Math.sin(t),'#ff9f6a','적도');th(1868,120,.2+.02*Math.sin(t+1),'#7fc8ff','극');
 };
 
 /* 정리 카드 */

@@ -14,6 +14,8 @@ const DEW = { gate: true, id: 'dew', n: 7, title: '이슬점 조준', link: '7�
   note: '기록 기준: 60초 동안 얻은 점수예요. 첫 번에 맞히면 3점, 다시 해서 맞히면 2점, 조금 지나치면 1점이에요.',
   better: 'high', fmt: (v) => v + '점', ph: '예) 수증기압 17 hPa을 곡선에서 따라가 보니 15 ℃여서 컵을 15 ℃까지만 식혔어요.',
   pracDone: false,
+  /* 가습 판 수증기 입자 자리: 시드 고정 난수(mulberry32) — 격자점 대각선 줄 대신 고른 랜덤 분포 */
+  vp: (() => { const r = seedRnd(7141), a = []; for (let i = 0; i < 110; i++) a.push([r(), r(), r() * 6.283]); return a; })(),
   ui() { return ''; },
   init() { this.prac = !this.pracDone; this.left = this.prac ? 30 : 60; this.sc = 0; this.k = 0; this.hits = 0; this.t = 0; this.hold = false; this.ht = 0; this.newCh(); msg(this.prac ? '연습 판이에요. 기록은 남지 않아요.' : '본 게임! 60초 동안 점수를 모아요.');
     let last = performance.now();
@@ -120,7 +122,7 @@ const DEW = { gate: true, id: 'dew', n: 7, title: '이슬점 조준', link: '7�
   drawRoom(show) {
     const c = this.ch, es = DW_ES(c.T);
     cx.fillStyle = 'rgba(255,255,255,.05)'; cx.beginPath(); cx.roundRect(20, 166, 330, 312, 16); cx.fill();
-    const n = Math.round(this.e * 2.2); for (let i = 0; i < Math.min(110, n); i++) { const a = (i * .618 + this.t * .03 * (1 + i % 3)) % 1, b2 = (i * .377 + .02 * Math.sin(this.t + i) + 1) % 1; cx.fillStyle = '#9fe7ff'; cx.beginPath(); cx.arc(36 + a * 298, 182 + b2 * 220, 4, 0, 6.2832); cx.fill(); }
+    const n = Math.min(110, Math.round(this.e * 2.2)); for (let i = 0; i < n; i++) { const p = this.vp[i], a = p[0], b2 = p[1], ph = p[2]; cx.fillStyle = '#9fe7ff'; cx.beginPath(); cx.arc(36 + a * 298 + Math.cos(this.t * 1.1 + ph) * 5, 182 + b2 * 220 + Math.sin(this.t * .9 + ph * 1.6) * 5, 4, 0, 6.2832); cx.fill(); }
     cx.fillStyle = '#c9ced6'; cx.beginPath(); cx.roundRect(40, 410, 90, 60, 14); cx.fill(); cx.fillStyle = '#7d8590'; cx.fillRect(74, 398, 22, 14);
     if (this.hold) for (let k = 0; k < 4; k++) { const ph = (this.t * 1.5 + k * .25) % 1; cx.fillStyle = 'rgba(230,245,255,' + (.6 * (1 - ph)) + ')'; cx.beginPath(); cx.arc(85 + Math.sin(k * 2 + this.t) * 8, 392 - ph * 90, 10 + ph * 16, 0, 6.2832); cx.fill(); }
     if (show && this.e >= es - .05) { cx.fillStyle = 'rgba(235,245,255,.45)'; cx.beginPath(); cx.roundRect(20, 166, 330, 312, 16); cx.fill(); }
