@@ -38,6 +38,8 @@
       const st = el.style;
       if ((st.height || st.maxHeight) && el.scrollHeight > el.clientHeight + 2) return true;
       if (el.classList && el.classList.contains('opt') && (el.scrollWidth > el.clientWidth + 2)) return true;
+      /* 두 칸 보기: 한 줄 보기가 칸을 밀어내 덩어리 밖으로 나가는 경우 */
+      if (el.classList && el.classList.contains('opt') && el.getBoundingClientRect().right > block.getBoundingClientRect().right + 2) return true;
     }
     return false;
   }
@@ -45,9 +47,11 @@
     if (done.has(scene) || !scene.offsetParent && getComputedStyle(scene).display === 'none') return;
     done.add(scene); tune();
     const o = scene.getBoundingClientRect();
-    const blocks = [...scene.querySelectorAll('.abs')].filter((b) => !b.parentElement.closest('.abs') && !b.closest(SKIP) && b.offsetParent !== null);
+    /* 그림(svg·canvas) 덩어리도 겹침 검사에 넣음: 커진 글 상자가 아래 그림에 가리지 않게 */
+    const blocks = [...scene.querySelectorAll('.abs')].filter((b) => !b.parentElement.closest('.abs') && !b.closest('.copy,.script,#bar,#tools') && (b.getBoundingClientRect().width > 0));
     const els = textEls(scene).map((el) => ({ el, orig: el.style.fontSize, px: parseFloat(getComputedStyle(el).fontSize) || 0 }));
     const r0 = blocks.map((b) => rectOf(b, o));
+    const cp = scene.querySelector('.copy'); const foot = cp && cp.offsetParent ? rectOf(cp, o) : null;
     const set = (list, g) => list.forEach((x) => { if (!x.px) return; const f = x.px > 48 ? 1 + (F_BIG - 1) * g : 1 + (F_SMALL - 1) * g; x.el.style.fontSize = g ? (x.px * f).toFixed(1) + 'px' : x.orig; });
     set(els, 1);
     const inBlock = (b) => els.filter((x) => b.contains(x.el));
@@ -59,6 +63,7 @@
         const r = r1[i];
         if ((r.r > 1912 && r.r > r0[i].r + 1) || (r.b > 1076 && r.b > r0[i].b + 1) || (r.l < 8 && r.l < r0[i].l - 1)) bad.add(i);
         if (overflowIn(b)) bad.add(i);
+        if (foot && hit(r, foot) && !hit(r0[i], foot)) bad.add(i);   /* 아래 저작권 줄을 덮음 */
         for (let j = 0; j < blocks.length; j++) if (j !== i && !b.contains(blocks[j]) && !blocks[j].contains(b) && hit(r, r1[j]) && !hit(r0[i], r0[j])) { bad.add(i); bad.add(j); }
       });
       if (!bad.size) break;

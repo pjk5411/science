@@ -144,8 +144,14 @@ COVER=function(c,W,H,t){
   WX14.lands(c,ox,oy,s,'#1f3320',null);
   if(CV.s!==s){CV.s=s;CV.img=WX14.render(S,'cloud',s)}
   var span=MW*s*.5,sp=t*16;
-  for(var k=0;k<2;k++){var u=((sp/span)+k*.5)%1,al=Math.sin(u*3.1416);c.globalAlpha=al*.95;c.drawImage(CV.img,ox-span*.5+u*span,oy,MW*s,MH*s)}
-  c.globalAlpha=1;
+  /* 구름은 따로 그린 뒤 제목 자리만 부드럽게 비워 글자를 가리지 않게 함 */
+  if(!CV.off||CV.off.width!==W||CV.off.height!==H){CV.off=document.createElement('canvas');CV.off.width=W;CV.off.height=H}
+  var o=CV.off.getContext('2d');o.clearRect(0,0,W,H);
+  for(var k=0;k<2;k++){var u=((sp/span)+k*.5)%1,al=Math.sin(u*3.1416);o.globalAlpha=al*.95;o.drawImage(CV.img,ox-span*.5+u*span,oy,MW*s,MH*s)}
+  o.globalAlpha=1;o.save();o.globalCompositeOperation='destination-out';
+  var fade=o.createLinearGradient(0,0,W*.66,0);fade.addColorStop(0,'rgba(0,0,0,1)');fade.addColorStop(.55,'rgba(0,0,0,.92)');fade.addColorStop(1,'rgba(0,0,0,0)');
+  o.fillStyle=fade;o.fillRect(0,0,W,H);o.restore();
+  c.drawImage(CV.off,0,0,W,H);
   var sh=c.createLinearGradient(0,0,W*.5,0);sh.addColorStop(0,'rgba(3,7,18,.7)');sh.addColorStop(1,'rgba(3,7,18,0)');c.fillStyle=sh;c.fillRect(0,0,W*.5,H);
 };
 

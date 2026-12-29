@@ -280,7 +280,7 @@ try{
   s+='<path d="M'+P0+' Q '+P1+' '+P2+'" stroke="#7cc4ff" stroke-opacity=".45" stroke-dasharray="8 10" stroke-width="3" fill="none"/>';
   s+='<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="#cfefff" opacity=".3"/><circle cx="'+cx+'" cy="'+cy+'" r="12" fill="#fff"/>';
   var ox=Math.cos(mv-Math.PI/2)*100,oy=Math.sin(mv-Math.PI/2)*100;
-  s+=AR(cx+ox-Math.cos(mv)*38,cy+oy-Math.sin(mv)*38,cx+ox+Math.cos(mv)*38,cy+oy+Math.sin(mv)*38,'#30d158',7)+TX(cx+ox+40,cy+oy+14,'움직이는 방향 (태양에 가까워지는 중)','#30d158',22,'start',700);
+  s+=AR(cx+ox-Math.cos(mv)*38,cy+oy-Math.sin(mv)*38,cx+ox+Math.cos(mv)*38,cy+oy+Math.sin(mv)*38,'#30d158',7)+TX(cx+ox+22,cy+oy+30,'움직이는 방향 (태양에 가까워지는 중)','#30d158',21,'start',700);
   function cand(ang,t){var L=100,x=cx+Math.cos(ang)*36,y=cy+Math.sin(ang)*36,ex=cx+Math.cos(ang)*L,ey=cy+Math.sin(ang)*L;
     return '<line x1="'+x+'" y1="'+y+'" x2="'+ex+'" y2="'+ey+'" stroke="#FFD60A" stroke-width="4" stroke-dasharray="10 8"/>'+TX(cx+Math.cos(ang)*(L+26),cy+Math.sin(ang)*(L+26)+11,t,'#FFD60A',32,'middle',700)}
   s+=cand(toS,'ㄱ')+cand(away,'ㄴ')+cand(mv+Math.PI,'ㄷ')+cand(mv,'ㄹ');

@@ -177,17 +177,17 @@ concept7('sc-meltsep','#meltsepCv',function(c,W,H,s,t){
   for(var j=0;j<12;j++){if(hs7(j*11)<melt)continue;var x2=120+hs7(j*7)*200;PR7.pk(c,3,x2,py(x2)-16-hs7(j*9)*12,12)}
   if(s>=1&&melt>0){c.strokeStyle='rgba(215,222,232,.95)';c.lineWidth=7;c.beginPath();c.moveTo(260,py(260)-5);c.lineTo(p1.x,p1.y-5);c.lineTo(560,p1.y+30);c.stroke();var u=(t*1.2)%1;c.fillStyle='#d7dee8';c.beginPath();c.arc(560,p1.y+40+u*160,6,0,TAU7);c.fill()}
   c.strokeStyle='rgba(225,240,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(510,610);c.lineTo(516,690);c.lineTo(604,690);c.lineTo(610,610);c.stroke();if(s>=1){c.fillStyle='#cfd6df';c.fillRect(519,690-50*melt,82,50*melt)}
-  label(c,'◆ 녹는점이 낮은 물질 · ▲ 녹는점이 높은 물질',300,250,'#e8eef6',24,'center',800);
+  label(c,'◆ 녹는점이 낮은 물질',300,234,'#e8eef6',24,'center',800);label(c,'▲ 녹는점이 높은 물질',300,270,'#e8eef6',24,'center',800);
   if(s>=1)label(c,'◆만 녹아 흘러요',290,580,'#7cf29a',28,'center',900);
   /* 온도 줄 */
-  if(s>=2){var X0=690,X1=1070,Y=200,x=function(T){return X0+(T-0)/400*(X1-X0)};c.fillStyle='rgba(255,255,255,.06)';rr(c,650,80,450,300,16);c.fill();label(c,'판의 온도',870,124,'#fff',28,'center',900);
+  if(s>=2){var X0=690,X1=1070,Y=200,x=function(T){return X0+(T-0)/400*(X1-X0)};c.fillStyle='rgba(255,255,255,.06)';rr(c,650,80,450,328,16);c.fill();label(c,'판의 온도',870,124,'#fff',28,'center',900);
     c.strokeStyle='#e8eef6';c.lineWidth=4;c.beginPath();c.moveTo(X0,Y+60);c.lineTo(X1,Y+60);c.stroke();
     c.fillStyle='rgba(124,242,154,.35)';c.fillRect(x(120),Y+30,x(300)-x(120),60);label(c,'이 사이로',(x(120)+x(300))/2,Y+130,'#7cf29a',26,'center',900);
-    [[120,'◆의 녹는점',3],[300,'▲의 녹는점',4]].forEach(function(q){c.strokeStyle='#ffd60a';c.lineWidth=4;c.beginPath();c.moveTo(x(q[0]),Y+20);c.lineTo(x(q[0]),Y+100);c.stroke();label(c,q[1],x(q[0]),Y,'#ffd60a',22,'center',800)});
-    label(c,'낮음',X0,Y+130,'#9fd3ff',22,'center',800);label(c,'높음',X1,Y+130,'#ffb06b',22,'center',800);label(c,'▲의 녹는점보다 높으면 둘 다 녹아요',870,Y+165,'#ff8a80',22,'center',800)}
+    [[120,'◆의 녹는점',3],[300,'▲의 녹는점',4]].forEach(function(q){c.strokeStyle='#ffd60a';c.lineWidth=4;c.beginPath();c.moveTo(x(q[0]),Y+20);c.lineTo(x(q[0]),Y+100);c.stroke();label(c,q[1],x(q[0])+(q[0]<200?-14:14),Y,'#ffd60a',22,'center',800)});
+    label(c,'낮음',X0,Y+130,'#9fd3ff',22,'center',800);label(c,'높음',X1,Y+130,'#ffb06b',22,'center',800);label(c,'▲의 녹는점보다 높으면',870,Y+160,'#ff8a80',20,'center',800);label(c,'둘 다 녹아요',870,Y+194,'#ff8a80',20,'center',800)}
   if(s>=3){var bx=880,by=600;c.fillStyle='rgba(255,255,255,.06)';rr(c,660,410,440,270,16);c.fill();label(c,'금속 덩어리 데우기',880,450,'#fff',26,'center',900);
     c.fillStyle='#6d6a68';c.beginPath();c.moveTo(bx-110,by-90);c.lineTo(bx+90,by-110);c.lineTo(bx+110,by-20);c.lineTo(bx-90,by);c.closePath();c.fill();for(var k=0;k<10;k++){c.fillStyle='#d7dee8';c.beginPath();c.arc(bx-80+hs7(k*3)*170,by-80+hs7(k*7)*70,6,0,TAU7);c.fill()}
-    var dr=(t*1.3)%1;c.fillStyle='#d7dee8';c.beginPath();c.arc(bx+40,by+6+dr*40,6,0,TAU7);c.fill();label(c,'녹는점이 낮은 금속이 먼저 흘러나와요',880,668,'#c7d2e0',20,'center',800)}
+    var dr=(t*1.3)%1;c.fillStyle='#d7dee8';c.beginPath();c.arc(bx+40,by+6+dr*40,6,0,TAU7);c.fill();var mt='녹는점이 낮은 금속이 먼저 흘러나와요',mp=20;c.font='800 '+mp+'px Pretendard Variable, system-ui';while(mp>12&&c.measureText(mt).width>412){mp--;c.font='800 '+mp+'px Pretendard Variable, system-ui'}label(c,mt,880,668,'#c7d2e0',mp,'center',800)}
 });
 
 /* ---------- 표지 (정답·숫자 없음) ---------- */

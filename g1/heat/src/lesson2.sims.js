@@ -18,8 +18,8 @@ try{
   function X(tt){return 80+tt/TMAX*(GW-120)} function Y(T){return GH-50-T/100*(GH-80)}
   function draw(){c.clearRect(0,0,GW,GH);c.strokeStyle='#48484a';c.lineWidth=1;c.fillStyle='#a1a1a6';c.font='600 20px Pretendard Variable, system-ui';
     for(var T=0;T<=100;T+=20){c.beginPath();c.moveTo(80,Y(T));c.lineTo(GW-40,Y(T));c.stroke();c.textAlign='right';c.fillText(T,68,Y(T)+7)}
-    for(var m=0;m<=10;m+=2){c.textAlign='center';c.fillText(m,X(m*60),GH-20)}
-    c.textAlign='right';c.fillText('시간(분)',GW-40,GH-2);c.textAlign='left';c.fillText('온도(℃)',4,22);
+    for(var m=0;m<=10;m+=2){c.textAlign='center';c.fillText(m,X(m*60),GH-25)}
+    c.textAlign='right';c.fillText('시간(분)',GW-30,GH-5);c.textAlign='left';c.fillText('온도(℃)',4,22);
     c.strokeStyle='#d2d2d7';c.lineWidth=2;c.beginPath();c.moveTo(80,30);c.lineTo(80,GH-50);c.lineTo(GW-40,GH-50);c.stroke();var p=P();
     if(hist.length>1){[['#FF6A3D',1],['#64D2FF',2]].forEach(function(q){c.strokeStyle=q[0];c.lineWidth=5;c.beginPath();hist.forEach(function(h,i){var x=X(h[0]),y=Y(h[q[1]]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});
       var h=hist[hist.length-1];if(Math.abs(h[1]-h[2])<.5){var Te=twoBody(p.T1,p.T2,p.C1,p.C2,HA,0)[2];c.setLineDash([10,8]);c.strokeStyle='#FFD60A';c.lineWidth=2;c.beginPath();c.moveTo(80,Y(Te));c.lineTo(GW-40,Y(Te));c.stroke();c.setLineDash([]);

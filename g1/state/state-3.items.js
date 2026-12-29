@@ -1,5 +1,5 @@
 // 물질의 상태 변화 3차시 「세 가지 상태」에서 학생 기기로 보내는 활동과 정답 (g1/state/tools/build_state.py 가 g1/state/src/lesson3.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z1';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231p2';
 
 export const LESSON_ID = 'state-3';
 export const LESSON_TITLE = '물질의 상태 변화 3차시 · 세 가지 상태';
@@ -13,7 +13,7 @@ export const ITEMS = {
   "sim-draw": {"type": "sim-st-draw", "title": "활동 · 입자 모형 그리기", "guide": "빈 용기 세 칸에 같은 입자 12개씩을 놓아서 고체·액체·기체의 입자 모형을 그려요. 다 놓은 뒤 [확인하기]를 눌러요.", "target": {"text": "세 칸에 입자를 놓고 확인하기"}, "ok": v => !!(v && v.n >= 1)},
   "q-feature": {"type": "choice", "title": "확인 문제 · 상태의 특징", "guide": "다음 특징을 모두 가진 물질의 상태는?<br>· 모양은 용기에 따라 달라진다.<br>· 부피는 용기에 따라 달라지지 않고 일정하다.", "choices": ["① 고체", "② 액체", "③ 기체", "④ 고체와 액체"], "a": 1},
   "q-salt": {"type": "choice", "title": "확인 문제 · 소금 가루", "guide": "소금 가루는 컵에 담으면 컵 모양대로 담기는 것처럼 보인다. 그래도 소금이 고체인 까닭으로 옳은 것은?", "choices": ["① 소금은 물에 녹지 않기 때문이다.", "② 가루 하나하나(알갱이)의 모양과 부피가 변하지 않기 때문이다.", "③ 소금 입자는 움직이지 않기 때문이다.", "④ 소금은 컵 모양대로 담기기 때문이다."], "a": 1},
-  "q-model": {"type": "choice", "title": "확인 문제 · 입자의 모습", "guide": "다음 특징을 가진 상태는?<br>· 입자 사이의 거리가 매우 멀다.<br>· 입자 배열이 매우 불규칙하다.<br>· 입자가 용기 안을 자유롭게 움직인다.", "choices": ["① 고체", "② 액체", "③ 기체", "④ 세 상태 모두"], "a": 2},
+  "q-model": {"type": "choice", "title": "확인 문제 · 입자의 모습", "guide": "다음 특징을 가진 상태는?<br>· 입자 사이의 거리가 매우 멀고, 배열이 매우 불규칙하다.<br>· 입자가 용기 안을 자유롭게 움직인다.", "choices": ["① 고체", "② 액체", "③ 기체", "④ 세 상태 모두"], "a": 2},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
   'exit': {"type": "exit", "title": "나가기 질문", "guide": "오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.", "fields": [{"k": "learn", "label": "오늘 새로 알게 된 것", "ph": "예) 고체는 모양과 부피가 일정하고, 액체는 모양은 용기를 따르고 부피는 일정하며, 기체는 용기를 가득 채운다."}, {"k": "change", "label": "생각이 바뀐 점", "ph": "예) 소금 가루가 액체가 아니라 고체라는 게 신기했어요."}, {"k": "wonder", "label": "아직 궁금한 것", "ph": "예) 얼음이 녹아 물이 되면 입자는 어떻게 달라질까?"}]},
 };

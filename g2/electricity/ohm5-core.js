@@ -203,7 +203,7 @@ function createSlope(o){
     var hx=X(6),hy=Y(I6),pu=S.moved?0:.5+.5*Math.sin(S.t*4);
     c.beginPath();c.arc(hx,hy,22+pu*6,0,6.2832);var hg=c.createRadialGradient(hx-6,hy-6,2,hx,hy,22);hg.addColorStop(0,'#fff6c9');hg.addColorStop(1,'#E9B200');c.fillStyle=S.drag?'#FFD60A':hg;c.fill();c.strokeStyle='rgba(60,40,0,.55)';c.lineWidth=3;c.stroke();
     txt(c,'↕',hx,hy+8,'#4a3200',24);
-    if(!S.moved)txt(c,'끌어서 위아래로 움직여 봐요',hx-10,hy+74,'#FFD60A',24,'right',600);
+    if(!S.moved)txt(c,'끌어서 위아래로 움직여 봐요',hx-10,hy-96,'#FFD60A',24,'right',600);
     /* 계산 */
     pill(c,'6 V ÷ '+I6.toFixed(2)+' A = '+(Math.round(R*10)/10)+' Ω',X(3),GY-26,'#E6EDF5',28);
   }

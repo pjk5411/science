@@ -93,7 +93,7 @@ concept8('sc-intro','#introCv',function(c,W,H,s,t){
     for(var i=0;i<30;i++){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(140+hs8(i*3)*180,632+hs8(i*7)*40+Math.sin(t+i)*2,1.8,0,TAU8);c.fill()}
     label(c,'간 감자를 거른 물',230,724,'#e8eef6',24,'center',800)}
   if(s>=2){[['■','카놀라유','#ffd24a'],['●','녹말','#f4efe4'],['◆','소금','#e9eef5'],['○','물','#7cc4ff']].forEach(function(q,i){var y=150+i*56;c.fillStyle='rgba(255,255,255,.07)';rr(c,650,y-36,180,48,12);c.fill();fit8(c,q[0]+' '+q[1],740,y-2,168,q[2],26,'center',900)});
-    label(c,'카놀라유 30 mL · 녹말 5 g',560,330,'#c7d2e0',22,'center',800);label(c,'소금 5 g · 물 100 mL',560,362,'#c7d2e0',22,'center',800)}
+    label(c,'카놀라유 30 mL · 녹말 5 g',466,330,'#c7d2e0',22,'center',800);label(c,'소금 5 g · 물 100 mL',466,362,'#c7d2e0',22,'center',800)}
   if(s>=3){var T=[['분별 깔때기',0],['거름 장치',1],['가열 장치',2],['기울어진 판',3]];T.forEach(function(q,i){var x=944+(i%2)*114,y=110+Math.floor(i/2)*200;c.fillStyle='rgba(255,255,255,.06)';rr(c,x-56,y-60,112,160,12);c.fill();
       c.strokeStyle='rgba(225,240,255,.85)';c.lineWidth=3;c.beginPath();
       if(q[1]===0){c.moveTo(x-6,y-44);c.bezierCurveTo(x-34,y-20,x-30,y+30,x-4,y+46);c.lineTo(x-4,y+70);c.moveTo(x+6,y-44);c.bezierCurveTo(x+34,y-20,x+30,y+30,x+4,y+46);c.lineTo(x+4,y+70)}
