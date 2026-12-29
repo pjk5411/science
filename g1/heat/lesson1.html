@@ -1127,23 +1127,45 @@ try{
 try{
 /* 1. 두드리기 · 문지르기 · 고체 입자 흔들림 (온도에 따른 흔들림, 화면은 과장) */
 (function(){var cv=$('#tapCv');if(!cv)return;
-  var W=1100,H=780,c=hiDPI(cv,W,H),T=20,ROOM=20,TAU=30,rub=false,hitT=-9,rf=0,t=0,run=false,ham=0,sand=0,EX=40;
+  var W=1100,H=780,c=hiDPI(cv,W,H),T=20,ROOM=20,TAU=30,rub=false,hitT=-9,rf=0,t=0,run=false,sand=0,sandX=290,EX=40;
   var LX=740,LY=360,LR=280,G=[],sp=56;
   for(var a=-5;a<=5;a++)for(var b=-5;b<=5;b++){var x=LX+b*sp+(a%2?sp/2:0),y=LY+a*sp*.87;if(Math.hypot(x-LX,y-LY)<LR+30)G.push([x,y,Math.random()*6.28,Math.random()*6.28,9+Math.random()*5,11+Math.random()*5])}
   function amp(){var k=Math.sqrt((T+273.15)/(ROOM+273.15));return 3.2*(1+EX*(k-1))}
+  /* 도구 그림(AI 투명 PNG): 동전 · 쇠망치 · 사포 블록 */
+  var coinImg=new Image(),hamImg=new Image(),sandImg=new Image();
+  coinImg.src='../../assets/img/coin.png';hamImg.src='../../assets/img/hammer.png';sandImg.src='../../assets/img/sandpaper.png';
+  coinImg.onload=hamImg.onload=sandImg.onload=function(){if(!run)draw()};
+  /* 동전: 480×278 → 250×145, 밑면이 받침대 윗면(y=600)에 닿음. 윗면 타원 중심 (290,517) rx 125 ry 62 */
+  var CX=165,CY=455,CW=250,CH=145,FX=290,FY=517,FRX=125,FRY=62;
+  /* 망치: 460×187 → 205×83.3. 오른쪽 손잡이 끝이 회전축(PX,PY). 내려쳤을 때 머리 아랫면(반높이 HH/2)이 동전 윗면 (IX,IY)에 닿음 */
+  var HW=205,HH=187*HW/460,PD=428.5*HW/460,IX=262,IY=548,PX=IX+PD,PY=IY-HH/2,REST=.96,HIT=0;
+  /* 사포: 420×202 → 146×70.2, 밑면이 동전 윗면 y=548 에 밀착해 좌우로 문지름 */
+  var SW=146,SH=202*SW/420,SY=548,AMP=32;
+  /* 동전 열감: 동전 그림의 불투명한 부분에만 주황빛을 얹는다(투명 영역 유지) */
+  var oc=document.createElement('canvas');oc.width=480;oc.height=278;var ox=oc.getContext('2d'),tintH=-1;
+  function tintCoin(h){if(Math.abs(h-tintH)<.003)return;tintH=h;
+    ox.globalCompositeOperation='source-over';ox.clearRect(0,0,480,278);if(coinImg.complete&&coinImg.naturalWidth)ox.drawImage(coinImg,0,0);
+    if(h>.002){ox.globalCompositeOperation='source-atop';var g=ox.createRadialGradient(240,150,8,240,150,250);
+      g.addColorStop(0,'rgba(255,176,72,'+(.88*h)+')');g.addColorStop(.5,'rgba(255,112,35,'+(.66*h)+')');g.addColorStop(1,'rgba(226,72,22,'+(.52*h)+')');
+      ox.fillStyle=g;ox.fillRect(0,0,480,278);ox.globalCompositeOperation='source-over'}
+  }
+  /* 망치 스윙: 0 대기(위로 듦) · 1 내려치기(가속) · 2 되돌아오기 */
+  var hAng=REST,hFrom=REST,hSt=0,hT=0,hDur=.13,impT=-9;
+  function swing(){if(hSt===1)return;hSt=1;hFrom=hAng;hT=0;hDur=Math.max(.06,.13*Math.max(0,(hFrom-HIT)/(REST-HIT)))}
   function draw(){c.clearRect(0,0,W,H);
-    /* 받침대와 동전 (100원 동전: 지름 24 mm) */
+    /* 받침대 (100원 동전: 지름 24 mm) */
     c.fillStyle='#3a3a3c';c.fillRect(80,600,420,70);c.fillStyle='#4a4a4e';c.fillRect(80,600,420,12);
     var heat=Math.max(0,Math.min(1,(T-20)/50));
-    c.fillStyle='rgb('+Math.round(200+40*heat)+','+Math.round(200-40*heat)+','+Math.round(205-80*heat)+')';c.beginPath();c.ellipse(290,592,120,26,0,0,6.2832);c.fill();
-    c.strokeStyle='#8e8e93';c.lineWidth=3;c.stroke();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(290,592,86,17,0,0,6.2832);c.fill();
-    /* 망치 */
-    var hy=ham>0?380+200*Math.sin(Math.min(1,ham)*Math.PI/2):380;
-    c.save();c.translate(290,hy);c.fillStyle='#8a6440';c.fillRect(-12,-260,24,240);c.fillStyle='#6e6e73';c.fillRect(-70,-20,140,70);c.fillStyle='#8e8e93';c.fillRect(-70,-20,140,14);c.restore();
-    /* 사포 블록 */
-    if(rub||sand>0){var sx=290+Math.sin(t*14)*60*(rub?1:0);c.fillStyle='#b08b5a';c.fillRect(sx-70,520,140,46);c.fillStyle='#d9b77e';c.fillRect(sx-70,556,140,10)}
+    /* 동전이 달궈지면 둘레에 은은한 주황빛 */
+    if(heat>.01){var hg=c.createRadialGradient(FX,FY+6,30,FX,FY+6,200);hg.addColorStop(0,'rgba(255,126,44,'+(.34*heat).toFixed(3)+')');hg.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=hg;c.beginPath();c.arc(FX,FY+6,200,0,6.2832);c.fill()}
+    /* 두드린 직후 동전 흔들림 */
+    var di=t-impT,shk=(di>=0&&di<.5)?Math.exp(-di/.075)*Math.sin(di*62):0;
+    /* 받침대 위 부드러운 접지 그림자 */
+    c.save();c.translate(FX,599);c.scale(1,.085);var sg=c.createRadialGradient(0,0,46,0,0,118);sg.addColorStop(0,'rgba(0,0,0,.62)');sg.addColorStop(.72,'rgba(0,0,0,.34)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.beginPath();c.arc(0,0,118,0,6.2832);c.fill();c.restore();
+    /* 동전 */
+    if(coinImg.complete&&coinImg.naturalWidth){tintCoin(heat);c.save();c.translate(FX,600);c.rotate(.016*shk);c.translate(-FX,-600);c.drawImage(oc,CX,CY,CW,CH);c.restore()}
     /* 돋보기 연결선 */
-    c.strokeStyle='rgba(210,210,215,.35)';c.lineWidth=3;c.beginPath();c.moveTo(380,575);c.lineTo(LX-LR*.75,LY+LR*.66);c.moveTo(330,566);c.lineTo(LX-LR*.15,LY-LR*.99);c.stroke();
+    c.strokeStyle='rgba(210,210,215,.35)';c.lineWidth=3;c.beginPath();c.moveTo(408,548);c.lineTo(LX-LR*.75,LY+LR*.66);c.moveTo(410,500);c.lineTo(LX-LR*.15,LY-LR*.99);c.stroke();
     /* 확대한 입자 */
     c.save();c.beginPath();c.arc(LX,LY,LR,0,6.2832);c.clip();c.fillStyle='#1c1c1f';c.fillRect(LX-LR,LY-LR,2*LR,2*LR);
     var A=amp(),boost=1+1.4*Math.exp(-(t-hitT)/.35);
@@ -1152,16 +1174,48 @@ try{
     c.restore();c.strokeStyle='#d2d2d7';c.lineWidth=8;c.beginPath();c.arc(LX,LY,LR,0,6.2832);c.stroke();
     thermo(c,1068,120,420,T,0,80,true);
     c.fillStyle='#a1a1a6';c.font='600 24px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('동전 속 입자 (확대)',LX,LY+LR+44);
+    /* 사포: 누르는 동안 동전 윗면에 밀착해 좌우로 슥슥 */
+    if(sand>.001&&sandImg.complete&&sandImg.naturalWidth){
+      var vx=rub?Math.cos(t*14):0,spd=Math.abs(vx);
+      c.save();c.globalAlpha=sand;
+      c.fillStyle='rgba(0,0,0,.34)';c.beginPath();c.ellipse(sandX,SY-1,SW/2-8,6,0,0,6.2832);c.fill();
+      c.drawImage(sandImg,sandX-SW/2,SY-SH,SW,SH);
+      if(rub&&spd>.05){var dir=vx>=0?1:-1;
+        for(var sd=-1;sd<=1;sd+=2)for(var i=0;i<3;i++){
+          var y0=SY-7-i*5,hwy=FRX*Math.sqrt(Math.max(0,1-Math.pow((y0-FY)/FRY,2)))-9;
+          var d=SW/2+5+i*11+3*Math.sin(t*20+i*1.7),ln=(sd===dir?16:10)-4*i;
+          var x0=sandX+sd*d,x1=Math.max(FX-hwy,Math.min(FX+hwy,sandX+sd*(d+ln)));
+          if((x1-x0)*sd<4)continue;
+          c.strokeStyle='rgba(255,214,120,'+(.85*Math.min(1,.35+spd)*(1-i*.22)).toFixed(3)+')';c.lineWidth=3.6;c.lineCap='round';
+          c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y0);c.stroke()}
+        var tr=Math.max(0,FRX-16-Math.abs(sandX-FX)-SW/2);
+        for(var j=0;j<4;j++){var ph=(t*2.4+j*.26)%1,sy2=SY-14-((j*13)%20)-ph*6,sx2=sandX+dir*(SW/2+6+ph*Math.min(44,tr));
+          c.fillStyle='rgba(255,236,170,'+(.7*(1-ph)*(.4+.6*spd)).toFixed(3)+')';c.beginPath();c.arc(sx2,sy2,2.4,0,6.2832);c.fill()}
+      }
+      c.restore()}
+    /* 망치: 손잡이 끝(회전축)을 중심으로 호를 그리며 내려침 */
+    if(hamImg.complete&&hamImg.naturalWidth){c.save();c.translate(PX,PY);c.rotate(hAng);c.drawImage(hamImg,-HW,-HH/2,HW,HH);c.restore()}
+    /* 망치 충돌 순간: 번쩍임 + 스파크 */
+    if(di>=0&&di<.24){var q=di/.24,fd=1-q;
+      var fg=c.createRadialGradient(IX,IY,2,IX,IY,12+30*q);fg.addColorStop(0,'rgba(255,246,205,'+(.95*fd).toFixed(3)+')');fg.addColorStop(1,'rgba(255,200,90,0)');
+      c.fillStyle=fg;c.beginPath();c.arc(IX,IY,12+30*q,0,6.2832);c.fill();
+      c.lineCap='round';c.lineWidth=4;
+      for(var k=0;k<7;k++){var an=Math.PI*(1.04+k*.153),r0=15+30*q+4*Math.sin(k*2.1),r1=r0+19-8*q;
+        c.strokeStyle='rgba(255,226,130,'+fd.toFixed(3)+')';c.beginPath();c.moveTo(IX+Math.cos(an)*r0,IY+Math.sin(an)*r0);c.lineTo(IX+Math.cos(an)*r1,IY+Math.sin(an)*r1);c.stroke()}
+    }
     $('#tapT').textContent=T.toFixed(1)+' ℃'}
   function loop(tt){var last=loop.l||tt,dt=Math.min(.04,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;
     T+=(ROOM-T)*dt/TAU; if(rub)T+=1.5*dt; T=Math.min(80,T);
-    if(ham>0){ham-=dt/.12;if(ham<=0){ham=0;T=Math.min(80,T+0.6);hitT=t;$('#tapMsg').textContent='쾅! 입자들이 더 세게 흔들려요.'}}
+    if(rub){sandX=FX+Math.sin(t*14)*AMP;sand=Math.min(1,sand+dt*9)}else sand=Math.max(0,sand-dt*7);
+    if(hSt===1){hT+=dt;var k1=Math.min(1,hT/hDur);hAng=hFrom+(HIT-hFrom)*Math.pow(k1,1.7);
+      if(k1>=1){hAng=HIT;hSt=2;hT=0;T=Math.min(80,T+.6);hitT=t;impT=t;$('#tapMsg').textContent='쾅! 입자들이 더 세게 흔들려요.'}}
+    else if(hSt===2){hT+=dt;var k2=Math.min(1,hT/.22);hAng=HIT+(REST-HIT)*(1-Math.pow(1-k2,2.2));if(k2>=1){hAng=REST;hSt=0}}
     draw();rf=requestAnimationFrame(loop)}
   function go(){if(run)return;run=true;loop.l=0;rf=requestAnimationFrame(loop)}
-  $('#tapHit').addEventListener('click',function(){if(ham<=0)ham=1});
+  $('#tapHit').addEventListener('click',function(){swing()});
   var rb=$('#tapRub');function on(e){e.preventDefault();rub=true;$('#tapMsg').textContent='슥슥… 문지르는 동안 온도가 올라가요.'}function off(){if(rub){rub=false;$('#tapMsg').textContent='손을 떼면 주변으로 열을 내보내며 천천히 식어요.'}}
   rb.addEventListener('pointerdown',on);rb.addEventListener('pointerup',off);rb.addEventListener('pointerleave',off);rb.addEventListener('pointercancel',off);
-  $('#tapRe').addEventListener('click',function(){T=ROOM;$('#tapMsg').textContent='가만히 두면 다시 실온(20 ℃)으로 식어요.'});
+  $('#tapRe').addEventListener('click',function(){T=ROOM;hSt=0;hAng=REST;rub=false;sand=0;$('#tapMsg').textContent='가만히 두면 다시 실온(20 ℃)으로 식어요.'});
   reg('sc-tap',{enter:function(){go()},leave:function(){run=false;rub=false;cancelAnimationFrame(rf)}});
   draw();
 })();
