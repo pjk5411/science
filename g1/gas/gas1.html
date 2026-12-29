@@ -988,17 +988,40 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
 
 /* 1. 생활 속 압력 그림 */
 animScene('sc-plife',function(ms){var t=ms/1000,el,s;
-  if((el=$('#lfSki'))){var x=(t*120)%1100-100,y=380-x*80/920;s='<rect width="920" height="540" fill="#EAF6FF"/><path d="M0 380 L920 300 V540 H0z" fill="#fff"/>';
-    s+='<image href="../../assets/img/ski.png" x="'+(x-165).toFixed(1)+'" y="'+(y-324).toFixed(1)+'" width="330" height="330"/>';
+  if((el=$('#lfSki'))){/* 스키 : ski.png의 판 밑단 기울기(16.96°)를 눈 경사면(4.97°)에 맞춰 -21.93° 돌리고, 판 밑단 중앙(src 240,497)을 경사면 위에 1px 눌러 앉힘. 눈 표면을 30px 띠로 두어 뒤쪽 스키도 같은 눈 위에 닿음 */
+    var x=(t*120)%1140-110,y=380-x*80/920,y0=y+1;
+    s='<defs><filter id="skiSh" x="-40%" y="-200%" width="180%" height="500%"><feGaussianBlur stdDeviation="5"/></filter><filter id="skiSh2" x="-40%" y="-200%" width="180%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter><linearGradient id="snowPlane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset="0.45" stop-color="#f7fbff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><rect width="920" height="540" fill="#EAF6FF"/>';
+    s+='<path d="M0 350 L920 270 L920 300 L0 380 Z" fill="url(#snowPlane)"/><path d="M0 380 L920 300 V540 H0z" fill="#fff"/>';
+    s+='<line x1="'+(x-140).toFixed(1)+'" y1="'+(380-(x-140)*80/920-21+2).toFixed(1)+'" x2="'+(x+130).toFixed(1)+'" y2="'+(380-(x+130)*80/920-21+2).toFixed(1)+'" stroke="rgba(110,150,190,.45)" stroke-width="6" stroke-linecap="round" filter="url(#skiSh2)"/>';
+    s+='<line x1="'+(x-150).toFixed(1)+'" y1="'+(380-(x-150)*80/920+11).toFixed(1)+'" x2="'+(x+140).toFixed(1)+'" y2="'+(380-(x+140)*80/920+11).toFixed(1)+'" stroke="rgba(70,110,160,.42)" stroke-width="10" stroke-linecap="round" filter="url(#skiSh)"/>';
+    s+='<g transform="translate('+x.toFixed(1)+' '+y0.toFixed(1)+') rotate(-21.93) scale(0.5893) translate(-240 -497)"><image href="../../assets/img/ski.png" x="0" y="0" width="560" height="560"/></g>';
     s+=TX(460,500,'넓은 판에 몸무게가 나뉘어 눈에 덜 빠져요','#1d1d1f',26);el.innerHTML=s}
-  if((el=$('#lfSnow'))){s='<rect width="920" height="540" fill="#EAF6FF"/><rect y="330" width="920" height="210" fill="#fff"/>';
-    s+='<image href="../../assets/img/snowshoe.png" x="176" y="216" width="230" height="130"/>'+TX(290,400,'설피 : 얕게','#1d1d1f',24);
-    s+='<rect x="558" y="330" width="136" height="150" rx="12" fill="#d3e4f2" stroke="#b6cfe4" stroke-width="3"/><clipPath id="bfClip"><rect x="558" y="330" width="136" height="150" rx="12"/></clipPath><g clip-path="url(#bfClip)"><image href="../../assets/img/barefoot.png" x="552" y="216" width="148" height="262"/></g>'+TX(626,512,'맨발 : 깊게','#1d1d1f',24);el.innerHTML=s}
+  if((el=$('#lfSnow'))){/* 설피 : 판 밑단이 눈에 눌러 앉게 + 앞쪽 눈 테두리가 밑단 3px를 덮음 / 맨발 : 파란 박스 대신 눈을 단면으로 갈라낸 자리에 발목 아래가 푹 빠진 모습 */
+    s='<defs><filter id="snSh" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="snDent" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="snClip"><rect y="330" width="920" height="210"/></clipPath><linearGradient id="pitG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef6fd"/><stop offset="1" stop-color="#d6e6f4"/></linearGradient></defs>';
+    s+='<rect width="920" height="540" fill="#EAF6FF"/><rect y="330" width="920" height="210" fill="#fff"/>';
+    s+='<g clip-path="url(#snClip)"><path d="M283.8 334.7 L291 339 L298.2 341.9 L305.4 344.8 L312.6 346.9 L319.8 349.1 L326.9 351.2 L334.1 352.7 L341.3 353.4 L348.5 353.4 L355.7 352.7 L362.9 351.9 L370.1 350.5 L377.2 349.1 L384.4 346.2 L391.6 342.6 L398.8 337.6 L403 330" fill="none" stroke="#dceaf7" stroke-width="14" stroke-linecap="round" filter="url(#snDent)"/></g>';
+    s+='<image href="../../assets/img/snowshoe.png" x="176" y="224" width="230" height="130"/>';
+    s+='<path d="M279.4 330 L283.8 331.7 L291 336 L298.2 338.9 L305.4 341.8 L312.6 343.9 L319.8 346.1 L326.9 348.2 L334.1 349.7 L341.3 350.4 L348.5 350.4 L355.7 349.7 L362.9 348.9 L370.1 347.5 L377.2 346.1 L384.4 343.2 L391.6 339.6 L398.8 334.6 L402.5 330 L402.5 540 L279.4 540 Z" fill="#fff"/>';
+    s+='<path d="M281 335 L291 339.2 L298.2 342.1 L305.4 345 L312.6 347.1 L319.8 349.3 L326.9 351.4 L334.1 352.9 L341.3 353.6 L348.5 353.6 L355.7 352.9 L362.9 352.1 L370.1 350.7 L377.2 349.3 L384.4 346.4 L391.6 342.8 L398.8 337.8 L402.5 333.2" fill="none" stroke="rgba(70,105,140,.34)" stroke-width="4.5" stroke-linecap="round" filter="url(#snSh)"/>';
+    s+=TX(290,400,'설피 : 얕게','#1d1d1f',24);
+    s+='<defs><filter id="bfSoft" x="-40%" y="-30%" width="180%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+    var pit='M556 330 L716 330 C722 372 724 428 700 466 C678 494 650 502 628 502 C600 502 572 494 556 468 C534 436 544 380 556 330 Z';
+    s+='<clipPath id="bfClip"><path d="'+pit+'"/></clipPath><path d="'+pit+'" fill="url(#pitG)" filter="url(#bfSoft)"/>';
+    s+='<path d="M592 331 Q664 353 738 331" fill="none" stroke="#c9dceb" stroke-width="2.5" stroke-linecap="round"/>';
+    s+='<path d="M564 332 H708" stroke="#ffffff" stroke-width="3" opacity=".85"/>';
+    s+='<g clip-path="url(#bfClip)"><ellipse cx="666" cy="334" rx="46" ry="9" fill="rgba(70,110,150,.22)" filter="url(#snDent)"/><ellipse cx="628" cy="470" rx="74" ry="15" fill="rgba(60,100,140,.30)" filter="url(#snDent)"/><image href="../../assets/img/barefoot.png" x="552" y="216" width="148" height="262"/><path d="M530 470 Q560 486 600 491 Q650 494 692 488 Q714 482 740 456 L740 520 L530 520 Z" fill="#fff"/><path d="M530 470 Q560 486 600 491 Q650 494 692 488 Q714 482 740 456" fill="none" stroke="#cfe0ee" stroke-width="2.5"/></g>';
+    s+=TX(626,522,'맨발 : 깊게','#1d1d1f',24);el.innerHTML=s}
   if((el=$('#lfCramp'))){s='<rect width="920" height="540" fill="#EAF6FF"/><rect y="360" width="920" height="180" fill="#bfe3f5"/>';
     s+='<image href="../../assets/img/crampons.png" x="300" y="130" width="320" height="254"/>';
     s+=TX(460,470,'뾰족한 끝 → 면적 좁음 → 압력 큼 → 얼음에 박힘','#1d1d1f',26);el.innerHTML=s}
-  if((el=$('#lfPin'))){var k=Math.max(0,Math.sin(t*2));s='<rect width="920" height="540" fill="#FFF8F0"/><rect y="380" width="920" height="160" fill="#C9A27A"/><rect y="380" width="920" height="8" fill="#b08a5f"/>';
-    s+='<g transform="translate(0 '+(k*30)+')"><image href="../../assets/img/tack-awl.png" x="365" y="120" width="190" height="274"/></g>';
+  if((el=$('#lfPin'))){/* 압정·송곳 : 침 끝이 코르크 표면선(380) 아래로 파고들게 내리고, 코르크 앞면을 나중에 그려 파고든 부분을 가림 + 꽂힌 자리 홈·그림자 */
+    var k=Math.max(0,Math.sin(t*2)),pd=36+k*16;
+    s='<rect width="920" height="540" fill="#FFF8F0"/>';
+    s+='<g transform="translate(0 '+pd.toFixed(1)+')"><image href="../../assets/img/tack-awl.png" x="365" y="120" width="190" height="274"/></g>';
+    s+='<rect y="380" width="920" height="160" fill="#C9A27A"/><rect y="380" width="920" height="8" fill="#b08a5f"/>';
+    s+='<ellipse cx="406.1" cy="381.5" rx="11" ry="3.6" fill="rgba(74,48,24,.55)"/><ellipse cx="525.3" cy="381.5" rx="11" ry="3.6" fill="rgba(74,48,24,.55)"/>';
+    s+='<path d="M414 381 l9 2.2 M398 381.5 l-8 2.6 M517 381 l-9 2.4 M533 381.5 l8 2.4" stroke="rgba(74,48,24,.45)" stroke-width="1.6" stroke-linecap="round"/>';
+    s+='<ellipse cx="406.1" cy="380" rx="14" ry="4.6" fill="none" stroke="rgba(255,238,214,.45)" stroke-width="1.5"/><ellipse cx="525.3" cy="380" rx="14" ry="4.6" fill="none" stroke="rgba(255,238,214,.45)" stroke-width="1.5"/>';
     s+=TX(640,220,'넓은 머리 : 손이 덜 아픔','#1d1d1f',24,'start')+TX(640,350,'뾰족한 끝 : 잘 꽂힘','#1d1d1f',24,'start');el.innerHTML=s}
 });
 
@@ -1039,7 +1062,7 @@ function balls(g){var P=g.p,d=g.r*2;for(var i=0;i<P.length;i++)for(var j=i+1;j<P
     var s='<rect x="'+bx+'" y="'+by+'" width="'+BW+'" height="'+BH+'" rx="40" fill="rgba(100,210,255,.12)" stroke="#d1d1d6" stroke-width="5"/><rect x="'+(bx-40)+'" y="'+(by+60)+'" width="44" height="60" rx="8" fill="#34C759"/>';
     g.p.forEach(function(q){s+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="11" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/><circle cx="'+(q.x-3.5).toFixed(1)+'" cy="'+(q.y-3.5).toFixed(1)+'" r="3.4" fill="#fff" opacity=".7"/>'});
     g.flash.forEach(function(f){if(f[3]==='r')s+='<circle cx="'+(bx+BW)+'" cy="'+f[1]+'" r="'+(12+f[2]*2.4)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(1-f[2]/10)+'"/>'});
-    s+='<image href="../../assets/img/hand-palm.png" x="'+(bx+BW+2-36).toFixed(1)+'" y="'+(by+BH/2-197).toFixed(1)+'" width="216" height="430"/>';
+    s+='<image href="../../assets/img/hand-grip.png" x="'+(bx+BW-184).toFixed(1)+'" y="'+(by+BH/2-128.8).toFixed(1)+'" width="366.4" height="320"/>';
     s+='<rect x="40" y="20" width="500" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="20" width="'+(500*(1-Math.exp(-Math.max(0,pf)/30))).toFixed(0)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(556,41,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
     s+=TX(450,622,drag?'흔드는 중…':auto?'자동으로 흔드는 중':'페트병이나 손을 끌어서 흔들어 보세요','#a1a1a6',24);
     sv.innerHTML=s},function(){init();N.value=20;$('#shNO').textContent='20개'});
