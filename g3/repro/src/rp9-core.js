@@ -41,7 +41,7 @@
     reset();
     function where(i) { if (S.drag === i) return S.p; if (S.at[i] < 0) return HOME[i]; return G[S.at[i]]; }
     return {
-      reset: reset,
+      reset: function () { S = null; reset(); },
       info: function () { return { n: Object.keys(got).length }; },
       take: function () { var o = out; out = []; return o; },
       down: function (x, y) {
@@ -95,7 +95,7 @@
     function pos(i) { return { x: X0 + (i % 2) * CW, y: Y0 + Math.floor(i / 2) * CH, w: CW - 10, h: CH - 10 }; }
     function right(i) { var C = CROSS[S.k]; return geno(C.b[Math.floor(i / 2)], C.a[i % 2]); }
     return {
-      reset: reset,
+      reset: function () { S = null; reset(); },
       info: function () { return { n: Object.keys(got).length }; },
       take: function () { var o = out; out = []; return o; },
       down: function (x, y) {

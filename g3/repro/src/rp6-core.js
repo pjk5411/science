@@ -124,7 +124,7 @@
       L.push(cur); return L;
     }
     return {
-      reset: reset,
+      reset: function () { S = null; reset(); },
       info: function () { return { n: Object.keys(got).length }; },
       take: function () { var o = out; out = []; return o; },
       down: function (x, y) {

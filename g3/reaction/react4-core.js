@@ -346,7 +346,7 @@ function createRatio() {
     S.mols.push({ f: d.f, slot: s, a: 0 });
   }
   reset();
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: reset, info: function () { return { n: Object.keys(done).length }; }, take: function () { return queue.splice(0); } };
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { S = null; reset(); }, info: function () { return { n: Object.keys(done).length }; }, take: function () { return queue.splice(0); } };
 }
 
 window.RX4 = { createModel: createModel, createRatio: createRatio };

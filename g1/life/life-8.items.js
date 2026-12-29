@@ -1,5 +1,5 @@
 // 생물의 구성과 다양성 8차시 「보전 방법」에서 학생 기기로 보내는 활동과 정답 (g1/life/tools/build_life.py 가 g1/life/src/lesson8.meta.json 으로 만듦)
-import { makeGrade, makeScore } from '../../items-core.js?v=20261231z2';
+import { makeGrade, makeScore } from '../../items-core.js?v=20261231p1';
 
 export const LESSON_ID = 'life-8';
 export const LESSON_TITLE = '생물다양성 보전 방법과 단원 정리';
@@ -8,8 +8,8 @@ const OX = [{"t": "밖에서 들어온 생물은 생태계에 아무 영향이 �
 export const ITEMS = {
   'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },
   'predict-save': {"type": "predict", "title": "예상하기 · 어느 쪽이라고 생각하나요?", "guide": "카드마다 하나씩 골라 보세요.", "cards": [{"k": "ㄱ", "t": "도로를 낼 때 동물을 도우려면?", "options": ["길 위아래로 건널 곳을 만든다", "동물이 알아서 피하게 둔다"], "a": ["길 위아래로 건널 곳을 만든다"]}, {"k": "ㄴ", "t": "키우던 외래종 물고기를 더 못 키우게 되면?", "options": ["강에 놓아준다", "놓아주지 않는다"], "a": ["놓아주지 않는다"]}, {"k": "ㄷ", "t": "철새를 지키는 일은?", "options": ["한 나라만 하면 된다", "여러 나라가 함께해야 한다"], "a": ["여러 나라가 함께해야 한다"]}]},
-  "sim-lf-save": {"type": "cards", "title": "알맞은 노력 놓기", "guide": "노력 카드를 알맞은 곳에 끌어 놓고 달라지는 모습을 봐요.", "target": {"text": "네 곳 모두"}, "ok": v => !!(v && v.n >= 4)},
-  "sim-lf-level": {"type": "cards", "title": "누가 할 수 있을까", "guide": "실천 카드를 개인, 사회·국가, 국제 칸으로 끌어요.", "target": {"text": "아홉 장 모두"}, "ok": v => !!(v && v.n >= 9)},
+  "sim-lf-save": {"type": "sim-lf-save", "title": "알맞은 노력 놓기", "guide": "노력 카드를 알맞은 곳에 끌어 놓고 달라지는 모습을 봐요.", "target": {"text": "네 곳 모두"}, "ok": v => !!(v && v.n >= 4)},
+  "sim-lf-level": {"type": "sim-lf-level", "title": "누가 할 수 있을까", "guide": "실천 카드를 개인, 사회·국가, 국제 칸으로 끌어요.", "target": {"text": "아홉 장 모두"}, "ok": v => !!(v && v.n >= 9)},
   "q-cause": {"type": "choice", "title": "확인 문제 · 원인", "guide": "사람이 들여온 <b>가시박</b>이 나무와 풀을 덮어 햇빛을 가렸어요. 생물다양성이 줄어드는 원인은?", "choices": ["서식지 파괴", "과도한 포획", "외래종 유입", "기후 변화"], "a": 2},
   "q-fix": {"type": "choice", "title": "확인 문제 · 노력", "guide": "도로 때문에 <b>서식지가 둘로 나뉘었을 때</b> 가장 알맞은 노력은?", "choices": ["생태통로를 만든다", "동물을 모두 잡아 가둔다", "외래종을 풀어 준다", "밤에 불을 더 밝힌다"], "a": 0},
   "q-lv": {"type": "choice", "title": "확인 문제 · 실천", "guide": "다음 중 <b>개인이</b> 바로 실천할 수 있는 것은?", "choices": ["국립공원 지정", "국제 협약 체결", "야생 생물을 캐 오지 않기", "보호법 만들기"], "a": 2},

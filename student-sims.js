@@ -406,7 +406,7 @@ function loadEE() {
   if (!EE_LOAD) {
     EE_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/induction-core.js?v=20261231z1';
+      sc.src = './g2/electricity/induction-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EE_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -461,7 +461,7 @@ function eeSim(kind) {
       if (!core) return; core.setSig(+b.dataset.sig);
       el.querySelectorAll('.chip[data-sig]').forEach((x) => x.classList.toggle('sel', x === b));
     }));
-    el.querySelector('#eeRe').addEventListener('click', () => { if (core) { core.reset(); keys.forEach((k) => { seen[k] = false; }); say(HINT0); } });
+    el.querySelector('#eeRe').addEventListener('click', () => { if (core) { core.reset(); el.querySelectorAll('.chip[data-sig]').forEach((x) => x.classList.toggle('sel', x.dataset.sig === '-1')); keys.forEach((k) => { seen[k] = false; }); say(HINT0); } });
     loadEE().then(() => {
       core = isScope ? window.EEInd.createScope() : window.EEInd.createCan();
       rf = requestAnimationFrame(loop);
@@ -484,7 +484,7 @@ function loadEC() {
   if (!EC_LOAD) {
     EC_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/circuit-core.js?v=20261231z1';
+      sc.src = './g2/electricity/circuit-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EC_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -543,7 +543,7 @@ function loadEO() {
   if (!EO_LOAD) {
     EO_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm-core.js?v=20261231z1';
+      sc.src = './g2/electricity/ohm-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EO_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -621,7 +621,7 @@ function loadEO5() {
   if (!EO5_LOAD) {
     EO5_LOAD = loadEO().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/ohm5-core.js?v=20261231z1';
+      sc.src = './g2/electricity/ohm5-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EO5_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -737,7 +737,7 @@ function loadEC6() {
   if (!EC6_LOAD) {
     EC6_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/conn6-core.js?v=20261231z1';
+      sc.src = './g2/electricity/conn6-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -856,7 +856,7 @@ function loadEB7() {
   if (!EB7_LOAD) {
     EB7_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/bill7-core.js?v=20261231z1';
+      sc.src = './g2/electricity/bill7-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EB7_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -892,7 +892,7 @@ function loadECoil8() {
   if (!EC8_LOAD) {
     EC8_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/coil8-core.js?v=20261231z1';
+      sc.src = './g2/electricity/coil8-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EC8_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -935,7 +935,7 @@ function loadEForce9() {
   if (!EF9_LOAD) {
     EF9_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/force9-core.js?v=20261231z1';
+      sc.src = './g2/electricity/force9-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EF9_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -975,7 +975,7 @@ function loadEMotor10() {
   if (!EM10_LOAD) {
     EM10_LOAD = loadECoil8().then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/motor10-core.js?v=20261231z1';
+      sc.src = './g2/electricity/motor10-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EM10_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     }));
@@ -1024,7 +1024,7 @@ function loadRx(k) {
   if (!RX_LOAD[k]) {
     RX_LOAD[k] = ((k === 4 || k === 6 || k === 8 || k === 9) ? loadRx(3) : Promise.resolve()).then(() => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/reaction/react' + k + '-core.js?v=20261231z1';
+      sc.src = './g3/reaction/react' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { RX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     })).catch((e) => { RX_LOAD[k] = null; throw e; });
@@ -1063,7 +1063,7 @@ function loadWx(k) {
   if (!WX_LOAD[k]) {
     WX_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231z2';
+      sc.src = './g3/weather/wx' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { WX_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1080,14 +1080,15 @@ function loadSt(k) {
   if (!ST_LOAD[k]) {
     ST_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/state/st' + k + '-core.js?v=20261231z1';
+      sc.src = './g1/state/st' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { ST_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
   }
   return ST_LOAD[k];
 }
-const stSim = (k, make, hint) => rxSim(k, make, hint, () => loadSt(k).then(() => window['ST' + k]));
+// 5차시 core 는 4차시의 입자 그림(ST4)을 빌려 쓰므로 먼저 부름
+const stSim = (k, make, hint) => rxSim(k, make, hint, () => (k === 5 ? loadSt(4) : Promise.resolve()).then(() => loadSt(k)).then(() => window['ST' + k]));
 
 /* 3학년 수권과 해수의 순환 : 1차시 물 카드 나누기 · 지구의 물 1만 방울 · 땅속 돋보기 (oc1-core.js → window.OC1) · 2차시 물 쓰임 지도 · 마을 우물 · 오염 물질 (oc2-core.js → window.OC2) · 4차시 수조 두 개 · 동해 여름과 겨울 (oc4-core.js → window.OC4) · 5차시 증발 접시 · 바닷물 한 덩이 · 위도와 염분 (oc5-core.js → window.OC5) · 6차시 관측소 아홉 곳 · 강물과 염분 (oc6-core.js → window.OC6, 해안선 자료 내장) · 7차시 수조·북태평양 바람·수온 (oc7-core.js → window.OC7) · 8차시 해류가 나르는 열 · 바다 쓰레기 (oc8-core.js → window.OC8, OC7 을 먼저 부름) · 교사 화면과 같은 core 를 씀 */
 const OC_LOAD = {};
@@ -1096,11 +1097,11 @@ function loadOc(k) {
   if (!OC_LOAD[k]) {
     OC_LOAD[k] = new Promise((res, rej) => {
       const add = (src, ok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { OC_LOAD[k] = null; rej(new Error('load')); }; document.head.appendChild(sc); };
-      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231z1', res);
+      const core = () => add('./g3/ocean/oc' + k + '-core.js?v=20261231p1', res);
       /* 8차시 core 는 7차시 core(OC7: 지도·해류 길)를 함께 씀 */
       const pre = () => (k === 8 && !window.OC7) ? loadOc(7).then(core, rej) : core();
       /* 3차시부터 세계 해안선(OCW)을 쓰는 core 는 oc-world.js 를 먼저 */
-      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261231z1', pre); else pre();
+      if (k >= 3 && !window.OCW) add('./g3/ocean/oc-world.js?v=20261231p1', pre); else pre();
     });
   }
   return OC_LOAD[k];
@@ -1114,7 +1115,7 @@ function loadPr(k) {
   if (!PR_LOAD[k]) {
     PR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/property/pr' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/property/pr' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { PR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1130,7 +1131,7 @@ function loadLf(k) {
   if (!LF_LOAD[k]) {
     LF_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g1/life/lf' + k + '-core.js?v=20261231z1';
+      sc.src = './g1/life/lf' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { LF_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1147,7 +1148,7 @@ function loadCr(k) {
   if (!CR_LOAD[k]) {
     CR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/crust/cr' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/crust/cr' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { CR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1164,7 +1165,7 @@ function loadLt(k) {
   if (!LT_LOAD[k]) {
     LT_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/light/lt' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/light/lt' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { LT_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1180,7 +1181,7 @@ function loadEl(k) {
   if (!EL_LOAD[k]) {
     EL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/element/el' + k + '-core.js?v=20261231z2';
+      sc.src = './g2/element/el' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { EL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1196,7 +1197,7 @@ function loadPl(k) {
   if (!PL_LOAD[k]) {
     PL_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/plant/pl' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/plant/pl' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { PL_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1212,7 +1213,7 @@ function loadAn(k) {
   if (!AN_LOAD[k]) {
     AN_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/animal/an' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/animal/an' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { AN_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1228,7 +1229,7 @@ function loadSr(k) {
   if (!SR_LOAD[k]) {
     SR_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/star/sr' + k + '-core.js?v=20261231z1';
+      sc.src = './g2/star/sr' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { SR_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1244,7 +1245,7 @@ function loadMv(k) {
   if (!MV_LOAD[k]) {
     MV_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/motion/mv' + k + '-core.js?v=20261231z1';
+      sc.src = './g3/motion/mv' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { MV_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1260,7 +1261,7 @@ function loadSe(k) {
   if (!SE_LOAD[k]) {
     SE_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/sense/se' + k + '-core.js?v=20261231z1';
+      sc.src = './g3/sense/se' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { SE_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1274,7 +1275,7 @@ function loadRp(k) {
   if (!RP_LOAD[k]) {
     RP_LOAD[k] = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231z1';
+      sc.src = './g3/repro/rp' + k + '-core.js?v=20261231p1';
       sc.onload = res; sc.onerror = () => { RP_LOAD[k] = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -1529,7 +1530,7 @@ export const SIMS = {
   'sim-lf-save': lfSim(8, 'createSave', '노력 카드를 알맞은 곳에 끌어 놓고 달라지는 모습을 봐요.'),
   'sim-lf-level': lfSim(8, 'createLevel', '실천 카드를 개인, 사회·국가, 국제 칸으로 끌어요.'),
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-ee-straw': simStraw, 'sim-induction': eeSim('can'), 'sim-scope': eeSim('scope'), 'sim-circuit': simCircuit, 'sim-conn': simConn, 'sim-meter': simMeter, 'sim-bench': simBench, 'sim-ohm': simOhm, 'sim-mat': simMat,
   'sim-plug': eeBill('createPlug', '위에서 기구를 고르고 플러그를 끌어 콘센트에 꽂아요.'), 'sim-clock': eeBill('createClock', '시계 바늘을 끌어 돌려 켜 둔 시간을 바꿔요.'), 'sim-fee': eeBill('createBill', '노란 손잡이를 위아래로 끌어 한 달 사용량을 바꿔요.'),
   'sim-filing': eeCoil8('createFiling', '철 가루 통을 끌어 판 위에서 흔들어요. 코일의 스위치도 눌러 보세요.'), 'sim-coil': eeCoil8('createCoil', '스위치를 닫고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요.', true),
   'sim-swing': eeForce9('createSwing', '스위치를 누르고, 아래 플러그를 눌러 바꿔 꽂고, 전류 손잡이를 움직여요. 자석은 좌우로 끌 수 있어요.', true), 'sim-pole9': eeForce9('createPole', '자석과 전지를 눌러 바꾸고, 먼저 골라 보세요.'),

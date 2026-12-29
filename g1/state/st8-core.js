@@ -62,16 +62,18 @@
       c.fillStyle = '#f0c14a'; rr(c, 92, 56, 78, 56, 10); c.fill(); c.fillStyle = '#e05a7a'; rr(c, 102, 66, 58, 20, 6); c.fill();
     },
     igloo: function (c, o) {
-      var f = o.f || 0, t = o.t || 0, go = o.go;
-      c.fillStyle = '#cfe0ee'; c.fillRect(0, 186, 262, 50);
-      c.fillStyle = '#eef6ff'; c.beginPath(); c.arc(140, 186, 84, Math.PI, 0); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(120,150,180,.8)'; c.lineWidth = 3;
-      for (var r = 0; r < 3; r++) { c.beginPath(); c.arc(140, 186, 84 - r * 28, Math.PI, 0); c.stroke(); }
-      for (var i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(140 + i * 28, 186); c.lineTo(140 + i * 20, 130 + Math.abs(i) * 6); c.stroke(); }
-      c.strokeStyle = 'rgba(190,230,255,' + (.3 + .6 * f) + ')'; c.lineWidth = 3 + 9 * f; c.beginPath(); c.arc(140, 186, 88 + 2 * f, Math.PI * 1.02, Math.PI * 1.98); c.stroke();
-      c.fillStyle = '#2b3a4a'; c.beginPath(); c.moveTo(118, 186); c.lineTo(118, 168); c.arc(140, 168, 22, Math.PI, 0); c.lineTo(162, 186); c.closePath(); c.fill();
-      c.fillStyle = '#6b7380'; c.fillRect(20, 108, 8, 80); c.fillStyle = '#8a929e'; rr(c, 10, 102, 28, 12, 4); c.fill();
-      if (go) spray(c, 38, 108, 70, -8, t, 16, .95);
+      /* 반으로 잘라 본 이글루: 얼음 벽(바깥 112 · 안 82)과 속 공간. 물은 안쪽 벽에 뿌린다 */
+      var f = o.f || 0, t = o.t || 0, go = o.go, X = 131, Y = 190, i, a;
+      c.fillStyle = '#eef6ff'; c.beginPath(); c.arc(X, Y, 112, Math.PI, 0); c.closePath(); c.fill();
+      c.fillStyle = '#24405c'; c.beginPath(); c.arc(X, Y, 82, Math.PI, 0); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(120,150,180,.85)'; c.lineWidth = 2.5;
+      [112, 97, 82].forEach(function (r) { c.beginPath(); c.arc(X, Y, r, Math.PI, 0); c.stroke(); });
+      for (i = 1; i < 8; i++) { a = Math.PI + i * Math.PI / 8; c.beginPath(); c.moveTo(X + Math.cos(a) * 82, Y + Math.sin(a) * 82); c.lineTo(X + Math.cos(a) * 97, Y + Math.sin(a) * 97); c.stroke(); }
+      for (i = 0; i < 8; i++) { a = Math.PI + (i + .5) * Math.PI / 8; c.beginPath(); c.moveTo(X + Math.cos(a) * 97, Y + Math.sin(a) * 97); c.lineTo(X + Math.cos(a) * 112, Y + Math.sin(a) * 112); c.stroke(); }
+      c.strokeStyle = 'rgba(150,215,255,' + (.2 + .7 * f) + ')'; c.lineWidth = 3 + 8 * f; c.beginPath(); c.arc(X, Y, 79 - 3 * f, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      c.fillStyle = '#cfe0ee'; c.fillRect(0, 189, 262, 47);
+      c.fillStyle = '#6b7380'; rr(c, 121, 166, 20, 25, 5); c.fill(); c.fillStyle = '#8a929e'; rr(c, 115, 158, 32, 11, 4); c.fill();
+      if (go) { spray(c, 120, 162, -36, -97, t, 11, .95); spray(c, 142, 162, 36, -97, t + .45, 11, .95); }
     },
     orchard: function (c, o) {
       var f = o.f || 0, t = o.t || 0, go = o.go;
@@ -104,7 +106,7 @@
       say: '아이스팩이 녹으며(<b>융해</b>) 주위에서 열을 <b>흡수</b>해요 · 주위의 온도가 낮아져요' },
     { k: 'rail', name: '한여름 선로', sub: '물을 뿌려요', what: '선로 겉', ch: '기화', heat: 'abs', mat: 'evap', T0: 56, T1: 38, ymin: 30, ymax: 60, M: 30, FM: .7,
       say: '뿌린 물이 마르며(<b>기화</b>) 선로에서 열을 <b>흡수</b>해요 · 선로의 온도가 낮아져요' },
-    { k: 'igloo', name: '이글루', sub: '바깥벽에 물을 뿌려요', what: '이글루 속 공기', ch: '응고', heat: 'rel', mat: 'freeze', T0: -12, T1: -3, ymin: -16, ymax: 2, M: 60, FM: 1,
+    { k: 'igloo', name: '이글루', sub: '안쪽 벽에 물을 뿌려요', what: '이글루 속 공기', ch: '응고', heat: 'rel', mat: 'freeze', T0: -12, T1: -3, ymin: -16, ymax: 2, M: 60, FM: 1,
       say: '뿌린 물이 얼며(<b>응고</b>) 열을 <b>방출</b>해요 · 방출한 열로 이글루 안의 온도가 높아져요' },
     { k: 'plate', name: '찬 접시', sub: '뜨거운 김이 닿아요', what: '접시 겉', ch: '액화', heat: 'rel', mat: 'cond', T0: 10, T1: 36, ymin: 0, ymax: 40, M: 5, FM: .7,
       say: '수증기가 물방울이 되며(<b>액화</b>) 열을 <b>방출</b>해요 · 닿은 접시의 온도가 높아져요' }];
@@ -210,7 +212,9 @@
           return;
         }
         st = STN[S.si]; var u = S.t / DUR;
-        txt(c, '잰 곳 : ' + st.what + ' (예시 값)', 84, 404, '#e8eef6', 24, 'left', 900);
+        var head = '잰 곳 : ' + st.what + ' (예시 값)', hpx = 24;
+        c.font = '900 ' + hpx + 'px Pretendard Variable, system-ui'; while (hpx > 17 && c.measureText(head).width > 400) { hpx--; c.font = '900 ' + hpx + 'px Pretendard Variable, system-ui'; }
+        txt(c, head, 84, 404, '#e8eef6', hpx, 'left', 900);
         txt(c, '경과 ' + Math.round(u * st.M) + '분', 604, 404, '#ffd60a', 24, 'right', 900);
         /* 그래프 */
         c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(GX.x0, GX.y0 - 6); c.lineTo(GX.x0, GX.y0 + GX.h); c.lineTo(GX.x0 + GX.w + 6, GX.y0 + GX.h); c.stroke();
@@ -254,7 +258,7 @@
       { n: '땀이 말라요', s: '운동한 뒤', ch: '기화', k: 'abs', say: '액체인 땀이 기체로 변하는 <b>기화</b>예요 · 몸에서 열을 <b>흡수</b>해 몸의 온도가 낮아져요' },
       { n: '선로에 물을 뿌려요', s: '한여름 낮', ch: '기화', k: 'abs', say: '뿌린 물이 마르는 <b>기화</b>예요 · 선로에서 열을 <b>흡수</b>해 선로의 온도가 낮아져요' },
       { n: '드라이아이스', s: '포장 속에서 작아져요', ch: '승화(고체→기체)', k: 'abs', say: '고체에서 기체로 바로 변하는 <b>승화</b>예요 · 열을 <b>흡수</b>해 주위가 차가워져요' },
-      { n: '이글루에 물을 뿌려요', s: '바깥벽이 얼어요', ch: '응고', k: 'rel', say: '뿌린 물이 어는 <b>응고</b>예요 · 열을 <b>방출</b>해 이글루 안의 온도가 높아져요' },
+      { n: '이글루에 물을 뿌려요', s: '안쪽 벽이 얼어요', ch: '응고', k: 'rel', say: '뿌린 물이 어는 <b>응고</b>예요 · 열을 <b>방출</b>해 이글루 안의 온도가 높아져요' },
       { n: '수증기가 물방울로', s: '찬 접시에 닿아요', ch: '액화', k: 'rel', say: '기체가 액체로 변하는 <b>액화</b>예요 · 열을 <b>방출</b>해 닿은 곳의 온도가 높아져요' },
       { n: '창문에 성에가 껴요', s: '추운 겨울 아침', ch: '승화(기체→고체)', k: 'rel', say: '수증기가 고체로 바로 변하는 <b>승화</b>예요 · 열을 <b>방출</b>해요' },
       { n: '오렌지 나무에 물', s: '한파에 뿌려요', ch: '응고', k: 'rel', say: '뿌린 물이 어는 <b>응고</b>예요 · 열을 <b>방출</b>해 오렌지가 어는 것을 막아요' }];

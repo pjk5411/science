@@ -212,7 +212,7 @@
       if (!done[k.id]) { done[k.id] = 1; ndone++; if (ndone === 3) logs.push('세 기준을 모두 해 봤어요. 기준마다 묶음이 어떻게 달라졌는지 비교해 봐요.'); }
     }
     var core = {
-      reset: function () { reset(true); },
+      reset: function () { S = null; reset(); },
       take: function () { var o = logs; logs = []; return o; },
       info: function () { return { n: ndone }; },
       step: function (dt) { T += dt; },

@@ -268,7 +268,7 @@
     }
     function toolTip() { return { x: S.tx - 2, y: S.ty + 60 }; }
     var core = {
-      reset: function () { reset(S.m); },
+      reset: function () { reset('water'); },
       take: function () { var o = logs; logs = []; return o; },
       info: function () { return { n: keep.n }; },
       step: function (dt) {

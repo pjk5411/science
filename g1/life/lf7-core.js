@@ -113,7 +113,7 @@
       if (S.note) txt(c, S.note, 560, 635, YL, 24, 'center', 900); else if (!S.out && !S.drag) txt(c, '생물 하나를 끌어 빼 봐요', 560, 635, '#fff', 22, 'center', 800);
       if (S.drag) node(c, S.drag.k, S.drag.x, S.drag.y, 'out');
     }
-    return base({ step: function (dt) { S.t += dt; }, draw: draw, down: down, move: move, up: up, reset: function () { fresh(S.m); }, info: function () { return { n: (done[0] || 0) + (done[1] || 0) }; } }, logs);
+    return base({ step: function (dt) { S.t += dt; }, draw: draw, down: down, move: move, up: up, reset: function () { fresh(0); }, info: function () { return { n: (done[0] || 0) + (done[1] || 0) }; } }, logs);
   }
 
   /* ================= 실험 2 · 생물이 주는 도움 ================= */

@@ -157,7 +157,7 @@ function createScale() {
     if (d.from === 'tray' && d.y < TRAY[1] - 20) say('오른쪽 접시 위에 놓아요', 2);
   }
   reset();
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(true); },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(false); },
     info: function () { return { n: Object.keys(done).length }; }, take: function () { return queue.splice(0); } };
 }
 
@@ -346,7 +346,7 @@ function createCrystal() {
   function move(x, y) { if (!drag) return; drag.x = clamp(x, 20, W - 20); drag.y = clamp(y, 90, H - 20); }
   function up() { if (!drag) return; var d = drag; drag = null; place(d.el, d.x, d.y); }
   reset();
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(true); },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(false); },
     info: function () { return { n: Object.keys(done).length }; }, take: function () { return queue.splice(0); } };
 }
 

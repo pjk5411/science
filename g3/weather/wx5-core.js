@@ -343,7 +343,7 @@ function createCell(opt) {
       var off = 0; for (k in S.cnt) if (S.cnt[k] >= 2 && k.slice(-1) === '0') off++;
       return { n: nh, off: off, spin: S.spin, reveal: S.reveal, ev: S.ev }; },
     reveal: function (lv) { S.reveal = lv ? lv : 0; },
-    reset: function () { reset(true); }
+    reset: function () { reset(false); }
   };
 }
 

@@ -110,7 +110,7 @@ function createCan(){
   var S={sig:-1,rod:{x:125,y:392,gx:0,gy:0,drag:false},axis:'x',s:0,ox:0,oy:0,t:0,
          saw:{neg:false,pos:false,neu:false},maxPol:0,near:0,far:0,gap:999,ex:1,ey:0,sg:1};
   function reset(){
-    S.rod.x=125;S.rod.y=392;S.rod.drag=false;S.axis='x';S.s=0;S.ox=0;S.oy=0;S.saw={neg:false,pos:false,neu:false};S.maxPol=0;
+    S.sig=-1;S.rod.x=125;S.rod.y=392;S.rod.drag=false;S.axis='x';S.s=0;S.ox=0;S.oy=0;S.saw={neg:false,pos:false,neu:false};S.maxPol=0;
     el.forEach(function(e){e.x=e.rx;e.y=e.ry});
   }
   function rodDims(){return S.axis==='x'?[30,250]:[260,30]}
@@ -263,7 +263,7 @@ function createScope(){
     layoutAll(true);
   }
   function reset(){
-    S.rod.x=130;S.rod.y=236;S.rod.drag=false;S.fin.x=FIN0.x;S.fin.y=FIN0.y;S.fin.drag=false;S.axis='x';
+    S.sig=-1;S.rod.x=130;S.rod.y=236;S.rod.drag=false;S.fin.x=FIN0.x;S.fin.y=FIN0.y;S.fin.drag=false;S.axis='x';
     S.s=0;S.phi=0.03;S.om=0;S.tick=0;S.grounded=false;S.qL=0;S.Q=0;S.saw={open:false,ground:false,charged:false};S.opened=false;S.maxPhi=0;
     resetEnts();
   }

@@ -201,7 +201,7 @@
       tagBox(c, '부피 ' + (first ? Math.round(gv) + '칸' : '—'), GX + GW / 2, gy - 12, '#9fd3ff', 22);
     }
     var core = {
-      reset: function () { reset(S.sm); },
+      reset: function () { reset('gen'); },
       take: function () { var o = logs; logs = []; return o; },
       info: function () { return { n: nseen, w: waterFreeze }; },
       step: function (dt) { cloud.step(dt); if (first) gv += (VOL[S.sm][S.st] - gv) * Math.min(1, dt * 5); },

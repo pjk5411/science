@@ -226,7 +226,7 @@
       else if (S.card.every(function (d) { return d.in < 0; })) txt(c, CR[S.m].q + '  카드를 끌어 상자에 넣어요', 560, 752, '#fff', 22, 'center', 800);
       S.card.forEach(function (d) { if (d !== S.drag) card(c, d); }); if (S.drag) card(c, S.drag);
     }
-    return base({ draw: draw, down: down, move: move, up: up, reset: function () { fresh(S.m); }, info: function () { return { n: (done[0] || 0) + (done[1] || 0) }; } }, logs);
+    return base({ draw: draw, down: down, move: move, up: up, reset: function () { fresh(0); }, info: function () { return { n: (done[0] || 0) + (done[1] || 0) }; } }, logs);
   }
 
   /* ================= 실험 2 · 짝짓기와 자손 ================= */
@@ -280,7 +280,7 @@
         }
       }
     }
-    return base({ step: function (dt) { S.t += dt; }, draw: draw, down: down, move: move, up: up, reset: function () { fresh(S.i); }, info: function () { return { n: Object.keys(done).length }; } }, logs);
+    return base({ step: function (dt) { S.t += dt; }, draw: draw, down: down, move: move, up: up, reset: function () { fresh(0); }, info: function () { return { n: Object.keys(done).length }; } }, logs);
   }
 
   /* ================= 실험 3 · 분류 단계 사다리 ================= */

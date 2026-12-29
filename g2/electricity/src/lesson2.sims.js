@@ -208,7 +208,7 @@ try{
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
   function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)';d.innerHTML=html;log.appendChild(d)}
-  function reset(){core.reset();logged={neg:false,pos:false,neu:false};log.innerHTML='';say('막대를 깡통에 가까이 가져가기 전에는 전하가 어느 쪽으로도 쏠리지 않아요.')}
+  function reset(){core.reset();$$('#canSig .btn').forEach(function(x){x.classList.toggle('sel',x.dataset.sig==='-1')});logged={neg:false,pos:false,neu:false};log.innerHTML='';say('막대를 깡통에 가까이 가져가기 전에는 전하가 어느 쪽으로도 쏠리지 않아요.')}
   var fl=figLoop('sc-can',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info();
@@ -305,7 +305,7 @@ try{
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
   function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)';d.innerHTML=html;log.appendChild(d)}
-  function reset(){core.reset();logged={open:false,ground:false,charged:false};log.innerHTML='';say('막대를 가까이 가져가기 전에는 금속박이 거의 벌어지지 않아요.')}
+  function reset(){core.reset();$$('#scopeSig .btn[data-sig]').forEach(function(x){x.classList.toggle('sel',x.dataset.sig==='-1')});logged={open:false,ground:false,charged:false};log.innerHTML='';say('막대를 가까이 가져가기 전에는 금속박이 거의 벌어지지 않아요.')}
   figLoop('sc-scope',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
     var i=core.info(),neg=i.sig<0;

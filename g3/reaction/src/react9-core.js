@@ -410,7 +410,7 @@ function createSw() {
   function move(x, y) { if (!drag) return; S.mark = clamp(Math.round((CY.bot - y) / CY.px / 5) * 5, 0, 100); }
   function up() { drag = false; }
   S = { k: 0, j: 0 }; reset(true);
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(true); },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(false); },
     info: function () { return { n: tries }; }, take: function () { return queue.splice(0); } };
 }
 

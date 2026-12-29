@@ -268,7 +268,7 @@ function createFront() {
       S.logs[key] = 1; S.seen[w] = 1; var a = S.snap[tw.k].r, b = wxAt(O(), tw.x), rw = S.rainW[tw.k];
       out.push('<b>' + (w === 'C' ? '찬 공기' : '따뜻한 공기') + '가 밀고 들어옴</b> → ' + tw.k + ' 마을<br>지나기 전: ' + wxText(a) + '<br>지날 때: <b>' + (S.maxR[tw.k] === 2 ? '강한 비' : S.maxR[tw.k] ? '약한 비' : '비 없음') + '</b>가 ' + (rw < 230 ? '<b>짧게</b>(좁은 곳)' : '<b>오래</b>(넓은 곳)') + ', ' + (w === 'C' ? '전선이 지나간 <b>뒤</b>' : '전선이 오기 <b>전</b>') + '<br>지난 뒤: ' + wxText(b)); });
     if (left) S.tip = '두 마을을 모두 지나도록 끝까지 밀어 봐요'; }
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(S.m); },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
     take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.logs).length, C: !!S.seen.C, W: !!S.seen.W, reveal: S.reveal, mode: S.m }; }, reveal: function (v) { S.reveal = v; } };
 }
 
@@ -376,7 +376,7 @@ function createOcc() {
       if (S.occ) S.xw = Math.min(S.xw + (nx - S.xw) * .02, S.xc); return; }
     if (S.drag.k === 'c') S.pc = clamp((x - 70 - 40) / 200, 0, 1); else S.pw = clamp((1050 - 40 - x) / 200, 0, 1); }
   function up() { S.drag = null; }
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { var r = S.reveal, d = S.done, tb = S.tab; reset(tb); S.reveal = r; S.done = d; },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { var r = S.reveal, d = S.done; reset(0); S.reveal = r; S.done = d; },
     take: function () { var o = out; out = []; return o; }, info: function () { return { n: Object.keys(S.done).length, O: !!S.done.O, S: !!S.done.S, reveal: S.reveal, tab: S.tab }; }, reveal: function (v) { S.reveal = v; } };
 }
 
