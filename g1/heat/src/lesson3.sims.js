@@ -284,18 +284,19 @@ try{
     bg:function(c,t){/* 장판 위로 피어오르는 따뜻한 열기 */for(var k=0;k<10;k++){var ph=(t*.5+k/10)%1;c.globalAlpha=.35*(1-ph);c.strokeStyle='#FF8A5C';c.lineWidth=4;c.lineCap='round';c.beginPath();for(var j=0;j<=8;j++){var yy=575-ph*70-j*5,xx=120+k*90+5*Math.sin(j*.8+t*2+k);j?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}c.globalAlpha=1},
     tl:[[150,430,'전기장판'],[540,366,'누워 있는 사람 (몸 속 확대)']]},
    {btn:'아이스크림 숟가락',lines:['손의 열이 알루미늄 숟가락 끝까지 빨리 전도돼서','숟가락 닿은 곳의 아이스크림이 살짝 녹아요.'],
-    init:function(){return [new Path([[330,292],[520,330],[700,362]],[[20,1,'rgba(150,158,166,.45)',8]],function(){return 1})]},
+    init:function(){return [new Path([[350,287],[560,329],[716,361]],[[20,1,'rgba(150,158,166,.45)',8]],function(){return 1})]},
     bg:function(c,t,P){
       if(ICE_IMG.complete&&ICE_IMG.naturalWidth)c.drawImage(ICE_IMG,610,292,273,360);
       if(SPN_IMG.complete&&SPN_IMG.naturalWidth){c.save();c.translate(568,331);c.rotate(.2);c.drawImage(SPN_IMG,-260,-50,520,101);c.restore()}
       var e=P[0].T[19];if(e>.25){for(var k=0;k<4;k++){var ph=(t*.5+k/4)%1;c.globalAlpha=e;c.fillStyle='#f7cfe0';c.beginPath();c.ellipse(700+k*14,410+ph*44,8,12,0,0,6.2832);c.fill()}c.globalAlpha=1}},
-    fg:function(c){if(GRIP_IMG.complete&&GRIP_IMG.naturalWidth){c.save();c.translate(356,289);c.rotate(.2);c.scale(.6,.6);c.drawImage(GRIP_IMG,-45,-100);c.restore()}},
-    tl:[[150,252,'손 (따뜻함)'],[760,270,'아이스크림 (차가움)']]}];
+    fg:function(c){if(HOLD_IMG.complete&&HOLD_IMG.naturalWidth){c.save();c.translate(330,283);c.rotate(.2);c.scale(.54,.54);c.drawImage(HOLD_IMG,-532,-98);c.restore()}},
+    tl:[[150,206,'손 (따뜻함)'],[760,270,'아이스크림 (차가움)']]}];
   var FRY_IMG=new Image();FRY_IMG.src='../../assets/img/frypan.png';
   var GRIP_IMG=new Image();GRIP_IMG.src='../../assets/img/hand-grip.png';
   var SLEEP_IMG=new Image();SLEEP_IMG.src='../../assets/img/person-sleep-mat.png';
   var ICE_IMG=new Image();ICE_IMG.src='../../assets/img/icecream-cup.png';
   var SPN_IMG=new Image();SPN_IMG.src='../../assets/img/spoon.png';
+  var HOLD_IMG=new Image();HOLD_IMG.src='../../assets/img/hand-hold-spoon.png';
   var P=$('#useCPanels'),cv=document.createElement('canvas');cv.className='pbx';cv.style.position='absolute';cv.style.left='0';cv.style.top='0';P.appendChild(cv);
   var c=hiDPI(cv,W,H),cur=null,paths=[],t=0,run=false,rf=0,pa=null;
   /* 감자: 바깥에서 가운데로 들어가는 반지름 방향 마디. 젓가락이 있으면 가운데 마디가 끓는 물과 금속으로 이어짐 */

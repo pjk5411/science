@@ -322,7 +322,7 @@ try{(function(){var p=$('#homePick');if(!p)return;
       if(!s.T){s.T=[];for(var i=0;i<20;i++)s.T.push(0);s.k=kArr([[8,1],[12,.03]])}diffuse(s.T,s.k,1,dt||0);
       c.fillStyle='#16161c';c.fillRect(40,110,1000,520);gasFlames(c,280,560,8,2,t);rr(c,120,570,320,14,6,'#2c2c2e');pot(c,140,420,360,540,'#2f6fae',{handle:false});steam(c,280,330,t,3,'rgba(255,255,255,.35)');
       rr(c,420,395,180,26,10,'#8a8f96');rr(c,600,388,300,40,18,'#2c2c2e');chain(c,420,408,900,408,s.T,t,8);
-      if(GRIP_IMG.complete&&GRIP_IMG.naturalWidth){c.save();c.translate(908,422);c.scale(.8,.8);c.drawImage(GRIP_IMG,-45,-100);c.restore()}
+      if(GRIP_IMG.complete&&GRIP_IMG.naturalWidth){c.save();c.translate(882,421);c.scale(.74,.74);c.drawImage(GRIP_IMG,-45,-100);c.restore()}
       else{c.fillStyle='#e0a66b';c.beginPath();c.roundRect(860,360,90,100,30);c.fill()}
       label(c,'금속',510,370,'#a1a1a6',22);label(c,'플라스틱 손잡이',720,360,'#a1a1a6',22);label(c,'손',960,324,'#e0a66b',24)}},
     
