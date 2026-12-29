@@ -840,7 +840,7 @@ function loadEC6() {
   if (!EC6_LOAD) {
     EC6_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/conn6-core.js?v=20261231q1';
+      sc.src = './g2/electricity/conn6-core.js?v=20261231q2';
       sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -867,7 +867,7 @@ function simConn(it, el, prev) {
   const cv = el.querySelector('#ecCv'), msg = el.querySelector('#ecMsg'), log = el.querySelector('#ecLog'), goal = el.querySelector('#ecGoal');
   let core = null, analog = false, hint = false;
   const say = (t) => { if (msg.innerHTML !== t) msg.innerHTML = t; };
-  const setM = (m) => { core.setMission(m); hint = false; el.querySelector('#ecHint').textContent = '힌트'; el.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('sel', +b.dataset.m === m)); goal.textContent = GOALS[m]; };
+  const setM = (m) => { if (core.setMission(m)) say('미션을 바꿔 전선을 모두 뺐어요. 새로 연결해 보세요.'); hint = false; el.querySelector('#ecHint').textContent = '힌트'; el.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('sel', +b.dataset.m === m)); goal.textContent = GOALS[m]; };
   const addRow = (r) => {
     const d = document.createElement('div'); d.className = 'small'; d.style.cssText = 'padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.18)';
     d.innerHTML = '<b>' + r.name + '</b> · ' + r.V.toFixed(1) + ' V · 전체 전류 <b>' + r.I.toFixed(2) + ' A</b><br>' + r.bulbs.map((b, i) => '전구 ' + 'AB'[i] + ' ' + (b === null ? '(뺌)' : b)).join(' · ');
