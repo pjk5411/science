@@ -56,7 +56,9 @@
   ];
 
   /* ================= 3차시 · 중력 ================= */
+  var EAI = new Image(); EAI.src = '../../assets/img/earth-globe.png';
   function earth(c, cx, cy, r) {
+    if (EAI.complete && EAI.naturalWidth > 0) { c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.clip(); c.drawImage(EAI, cx - r * 1.01, cy - r * 1.01, r * 2.02, r * 2.02); c.restore(); return; }
     var g = c.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r); g.addColorStop(0, '#6db6ff'); g.addColorStop(1, '#1f5fb8');
     circ(c, cx, cy, r, g); c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.clip(); c.fillStyle = '#34a853';
     c.beginPath(); c.ellipse(cx - r * .3, cy - r * .25, r * .33, r * .22, .5, 0, 6.2832); c.fill();

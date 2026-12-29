@@ -24,8 +24,15 @@ assert L[177] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 178'
 assert L[194].startswith('<div id="stage">'), '195'
 assert L[459].startswith('<div id="kw">'), '460'
 assert L[685].startswith('function reg('), '686'
-assert L[1389] == 'try{' and L[1413].startswith('}catch'), '1390~1414'
-assert L[1549].startswith('/* ---------- 시작') and L[1554] == '</script>', '1550~1555'
+# 힘 3차시 템플릿이 몇 줄 늘거나 줄어도 찾을 수 있게, 정답 보기·타이머 묶음과 끝부분은 표시로 찾는다
+_t0 = next(i for i, l in enumerate(L) if l.startswith('/* 9. 정답 보기 · 타이머 */')) - 1
+_c0 = next(i for i in range(_t0, len(L)) if L[i].startswith('}catch'))
+assert L[_t0] == 'try{', 'timer block'
+TB0, TB1 = _t0 + 1, _c0 + 1
+_s0 = next(i for i, l in enumerate(L) if l.startswith('/* ---------- 시작'))
+_e0 = next(i for i in range(_s0, len(L)) if L[i] == '</script>')
+assert _e0 - _s0 == 5, 'tail block'
+TL0, TL1 = _s0 + 1, _e0 + 1
 
 head = rng(1, 178)
 head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
@@ -48,9 +55,9 @@ common = (SRC / 'solar-common.js').read_text(encoding='utf-8')
 
 out = '\n'.join([
     head, rng(179, 196), scenes, frame,
-    rng(1390, 1414),
+    rng(TB0, TB1),
     'try{\n' + common + '\n' + sims + '\nrunEnd();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
-    rng(1550, 1555),
+    rng(TL0, TL1),
     f'<script src="solar-games.js?v={V}"></script>',
     f'<script type="module" src="../../live-tv.js?v={V}"></script>',
     '</body>', '</html>', ''])

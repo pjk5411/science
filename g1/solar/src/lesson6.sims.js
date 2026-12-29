@@ -102,7 +102,7 @@ try{
 try{(function(){var sv=$('#qzSvg');if(!sv)return;var s='<rect width="1000" height="300" rx="16" fill="#0b1530"/>',cx=500,cy=150,R=128;
   for(var i=0;i<12;i++){var a=zAng(i),x=cx+Math.cos(a)*R*2.9,y=cy-Math.sin(a)*R;s+=TX(x,y+7,ZN[i],'#cfe0ff',20,'middle',700)}
   s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="200" ry="70" fill="none" stroke="#64D2FF" stroke-dasharray="6 6" opacity=".6"/><circle cx="'+cx+'" cy="'+cy+'" r="24" fill="#FFB340"/>'+TX(cx,cy+52,'태양','#FFD60A',18,'middle',700);
-  var ea=zAng(0)+Math.PI,ex=cx+Math.cos(ea)*200,ey=cy-Math.sin(ea)*70;s+='<circle cx="'+ex+'" cy="'+ey+'" r="13" fill="#3b78c4" stroke="#fff" stroke-width="2"/>'+TX(ex,ey-22,'지구','#64D2FF',20,'middle',700);
+  var ea=zAng(0)+Math.PI,ex=cx+Math.cos(ea)*200,ey=cy-Math.sin(ea)*70;s+='<image href="../../assets/img/earth-globe.png" x="'+(ex-13)+'" y="'+(ey-13)+'" width="26" height="26"/><circle cx="'+ex+'" cy="'+ey+'" r="13" fill="none" stroke="#fff" stroke-width="2"/>'+TX(ex,ey-22,'지구','#64D2FF',20,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
 try{(function(){var sv=$('#qmSvg');if(!sv)return;var s='<rect width="1000" height="300" rx="16" fill="#0b1530"/>',k=78,cx=500;

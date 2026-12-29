@@ -24,9 +24,9 @@ try{
     var ex=480,ey=320,R=230,e=D/SYN*6.2832,a=e,LIT='#f4cf98';
     /* 햇빛 */ S.glow(c,1000,ey,160,'rgba(255,200,110,.35)');for(var k=-4;k<=4;k++)ctx_ar(c,880,ey+k*62,800,ey+k*62,'rgba(255,214,10,.6)',3);ctx_t(c,'햇빛',840,ey-275,'#FFD60A',24,'center',700);
     c.strokeStyle='rgba(200,200,210,.35)';c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.arc(ex,ey,R,0,6.2832);c.stroke();c.setLineDash([]);
-    /* 8개 자리 흐리게 */ for(var j=0;j<8;j++){var aj=j*Math.PI/4,xj=ex+Math.cos(aj)*R,yj=ey-Math.sin(aj)*R;c.fillStyle='rgba(90,90,96,.6)';c.beginPath();c.arc(xj,yj,16,0,6.2832);c.fill();c.fillStyle='rgba(244,207,152,.45)';c.beginPath();c.arc(xj,yj,16,-Math.PI/2,Math.PI/2);c.fill()}
-    /* 지구 */ c.fillStyle='#1d4d8a';c.beginPath();c.arc(ex,ey,48,0,6.2832);c.fill();c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,48,-Math.PI/2,Math.PI/2);c.fill();ctx_t(c,'지구',ex,ey+80,'#64D2FF',22,'center',700);
-    /* 달: 태양 쪽(오른쪽) 반이 늘 밝음 */ var mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R,mr=30;c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,mr,0,6.2832);c.fill();c.fillStyle=LIT;c.beginPath();c.arc(mx,my,mr,-Math.PI/2,Math.PI/2);c.fill();
+    /* 8개 자리 흐리게 */ for(var j=0;j<8;j++){var aj=j*Math.PI/4,xj=ex+Math.cos(aj)*R,yj=ey-Math.sin(aj)*R;if(S.img('moon')){c.globalAlpha=.55;S.halfMoon(c,xj,yj,16,0);c.globalAlpha=1;continue}c.fillStyle='rgba(90,90,96,.6)';c.beginPath();c.arc(xj,yj,16,0,6.2832);c.fill();c.fillStyle='rgba(244,207,152,.45)';c.beginPath();c.arc(xj,yj,16,-Math.PI/2,Math.PI/2);c.fill()}
+    /* 지구 */ if(!S.earth(c,ex,ey,48,{shade:0})){c.fillStyle='#1d4d8a';c.beginPath();c.arc(ex,ey,48,0,6.2832);c.fill();c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,48,-Math.PI/2,Math.PI/2);c.fill()}ctx_t(c,'지구',ex,ey+80,'#64D2FF',22,'center',700);
+    /* 달: 태양 쪽(오른쪽) 반이 늘 밝음 */ var mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R,mr=30;if(!S.halfMoon(c,mx,my,mr,0)){c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,mr,0,6.2832);c.fill();c.fillStyle=LIT;c.beginPath();c.arc(mx,my,mr,-Math.PI/2,Math.PI/2);c.fill();}
     /* 지구를 향한 반쪽 테두리 */ var ta=Math.atan2(ey-my,ex-mx);c.strokeStyle='#64D2FF';c.lineWidth=5;c.beginPath();c.arc(mx,my,mr+7,ta-Math.PI/2,ta+Math.PI/2);c.stroke();
     c.strokeStyle='rgba(100,210,255,.5)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.moveTo(ex,ey);c.lineTo(mx,my);c.stroke();c.setLineDash([]);
     ctx_t(c,'달',mx+(Math.cos(a)>0?46:-46),my+8,'#fff',22,Math.cos(a)>0?'left':'right',700);
@@ -77,8 +77,8 @@ try{
 
 try{(function(){var sv=$('#qpSvg');if(!sv)return;var cx=440,cy=150,R=110,s='<rect width="1000" height="300" rx="16" fill="#0b1530"/>';
   for(var k=-2;k<=2;k++)s+='<line x1="970" y1="'+(cy+k*45)+'" x2="890" y2="'+(cy+k*45)+'" stroke="#FFD60A" stroke-width="3" marker-end="url(#qpA)"/>';s='<defs><marker id="qpA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FFD60A"/></marker></defs>'+s+TX(930,40,'햇빛','#FFD60A',20,'middle',700);
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#8e8e93" stroke-dasharray="5 6"/><circle cx="'+cx+'" cy="'+cy+'" r="26" fill="#3b78c4"/>'+TX(cx,cy+6,'지구','#fff',16,'middle',700);
-  'ABCDEFGH'.split('').forEach(function(L,j){var a=j*Math.PI/4,x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#3a3a3c"/><path d="M'+x+' '+(y-13)+' A13 13 0 0 0 '+x+' '+(y+13)+'Z" fill="#ece9e0"/>';var lx=cx+Math.cos(a)*(R+34),ly=cy-Math.sin(a)*(R+34);s+=TX(lx,ly+8,L,'#fff',22,'middle',800)});
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#8e8e93" stroke-dasharray="5 6"/><image href="../../assets/img/earth-globe.png" x="'+(cx-26)+'" y="'+(cy-26)+'" width="52" height="52"/>'+TX(cx,cy+6,'지구','#fff',16,'middle',700);
+  'ABCDEFGH'.split('').forEach(function(L,j){var a=j*Math.PI/4,x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;s+='<image href="../../assets/img/moon-surface.png" x="'+(x-13)+'" y="'+(y-13)+'" width="26" height="26"/><path d="M'+x+' '+(y-13)+' A13 13 0 0 1 '+x+' '+(y+13)+'Z" fill="rgba(8,9,14,.72)"/>';var lx=cx+Math.cos(a)*(R+34),ly=cy-Math.sin(a)*(R+34);s+=TX(lx,ly+8,L,'#fff',22,'middle',800)});
   s+='<path d="M'+(cx-150)+' '+(cy+20)+' A150 150 0 0 0 '+(cx-130)+' '+(cy+76)+'" fill="none" stroke="#30D158" stroke-width="3" marker-end="url(#qpG)"/><defs><marker id="qpG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#30D158"/></marker></defs>'+TX(cx-170,cy+110,'공전 방향','#30D158',18,'end',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
@@ -86,7 +86,7 @@ try{(function(){var sv=$('#qpSvg');if(!sv)return;var cx=440,cy=150,R=110,s='<rec
 END=[
  function(c,w,h,t){var S=window.SA;endBg(c,w,h);var ex=130,ey=h/2,R=95,D=(t*2.5)%SYN,e=D/SYN*6.2832,a=e,mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R;
    for(var k=-2;k<=2;k++)ctx_ar(c,262,ey+k*50,236,ey+k*50,'rgba(255,214,10,.55)',2);c.strokeStyle='rgba(200,200,210,.3)';c.setLineDash([4,6]);c.beginPath();c.arc(ex,ey,R,0,6.2832);c.stroke();c.setLineDash([]);
-   c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,20,0,6.2832);c.fill();c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,13,0,6.2832);c.fill();c.fillStyle='#f4cf98';c.beginPath();c.arc(mx,my,13,-Math.PI/2,Math.PI/2);c.fill();
+   if(!S.earth(c,ex,ey,20)){c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,20,0,6.2832);c.fill()}if(!S.halfMoon(c,mx,my,13,0)){c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,13,0,6.2832);c.fill();c.fillStyle='#f4cf98';c.beginPath();c.arc(mx,my,13,-Math.PI/2,Math.PI/2);c.fill();}
    S.moon(c,375,h/2-10,70,e);ctx_t(c,'지구에서 본 모양',375,h-14,'#64D2FF',18,'center',700)},
  function(c,w,h,t){var S=window.SA;endBg(c,w,h);var L=[['삭',1],['초승달',3],['상현달',8],['망',15],['하현달',23],['그믐달',27]],k=Math.floor(t/1.1)%6;
    L.forEach(function(p,i){var x=42+i*78,y=130,on=i===k;if(on)S.glow(c,x,y,46,'rgba(255,255,230,.35)');S.moon(c,x,y,on?30:24,mph(p[1]));if(p[1]===1){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,on?30:24,0,6.2832);c.stroke()}ctx_t(c,p[0],x,y+58,on?'#FFD60A':'#a1a1a6',on?18:15,'center',700)});

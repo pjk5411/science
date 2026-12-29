@@ -92,6 +92,8 @@ try{
     ju:mkSprite(540,260,function(c,w,h){S.body(c,'ju',270,130,44,0,-2.4);[[99,-3],[-135,4],[185,-6],[-205,7]].forEach(function(m){c.fillStyle='rgba(255,252,235,.95)';c.beginPath();c.arc(270+m[0],130+m[1],3.4,0,6.2832);c.fill()})}),
     sa:mkSprite(440,300,function(c,w,h){S.body(c,'sa',220,150,48,0,-2.4,{tilt:-.3})}),
     st:mkSprite(40,40,function(c,w,h){var g=c.createRadialGradient(20,20,0,20,20,18);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(235,242,255,.95)');g.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=g;c.fillRect(0,0,40,40)})};
+  /* 달 표면 그림(moon-surface.png)이 늦게 로드되면 스프라이트를 다시 만든다 */
+  window.addEventListener('sa-img',function(){spr.moon=mkSprite(340,340,function(c,w,h){S.moon(c,170,170,150,Math.PI*.62)})});
   var cur=null,ax=310,ay=260,drag=null,lp=null,done=[],dm={};
   var fcR=$('#fcR');
   function focus(){return +fcR.value}

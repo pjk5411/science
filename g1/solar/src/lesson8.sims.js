@@ -87,8 +87,8 @@ try{
 }catch(e){console.warn(e)}
 
 try{(function(){var sv=$('#qeSvg');if(!sv)return;var s='<rect width="1000" height="300" rx="16" fill="#0b1530"/><circle cx="60" cy="150" r="110" fill="#FFB340"/>'+TX(80,285,'태양','#FFD60A',20,'middle',700);
-  s+='<line x1="170" y1="150" x2="960" y2="150" stroke="#8e8e93" stroke-dasharray="6 8"/><circle cx="640" cy="150" r="36" fill="#3b78c4"/>'+TX(640,215,'지구','#64D2FF',20,'middle',700);
-  [[440,'A'],[860,'B']].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="150" r="16" fill="#c9c6bd"/>'+TX(p[0],116,p[1],'#fff',26,'middle',800)});sv.innerHTML=s})()}catch(e){console.warn(e)}
+  s+='<line x1="170" y1="150" x2="960" y2="150" stroke="#8e8e93" stroke-dasharray="6 8"/><image href="../../assets/img/earth-globe.png" x="604" y="114" width="72" height="72"/>'+TX(640,215,'지구','#64D2FF',20,'middle',700);
+  [[440,'A'],[860,'B']].forEach(function(p){s+='<image href="../../assets/img/moon-surface.png" x="'+(p[0]-16)+'" y="134" width="32" height="32"/>'+TX(p[0],116,p[1],'#fff',26,'middle',800)});sv.innerHTML=s})()}catch(e){console.warn(e)}
 
 /* ---------- 정리 카드 모션 ---------- */
 function ecl8(c,cx,cy,r,dx,oy,t){var S=window.SA,f=ovl(Math.hypot(dx,oy),r,r*1.04)/(Math.PI*r*r);if(f>.995){var g=c.createRadialGradient(cx,cy,r,cx,cy,r*2.4);g.addColorStop(0,'rgba(240,244,255,.85)');g.addColorStop(1,'rgba(240,244,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*2.4,0,6.2832);c.fill()}else S.sun(c,cx,cy,r,t,{noProm:1,noCorona:1});c.fillStyle='#08080c';c.beginPath();c.arc(cx+dx,cy+oy,r*1.04,0,6.2832);c.fill();return f}

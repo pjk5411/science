@@ -24,12 +24,13 @@ try{
      초점 흐림은 작은 캔버스에 줄여 그렸다가 다시 키워서 만듦(가볍고 부드러움) */
   var mt=100,mc=100,Ft=25,Fc=25,BASE={},STAR=document.createElement('canvas'),TMP=document.createElement('canvas'),MASK=document.createElement('canvas'),lastKey='',moving=true;
   function m2v(m){return Math.log(m/50)/Math.log(6)*1000}function v2m(v){return 50*Math.pow(6,v/1000)}
-  function base(t){var d=cv.width/900,key=tg+'|'+d;if(BASE.key===key)return BASE;var B=document.createElement('canvas'),bm,r,c;
+  function base(t){var d=cv.width/900,key=tg+'|'+d+(tg==='moon'?'|'+S.ver.moon:'');if(BASE.key===key)return BASE;var B=document.createElement('canvas'),bm,r,c;
     if(tg==='moon'){bm=150;r=3*bm;B.width=B.height=Math.ceil((2*r+20)*d);c=B.getContext('2d');c.setTransform(d,0,0,d,0,0);S.moon(c,r+10,r+10,r,Math.PI/2)}
     else{bm=300;var k=3,s=bm/100,R0=tg==='ju'?7.5*s*k:3*s*k*.9,half=tg==='ju'?R0*1.15:R0*2.6;B.width=B.height=Math.ceil(2*half*d);c=B.getContext('2d');c.setTransform(d,0,0,d,0,0);
       if(tg==='ju')S.body(c,'ju',half,half,R0,t,Math.PI*.92,{per:6});else S.body(c,'sa',half,half,R0,t,Math.PI*.92,{tilt:-.12,per:6});r=half}
     BASE={key:key,cv:B,bm:bm,half:B.width/d/2};return BASE}
   function stars(t){var d=cv.width/900;if(STAR.dataset.k===tg+d)return;STAR.width=cv.width;STAR.height=cv.height;STAR.dataset.k=tg+d;var c=STAR.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#04060b';c.fillRect(0,0,900,660);S.stars(c,900,660,t,tg==='moon'?40:60,tg==='moon'?31:32,0)}
+  window.addEventListener('sa-img',function(){BASE={};lastKey='';A.draw()});
   var A=anim('sc-scope',cv,900,660,function(c,t,dt){var cx=450,cy=330,R=300;dt=dt||.016;
     var e=Math.min(1,dt*9);mc+=(mt-mc)*e;Fc+=(Ft-Fc)*e;var settled=Math.abs(mt-mc)<.3&&Math.abs(Ft-Fc)<.05;if(settled){mc=mt;Fc=Ft}
     var key=tg+'|'+mc.toFixed(2)+'|'+Fc.toFixed(2)+'|'+day+'|'+cv.width;if(key===lastKey)return;lastKey=key;

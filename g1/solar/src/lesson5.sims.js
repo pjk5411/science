@@ -43,8 +43,9 @@ try{
     /* 왼쪽: 북극 위에서 본 지구, 태양은 왼쪽 멀리 */
     var ex=440,ey=320,R=210,sunx=40;S.glow(c,sunx,ey,120,'rgba(255,210,120,.5)');S.sun(c,sunx-40,ey,70,t,{noProm:1});ctx_t(c,'태양 빛',140,ey-120,'#FFD60A',22,'center',700);
     for(var k=-3;k<=3;k++){ctx_ar(c,170,ey+k*60,210,ey+k*60,'rgba(255,214,10,.5)',3)}
-    var g=c.createRadialGradient(ex,ey,0,ex,ey,R);g.addColorStop(0,'#3b78c4');g.addColorStop(1,'#1d4d8a');c.fillStyle=g;c.beginPath();c.arc(ex,ey,R,0,6.2832);c.fill();
-    /* 대륙(지구와 함께 회전) */ var rot=(T-12)/24*6.2832;c.save();c.translate(ex,ey);c.rotate(-rot);c.fillStyle='#3f8f4e';[[-.25,.3,.55,.32,.4],[.35,-.25,.45,.3,-.6],[-.1,-.6,.3,.2,1.1],[.55,.45,.25,.18,.3]].forEach(function(b){c.beginPath();c.ellipse(b[0]*R,b[1]*R,b[2]*R,b[3]*R,b[4],0,6.2832);c.fill()});c.fillStyle='#eef3f8';c.beginPath();c.arc(0,0,R*.22,0,6.2832);c.fill();c.restore();
+    /* 북극 위에서 본 지구(고퀄 표면 그림, 지구와 함께 회전) */ var rot=(T-12)/24*6.2832;
+    if(!S.earthTop(c,ex,ey,R,-rot)){var g=c.createRadialGradient(ex,ey,0,ex,ey,R);g.addColorStop(0,'#3b78c4');g.addColorStop(1,'#1d4d8a');c.fillStyle=g;c.beginPath();c.arc(ex,ey,R,0,6.2832);c.fill();
+      c.save();c.translate(ex,ey);c.rotate(-rot);c.fillStyle='#3f8f4e';[[-.25,.3,.55,.32,.4],[.35,-.25,.45,.3,-.6],[-.1,-.6,.3,.2,1.1],[.55,.45,.25,.18,.3]].forEach(function(b){c.beginPath();c.ellipse(b[0]*R,b[1]*R,b[2]*R,b[3]*R,b[4],0,6.2832);c.fill()});c.fillStyle='#eef3f8';c.beginPath();c.arc(0,0,R*.22,0,6.2832);c.fill();c.restore()}
     /* 밤 쪽(오른쪽) */ c.fillStyle='rgba(0,0,20,.62)';c.beginPath();c.arc(ex,ey,R,-Math.PI/2,Math.PI/2);c.fill();
     /* 관측자(우리나라): 정오에 태양 쪽(왼쪽) */ var oa=Math.PI+rot,ox=ex+Math.cos(oa)*R*.62,oy=ey-Math.sin(oa)*R*.62;
     c.strokeStyle='rgba(255,214,10,.35)';c.setLineDash([6,6]);c.beginPath();c.arc(ex,ey,R*.62,0,6.2832);c.stroke();c.setLineDash([]);
@@ -119,8 +120,8 @@ try{(function(){var sv=$('#qdSvg');if(!sv)return;/* 서쪽 하늘 자취를 실�
 /* ---------- 정리 카드 모션 ---------- */
 END=[
  function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,231,0);var cx=w/2,cy=h/2-8,R=95,rot=t*.5;
-   var g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#3b78c4');g.addColorStop(1,'#1d4d8a');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill();
-   c.save();c.translate(cx,cy);c.rotate(-rot);c.fillStyle='#3f8f4e';[[-.25,.3,.55,.32,.4],[.35,-.25,.45,.3,-.6],[-.1,-.6,.3,.2,1.1]].forEach(function(b){c.beginPath();c.ellipse(b[0]*R,b[1]*R,b[2]*R,b[3]*R,b[4],0,6.2832);c.fill()});c.fillStyle='#eef3f8';c.beginPath();c.arc(0,0,R*.2,0,6.2832);c.fill();c.restore();
+   if(!S.earthTop(c,cx,cy,R,-rot)){var g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#3b78c4');g.addColorStop(1,'#1d4d8a');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill();
+   c.save();c.translate(cx,cy);c.rotate(-rot);c.fillStyle='#3f8f4e';[[-.25,.3,.55,.32,.4],[.35,-.25,.45,.3,-.6],[-.1,-.6,.3,.2,1.1]].forEach(function(b){c.beginPath();c.ellipse(b[0]*R,b[1]*R,b[2]*R,b[3]*R,b[4],0,6.2832);c.fill()});c.fillStyle='#eef3f8';c.beginPath();c.arc(0,0,R*.2,0,6.2832);c.fill();c.restore()}
    c.strokeStyle='#30D158';c.lineWidth=5;c.beginPath();c.arc(cx,cy,R+16,-.2,-1.6,true);c.stroke();ctx_ar(c,cx+Math.cos(-1.5)*(R+16),cy+Math.sin(-1.5)*(R+16),cx+Math.cos(-1.62)*(R+16),cy+Math.sin(-1.62)*(R+16),'#30D158',5);
    ctx_t(c,'서 → 동 · 1시간에 15°',cx,h-12,'#30D158',20,'center',700)},
  function(c,w,h,t){endBg(c,w,h,'#0c1d3a');var u=(t%6)/6,hy=230,cx=w/2,a=Math.PI*(1-u),x=cx+Math.cos(a)*200,y=hy-Math.sin(a)*170;
