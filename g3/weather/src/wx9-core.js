@@ -22,6 +22,10 @@ function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Ma
 function arrow(c, x1, y1, x2, y2, col, w) { w = w || 4; var L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; var ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(L * .42, Math.max(10, w * 2.3)), hw = h * .5, bx = x2 - ux * h, by = y2 - uy * h;
   c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(bx, by); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(bx - uy * hw, by + ux * hw); c.lineTo(bx + uy * hw, by - ux * hw); c.fill(); }
 function tagBox(c, s, x, y, col, px, bg) { px = px || 20; c.font = '700 ' + px + 'px ' + F; var w = c.measureText(s).width + 22; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9, bg || 'rgba(10,14,22,.82)'); txt(c, s, x, y, col, px); }
+/* 어두운 반투명 필 배지: 그림(구름·마을) 위에 놓여도 글자가 또렷하게 (2026-12-29) */
+function pill(c, s, x, y, col, px, align, bg) { px = px || 20; c.font = '800 ' + px + 'px ' + F; var w = c.measureText(s).width + 26, h = px * 1.56; var bx = align === 'right' ? x - w : (align === 'center' ? x - w / 2 : x); rr(c, bx, y - px * 1.12, w, h, h * .46, bg || 'rgba(10,15,24,.86)'); txt(c, s, bx + 13, y, col, px, 'left', 800); }
+/* 시드 고정 난수: 격자점(i*.618, i*.377) 대신 고른 랜덤 분포로 흩어지게 */
+function seed9(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function wrap(c, s, x, y, maxW, px, col, lh, wt) { c.font = (wt || 700) + ' ' + px + 'px ' + F; var lines = [], cur = ''; s.split('').forEach(function (ch) { var t = cur + ch; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = ch.trim() ? ch : ''; } else cur = t; }); if (cur) lines.push(cur);
   var h = (lh || px * 1.3); lines.forEach(function (l, i) { txt(c, l, x, y + i * h, col, px, 'center', wt); }); return lines.length * h; }
 function cbrt(v) { return Math.pow(Math.max(0, v), 1 / 3); }
@@ -264,6 +268,8 @@ function createCold() {
 function createMelt() {
   var W = 1120, H = 760, SX1 = 740, CB = 190, GY = 660, MELT = 230;
   var S, out = [], t = 0;
+  /* 창밖 입자 자리: 시드 고정 랜덤 (대각선 띠 방지, 매번 같은 분포) */
+  var WV = []; (function () { var r = seed9(5137); for (var i = 0; i < 44; i++) WV.push({ a: r(), b: r(), r: r(), s: .85 + r() * .3 }); })();
   function reset() { S = { line: 300, drag: false, on: false, fl: [], acc: 0, hist: [], snow: 0, rel: -1, seen: {}, n: 0, res: '', moved: false }; }
   reset();
   function word(d) { return d >= MELT ? '땅에서 높은 곳' : (d > 34 ? '땅에서 조금 위' : '땅과 거의 같거나 더 아래'); }
@@ -293,8 +299,8 @@ function createMelt() {
     var g = c.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#5b6675'); g.addColorStop(1, '#7c8794'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
     c.fillStyle = '#3c5a32'; c.fillRect(x0, y0 + h - 50, w, 50); if (S.snow > 0) { c.globalAlpha = S.snow; c.fillStyle = '#f4f8fb'; c.fillRect(x0, y0 + h - 50, w, 14); c.globalAlpha = 1; }
     var c0 = { rain: 0, snow: 0, mix: 0 }; S.hist.forEach(function (hh) { c0[hh[1]]++; }); var tot = S.hist.length || 1;
-    for (var i = 0; i < 40; i++) { var a = (i * 0.618) % 1, b = (i * 0.377) % 1, r = (i % 10) / 10, k = r < c0.rain / tot ? 'rain' : (r < (c0.rain + c0.mix) / tot ? 'mix' : 'snow'); if (!S.hist.length) break;
-      var sp = k === 'rain' ? 1.6 : (k === 'mix' ? 1 : .45), yy = y0 + ((b + t * sp * .5) % 1) * (h - 50), xx = x0 + a * w + (k === 'snow' ? Math.sin(t * 2 + i) * 8 : 0);
+    for (var i = 0; i < WV.length; i++) { var q = WV[i], k = q.r < c0.rain / tot ? 'rain' : (q.r < (c0.rain + c0.mix) / tot ? 'mix' : 'snow'); if (!S.hist.length) break;
+      var sp = (k === 'rain' ? 1.6 : (k === 'mix' ? 1 : .45)) * q.s, yy = y0 + ((q.b + t * sp * .5) % 1) * (h - 50), xx = x0 + 8 + q.a * (w - 16) + (k === 'snow' ? Math.sin(t * 2 + i) * 8 : 0);
       if (k === 'rain') { c.strokeStyle = 'rgba(190,225,255,.9)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx - 3, yy + 22); c.stroke(); }
       else if (k === 'snow') flake(c, xx, yy, 7, '#ffffff', t + i);
       else { dot(c, xx, yy, 5, 'rgba(235,245,255,.95)'); c.strokeStyle = 'rgba(190,225,255,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(xx, yy + 6); c.lineTo(xx - 2, yy + 18); c.stroke(); } }
@@ -308,7 +314,7 @@ function createMelt() {
     var g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#1d2634'); g.addColorStop(1, '#3d4958'); c.fillStyle = g; c.fillRect(0, 0, SX1, GY);
     if (lineY < GY) { c.fillStyle = 'rgba(255,150,70,.13)'; c.fillRect(0, lineY, SX1, GY - lineY); }
     cloudBlob(c, 0, 10, SX1, CB + 10, 'rgba(200,210,224,.30)');
-    txt(c, '차가운 구름 · 얼음 알갱이가 커져 떨어져요', 24, 48, '#dbeeff', 20, 'left', 800);
+    pill(c, '차가운 구름 · 얼음 알갱이가 커져 떨어져요', 16, 48, '#dbeeff', 20, 'left');
     S.fl.forEach(function (f) { if (f.m >= 1) { c.strokeStyle = 'rgba(160,210,255,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(f.x, f.y - 10); c.lineTo(f.x, f.y + 6); c.stroke(); dot(c, f.x, f.y + 6, 3.4, '#9fd4ff'); }
       else if (f.m > 0) { flake(c, f.x, f.y, 8 * (1 - f.m) + 3, 'rgba(255,255,255,.95)', f.rot); dot(c, f.x, f.y + 3, 2 + 3 * f.m, 'rgba(140,200,255,.9)'); }
       else flake(c, f.x, f.y, 8, '#ffffff', f.rot); });
@@ -317,8 +323,8 @@ function createMelt() {
     c.setLineDash([12, 8]); c.strokeStyle = '#ff9f0a'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, lineY); c.lineTo(SX1, lineY); c.stroke(); c.setLineDash([]);
     rr(c, 12, lineY - 26, 112, 52, 14, '#ff9f0a'); txt(c, '0 ℃ ↕', 68, lineY + 9, '#1d1d1f', 24, 'center', 900);
     if (!S.moved) { c.globalAlpha = .55 + .45 * Math.sin(t * 4); arrow(c, 160, lineY - 10, 160, lineY - 70, '#ffd60a', 5); arrow(c, 160, lineY + 10, 160, lineY + 70, '#ffd60a', 5); c.globalAlpha = 1; tagBox(c, '끌어서 높이를 정해요', 300, lineY - 40, '#ffd60a', 19); }
-    if (lineY < GY - 30) { txt(c, '0 ℃보다 차가움', SX1 - 16, lineY - 12, '#bfe3ff', 18, 'right', 800); txt(c, '0 ℃보다 따뜻함', SX1 - 16, lineY + 30, '#ffd2a8', 18, 'right', 800); }
-    else txt(c, '땅 근처까지 0 ℃보다 차가움', SX1 - 16, GY - 16, '#bfe3ff', 18, 'right', 800);
+    if (lineY < GY - 30) { pill(c, '0 ℃보다 차가움', SX1 - 12, lineY - 12, '#bfe3ff', 18, 'right'); pill(c, '0 ℃보다 따뜻함', SX1 - 12, lineY + 32, '#ffd2a8', 18, 'right'); }
+    else pill(c, '땅 근처까지 0 ℃보다 차가움', SX1 - 12, GY + 50, '#bfe3ff', 18, 'right');
     txt(c, '모형 · 높이·크기는 실제 비율 아님', 22, 748, 'rgba(255,255,255,.7)', 16, 'left', 600);
     windowView(c);
   }
