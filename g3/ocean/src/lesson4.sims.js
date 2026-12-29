@@ -104,3 +104,7 @@ END=[
 
 /* 표지 배경 그림(COVER)·정리 카드 그림(END) 돌리기 (oc-common.js runScenes) */
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+EndFx.add(0,function(c,w,h,t){var k=EndFx.k(t,5,0.9);if(k===0){EndFx.box(c,0.302*w,0.136*h,0.405*w,0.157*h,t,'#ffffff')}if(k===1){EndFx.box(c,0.302*w,0.303*h,0.405*w,0.157*h,t,'#ffffff')}if(k===2){EndFx.box(c,0.302*w,0.474*h,0.405*w,0.157*h,t,'#ffffff')}if(k===3){EndFx.box(c,0.302*w,0.645*h,0.405*w,0.157*h,t,'#ffffff')}if(k===4){EndFx.box(c,0.302*w,0.815*h,0.405*w,0.157*h,t,'#ffffff')}});
+EndFx.add(2,function(c,w,h,t){EndFx.flow(c,[[0.819*w,0.105*h],[0.819*w,0.129*h],[0.549*w,0.171*h],[0.369*w,0.223*h],[0.266*w,0.293*h],[0.228*w,0.380*h],[0.219*w,0.519*h],[0.217*w,0.864*h]],t,3,'#ffd0a0');EndFx.flow(c,[[0.517*w,0.105*h],[0.517*w,0.275*h],[0.384*w,0.328*h],[0.287*w,0.380*h],[0.238*w,0.467*h],[0.222*w,0.606*h],[0.219*w,0.864*h]],t,3,'#cfe8ff')});

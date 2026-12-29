@@ -190,3 +190,7 @@ END=[
 ];
 }catch(e){console.error(e)}
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+EndFx.add(0,function(c,w,h,t){var k=EndFx.k(t,3,1.5);if(k===0){EndFx.box(c,0.236*w,0.418*h,0.591*w,0.125*h,t,'#ffffff')}if(k===1){EndFx.box(c,0.236*w,0.617*h,0.517*w,0.125*h,t,'#ffffff')}if(k===2){EndFx.box(c,0.741*w,0.390*h,0.089*w,0.181*h,t,'#ffffff')}});
+EndFx.add(1,function(c,w,h,t){var u=(t/4)%1;var x=0.095*w+u*0.852*w;c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(x,0.153*h);c.lineTo(x,0.861*h);c.stroke();c.setLineDash([]);EndFx.flow(c,[[0.095*w,0.209*h],[0.295*w,0.240*h],[0.464*w,0.310*h],[0.620*w,0.404*h],[0.781*w,0.554*h],[0.947*w,0.732*h]],t,4,'#ffe070');EndFx.flow(c,[[0.095*w,0.307*h],[0.295*w,0.334*h],[0.464*w,0.362*h],[0.620*w,0.404*h],[0.781*w,0.446*h],[0.947*w,0.467*h]],t,4,'#ff9a80')});

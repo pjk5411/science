@@ -123,3 +123,6 @@ END=[
 
 /* 표지 배경 그림(COVER)·정리 카드 그림(END) 돌리기 (oc-common.js runScenes) */
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+EndFx.add(2,function(c,w,h,t){var y=0.077*h+((t/4)%1)*0.815*h;c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.moveTo(0.143*w,y);c.lineTo(0.903*w,y);c.stroke()});

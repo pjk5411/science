@@ -29,6 +29,14 @@ function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed|
    - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면의 canvas.endc 마다 그린다
    ============================================================ */
 var COVER=null,END=[];
+/* 정리 카드: 멈춘 그림 위에 짧은 반복 강조 동작을 덧그림 (2026-12-29 점검). 쓰는 법: EndFx.add(카드 번호(0부터), function(c,w,h,t){...}) */
+var EndFx={
+  k:function(t,n,p){return Math.floor(t/(p||1.6))%n},
+  ring:function(c,x,y,r,t,col){var u=(t*.9)%1;c.lineWidth=4;c.strokeStyle=col||'#ffd60a';c.globalAlpha=.55+.45*Math.sin(t*5);c.beginPath();c.arc(x,y,r,0,6.2832);c.stroke();c.globalAlpha=.8*(1-u);c.beginPath();c.arc(x,y,r+12*u,0,6.2832);c.stroke();c.globalAlpha=1},
+  box:function(c,x,y,bw,bh,t,col){c.globalAlpha=.6+.4*Math.sin(t*5);c.lineWidth=5;c.strokeStyle=col||'#ffd60a';c.beginPath();c.roundRect(x,y,bw,bh,12);c.stroke();c.globalAlpha=1},
+  flow:function(c,pts,t,p,col){var i,d=[],L=0;for(i=1;i<pts.length;i++){d.push(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));L+=d[i-1]}var s=((t/(p||2))%1)*L;for(i=0;i<d.length-1&&s>d[i];i++)s-=d[i];var a=pts[i],b=pts[i+1],f=d[i]?Math.min(1,s/d[i]):0;c.fillStyle=col||'#fff';c.shadowColor=col||'#fff';c.shadowBlur=18;c.beginPath();c.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,7,0,6.2832);c.fill();c.shadowBlur=0},
+  add:function(i,fx){var f=END[i];if(!f)return;END[i]=function(c,w,h,t){f(c,w,h,t);c.save();fx(c,w,h,t);c.restore()}}
+};
 function runScenes(){
   var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
     function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}

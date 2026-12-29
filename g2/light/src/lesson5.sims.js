@@ -104,3 +104,7 @@ END = [
 ];
 }catch(e){console.error(e)}
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+function EndSeg(c,ax,ay,bx,by,f){var x=ax+(bx-ax)*f,y=ay+(by-ay)*f,L=Math.hypot(bx-ax,by-ay)||1,k=Math.min(1,26/L);c.beginPath();c.moveTo(x-(bx-ax)*Math.min(k,f),y-(by-ay)*Math.min(k,f));c.lineTo(x,y);c.stroke()}
+EndFx.add(1,function(c,w,h,t){var u=(t/2.4)%1,cols=["#ff5a4e","#34c759","#4da3ff"];c.lineWidth=5;c.lineCap="round";for(var i=0;i<3;i++){var dy=(i-1)*0.091*h;c.strokeStyle=cols[i];var ax=0.025*w,ay=0.118*h+dy,bx=0.196*w,by=0.502*h+dy,cx=0.046*w,cy=0.833*h+dy,dx=0.527*w,ex=0.679*w,f;if(u<.5){f=u/.5;EndSeg(c,ax,ay,bx,by,f);EndSeg(c,dx,ay,ex,by,f)}else{f=(u-.5)/.5;EndSeg(c,bx,by,cx,cy,f);c.globalAlpha=1-f;EndSeg(c,dx+(ex-dx)*.8,ay+(by-ay)*.8,ex,by,1);c.globalAlpha=1}}});

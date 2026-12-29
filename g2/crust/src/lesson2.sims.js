@@ -169,3 +169,7 @@ END=[
 ];
 }catch(e){console.error(e)}
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+EndFx.add(0,function(c,w,h,t){EndFx.flow(c,[[0.388*w,0.373*h],[0.451*w,0.359*h]],t,1.2,'#ffd60a');var k=EndFx.k(t,3,1.6);if(k===0){EndFx.ring(c,0.530*w,0.373*h,0.097*w,t)}if(k===1){EndFx.ring(c,0.705*w,0.380*h,0.097*w,t)}if(k===2){EndFx.ring(c,0.897*w,0.373*h,0.097*w,t)}});
+EndFx.add(1,function(c,w,h,t){var k=EndFx.k(t,3,1.6);if(k===0){EndFx.box(c,0.049*w,0.463*h,0.270*w,0.348*h,t)}if(k===1){EndFx.box(c,0.367*w,0.463*h,0.270*w,0.348*h,t)}if(k===2){EndFx.box(c,0.684*w,0.463*h,0.270*w,0.348*h,t)}});

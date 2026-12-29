@@ -135,3 +135,6 @@ END=[
 ];
 }catch(e){console.error(e)}
 runScenes();
+
+/* 정리 카드의 멈춘 그림에 짧은 반복 동작 (2026-12-29 점검) */
+EndFx.add(2,function(c,w,h,t){var k=EndFx.k(t,2,2);if(k===0){EndFx.box(c,0.076*w,0.192*h,0.392*w,0.244*h,t,'#34c759')}if(k===1){EndFx.box(c,0.530*w,0.192*h,0.392*w,0.244*h,t,'#ff8a7a')}});
