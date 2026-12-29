@@ -150,13 +150,17 @@ function miniBars(c,x,y,a,e,w,lab){var U=w*.45,K=w*2.2;rr(c,x,y,U,22,6,'#6b7682'
   draw(0);reg('sc-eq',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
 })();
 
-/* 표지 모션: 오른쪽 위의 태양 빛을 받으며 도는 지구 (화살표·숫자 없음) */
+/* 표지 모션: 오른쪽 위의 태양 빛을 받는 지구 (화살표·숫자 없음). 지구 그림은 6차시 표지와 같은 것 */
+var GLOBE=new Image();GLOBE.src='../../assets/img/earth-globe.png';
+function globeLit(c,x,y,r,t){if(!(GLOBE.complete&&GLOBE.naturalWidth)){earth(c,x,y,r,t,true);return}
+  c.drawImage(GLOBE,x-r,y-r,2*r,2*r);c.save();c.beginPath();c.arc(x,y,r,0,6.283);c.clip();var sh=c.createLinearGradient(x-r,0,x+r,0);sh.addColorStop(0,'rgba(0,0,10,.78)');sh.addColorStop(.42,'rgba(0,0,10,.55)');sh.addColorStop(.6,'rgba(0,0,10,0)');c.fillStyle=sh;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
+  c.strokeStyle='rgba(140,200,255,.45)';c.lineWidth=r*.05;c.beginPath();c.arc(x,y,r*1.02,0,6.283);c.stroke()}
 COVER=function(c,W,H,t){
   c.fillStyle='#03060f';c.fillRect(0,0,W,H);
   for(var i=0;i<80;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*H,1.2+((i*13)%3),'#fff')}c.globalAlpha=1;
   sun(c,1930,150,170,t);
   var g=c.createLinearGradient(1900,150,1300,520);g.addColorStop(0,'rgba(255,214,10,.16)');g.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=g;c.beginPath();c.moveTo(1900,40);c.lineTo(1250,330);c.lineTo(1350,760);c.lineTo(1920,330);c.closePath();c.fill();
-  earth(c,1380,500,250,t,true);
+  globeLit(c,1380,500,250,t);
 };
 
 /* 정리 카드 */

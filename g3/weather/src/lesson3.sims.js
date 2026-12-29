@@ -124,12 +124,14 @@ function thermo(c,x,y,h,fr,col){rr(c,x-10,y,20,h,10,'rgba(255,255,255,.85)');rr(
   draw(0);reg('sc-concept',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)},step:function(s){st=s;draw(0)}});
 })();
 
-/* 표지 모션: 햇빛을 받는 지구(옅은 대기)와 달 (숫자·화살표 없음) */
+/* 표지 모션: 햇빛을 받는 지구(옅은 대기)와 달 (숫자·화살표 없음). 지구 그림은 6차시 표지와 같은 것 */
+var GLOBE=new Image();GLOBE.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   c.fillStyle='#02040a';c.fillRect(0,0,W,H);
   for(var i=0;i<80;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.2+i));dot(c,a*W,b*H*.75,1.4+((i*13)%3)/2,'#fff')}c.globalAlpha=1;
   var sg=c.createRadialGradient(W*.55,-200,40,W*.55,-200,900);sg.addColorStop(0,'rgba(255,230,140,.35)');sg.addColorStop(1,'rgba(255,230,140,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
   var r=210+6*Math.sin(t*.6);earth(c,1380,440,r,true);
+  if(GLOBE.complete&&GLOBE.naturalWidth)c.drawImage(GLOBE,1380-r,440-r,2*r,2*r);
   moon(c,1740,250+10*Math.sin(t*.4),70);
   label(c,'?',1560,700,'#ffd60a',90,'center',900);
 };

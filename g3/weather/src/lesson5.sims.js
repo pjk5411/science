@@ -126,6 +126,7 @@ function ptsOf(L){var o=[];for(var i=0;i<L.length-1;i++){for(var k=0;k<20;k++){v
 })();
 
 /* 표지 모션: 도는 지구와 구름 띠, 파도 위 범선 (화살표·바람 이름 없음) */
+var GLOBE=new Image();GLOBE.src='../../assets/img/earth-globe.png';
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040b');g.addColorStop(1,'#0b1f3a');c.fillStyle=g;c.fillRect(0,0,W,H);
   for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1;c.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.1+i));dot(c,a*W,b*620,1.2+((i*13)%3)*.6,'#fff')}c.globalAlpha=1;
@@ -135,6 +136,7 @@ COVER=function(c,W,H,t){
   /* 땅 조각 (지어낸 모양) 이 오른쪽으로 돌아감 */
   for(var k=0;k<5;k++){var lon=((t*.06+k*.21)%1)*2-1,lat=[.42,-.18,.6,.05,-.5][k],sx=X+Rr*Math.sin(lon*Math.PI/2)*Math.cos(lat),sy=Y-Rr*Math.sin(lat),sc=Math.cos(lon*Math.PI/2);
     c.fillStyle='rgba(98,140,70,.9)';c.beginPath();c.ellipse(sx,sy,60*sc+4,34,0,0,6.2832);c.fill()}
+  if(GLOBE.complete&&GLOBE.naturalWidth)c.drawImage(GLOBE,X-Rr,Y-Rr,2*Rr,2*Rr);   /* 6차시 표지와 같은 지구 그림 */
   /* 구름 띠: 적도와 중위도에 줄지어 */
   [[0,.75],[.62,.55],[-.62,.55]].forEach(function(b,j){var ly=Y-Rr*Math.sin(b[0]);for(var m=0;m<14;m++){var lon2=((t*.05+m/14+j*.3)%1)*2-1,sx2=X+Rr*Math.cos(b[0])*Math.sin(lon2*Math.PI/2),s2=Math.cos(lon2*Math.PI/2);
     c.globalAlpha=b[1]*s2*.8;dot(c,sx2,ly+Math.sin(m*1.7+t)*10,10+8*Math.abs(Math.sin(m*2.3)),'#f4f7fb')}});c.globalAlpha=1;
@@ -145,7 +147,7 @@ COVER=function(c,W,H,t){
   var wy=870;function wv(x){return wy+Math.sin(x*.012+t*1.6)*10+Math.sin(x*.031-t*2.2)*4}
   var sg=c.createLinearGradient(0,wy-20,0,H);sg.addColorStop(0,'#0f3a60');sg.addColorStop(1,'#071a30');c.fillStyle=sg;c.beginPath();c.moveTo(0,H);for(var x=0;x<=W;x+=16)c.lineTo(x,wv(x));c.lineTo(W,H);c.closePath();c.fill();
   c.strokeStyle='rgba(200,230,255,.45)';c.lineWidth=3;c.beginPath();for(x=0;x<=W;x+=16){if(x)c.lineTo(x,wv(x));else c.moveTo(x,wv(x))}c.stroke();
-  var px=1000+((t*30)%560);WX5.drawShip(c,px,wv(px)+4,1.7);
+  var px=1650+((t*14)%150);WX5.drawShip(c,px,wv(px)+4,1.7);
   label(c,'?',1800,150,'#ffd60a',90,'center',900);
 };
 
