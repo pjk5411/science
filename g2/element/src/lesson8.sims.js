@@ -29,6 +29,8 @@ bindLab('sc-go','#goCv','#goLog','#goRe',function(){return EL8.createGo()});
 
 try{
 var TAU=6.28318,D2R=Math.PI/180;
+/* AI 일러스트 PNG: 물 묻은 손 + 벽 콘센트 (assets/img/wet-hand.png) */
+var WETHAND_IMG=new Image();WETHAND_IMG.src='../../assets/img/wet-hand.png';
 function concept(scId,cvId,draw){
   var cv=$(cvId);if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0,ok=function(){return false};
   function frame(t){c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,18);c.clip();c.fillStyle='#0c1824';c.fillRect(0,0,W,H);draw(c,W,H,st,t,ok);c.restore()}
@@ -68,7 +70,10 @@ function cell(c, t, o) {
 concept('sc-look', '#lkCv', function (c, W, H, st, t) {
   var s = Math.max(1, st);
   panel(c, 40, 80, 500, 520); panel(c, 580, 80, 500, 520);
-  c.save(); c.globalAlpha = s === 2 ? .35 : 1; socket(c, 290, 300, 1.25); drop(c, 190, 470, 1); drop(c, 250, 505, .7); drop(c, 390, 480, .85); c.restore();
+  c.save(); c.globalAlpha = s === 2 ? .35 : 1;
+  if (WETHAND_IMG.complete && WETHAND_IMG.naturalWidth) { var wh = 450, ww = wh * WETHAND_IMG.naturalWidth / WETHAND_IMG.naturalHeight; c.drawImage(WETHAND_IMG, 290 - ww / 2, 92, ww, wh); }
+  else { socket(c, 290, 300, 1.25); drop(c, 190, 470, 1); drop(c, 250, 505, .7); drop(c, 390, 480, .85); }
+  c.restore();
   c.save(); c.globalAlpha = s === 1 ? .35 : 1; bottle(c, 830, 330, 1.15); c.restore();
   pill(c, '물 묻은 손은 위험', 290, 660, '#fff', 34); pill(c, '이온 음료', 830, 660, '#fff', 34);
   pill(c, s < 3 ? '전기와 무슨 관계일까?' : '무엇이 녹아 있을까?', 560, 732, '#ffd60a', 38);
@@ -98,7 +103,9 @@ concept('sc-c3', '#c3Cv', function (c, W, H, st, t) {
     pill(c, '색이 없을 뿐, 이동해요', 560, 730, '#ffd60a', 38); return; }
   if (s === 2) { for (j = 0; j < 4; j++) for (i = 0; i < 7; i++) M.ion(c, (i + j) % 2 ? 'Na' : 'Cl', 270 + i * 97 + Math.sin(t * 20 + i + j * 3) * 1.5, 190 + j * 97, 47); pill(c, '제자리에서 떨기만 해요', 560, 640, '#ffd60a', 40); pill(c, '고체 소금: 전류가 흐르지 않음', 560, 722, '#ff9d8f', 34); return; }
   if (s === 3) { for (i = 0; i < 24; i++) M.water(c, 80 + (i * 191) % 960 + Math.sin(t + i) * 12, 110 + (i * 137) % 500 + Math.cos(t * 1.2 + i) * 12, 22); for (i = 0; i < 10; i++) M.ion(c, i % 2 ? 'Na' : 'Cl', 150 + (i % 5) * 205 + Math.sin(t * 1.3 + i * 2) * 50, 220 + Math.floor(i / 5) * 270 + Math.cos(t * 1.1 + i) * 60, 50); pill(c, '흩어져 자유롭게 움직여요', 560, 722, '#ffd60a', 40); return; }
-  socket(c, 340, 300, 1.5); for (i = 0; i < 4; i++) drop(c, 180 + i * 110, 500 + (i % 2) * 40, .9); panel(c, 640, 130, 440, 440); T(c, '땀방울 속', 860, 190, '#ffd60a', 34);
+  if (WETHAND_IMG.complete && WETHAND_IMG.naturalWidth) { var wh = 510, ww = wh * WETHAND_IMG.naturalWidth / WETHAND_IMG.naturalHeight; c.drawImage(WETHAND_IMG, 340 - ww / 2, 106, ww, wh); }
+  else { socket(c, 340, 300, 1.5); for (i = 0; i < 4; i++) drop(c, 180 + i * 110, 500 + (i % 2) * 40, .9); }
+  panel(c, 640, 130, 440, 440); T(c, '땀방울 속', 860, 190, '#ffd60a', 34);
   for (i = 0; i < 8; i++) M.ion(c, i % 2 ? 'Na' : 'Cl', 730 + (i % 3) * 130 + Math.sin(t * 1.4 + i) * 20, 270 + Math.floor(i / 3) * 110 + Math.cos(t * 1.2 + i) * 16, 40);
   pill(c, '젖은 손으로 만지지 않아요', 560, 722, '#ff9d8f', 40);
 });

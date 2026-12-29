@@ -26,6 +26,11 @@ bindLab('sc-lab','#labCv','#labLog','#labRe',function(){return RX10.createLab()}
 
 try{
 var HEAT='#ff9f43';
+/* AI 일러스트 PNG (assets/img) — 손난로를 쥔 손 · 냉각 팩 · 발목+운동화 · 누르는 손 */
+var HHP_IMG=new Image();HHP_IMG.src='../../assets/img/hand-hold-pouch.png';
+var COLD_IMG=new Image();COLD_IMG.src='../../assets/img/cold-pack.png';
+var ANK_IMG=new Image();ANK_IMG.src='../../assets/img/ankle-shoe.png';
+var HPRESS_IMG=new Image();HPRESS_IMG.src='../../assets/img/hand-press.png';
 function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 function hand(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle=col||'#e8b796';c.beginPath();c.roundRect(-40,-34,80,80,24);c.fill();for(var i=0;i<4;i++){c.beginPath();c.roundRect(-38+i*20,-72,16,46,8);c.fill()}c.beginPath();c.roundRect(32,-20,36,16,8);c.fill();c.restore()}
 /* 손난로 봉지 (부직포) */
@@ -44,11 +49,19 @@ function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'
     rr(c,30,40,540,680,22,'rgba(255,255,255,.05)');rr(c,610,40,540,680,22,'rgba(255,255,255,.05)');
     label(c,'① 뜯어서 흔들기',300,94,'#ffd60a',30);label(c,'② 꾹 눌러 터뜨리기',880,94,'#ffd60a',30);
     var p=t%6,sh=p<3?Math.sin(t*12)*22:0;
-    warmer(c,300+sh,360,1.25,sh*.01);hand(c,300+sh,520,1.2);
+    /* ① 뜯어서 흔들기: 손난로 봉지를 쥐고 흔드는 손 (AI PNG) */
+    if(HHP_IMG.complete&&HHP_IMG.naturalWidth){var hh=330,ww=hh*HHP_IMG.naturalWidth/HHP_IMG.naturalHeight;c.save();c.translate(300+sh,432);c.rotate(sh*.005);c.drawImage(HHP_IMG,-ww/2,-hh/2,ww,hh);c.restore()}
+    else{warmer(c,300+sh,360,1.25,sh*.01);hand(c,300+sh,520,1.2);}
     if(p>3)label(c,'손이 따뜻해요',300,660,'#f5f5f7',30,'center',800);
-    var q=(t+1.5)%6,sq=q>1.2&&q<1.8;hand(c,880,250+(sq?30:0),1,'#e8b796');coldpack(c,880,400,1.3,q>1.5);
+    /* ② 꾹 눌러 터뜨리기: 냉각 팩을 누르는 손 (손이 팩 위, 누르면 팩이 눌림) */
+    var q=(t+1.5)%6,sq=q>1.2&&q<1.8;
+    if(COLD_IMG.complete&&COLD_IMG.naturalWidth&&HPRESS_IMG.complete&&HPRESS_IMG.naturalWidth){
+      var cw=330,ch=cw*COLD_IMG.naturalHeight/COLD_IMG.naturalWidth;c.save();c.translate(880,452+(sq?12:0));c.scale(1,sq?.9:1);c.drawImage(COLD_IMG,-cw/2,-ch/2,cw,ch);c.restore();
+      var ph=205,pw=ph*HPRESS_IMG.naturalWidth/HPRESS_IMG.naturalHeight;c.drawImage(HPRESS_IMG,880-pw/2,170+(sq?32:0),pw,ph);
+    }
+    else{hand(c,880,250+(sq?30:0),1,'#e8b796');coldpack(c,880,400,1.3,q>1.5);}
     if(q>3){label(c,'발목에 대면 차가워요',880,660,'#f5f5f7',30,'center',800)}
-    label(c,'봉지 속 물질은 보이지 않게 그렸어요',W-24,740,'#c8c0b0',20,'right',600);
+    label(c,'봉지 속 물질의 이름은 그리지 않았어요',W-24,740,'#c8c0b0',20,'right',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
   draw(0);reg('sc-intro',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}});
@@ -107,12 +120,16 @@ COVER=function(c,W,H,t){
   c.fillStyle='#2b3644';c.fillRect(980,150,820,40);c.fillRect(1000,190,24,560);c.fillRect(1756,190,24,560);
   rr(c,1060,230,300,170,12,'rgba(160,190,220,.14)');label(c,'버스 정류장',1210,330,'rgba(220,232,244,.6)',30,'center',800);
   c.fillStyle='#3a4655';c.fillRect(900,740,1020,14);
-  /* 손난로를 쥔 손 */
-  var sw=Math.sin(t*2)*6;warmer(c,1290,560+sw,1.1,-.08);hand(c,1290,660+sw,1.25,'#d9a787');
-  /* 냉각 팩을 댄 발목 (운동화) */
-  rr(c,1560,430,70,260,30,'#d9a787');rr(c,1520,640,180,90,30,'#e9edf2');rr(c,1520,700,190,30,12,'#c7564a');coldpack(c,1595,520,.9,true);
+  /* 손난로를 쥔 손 (AI PNG) */
+  var sw=Math.sin(t*2)*6;
+  if(HHP_IMG.complete&&HHP_IMG.naturalWidth){var hh=320,ww=hh*HHP_IMG.naturalWidth/HHP_IMG.naturalHeight;c.save();c.translate(1295,575+sw);c.rotate(-.04+Math.sin(t*2)*.015);c.drawImage(HHP_IMG,-ww/2,-hh/2,ww,hh);c.restore()}
+  else{warmer(c,1290,560+sw,1.1,-.08);hand(c,1290,660+sw,1.25,'#d9a787');}
+  /* 냉각 팩을 댄 발목 (운동화) — AI PNG */
+  if(ANK_IMG.complete&&ANK_IMG.naturalWidth){var ah=360,aw=ah*ANK_IMG.naturalWidth/ANK_IMG.naturalHeight;c.drawImage(ANK_IMG,1530,740-ah,aw,ah);
+    if(COLD_IMG.complete&&COLD_IMG.naturalWidth){var cw=176,ch=cw*COLD_IMG.naturalHeight/COLD_IMG.naturalWidth;c.save();c.translate(1650,540);c.rotate(-.36);c.drawImage(COLD_IMG,-cw/2,-ch/2,cw,ch);c.restore()}
+  }else{rr(c,1560,430,70,260,30,'#d9a787');rr(c,1520,640,180,90,30,'#e9edf2');rr(c,1520,700,190,30,12,'#c7564a');coldpack(c,1595,520,.9,true);}
   for(var i=0;i<70;i++){var a=(i*97.13)%1,b=(i*61.7)%1,x=(a*W+Math.sin(t*.6+i)*30)%W,y=(b*H+t*40*(0.5+a))%H;c.globalAlpha=.35+.4*a;dot(c,x,y,2+a*3,'#f2f6ff')}c.globalAlpha=1;
-  label(c,'?',1430,420,'#ffd60a',90,'center',900);
+  label(c,'?',1498,350,'#ffd60a',90,'center',900);
 };
 
 /* 정리 카드 */

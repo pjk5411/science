@@ -12,6 +12,7 @@
    이 차시에서 다루지 않는 것: 열량 계산, 반응식, 냉각 장치 만들기·생활 속 예(11차시) */
 (function () {
 var W = 1120, H = 760, TAU = 6.2832;
+var HPRESS_IMG = new Image(); HPRESS_IMG.src = '../../assets/img/hand-press.png';   /* 실험에서 끄는 손 (AI PNG) */
 var F = 'Pretendard Variable, system-ui, sans-serif';
 function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 28) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
 function box(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
@@ -147,14 +148,15 @@ function createLab() {
   }
   function drawHand(c) {
     var h = S.hand; c.save(); c.translate(h.x, h.y);
-    c.fillStyle = '#e8b796'; c.beginPath(); c.roundRect(-34, -30, 68, 70, 20); c.fill();
-    for (var i = 0; i < 4; i++) { c.beginPath(); c.roundRect(-32 + i * 17, -62, 14, 40, 7); c.fill(); }
-    c.beginPath(); c.roundRect(28, -18, 30, 14, 7); c.fill();
+    if (HPRESS_IMG.complete && HPRESS_IMG.naturalWidth) { var hh = 120, ww = hh * HPRESS_IMG.naturalWidth / HPRESS_IMG.naturalHeight; c.drawImage(HPRESS_IMG, -ww / 2, -hh + 40, ww, hh); }
+    else { c.fillStyle = '#e8b796'; c.beginPath(); c.roundRect(-34, -30, 68, 70, 20); c.fill();
+      for (var i = 0; i < 4; i++) { c.beginPath(); c.roundRect(-32 + i * 17, -62, 14, 40, 7); c.fill(); }
+      c.beginPath(); c.roundRect(28, -18, 30, 14, 7); c.fill(); }
     c.restore(); txt(c, '손', h.x, h.y + 64, '#f5f5f7', 20, 'center', 800);
   }
   function drawHandHeat(c) {
     if (!S.onFl) return;
-    var dTh = S.T - SKIN, w = clamp(Math.abs(dTh) / 2.2, 4, 10), ay = FL0.y + 10, fx = S.flx - 92, hx = S.hand.x - 40;
+    var dTh = S.T - SKIN, w = clamp(Math.abs(dTh) / 2.2, 4, 10), ay = FL0.y + 10, fx = S.flx - 92, hx = S.hand.x - 52;
     if (Math.abs(dTh) < 1) { toast(c, '손과 플라스크의 온도가 비슷해요', 330, 720); return; }
     if (dTh > 0) arrow(c, fx, ay, hx, ay, HEAT, w); else arrow(c, hx, ay, fx, ay, HEAT, w);
     var mx = (fx + hx) / 2, my = ay - 18; box(c, mx - 22, my - 24, 44, 32, 8, 'rgba(12,24,36,.9)'); txt(c, '열', mx, my, HEAT, 22, 'center', 900);

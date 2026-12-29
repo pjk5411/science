@@ -14,6 +14,7 @@
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
   var TAU = Math.PI * 2, W = 1120, H = 760, D2R = Math.PI / 180;
+  var EG = new Image(); EG.src = '../../assets/img/earth-globe.png';   /* AI 천체 PNG: 지구 (재사용) */
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#fff'; c.font = (wt || 700) + ' ' + (px || 20) + 'px Pretendard Variable, system-ui'; c.textAlign = al || 'left'; c.fillText(s, x, y); }
   function tagBox(c, s, x, y, col, px, bg) { px = px || 18; c.font = '700 ' + px + 'px Pretendard Variable, system-ui'; var w = c.measureText(s).width + 22; c.fillStyle = bg || 'rgba(12,14,20,.85)'; rr(c, x - w / 2, y - px * 1.05, w, px * 1.55, 9); c.fill(); txt(c, s, x, y, col, px, 'center'); }
@@ -157,8 +158,9 @@
       draw: function (c) {
         c.fillStyle = '#05080f'; c.fillRect(0, 0, W, H);
         for (var i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect((i * 151.7) % W, (i * 97.3) % 560, 2, 2); }
-        /* 지구 단면 */
-        var g = c.createRadialGradient(GX - 80, GY - 80, 40, GX, GY, R); g.addColorStop(0, '#3d8fe0'); g.addColorStop(1, '#14427a'); c.fillStyle = g; c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.fill();
+        /* 지구 단면 (AI 지구 PNG) */
+        if (EG.complete && EG.naturalWidth) { c.save(); c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.clip(); c.drawImage(EG, GX - R, GY - R, R * 2, R * 2); c.restore(); c.strokeStyle = 'rgba(140,200,255,.65)'; c.lineWidth = 2.5; c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.stroke(); }
+        else { var g = c.createRadialGradient(GX - 80, GY - 80, 40, GX, GY, R); g.addColorStop(0, '#3d8fe0'); g.addColorStop(1, '#14427a'); c.fillStyle = g; c.beginPath(); c.arc(GX, GY, R, 0, TAU); c.fill(); }
         c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(GX - R, GY); c.lineTo(GX + R, GY); c.stroke(); c.setLineDash([]);
         tagBox(c, '적도', GX - R + 40, GY - 8, '#fff', 16);
         /* 해수면의 칸 (같은 넓이) */
