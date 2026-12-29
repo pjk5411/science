@@ -1245,26 +1245,65 @@ function diamond(c,x,y,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11);c.lin
 /* 개념 ② · 이슬점 · 상대 습도 */
 (function(){
   var cv=$('#rhCv');if(!cv)return;var W=1120,H=760,c=hiDPI(cv,W,H),rf=0,t0=0,st=0;
+  function fpx(){var m=c.font.match(/(\d+(?:\.\d+)?)px/);return m?+m[1]:20}
+  function setF(wt,px){c.font=wt+' '+px+'px Pretendard Variable, system-ui';return fpx()}
+  function dash(c,x1,y1,x2,y2,col){c.save();c.strokeStyle=col;c.lineWidth=3;c.setLineDash([8,7]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+  function haloDot(x,y,r,col){c.beginPath();c.arc(x,y,r+3,0,6.2832);c.fillStyle='#0c1824';c.fill();dot(c,x,y,r,col)}
   function draw(t){
     c.fillStyle='#0c1824';c.fillRect(0,0,W,H);
-    var G=G7(110,1040,660,90,35,50),P=WX7.curvePlot(c,G,{}),gx=P.gx,gy=P.gy,es=WX7.es;
-    label(c,'포화 수증기압 곡선',gx(34),gy(es(34))+46,CUR,22,'right',900);
+    var G=G7(110,1040,660,150,35,50),P=WX7.curvePlot(c,G,{}),gx=P.gx,gy=P.gy,es=WX7.es,U=(G.y0-G.y1)/G.e1;
+    /* 곡선 이름표: 곡선이 꺾여 나가는 오른쪽 위, 곡선과 겹치지 않게 그 위에 */
+    label(c,'포화 수증기압 곡선',gx(31),gy(es(31))-22,CUR,22,'right',900);
     if(st<=1){var e=es(15),u=sm(((t*.35)%1.6)/1.2),T=30-15*u;
       c.strokeStyle='rgba(255,255,255,.6)';c.setLineDash([8,7]);c.lineWidth=3;c.beginPath();c.moveTo(gx(30),gy(e));c.lineTo(gx(15),gy(e));c.stroke();c.setLineDash([]);
-      dot(c,gx(T),gy(e),13,'#ff9f0a');label(c,'기온 30 ℃ · 수증기압 17.0 hPa',gx(30)+24,gy(e)-28,'#ffb067',22,'right',800);
+      dot(c,gx(T),gy(e),13,'#ff9f0a');
+      /* 값 이름표는 곡선을 안 가리게 오른쪽으로 밀어 둔다(폰 큰 글씨에선 글자를 살짝 줄여 들어맞춤) */
+      var l1='기온 30 ℃ · 수증기압 17.0 hPa',lp1=22,lf1=setF(800,lp1),lw=c.measureText(l1).width,ly=gy(e)-28,xcl=gx(WX7.td((G.y0-(ly-lf1*.8))/U)),lmax=G.x1-10;
+      if(xcl+lw+4>lmax){lp1=Math.floor(lp1*(lmax-xcl-4)/lw);lf1=setF(800,lp1);lw=c.measureText(l1).width}
+      label(c,l1,Math.min(lmax,Math.max(gx(30)+24,xcl+lw+6)),ly,'#ffb067',lp1,'right',800);
       if(u>.98){diamond(c,gx(15),gy(e),'#ffd60a');c.strokeStyle='#ffd60a';c.setLineDash([6,6]);c.beginPath();c.moveTo(gx(15),gy(e));c.lineTo(gx(15),G.y0);c.stroke();c.setLineDash([]);tag(c,'이슬점 15 ℃',gx(15),G.y0-30,'#ffd60a',24)}
       label(c,'← 식히기',gx(23),gy(e)+40,'#ffd60a',22,'center',800)}
-    if(st>=2){var eA=es(20),eC=es(10);
-      [[30,eA,'A','#ff9f0a'],[24,eA,'B','#d9a5ff'],[30,eC,'C','#7cf29a']].forEach(function(q){c.strokeStyle='rgba(255,255,255,.45)';c.setLineDash([8,7]);c.lineWidth=3;c.beginPath();c.moveTo(gx(q[0]),gy(q[1]));c.lineTo(gx(WX7.td(q[1])),gy(q[1]));c.stroke();c.setLineDash([]);dot(c,gx(q[0]),gy(q[1]),12,q[3]);label(c,q[2],gx(q[0])+16,gy(q[1])-14,q[3],26,'left',900)});
+    if(st>=2){
+      var eA=es(20),eC=es(10),PTS=[[30,eA,'A','#ff9f0a'],[24,eA,'B','#d9a5ff'],[30,eC,'C','#7cf29a']];
+      var sel=st>=3?(st===3?0:1):-1,T=sel<0?30:PTS[sel][0],sc=sel<0?'#ff9f0a':PTS[sel][3],nm=sel<0?'A':PTS[sel][2];
+      var xT=gx(T),yC=gy(eA),yS=gy(es(T));
+      /* 이슬점까지 가로 점선: 23.4 수준(A·B → 20 ℃)·C(12.3 → 10 ℃). 선택한 공기는 왼쪽 y축까지 색선으로 잇는다 */
+      if(sel<0)dash(c,gx(20),yC,gx(30),yC,'rgba(255,255,255,.45)');
+      else if(sel===1)dash(c,xT,yC,gx(30),yC,'rgba(255,255,255,.45)');
+      dash(c,gx(10),gy(eC),gx(30),gy(eC),'rgba(255,255,255,.45)');
       diamond(c,gx(20),gy(eA),'#ffd60a');diamond(c,gx(10),gy(eC),'#ffd60a');
-      if(st===2){tag(c,'A·B 수증기압 23.4 hPa → 이슬점 둘 다 20 ℃',gx(20),gy(eA)-86,'#ffd60a',22);tag(c,'C 12.3 hPa → 이슬점 10 ℃',gx(13),gy(eC)+44,'#7cf29a',22)}
-      if(st>=3){var pick=st===3?[30,'A','#ff9f0a']:[24,'B','#d9a5ff'],T=pick[0],ex=gx(T)+(st===3?28:-28);
-        c.lineWidth=12;c.strokeStyle=pick[2];c.beginPath();c.moveTo(ex,G.y0);c.lineTo(ex,gy(eA));c.stroke();c.strokeStyle='rgba(100,210,255,.55)';c.lineWidth=6;c.beginPath();c.moveTo(ex+16,G.y0);c.lineTo(ex+16,gy(es(T)));c.stroke();
-        var r=Math.round(eA/es(T)*100);
-        rr(c,130,110,620,140,16,'rgba(10,14,22,.9)');
-        label(c,pick[1]+' · 기온 '+T+' ℃',150,150,pick[2],26,'left',900);
-        label(c,'23.4 ÷ '+(es(T)).toFixed(1)+' × 100 ≈ '+r+' %',150,200,'#fff',32,'left',900);
-        label(c,'(지금 수증기압 ÷ 그 기온의 포화 수증기압)',150,236,'#c8d2dc',19,'left',700)}}
+      /* 이름표는 곡선과 겹치지 않는 자리로: 위쪽 태그는 곡선 왼쪽, 아래쪽 태그는 곡선 오른쪽 */
+      var tagFit=function(s,cx,y,col,sz,below){var fp=setF(700,sz),w=c.measureText(s).width+22;
+        if(!below){var xc=gx(WX7.td((G.y0-(y+fp*.48))/U));cx=Math.min(cx,xc-w/2-10);cx=Math.max(cx,G.x0+w/2+10)}
+        else{var xc2=gx(WX7.td((G.y0-(y-fp*1.02))/U));cx=Math.max(cx,xc2+w/2+10);cx=Math.min(cx,G.x1-w/2-10)}
+        tag(c,s,cx,y,col,sz)};
+      if(st===2){tagFit('A·B 수증기압 23.4 hPa → 이슬점 둘 다 20 ℃',gx(20),gy(eA)-86,'#ffd60a',22,false);tagFit('C 12.3 hPa → 이슬점 10 ℃',gx(13),gy(eC)+44,'#7cf29a',22,true)}
+      if(sel>=0){
+        /* ① 포화 수증기압 관: x=gx(T) 한 좌표에서 바닥 y=0 → 꼭대기 y=es(T) (곡선 위 점과 같은 y)에 정확히 닿는다 */
+        rr(c,xT-17,yS,34,G.y0-yS,8,'rgba(100,210,255,.16)');
+        c.strokeStyle=CUR;c.lineWidth=3;c.beginPath();c.roundRect(xT-17,yS,34,G.y0-yS,8);c.stroke();
+        c.strokeStyle='#d6f3ff';c.lineWidth=4;c.beginPath();c.moveTo(xT-17,yS);c.lineTo(xT+17,yS);c.stroke();  /* 꼭대기 표시선 = 곡선의 y와 같은 자리 */
+        /* ② 현재 수증기압(23.4) 막대: 같은 x 안에서 바닥 y=0 → y=23.4 — 관이 얼마나 찼는지 */
+        rr(c,xT-8,yC,16,G.y0-yC,5,sc);
+        /* ③ 왼쪽 y축 숫자 배지 + 가로 점선 (눈금 20·30·40·50 바깥, 축 안쪽에 붙여 겹침 0) */
+        var badge=function(val,y,col){var fp=setF(800,23),bw=c.measureText(val).width+18,bh=fp*1.5,bx=G.x0+5,by=y-bh/2;
+          dash(c,G.x0,y,xT-17,y,col);
+          rr(c,bx,by,bw,bh,9,'#0d2033');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.roundRect(bx,by,bw,bh,9);c.stroke();
+          label(c,val,bx+bw/2,y+fp*.34,col,23,'center',800)};
+        badge(es(T).toFixed(1),yS,CUR);badge(eA.toFixed(1),yC,sc);
+        /* ④ 계산 배너: 그래프 위 여백(축 제목 위)에 한 줄 */
+        var r=Math.round(eA/es(T)*100),t1=nm+' · 기온 '+T+' ℃',t2=eA.toFixed(1)+' ÷ '+es(T).toFixed(1)+' × 100 ≈ '+r+' %';
+        var p1=26,p2=31,pad=18,gap=22,avail=G.x1-G.x0,f1=setF(900,p1),w1=c.measureText(t1).width,f2=setF(900,p2),w2=c.measureText(t2).width;
+        if(pad+w1+gap+w2+pad>avail){var k=(avail-2*pad-gap)/(w1+w2);p1=Math.floor(p1*k);p2=Math.floor(p2*k);f1=setF(900,p1);w1=c.measureText(t1).width;f2=setF(900,p2);w2=c.measureText(t2).width}
+        var bw2=pad+w1+gap+w2+pad,bh2=Math.max(f1,f2)*1.66,bx2=G.x0,by2=12;
+        rr(c,bx2,by2,bw2,bh2,14,'rgba(12,24,36,.94)');
+        c.save();c.globalAlpha=.65;c.strokeStyle=sc;c.lineWidth=2;c.beginPath();c.roundRect(bx2,by2,bw2,bh2,14);c.stroke();c.restore();
+        var base=by2+bh2/2+f2*.35;
+        label(c,t1,bx2+pad,base,sc,p1,'left',900);label(c,t2,bx2+pad+w1+gap,base,'#fff',p2,'left',900);
+      }
+      /* 점은 맨 위 z-order: 어두운 테두리가 막대를 살짝 파내 점이 막대에 뚫리지 않는다 */
+      PTS.forEach(function(q){var x=gx(q[0]),y=gy(q[1]);haloDot(x,y,11,q[3]);label(c,q[2],x+25,y-14,q[3],26,'left',900)});
+    }
     label(c,'눈금 값은 계산값',24,746,'rgba(255,255,255,.55)',18,'left',600);
   }
   function lp(ts){if(!t0)t0=ts;draw((ts-t0)/1000);rf=requestAnimationFrame(lp)}
@@ -1342,10 +1381,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="weather-games.js?v=20261229wx1"></script>
-<script src="../../coverfx.js?v=20261229wx1"></script>
+<script src="weather-games.js?v=20261229wx2"></script>
+<script src="../../coverfx.js?v=20261229wx2"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261229wx1"></script>
+<script type="module" src="../../live-tv.js?v=20261229wx2"></script>
 <script type="module" src="../../endfx.js?v=20261211s8"></script>
 </body>
 </html>
