@@ -55,13 +55,6 @@ sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 # 실험 core(src/srN-core.js, 전역 SRN)는 sims 에서 그 이름을 쓸 때만 넣는다
 core = ''.join((SRC / f'mv{k}-core.js').read_text(encoding='utf-8') + '\n'
                for k in range(1, 20) if (SRC / f'mv{k}-core.js').exists() and re.search(rf'\bMV{k}\b', sims))
-# 완성 화면 기준(2026-12-29): 그림 파일 자동차(car.png)는 1차시 화면에만 들어가 있고, 2~8차시 화면은 코드로 그린 자동차다.
-# src/mv1-core.js(태블릿도 씀)는 그대로 두고 2~8차시 화면에 넣을 때만 뺀다. 2~8차시에도 넣으려면 이 묶음을 지운다.
-# 보이는 차이는 2차시 수레뿐이다(3~8차시는 자동차를 그리지 않음).
-if n != '1' and re.search(r'\bMV1\b', sims):
-    core, k1 = re.subn(r"  var CAR1_IMG = new Image\(\);[^\n]*\n", '', core)
-    core, k2 = re.subn(r"    if \(CAR1_IMG\.complete && CAR1_IMG\.naturalWidth\) \{\n.*?\n    \}\n", '', core, flags=re.S)
-    assert k1 == 1 and k2 == 1, 'mv1-core.js 의 자동차 그림 부분이 바뀌었어요'
 block = 'try{\n' + common + '\n' + core + sims + '\n}catch(e){window.__simErr=(e&&e.message)+"\\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}'
 tail = tail[:start] + block + tail[end:]
 # 게임 파일: 이 차시에 게임(meta['game'])이 있을 때만 불러옴 (운동과 에너지 단원 게임 모음 motion-games.js)
