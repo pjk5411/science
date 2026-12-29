@@ -49,7 +49,7 @@ if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 �
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 common = (SRC / 'heat-common.js').read_text(encoding='utf-8')
 # 완성 화면 기준(2026-12-29): 냄비 옆 손 그림(hand-side.png)은 5차시 화면에만 들어가 있고, 다른 차시 화면은 코드로 그린 손이다.
-# 다른 차시에도 그림 손을 넣으려면 이 묶음을 지운다.
+# 손은 5차시에서만 그려지므로 보이는 차이는 없다. 다른 차시 파일 글자까지 같게 하려는 묶음이다.
 if n != '5':
     common, k1 = re.subn(r"/\* 냄비 옆 옆모습 손 일러스트 PNG[^\n]*\nvar HSIMG=new Image\(\);[^\n]*\n", '', common)
     common, k2 = re.subn(r"    if\(HSIMG\.complete&&HSIMG\.naturalWidth\)c\.drawImage\(HSIMG,[^\n]*\n", '    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}\n', common)

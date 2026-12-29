@@ -57,6 +57,7 @@ core = ''.join((SRC / f'mv{k}-core.js').read_text(encoding='utf-8') + '\n'
                for k in range(1, 20) if (SRC / f'mv{k}-core.js').exists() and re.search(rf'\bMV{k}\b', sims))
 # 완성 화면 기준(2026-12-29): 그림 파일 자동차(car.png)는 1차시 화면에만 들어가 있고, 2~8차시 화면은 코드로 그린 자동차다.
 # src/mv1-core.js(태블릿도 씀)는 그대로 두고 2~8차시 화면에 넣을 때만 뺀다. 2~8차시에도 넣으려면 이 묶음을 지운다.
+# 보이는 차이는 2차시 수레뿐이다(3~8차시는 자동차를 그리지 않음).
 if n != '1' and re.search(r'\bMV1\b', sims):
     core, k1 = re.subn(r"  var CAR1_IMG = new Image\(\);[^\n]*\n", '', core)
     core, k2 = re.subn(r"    if \(CAR1_IMG\.complete && CAR1_IMG\.naturalWidth\) \{\n.*?\n    \}\n", '', core, flags=re.S)
