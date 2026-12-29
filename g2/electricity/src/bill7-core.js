@@ -5,9 +5,6 @@
    만든 사람: jaeverse 과학 박재국 */
 (function (g) {
 'use strict';
-/* AI 일러스트 PNG (assets/img/ap-*.png): 가전 아이콘 14종 */
-var APP_IMG = {};
-['lamp','bulb','tv','laptop','desktop','cooker','micro','dryer','fridge','aircon','stand','mat','heater','fan'].forEach(function (k) { var im = new Image(); im.src = '../../assets/img/ap-' + k + '.png'; APP_IMG[k] = im; });
 var W = 1120, H = 760, F = 'px Pretendard Variable, Pretendard, system-ui, sans-serif';
 function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
 function won(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
@@ -127,14 +124,7 @@ var ICON = {
     box(c, 30, 24, 18, 14, 4, '#3d4b5b'); circ(c, 39, 31, 3, on ? '#FF453A' : '#8fa3b8');
   }
 };
-function icon(c, id, x, y, s, on, t) {
-  var im = APP_IMG[id];
-  if (im && im.complete && im.naturalWidth) {
-    var ih = s * 1.0, iw = ih * im.naturalWidth / im.naturalHeight;
-    if (iw > s * 1.32) { iw = s * 1.32; ih = iw * im.naturalHeight / im.naturalWidth; }
-    c.save(); c.drawImage(im, x - iw / 2, y - ih / 2, iw, ih); c.restore(); return;
-  }
-  c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
+function icon(c, id, x, y, s, on, t) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
 
 /* 시계 다이얼 : v/max 만큼 부채꼴 */
 function dial(c, x, y, r, v, max, col, hot) {
@@ -187,7 +177,7 @@ function createPlug() {
   o.up = function () {
     drag = false;
     if (Math.hypot(plug.x - OUT.x, plug.y - OUT.y) < 80) {
-      plug.x = OUT.x + 46; plug.y = OUT.y; on = cur; var d = DEV[cur];
+      plug.x = OUT.x - 10; plug.y = OUT.y; on = cur; var d = DEV[cur];
       if (!seen[d.id]) { seen[d.id] = 1; o.log('<b>' + d.name + '</b> · 전기 에너지 → <b style="color:' + ECOL[d.main] + '">' + d.main + '</b> (그 밖에 ' + d.other.join(', ') + ')'); }
     } else plug = home();
   };
@@ -199,15 +189,23 @@ function createPlug() {
     /* 콘센트 */
     box(c, OUT.x - 66, OUT.y - 70, 112, 140, 18, '#e9eef4', '#8fa3b8', 3); circ(c, OUT.x - 10, OUT.y, 42, '#cfd9e4', '#8fa3b8', 3); circ(c, OUT.x - 24, OUT.y, 8, '#17222f'); circ(c, OUT.x + 6, OUT.y, 8, '#17222f');
     txt(c, '콘센트', OUT.x - 10, OUT.y + 106, '#cfd8e2', 24);
-    /* 전선 + 플러그 */
-    c.beginPath(); c.moveTo(plug.x + 34, plug.y); c.bezierCurveTo(plug.x + 150, plug.y + 90, 430, 560, 430, 440); c.strokeStyle = '#d7dee7'; c.lineWidth = 12; c.lineCap = 'round'; c.stroke();
-    box(c, plug.x - 24, plug.y - 28, 60, 56, 14, '#47566a', '#dfe8f2', 3); if (!run) { line(c, [plug.x - 24, plug.y - 12, plug.x - 46, plug.y - 12], '#cfd9e4', 9); line(c, [plug.x - 24, plug.y + 12, plug.x - 46, plug.y + 12], '#cfd9e4', 9); }
+    /* 전선 + 플러그 · 꽂으면 플러그 몸체가 콘센트의 오목한 곳에 쏙 들어가 구멍을 다 덮는다 */
+    var ax = run ? plug.x + 18 : plug.x + 34, ay = run ? plug.y + 30 : plug.y, ax2 = run ? plug.x + 90 : plug.x + 150, ay2 = run ? plug.y + 120 : plug.y + 90;
+    function cord() { c.beginPath(); c.moveTo(ax, ay); c.bezierCurveTo(ax2, ay2, 430, 560, 430, 440); c.strokeStyle = '#d7dee7'; c.lineWidth = 12; c.lineCap = 'round'; c.stroke(); }
+    if (!run) { cord(); box(c, plug.x - 24, plug.y - 28, 60, 56, 14, '#47566a', '#dfe8f2', 3); line(c, [plug.x - 24, plug.y - 12, plug.x - 46, plug.y - 12], '#cfd9e4', 9); line(c, [plug.x - 24, plug.y + 12, plug.x - 46, plug.y + 12], '#cfd9e4', 9); }
+    else {
+      circ(c, plug.x, plug.y, 43, 'rgba(0,0,0,.38)');
+      circ(c, plug.x, plug.y, 39, '#47566a', '#dfe8f2', 3);
+      circ(c, plug.x, plug.y, 27, '#56677d', 'rgba(20,28,38,.55)', 3);
+      line(c, [plug.x - 12, plug.y - 9, plug.x + 12, plug.y - 9], 'rgba(225,236,248,.55)', 5); line(c, [plug.x - 12, plug.y + 3, plug.x + 12, plug.y + 3], 'rgba(225,236,248,.55)', 5);
+      cord(); box(c, plug.x + 6, plug.y + 18, 24, 26, 8, '#47566a', '#dfe8f2', 2);
+    }
     if (!run && !drag) { c.globalAlpha = .5 + .5 * Math.sin(t * 4); circ(c, plug.x, plug.y, 52, null, '#FFD60A', 4); c.globalAlpha = 1; txt(c, '끌어서 꽂아요', plug.x + 20, plug.y + 84, '#FFD60A', 24); }
     /* 기구 */
     icon(c, d.id, 430, 330, 240, run, t); txt(c, d.name, 430, 190, '#E6EDF5', 28);
     if (!run) { txt(c, '?', 760, 360, 'rgba(220,232,245,.28)', 120); txt(c, '꽂으면 전기 에너지가 어떻게 될까?', 780, 440, '#9fb0c2', 25); return; }
     /* 들어가는 전기 에너지 */
-    for (var k = 0; k < 7; k++) { var u = (t * .4 + k / 7) % 1, v = 1 - u, X = [plug.x + 34, plug.x + 150, 430, 430], Y = [plug.y, plug.y + 90, 560, 440];
+    for (var k = 0; k < 7; k++) { var u = (t * .4 + k / 7) % 1, v = 1 - u, X = [ax, ax2, 430, 430], Y = [ay, ay2, 560, 440];
       circ(c, v * v * v * X[0] + 3 * v * v * u * X[1] + 3 * v * u * u * X[2] + u * u * u * X[3], v * v * v * Y[0] + 3 * v * v * u * Y[1] + 3 * v * u * u * Y[2] + u * u * u * Y[3], 8, '#FFD60A', '#fff3b0', 2); }
     txt(c, '전기 에너지', 340, 704, '#FFD60A', 27);
     /* 갈라져 나오는 에너지 (갈래의 굵기·알갱이 수는 비율이 아니에요) */

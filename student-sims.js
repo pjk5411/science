@@ -840,7 +840,7 @@ function loadEC6() {
   if (!EC6_LOAD) {
     EC6_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/conn6-core.js?v=20261231p1';
+      sc.src = './g2/electricity/conn6-core.js?v=20261231q1';
       sc.onload = res; sc.onerror = () => { EC6_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });
@@ -959,7 +959,7 @@ function loadEB7() {
   if (!EB7_LOAD) {
     EB7_LOAD = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = './g2/electricity/bill7-core.js?v=20261231p1';
+      sc.src = './g2/electricity/bill7-core.js?v=20261231q1';
       sc.onload = res; sc.onerror = () => { EB7_LOAD = null; rej(new Error('load')); };
       document.head.appendChild(sc);
     });

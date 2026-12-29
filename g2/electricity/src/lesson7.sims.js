@@ -130,7 +130,7 @@ COVER=function(c,W,H,t){
   box7(c,1070,260,700,450,18,'#0f1c2b','rgba(190,215,240,.45)',5);
   c.strokeStyle='rgba(190,215,240,.3)';c.lineWidth=4;c.beginPath();c.moveTo(1420,260);c.lineTo(1420,710);c.moveTo(1070,485);c.lineTo(1770,485);c.stroke();
   B7.icon(c,'aircon',1245,325,160,true,t);B7.icon(c,'tv',1245,432,100,true,t);
-  B7.icon(c,'lamp',1595,335,130,true,t);B7.icon(c,'laptop',1595,430,130,true,t);
+  B7.icon(c,'lamp',1595,322,112,true,t);B7.icon(c,'laptop',1595,437,118,true,t);
   B7.icon(c,'fridge',1160,605,190,false,t);B7.icon(c,'micro',1315,610,130,true,t);
   B7.icon(c,'fan',1505,600,160,true,t);B7.icon(c,'dryer',1680,600,140,true,t);
   /* 계량기 */

@@ -204,6 +204,9 @@ body.stu .stu-only{display:block}
 #rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
 #sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
 
+/* 빈칸 번호는 빈칸 안 앞쪽에 (윗줄 글자를 덮지 않게). 열 화면이 다른 단원의 틀이라 열 차시에만 적용 */
+:root:has(meta[content^="heat-"]) .scene .blank .no{position:static;display:inline-block;width:32px;height:32px;line-height:32px;font-size:20px;margin-right:6px;vertical-align:middle}
+
 </style>
 <style id="cvwait">[id^="sc-cover"]:not(.cvr){opacity:0;animation:cvwait 0s 3s forwards}@keyframes cvwait{to{opacity:1}}</style><style id="bkcss">.blank.bk{min-width:130px;padding:0 8px;margin:0 3px;border-bottom-width:3px;white-space:nowrap;line-height:1.25}.blank.bk .no{position:static;display:inline-block;width:30px;height:30px;line-height:30px;font-size:20px;margin-right:8px;vertical-align:middle}</style><script id="bkjs">window.BK=function(id,s){var c=document.getElementById(id),k={},o={};c.querySelectorAll(".st[data-s]").forEach(function(e){if(+e.dataset.s<=s)k[e.dataset.s]=1});c.querySelectorAll(".blank[data-s]").forEach(function(e){if(+e.dataset.s<=s)o[e.querySelector(".no").textContent]=1});return {st:Object.keys(k).length,ok:function(n){return !!o[n]}}}</script><script id="bkauto">window.BKREG=function(id,sc,o){if(!sc.querySelector(".blank.bk"))return;var f=o.step||function(){},ls=-1,lt=-1;o.step=function(s,i){var b=BK(id,s),same=b.st===lt&&s>ls;ls=s;lt=b.st;sc._bk=[].map.call(sc.querySelectorAll(".blank.bk:not([data-nomask])"),function(e){var n=e.querySelector(".no").textContent;return b.ok(n)?null:[e.querySelector(".ans").textContent,String.fromCharCode(+n<21?9311+ +n:+n<36?12860+ +n:12941+ +n)]}).filter(Boolean);if(!same)f.call(o,b.st,i)}};(function(P){function m(c,s){var v=c.canvas,k;if(v._sc===undefined&&v.isConnected)v._sc=v.closest("section.scene");k=v._sc&&v._sc._bk;if(k&&k.length){s=String(s);k.forEach(function(a){s=s.split(a[0]).join(a[1])})}return s}["fillText","strokeText","measureText"].forEach(function(n){var g=P[n];P[n]=function(s){var a=[].slice.call(arguments);a[0]=m(this,s);return g.apply(this,a)}})})(CanvasRenderingContext2D.prototype)</script></head>
 <body>
@@ -804,9 +807,6 @@ function runScenes(){
    만든 사람: jaeverse 과학 박재국 */
 (function (g) {
 'use strict';
-/* AI 일러스트 PNG (assets/img/ap-*.png): 가전 아이콘 14종 */
-var APP_IMG = {};
-['lamp','bulb','tv','laptop','desktop','cooker','micro','dryer','fridge','aircon','stand','mat','heater','fan'].forEach(function (k) { var im = new Image(); im.src = '../../assets/img/ap-' + k + '.png'; APP_IMG[k] = im; });
 var W = 1120, H = 760, F = 'px Pretendard Variable, Pretendard, system-ui, sans-serif';
 function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
 function won(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
@@ -926,14 +926,7 @@ var ICON = {
     box(c, 30, 24, 18, 14, 4, '#3d4b5b'); circ(c, 39, 31, 3, on ? '#FF453A' : '#8fa3b8');
   }
 };
-function icon(c, id, x, y, s, on, t) {
-  var im = APP_IMG[id];
-  if (im && im.complete && im.naturalWidth) {
-    var ih = s * 1.0, iw = ih * im.naturalWidth / im.naturalHeight;
-    if (iw > s * 1.32) { iw = s * 1.32; ih = iw * im.naturalHeight / im.naturalWidth; }
-    c.save(); c.drawImage(im, x - iw / 2, y - ih / 2, iw, ih); c.restore(); return;
-  }
-  c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
+function icon(c, id, x, y, s, on, t) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
 
 /* 시계 다이얼 : v/max 만큼 부채꼴 */
 function dial(c, x, y, r, v, max, col, hot) {
@@ -986,7 +979,7 @@ function createPlug() {
   o.up = function () {
     drag = false;
     if (Math.hypot(plug.x - OUT.x, plug.y - OUT.y) < 80) {
-      plug.x = OUT.x + 46; plug.y = OUT.y; on = cur; var d = DEV[cur];
+      plug.x = OUT.x - 10; plug.y = OUT.y; on = cur; var d = DEV[cur];
       if (!seen[d.id]) { seen[d.id] = 1; o.log('<b>' + d.name + '</b> · 전기 에너지 → <b style="color:' + ECOL[d.main] + '">' + d.main + '</b> (그 밖에 ' + d.other.join(', ') + ')'); }
     } else plug = home();
   };
@@ -998,15 +991,23 @@ function createPlug() {
     /* 콘센트 */
     box(c, OUT.x - 66, OUT.y - 70, 112, 140, 18, '#e9eef4', '#8fa3b8', 3); circ(c, OUT.x - 10, OUT.y, 42, '#cfd9e4', '#8fa3b8', 3); circ(c, OUT.x - 24, OUT.y, 8, '#17222f'); circ(c, OUT.x + 6, OUT.y, 8, '#17222f');
     txt(c, '콘센트', OUT.x - 10, OUT.y + 106, '#cfd8e2', 24);
-    /* 전선 + 플러그 */
-    c.beginPath(); c.moveTo(plug.x + 34, plug.y); c.bezierCurveTo(plug.x + 150, plug.y + 90, 430, 560, 430, 440); c.strokeStyle = '#d7dee7'; c.lineWidth = 12; c.lineCap = 'round'; c.stroke();
-    box(c, plug.x - 24, plug.y - 28, 60, 56, 14, '#47566a', '#dfe8f2', 3); if (!run) { line(c, [plug.x - 24, plug.y - 12, plug.x - 46, plug.y - 12], '#cfd9e4', 9); line(c, [plug.x - 24, plug.y + 12, plug.x - 46, plug.y + 12], '#cfd9e4', 9); }
+    /* 전선 + 플러그 · 꽂으면 플러그 몸체가 콘센트의 오목한 곳에 쏙 들어가 구멍을 다 덮는다 */
+    var ax = run ? plug.x + 18 : plug.x + 34, ay = run ? plug.y + 30 : plug.y, ax2 = run ? plug.x + 90 : plug.x + 150, ay2 = run ? plug.y + 120 : plug.y + 90;
+    function cord() { c.beginPath(); c.moveTo(ax, ay); c.bezierCurveTo(ax2, ay2, 430, 560, 430, 440); c.strokeStyle = '#d7dee7'; c.lineWidth = 12; c.lineCap = 'round'; c.stroke(); }
+    if (!run) { cord(); box(c, plug.x - 24, plug.y - 28, 60, 56, 14, '#47566a', '#dfe8f2', 3); line(c, [plug.x - 24, plug.y - 12, plug.x - 46, plug.y - 12], '#cfd9e4', 9); line(c, [plug.x - 24, plug.y + 12, plug.x - 46, plug.y + 12], '#cfd9e4', 9); }
+    else {
+      circ(c, plug.x, plug.y, 43, 'rgba(0,0,0,.38)');
+      circ(c, plug.x, plug.y, 39, '#47566a', '#dfe8f2', 3);
+      circ(c, plug.x, plug.y, 27, '#56677d', 'rgba(20,28,38,.55)', 3);
+      line(c, [plug.x - 12, plug.y - 9, plug.x + 12, plug.y - 9], 'rgba(225,236,248,.55)', 5); line(c, [plug.x - 12, plug.y + 3, plug.x + 12, plug.y + 3], 'rgba(225,236,248,.55)', 5);
+      cord(); box(c, plug.x + 6, plug.y + 18, 24, 26, 8, '#47566a', '#dfe8f2', 2);
+    }
     if (!run && !drag) { c.globalAlpha = .5 + .5 * Math.sin(t * 4); circ(c, plug.x, plug.y, 52, null, '#FFD60A', 4); c.globalAlpha = 1; txt(c, '끌어서 꽂아요', plug.x + 20, plug.y + 84, '#FFD60A', 24); }
     /* 기구 */
     icon(c, d.id, 430, 330, 240, run, t); txt(c, d.name, 430, 190, '#E6EDF5', 28);
     if (!run) { txt(c, '?', 760, 360, 'rgba(220,232,245,.28)', 120); txt(c, '꽂으면 전기 에너지가 어떻게 될까?', 780, 440, '#9fb0c2', 25); return; }
     /* 들어가는 전기 에너지 */
-    for (var k = 0; k < 7; k++) { var u = (t * .4 + k / 7) % 1, v = 1 - u, X = [plug.x + 34, plug.x + 150, 430, 430], Y = [plug.y, plug.y + 90, 560, 440];
+    for (var k = 0; k < 7; k++) { var u = (t * .4 + k / 7) % 1, v = 1 - u, X = [ax, ax2, 430, 430], Y = [ay, ay2, 560, 440];
       circ(c, v * v * v * X[0] + 3 * v * v * u * X[1] + 3 * v * u * u * X[2] + u * u * u * X[3], v * v * v * Y[0] + 3 * v * v * u * Y[1] + 3 * v * u * u * Y[2] + u * u * u * Y[3], 8, '#FFD60A', '#fff3b0', 2); }
     txt(c, '전기 에너지', 340, 704, '#FFD60A', 27);
     /* 갈라져 나오는 에너지 (갈래의 굵기·알갱이 수는 비율이 아니에요) */
@@ -1245,7 +1246,7 @@ COVER=function(c,W,H,t){
   box7(c,1070,260,700,450,18,'#0f1c2b','rgba(190,215,240,.45)',5);
   c.strokeStyle='rgba(190,215,240,.3)';c.lineWidth=4;c.beginPath();c.moveTo(1420,260);c.lineTo(1420,710);c.moveTo(1070,485);c.lineTo(1770,485);c.stroke();
   B7.icon(c,'aircon',1245,325,160,true,t);B7.icon(c,'tv',1245,432,100,true,t);
-  B7.icon(c,'lamp',1595,335,130,true,t);B7.icon(c,'laptop',1595,430,130,true,t);
+  B7.icon(c,'lamp',1595,322,112,true,t);B7.icon(c,'laptop',1595,437,118,true,t);
   B7.icon(c,'fridge',1160,605,190,false,t);B7.icon(c,'micro',1315,610,130,true,t);
   B7.icon(c,'fan',1505,600,160,true,t);B7.icon(c,'dryer',1680,600,140,true,t);
   /* 계량기 */
@@ -1296,10 +1297,10 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="electricity-games.js?v=20261231z1"></script>
-<script src="../../coverfx.js?v=20261231z1"></script>
+<script src="electricity-games.js?v=20261231q1"></script>
+<script src="../../coverfx.js?v=20261231q1"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261231z1"></script>
-<script type="module" src="../../endfx.js?v=20261231z1"></script>
+<script type="module" src="../../live-tv.js?v=20261231q1"></script>
+<script type="module" src="../../endfx.js?v=20261231q1"></script>
 </body>
 </html>

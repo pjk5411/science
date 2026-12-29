@@ -316,12 +316,67 @@ try{
 })();
 }catch(e){console.warn(e)}
 
-/* ---------- 표지 모션: 스피커 소리가 커졌다 작아졌다 ---------- */
+/* ---------- 표지 모션: 입체 스피커(우퍼 콘 · 트위터) + 음파 빛 ---------- */
+function coneUnit(c,x,y,R,d){           // d = 콘이 앞뒤로 움직인 정도(−1~1)
+  var TAU=6.2832,g;
+  c.save();c.translate(x,y);
+  /* 금속 테두리와 나사 */
+  g=c.createLinearGradient(-R,-R,R,R);g.addColorStop(0,'#aab8c8');g.addColorStop(.45,'#3b4757');g.addColorStop(1,'#8996a6');
+  c.beginPath();c.arc(0,0,R,0,TAU);c.fillStyle=g;c.fill();
+  c.beginPath();c.arc(0,0,R*.91,0,TAU);c.fillStyle='#0b1017';c.fill();
+  for(var i=0;i<8;i++){var a=i*TAU/8+.39,sx=Math.cos(a)*R*.955,sy=Math.sin(a)*R*.955;
+    c.beginPath();c.arc(sx,sy,R*.028,0,TAU);c.fillStyle='#0f151d';c.fill();c.beginPath();c.arc(sx-R*.006,sy-R*.006,R*.016,0,TAU);c.fillStyle='#c9d4e0';c.fill()}
+  /* 고무 테두리(서라운드): 둥글게 솟은 도넛 */
+  g=c.createRadialGradient(0,0,R*.69,0,0,R*.9);g.addColorStop(0,'#05080c');g.addColorStop(.35,'#27313e');g.addColorStop(.55,'#4a5868');g.addColorStop(.8,'#1b232e');g.addColorStop(1,'#06090d');
+  c.beginPath();c.arc(0,0,R*.9,0,TAU);c.fillStyle=g;c.fill();
+  /* 콘(진동판): 안쪽으로 깊은 원뿔 · 앞뒤로 떨린다 */
+  var k=1+.035*d,cr=R*.71*k;
+  g=c.createRadialGradient(R*.1,R*.14,R*.05,0,0,cr);g.addColorStop(0,'#05070b');g.addColorStop(.45,'#1b2634');g.addColorStop(.85,'#3d5066');g.addColorStop(1,'#5b7390');
+  c.beginPath();c.arc(0,0,cr,0,TAU);c.fillStyle=g;c.fill();
+  g=c.createLinearGradient(-cr,-cr,cr,cr);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(200,230,255,.28)');
+  c.beginPath();c.arc(0,0,cr,0,TAU);c.fillStyle=g;c.fill();
+  [.9,.76,.6].forEach(function(r){c.beginPath();c.arc(0,0,cr*r,0,TAU);c.strokeStyle='rgba(170,200,235,.16)';c.lineWidth=R*.012;c.stroke()});
+  /* 가운데 먼지 덮개(볼록한 반구) */
+  var dr=R*.25*(1+.08*d);
+  c.beginPath();c.arc(R*.025,R*.035,dr*1.12,0,TAU);c.fillStyle='rgba(0,0,0,.45)';c.fill();
+  g=c.createRadialGradient(-dr*.38,-dr*.42,dr*.06,0,0,dr);g.addColorStop(0,'#e6f0fa');g.addColorStop(.18,'#8296ad');g.addColorStop(.62,'#2c3a4c');g.addColorStop(1,'#141c27');
+  c.beginPath();c.arc(0,0,dr,0,TAU);c.fillStyle=g;c.fill();
+  c.restore();
+}
 COVER=function(c,W,H,t){
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05090f');g.addColorStop(1,'#0b1624');c.fillStyle=g;c.fillRect(0,0,W,H);
   sparkles(c,W,H,t,40,'#8fd0ff',9);
-  var a=.5+.5*Math.sin(t*.7-1.2),amp=.12+.88*a;
-  speakerFig(c,t,amp,1190,390,1.8);
+  var a=.5+.5*Math.sin(t*.7-1.2),amp=.12+.88*a,d=Math.sin(t*6.2832*5)*amp;
+  var X=1250,Y=505;
+  /* 뒤 빛 */
+  g=c.createRadialGradient(X,Y,40,X,Y,620);g.addColorStop(0,'rgba(80,220,190,'+(.10+.16*amp)+')');g.addColorStop(1,'rgba(80,220,190,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  /* 음파: 스피커에서 양옆 바깥으로 퍼져 나가며 옅어진다 */
+  c.save();c.lineCap='round';
+  for(var k=0;k<5;k++){
+    var r=255+((t*150+k*86)%430),fade=Math.max(0,1-(r-255)/430)*Math.min(1,(r-255)/60),al=fade*(.2+.75*amp),sw=Math.min(.6,Math.asin(215/r));
+    [0,Math.PI].forEach(function(mid){
+      [[26,.12],[13,.28],[5,.95]].forEach(function(p){
+        c.beginPath();c.arc(X,Y,r,mid-sw,mid+sw);c.strokeStyle='rgba(124,255,200,'+(al*p[1])+')';c.lineWidth=p[0]*(.55+.6*amp);c.stroke()})});
+  }
+  c.restore();
+  /* 바닥 그림자 */
+  c.beginPath();c.ellipse(X+34,724,300,26,0,0,6.2832);c.fillStyle='rgba(0,0,0,.45)';c.fill();
+  /* 상자: 옆면 · 윗면 · 앞면 */
+  var L=X-220,R=X+200,T=112,B=718,dx=78,dy=-42;
+  g=c.createLinearGradient(R,0,R+dx,0);g.addColorStop(0,'#18222f');g.addColorStop(1,'#0c121a');
+  c.beginPath();c.moveTo(R-6,T+8);c.lineTo(R+dx,T+dy+20);c.lineTo(R+dx,B+dy);c.lineTo(R-6,B-6);c.closePath();c.fillStyle=g;c.fill();
+  g=c.createLinearGradient(0,T+dy,0,T);g.addColorStop(0,'#55677d');g.addColorStop(1,'#33425a');
+  c.beginPath();c.moveTo(L+16,T+4);c.lineTo(L+dx+14,T+dy);c.lineTo(R+dx-6,T+dy);c.quadraticCurveTo(R+dx+2,T+dy+6,R+dx,T+dy+22);c.lineTo(R-8,T+8);c.closePath();c.fillStyle=g;c.fill();
+  g=c.createLinearGradient(L,T,R,B);g.addColorStop(0,'#3a4a60');g.addColorStop(.5,'#222e3f');g.addColorStop(1,'#151d29');
+  c.beginPath();c.roundRect(L,T,R-L,B-T,30);c.fillStyle=g;c.fill();c.strokeStyle='rgba(190,215,240,.55)';c.lineWidth=3;c.stroke();
+  c.beginPath();c.roundRect(L+16,T+16,R-L-32,B-T-32,20);c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=4;c.stroke();
+  /* 앞면 위쪽의 그릴(작은 구멍) */
+  for(var gy=0;gy<3;gy++)for(var gx=0;gx<6;gx++){[L+56+gx*19+(gy%2)*9,R-56-gx*19-(gy%2)*9].forEach(function(px){
+    c.beginPath();c.arc(px,T+88+gy*18,5,0,6.2832);c.fillStyle='rgba(0,0,0,.55)';c.fill();c.beginPath();c.arc(px,T+90+gy*18,4,0,3.1416);c.strokeStyle='rgba(190,215,240,.22)';c.lineWidth=1.5;c.stroke()})}
+  coneUnit(c,X-10,T+108,66,d*.5);
+  coneUnit(c,X-10,Y-4,178,d);
+  /* 아래 켜짐 표시등 */
+  c.beginPath();c.arc(X-10,B-20,6,0,6.2832);c.fillStyle='#7CFFC8';c.fill();
 };
 
 /* ---------- 정리 카드 안의 모션 (496×300) ---------- */

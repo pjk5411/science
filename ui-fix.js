@@ -7,6 +7,7 @@
 // 3) 도구 메뉴: 낮은 화면(가로 폰)에서는 2열로 배치해 화면 안에 넣고, 넘치면 스크롤.
 // 4) 판서(레이저·펜·지우기·손가락으로 그리기)는 ink.js 가 맡는다.
 // 5) 타이머: 안내 글을 없애 ×가 오른쪽 위에 보이게 하고, ×를 누르면 시간도 멈춘다.
+// 6) 관찰 기록 칸: 넘치지 않게 높이를 맞추고 칸 안에서 내려 보며, 칸 안의 손가락·휠 조작은 장면을 넘기지 않는다.
 (function () {
   'use strict';
   if (window.__uiFix) return;
@@ -37,6 +38,58 @@
     /* 타이머: 안내 글 없음, × 는 오른쪽 위 */
     '#tmH span{display:none!important}#tmH button{width:40px;height:40px;font-size:26px}';
   d.head.appendChild(st);
+
+  /* ---- 관찰 기록 칸 ----
+     기록이 여러 줄 쌓여도 저작권 줄까지 넘치지 않게 칸 높이를 남은 자리에 맞추고, 칸 안에서 손가락·휠로 내려 본다.
+     칸 안의 누르기·밀기·휠은 장면 넘기기로 전달하지 않는다. */
+  (function () {
+    var stage = d.getElementById('stage');
+    if (!stage || !window.MutationObserver) return;
+    var LIMIT = 1006, MIN = 96; /* 무대(1920×1080) 좌표: 저작권 줄 위 */
+    function topOf(e) { var y = 0; while (e && e !== stage) { y += e.offsetTop; e = e.offsetParent; } return y; }
+    [].forEach.call(d.querySelectorAll('section.scene'), function (sc) {
+      var list = [];
+      [].forEach.call(sc.querySelectorAll('.card'), function (card) {
+        if (!/관찰 ?기록/.test(card.textContent)) return;
+        var log = card.querySelector('div[id$="Log"],div[id$="log"],div.scroll');
+        if (!log) return;
+        /* 이미 남은 높이를 채우고 스스로 내려가는 칸(flex:1)은 높이는 그대로 두고 손가락 조작만 막아 준다 */
+        var fill = log.classList.contains('scroll') && log.style.flexGrow === '1';
+        /* 카드 높이가 정해져 있고 카드가 내려가는 모양이면 카드를 내려 보는 칸으로 쓴다 */
+        var whole = /auto|scroll/.test(card.style.overflow + card.style.overflowY), box = whole ? card : log;
+        card.classList.add('nonav');
+        ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach(function (ev) {
+          box.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+        if (fill) return;
+        box.classList.add('scroll');
+        var ls = box.style;
+        ls.overflowY = 'auto'; ls.touchAction = 'pan-y'; ls.overscrollBehavior = 'contain'; ls.webkitOverflowScrolling = 'touch';
+        if (!whole) list.push({ log: log, card: card, max: parseFloat(ls.maxHeight) || 9999, min: parseFloat(ls.minHeight) || 0 });
+        new MutationObserver(function (m) {
+          later();
+          if (m.some(function (x) { return x.addedNodes.length; })) box.scrollTop = box.scrollHeight;
+        }).observe(log, { childList: true });
+      });
+      if (!list.length) return;
+      var pending = 0;
+      function fit() {
+        pending = 0;
+        list.forEach(function (o) {
+          if (!o.log.offsetParent) return;
+          var col = o.card.parentElement, bottom = 0;
+          [].forEach.call(col.children, function (c) { if (c.offsetParent) bottom = Math.max(bottom, topOf(c) + c.offsetHeight); });
+          var room = LIMIT - (bottom - o.log.offsetHeight);
+          var h = Math.floor(Math.max(MIN, Math.min(o.max, room)));
+          o.log.style.maxHeight = h + 'px';
+          if (o.min) o.log.style.minHeight = Math.min(o.min, h) + 'px';
+        });
+      }
+      function later() { if (!pending) pending = requestAnimationFrame(fit); }
+      new MutationObserver(later).observe(sc, { attributes: true, attributeFilter: ['class'], subtree: true });
+      later();
+    });
+  })();
 
   var bar = d.getElementById('bar'), cnt = d.getElementById('cnt');
   if (!bar) return;

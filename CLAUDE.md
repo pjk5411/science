@@ -193,6 +193,12 @@
 - **빌드 구조**: `ee_scenes.py` 의 meta(`lessonN.meta.json`) + 손으로 쓴 장면(`lessonN.scenes.html`, 표지 `<!--PREDICT-->`·`<!--Q:id-->` 표식) + `lessonN.sims.js`(마지막 줄 `runScenes();`). 코어(`induction-core.js`·`circuit-core.js`·`ohm-core.js`)는 `build_electricity.py` 가 자동으로 포함·복사한다. 게임은 `src/games/*.js` 를 모아 `electricity-games.js` 로 만든다. 새 차시는 `curriculum.js` 항목과 `build_electricity.py` 의 `DESC` 항목을 더하고, 모듈·페이지 `?v=` 를 함께 올린다.
 - **상호작용 장면 검증**: 드래그·슬라이더를 실제로 조작해 보고(헤드리스 크롬 + Playwright), 학생 태블릿용 시뮬레이션도 폰·태블릿 크기에서 확인한다.
 
+### 5~8차시에서 고친 내용 (2026-12-29, 선생님 요청)
+
+- 6차시 회로 만들기(`conn6-core.js` createBuild): 전선은 곡선이 아니라 **직각(└ ┐)** 으로, 부품·다른 단자를 피해 길을 찾는다(`route`). 같은 연결은 한 줄로 모였다가 점에서 갈라지고, 다른 연결과는 겹치지 않고 가로지르기만 한다. 부품·단자 위치를 바꾸면 `blocks()` 의 피할 자리도 함께 고친다. 교사 화면과 태블릿이 같은 파일.
+- 7차시 플러그는 꽂으면 콘센트 구멍을 완전히 덮는다. 가전 아이콘은 벡터(`ICON`)를 쓴다 — `assets/img/ap-*.png` 로 바꾸지 않는다.
+- **관찰 기록 칸(모든 단원)**: 루트 `ui-fix.js` 6번이 칸 높이를 저작권 줄 위로 맞추고, 칸 안 스크롤을 켜고, 칸 안의 누르기·밀기·휠이 장면을 넘기지 않게 한다. 새 화면은 「관찰 기록」 글자가 있는 `.card` 안에 `id` 가 `…Log` 인 `div`(또는 `div.scroll`)를 두면 된다.
+
 ## 물질의 상태 변화 (1학년, `g1/state/`, 2026-12-19)
 - 선생님 결정(2026-12-18): 지도서 12시간 중 대단원 매듭·창의 활동을 빼고 8차시. 1 증발 / 2 확산 / 3 세 가지 상태 / 4 상태 변화 종류 / 5 질량과 부피(드라이아이스) / 6 열 흡수(얼음 가열 곡선) / 7 열 방출(로르산 냉각 곡선) / 8 열의 이용+정리. 지도서는 프로젝트 문서 `지도서MD/` 의 1학년 물질의 상태 변화 원문.
 - 빌드: `python3 g1/state/tools/build_state.py <차시> <버전>`. 틀은 날씨 단원과 같음: `src/lessonN.meta.json` + `src/lessonN.scenes.html` + `src/lessonN.sims.js`, 공통 장면 엔진 `src/st-common.js`, 실험 core `src/st<N>-core.js`(전역 `ST<N>`), 게임 `src/games/<N>-이름.js` → `state-games.js`.
