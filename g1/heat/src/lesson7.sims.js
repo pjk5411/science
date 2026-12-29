@@ -142,6 +142,8 @@ try{(function(){var sv=$('#qbSvg');if(!sv)return;
   s+=TX(800,96,'구리','#c87533',28,'start')+TX(800,126,'철','#a1a1a6',28,'start')+'<path d="M450 190 q-16 -26 0 -52 q16 26 0 52" fill="#FF6A3D"/>';sv.innerHTML=s})()}catch(e){console.warn(e)}
 
 try{(function(){var p=$('#u7Pick');if(!p)return;
+  var JAR_IMG=new Image();JAR_IMG.src='../../assets/img/jam-jar.png';
+  var HAND_IMG=new Image();HAND_IMG.src='../../assets/img/hand-twist-jar.png';
   /* 모든 길이 변화는 눈에 보이게 「과장」해서 그림. 계절: 0(겨울) ~ 1(여름) */
   function season(t){return .5-.5*Math.cos(t*.7)}
   function sname(f){return f<.3?'겨울':f>.7?'여름':'봄·가을'}
@@ -176,42 +178,52 @@ try{(function(){var p=$('#u7Pick');if(!p)return;
       label(c,'철근 + 콘크리트',300,450,'#d1d1d6',24);label(c,'함께 늘어나고 줄어들어 틈이 없어요',300,486,'#30D158',20);
       label(c,'많이 늘어나는 재료였다면',790,450,'#d1d1d6',24);
       label(c,Math.abs(dR)>2?(dR>0?'더 늘어나 밀어서 금이 생겨요':'더 줄어들어 끝에 틈이 생겨요'):'온도가 바뀌면 틈·금이 생겨요',790,486,Math.abs(dR)>2?'#FF453A':'#a1a1a6',20)}},
-    {btn:'안 열리는 병뚜껑',how:['열팽창'],lines:['금속 뚜껑은 유리병보다 많이 팽창해요.','뚜껑에 뜨거운 물을 부으면 뚜껑이 커져 틈이 생기고, 돌리면 쉽게 열려요.'],draw:function(c,W,H,t){var L=12,tt=t%L,ph=tt<2?0:tt<5.5?1:tt<9?2:3,heat=Math.max(0,Math.min(1,(tt-2.3)/2.5)),gw=heat*9,rot=ph>=2?(tt-5.5)*1.6:0,lift=ph===3?Math.min(1,(tt-9)/1)*45:0,cx=420;
-      /* 유리병 */var g=c.createLinearGradient(cx-150,0,cx+150,0);g.addColorStop(0,'rgba(150,200,215,.55)');g.addColorStop(.3,'rgba(230,250,255,.7)');g.addColorStop(1,'rgba(120,170,190,.5)');c.fillStyle=g;c.beginPath();c.roundRect(cx-150,345,300,275,50);c.fill();
-      c.fillStyle='rgba(240,180,60,.85)';c.beginPath();c.roundRect(cx-135,395,270,210,40);c.fill();label(c,'잼',cx,510,'#5a3000',30);
-      c.fillStyle='rgba(200,235,245,.85)';c.fillRect(cx-105,300,210,50);for(var k=0;k<3;k++){c.strokeStyle='rgba(120,160,180,.8)';c.lineWidth=3;c.beginPath();c.moveTo(cx-105,308+k*14);c.lineTo(cx+105,314+k*14);c.stroke()}
-      /* 금속 뚜껑: 데워지면 붉게, 지름이 커짐 */var lw=112+gw,ly=262-lift,hot=ph===1||ph===2?heat:0,col='rgb('+Math.round(150+70*hot)+','+Math.round(155-35*hot)+','+Math.round(160-70*hot)+')';
-      var lg=c.createLinearGradient(cx-lw,0,cx+lw,0);lg.addColorStop(0,'#5d636a');lg.addColorStop(.35,col);lg.addColorStop(.6,'#e5e8eb');lg.addColorStop(1,'#4d5258');c.fillStyle=lg;c.fillRect(cx-lw,ly,2*lw,58);c.beginPath();c.ellipse(cx,ly+58,lw,12,0,0,Math.PI);c.fill();
-      c.save();c.beginPath();c.rect(cx-lw,ly,2*lw,60);c.clip();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=3;for(var a2=0;a2<24;a2++){var ang=a2/24*6.2832+rot,xx=cx+lw*Math.cos(ang);if(Math.sin(ang)>0){c.beginPath();c.moveTo(xx,ly+6);c.lineTo(xx,ly+54);c.stroke()}}c.restore();
-      c.fillStyle='#d6dade';c.beginPath();c.ellipse(cx,ly,lw,15,0,0,6.2832);c.fill();
-      /* 뚜껑 위로 부드럽게 오르는 김 */if(hot>.2&&ph<3)for(var sI=0;sI<4;sI++){var sp=(t*.35+sI/4)%1;c.strokeStyle='rgba(255,255,255,'+(.4*hot*Math.sin(sp*Math.PI))+')';c.lineWidth=4;c.beginPath();for(var j=0;j<=10;j++){var yy=ly-10-sp*90-j*6,xx2=cx-60+sI*40+6*Math.sin(j*.8+t*2+sI);j?c.lineTo(xx2,yy):c.moveTo(xx2,yy)}c.stroke()}
+    {btn:'안 열리는 병뚜껑',how:['열팽창'],lines:['금속 뚜껑은 유리병보다 많이 팽창해요.','뚜껑에 뜨거운 물을 부으면 뚜껑이 커져 틈이 생기고, 돌리면 쉽게 열려요.'],draw:function(c,W,H,t){
+      var L=12,tt=t%L,ph=tt<2?0:tt<5.5?1:tt<9?2:3,heat=Math.max(0,Math.min(1,(tt-2.3)/2.5)),gw=heat*10,rot=ph>=2?(tt-5.5)*1.6:0,lift=ph===3?Math.min(1,(tt-9)/1)*34:0,cx=420;
+      /* 유리 잼 병 (jam-jar.png): H=340 → W=198, 뚜껑 높이 73 */
+      var sy=340/560,JW=327*sy,JH=340,JX=cx-JW/2,JY=640-JH,LIDH=120*sy,lidBot=JY+LIDH;
+      var hot=ph===1||ph===2?heat:0,hasJar=JAR_IMG.complete&&JAR_IMG.naturalWidth>0,hasHand=HAND_IMG.complete&&HAND_IMG.naturalWidth>0;
+      /* 병 몸통 (뚜껑 아래부터) */
+      if(hasJar){c.save();c.beginPath();c.rect(JX-2,JY+LIDH-1,JW+4,JH-LIDH+1);c.clip();c.drawImage(JAR_IMG,JX,JY,JW,JH);c.restore()}
+      else{var g=c.createLinearGradient(cx-100,0,cx+100,0);g.addColorStop(0,'rgba(150,200,215,.55)');g.addColorStop(.3,'rgba(230,250,255,.7)');g.addColorStop(1,'rgba(120,170,190,.5)');c.fillStyle=g;c.beginPath();c.roundRect(cx-100,JY+LIDH,200,JH-LIDH,36);c.fill();c.fillStyle='rgba(240,180,60,.85)';c.beginPath();c.roundRect(cx-88,JY+LIDH+30,176,JH-LIDH-52,30);c.fill();label(c,'잼',cx,JY+JH-100,'#5a3000',30)}
+      /* 금속 뚜껑: 뜨거우면 붉어지고 지름이 커지며(팽창) 위로 든다 */
+      var lw=(288*sy/2)*(1+gw/100),lh=LIDH*(1+gw/200),lyb=lidBot-lift,lyt=lyb-lh;
+      if(hasJar){c.save();c.beginPath();c.rect(JX-30,lyt-1,JW+60,lh+2);c.clip();c.drawImage(JAR_IMG,0,0,327,120,cx-lw,lyt,2*lw,lh);c.restore()}
+      else{var lg=c.createLinearGradient(cx-lw,0,cx+lw,0);lg.addColorStop(0,'#5d636a');lg.addColorStop(.35,'#b9bdc2');lg.addColorStop(.6,'#e5e8eb');lg.addColorStop(1,'#4d5258');c.fillStyle=lg;c.fillRect(cx-lw,lyt,2*lw,lh)}
+      if(hot>.02){c.save();c.beginPath();c.roundRect(cx-lw+7,lyt+4,2*lw-14,lh-8,10);c.clip();c.fillStyle='rgba(255,100,40,'+(.40*hot)+')';c.fillRect(cx-lw,lyt,2*lw,lh);c.restore()}
+      /* 돌리는 모습: 세로 홈이 rot 에 따라 옆으로 흐른다 */
+      if(ph>=2){c.save();c.beginPath();c.rect(cx-lw+8,lyt+4,2*lw-16,lh-8);c.clip();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3;
+        for(var a2=0;a2<16;a2++){var ang=rot+a2/16*6.2832,xx=cx+lw*Math.sin(ang);if(Math.cos(ang)>0){c.beginPath();c.moveTo(xx,lyt+4);c.lineTo(xx,lyb-4);c.stroke()}}c.restore()}
+      /* 뚜껑 위로 부드럽게 오르는 김 */
+      if(hot>.2&&ph<3)for(var sI=0;sI<4;sI++){var sp=(t*.35+sI/4)%1;c.strokeStyle='rgba(255,255,255,'+(.4*hot*Math.sin(sp*Math.PI))+')';c.lineWidth=4;c.beginPath();for(var j=0;j<=10;j++){var yy=lyt-10-sp*90-j*6,xx2=cx-60+sI*40+6*Math.sin(j*.8+t*2+sI);j?c.lineTo(xx2,yy):c.moveTo(xx2,yy)}c.stroke()}
       /* 주전자: 몸통·뚜껑·손잡이·주둥이, 주둥이 끝에서 뜨거운 물줄기가 뚜껑 위로 */
-      if(ph===1){var kx=175,ky=150,ka=.38,ca=Math.cos(ka),sa=Math.sin(ka);c.save();c.translate(kx,ky);c.rotate(ka);
+      if(ph===1){var kx=168,ky=158,ka=.38,ca=Math.cos(ka),sa=Math.sin(ka);c.save();c.translate(kx,ky);c.rotate(ka);
         var kg=c.createLinearGradient(-80,0,80,0);kg.addColorStop(0,'#7d838a');kg.addColorStop(.45,'#e2e6ea');kg.addColorStop(1,'#6d737a');c.fillStyle=kg;
         c.beginPath();c.moveTo(-70,-40);c.quadraticCurveTo(-82,40,-50,60);c.lineTo(50,60);c.quadraticCurveTo(82,40,70,-40);c.closePath();c.fill();
         c.fillStyle='#b8bec4';c.beginPath();c.ellipse(0,-40,70,12,0,0,6.2832);c.fill();c.fillStyle='#3a3a3c';c.beginPath();c.ellipse(0,-50,14,7,0,0,6.2832);c.fill();
         c.strokeStyle='#3a3a3c';c.lineWidth=10;c.beginPath();c.moveTo(-74,-20);c.quadraticCurveTo(-120,0,-72,40);c.stroke();
         c.fillStyle=kg;c.beginPath();c.moveTo(62,10);c.lineTo(122,-34);c.lineTo(130,-24);c.lineTo(66,34);c.closePath();c.fill();c.restore();
-        var tx=kx+ca*126-sa*(-29),ty=ky+sa*126+ca*(-29),ex=cx-40,ey=ly-4;
-        c.strokeStyle='rgba(255,120,50,.9)';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+40,ty+10,ex,ey);c.stroke();
-        c.strokeStyle='rgba(255,190,120,.8)';c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+40,ty+10,ex,ey);c.stroke();
-        for(var dI=0;dI<10;dI++){var pp=(t*1.6+dI/10)%1,side=dI%2?1:-1;dot(c,cx+side*(lw-6),ly+8+pp*55,4,'rgba(255,140,70,'+(1-pp)+')')}}
-      /* 틈 확대: 병 입구 나사산과 뚜껑 나사산 사이가 벌어짐 */
-      var ZX=850,ZY=300,ZR=120;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(cx+lw,ly+30);c.lineTo(ZX-ZR*.9,ZY);c.stroke();
+        var tx=kx+ca*126-sa*(-29),ty=ky+sa*126+ca*(-29),ex=cx-30,ey=lyt+2;
+        c.strokeStyle='rgba(255,120,50,.9)';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+50,ty+10,ex,ey);c.stroke();
+        c.strokeStyle='rgba(255,190,120,.8)';c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+50,ty+10,ex,ey);c.stroke();
+        for(var dI=0;dI<10;dI++){var pp=(t*1.6+dI/10)%1,side=dI%2?1:-1;dot(c,cx+side*(lw-4),lyt+6+pp*30,4,'rgba(255,140,70,'+(1-pp)+')')}}
+      /* 손 (hand-twist-jar.png): 뚜껑을 위에서 감싸 쥐고 돌린다. 물을 부을 때(ph1)는 비켜 있다 */
+      if(ph!==1&&hasHand){var hs=.56,hdya=lyt+lh*.5;
+        c.save();c.translate(cx,hdya+4);c.rotate((ph>=2?.06*Math.sin(rot*1.1):0));c.scale(hs,hs);c.drawImage(HAND_IMG,-200,-430);c.restore()}
+      /* 둥근 화살표: 돌리는 방향 */
+      if(ph>=2&&ph<3){c.strokeStyle='#FFD60A';c.lineWidth=6;c.lineCap='round';c.beginPath();c.ellipse(cx,lyb+4,lw+30,26,0,.15*Math.PI,.85*Math.PI);c.stroke();
+        var aa=.85*Math.PI,ax=cx+(lw+30)*Math.cos(aa),ay=lyb+4+26*Math.sin(aa);c.fillStyle='#FFD60A';c.beginPath();c.moveTo(ax-16,ay-4);c.lineTo(ax+6,ay-16);c.lineTo(ax+4,ay+10);c.closePath();c.fill()}
+      /* 확대 원: 유리병 입구 vs 금속 뚜껑 나사산 사이의 틈 */
+      var ZX=850,ZY=300,ZR=120;
+      c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2.5;c.beginPath();c.moveTo(cx+lw+2,lyt+lh*.5);c.lineTo(ZX-ZR,ZY+16);c.stroke();
+      c.fillStyle='rgba(255,214,10,.95)';c.beginPath();c.arc(cx+lw,lyt+lh*.5,7,0,6.2832);c.fill();
       c.save();c.beginPath();c.arc(ZX,ZY,ZR,0,6.2832);c.clip();c.fillStyle='#111116';c.fillRect(ZX-ZR,ZY-ZR,2*ZR,2*ZR);
       c.fillStyle='rgba(200,235,245,.85)';c.fillRect(ZX-ZR,ZY-ZR,ZR*.7,2*ZR);for(var th=0;th<5;th++){c.beginPath();c.moveTo(ZX-ZR*.3,ZY-90+th*44);c.lineTo(ZX-ZR*.3+16,ZY-78+th*44);c.lineTo(ZX-ZR*.3,ZY-66+th*44);c.fill()}
       var mx=ZX-ZR*.3+4+gw*3.2;c.fillStyle='#9aa0a6';c.fillRect(mx+16,ZY-ZR,ZR*2,2*ZR);for(var th2=0;th2<5;th2++){c.beginPath();c.moveTo(mx+16,ZY-100+th2*44);c.lineTo(mx,ZY-88+th2*44);c.lineTo(mx+16,ZY-76+th2*44);c.fill()}
       c.restore();c.strokeStyle='#d2d2d7';c.lineWidth=4;c.beginPath();c.arc(ZX,ZY,ZR,0,6.2832);c.stroke();
-      label(c,'유리병 입구',ZX-60,ZY+ZR+30,'#9fd6e0',18);label(c,'금속 뚜껑',ZX+60,ZY+ZR+30,'#c7c7cc',18);
-      if(gw>2&&ph<3)tag(c,'틈이 생겨요',ZX,ZY-ZR-16,'#FFD60A',20);else if(ph===0)tag(c,'꽉 맞물림',ZX,ZY-ZR-16,'#a1a1a6',20);
-      /* 손: 위에서 뚜껑을 감싸 쥐고, 둥근 화살표 방향으로 돌림 */
-      if(ph!==1){var hy=ly-6,sk='#e7b48a';c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(cx+40,hy-150,90,90,16);c.fill();
-        c.fillStyle=sk;c.beginPath();c.ellipse(cx+10,hy-40,lw*.85,44,0,0,6.2832);c.fill();
-        for(var fI=0;fI<4;fI++){var fx=cx-lw*.75+fI*lw*.45;c.beginPath();c.roundRect(fx-15,hy-30,30,62,14);c.fill();c.strokeStyle='rgba(150,85,45,.3)';c.lineWidth=2;c.beginPath();c.moveTo(fx-10,hy+8);c.lineTo(fx+10,hy+8);c.stroke()}
-        c.fillStyle='#dca57b';c.beginPath();c.roundRect(cx+lw-26,hy-40,30,60,14);c.fill();
-        if(ph>=2){c.strokeStyle='#FFD60A';c.lineWidth=6;c.lineCap='round';c.beginPath();c.ellipse(cx,ly+30,lw+34,30,0,.15*Math.PI,.85*Math.PI);c.stroke();
-          var aa=.85*Math.PI,ax=cx+(lw+34)*Math.cos(aa),ay=ly+30+30*Math.sin(aa);c.fillStyle='#FFD60A';c.beginPath();c.moveTo(ax-16,ay-4);c.lineTo(ax+6,ay-16);c.lineTo(ax+4,ay+10);c.closePath();c.fill()}}
-      tag(c,['꽉 끼어서 안 돌아가요','① 뚜껑에 뜨거운 물을 부어요','② 뚜껑을 돌려요','③ 열렸어요!'][ph],cx+(ph===1?120:0),70,ph===3?'#30D158':'#FFD60A',28)}},
+      label(c,'유리병 입구',ZX-64,ZY+ZR+34,'#9fd6e0',19);label(c,'금속 뚜껑',ZX+64,ZY+ZR+34,'#c7c7cc',19);
+      if(gw>2&&ph<3)tag(c,'틈이 생겨요',ZX,ZY-ZR-18,'#FFD60A',20);else if(ph===0)tag(c,'꽉 맞물림',ZX,ZY-ZR-18,'#a1a1a6',20);
+      tag(c,['꽉 끼어서 안 돌아가요','① 뚜껑에 뜨거운 물을 부어요','② 뚜껑을 돌려요','③ 열렸어요!'][ph],500,60,ph===3?'#30D158':'#FFD60A',26)}},
     {btn:'나무통의 금속 테',how:['열팽창'],lines:['금속 테를 가열해 늘린 뒤 나무통에 끼워요.','식으면 테가 줄어들며 통을 꽉 조여 액체가 새지 않아요.'],draw:function(c,W,H,t){var L=13,tt=t%L,cx=600,Y0=250,Y1=560,
       R=function(y){return 120+24*Math.sin(Math.PI*(y-Y0)/(Y1-Y0))},R0=132,heat=tt<4?tt/4:tt<7?1:Math.max(0,1-(tt-7)/4),rr0=R0+10*heat,
       x,y,around=false;if(tt<4){x=230;y=360}else if(tt<5.5){var u=(tt-4)/1.5;x=230+(cx-230)*u;y=360-(u*(1-u))*260+(Y0-30-360)*u}else{x=cx;var yt=Y0+(Y1-Y0)*Math.asin(Math.min(1,(rr0-120)/24))/Math.PI,u2=Math.min(1,(tt-5.5)/1.5);y=Y0-30+(yt-Y0+30)*u2;around=y>Y0-4}

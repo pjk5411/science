@@ -55,7 +55,7 @@ try{
     if(fire)gasFlames(c,490,STOVE-12,9,pw,t);
     pot(c,X0,X1,Y0,Y1,tColor(Tw,15,100),{hl:300});
     if(Tw>70)steam(c,490,Y0-30,t,3,'rgba(255,255,255,'+(.15+.3*(Tw-70)/30)+')');
-    warmHand(c,175,560,1.05);
+    if(HSIMG.complete&&HSIMG.naturalWidth)c.drawImage(HSIMG,-80.2,332,318.5,280);
     label(c,'냄비 손잡이 · 물 · 손을 눌러 보세요',W/2,H-14,'#a1a1a6',24);
     if(!fire&&mode)label(c,'불을 켜 보세요',490,330,'#FF9F0A',30);
     if(mode==='handle'){var z=zoomFrame(860,Y0+44,'냄비 금속 속 입자 (확대)');
@@ -182,90 +182,123 @@ function diffuse(T,k,src,dt,end){var n=T.length,sub=Math.ceil(dt*120);for(var s=
 function kArr(segs){var a=[];segs.forEach(function(s){for(var i=0;i<s[0];i++)a.push(s[1])});return a}
 
 try{(function(){var p=$('#suitPick');if(!p)return;
+  var AST_IMG=new Image();AST_IMG.src='../../assets/img/astronaut.png';
+  var HELM_IMG=new Image();HELM_IMG.src='../../assets/img/helmet-visor.png';
+  var SUIT_IMG=new Image();SUIT_IMG.src='../../assets/img/cooling-suit.png';
+  var BOOT_IMG=new Image();BOOT_IMG.src='../../assets/img/space-boot.png';
+  var GLOVE_IMG=new Image();GLOVE_IMG.src='../../assets/img/space-glove.png';
+  var SUN_IMG=new Image();SUN_IMG.src='../../assets/img/sun.png';
   canvasPicks(p,$('#suitPanels'),[
     {btn:'우주 환경',how:['복사'],lines:['우주는 공기가 거의 없는 진공이라 전도와 대류가 거의 없고,','태양의 열은 복사로만 와요. 햇빛 받는 면과 그늘진 면의 온도 차이가 아주 커요.'],draw:function(c,W,H,t){
       c.fillStyle='#05060c';c.fillRect(40,110,1000,520);stars(c,40,110,1000,520,90,3);
-      var g=c.createRadialGradient(150,360,10,150,360,150);g.addColorStop(0,'#fffbe0');g.addColorStop(.35,'#FFD60A');g.addColorStop(.6,'rgba(255,159,10,.5)');g.addColorStop(1,'rgba(255,159,10,0)');c.fillStyle=g;c.fillRect(0,210,300,300);label(c,'태양',150,560,'#FFD60A',26);
-      /* 태양 표면 여러 곳에서 퍼져 나가 우주복 표면 전체(머리~발)에 실제로 닿도록: 평행한 직선 다발 대신 구면에서 나가는 부채꼴 */
-      var sunCx=150,sunCy=360,sunR=150,NR=8;
-      for(var k=0;k<NR;k++){var f=k/(NR-1),ang=-.6+1.2*f,sx=sunCx+sunR*Math.cos(ang),sy=sunCy+sunR*Math.sin(ang),ty=185+f*(560-185),tx=792+5*Math.sin(f*5+1);emWave(c,sx,sy,tx,ty,t+f*.35,'#FFD60A',7,32,.9-.15*Math.abs(f-.5))}
-      label(c,'진공 · 복사로만 전달',505,170,'#a1a1a6',24);
-      astro(c,850,560,380,1);
-      c.strokeStyle='#FF9F0A';c.lineWidth=2;c.beginPath();c.moveTo(700,520);c.lineTo(790,470);c.stroke();label(c,'햇빛 받는 면 약 120 ℃',690,528,'#FF9F0A',22,'right');c.strokeStyle='#64D2FF';c.beginPath();c.moveTo(930,580);c.lineTo(905,520);c.stroke();label(c,'그늘진 면 약 −150 ℃',920,606,'#64D2FF',21)}},
+      /* 태양 (sun.png) */
+      if(SUN_IMG.complete&&SUN_IMG.naturalWidth){var sw=260,sh=sw*SUN_IMG.naturalHeight/SUN_IMG.naturalWidth;c.drawImage(SUN_IMG,148-sw/2,366-sh/2,sw,sh)}
+      else{var g=c.createRadialGradient(150,360,10,150,360,150);g.addColorStop(0,'#fffbe0');g.addColorStop(.35,'#FFD60A');g.addColorStop(.6,'rgba(255,159,10,.5)');g.addColorStop(1,'rgba(255,159,10,0)');c.fillStyle=g;c.fillRect(0,210,300,300)}
+      label(c,'태양',150,592,'#FFD60A',26);
+      /* 태양 표면에서 나가는 복사 부채꼴: 우주비행사 몸 전체(머리~발)에 닿는다 */
+      var sunCx=150,sunCy=360,NR=8;
+      for(var k=0;k<NR;k++){var f=k/(NR-1),ang=-.62+1.24*f,sx=sunCx+108*Math.cos(ang),sy=sunCy+104*Math.sin(ang),ty=212+f*(588-212),tx=712+5*Math.sin(f*5+1);emWave(c,sx,sy,tx,ty,t+f*.35,'#FFD60A',7,32,.9-.15*Math.abs(f-.5))}
+      label(c,'진공 · 복사로만 전달',505,158,'#a1a1a6',24);
+      if(AST_IMG.complete&&AST_IMG.naturalWidth){var ah=424,aw=ah*AST_IMG.naturalWidth/AST_IMG.naturalHeight;c.drawImage(AST_IMG,800-aw/2,628-ah,aw,ah)}else astro(c,850,560,380,1);
+      c.strokeStyle='#FF9F0A';c.lineWidth=2;c.beginPath();c.moveTo(668,214);c.lineTo(736,268);c.stroke();label(c,'햇빛 받는 면 약 120 ℃',670,205,'#FF9F0A',21,'right');
+      c.strokeStyle='#64D2FF';c.lineWidth=2;c.beginPath();c.moveTo(934,214);c.lineTo(866,264);c.stroke();label(c,'그늘진 면 약 −150 ℃',936,205,'#64D2FF',21,'right')}},
+    
     {btn:'헬멧 바이저',how:['복사'],lines:['바이저 바깥쪽의 아주 얇은 금 막이 햇빛의 복사를 대부분 되돌려 보내요.','얼굴 쪽으로는 조금만 들어와요.'],draw:function(c,W,H,t){
       c.fillStyle='#05060c';c.fillRect(40,110,1000,520);stars(c,40,110,1000,520,60,7);
-      var hx=330,hy=380,R=170;var g=c.createRadialGradient(hx-60,hy-60,20,hx,hy,R);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#9aa0aa');c.fillStyle=g;c.beginPath();c.arc(hx,hy,R,0,6.2832);c.fill();
-      var vg=c.createLinearGradient(hx-150,hy-120,hx+40,hy+120);vg.addColorStop(0,'#fff0b0');vg.addColorStop(.4,'#d9a52b');vg.addColorStop(1,'#5a3c0a');c.fillStyle=vg;c.beginPath();c.ellipse(hx-35,hy+5,120,135,0,0,6.2832);c.fill();
-      c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(hx-80,hy-60,30,14,-.6,0,6.2832);c.fill();rr(c,hx-110,hy+R-20,220,60,20,'#c9ccd4');
-      for(var k=0;k<3;k++){var y=hy-90+k*55;emWave(c,40,y-40,hx-150,y,t+k*.3,'#FFD60A',7,30,.95);emWave(c,hx-150,y,60,y+60,t+k*.3+.2,'#FFD60A',7,30,.55)}
-      zoomC(c,hx-150,hy-30,820,370,200,'바이저 단면 (확대)',function(x,y,s){c.fillStyle='#05060c';c.fillRect(x,y,s*.35,s);c.fillStyle='#d4a12a';c.fillRect(x+s*.35,y,8,s);c.fillStyle='rgba(170,200,230,.35)';c.fillRect(x+s*.35+8,y,s*.2,s);c.fillStyle='#2a2a30';c.fillRect(x+s*.55+8,y,s,s);
+      var hx=330,hy=372;
+      if(HELM_IMG.complete&&HELM_IMG.naturalWidth){var hw=392,hh=hw*HELM_IMG.naturalHeight/HELM_IMG.naturalWidth;c.drawImage(HELM_IMG,hx-hw/2,hy-hh/2,hw,hh)}
+      else{var g=c.createRadialGradient(hx-60,hy-60,20,hx,hy,170);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#9aa0aa');c.fillStyle=g;c.beginPath();c.arc(hx,hy,170,0,6.2832);c.fill();var vg=c.createLinearGradient(hx-150,hy-120,hx+40,hy+120);vg.addColorStop(0,'#fff0b0');vg.addColorStop(.4,'#d9a52b');vg.addColorStop(1,'#5a3c0a');c.fillStyle=vg;c.beginPath();c.ellipse(hx-35,hy+5,120,135,0,0,6.2832);c.fill();rr(c,hx-110,hy+150,220,60,20,'#c9ccd4')}
+      for(var k=0;k<3;k++){var y=hy-90+k*55;emWave(c,40,y-40,hx-162,y,t+k*.3,'#FFD60A',7,30,.95);emWave(c,hx-162,y,60,y+60,t+k*.3+.2,'#FFD60A',7,30,.55)}
+      zoomC(c,hx-128,hy-24,820,370,200,'바이저 단면 (확대)',function(x,y,s){c.fillStyle='#05060c';c.fillRect(x,y,s*.35,s);c.fillStyle='#d4a12a';c.fillRect(x+s*.35,y,8,s);c.fillStyle='rgba(170,200,230,.35)';c.fillRect(x+s*.35+8,y,s*.2,s);c.fillStyle='#2a2a30';c.fillRect(x+s*.55+8,y,s,s);
         for(var k=0;k<3;k++){var yy=y+s*(.28+.22*k);emWave(c,x,yy-40,x+s*.35,yy,t+k*.4,'#FFD60A',8,30,.95);emWave(c,x+s*.35,yy,x,yy+40,t+k*.4+.2,'#FFD60A',8,30,.6);emWave(c,x+s*.35+8,yy,x+s*.85,yy+10,t+k*.4,'#FFD60A',3,30,.3)}
         label(c,'금 막',x+s*.36,y+40,'#FFD60A',20);label(c,'바이저',x+s*.47,y+s-30,'#cfe0f0',20);label(c,'헬멧 안',x+s*.72,y+s*.5,'#a1a1a6',20)})}},
+    
     {btn:'여러 겹 단열재',how:['복사','전도'],lines:['얇은 반사막을 여러 겹 겹쳐, 막마다 복사를 되돌려 보내요.','막 사이는 진공이라 전도도 거의 일어나지 않아요.'],draw:function(c,W,H,t){
-      c.fillStyle='#05060c';c.fillRect(40,110,1000,520);stars(c,40,110,1000,520,60,11);astro(c,230,600,440,1);
+      c.fillStyle='#05060c';c.fillRect(40,110,1000,520);stars(c,40,110,1000,520,60,11);
+      if(AST_IMG.complete&&AST_IMG.naturalWidth){var ah2=430,aw2=ah2*AST_IMG.naturalWidth/AST_IMG.naturalHeight;c.drawImage(AST_IMG,232-aw2/2,604-ah2,aw2,ah2)}else astro(c,230,600,440,1);
       zoomC(c,240,330,720,360,230,'우주복 겉감 단면 (확대)',function(x,y,s){c.fillStyle='#05060c';c.fillRect(x,y,s,s);for(var L=0;L<6;L++){var lx=x+s*.25+L*s*.09;c.fillStyle='#e2e4e8';c.fillRect(lx,y,5,s)}rr(c,x+s*.82,y,s*.2,s,0,'#e0a66b');
         for(var k=0;k<4;k++){var yy=y+s*(.2+.2*k);for(var L2=0;L2<6;L2++){var a=Math.pow(.38,L2),lx2=x+s*.25+L2*s*.09,px=L2?lx2-s*.09+5:x;if(a<.03)break;emWave(c,px,yy,lx2,yy,t+k*.3,'#FFD60A',7*a+1,26,Math.min(1,a+.15));emWave(c,lx2,yy+12,lx2-s*.07,yy+20,t+k*.3,'#FFD60A',5*a+1,26,.5*a+.1)}}
         label(c,'햇빛',x+s*.12,y+s*.1,'#FFD60A',20);label(c,'막 사이 진공',x+s*.5,y+s*.94,'#a1a1a6',19);label(c,'몸',x+s*.9,y+s*.5,'#3a2000',22)})}},
+    
     {btn:'냉각 내의',how:['전도','대류'],lines:['몸의 열이 내의 속 가는 관의 물로 전도되고,','흐르는 물이 열을 실어 생명 유지 장치로 날라 밖으로 버려요.'],draw:function(c,W,H,t){
-      c.fillStyle='#16161c';c.fillRect(40,110,1000,520);var x0=330,y0=170;rr(c,x0,y0,300,420,60,'#e0a66b');label(c,'몸통',x0+150,y0+40,'#3a2000',24);
-      var pts=[];for(var r=0;r<6;r++){var yy=y0+90+r*55;pts.push([r%2?x0+260:x0+40,yy]);pts.push([r%2?x0+40:x0+260,yy])}pts.push([x0+40,y0+400]);pts.push([700,y0+400]);pts.push([700,y0+60]);pts.push([x0+40,y0+60]);pts.push([x0+40,y0+90]);
-      c.strokeStyle='rgba(120,180,255,.55)';c.lineWidth=10;c.lineJoin='round';c.beginPath();pts.forEach(function(q,i){i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.stroke();
-      rr(c,660,y0+20,180,400,24,'#8a8f96');label(c,'생명 유지',750,y0+200,'#1c1c1e',24);label(c,'장치',750,y0+232,'#1c1c1e',24);
-      var L=[0];for(var i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));var TL=L[L.length-1],body=L[12];
-      for(var k=0;k<40;k++){var d=((t*.04+k/40)%1)*TL,j=1;while(j<L.length-1&&L[j]<d)j++;var u=(d-L[j-1])/(L[j]-L[j-1]),px=pts[j-1][0]+(pts[j][0]-pts[j-1][0])*u,py=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*u,T=d<body?d/body:Math.max(0,1-(d-body)/(TL-body)*1.6);dot(c,px,py,7,tCol2(.15+.7*T,0,1))}
-      for(var m=0;m<5;m++)heatDots(c,x0+60+m*45,y0+120+m*40,x0+60+m*45+20,y0+150+m*40,t+m,3);for(var w=-1;w<=1;w++)emWave(c,840,y0+200+w*60,1000,y0+200+w*60,t,'#FFD60A',6,26,.8);label(c,'열을 밖으로',930,y0+120,'#FFD60A',22)}},
+      c.fillStyle='#16161c';c.fillRect(40,110,1000,520);
+      /* 냉각 내의 (cooling-suit.png): 몸 구석구석 물이 흐르는 관 */
+      var sx0=330,sy0=168,sh=440,sw=sh*(SUIT_IMG.naturalWidth||306)/Math.max(1,(SUIT_IMG.naturalHeight||640));
+      if(SUIT_IMG.complete&&SUIT_IMG.naturalWidth)c.drawImage(SUIT_IMG,sx0,sy0,sw,sh);
+      else{rr(c,sx0+50,sy0,200,400,60,'#e0a66b');label(c,'몸통',sx0+150,sy0+40,'#3a2000',24)}
+      /* 생명 유지 장치 */
+      rr(c,710,sy0+30,172,360,24,'#8a8f96');rr(c,724,sy0+52,144,92,14,'#5a5f66');rr(c,724,sy0+160,144,34,8,'#3a3a3c');rr(c,724,sy0+210,64,56,10,'#30D158');label(c,'생명 유지',796,sy0+292,'#1c1c1e',24);label(c,'장치',796,sy0+324,'#1c1c1e',24);
+      /* 내의 → 장치로 흐르는 관: 물 입자가 뜨거운 색에서 식은 색으로 흐른다 */
+      var P0=[sx0+sw*.80,sy0+sh*.47],P1=[660,sy0+sh*.30],P2=[712,sy0+sh*.44];
+      function bz(f){var u=1-f;return [u*u*P0[0]+2*u*f*P1[0]+f*f*P2[0],u*u*P0[1]+2*u*f*P1[1]+f*f*P2[1]]}
+      c.strokeStyle='rgba(120,180,255,.6)';c.lineWidth=13;c.lineCap='round';c.beginPath();var b0=bz(0);c.moveTo(b0[0],b0[1]);for(var bf=.05;bf<=1.001;bf+=.05){var bp=bz(bf);c.lineTo(bp[0],bp[1])}c.stroke();
+      for(var k=0;k<16;k++){var f2=((t*.22+k/16)%1),q=bz(f2);dot(c,q[0],q[1],7,tCol2(1-f2*.7,0,1))}
+      /* 몸의 열이 관으로 (전도) */
+      for(var m=0;m<6;m++)heatDots(c,sx0+70+m*22,sy0+110+m*44,sx0+100+m*22,sy0+128+m*44,t+m,3);
+      /* 장치에서 열을 밖으로 (복사) */
+      for(var w=-1;w<=1;w++)emWave(c,890,sy0+180+w*54,1030,sy0+180+w*54,t,'#FFD60A',6,26,.85);label(c,'열을 밖으로',950,sy0+110,'#FFD60A',22);
+      tag(c,'냉각 내의 (물이 흐르는 관)',560,152,'#9fd6ff',19)}},
+    
     {btn:'부츠 밑창',how:['전도'],lines:['밑창은 열을 잘 전도하지 않는 재료라','발의 열이 차가운 달 표면으로 거의 빠져나가지 않아요.'],draw:function(c,W,H,t,s,dt){
       if(!s.T){s.T=[0,0,0,0,0,0,0,0,0,0,0,0,0,0];s.k=kArr([[4,1],[6,.03],[4,1]])}diffuse(s.T,s.k,1,dt||0,0);
       c.fillStyle='#0a0a10';c.fillRect(40,110,1000,520);c.fillStyle='#8e8e93';c.beginPath();c.moveTo(40,560);c.quadraticCurveTo(500,540,1040,570);c.lineTo(1040,630);c.lineTo(40,630);c.fill();
-      /* 실제 부츠처럼: 정강이 + 발목 주름 + 앞으로 둥글게 나온 발끝 + 요철 밑창 */
-      c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(165,230,120,160,22);c.fill();
-      for(var ak=0;ak<3;ak++){c.fillStyle=ak%2?'#cfd0d4':'#e8e8ec';c.beginPath();c.ellipse(225,392+ak*15,72,11,0,0,6.2832);c.fill()}
-      c.fillStyle='#e8e8ec';c.beginPath();c.moveTo(155,432);c.lineTo(295,432);c.quadraticCurveTo(352,440,356,478);c.quadraticCurveTo(358,508,318,520);c.lineTo(205,520);c.quadraticCurveTo(152,510,152,470);c.closePath();c.fill();
-      c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(230,455,70,30,0,0,6.2832);c.fill();
-      rr(c,145,520,225,34,14,'#3a3a3c');c.strokeStyle='#1c1c1e';c.lineWidth=5;for(var tk=0;tk<5;tk++){c.beginPath();c.moveTo(165+tk*42,522);c.lineTo(165+tk*42,550);c.stroke()}
-      label(c,'달 표면 약 −170 ℃ (밤)',540,610,'#64D2FF',22);
-      zoomC(c,280,535,760,340,210,'부츠 바닥 단면 (확대)',function(x,y,S){rr(c,x,y,S,S*.32,0,'#e0a66b');rr(c,x,y+S*.32,S,S*.4,0,'#3a3a3c');rr(c,x,y+S*.72,S,S*.3,0,'#8e8e93');
+      /* 실제 우주복 부츠 (space-boot.png): 밑창이 달 표면에 닿는다 */
+      if(BOOT_IMG.complete&&BOOT_IMG.naturalWidth){var bh=300,bw=bh*BOOT_IMG.naturalWidth/BOOT_IMG.naturalHeight;c.drawImage(BOOT_IMG,132,553-bh,bw,bh)}
+      else{c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(165,230,120,160,22);c.fill();c.beginPath();c.moveTo(155,432);c.lineTo(295,432);c.quadraticCurveTo(352,440,356,478);c.quadraticCurveTo(358,508,318,520);c.lineTo(205,520);c.quadraticCurveTo(152,510,152,470);c.closePath();c.fill();rr(c,145,520,225,34,14,'#3a3a3c')}
+      label(c,'달 표면 약 −170 ℃ (밤)',240,198,'#64D2FF',22);
+      zoomC(c,280,520,760,322,200,'부츠 바닥 단면 (확대)',function(x,y,S){rr(c,x,y,S,S*.32,0,'#e0a66b');rr(c,x,y+S*.32,S,S*.4,0,'#3a3a3c');rr(c,x,y+S*.72,S,S*.3,0,'#8e8e93');
         for(var col=0;col<7;col++)chain(c,x+S*(.12+col*.13),y+S*.05,x+S*(.12+col*.13),y+S*.98,s.T,t,8);label(c,'발',x+S*.5,y+S*.18,'#3a2000',22);label(c,'밑창',x+S*.5,y+S*.53,'#f5f5f7',22);label(c,'달 표면',x+S*.5,y+S*.86,'#1c1c1e',22)})}},
+    
     {btn:'장갑 손끝 히터',how:['전도'],lines:['손끝 쪽에 넣은 작은 히터의 열이','장갑 안감을 지나 손가락으로 전도돼요.'],draw:function(c,W,H,t,s,dt){
       if(!s.T){s.T=[0,0,0,0,0,0,0,0,0,0,0,0];s.k=kArr([[4,.3],[8,.3]])}diffuse(s.T,s.k,1,dt||0);
       c.fillStyle='#16161c';c.fillRect(40,110,1000,520);
-      /* 실제 장갑처럼: 손목 커프 + 손등 + 길이가 다른 둥근 손가락(검지~새끼) + 옆으로 붙은 엄지 */
-      c.fillStyle='#cfd0d4';rr(c,55,315,75,165,18,'#cfd0d4');
-      c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(118,298,235,196,42);c.fill();
-      var flen=[148,172,162,128],fy0=312,fh=40,fgap=4;
-      for(var f=0;f<4;f++){var fy=fy0+f*(fh+fgap),fl=flen[f],fr=fh/2;
-        c.beginPath();c.moveTo(348,fy);c.lineTo(348+fl-fr,fy);c.arc(348+fl-fr,fy+fr,fr,-Math.PI/2,Math.PI/2);c.lineTo(348,fy+fh);c.closePath();c.fill();
-        c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=2;c.beginPath();c.moveTo(348+20,fy+3);c.lineTo(348+20,fy+fh-3);c.stroke()}
-      c.save();c.translate(205,300);c.rotate(-.5);c.beginPath();c.roundRect(-28,-92,56,104,26);c.fill();c.restore();
-      for(var f2=0;f2<4;f2++){var wy=fy0+f2*(fh+fgap)+fh/2;c.strokeStyle='rgba(255,'+Math.round(90+60*Math.sin(t*4))+',40,.95)';c.lineWidth=4;c.beginPath();for(var z=0;z<6;z++){var zx=500+z*6;c.lineTo(zx,wy+(z%2?14:-14))}c.stroke()}label(c,'히터',520,280,'#FF6A3D',22);
-      zoomC(c,515,325,800,370,200,'손끝 단면 (확대)',function(x,y,S){rr(c,x,y,S*.22,S,0,'#c0392b');rr(c,x+S*.22,y,S*.3,S,0,'#5e5ce6');rr(c,x+S*.52,y,S*.5,S,0,'#e0a66b');
-        for(var r=0;r<5;r++)chain(c,x+S*.04,y+S*(.18+r*.16),x+S*.98,y+S*(.18+r*.16),[1,1,1].concat(s.T),t,8);label(c,'히터',x+S*.11,y+S*.08,'#fff',19);label(c,'안감',x+S*.37,y+S*.08,'#fff',19);label(c,'손가락',x+S*.76,y+S*.08,'#3a2000',19)})}}],'sc-suit');
+      /* 실제 우주복 장갑 (space-glove.png, 손가락 5개) */
+      var gh=430,gw=gh*(GLOVE_IMG.naturalWidth||279)/Math.max(1,(GLOVE_IMG.naturalHeight||460)),gx0=230-gw/2,gy0=560-gh;
+      if(GLOVE_IMG.complete&&GLOVE_IMG.naturalWidth)c.drawImage(GLOVE_IMG,gx0,gy0,gw,gh);
+      else{rr(c,55,315,75,165,18,'#cfd0d4');c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(118,298,235,196,42);c.fill()}
+      /* 손끝 쪽 작은 히터: 장갑 끝 네 손가락에 빛나는 코일 */
+      var fax=[.27,.43,.585,.79];
+      if(GLOVE_IMG.complete&&GLOVE_IMG.naturalWidth)for(var f2=0;f2<4;f2++){var hx=gx0+gw*fax[f2],hy=gy0+gh*.075;c.strokeStyle='rgba(255,'+Math.round(96+60*Math.sin(t*4+f2))+',40,.95)';c.lineWidth=4;c.lineCap='round';c.beginPath();for(var z=0;z<5;z++){c.lineTo(hx-13+z*6.5,hy+(z%2?8:-8))}c.stroke()}
+      tag(c,'손끝 히터',230,602,'#FF8A5C',19);
+      zoomC(c,gx0+gw*.24,gy0+gh*.06,800,370,200,'손끝 단면 (확대)',function(x,y,S){rr(c,x,y,S*.22,S,0,'#c0392b');rr(c,x+S*.22,y,S*.3,S,0,'#5e5ce6');rr(c,x+S*.52,y,S*.5,S,0,'#e0a66b');
+        for(var r=0;r<5;r++)chain(c,x+S*.04,y+S*(.18+r*.16),x+S*.98,y+S*(.18+r*.16),[1,1,1].concat(s.T),t,8);label(c,'히터',x+S*.20,y+S*.26,'#fff',18);label(c,'안감',x+S*.40,y+S*.26,'#fff',18);label(c,'손가락',x+S*.76,y+S*.26,'#3a2000',18)})}}],'sc-suit');
 })()}catch(e){console.warn(e)}
 
 try{(function(){var p=$('#homePick');if(!p)return;
+  var PAD_IMG=new Image();PAD_IMG.src='../../assets/img/student-padding.png';
+  var BLK_IMG=new Image();BLK_IMG.src='../../assets/img/person-sleep-blanket.png';
+  var GRIP_IMG=new Image();GRIP_IMG.src='../../assets/img/hand-grip.png';
+  var ICEBOX_IMG=new Image();ICEBOX_IMG.src='../../assets/img/icebox.png';
+  var CURT_IMG=new Image();CURT_IMG.src='../../assets/img/curtain-thick.png';
+  var WIN_IMG=new Image();WIN_IMG.src='../../assets/img/window-double.png';
   function room(c,x,y,w,h,warm){c.fillStyle=warm?'#3a2a20':'#1d2a3a';c.fillRect(x,y,w,h)}
   function snow(c,x,y,w,h,t){for(var i=0;i<30;i++){var a=hr(i,3.1),b=hr(i,8.7),sp=22+16*hr(i,5.5);dot(c,x+((a*w+12*Math.sin(t*(.6+hr(i,2))+i))%w+w)%w,y+((b*h+t*sp)%h),1.8+1.6*hr(i,9),'rgba(255,255,255,.85)')}}
   canvasPicks(p,$('#homePanels'),[
     {btn:'이중창',how:['단열'],lines:['유리 두 장 사이에 공기를 가뒀어요. 갇힌 공기는 열을 잘 전도하지 않고,','틈이 좁아 대류도 거의 일어나지 않아 방 안의 열이 잘 빠져나가지 않아요.'],draw:function(c,W,H,t){
       room(c,40,110,480,520,1);room(c,520,110,520,520,0);snow(c,560,110,480,520,t);label(c,'따뜻한 방 안',220,150,'#FFB36B',26);label(c,'추운 바깥',840,150,'#64D2FF',26);
-      rr(c,480,180,80,400,6,'#d8d0c0');c.fillStyle='rgba(170,210,240,.45)';c.fillRect(492,190,14,380);c.fillRect(534,190,14,380);c.fillStyle='rgba(30,40,55,.6)';c.fillRect(506,190,28,380);
-      gasBox(c,507,195,26,370,14,t,'#9fb4c8',4,2.5,4);gasLoop(c,260,380,190,200,30,t,'#FF8A5C',11,.35,5);
-      blockFlow(c,300,300,492,640,t,'#FF9F0A');blockFlow(c,300,460,492,640,t+.5,'#FF9F0A');
-      zoomC(c,520,300,800,330,170,'유리 사이 (확대)',function(x,y,S){rr(c,x,y,S*.3,S,0,'#3a2a20');c.fillStyle='rgba(170,210,240,.6)';c.fillRect(x+S*.3,y,S*.08,S);c.fillStyle='#1a222c';c.fillRect(x+S*.38,y,S*.24,S);c.fillStyle='rgba(170,210,240,.6)';c.fillRect(x+S*.62,y,S*.08,S);rr(c,x+S*.7,y,S*.3,S,0,'#1d2a3a');
+      /* 이중창 (window-double.png): 창틀 안 두 겹 유리 */
+      if(WIN_IMG.complete&&WIN_IMG.naturalWidth){var ww=252,wh=ww*WIN_IMG.naturalHeight/WIN_IMG.naturalWidth;c.drawImage(WIN_IMG,515-ww/2,214,ww,wh)}else{rr(c,480,180,80,400,6,'#d8d0c0');c.fillStyle='rgba(170,210,240,.45)';c.fillRect(492,190,14,380);c.fillRect(534,190,14,380);c.fillStyle='rgba(30,40,55,.6)';c.fillRect(506,190,28,380)}
+      /* 유리 사이에 갇힌 공기 입자 */
+      gasBox(c,478,280,74,170,14,t,'#9fb4c8',4,2.2,4);
+      gasLoop(c,260,390,190,195,30,t,'#FF8A5C',11,.35,5);
+      blockFlow(c,300,330,432,560,t,'#FF9F0A');blockFlow(c,300,470,432,560,t+.5,'#FF9F0A');
+      zoomC(c,520,340,800,330,170,'유리 사이 (확대)',function(x,y,S){rr(c,x,y,S*.3,S,0,'#3a2a20');c.fillStyle='rgba(170,210,240,.6)';c.fillRect(x+S*.3,y,S*.08,S);c.fillStyle='#1a222c';c.fillRect(x+S*.38,y,S*.24,S);c.fillStyle='rgba(170,210,240,.6)';c.fillRect(x+S*.62,y,S*.08,S);rr(c,x+S*.7,y,S*.3,S,0,'#1d2a3a');
         gasBox(c,x+S*.39,y+S*.06,S*.22,S*.74,12,t,'#9fb4c8',6,3,6);blockFlow(c,x+S*.04,y+S*.45,x+S*.3,x+S*.7,t,'#FF9F0A',6);tag(c,'갇힌 공기',x+S*.5,y+S*.92,'#f5f5f7',18)})}},
+    
     {btn:'아이스박스',how:['단열'],lines:['스티로폼은 부피의 대부분이 작은 칸에 갇힌 공기예요.','바깥의 열이 안으로 잘 들어오지 못해 얼음이 오래가요.'],draw:function(c,W,H,t){
-      c.fillStyle='#3a5f86';c.fillRect(40,110,1000,520);c.fillStyle='#c9a45c';c.fillRect(40,560,1000,70);
-      c.fillStyle='#f2f2f5';c.beginPath();c.moveTo(140,300);c.lineTo(500,300);c.lineTo(560,260);c.lineTo(200,260);c.closePath();c.fill();rr(c,140,300,360,260,10,'#e5e5ea');c.fillStyle='#d1d1d6';c.beginPath();c.moveTo(500,300);c.lineTo(560,260);c.lineTo(560,520);c.lineTo(500,560);c.closePath();c.fill();
-      c.fillStyle='#1d4a60';c.fillRect(180,330,280,200);for(var i=0;i<6;i++)rr(c,200+(i%3)*85,350+Math.floor(i/3)*85,70,70,10,'rgba(200,235,255,.85)');for(var i2=0;i2<10;i2++){var x=150+(i2%2)*325,y=320+Math.floor(i2/2)*45;cell(c,x+8,y,10,t,i2)}
-      /* 바깥 열은 벽까지 오지만 공기 칸에 막혀 안쪽으로 거의 못 들어감 */
-      blockFlow(c,50,380,140,200,t,'#FF9F0A',6);blockFlow(c,50,470,140,200,t+.4,'#FF9F0A',6);blockFlow(c,640,420,560,470,t+.2,'#FF9F0A',6);
-      tag(c,'얼음 · 음료',320,520,'#ffffff',20,'rgba(10,30,45,.85)');tag(c,'바깥 열',95,350,'#FFB36B',18);
-      zoomC(c,150,420,800,350,180,'스티로폼 벽 (확대)',function(x,y,S){c.fillStyle='#e8e8ec';c.fillRect(x,y,S,S);for(var r=0;r<4;r++)for(var q=0;q<5;q++)cell(c,x+S*(.12+q*.19)+(r%2)*12,y+S*(.12+r*.17),S*.075,t,r*5+q,'#7a8aa0');
+      c.fillStyle='#3a5f86';c.fillRect(40,110,1000,520);c.fillStyle='#c9a45c';c.fillRect(40,585,1000,45);
+      /* 아이스박스 (icebox.png) */
+      if(ICEBOX_IMG.complete&&ICEBOX_IMG.naturalWidth){var iw=404,ih=iw*ICEBOX_IMG.naturalHeight/ICEBOX_IMG.naturalWidth;c.drawImage(ICEBOX_IMG,410-iw/2,585-ih,iw,ih)}else{rr(c,140,300,360,260,10,'#e5e5ea');rr(c,180,330,280,200,8,'#1d4a60')}
+      blockFlow(c,50,380,196,200,t,'#FF9F0A',6);blockFlow(c,50,470,196,200,t+.4,'#FF9F0A',6);blockFlow(c,760,420,610,470,t+.2,'#FF9F0A',6);
+      tag(c,'아이스박스',410,196,'#f5f5f7',20);tag(c,'바깥 열',95,350,'#FFB36B',18);
+      zoomC(c,300,430,800,345,185,'스티로폼 벽 (확대)',function(x,y,S){c.fillStyle='#e8e8ec';c.fillRect(x,y,S,S);for(var r=0;r<4;r++)for(var q=0;q<5;q++)cell(c,x+S*(.12+q*.19)+(r%2)*12,y+S*(.12+r*.17),S*.075,t,r*5+q,'#7a8aa0');
         blockFlow(c,x+S*.02,y+S*.3,x+S*.1,x+S*.55,t,'#FF6A3D',6);tag(c,'칸마다 공기가 갇혀 있어요',x+S/2,y+S*.86,'#1c1c1e',18,'rgba(255,255,255,.92)')})}},
+    
     {btn:'오리털 패딩',how:['단열'],lines:['솜털 사이사이에 공기가 갇혀 움직이지 못해요.','몸의 열이 차가운 바깥으로 빠져나가는 것을 막아요.'],draw:function(c,W,H,t){
-      room(c,40,110,1000,520,0);snow(c,40,110,1000,520,t);var x=260,y=600,u=60;dot(c,x,y-7.1*u,.62*u,'#e0a66b');
-      for(var b=0;b<5;b++)rr(c,x-1.4*u,y-6.3*u+b*.62*u,2.8*u,.7*u,.35*u,'#c0392b');rr(c,x-.9*u,y-3.2*u,.8*u,3.1*u,.3*u,'#2c2c3a');rr(c,x+.1*u,y-3.2*u,.8*u,3.1*u,.3*u,'#2c2c3a');
-      zoomC(c,x+60,y-4.6*u,770,350,210,'패딩 단면 (확대)',function(X,Y,S){rr(c,X,Y,S*.22,S,0,'#e0a66b');rr(c,X+S*.22,Y,S*.04,S,0,'#8a2a20');c.fillStyle='#f4efe6';c.fillRect(X+S*.26,Y,S*.48,S);rr(c,X+S*.74,Y,S*.04,S,0,'#c0392b');rr(c,X+S*.78,Y,S*.3,S,0,'#1d2a3a');
+      room(c,40,110,1000,520,0);snow(c,40,110,1000,520,t);
+      /* 패딩 입은 학생 (student-padding.png) */
+      if(PAD_IMG.complete&&PAD_IMG.naturalWidth){var ph2=440,pw=ph2*PAD_IMG.naturalWidth/PAD_IMG.naturalHeight;c.drawImage(PAD_IMG,262-pw/2,600-ph2,pw,ph2)}else{var x=260,y=600,u=60;dot(c,x,y-7.1*u,.62*u,'#e0a66b');for(var b=0;b<5;b++)rr(c,x-1.4*u,y-6.3*u+b*.62*u,2.8*u,.7*u,.35*u,'#c0392b')}
+      zoomC(c,300,330,770,350,210,'패딩 단면 (확대)',function(X,Y,S){rr(c,X,Y,S*.22,S,0,'#e0a66b');rr(c,X+S*.22,Y,S*.04,S,0,'#8a2a20');c.fillStyle='#f4efe6';c.fillRect(X+S*.26,Y,S*.48,S);rr(c,X+S*.74,Y,S*.04,S,0,'#c0392b');rr(c,X+S*.78,Y,S*.3,S,0,'#1d2a3a');
         /* 솜털 섬유가 단면 전체에 얽혀 있고, 그 빈틈마다 공기 입자가 갇혀 제자리에서 흔들림 */
         c.save();c.beginPath();c.rect(X+S*.26,Y,S*.48,S);c.clip();c.strokeStyle='rgba(150,135,110,.75)';c.lineWidth=2;c.lineCap='round';
         for(var f=0;f<26;f++){var x0=X+S*(.24+.52*hr(f,1)),y0=Y+S*hr(f,2),a0=hr(f,3)*6.28,L=S*(.12+.14*hr(f,4));c.beginPath();c.moveTo(x0,y0);
@@ -274,29 +307,38 @@ try{(function(){var p=$('#homePick');if(!p)return;
         gasBox(c,X+S*.27,Y+S*.04,S*.46,S*.9,26,t,'#5f8fc0',12,2.2,6);c.restore();
         blockFlow(c,X+S*.05,Y+S*.35,X+S*.26,X+S*.62,t,'#FF6A3D',6);blockFlow(c,X+S*.05,Y+S*.62,X+S*.26,X+S*.62,t+.5,'#FF6A3D',6);
         tag(c,'몸',X+S*.12,Y+S*.49,'#3a2000',19,'rgba(255,240,225,.85)');tag(c,'솜털 + 갇힌 공기',X+S*.5,Y+S*.94,'#1c1c1e',18,'rgba(255,255,255,.9)');tag(c,'바깥',X+S*.9,Y+S*.49,'#64D2FF',19)})}},
+    
     {btn:'전기장판 위 이불',how:['단열'],lines:['이불이 데워진 공기를 가둬 대류로 빠져나가지 못하게 해요.','그래서 이불 속이 오래 따뜻해요.'],draw:function(c,W,H,t){
-      room(c,40,110,1000,520,0);rr(c,100,480,880,90,20,'#6e5a4a');rr(c,120,470,840,18,6,'#c0392b');for(var i=0;i<12;i++){c.strokeStyle='rgba(255,180,100,'+(.5+.3*Math.sin(t*3))+')';c.lineWidth=3;c.beginPath();c.moveTo(140+i*68,472);c.lineTo(140+i*68,486);c.stroke()}
-      dot(c,880,420,40,'#e0a66b');c.fillStyle='#5a4a7a';c.beginPath();c.moveTo(120,470);c.quadraticCurveTo(130,330,300,330);c.lineTo(820,340);c.quadraticCurveTo(860,350,860,470);c.closePath();c.fill();
-      /* 이불 속: 따뜻한 공기가 갇혀 안에서만 맴돎 */
-      c.save();c.beginPath();c.moveTo(140,465);c.quadraticCurveTo(150,350,300,350);c.lineTo(810,358);c.quadraticCurveTo(840,365,840,465);c.closePath();c.clip();c.fillStyle='rgba(255,120,60,.25)';c.fillRect(120,330,740,140);
-      gasLoop(c,490,412,340,48,30,t,'#FF8A5C',31,.7,5);c.restore();
-      /* 방 공기: 방 전체에 퍼진 차가운 공기가 이불 위에서 천천히 순환 */
-      gasLoop(c,540,225,470,105,40,t,'#64D2FF',33,.22,5);
-      tag(c,'이불 속 따뜻한 공기 (갇힘)',470,420,'#FFB36B',20);tag(c,'방 공기',540,145,'#64D2FF',22)}},
+      room(c,40,110,1000,520,0);
+      /* 이불 덮고 누운 사람 (person-sleep-blanket.png) */
+      if(BLK_IMG.complete&&BLK_IMG.naturalWidth){var bw=940,bh=bw*BLK_IMG.naturalHeight/BLK_IMG.naturalWidth;c.drawImage(BLK_IMG,540-bw/2,575-bh,bw,bh)}else{rr(c,100,480,880,90,20,'#6e5a4a');dot(c,880,420,40,'#e0a66b');c.fillStyle='#5a4a7a';c.beginPath();c.moveTo(120,470);c.quadraticCurveTo(130,330,300,330);c.lineTo(820,340);c.quadraticCurveTo(860,350,860,470);c.closePath();c.fill()}
+      /* 이불 속: 따뜻한 공기가 갇혀 안에서만 맴돎 (이불 영역 안) */
+      c.save();c.beginPath();c.ellipse(490,455,330,74,0,0,6.2832);c.clip();c.fillStyle='rgba(255,120,60,.20)';c.fillRect(120,360,740,180);gasLoop(c,490,455,330,70,30,t,'#FF8A5C',31,.7,5);c.restore();
+      /* 방 공기: 이불 위에서 천천히 순환 */
+      gasLoop(c,540,175,470,56,40,t,'#64D2FF',33,.22,5);
+      tag(c,'이불 속 따뜻한 공기 (갇힘)',330,395,'#FFB36B',20);tag(c,'방 공기',540,132,'#64D2FF',22)}},
+    
     {btn:'냄비 손잡이',how:['단열'],lines:['플라스틱 손잡이는 열을 잘 전도하지 않아서','손잡이 끝까지 입자의 흔들림이 거의 전해지지 않아요.'],draw:function(c,W,H,t,s,dt){
       if(!s.T){s.T=[];for(var i=0;i<20;i++)s.T.push(0);s.k=kArr([[8,1],[12,.03]])}diffuse(s.T,s.k,1,dt||0);
       c.fillStyle='#16161c';c.fillRect(40,110,1000,520);gasFlames(c,280,560,8,2,t);rr(c,120,570,320,14,6,'#2c2c2e');pot(c,140,420,360,540,'#2f6fae',{handle:false});steam(c,280,330,t,3,'rgba(255,255,255,.35)');
       rr(c,420,395,180,26,10,'#8a8f96');rr(c,600,388,300,40,18,'#2c2c2e');chain(c,420,408,900,408,s.T,t,8);
-      c.save();c.translate(860,410);var g=c.createLinearGradient(-50,-50,50,50);g.addColorStop(0,'#f0bf92');g.addColorStop(1,'#c98a58');c.fillStyle=g;c.beginPath();c.roundRect(-45,-50,90,100,30);c.fill();c.restore();
-      label(c,'금속',510,370,'#a1a1a6',22);label(c,'플라스틱 손잡이',720,360,'#a1a1a6',22);label(c,'손',940,350,'#e0a66b',24)}},
+      if(GRIP_IMG.complete&&GRIP_IMG.naturalWidth){c.save();c.translate(908,422);c.scale(.8,.8);c.drawImage(GRIP_IMG,-45,-100);c.restore()}
+      else{c.fillStyle='#e0a66b';c.beginPath();c.roundRect(860,360,90,100,30);c.fill()}
+      label(c,'금속',510,370,'#a1a1a6',22);label(c,'플라스틱 손잡이',720,360,'#a1a1a6',22);label(c,'손',960,324,'#e0a66b',24)}},
+    
     {btn:'두꺼운 커튼',how:['단열'],lines:['커튼이 창가의 차가운 공기를 가둬 방 안으로 퍼지지 못하게 하고,','방 안의 열이 창으로 빠져나가는 것도 줄여요.'],draw:function(c,W,H,t){
-      room(c,40,110,800,520,1);room(c,900,110,140,520,0);snow(c,900,110,140,520,t);rr(c,840,160,60,420,4,'#d8d0c0');c.fillStyle='rgba(170,210,240,.5)';c.fillRect(856,170,28,400);
-      /* 커튼과 창 사이 좁은 틈: 식은 공기가 무거워 아래쪽에 고여 있음 */
-      c.fillStyle='rgba(100,190,255,.18)';c.fillRect(796,400,44,200);gasBox(c,798,420,40,175,12,t,'#64D2FF',41,2,5);gasBox(c,798,190,40,200,3,t,'#7fb6e0',43,2,4);
-      c.fillStyle='#6a3a6a';for(var f=0;f<6;f++){c.beginPath();c.moveTo(700+f*16,130);c.quadraticCurveTo(708+f*16+6*Math.sin(t+f),380,700+f*16,600);c.lineTo(716+f*16,600);c.quadraticCurveTo(722+f*16,380,716+f*16,130);c.fill()}
+      room(c,40,110,800,520,1);room(c,840,110,200,520,0);snow(c,960,110,80,520,t);
+      /* 이중창 (오른쪽) */
+      if(WIN_IMG.complete&&WIN_IMG.naturalWidth){var ww=176,wh=ww*WIN_IMG.naturalHeight/WIN_IMG.naturalWidth;c.drawImage(WIN_IMG,838,270,ww,wh)}else{rr(c,840,160,60,420,4,'#d8d0c0');c.fillStyle='rgba(170,210,240,.5)';c.fillRect(856,170,28,400)}
+      /* 두꺼운 커튼 (curtain-thick.png): 창 앞을 가린다 */
+      if(CURT_IMG.complete&&CURT_IMG.naturalWidth){var ch=420,cw=ch*CURT_IMG.naturalWidth/CURT_IMG.naturalHeight;c.drawImage(CURT_IMG,748-cw/2,150,cw,ch)}else{c.fillStyle='#6a3a6a';c.fillRect(700,130,110,470)}
+      /* 창 아래쪽에 식은 공기가 고여 있음 */
+      c.fillStyle='rgba(100,190,255,.15)';c.fillRect(880,488,124,112);
+      gasBox(c,884,494,116,100,12,t,'#64D2FF',41,2,5);
       /* 방 안: 따뜻한 공기가 부드럽게 돌다가 커튼에 막힘 */
-      gasLoop(c,370,370,310,230,36,t,'#FF8A5C',45,.3,6);blockFlow(c,560,250,700,795,t,'#FF9F0A',5);
-      tag(c,'갇힌 찬 공기',800,622,'#64D2FF',19);tag(c,'따뜻한 방 공기',370,150,'#FFB36B',24)}}],'sc-home');
+      gasLoop(c,350,370,290,225,36,t,'#FF8A5C',45,.3,6);blockFlow(c,560,250,700,762,t,'#FF9F0A',5);
+      tag(c,'갇힌 찬 공기',900,622,'#64D2FF',19);tag(c,'따뜻한 방 공기',350,150,'#FFB36B',24)}}
+    ],'sc-home');
 })()}catch(e){console.warn(e)}
 
 

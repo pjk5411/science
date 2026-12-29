@@ -95,5 +95,22 @@ var E8={};END=[
    if(ph===0)for(var i=0;i<8;i++){var a=2+8*Math.max(0,1-i/((t%2.5)*4));dot(c,60+i*48+a*Math.sin(t*14+i),160+a*Math.cos(t*12+i),14,tCol2(1-i/8,0,1))}
    if(ph===1)potCut(c,w/2-90,70,180,150,t,E8,{fire:2})
    if(ph===2)for(var k=-1;k<=1;k++)emWave(c,60,160+k*40,w-60,160+k*40,t,'#FFD60A',8,30,.9)},
- function(c,w,h,t){var f=.5-.5*Math.cos(t);c.fillStyle='#64D2FF';c.fillRect(60,250-60*f*.3,80,60*f*.3+10);c.fillStyle='#E3B04B';c.fillRect(180,250-160*f,80,160*f+10);label(c,'물',100,285,'#64D2FF',20);label(c,'모래',220,285,'#E3B04B',20);
-   var sp=40*(1+.2*f);for(var i=0;i<3;i++)for(var j=0;j<3;j++)dot(c,330+i*sp+3*f*Math.sin(t*14+i+j),110+j*sp+3*f*Math.cos(t*12+i),12,tCol2(f,0,1))}];
+ function(c,w,h,t){
+   /* ③ 물질의 성질 — 왼쪽: 비열 비교(물 vs 모래) 막대 + 눈금 · 오른쪽: 열팽창(입자 사이가 멀어짐) */
+   var p=1-Math.exp(-t*1.6), base=252, top=70, maxH=172;
+   c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();c.moveTo(52,top);c.lineTo(52,base);c.lineTo(238,base);c.stroke();
+   for(var v=0;v<=4000;v+=1000){var ty=base-maxH*v/4200;c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.beginPath();c.moveTo(52,ty);c.lineTo(59,ty);c.stroke();label(c,String(v),46,ty+5,'#8e8e93',13,'right',600)}
+   label(c,'비열 (J/kg·℃)',146,46,'#a1a1a6',16);
+   var hw=maxH*4186/4200*p, hs=maxH*830/4200*p;
+   var gw=c.createLinearGradient(0,base-hw,0,base);gw.addColorStop(0,'#8FE0FF');gw.addColorStop(1,'#2F86E0');rr(c,74,base-hw,52,hw,10,gw);
+   var gs=c.createLinearGradient(0,base-hs,0,base);gs.addColorStop(0,'#FFD37A');gs.addColorStop(1,'#D79A2B');rr(c,150,base-hs,52,hs,10,gs);
+   label(c,'4186',100,base-hw-8,'#9fd6ff',16);label(c,'830',176,base-hs-8,'#FFD37A',16);
+   label(c,'물',100,base+24,'#64D2FF',20);label(c,'모래',176,base+24,'#E3B04B',20);
+   /* 오른쪽: 열팽창 — 입자 사이가 멀어진다 (20 ℃ 크기는 점선 상자) */
+   var f=.5-.5*Math.cos(t*1.2), cx=360, cy=160, sp0=36, sp=sp0+15*f;
+   c.strokeStyle='rgba(255,255,255,.45)';c.setLineDash([7,6]);c.lineWidth=2;c.beginPath();c.roundRect(cx-sp0-15,cy-sp0-15,2*(sp0+15),2*(sp0+15),10);c.stroke();c.setLineDash([]);
+   c.strokeStyle='rgba(255,165,85,'+(.35+.55*f)+')';c.lineWidth=2.5;c.beginPath();c.roundRect(cx-sp-15,cy-sp-15,2*(sp+15),2*(sp+15),10);c.stroke();
+   for(var i=0;i<3;i++)for(var j=0;j<3;j++){var px=cx+(i-1)*sp+2.2*f*Math.sin(t*9+i+j*1.3),py=cy+(j-1)*sp+2.2*f*Math.cos(t*8+i*1.7+j);dot(c,px,py,10,tCol2(f,0,1))}
+   arrow(c,cx,cy-sp-24,cx,cy-sp-44,'rgba(255,170,90,.9)',3);arrow(c,cx,cy+sp+24,cx,cy+sp+44,'rgba(255,170,90,.9)',3);
+   arrow(c,cx-sp-24,cy,cx-sp-50,cy,'rgba(255,170,90,.9)',3);arrow(c,cx+sp+24,cy,cx+sp+50,cy,'rgba(255,170,90,.9)',3);
+   label(c,'열팽창',cx,38,'#a1a1a6',16)}];

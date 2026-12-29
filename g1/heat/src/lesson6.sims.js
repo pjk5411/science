@@ -100,6 +100,12 @@ try{(function(){var sv=$('#qg6Svg');if(!sv)return;var x0=80,y0=225,s='';
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
 try{(function(){var p=$('#u6Pick');if(!p)return;
+  var HOTW_IMG=new Image();HOTW_IMG.src='../../assets/img/water-hotpack.png';
+  var HOTS_IMG=new Image();HOTS_IMG.src='../../assets/img/sand-hotpack.png';
+  var FRY_IMG=new Image();FRY_IMG.src='../../assets/img/frypan.png';
+  var STD_IMG=new Image();STD_IMG.src='../../assets/img/student-stand.png';
+  var ENG_IMG=new Image();ENG_IMG.src='../../assets/img/car-engine.png';
+  var RAD_IMG=new Image();RAD_IMG.src='../../assets/img/radiator.png';
   function curve(c,x,y,w,h,f,col,n){c.strokeStyle=col;c.lineWidth=4;c.beginPath();for(var k=0;k<=n;k++){var v=f(k/n);k?c.lineTo(x+w*k/n,y+h-h*v):c.moveTo(x+w*k/n,y+h-h*v)}c.stroke()}
   function axes(c,x,y,w,h,xl){c.strokeStyle='#636366';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h);c.lineTo(x+w,y+h);c.stroke();label(c,xl||'시간 →',x+w,y+h+26,'#8e8e93',18,'right');label(c,'온도',x+6,y-14,'#8e8e93',18,'left')}
   /* 앞의 비열 그래프들처럼: 전체 곡선을 한번에 보여 주지 않고, 시간이 지나며 점점 그려지게. s에 기록을 쌓아 두고 한 주기가 끝나면 새로 시작 */
@@ -124,22 +130,27 @@ try{(function(){var p=$('#u6Pick');if(!p)return;
       plotGrown(c,760,170,260,280,L,s.g,['#a7adb4','#c9844b'],20,100,['금속 냄비','뚝배기'])}},
     {btn:'찜질팩',how:['비열'],lines:['물은 비열이 커서 온도가 천천히 내려가요.','같은 질량의 모래 팩보다 훨씬 오래 따뜻해요.'],draw:function(c,W,H,t,s){var L=14,tt=t%L,fw=Math.exp(-tt/30),fs=Math.exp(-tt/6.5);
       grow(s,'g',tt,[function(u){return 30+30*Math.exp(-u/30)},function(u){return 30+30*Math.exp(-u/6.5)}]);
-      [[220,'물 찜질팩','#3a78c2',fw],[540,'모래 찜질팩','#c9a45c',fs]].forEach(function(q){var x=q[0];c.fillStyle='#e0a66b';c.beginPath();c.roundRect(x-130,330,260,120,40);c.fill();
-        c.fillStyle=q[2];c.beginPath();c.roundRect(x-100,260,200,90,30);c.fill();c.fillStyle=tColor(30+30*q[3],20,70);c.globalAlpha=.5;c.beginPath();c.roundRect(x-100,260,200,90,30);c.fill();c.globalAlpha=1;
-        var n=Math.round(10*q[3]);for(var k=0;k<n;k++){var ph=(t*.8+k/n)%1;c.globalAlpha=1-ph;dot(c,x-80+k*17,355+ph*40,5,'#FFD60A')}c.globalAlpha=1;
-        label(c,q[1],x,230,'#d1d1d6',26);label(c,(30+30*q[3]).toFixed(0)+' ℃',x,500,'#FF9F0A',28)});
+      [[220,'물 찜질팩',HOTW_IMG,200,fw],[560,'모래 찜질팩',HOTS_IMG,84,fs]].forEach(function(q){var x=q[0],im=q[2],ih=q[3],hq=q[4],bot=436;
+        if(im.complete&&im.naturalWidth){var iw=ih*im.naturalWidth/im.naturalHeight;
+          var gl=c.createRadialGradient(x,bot-ih*.55,8,x,bot-ih*.55,ih*.85);gl.addColorStop(0,'rgba(255,150,80,'+(.34*hq)+')');gl.addColorStop(1,'rgba(255,150,80,0)');c.fillStyle=gl;c.beginPath();c.arc(x,bot-ih*.55,ih*.85,0,6.2832);c.fill();
+          c.drawImage(im,x-iw/2,bot-ih,iw,ih)}
+        else{c.fillStyle='#e0a66b';c.beginPath();c.roundRect(x-130,330,260,120,40);c.fill();c.fillStyle='#3a78c2';c.beginPath();c.roundRect(x-100,260,200,90,30);c.fill()}
+        var n=Math.round(8*hq);for(var k=0;k<n;k++){var ph=(t*.8+k/n)%1;c.globalAlpha=.8*(1-ph);dot(c,x-52+k*15,bot-30-ph*50,5,'#FFD60A')}c.globalAlpha=1;
+        label(c,q[1],x,486,'#d1d1d6',26);label(c,(30+30*q[4]).toFixed(0)+' ℃',x,526,'#FF9F0A',28)});
       axes(c,760,170,260,280);plotGrown(c,760,170,260,280,L,s.g,['#64D2FF','#E3B04B'],25,60,['물 찜질팩','모래 찜질팩'])}},
     {btn:'프라이팬',how:['비열'],lines:['같은 불, 같은 질량이라도 금속은 비열이 작아 빨리 뜨거워지고,','물은 비열이 커서 천천히 데워져요. 그래서 금속 팬으로 빨리 조리해요.'],draw:function(c,W,H,t,s){var L=12,tt=t%L,
       fm=function(u){return 20+180*(1-Math.exp(-u/1.5))},fw=function(u){return 20+80*(1-Math.exp(-u/6.2))},Tm=fm(tt),Tw=fw(tt);
       grow(s,'g',tt,[fm,fw]);
-      /* 왼쪽: 같은 가스불 두 개 위에 금속 프라이팬과 물이 담긴 냄비를 나란히 */
-      [[200,0],[560,1]].forEach(function(q){var x=q[0];rr(c,x-110,470,220,16,6,'#2c2c2e');gasFlames(c,x,462,6,2,t)});
-      c.fillStyle='#2c2c2e';c.beginPath();c.ellipse(200,420,140,24,0,0,6.2832);c.fill();c.fillStyle=tColor(Tm,15,220);c.beginPath();c.ellipse(200,410,128,18,0,0,6.2832);c.fill();rr(c,335,402,92,18,9,'#3a3a3c');
-      /* 아지랑이: 달궈진 팬 표면 전체에서 열기가 흔들리며 피어오름 */
-      var hz=Math.max(0,(Tm-60)/140);c.lineWidth=3;c.lineCap='round';for(var k=0;k<9;k++){var bx=110+k*22,ph=(t*.7+k*.37)%1;c.strokeStyle='rgba(255,220,180,'+(.5*hz*(1-ph))+')';c.beginPath();for(var j=0;j<=12;j++){var yy=400-ph*80-j*7,xx=bx+5*Math.sin(j*.9+t*5+k);j?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}
+      /* 왼쪽: 같은 가스불 두 개 위에 금속 프라이팬(frypan.png)과 물이 담긴 냄비를 나란히 */
+      [[200,0],[560,1]].forEach(function(q){var x=q[0];rr(c,x-110,478,220,16,6,'#2c2c2e');gasFlames(c,x,472,6,2,t)});
+      if(FRY_IMG.complete&&FRY_IMG.naturalWidth){var fw2=300,fh2=fw2*FRY_IMG.naturalHeight/FRY_IMG.naturalWidth;c.drawImage(FRY_IMG,196-fw2/2,458-fh2,fw2,fh2);
+        var ht=Math.max(0,(Tm-40)/180);c.globalAlpha=Math.min(.55,ht);c.fillStyle='#FF6A3D';c.beginPath();c.ellipse(196-fw2*.17,458-fh2*.52,fw2*.17,fh2*.16,0,0,6.2832);c.fill();c.globalAlpha=1}
+      else{c.fillStyle='#2c2c2e';c.beginPath();c.ellipse(200,420,140,24,0,0,6.2832);c.fill();rr(c,335,402,92,18,9,'#3a3a3c')}
+      /* 아지랑이: 달궈진 팬 표면 위에서 열기가 흔들리며 피어오름 */
+      var hz=Math.max(0,(Tm-60)/140);c.lineWidth=3;c.lineCap='round';for(var k=0;k<8;k++){var bx=110+k*22,ph=(t*.7+k*.37)%1;c.strokeStyle='rgba(255,220,180,'+(.5*hz*(1-ph))+')';c.beginPath();for(var j=0;j<=12;j++){var yy=398-ph*80-j*7,xx=bx+5*Math.sin(j*.9+t*5+k);j?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}
       var g=c.createLinearGradient(470,0,650,0);g.addColorStop(0,'#5d636a');g.addColorStop(.35,'#cfd4d9');g.addColorStop(1,'#4d5258');c.fillStyle=g;c.beginPath();c.roundRect(470,300,180,150,[6,6,20,20]);c.fill();
       c.fillStyle=tColor(Tw,15,100);c.beginPath();c.roundRect(480,322,160,118,[0,0,16,16]);c.fill();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(560,324,80,10,0,0,6.2832);c.fill();if(Tw>75)steam(c,560,290,t,3,'rgba(255,255,255,.4)');
-      label(c,'금속 프라이팬',200,520,'#d1d1d6',24);label(c,Tm.toFixed(0)+' ℃',200,558,'#FF9F0A',30);label(c,'같은 질량의 물',560,520,'#d1d1d6',24);label(c,Tw.toFixed(0)+' ℃',560,558,'#64D2FF',30);
+      label(c,'금속 프라이팬',200,530,'#d1d1d6',24);label(c,Tm.toFixed(0)+' ℃',200,568,'#FF9F0A',30);label(c,'같은 질량의 물',560,530,'#d1d1d6',24);label(c,Tw.toFixed(0)+' ℃',560,568,'#64D2FF',30);
       axes(c,760,170,260,280);plotGrown(c,760,170,260,280,L,s.g,['#FF9F0A','#64D2FF'],20,220,['금속 팬 (비열 작음)','물 (비열 큼)'])}},
     {btn:'해풍과 육풍',how:['비열','대류'],lines:['낮에는 육지가 빨리 데워져 육지 위 공기가 올라가고 바다에서 육지로 해풍이,','밤에는 육지가 빨리 식어 바다 위 공기가 올라가고 육지에서 바다로 육풍이 불어요.'],draw:function(c,W,H,t,s){var L=24,tt=t%L,day=tt<L/2,f=day?tt/(L/2):(tt-L/2)/(L/2);
       c.fillStyle=day?'#4a8cc8':'#0b1630';c.fillRect(40,110,1000,400);if(day)dot(c,120,165,30,'#FFD60A');else{dot(c,120,165,26,'#e5e5ea');dot(c,134,155,22,'#0b1630')}
@@ -159,27 +170,26 @@ try{(function(){var p=$('#u6Pick');if(!p)return;
       label(c,(day?'낮':'밤'),540,160,'#FFD60A',30);
       label(c,day?'육지 (빨리 뜨거워짐) '+Tl.toFixed(0)+' ℃':'육지 (빨리 식음) '+Tl.toFixed(0)+' ℃',290,550,day?'#3a2000':'#e5e5ea',22);label(c,'바다 (천천히 변함) '+Ts+' ℃',790,550,'#fff',22);
       tag(c,'점: 공기 · 색: 온도 · 화살표: 공기가 도는 방향',540,330,'#e5e5ea',18)}},
-    {btn:'우리 몸의 체온',how:['비열'],lines:['몸의 약 70 %는 비열이 큰 물이에요.','바깥 온도가 크게 바뀌어도 체온은 거의 그대로예요.'],draw:function(c,W,H,t){var To=20+15*Math.sin(t*.6);
+    {btn:'우리 몸의 체온',how:['비열'],lines:['몸의 약 70 %는 비열이 큰 물이에요.','바깥 온도가 크게 바뀌어도 체온은 거의 그대로예요.'],draw:function(c,W,H,t,s){var To=20+15*Math.sin(t*.6);
       var g=c.createLinearGradient(0,110,0,520);g.addColorStop(0,tColor(To,0,40));g.addColorStop(1,'#1c1c1e');c.globalAlpha=.5;c.fillStyle=g;c.fillRect(40,110,1000,410);c.globalAlpha=1;
-      /* 실제 사람 비율(약 7.5등신)에 맞춰 머리·몸통·팔·다리를 갖춘 몸, 물 70 %는 발부터 키의 70 % 높이까지로 표시 */
-      var x=420,y=480,h=330,hd=h/7.5;
-      rr(c,x-hd*.7,y-h*.55,hd*.6,h*.55,hd*.3,'#3a3a6a');rr(c,x+hd*.1,y-h*.55,hd*.6,h*.55,hd*.3,'#3a3a6a');
-      rr(c,x-hd*1.3,y-h+hd*1.15,hd*.5,h*.33,hd*.25,'#5e5ce6');rr(c,x+hd*.8,y-h+hd*1.15,hd*.5,h*.33,hd*.25,'#5e5ce6');
-      rr(c,x-hd*.75,y-h+hd*1.05,hd*1.5,h*.35,hd*.4,'#5e5ce6');
-      dot(c,x,y-h+hd/2,hd/2,'#e0a66b');
-      c.save();c.beginPath();c.rect(x-hd*1.4,y-h*.7,hd*2.8,h*.7);c.clip();
-      rr(c,x-hd*.7,y-h*.55,hd*.6,h*.55,hd*.3,'rgba(100,210,255,.4)');rr(c,x+hd*.1,y-h*.55,hd*.6,h*.55,hd*.3,'rgba(100,210,255,.4)');
-      rr(c,x-hd*1.3,y-h+hd*1.15,hd*.5,h*.33,hd*.25,'rgba(100,210,255,.4)');rr(c,x+hd*.8,y-h+hd*1.15,hd*.5,h*.33,hd*.25,'rgba(100,210,255,.4)');
-      rr(c,x-hd*.75,y-h+hd*1.05,hd*1.5,h*.35,hd*.4,'rgba(100,210,255,.4)');c.restore();
-      label(c,'물 약 70 %',x+150,y-h*.55,'#64D2FF',24,'left');
+      /* 학생 PNG (student-stand.png): 발부터 키의 70 % 높이까지 물(연파랑)로 표시 */
+      if(STD_IMG.complete&&STD_IMG.naturalWidth){var bh=330,bw=Math.round(bh*STD_IMG.naturalWidth/STD_IMG.naturalHeight),ox=420-bw/2,oy=480-bh;
+        if(!s.__oc){s.__oc=document.createElement('canvas');s.__oc.width=bw;s.__oc.height=bh}var oc=s.__oc;
+        if(s.__c!==To.toFixed(2)){var o=oc.getContext('2d');o.clearRect(0,0,bw,bh);o.drawImage(STD_IMG,0,0,bw,bh);o.globalCompositeOperation='source-atop';o.fillStyle='rgba(100,210,255,.42)';o.fillRect(0,Math.round(bh*.3),bw,Math.round(bh*.7));o.globalCompositeOperation='source-over';s.__c=To.toFixed(2)}
+        c.drawImage(oc,ox,oy)}
+      else{var x=420,y=480,h=330,hd=h/7.5;rr(c,x-hd*.7,y-h*.55,hd*.6,h*.55,hd*.3,'#3a3a6a');rr(c,x-hd*.75,y-h+hd*1.05,hd*1.5,h*.35,hd*.4,'#5e5ce6');dot(c,x,y-h+hd/2,hd/2,'#e0a66b')}
+      label(c,'물 약 70 %',486,306,'#64D2FF',24,'left');
       thermoC(c,180,180,260,(To-0)/40,'#FF9F0A');label(c,'바깥 '+To.toFixed(0)+' ℃',180,160,'#FF9F0A',26);
       thermoC(c,820,180,260,(36.5+.15*Math.sin(t*.6)-30)/10,'#FF453A');label(c,'체온 '+(36.5+.15*Math.sin(t*.6)).toFixed(1)+' ℃',820,160,'#FF453A',26)}},
     {btn:'자동차 냉각수',how:['비열'],lines:['물은 많은 열을 받아도 온도가 덜 올라요.','엔진의 열을 많이 실어 라디에이터에서 버려요.'],draw:function(c,W,H,t){
-      rr(c,100,200,300,240,20,'#4a4a4f');for(var k=0;k<3;k++){rr(c,130+k*90,230,60,120,10,tColor(110+10*Math.sin(t*8+k),20,130));}label(c,'엔진',250,470,'#d1d1d6',26);
-      rr(c,700,180,240,280,14,'#555a60');for(var f2=0;f2<12;f2++){c.fillStyle='#777c82';c.fillRect(715,195+f2*22,210,8)}label(c,'라디에이터',820,490,'#d1d1d6',26);
-      c.strokeStyle='#2f6fae';c.lineWidth=26;c.lineJoin='round';c.beginPath();c.moveTo(400,240);c.lineTo(700,240);c.moveTo(700,400);c.lineTo(400,400);c.stroke();
-      for(var i=0;i<24;i++){var ph=(t*.12+i/24)%1,x,y,T;if(ph<.5){x=400+ph*2*300;y=240;T=90}else{x=700-(ph-.5)*2*300;y=400;T=50}dot(c,x,y,8,tCol2(T,40,95))}
-      for(var a=0;a<6;a++){var ph2=(t*1.2+a/6)%1;c.globalAlpha=1-ph2;arrow(c,960,210+a*40,960+ph2*80,210+a*40,'#9fb4c8',3)}c.globalAlpha=1;label(c,'뜨거운 냉각수',550,215,'#FF6A3D',22);label(c,'식은 냉각수',550,440,'#64D2FF',22)}}],'sc-use6');
+      if(ENG_IMG.complete&&ENG_IMG.naturalWidth){var eh=244,ew=eh*ENG_IMG.naturalWidth/ENG_IMG.naturalHeight;c.drawImage(ENG_IMG,250-ew/2,196,ew,eh)}else{rr(c,100,200,300,240,20,'#4a4a4f')}
+      label(c,'엔진',250,474,'#d1d1d6',26);
+      if(RAD_IMG.complete&&RAD_IMG.naturalWidth){var rh=168,rw=rh*RAD_IMG.naturalWidth/RAD_IMG.naturalHeight;c.drawImage(RAD_IMG,820-rw/2,246,rw,rh)}else{rr(c,700,180,240,280,14,'#555a60')}
+      label(c,'라디에이터',820,458,'#d1d1d6',26);
+      c.strokeStyle='#2f6fae';c.lineWidth=26;c.lineJoin='round';c.beginPath();c.moveTo(400,254);c.lineTo(716,254);c.moveTo(716,392);c.lineTo(400,418);c.stroke();
+      for(var i=0;i<24;i++){var ph=(t*.12+i/24)%1,x,y,T;if(ph<.5){x=400+ph*2*316;y=254;T=90}else{x=716-(ph-.5)*2*316;y=392+16*((ph-.5)*2);T=50}dot(c,x,y,8,tCol2(T,40,95))}
+      for(var a=0;a<6;a++){var ph2=(t*1.2+a/6)%1;c.globalAlpha=1-ph2;arrow(c,968,250+a*40,968+ph2*70,250+a*40,'#9fb4c8',3)}c.globalAlpha=1;
+      label(c,'뜨거운 냉각수',560,226,'#FF6A3D',22);label(c,'식은 냉각수',560,462,'#64D2FF',22)}}],'sc-use6');
 })()}catch(e){console.warn(e)}
 
 /* ---------- 표지: 한여름 해변 (해·물결·반짝임) · 온도는 보여 주지 않음 ---------- */

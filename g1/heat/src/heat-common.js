@@ -210,6 +210,8 @@ function canvasPicks(pick,panels,D,scId){var W=1080,H=760,cv=document.createElem
 function cvPt(cv,e,W,H){var r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return {x:(p.clientX-r.left)*W/r.width,y:(p.clientY-r.top)*H/r.height}}
 function skin(c,x,y,w,h){var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#f2c194');g.addColorStop(1,'#cf8f5c');return g}
 /* 실제 비율의 손 (손바닥이 오른쪽을 향함) */
+/* 냄비 옆 옆모습 손 일러스트 PNG (손바닥을 냄비 쪽으로 향함) */
+var HSIMG=new Image();HSIMG.src='../../assets/img/hand-side.png';
 function hand(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);var g=skin(c,-60,-90,120,180);
   rr(c,-260,-34,200,68,24,'#3a5ea8');rr(c,-80,-30,30,60,10,'#2e4c8a');
   c.fillStyle=g;c.beginPath();c.roundRect(-55,-52,78,104,26);c.fill();
@@ -247,4 +249,4 @@ function potCut(c,x,y,w,h,t,st,o){o=o||{};var fire=o.fire==null?2:o.fire;
     for(var s=0;s<4;s++){var N=st.rod.slice();for(var k=0;k<10;k++){var Lt=k?st.rod[k-1]:20+30*fire+20,Rt=k<9?st.rod[k+1]:st.rod[k];N[k]+=dt/4*(1.2*(Lt-2*st.rod[k]+Rt)-.02*(st.rod[k]-25))}st.rod=N}
     rr(c,hx,hy,L,h*.11,h*.05,'#8a8f96');for(var k2=0;k2<10;k2++){var a=1+3*(st.rod[k2]-25)/60;dot(c,hx+(k2+.5)*L/10+a*Math.sin(t*14+k2),hy+h*.055+a*Math.cos(t*12+k2),Math.max(2.5,h*.03),tCol2(st.rod[k2],25,90))}}
   if(o.hand){var T=st.b.F.mean(0,19),n=Math.max(1,Math.round((T-25)/12));for(var q=0;q<n;q++)emWave(c,x-wall-4,y+h*(.3+.18*q),x-w*.45,y+h*(.35+.18*q),t,'#FFD60A',Math.max(3,h*.03),Math.max(12,h*.1),.9);
-    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}
+    if(HSIMG.complete&&HSIMG.naturalWidth)c.drawImage(HSIMG,x-w*.47-h*.52*1.138,y+h*.26,h*.52*1.138,h*.52)}}
