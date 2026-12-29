@@ -443,27 +443,17 @@ DRAW.band = function (svg) {
 DRAW.books = function (svg) {
   el('rect', { width: 740, height: 440, fill: grad(svg, 'linearGradient', [[0, '#FFF1F4'], [1, '#FFFFFF']], { x1: 0, y1: 0, x2: 0, y2: 1 }) }, svg);
   el('rect', { x: 0, y: 404, width: 740, height: 36, fill: '#F3E5E8' }, svg);
-  var dyn = el('g', {}, svg), t = 0;
-  // 확대: 책장이 한 장씩 번갈아 끼워진 모습 (고정)
-  el('circle', { cx: 370, cy: 98, r: 76, fill: '#fff', stroke: '#E5DCCD', 'stroke-width': 3 }, svg);
-  for (var j = 0; j < 7; j++) { var yy = 56 + j * 12.5; el('path', { d: 'M304 ' + yy + ' L392 ' + yy, stroke: '#8B5CF6', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg); el('path', { d: 'M348 ' + (yy + 6) + ' L436 ' + (yy + 6), stroke: '#10B981', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg); }
-  txt(svg, 370, 192, '책장을 한 장씩 번갈아 겹침', { s: 16, a: 'middle', c: '#4b5563' });
-  function books(g, by) {
-    el('rect', { x: 300, y: by - 18, width: 26, height: 36, rx: 4, fill: '#7C3AED' }, g);
-    el('rect', { x: 414, y: by - 18, width: 26, height: 36, rx: 4, fill: '#059669' }, g);
-    for (var k = 0; k < 9; k++) { var y = by - 15 + k * 3.4; el('path', { d: 'M322 ' + y + ' L' + (k % 2 ? 412 : 396) + ' ' + y, stroke: k % 2 ? '#C4B5FD' : '#F5F3FF', 'stroke-width': 2.6 }, g); el('path', { d: 'M418 ' + (y + 1.7) + ' L' + (k % 2 ? 344 : 330) + ' ' + (y + 1.7), stroke: k % 2 ? '#A7F3D0' : '#ECFDF5', 'stroke-width': 2.6 }, g); }
-    el('path', { d: 'M344 ' + (by - 20) + ' L344 ' + (by + 20) + ' M396 ' + (by - 20) + ' L396 ' + (by + 20), stroke: '#E5DCCD', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, g);
-  }
+  var dyn = el('g', {}, svg);
   function draw() {
-    var u = .5 - .5 * Math.cos(t * 2.4), lean = -16 - 8 * u, by = 268;
     dyn.innerHTML = '';
-    human(dyn, { x: 196 - 8 * u, ground: 404, s: 33, dir: 1, lean: lean, head: 6, shirt: '#2F6FB0', pants: '#33415C', hair: '#7A3E1D', legs: [{ h: -16, k: -8 }, { h: 26, k: 12 }], arms: [{ to: [306, by + 4], bend: 1 }, { to: [312, by - 2], bend: 1 }] });
-    human(dyn, { x: 544 + 8 * u, ground: 404, s: 33, dir: -1, lean: lean, head: 6, shirt: '#F59E0B', pants: '#334155', hair: '#2B1B12', pony: true, legs: [{ h: -16, k: -8 }, { h: 26, k: 12 }], arms: [{ to: [434, by + 4], bend: -1 }, { to: [428, by - 2], bend: -1 }] });
-    books(dyn, by);
-    [[300, -1], [440, 1]].forEach(function (q) { arrow(dyn, q[0] + q[1] * 12, by - 46, q[0] + q[1] * (40 + 26 * u), by - 46, GRAY, 4); });
-    txt(dyn, 370, by - 40, '양쪽에서 당긴다', { s: 17, a: 'middle', c: '#4b5563' });
+    /* 고퀄 일러스트: 책장을 겹쳐 끼운 두 책을 양쪽에서 당기는 두 학생 */
+    el('image', { href: '../../assets/img/two-books-pull.png', x: 82, y: 44, width: 576, height: 360 }, dyn);
+    /* 확대: 책장이 한 장씩 번갈아 끼워진 모습 (두 학생 머리 사이 빈 곳) */
+    el('circle', { cx: 370, cy: 74, r: 56, fill: '#fff', stroke: '#E5DCCD', 'stroke-width': 3 }, dyn);
+    for (var j = 0; j < 7; j++) { var yy = 40 + j * 11; el('path', { d: 'M326 ' + yy + ' L392 ' + yy, stroke: '#8B5CF6', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, dyn); el('path', { d: 'M350 ' + (yy + 5) + ' L416 ' + (yy + 5), stroke: '#10B981', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, dyn); }
+    txt(dyn, 370, 150, '책장을 한 장씩 번갈아 겹침', { s: 15, a: 'middle', c: '#4b5563' });
   }
-  ANIM.push({ svg: svg, step: function (dt) { t += dt; }, draw: draw, still: draw }); draw();
+  ANIM.push({ svg: svg, step: function () { }, draw: draw, still: draw }); draw();
 };
 /* ===== 7차시 스키 (움직이는 그래픽: 비탈을 내려가며 점점 빨라짐) ===== */
 DRAW.ski = function (svg) {
@@ -524,7 +514,7 @@ DRAW.shoot = function (svg) {
   el('rect', { x: hx + 26, y: hy - 110, width: 10, height: 110, fill: '#fff', stroke: '#9CA3AF', 'stroke-width': 3 }, svg);
   el('path', { d: 'M' + (hx - 22) + ' ' + hy + ' L' + (hx + 26) + ' ' + hy, stroke: '#EF4444', 'stroke-width': 5 }, svg);
   el('path', { d: 'M' + (hx - 20) + ' ' + hy + ' L' + (hx - 12) + ' ' + (hy + 34) + ' M' + (hx + 24) + ' ' + hy + ' L' + (hx + 14) + ' ' + (hy + 34) + ' M' + (hx + 2) + ' ' + hy + ' L' + (hx + 1) + ' ' + (hy + 36), stroke: '#CBD5E1', 'stroke-width': 2 }, svg);
-  var hs = 18.5, Jp = human(svg, { x: gx, ground: gy, s: hs, dir: 1, lean: -4, head: -16, shirt: '#2563EB', pants: '#1E3A8A', shoe: '#F3F4F6', legs: [{ h: 6, k: 0 }, { h: -6, k: -2 }], arms: [{ to: [gx + 20, gy - 178], bend: 1 }, { to: [gx + 12, gy - 182], bend: 1 }] });
+  /* 고퀄 일러스트: 공을 던지려 두 팔을 위로 뻗은 학생 */ el('image', { href: '../../assets/img/basketball-shoot.png', x: gx - 40, y: gy - 238, width: 80, height: 238 }, svg);
   var rx = gx + 18, ry = gy - 194;   // 두 손 위에서 떠남 (높이 약 2.4 m)
   var th = 52 * Math.PI / 180, dx = (hx - rx) / S, dy = (ry - hy) / S, v = Math.sqrt(9.8 * dx * dx / (2 * Math.cos(th) * Math.cos(th) * (dx * Math.tan(th) - dy)));
   var trail = el('g', {}, svg), bl = el('g', {}, svg), t = 0, T = dx / (v * Math.cos(th)), hold = 0, last = -1;
@@ -551,15 +541,15 @@ DRAW.fall = function (svg) {
   el('rect', { x: 0, y: 14, width: 480, height: 12, fill: '#5B4636' }, svg); for (var x = 6; x < 480; x += 26) el('rect', { x: x, y: 2, width: 4, height: 12, fill: '#6E5644' }, svg);
   el('rect', { x: 222, y: 24, width: 16, height: 7, rx: 3, fill: '#F5B400' }, svg);
   el('path', { d: 'M230 28 C320 70 330 120 268 104 C232 96 236 84 240 88', fill: 'none', stroke: '#E8402F', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
-  var g = el('g', { transform: 'translate(240 92)' }, svg); jumper(g, 6);
+  el('image', { href: '../../assets/img/bungee.png', x: 205, y: 44, width: 70, height: 90 }, svg);
   [[-30, 0], [0, -8], [30, 0]].forEach(function (q) { el('path', { d: 'M' + (240 + q[0]) + ' ' + (60 + q[1]) + ' l0 -24', stroke: '#8EA4B8', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .7 }, svg); });
   moveDir(svg, 370, 70, 370, 205, '움직이는 방향', 382, 130);
   txt(svg, 24, 206, '아직 줄이 처져 있어요', { c: '#6e6e73', s: 14 });
 };
 DRAW.toss = function (svg) {
   bg(svg, 480, 220, '#fff'); el('rect', { x: 0, y: 200, width: 480, height: 20, fill: '#EDEBF2' }, svg);
-  var s = 17, x = 210, shY = 202 - 6.4 * s;
-  humanFront(svg, { x: x, ground: 202, s: s, shirt: '#D93E5B', pants: '#334155', stance: .1, arms: [{ to: [x - .5 * s, shY - 2.35 * s], bend: -1, fist: false }, { to: [x + .5 * s, shY - 2.35 * s], bend: 1, fist: false }] });
+  var x = 210;
+  /* 고퀄 일러스트: 공을 위로 던진 학생 */ el('image', { href: '../../assets/img/throw-up.png', x: x - 30, y: 52, width: 60, height: 154 }, svg);
   ball(svg, x, 22, 12, 'base');
   moveDir(svg, 290, 150, 290, 22, '곧게 위로', 302, 110);
 };

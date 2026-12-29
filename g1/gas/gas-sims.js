@@ -235,7 +235,7 @@ function simBubble(it, el, prev) {
     const s = ['<rect x="0" y="' + top + '" width="600" height="' + (bot - top + 20) + '" fill="#4fa3d9"/><rect x="0" y="0" width="600" height="' + top + '" fill="#e8f4fb"/>'];
     for (let m = 0; m <= 30; m += 10) { const yy = top + (bot - top) * m / 30; s.push('<line x1="0" y1="' + yy + '" x2="40" y2="' + yy + '" stroke="#fff" stroke-width="3"/>' + text(48, yy + (m ? 6 : -8), m + ' m', m ? '#fff' : '#1d1d1f', 16, 'start')); }
     const sy = top + (bot - top) * st.d / 30;
-    s.push('<ellipse cx="480" cy="' + sy + '" rx="44" ry="20" fill="#1d1d1f"/><circle cx="436" cy="' + (sy - 6) + '" r="15" fill="#F2C49B"/><rect x="422" y="' + (sy - 16) + '" width="26" height="10" rx="3" fill="#64D2FF"/><path d="M505 ' + (sy - 6) + ' l30 -10 v20z" fill="#64D2FF"/>');
+    s.push('<image href="../../assets/img/diver.png" x="385" y="' + (sy - 34) + '" width="196" height="68"/>');
     s.push('<rect x="395" y="' + (sy - 36) + '" width="170" height="72" rx="14" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>');
     const dd = st.d * y, P = 1 + dd / 10, V = (1 + st.d / 10) / P, r = 17 * Math.cbrt(V), by = top + (bot - top) * dd / 30;
     s.push('<circle cx="340" cy="' + by + '" r="' + r + '" fill="rgba(255,255,255,.4)" stroke="#fff" stroke-width="3"/>');
