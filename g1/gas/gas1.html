@@ -944,21 +944,54 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
 })();
 
 /* 1. 빨대 꽂기 : 빨대를 아래로 눌러 본다 (누르는 힘은 같게) */
-(function(){var e='sharp',d=0,py=0,sv=$('#strawSvg'),g=null;
+(function(){var e='sharp',d=0,py=0,sv=$('#strawSvg'),g=null,SURF=312;/* SURF = yogurt-bottle.png 은박 뚜껑 윗면의 중심 높이(실제 뚜껑 표면) */
   function ans(){return $('#sc-straw').classList.contains('show-ans')}
   $$('#strawSeg [data-e]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.e;d=0;py=0;$$('#strawSeg [data-e]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
   $('#strawReset').addEventListener('click',function(){d=0;py=0});
   dragSvg(sv,{down:function(p){if(Math.abs(p.x-410)<70&&p.y<300){g=p.y-py;return true}return false},move:function(p){py=cl(p.y-g,0,190)},up:function(){}});
-  animScene('sc-straw',function(){var sx=410,lid=296,tip=e==='sharp'?Math.min(200+py,lid+70):Math.min(200+py,lid+6);d=tip-200;var s='';
+  /* 손(hand-straw.png 460×273) : 엄지가 앞·검지·중지가 뒤에서 세로 빨대를 옆에서 집은 모습.
+     빨대 중심 = 그림 x 46, k=.48 → 빨대(x=sx)에 딱 맞춰 정렬. 엄지는 빨대 앞(클립으로 다시 그림), 검지·중지는 빨대 뒤. 소매는 화면 오른쪽 밖으로 이어지게 같은 띠 색으로 잇는다 */
+  function handStraw(sx,top){var k=.48,hx=sx-46*k,hy=top+12,W=460*k,H=273*k,xl=456,xr=(820-hx)/k,
+    /* 소매 오른쪽 끝(clean x=459) 경계선 [y, 기울기] 와 띠 색 : 그림의 소매를 화면 오른쪽 밖까지 그대로 잇는다 */
+    L=[[108.3,.107],[111.3,.107],[122.4,.143],[226.5,.179],[269.6,.214],[272.1,.214]],C=['#2F5073','#89B9DD','#71A2CB','#5F8BB2','#345476'],s='';
+    function Y(i,cx){return hy+(L[i][0]+L[i][1]*(cx-459))*k}
+    s+='<image href="../../assets/img/hand-straw.png" x="'+hx.toFixed(2)+'" y="'+hy.toFixed(2)+'" width="'+W.toFixed(2)+'" height="'+H.toFixed(2)+'"/>';
+    for(var i=0;i<5;i++)s+='<polygon points="'+(hx+xl*k).toFixed(1)+','+Y(i,xl).toFixed(1)+' '+(hx+xr*k).toFixed(1)+','+Y(i,xr).toFixed(1)+' '+(hx+xr*k).toFixed(1)+','+Y(i+1,xr).toFixed(1)+' '+(hx+xl*k).toFixed(1)+','+Y(i+1,xl).toFixed(1)+'" fill="'+C[i]+'"/>';
+    s+='<clipPath id="strawThumb"><rect x="'+(hx+16*k).toFixed(1)+'" y="'+(hy+112*k).toFixed(1)+'" width="'+(62*k).toFixed(1)+'" height="'+(88*k).toFixed(1)+'"/></clipPath>';
+    s+='<image href="../../assets/img/hand-straw.png" x="'+hx.toFixed(2)+'" y="'+hy.toFixed(2)+'" width="'+W.toFixed(2)+'" height="'+H.toFixed(2)+'" clip-path="url(#strawThumb)"/>';
+    return s}
+  animScene('sc-straw',function(ms){var t=ms/1000,sx=410,want=200+py,tip=0,press=0,pen=0,s='<defs><clipPath id="strawClip"><rect x="0" y="0" width="820" height="'+(SURF+1)+'"/></clipPath></defs>';
     s+='<image href="../../assets/img/yogurt-bottle.png" x="343" y="296" width="134" height="270"/>';
-    if(e==='flat'&&tip>=lid)s+='<path d="M'+(sx-60)+' 296 Q'+sx+' '+(300+(tip-lid)*6)+' '+(sx+60)+' 296" fill="#e5e5ea" stroke="#c7c7cc" stroke-width="3"/>';
-    else if(e==='sharp'&&tip>lid+6)s+='<path d="M'+(sx-14)+' 300 L'+(sx+14)+' 300" stroke="#c7c7cc" stroke-width="4"/><rect x="300" y="290" width="'+(sx-14-300)+'" height="16" fill="#e5e5ea"/><rect x="'+(sx+14)+'" y="290" width="'+(520-sx-14)+'" height="16" fill="#e5e5ea"/>';
-    else s+='<rect x="300" y="290" width="220" height="16" fill="#e5e5ea"/>';
-    s+='<rect x="'+(sx-12)+'" y="'+(tip-170)+'" width="24" height="'+(e==='sharp'?144:170)+'" fill="#FF6A3D"/>'+(e==='sharp'?'<polygon points="'+(sx-12)+','+(tip-26)+' '+(sx+12)+','+(tip-26)+' '+(sx+2)+','+tip+' '+(sx-2)+','+tip+'" fill="#FF6A3D"/>':'');
-    s+='<image href="../../assets/img/hand-press.png" x="'+(sx-60)+'" y="'+(tip-170+2-172)+'" width="120" height="172"/>'+TX(40,40,'손으로 빨대를 아래로 눌러 보세요','#6e6e73',22,'start');
-    if(e==='flat'&&tip>=lid)s+=TX(560,380,'포장이 눌리기만 해요','#6e6e73',26,'start');
-    if(e==='sharp'&&tip>=lid+60)s+=TX(560,380,'쏙 들어갔어요!','#1E8E3E',28,'start');
-    if(ans()){s+=AR(sx+70,tip-230,sx+70,tip-170,'#1A66D9',8)+TX(sx+84,tip-196,'누르는 힘 (같다)','#1A66D9',24,'start')+'<rect x="'+(sx-(e==='sharp'?3:12))+'" y="'+(lid+6)+'" width="'+(e==='sharp'?6:24)+'" height="8" fill="#FFD60A"/>'+TX(560,330,e==='sharp'?'닿는 면적 좁음':'닿는 면적 넓음','#9A7400',26,'start')}
+    if(e==='sharp'){
+      tip=Math.min(want,352);d=tip-200;pen=Math.max(0,tip-SURF);
+      if(pen>.5){/* 은박 뚜껑에 뚫린 구멍 : 어두운 타원 + 은박 주름 + 밝은 테두리 */
+        var hp=Math.pow(cl(pen/9,0,1),.6),hrx=15.5*hp,hry=5.3*hp;
+        s+='<ellipse cx="'+sx+'" cy="'+(SURF+.4)+'" rx="'+hrx.toFixed(2)+'" ry="'+hry.toFixed(2)+'" fill="#4b5057"/>';
+        s+='<path d="M'+(sx-hrx*.95).toFixed(1)+' '+(SURF-.6)+' l'+(-8*hp).toFixed(1)+' '+(-3.5*hp).toFixed(1)+' M'+(sx+hrx*.95).toFixed(1)+' '+(SURF-.6)+' l'+(8*hp).toFixed(1)+' '+(-3.5*hp).toFixed(1)+' M'+(sx-hrx*.7).toFixed(1)+' '+(SURF+hry*.75).toFixed(1)+' l'+(-7*hp).toFixed(1)+' '+(2.6*hp).toFixed(1)+' M'+(sx+hrx*.7).toFixed(1)+' '+(SURF+hry*.75).toFixed(1)+' l'+(7*hp).toFixed(1)+' '+(2.6*hp).toFixed(1)+'" stroke="rgba(72,78,88,.55)" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
+        s+='<ellipse cx="'+sx+'" cy="'+(SURF+.4)+'" rx="'+(hrx+1.2).toFixed(2)+'" ry="'+(hry+1).toFixed(2)+'" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/>';}
+      /* 빨대 : 뚜껑 윗면(구멍) 아래로는 클리핑 → 병 앞을 가리지 않고 병 안으로 쏙 사라진다 */
+      s+='<g clip-path="url(#strawClip)"><rect x="'+(sx-12)+'" y="'+(tip-170)+'" width="24" height="144" fill="#FF6A3D"/><polygon points="'+(sx-12)+','+(tip-26)+' '+(sx+12)+','+(tip-26)+' '+(sx+2)+','+tip+' '+(sx-2)+','+tip+'" fill="#FF6A3D"/><rect x="'+(sx-8)+'" y="'+(tip-166)+'" width="4.5" height="134" rx="2.2" fill="#FF9A73" opacity=".75"/></g>';
+      if(pen>.5){var hp2=Math.pow(cl(pen/9,0,1),.6),fx=15.5*hp2,fy=5.3*hp2;
+        s+='<path d="M'+(sx-fx).toFixed(2)+' '+(SURF+.4)+' A '+fx.toFixed(2)+' '+fy.toFixed(2)+' 0 0 0 '+(sx+fx).toFixed(2)+' '+(SURF+.4)+'" fill="none" stroke="#b9bdc3" stroke-width="1.4"/>';}
+      s+=handStraw(sx,tip-170);
+      if(tip>=SURF+36)s+=TX(560,380,'쏙 들어갔어요!','#1E8E3E',28,'start');
+    } else {
+      tip=Math.min(want,SURF);d=tip-200;press=Math.max(0,want-SURF);
+      var dip=press>0?Math.min(press,46)*.06*(1+.45*Math.sin(t*16)):0,by=tip+dip;
+      if(press>0){/* 은박 뚜껑이 눌려 들어갔다 튕기는 자국 : 누른 자리 그림자 + 양옆 주름 */
+        var op=cl(press/24,0,1);
+        s+='<ellipse cx="'+sx+'" cy="'+(SURF+10)+'" rx="'+(24+4*op).toFixed(1)+'" ry="'+(4.6+1.4*op).toFixed(1)+'" fill="rgba(70,76,86,'+(.30*op).toFixed(2)+')"/>';
+        s+='<path d="M'+(sx-15)+' '+(SURF+4)+' q'+(-12*op).toFixed(1)+' '+(2.6*op).toFixed(1)+' '+(-24*op).toFixed(1)+' '+(-1.4*op).toFixed(1)+' M'+(sx+15)+' '+(SURF+4)+' q'+(12*op).toFixed(1)+' '+(2.6*op).toFixed(1)+' '+(24*op).toFixed(1)+' '+(-1.4*op).toFixed(1)+'" fill="none" stroke="rgba(70,76,86,'+(.45*op).toFixed(2)+')" stroke-width="2.2" stroke-linecap="round"/>';
+        s+='<path d="M'+(sx-30)+' '+(SURF+1.6)+' q30 '+(7+dip*.5).toFixed(1)+' 60 0" fill="none" stroke="rgba(255,255,255,'+(.55*op).toFixed(2)+')" stroke-width="1.6" stroke-linecap="round"/>';}
+      /* 빨대(편평한 끝) : 끝 단면이 은박 뚜껑 표면에 닿아 눌리기만 한다 */
+      s+='<path d="M'+(sx-12)+' '+(by-3).toFixed(1)+' V'+(by-170).toFixed(1)+' H'+(sx+12)+' V'+(by-3).toFixed(1)+' Q'+sx+' '+(by+5).toFixed(1)+' '+(sx-12)+' '+(by-3).toFixed(1)+' Z" fill="#FF6A3D"/>';
+      s+='<path d="M'+(sx-12)+' '+(by-3).toFixed(1)+' Q'+sx+' '+(by+5).toFixed(1)+' '+(sx+12)+' '+(by-3).toFixed(1)+'" fill="none" stroke="#D9532A" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>';
+      s+='<rect x="'+(sx-8)+'" y="'+(by-166).toFixed(1)+'" width="4.5" height="158" rx="2.2" fill="#FF9A73" opacity=".75"/>';
+      s+=handStraw(sx,by-170);
+      if(press>0)s+=TX(560,380,'포장이 눌리기만 해요','#6e6e73',26,'start');
+    }
+    s+=TX(40,40,'손으로 빨대를 아래로 눌러 보세요','#6e6e73',22,'start');
+    if(ans()){s+=AR(sx-64,tip-232,sx-64,tip-178,'#1A66D9',8)+TX(sx-78,tip-204,'누르는 힘 (같다)','#1A66D9',24,'end')+'<rect x="'+(sx-(e==='sharp'?3:12))+'" y="'+(SURF-4)+'" width="'+(e==='sharp'?6:24)+'" height="8" fill="#FFD60A"/>'+TX(500,470,e==='sharp'?'닿는 면적 좁음':'닿는 면적 넓음','#9A7400',26,'start')}
     sv.innerHTML=s},function(){d=0;py=0});
 })();
 
@@ -1014,14 +1047,21 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
   if((el=$('#lfCramp'))){s='<rect width="920" height="540" fill="#EAF6FF"/><rect y="360" width="920" height="180" fill="#bfe3f5"/>';
     s+='<image href="../../assets/img/crampons.png" x="300" y="130" width="320" height="254"/>';
     s+=TX(460,470,'뾰족한 끝 → 면적 좁음 → 압력 큼 → 얼음에 박힘','#1d1d1f',26);el.innerHTML=s}
-  if((el=$('#lfPin'))){/* 압정·송곳 : 침 끝이 코르크 표면선(380) 아래로 파고들게 내리고, 코르크 앞면을 나중에 그려 파고든 부분을 가림 + 꽂힌 자리 홈·그림자 */
-    var k=Math.max(0,Math.sin(t*2)),pd=36+k*16;
-    s='<rect width="920" height="540" fill="#FFF8F0"/>';
-    s+='<g transform="translate(0 '+pd.toFixed(1)+')"><image href="../../assets/img/tack-awl.png" x="365" y="120" width="190" height="274"/></g>';
-    s+='<rect y="380" width="920" height="160" fill="#C9A27A"/><rect y="380" width="920" height="8" fill="#b08a5f"/>';
-    s+='<ellipse cx="406.1" cy="381.5" rx="11" ry="3.6" fill="rgba(74,48,24,.55)"/><ellipse cx="525.3" cy="381.5" rx="11" ry="3.6" fill="rgba(74,48,24,.55)"/>';
-    s+='<path d="M414 381 l9 2.2 M398 381.5 l-8 2.6 M517 381 l-9 2.4 M533 381.5 l8 2.4" stroke="rgba(74,48,24,.45)" stroke-width="1.6" stroke-linecap="round"/>';
-    s+='<ellipse cx="406.1" cy="380" rx="14" ry="4.6" fill="none" stroke="rgba(255,238,214,.45)" stroke-width="1.5"/><ellipse cx="525.3" cy="380" rx="14" ry="4.6" fill="none" stroke="rgba(255,238,214,.45)" stroke-width="1.5"/>';
+  if((el=$('#lfPin'))){/* 압정·송곳 : ① 표면 위 24px에서 뾰족한 끝이 보이게 대기 → ② 부드럽게 내려가 코르크 판을 뚫고 쏙 박힘(표면 위로만 그리도록 클리핑 + 꽂힌 자리 홈·그림자) → ③ 잠깐 유지 → ④ 다시 올라감 */
+    var SURF=380,LIFT=50,P=5.2,tt=t%P,u=0;
+    if(tt<1.35)u=0;else if(tt<2.2)u=sstep(1.35,2.2,tt);else if(tt<3.55)u=1;else if(tt<4.4)u=1-sstep(3.55,4.4,tt);else u=0;
+    var bob=Math.sin(t*2.4)*1.6*(1-u),tyT=(u*LIFT+bob).toFixed(2),tyA=(-37.5+u*LIFT+bob).toFixed(2);
+    /* 침 끝 : 대기 때 압정 356.1·송곳 356.2(표면 위 24px), 내려가면 406.1(표면 아래 26px) */
+    var tipT=356.1+u*LIFT+bob,pen=Math.max(0,tipT-SURF),hp=cl(pen/8,0,1),hrx=6+10*hp,hry=hrx*.36;
+    s='<rect width="920" height="540" fill="#FFF8F0"/><rect y="380" width="920" height="160" fill="#C9A27A"/><rect y="380" width="920" height="8" fill="#b08a5f"/>';
+    s+='<defs><clipPath id="pinTop"><rect x="0" y="0" width="920" height="380"/></clipPath><clipPath id="pinL"><rect x="360" y="110" width="98" height="290"/></clipPath><clipPath id="pinR"><rect x="465" y="110" width="96" height="290"/></clipPath></defs>';
+    if(pen<=0){var sa=(.18*(1-u)).toFixed(2);/* 대기 중인 침 아래 코르크 윗면에 옅은 그림자 */
+      s+='<ellipse cx="405.65" cy="383.5" rx="14" ry="3.2" fill="rgba(74,48,24,'+sa+')"/><ellipse cx="524.4" cy="383.5" rx="14" ry="3.2" fill="rgba(74,48,24,'+sa+')"/>';}
+    else{[405.65,524.4].forEach(function(cx){
+      s+='<ellipse cx="'+cx+'" cy="381.5" rx="'+hrx.toFixed(1)+'" ry="'+hry.toFixed(1)+'" fill="rgba(74,48,24,.62)"/>';
+      s+='<path d="M'+(cx-hrx*.95).toFixed(1)+' 381.5 l'+(-8*hp).toFixed(1)+' '+(2.4*hp).toFixed(1)+' M'+(cx+hrx*.95).toFixed(1)+' 381.5 l'+(8*hp).toFixed(1)+' '+(2.4*hp).toFixed(1)+' M'+(cx+hrx*.45).toFixed(1)+' 383.2 l'+(4*hp).toFixed(1)+' '+(3*hp).toFixed(1)+' M'+(cx-hrx*.45).toFixed(1)+' 383.2 l'+(-4*hp).toFixed(1)+' '+(3*hp).toFixed(1)+'" stroke="rgba(74,48,24,.5)" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
+      s+='<ellipse cx="'+cx+'" cy="380" rx="'+(hrx+3).toFixed(1)+'" ry="'+(hry+1.2).toFixed(1)+'" fill="none" stroke="rgba(255,238,214,.45)" stroke-width="1.5"/>';});}
+    s+='<g clip-path="url(#pinTop)"><g transform="translate(0 '+tyT+')"><image href="../../assets/img/tack-awl.png" x="365" y="120" width="190" height="274" clip-path="url(#pinL)"/></g><g transform="translate(0 '+tyA+')"><image href="../../assets/img/tack-awl.png" x="365" y="120" width="190" height="274" clip-path="url(#pinR)"/></g></g>';
     s+=TX(640,220,'넓은 머리 : 손이 덜 아픔','#1d1d1f',24,'start')+TX(640,350,'뾰족한 끝 : 잘 꽂힘','#1d1d1f',24,'start');el.innerHTML=s}
 });
 
