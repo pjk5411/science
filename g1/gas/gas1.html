@@ -968,7 +968,7 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
     s+='<clipPath id="hsThumbIn"><rect x="'+(hx+4*k).toFixed(2)+'" y="'+(hy+112*k).toFixed(2)+'" width="'+(84*k).toFixed(2)+'" height="'+(98*k).toFixed(2)+'"/></clipPath>';
     s+='<image href="../../assets/img/hand-straw.png" x="'+hx.toFixed(2)+'" y="'+hy.toFixed(2)+'" width="'+W.toFixed(2)+'" height="'+H.toFixed(2)+'" clip-path="url(#hsThumbIn)"/>';
     return s}
-  animScene('sc-straw',function(ms){var t=ms/1000,sx=410,want=200+py,tip=0,press=0,pen=0,s='<defs><clipPath id="strawClip"><rect x="0" y="0" width="820" height="'+(SURF+1)+'"/></clipPath></defs>';
+  animScene('sc-straw',function(ms){var t=ms/1000,sx=410,want=200+py,tip=0,press=0,pen=0,s='<defs><clipPath id="strawClip"><rect x="0" y="0" width="820" height="'+(SURF+1)+'"/></clipPath><linearGradient id="strawHole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9E2F0C"/><stop offset=".55" stop-color="#D2451A"/><stop offset="1" stop-color="#FF8A5C"/></linearGradient></defs>';
     s+='<image href="../../assets/img/yogurt-bottle.png" x="343" y="296" width="134" height="270"/>';
     if(e==='sharp'){
       tip=Math.min(want,352);d=tip-200;pen=Math.max(0,tip-SURF);
@@ -979,7 +979,16 @@ animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
         s+='<ellipse cx="'+sx+'" cy="'+(SURF+.4)+'" rx="'+(hrx+1.2).toFixed(2)+'" ry="'+(hry+1).toFixed(2)+'" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/>';}
       s+=handBack(sx,tip-170);/* ① 손 뒤쪽(검지·중지) — 빨대보다 먼저 */
       /* 빨대 : 뚜껑 윗면(구멍) 아래로는 클리핑 → 병 앞을 가리지 않고 병 안으로 쏙 사라진다 */
-      s+='<g clip-path="url(#strawClip)"><rect x="'+(sx-12)+'" y="'+(tip-170)+'" width="24" height="144" fill="#FF6A3D"/><polygon points="'+(sx-12)+','+(tip-26)+' '+(sx+12)+','+(tip-26)+' '+(sx+2)+','+tip+' '+(sx-2)+','+tip+'" fill="#FF6A3D"/><rect x="'+(sx-8)+'" y="'+(tip-166)+'" width="4.5" height="134" rx="2.2" fill="#FF9A73" opacity=".75"/></g>';
+      /* 빨대 끝 = 진짜 사선(대각선) 컷팅 : 왼쪽 벽(BX)이 길게 내려와 뾰족한 끝점이 되고 · 오른쪽 벽(BW)은 BV만큼 위에서 끝난다.
+         단면 = 비스듬히 잘린 타원(회전 ANG) — 밝은 주황 립 링 + 어두운 주황→붉은 속 빈 구멍(strawHole 그라데이션) + 얇은 밝은 테두리 */
+      var BX=sx-12,BW=sx+12,TP=tip-170,BV=28,MY=tip-BV/2,ANG=-49.4,AX=18.4,AY=5.2,ROT='rotate('+ANG+' '+sx+' '+MY+')';
+      s+='<g clip-path="url(#strawClip)">';
+      s+='<path d="M'+BX+' '+TP+' L'+BX+' '+tip+' A'+AX+' '+AY+' '+ANG+' 0 0 '+BW+' '+(tip-BV)+' L'+BW+' '+TP+' Z" fill="#FF6A3D"/>';
+      s+='<ellipse cx="'+sx+'" cy="'+MY+'" rx="'+AX+'" ry="'+AY+'" transform="'+ROT+'" fill="#FFA07A"/>';
+      s+='<ellipse cx="'+sx+'" cy="'+MY+'" rx="'+(AX-1.9)+'" ry="'+(AY-1.15)+'" transform="'+ROT+'" fill="url(#strawHole)"/>';
+      s+='<ellipse cx="'+sx+'" cy="'+MY+'" rx="'+(AX-1.9)+'" ry="'+(AY-1.15)+'" transform="'+ROT+'" fill="none" stroke="#FFE9DC" stroke-width="1.05" opacity=".92"/>';
+      s+='<rect x="'+(sx-8)+'" y="'+(TP+4)+'" width="4.5" height="144" rx="2.2" fill="#FF9A73" opacity=".75"/>';
+      s+='</g>';
       if(pen>.5){var hp2=Math.pow(cl(pen/9,0,1),.6),fx=15.5*hp2,fy=5.3*hp2;
         s+='<path d="M'+(sx-fx).toFixed(2)+' '+(SURF+.4)+' A '+fx.toFixed(2)+' '+fy.toFixed(2)+' 0 0 0 '+(sx+fx).toFixed(2)+' '+(SURF+.4)+'" fill="none" stroke="#b9bdc3" stroke-width="1.4"/>';}
       s+=handFront(sx,tip-170);/* ③ 엄지 — 빨대 앞 */
