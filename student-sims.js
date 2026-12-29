@@ -26,21 +26,54 @@ function seg(name, opts, cur) {
 }
 const R = '#d93025', B = '#1a73e8', G = '#1e8e3e';
 
+/* 힘 1~7차시 · 교사용 화면과 같은 어두운 그림판 · 값은 조작한 뒤에 나옵니다 */
+const FR = '#FF5A4E', FB = '#4DA3FF', FG2 = '#34C759', FW = '#F5F5F7', FM = '#A1A1A6';
+const HAND = new URL('./assets/img/hand-pull.png', import.meta.url).href;
+function stage(h, extra) {
+  return '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 ' + h + '" style="display:block;width:100%;height:auto;border-radius:14px;background:#1c1c1e;' + (extra || '') + '"></svg></div>';
+}
+function wood(id) {
+  return '<defs><linearGradient id="' + id + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F3D2A0"/><stop offset="1" stop-color="#D99F5C"/></linearGradient></defs>';
+}
+function coilPath(x, y1, y2, w, n) {
+  let p = 'M' + x + ' ' + y1;
+  for (let i = 0; i < n; i++) p += ' L' + (x + (i % 2 ? w : -w)) + ' ' + (y1 + (i + .5) * (y2 - y1) / n);
+  return p + ' L' + x + ' ' + y2;
+}
+
 /* 1차시 · 힘을 화살표로 */
 function simArrow(it, el, prev) {
   const st = prev ? { ...prev } : { mag: 3, dir: 90 };
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
-    slider('sM', '힘의 크기', 1, 10, 1) + slider('sD', '힘의 방향', 0, 345, 15) + '<p class="mute small">모눈 1칸 = 1 N · 화살표 시작점 = 작용점</p>';
+  el.innerHTML = mission(it) + stage(440, 'touch-action:none;cursor:pointer') +
+    slider('sM', '힘의 크기', 1, 10, 1) + slider('sD', '힘의 방향', 0, 345, 15) + '<p class="mute small">모눈 1칸 = 1 N · 화살표 시작점 = 작용점 · 화살표 끝을 끌어도 돼요</p>';
   const sv = el.querySelector('#sv'), sM = el.querySelector('#sM'), sD = el.querySelector('#sD');
   sM.value = st.mag; sD.value = st.dir;
   const dirName = (d) => ({ 0: '오른쪽', 90: '위쪽', 180: '왼쪽', 270: '아래쪽' }[d] || d + '°');
+  const CX = 300, CY = 220, U = 20;
   function draw() {
     st.mag = +sM.value; st.dir = +sD.value;
-    const cx = 300, cy = 220, L = st.mag * 26, r = st.dir * Math.PI / 180;
-    sv.innerHTML = grid(600, 440, 26, 300, 220) + '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="#fff" stroke="#c4391b" stroke-width="3"/>' +
-      arrow(cx, cy, cx + L * Math.cos(r), cy - L * Math.sin(r), R) + '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="' + G + '"/>';
+    const L = st.mag * U, r = st.dir * Math.PI / 180, x2 = CX + L * Math.cos(r), y2 = CY - L * Math.sin(r);
+    let g = '';
+    for (let x = CX % U; x <= 600; x += U) g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="440" stroke="#fff" stroke-opacity=".08"/>';
+    for (let y = CY % U; y <= 440; y += U) g += '<line x1="0" y1="' + y + '" x2="600" y2="' + y + '" stroke="#fff" stroke-opacity=".08"/>';
+    g += '<circle cx="' + CX + '" cy="' + CY + '" r="40" fill="#fff"/><path d="M' + (CX - 26) + ' ' + (CY - 27) + ' q22 27 0 54 M' + (CX + 26) + ' ' + (CY - 27) + ' q-22 27 0 54" stroke="#C4391B" stroke-width="3" fill="none"/>';
+    g += arrow(CX, CY, x2, y2, FR, 8) + '<circle cx="' + CX + '" cy="' + CY + '" r="8" fill="' + FG2 + '"/>';
+    g += text(CX, st.dir > 225 && st.dir < 315 ? CY - 52 : CY + 66, '작용점', FG2, 22);
+    g += text(Math.max(34, Math.min(566, x2 + 36 * Math.cos(r))), Math.max(28, Math.min(428, y2 - 30 * Math.sin(r) + 9)), st.mag + ' N', FR, 28);
+    sv.innerHTML = g;
     el.querySelector('#sMO').textContent = st.mag + ' N'; el.querySelector('#sDO').textContent = dirName(st.dir);
   }
+  let down = false;
+  function drag(e) {
+    const b = sv.getBoundingClientRect(), x = (e.clientX - b.left) * 600 / b.width - CX, y = CY - (e.clientY - b.top) * 440 / b.height;
+    if (Math.hypot(x, y) < 12) return;
+    sM.value = Math.max(1, Math.min(10, Math.round(Math.hypot(x, y) / U)));
+    sD.value = (Math.round(Math.atan2(y, x) * 180 / Math.PI / 15) * 15 + 360) % 360;
+    draw();
+  }
+  sv.addEventListener('pointerdown', (e) => { down = true; try { sv.setPointerCapture(e.pointerId); } catch (x) {} drag(e); });
+  sv.addEventListener('pointermove', (e) => { if (down) drag(e); });
+  sv.addEventListener('pointerup', () => { down = false; }); sv.addEventListener('pointercancel', () => { down = false; });
   sM.oninput = draw; sD.oninput = draw; draw();
   return () => ({ mag: st.mag, dir: st.dir });
 }
@@ -48,102 +81,159 @@ function simArrow(it, el, prev) {
 /* 2차시 · 두 힘의 알짜힘과 평형 */
 function simNet(it, el, prev) {
   const f1 = it.target.f1, st = { f2: prev ? prev.f2 : 3 };
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 300"></svg></div>' +
+  let seen = !!prev;
+  el.innerHTML = mission(it) + stage(360) +
     '<div class="ro" style="margin-top:12px"><span style="color:' + R + '">힘 ① (고정)</span><span>' + Math.abs(f1) + ' N ' + (f1 > 0 ? '오른쪽' : '왼쪽') + '</span></div>' +
     slider('s2', '<span style="color:' + B + '">힘 ②</span>', -10, 10, 1) + '<div class="card" style="padding:12px 16px;margin-top:4px;background:#f5f5f7"><b id="res"></b></div>' +
     '<p class="mute small" style="margin-top:8px">오른쪽 +, 왼쪽 −</p>';
   const sv = el.querySelector('#sv'), s2 = el.querySelector('#s2'); s2.value = st.f2;
   const dir = (v) => (v > 0 ? '오른쪽' : v < 0 ? '왼쪽' : '');
+  function force(v, y, c) {
+    if (!v) return '';
+    const x = v > 0 ? 356 : 244;
+    return arrow(x, y, x + v * 18, y, c, 8) + text(x + v * 18 + (v > 0 ? 8 : -8), y + 8, Math.abs(v) + ' N', c, 24, v > 0 ? 'start' : 'end');
+  }
   function draw() {
     st.f2 = +s2.value;
-    const net = f1 + st.f2, cx = 300, cy = 170, k = 22;
-    let g = '<rect x="20" y="230" width="560" height="10" fill="#c7c7cc"/><rect x="' + (cx - 50) + '" y="130" width="100" height="100" rx="8" fill="#E8B878"/>';
-    g += arrow(f1 > 0 ? cx + 50 : cx - 50, cy - 15, (f1 > 0 ? cx + 50 : cx - 50) + f1 * k, cy - 15, R);
-    if (st.f2) g += arrow(st.f2 > 0 ? cx + 50 : cx - 50, cy + 25, (st.f2 > 0 ? cx + 50 : cx - 50) + st.f2 * k, cy + 25, B);
-    if (net) g += arrow(cx, 70, cx + net * k, 70, '#8e44ad', 8) + text(cx + net * k + (net > 0 ? 30 : -30), 78, Math.abs(net) + ' N', '#8e44ad', 22);
-    else g += text(cx, 80, '알짜힘 0 · 힘의 평형', G, 26);
+    const net = f1 + st.f2;
+    let g = wood('wdn') + text(24, 40, '힘 ①', FR, 24, 'start') + text(104, 40, '힘 ②', FB, 24, 'start') + text(184, 40, '알짜힘', FG2, 24, 'start') +
+      '<rect x="0" y="220" width="600" height="14" fill="#48484A"/>' +
+      '<rect x="244" y="108" width="112" height="112" rx="10" fill="url(#wdn)" stroke="#8a5a26" stroke-width="3"/>' + text(300, 173, '상자', '#6a3f10', 26);
+    g += force(f1, 142, FR) + force(st.f2, 186, FB);
+    if (!seen) g += text(300, 306, '힘 ②를 움직여 보세요', FM, 26);
+    else if (net) g += arrow(300, 290, 300 + net * 17, 290, FG2, 11) + text(300 + net * 8.5, 334, '알짜힘 ' + Math.abs(net) + ' N', FG2, 26);
+    else g += text(300, 306, '알짜힘 0 N · 힘의 평형', FG2, 30);
     sv.innerHTML = g;
     el.querySelector('#s2O').textContent = st.f2 ? Math.abs(st.f2) + ' N ' + dir(st.f2) : '0 N';
-    el.querySelector('#res').textContent = net ? '알짜힘 = ' + Math.abs(net) + ' N, ' + dir(net) + ' → 상자가 ' + dir(net) + '으로 움직여요' : '알짜힘 = 0 N → 힘의 평형, 상자는 그대로';
+    el.querySelector('#res').textContent = !seen ? '힘 ②를 바꾸면 알짜힘이 나타나요' : net ? '알짜힘 = ' + Math.abs(net) + ' N, ' + dir(net) + ' → 상자가 ' + dir(net) + '으로 움직여요' : '알짜힘 = 0 N → 힘의 평형, 상자는 그대로';
   }
-  s2.oninput = draw; draw();
+  s2.oninput = () => { seen = true; draw(); }; draw();
   return () => ({ f2: st.f2 });
 }
 
 /* 3차시 · 지구와 달에서의 무게 */
 function simMoon(it, el, prev) {
   const st = { mass: prev ? prev.mass : 3 };
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 360"></svg></div>' +
+  let seen = !!prev;
+  el.innerHTML = mission(it) + stage(440) +
     slider('sm', '질량', 1, 60, 1) + '<div class="ro"><span>지구에서 무게</span><span id="wE" style="color:' + B + '"></span></div><div class="ro" style="margin-top:6px"><span>달에서 무게</span><span id="wM" style="color:#6e6e73"></span></div>';
   const sv = el.querySelector('#sv'), sm = el.querySelector('#sm'); sm.value = st.mass;
-  function scale(x, label, w, c) {
-    const L = 30 + Math.min(220, w * 2.2);
-    return text(x, 30, label, c, 24) + '<rect x="' + (x - 20) + '" y="44" width="40" height="16" rx="4" fill="#8e8e93"/>' +
-      '<path d="M' + x + ' 60 ' + Array.from({ length: 10 }, (_, i) => 'L' + (x + (i % 2 ? 14 : -14)) + ' ' + (60 + (i + 1) * L / 10)).join(' ') + '" fill="none" stroke="#5f6368" stroke-width="4"/>' +
-      '<rect x="' + (x - 34) + '" y="' + (60 + L) + '" width="68" height="50" rx="8" fill="#E8B878"/>' + text(x, 60 + L + 33, st.mass + ' kg', '#6a3f10', 18);
+  const EARTH = new URL('./assets/img/earth-globe.png', import.meta.url).href, MOON = new URL('./assets/img/moon-surface.png', import.meta.url).href;
+  function scale(x, label, img, w, c) {
+    const ext = seen ? Math.min(160, 6 + w * .27) : 0, end = 164 + ext;
+    let g = '<line x1="' + x + '" y1="10" x2="' + x + '" y2="30" stroke="' + FW + '" stroke-width="5"/>' +
+      '<rect x="' + (x - 30) + '" y="30" width="60" height="70" rx="10" fill="#C7C7CC"/><rect x="' + (x - 18) + '" y="42" width="36" height="46" rx="6" fill="#fff"/>';
+    for (let i = 0; i < 6; i++) g += '<line x1="' + (x - 12) + '" y1="' + (48 + i * 7) + '" x2="' + (x + (i % 5 ? 2 : 10)) + '" y2="' + (48 + i * 7) + '" stroke="#555" stroke-width="2"/>';
+    g += '<path d="' + coilPath(x, 100, end, 16, 10) + '" fill="none" stroke="#9a9aa0" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M' + x + ' ' + end + ' v8 a7 7 0 1 1 -7 7" fill="none" stroke="#C7C7CC" stroke-width="4"/>';
+    if (seen) g += '<rect x="' + (x - 46) + '" y="' + (end + 20) + '" width="92" height="56" rx="8" fill="#6E7B88"/>' + text(x, end + 56, st.mass + ' kg', '#fff', 24) +
+      text(x + 44, 72, (label === '달' ? '약 ' : '') + w.toFixed(1) + ' N', c, 30, 'start');
+    const clip = label === '달' ? 'cm' : 'ce';
+    g += '<clipPath id="' + clip + '"><circle cx="' + (x - 26) + '" cy="414" r="18"/></clipPath><image href="' + img + '" x="' + (x - 44) + '" y="396" width="36" height="36" clip-path="url(#' + clip + ')" preserveAspectRatio="xMidYMid slice"/>';
+    return g + text(x, 423, label, c, 28, 'start');
   }
   function draw() {
     st.mass = +sm.value;
     const wE = st.mass * 9.8, wM = wE / 6;
-    sv.innerHTML = scale(170, '지구', wE, B) + scale(430, '달', wM, '#6e6e73');
+    sv.innerHTML = scale(150, '지구', EARTH, wE, FB) + scale(420, '달', MOON, wM, '#D1D1D6') + (seen ? '' : text(300, 250, '질량을 정해 추를 매달아요', FM, 26));
     el.querySelector('#smO').textContent = st.mass + ' kg';
-    el.querySelector('#wE').textContent = wE.toFixed(1) + ' N';
-    el.querySelector('#wM').textContent = '약 ' + wM.toFixed(1) + ' N';
+    el.querySelector('#wE').textContent = seen ? wE.toFixed(1) + ' N' : '—';
+    el.querySelector('#wM').textContent = seen ? '약 ' + wM.toFixed(1) + ' N' : '—';
   }
-  sm.oninput = draw; draw();
+  sm.oninput = () => { seen = true; draw(); }; draw();
   return () => ({ mass: st.mass });
 }
 
 /* 4차시 · 용수철의 탄성력 */
 function simSpring(it, el, prev) {
-  const st = { f: prev ? prev.f : 1 }, cm = it.target.cmPerN;
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 260"></svg></div>' +
-    slider('sf', '손이 당기는 힘', 0, 10, 1) + '<div class="ro"><span>늘어난 길이</span><span id="len" style="color:' + B + '"></span></div><p class="mute small" style="margin-top:6px">이 용수철은 1 N에 ' + cm + ' cm씩 늘어나요</p>';
+  const st = { f: prev ? prev.f : 0 }, cm = it.target.cmPerN;
+  let seen = !!prev;
+  el.innerHTML = mission(it) + stage(300) +
+    slider('sf', '손이 당기는 힘', 0, 10, 1) + '<div class="ro"><span>늘어난 길이</span><span id="len" style="color:' + B + '"></span></div><p class="mute small" id="rule" style="margin-top:6px"></p>';
   const sv = el.querySelector('#sv'), sf = el.querySelector('#sf'); sf.value = st.f;
   function draw() {
     st.f = +sf.value;
-    const x0 = 40, L0 = 200, px = 14, L = L0 + st.f * cm * px / 2, y = 130;
-    let p = 'M' + x0 + ' ' + y; const n = 16;
-    for (let i = 1; i <= n; i++) p += ' L' + (x0 + 20 + (L - 40) * i / n) + ' ' + (y + (i === n ? 0 : i % 2 ? -22 : 22));
-    p += ' L' + (x0 + L) + ' ' + y;
-    let g = '<rect x="20" y="70" width="20" height="120" fill="#8e8e93"/>' + '<path d="' + p + '" fill="none" stroke="#5f6368" stroke-width="5"/>';
-    for (let c = 0; c <= 20; c += 2) { const x = x0 + L0 + c * px / 2; g += '<line x1="' + x + '" y1="210" x2="' + x + '" y2="' + (c % 4 ? 220 : 228) + '" stroke="#8e8e93" stroke-width="2"/>' + (c % 4 ? '' : text(x, 250, c, '#8e8e93', 16)); }
-    g += '<line x1="' + (x0 + L0) + '" y1="60" x2="' + (x0 + L0) + '" y2="205" stroke="#8e8e93" stroke-dasharray="6 6"/>';
-    g += '<circle cx="' + (x0 + L) + '" cy="' + y + '" r="12" fill="#c4391b"/>';
-    if (st.f) g += arrow(x0 + L + 14, y - 34, x0 + L + 14 + st.f * 12, y - 34, R) + arrow(x0 + L - 14, y + 40, x0 + L - 14 - st.f * 12, y + 40, B);
+    const x0 = 40, L0 = 200, px = 7, end = x0 + L0 + st.f * cm * px, y = 118, n = 20;
+    let p = 'M' + x0 + ' ' + y;
+    for (let i = 0; i < n; i++) p += ' L' + (x0 + (i + .5) * (end - x0) / n) + ' ' + (y + (i % 2 ? 24 : -24));
+    p += ' L' + end + ' ' + y;
+    let g = '<rect x="20" y="62" width="20" height="112" fill="#8e8e93"/>';
+    g += '<line x1="' + (x0 + L0) + '" y1="48" x2="' + (x0 + L0) + '" y2="226" stroke="' + FG2 + '" stroke-width="2.5" stroke-dasharray="8 6"/>' + text(x0 + L0, 34, '원래 위치', FG2, 20);
+    g += '<path d="' + p + '" fill="none" stroke="#C9A227" stroke-width="5" stroke-linejoin="round"/>';
+    g += '<circle cx="' + (end + 9) + '" cy="' + y + '" r="9" fill="none" stroke="#C7C7CC" stroke-width="4"/>';
+    g += '<image href="' + HAND + '" x="' + (end + 14) + '" y="' + (y - 29) + '" width="107" height="60"/>';
+    g += '<rect x="' + (x0 + L0 - 8) + '" y="226" width="' + (20 * px + 16) + '" height="34" rx="4" fill="#F6E7B0"/>';
+    for (let c = 0; c <= 20; c += 2) { const x = x0 + L0 + c * px; g += '<line x1="' + x + '" y1="226" x2="' + x + '" y2="' + (c % 4 ? 234 : 240) + '" stroke="#5a4300" stroke-width="2"/>' + (c % 4 ? '' : text(x, 256, c, '#5a4300', 17)); }
+    g += text(x0 + L0 + 20 * px + 30, 250, 'cm', FM, 20);
+    if (seen && st.f) {
+      const k = 14;
+      g += arrow(end, 66, end + st.f * k, 66, FR, 7) + text(end + st.f * k / 2 + 8, 52, '당기는 힘', FR, 21);
+      g += arrow(end, 178, end - st.f * k, 178, FB, 7) + text(end - st.f * k / 2 - 8, 208, '탄성력', FB, 21);
+    }
+    if (!seen) g += text(300, 290, '당기는 힘을 바꿔 보세요', FM, 22);
     sv.innerHTML = g;
     el.querySelector('#sfO').textContent = st.f + ' N';
-    el.querySelector('#len').textContent = st.f * cm + ' cm' + (st.f ? ' · 탄성력 ' + st.f + ' N (왼쪽)' : '');
+    el.querySelector('#len').textContent = seen ? st.f * cm + ' cm' + (st.f ? ' · 탄성력 ' + st.f + ' N (왼쪽)' : '') : '—';
+    el.querySelector('#rule').textContent = seen ? '이 용수철은 1 N에 ' + cm + ' cm씩 늘어나요' : '';
   }
-  sf.oninput = draw; draw();
+  sf.oninput = () => { seen = true; draw(); }; draw();
   return () => ({ f: st.f });
 }
 
 /* 5차시 · 마찰력의 크기 */
 function simFriction(it, el, prev) {
   const st = prev ? { ...prev } : { surface: '매끈한 면', weight: 1, area: '넓은 면' };
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 220"></svg></div>' +
+  el.innerHTML = mission(it) + stage(240) +
+    '<button class="btn ghost" id="pull" style="margin-top:10px;padding:12px">천천히 당기기</button>' +
     '<p class="small mute" style="margin-top:10px">접촉면</p>' + seg('surface', ['매끈한 면', '거친 면'], st.surface) +
     '<p class="small mute" style="margin-top:10px">무게</p>' + seg('weight', ['도막 1개', '도막 2개'], '도막 ' + st.weight + '개') +
     '<p class="small mute" style="margin-top:10px">바닥에 닿는 면</p>' + seg('area', ['넓은 면', '좁은 면'], st.area) +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7">움직이기 시작한 힘 <b id="res" style="float:right"></b></div>';
   const sv = el.querySelector('#sv');
+  let P = 0, dx = 0, done = false, rf = 0;
   function force() { return Math.round((st.surface === '거친 면' ? 1.2 : 0.6) * st.weight * 10) / 10; }
   function draw() {
-    const rough = st.surface === '거친 면', h = st.area === '넓은 면' ? 50 : 90, w = st.area === '넓은 면' ? 150 : 84, x = 150, y0 = 170, K = 55;
-    let g = '<rect x="10" y="170" width="580" height="14" fill="' + (rough ? '#a1887f' : '#cfd8dc') + '"/>';
-    if (rough) for (let i = 14; i < 590; i += 12) g += '<circle cx="' + i + '" cy="174" r="2.5" fill="#6d4c41"/>';
-    for (let k = 0; k < st.weight; k++) g += '<rect x="' + x + '" y="' + (y0 - h * (k + 1)) + '" width="' + w + '" height="' + h + '" rx="6" fill="#E0A866" stroke="#b07a3a" stroke-width="2"/>';
-    const F = force(); g += arrow(x + w + 6, y0 - h / 2, x + w + 6 + F * K, y0 - h / 2, R) + text(x + w + 16 + F * K, y0 - h / 2 + 8, F + ' N', R, 22, 'start') + text(x + w + 6 + F * K / 2, y0 - h / 2 - 16, '당기는 힘', R, 16);
-    g += arrow(x - 6, y0 - 8, x - 6 - F * K, y0 - 8, B) + text(x - 6 - F * K / 2, y0 + 40, '마찰력', B, 18);
-    sv.innerHTML = g; el.querySelector('#res').textContent = force() + ' N';
+    const rough = st.surface === '거친 면', h = st.area === '넓은 면' ? 42 : 76, w = st.area === '넓은 면' ? 134 : 76;
+    const x = 96 + dx, gy = 180, rx = x + w, mid = gy - h / 2, sx = rx + 34 + P * 6, K = 40;
+    let g = wood('wdf') + '<pattern id="grit" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#7A6248"/><circle cx="3" cy="4" r="2" fill="#4E3D2B"/><circle cx="10" cy="9" r="2.4" fill="#A88A66"/></pattern>';
+    g += '<rect x="0" y="' + gy + '" width="600" height="22" fill="' + (rough ? 'url(#grit)' : '#B9C2CA') + '"/>' + (rough ? '' : '<rect x="0" y="' + gy + '" width="600" height="4" fill="#E6ECF0"/>');
+    for (let k = 0; k < st.weight; k++) g += '<rect x="' + x + '" y="' + (gy - h * (k + 1)) + '" width="' + w + '" height="' + h + '" rx="4" fill="url(#wdf)" stroke="#8a5a26" stroke-width="3"/>';
+    g += '<line x1="' + rx + '" y1="' + mid + '" x2="' + sx + '" y2="' + mid + '" stroke="#d2d2d7" stroke-width="3"/>';
+    g += '<rect x="' + sx + '" y="' + (mid - 18) + '" width="150" height="36" rx="9" fill="#E5E5EA"/>';
+    for (let t = 0; t <= 5; t++) g += '<line x1="' + (sx + 16 + t * 24) + '" y1="' + (mid - 14) + '" x2="' + (sx + 16 + t * 24) + '" y2="' + (mid - 4) + '" stroke="#555" stroke-width="2"/>';
+    g += '<rect x="' + (sx + 16 + P * 48 - 3) + '" y="' + (mid - 16) + '" width="6" height="32" fill="#E5483C"/>';
+    g += '<rect x="' + (sx + 146) + '" y="' + (mid - 14) + '" width="10" height="11" rx="3" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/>';
+    g += '<image href="' + HAND + '" x="' + (sx + 150) + '" y="' + (mid - 23) + '" width="86" height="48"/>';
+    g += text(sx + 75, mid - 27, '저울 ' + P.toFixed(1) + ' N', FW, 21);
+    if (P > 0) {
+      const top = gy - h * st.weight, cx = x + w / 2;
+      g += arrow(cx, top - 16, cx + P * K, top - 16, FR, 7) + text(cx - 8, top - 10, '당기는 힘', FR, 19, 'end');
+      g += arrow(cx, gy - 8, cx - P * K, gy - 8, FB, 7) + text(Math.max(52, cx - P * K / 2), 228, '마찰력' + (done ? ' ' + force() + ' N' : ''), FB, 21);
+    }
+    if (done) g += text(590, 30, '움직이기 시작했어요', '#FFD60A', 22, 'end');
+    else if (!rf) g += text(590, 30, '「천천히 당기기」를 눌러요', FM, 22, 'end');
+    sv.innerHTML = g;
+    el.querySelector('#res').textContent = done ? force() + ' N' : '—';
   }
+  function stop() { cancelAnimationFrame(rf); rf = 0; }
+  function pull() {
+    stop(); P = 0; dx = 0; done = false;
+    let t0 = 0;
+    const loop = (t) => {
+      t0 = t0 || t; const s = (t - t0) / 1000, F = force();
+      if (s < 1.2) P = F * s / 1.2;
+      else { P = F; done = true; dx = Math.min(36, (s - 1.2) * 45); }
+      if (s < 2 && sv.isConnected) { rf = requestAnimationFrame(loop); draw(); } else { rf = 0; draw(); }
+    };
+    rf = requestAnimationFrame(loop); draw();
+  }
+  el.querySelector('#pull').addEventListener('click', pull);
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-g]'); if (!b) return;
     const g = b.dataset.g, o = b.dataset.o;
     if (g === 'weight') st.weight = o === '도막 2개' ? 2 : 1; else st[g] = o;
     el.querySelectorAll('[data-g="' + g + '"]').forEach((x) => x.classList.toggle('sel', x === b));
-    draw();
+    stop(); P = 0; dx = 0; done = false; draw();
   });
   draw();
   return () => ({ surface: st.surface, weight: st.weight, area: st.area });
@@ -152,25 +242,37 @@ function simFriction(it, el, prev) {
 /* 6차시 · 물속에서 부력 측정 */
 function simBuoy(it, el, prev) {
   const st = { p: prev ? prev.p : 0 }, W = it.target.w, full = it.target.full;
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 380"></svg></div>' +
-    slider('sp', '물에 잠긴 정도', 0, 100, 25) + '<div class="ro"><span>저울 눈금</span><span id="rd" style="color:' + B + '"></span></div><div class="ro" style="margin-top:6px"><span>부력 = ' + W.toFixed(2) + ' − 눈금</span><span id="bf" style="color:' + G + '"></span></div>';
+  let seen = !!prev;
+  el.innerHTML = mission(it) + stage(430) +
+    slider('sp', '물에 잠긴 정도', 0, 100, 25) + '<div class="ro"><span>저울 눈금</span><span id="rd" style="color:' + B + '"></span></div><div class="ro" style="margin-top:6px"><span>부력 = 공기 중 눈금 − 지금 눈금</span><span id="bf" style="color:' + G + '"></span></div>';
   const sv = el.querySelector('#sv'), sp = el.querySelector('#sp'); sp.value = st.p;
   function draw() {
     st.p = +sp.value;
-    const buoy = full * st.p / 100, rd = W - buoy, top = 210 - 0, wy = 200, ch = 90, wtop = wy + ch * (1 - st.p / 100) - ch;
-    let g = '<rect x="380" y="20" width="60" height="36" rx="6" fill="#8e8e93"/>' + text(410, 46, '저울', '#fff', 16);
-    const yObj = 200 - ch + (st.p / 100) * ch;
-    g += '<line x1="410" y1="56" x2="410" y2="' + yObj + '" stroke="#5f6368" stroke-width="3"/>';
-    g += '<rect x="250" y="200" width="320" height="160" rx="10" fill="#e3f2fd" stroke="#90caf9" stroke-width="3"/><rect x="253" y="200" width="314" height="157" fill="#90caf9" fill-opacity=".45"/>';
-    g += '<rect x="370" y="' + yObj + '" width="80" height="' + ch + '" rx="8" fill="#9e9e9e" stroke="#616161" stroke-width="2"/>';
-    if (buoy > 0) g += arrow(330, yObj + ch, 330, yObj + ch - buoy * 160, B) + text(320, yObj + ch - buoy * 160 - 10, '부력', B, 18, 'end');
-    g += text(120, 120, rd.toFixed(2) + ' N', B, 40);
+    const f = st.p / 100, buoy = full * f, rd = W - buoy, cx = 340, SURF = 300 - f * 8, bot = st.p ? SURF + f * 70 : 270, off = bot - 270, top = 200 + off;
+    let g = '<defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#6B6E73"/><stop offset=".4" stop-color="#D5D8DC"/><stop offset="1" stop-color="#5C5F63"/></linearGradient>' +
+      '<linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#A95F12"/><stop offset=".45" stop-color="#E9A23B"/><stop offset="1" stop-color="#8A4E10"/></linearGradient></defs>';
+    g += '<rect x="520" y="0" width="16" height="410" fill="url(#mt)"/><rect x="484" y="404" width="96" height="16" rx="5" fill="#48484A"/>';
+    g += '<rect x="' + (cx - 5) + '" y="' + (10 + off) + '" width="' + (525 - cx) + '" height="10" rx="3" fill="url(#mt)"/><rect x="514" y="' + (4 + off) + '" width="28" height="22" rx="5" fill="#636366"/>';
+    g += '<line x1="' + cx + '" y1="' + (20 + off) + '" x2="' + cx + '" y2="' + (32 + off) + '" stroke="#a1a1a6" stroke-width="5"/>';
+    g += '<rect x="' + (cx - 20) + '" y="' + (32 + off) + '" width="40" height="132" rx="10" fill="#E5E5EA" stroke="#8e8e93"/>';
+    for (let n = 0; n <= 6; n++) { const y = 48 + off + n * 17; g += '<line x1="' + (cx + 4) + '" y1="' + y + '" x2="' + (cx + 17) + '" y2="' + y + '" stroke="#333" stroke-width="2"/>' + text(cx - 6, y + 5, n, '#333', 13); }
+    const py = 48 + off + (seen ? rd : 0) * 17;
+    g += '<path d="' + coilPath(cx + 9, 38 + off, py, 6, 8) + '" fill="none" stroke="#8e8e93" stroke-width="2.5"/>';
+    g += '<polygon points="' + (cx - 1) + ',' + py + ' ' + (cx + 24) + ',' + (py - 6) + ' ' + (cx + 24) + ',' + (py + 6) + '" fill="#E5483C"/>';
+    g += '<line x1="' + cx + '" y1="' + (164 + off) + '" x2="' + cx + '" y2="' + top + '" stroke="#C7C7CC" stroke-width="4"/>';
+    g += '<rect x="' + (cx - 30) + '" y="' + top + '" width="60" height="70" rx="9" fill="url(#br)"/><ellipse cx="' + cx + '" cy="' + top + '" rx="30" ry="6" fill="#F0B85A"/>' + text(cx, top + 44, '추', '#3b2404', 22);
+    g += '<rect x="232" y="' + SURF + '" width="216" height="' + (406 - SURF) + '" fill="#3A9BD9" fill-opacity=".42"/><line x1="232" y1="' + SURF + '" x2="448" y2="' + SURF + '" stroke="#9FDBF7" stroke-width="3"/>';
+    g += '<path d="M228 240 V406 Q228 414 236 414 H444 Q452 414 452 406 V240" fill="none" stroke="#D1E8F5" stroke-width="4" stroke-opacity=".75"/>';
+    if (seen) {
+      g += arrow(cx - 88, py, cx - 28, py, FR, 5) + text(cx - 96, py + 9, rd.toFixed(2) + ' N', FR, 28, 'end') + text(cx - 96, py - 26, '저울 눈금', FM, 20, 'end');
+      if (buoy > 0) g += arrow(cx - 52, bot, cx - 52, bot - 24 - buoy * 80, FB, 7) + text(cx - 66, bot - 24 - buoy * 40, '부력', FB, 24, 'end');
+    } else g += text(110, 130, '추를 담가 보세요', FM, 24);
     sv.innerHTML = g;
     el.querySelector('#spO').textContent = st.p === 0 ? '잠기기 전' : st.p === 100 ? '완전히 잠김' : st.p + '%';
-    el.querySelector('#rd').textContent = rd.toFixed(2) + ' N';
-    el.querySelector('#bf').textContent = buoy.toFixed(2) + ' N';
+    el.querySelector('#rd').textContent = seen ? rd.toFixed(2) + ' N' : '—';
+    el.querySelector('#bf').textContent = seen ? buoy.toFixed(2) + ' N' : '—';
   }
-  sp.oninput = draw; draw();
+  sp.oninput = () => { seen = true; draw(); }; draw();
   return () => ({ p: st.p });
 }
 
@@ -178,7 +280,7 @@ function simBuoy(it, el, prev) {
 function simMotion(it, el, prev) {
   const opts = ['힘 없음', '운동 방향과 같은 방향', '운동 방향과 반대 방향', '운동 방향과 수직', '운동 방향과 비스듬히'];
   const st = { dir: prev ? prev.dir : '힘 없음' };
-  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 300"></svg></div>' +
+  el.innerHTML = mission(it) + stage(300) +
     '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + opts.map((o) => '<button class="chip" data-o="' + o + '">' + o + '</button>').join('') + '</div>' +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
   const sv = el.querySelector('#sv');
@@ -194,17 +296,18 @@ function simMotion(it, el, prev) {
     const sp = Math.hypot(b.vx, b.vy) || 1; return [a * b.vy / sp, -a * b.vx / sp];
   }
   function draw() {
-    let g = '<line x1="20" y1="285" x2="580" y2="285" stroke="#e5e5ea" stroke-width="3"/>';
-    if (P) {
+    let g = '<defs><radialGradient id="ballg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE0A8"/><stop offset=".6" stop-color="#FF9F0A"/><stop offset="1" stop-color="#B86A00"/></radialGradient></defs><line x1="20" y1="285" x2="580" y2="285" stroke="#48484A" stroke-width="3"/>';
+    if (!P) g += '<circle cx="60" cy="230" r="15" fill="url(#ballg)"/>' + arrow(60, 230, 60 + V0 * .3 + 20, 230, FG2, 5) + text(60, 270, '→ 방향으로 움직이는 공', FM, 20, 'start');
+    else {
       if (st.dir === '운동 방향과 수직') { const b0 = P.b, a0 = acc(b0), m0 = Math.hypot(a0[0], a0[1]), s0 = Math.hypot(b0.vx, b0.vy), r0 = s0 * s0 / m0, cx = b0.x + a0[0] / m0 * r0, cy = b0.y + a0[1] / m0 * r0;
         g += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#8e8e93"/><line x1="' + cx + '" y1="' + cy + '" x2="' + b0.x + '" y2="' + b0.y + '" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="4 4"/>'; }
-      P.pts.forEach((p) => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#ffcc80"/>'; });
+      P.pts.forEach((p) => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#FFCC80" fill-opacity=".55"/>'; });
       const b = P.b, a = acc(b), am = Math.hypot(a[0], a[1]), sp = Math.hypot(b.vx, b.vy);
-      g += '<circle cx="' + b.x + '" cy="' + b.y + '" r="12" fill="#FF9F0A"/>';
+      g += '<circle cx="' + b.x + '" cy="' + b.y + '" r="15" fill="url(#ballg)"/>';
       if (am > 0 && !P.stop) { const ux = a[0] / am, uy = a[1] / am; let fx = b.x, fy = b.y;
         if (sp > 1 && Math.abs(ux * b.vy / sp - uy * b.vx / sp) < .3) { fx += b.vy / sp * 18; fy -= b.vx / sp * 18; }
-        g += arrow(fx, fy, fx + ux * 50, fy + uy * 50, R) + (() => { let qx = -uy, qy = ux; if (qx * b.vx + qy * b.vy > 0) { qx = -qx; qy = -qy; } const sh = (fx !== b.x || fy !== b.y) ? 1.8 : 1; return text(fx + ux * 25 + qx * 16 * sh, fy + uy * 25 + qy * 16 * sh + 5, '힘', R, 16); })(); }
-      if (sp > 1) g += arrow(b.x, b.y, b.x + b.vx * .3, b.y + b.vy * .3, '#28A745', 3);
+        g += arrow(fx, fy, fx + ux * 50, fy + uy * 50, FB) + (() => { let qx = -uy, qy = ux; if (qx * b.vx + qy * b.vy > 0) { qx = -qx; qy = -qy; } const sh = (fx !== b.x || fy !== b.y) ? 1.8 : 1; return text(fx + ux * 25 + qx * 16 * sh, fy + uy * 25 + qy * 16 * sh + 5, '힘', FB, 21); })(); }
+      if (sp > 1) g += arrow(b.x, b.y, b.x + b.vx * .3, b.y + b.vy * .3, FG2, 4);
     }
     sv.innerHTML = g;
     el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', b.dataset.o === st.dir));
@@ -212,7 +315,7 @@ function simMotion(it, el, prev) {
   function result() {
     const sp = { '힘 없음': '그대로', '운동 방향과 같은 방향': '빨라짐', '운동 방향과 반대 방향': '느려짐', '운동 방향과 수직': '그대로', '운동 방향과 비스듬히': '변함' }[st.dir];
     const dr = ['운동 방향과 수직', '운동 방향과 비스듬히'].includes(st.dir) ? '변함' : '그대로';
-    el.querySelector('#res').innerHTML = '속력 : <b>' + sp + '</b> &nbsp; 운동 방향 : <b>' + dr + '</b><br><span class="mute small">점은 0.25초마다 찍은 공의 위치 · <span style="color:#28A745">초록 화살표</span> = 운동 방향(길이는 빠르기) · <span style="color:#d93025">빨간 화살표</span> = 계속 받는 힘</span>';
+    el.querySelector('#res').innerHTML = '속력 : <b>' + sp + '</b> &nbsp; 운동 방향 : <b>' + dr + '</b><br><span class="mute small">점은 0.25초마다 찍은 공의 위치 · <span style="color:#1e8e3e">초록 화살표</span> = 운동 방향(길이는 빠르기) · <span style="color:#1a73e8">파란 화살표</span> = 계속 받는 힘</span>';
   }
   function loop(t) {
     const dt = Math.min(.05, (t - (P.lt || t)) / 1000); P.lt = t; const b = P.b;
@@ -422,10 +525,10 @@ function eeSim(kind) {
     const HINT0 = isScope ? '막대를 금속판 가까이로 끌어 보세요. 손가락은 오른쪽 위의 손가락 그림을 끌어서 금속판에 대요.' : '막대를 끌어서 깡통에 가까이, 또 멀리 해 보세요.';
     el.innerHTML = mission(it) +
       '<div class="sim" style="margin-top:12px"><canvas id="eeCv" style="display:block;width:100%;height:auto;border-radius:14px;background:#0c1824;touch-action:none"></canvas></div>' +
-      '<div class="row" style="display:flex;gap:8px;margin-top:10px">' +
-        '<button class="chip sel" data-sig="-1">(−)대전체</button><button class="chip" data-sig="1">(+)대전체</button>' +
-        (isScope ? '' : '<button class="chip" data-sig="0">대전 안 됨</button>') +
-        '<button class="chip" id="eeRe">처음으로</button></div>' +
+      '<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
+        '<button class="chip sel" data-sig="-1" style="flex:1 1 40%">(−)대전체</button><button class="chip" data-sig="1" style="flex:1 1 40%">(+)대전체</button>' +
+        (isScope ? '' : '<button class="chip" data-sig="0" style="flex:1 1 40%">대전 안 됨</button>') +
+        '<button class="chip" id="eeRe" style="flex:1 1 40%">처음으로</button></div>' +
       '<p class="small mute" id="eeHint" style="margin-top:8px">' + HINT0 + '</p>';
     const cv = el.querySelector('#eeCv'), hint = el.querySelector('#eeHint');
     let core = null, rf = 0, lt = 0;
