@@ -5,6 +5,9 @@
    만든 사람: jaeverse 과학 박재국 */
 (function (g) {
 'use strict';
+/* AI 일러스트 PNG (assets/img/ap-*.png): 가전 아이콘 14종 */
+var APP_IMG = {};
+['lamp','bulb','tv','laptop','desktop','cooker','micro','dryer','fridge','aircon','stand','mat','heater','fan'].forEach(function (k) { var im = new Image(); im.src = '../../assets/img/ap-' + k + '.png'; APP_IMG[k] = im; });
 var W = 1120, H = 760, F = 'px Pretendard Variable, Pretendard, system-ui, sans-serif';
 function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
 function won(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
@@ -124,7 +127,14 @@ var ICON = {
     box(c, 30, 24, 18, 14, 4, '#3d4b5b'); circ(c, 39, 31, 3, on ? '#FF453A' : '#8fa3b8');
   }
 };
-function icon(c, id, x, y, s, on, t) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
+function icon(c, id, x, y, s, on, t) {
+  var im = APP_IMG[id];
+  if (im && im.complete && im.naturalWidth) {
+    var ih = s * 1.0, iw = ih * im.naturalWidth / im.naturalHeight;
+    if (iw > s * 1.32) { iw = s * 1.32; ih = iw * im.naturalHeight / im.naturalWidth; }
+    c.save(); c.drawImage(im, x - iw / 2, y - ih / 2, iw, ih); c.restore(); return;
+  }
+  c.save(); c.translate(x, y); c.scale(s / 100, s / 100); ICON[id](c, on, t || 0); c.restore(); }
 
 /* 시계 다이얼 : v/max 만큼 부채꼴 */
 function dial(c, x, y, r, v, max, col, hot) {

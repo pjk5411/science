@@ -14,6 +14,8 @@
    공통 틀: step(dt) · draw(c) · down(x,y) · move(x,y) · up() · take() · info() · reset() · reveal(n) · 캔버스 1120×760
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
+/* AI 일러스트 PNG (assets/img/hand-press.png): 누르는 손 힌트 */
+var HAND_IMG = new Image(); HAND_IMG.src = '../../assets/img/hand-press.png';
 var F = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
 function txt(c, s, x, y, col, px, al, wt) { c.fillStyle = col || '#f5f5f7'; c.font = (wt || 700) + ' ' + (px || 24) + 'px ' + F; c.textAlign = al || 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); }
 function rr(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } }
@@ -24,7 +26,9 @@ function tagBox(c, s, x, y, col, px, bg, al) { px = px || 20; c.font = '700 ' + 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function lerp(a, b, u) { return a + (b - a) * u; }
 function sm(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
-function hand(c, x, y, s, col) { s = s || 1; c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col || '#ffd60a'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
+function hand(c, x, y, s, col) { s = s || 1;
+  if (HAND_IMG.complete && HAND_IMG.naturalWidth) { var hh = 56 * s, ww = hh * HAND_IMG.naturalWidth / HAND_IMG.naturalHeight; c.drawImage(HAND_IMG, x - ww / 2, y + 20 * s - hh, ww, hh); return; }
+  c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col || '#ffd60a'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
   c.beginPath(); c.roundRect(-11, -4, 22, 24, 7); c.fill(); c.stroke(); [[-10, -16], [-4, -22], [2, -22], [8, -18]].forEach(function (p) { c.beginPath(); c.roundRect(p[0], p[1], 5.5, 22, 3); c.fill(); c.stroke(); }); c.restore(); }
 
 /* ---------- 구름·비 그리기 ---------- */

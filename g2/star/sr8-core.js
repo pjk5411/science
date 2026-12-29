@@ -8,6 +8,11 @@
    - [보내기]·[연결 확인]을 누르기 전에는 맞고 틀림을 알려 주지 않는다.
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
+  /* AI 일러스트 PNG (assets/img/sp-*.png): 인공위성 · 우주 망원경 · 탐사선 · 탐사 차 · 우주 정거장 */
+  var SPACE_IMG = {};
+  ['sat', 'tele', 'probe', 'rover', 'iss'].forEach(function (k) { var im = new Image(); im.src = '../../assets/img/sp-' + k + '.png'; SPACE_IMG[k] = im; });
+  var SPACE_W = { sat: 168, tele: 156, probe: 166, rover: 150, iss: 174 };
+  var PLACE_CLOUD = new Image(); PLACE_CLOUD.src = '../../assets/img/cloud.png';
   var P = window.SR1 || SR1, TAU = 6.283185, T = P.T, box = P.box, lg = P.lg, rg = P.rg, ln = P.line, disc = P.disc;
   function inb(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
 
@@ -18,6 +23,11 @@
   /* ---------- 도구 그림: 가운데 (0,0), 대략 160×130 ---------- */
   function machine(c, k, x, y, s, t) {
     c.save(); c.translate(x, y); c.scale(s || 1, s || 1); t = t || 0;
+    var im = SPACE_IMG[k];
+    if (im && im.complete && im.naturalWidth) {
+      var bw = SPACE_W[k] || 160, bh = bw * im.naturalHeight / im.naturalWidth, dy = k === 'sat' ? 6 : k === 'rover' ? -2 : 0;
+      c.drawImage(im, -bw / 2, -bh / 2 + dy, bw, bh); c.restore(); return;
+    }
     if (k === 'sat') {
       panel(c, -82, -18, 52, 36); panel(c, 30, -18, 52, 36); ln(c, -30, 0, 30, 0, '#cfd8ea', 4);
       box(c, -24, -28, 48, 56, 6, gold(c, -24, -28, 48, 56), '#fff3cf', 2);
@@ -58,7 +68,12 @@
     if (k === 'weather') {
       screen(-62, -42, 124, 80, 6); ln(c, 0, 44, 0, 54, '#aebbd2', 6); ln(c, -28, 54, 28, 54, '#aebbd2', 6);
       if (on) { c.fillStyle = '#58a45a'; c.beginPath(); c.moveTo(-10, -26); c.lineTo(16, -18); c.lineTo(10, 6); c.lineTo(20, 26); c.lineTo(-4, 22); c.lineTo(-2, -4); c.closePath(); c.fill();
-        c.save(); c.translate(-28 + (t * 8) % 22, -4); [[0, 0, 15], [14, -6, 12], [-13, 5, 10]].forEach(function (p) { disc(c, p[0], p[1], p[2], 'rgba(255,255,255,.9)'); }); c.restore(); }
+        if (PLACE_CLOUD.complete && PLACE_CLOUD.naturalWidth) {
+          c.save(); c.beginPath(); c.rect(-62, -42, 124, 80); c.clip(); c.globalAlpha = .95;
+          var cw = 58, ch = cw * PLACE_CLOUD.naturalHeight / PLACE_CLOUD.naturalWidth;
+          c.drawImage(PLACE_CLOUD, -50 + (t * 14) % 40, -14 - ch / 2, cw, ch); c.restore();
+        } else {
+          c.save(); c.translate(-28 + (t * 8) % 22, -4); [[0, 0, 15], [14, -6, 12], [-13, 5, 10]].forEach(function (p) { disc(c, p[0], p[1], p[2], 'rgba(255,255,255,.9)'); }); c.restore(); } }
     } else if (k === 'map') {
       screen(-34, -52, 68, 104, 10);
       if (on) { ln(c, -30, -8, 30, -18, '#9fc4ef', 7); ln(c, -8, -48, 4, 48, '#9fc4ef', 7); ln(c, -20, 40, 0, 4, '#ffd60a', 6); ln(c, 0, 4, 22, -14, '#ffd60a', 6);

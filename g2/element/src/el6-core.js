@@ -6,6 +6,9 @@
    - 18족은 다른 물질과 「거의」 반응하지 않는다. 수소는 1족 칸에 있지만 성질이 다르다.
    만든 사람: jaeverse 과학 박재국 · 무단 복제·배포 금지 */
 (function () {
+  /* AI 일러스트 PNG (assets/img/mt-*.png): 리튬 · 나트륨 · 칼륨 · 구리 금속 조각 */
+  var LUMP_IMG = {};
+  ['Li', 'Na', 'K', 'Cu'].forEach(function (k) { var im = new Image(); im.src = '../../assets/img/mt-' + k.toLowerCase() + '.png'; LUMP_IMG[k] = im; });
   var E = window.EL1, T = E.T, box = E.box, TAU = 6.28318;
   var CARDS = {
     Li: { z: 3, ko: '리튬', g: 'a', l: ['무른 금속', '물에 넣으면', '수소가 생겨요'] },
@@ -19,6 +22,11 @@
 
   /* 금속 조각: 모서리가 둥근 불규칙한 덩어리. shine 1 = 새로 자른 광택, 0 = 흐려진 겉면 */
   function lump(c, x, y, r, kind, shine) {
+    var iml = LUMP_IMG[kind];
+    if (iml && iml.complete && iml.naturalWidth) {
+      var lw = r * 2.35, lh = lw * iml.naturalHeight / iml.naturalWidth;
+      c.save(); c.drawImage(iml, x - lw / 2, y - lh / 2, lw, lh); c.restore(); return;
+    }
     var cu = kind === 'Cu', P = [[-1, .1], [-.72, -.55], [-.1, -.72], [.62, -.58], [1, -.02], [.72, .55], [.02, .7], [-.68, .52]];
     var g = c.createLinearGradient(x - r, y - r, x + r, y + r), s = shine === undefined ? 1 : shine;
     function mix(a, b) { return 'rgb(' + a.map(function (v, i) { return Math.round(b[i] + (v - b[i]) * s); }).join(',') + ')'; }
