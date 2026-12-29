@@ -48,11 +48,13 @@ function createLab() {
   var MAG = { x: 760, y: 620, r: 112 };
   var S, queue = [], drag = null, t = 0, done = {}, total = 0, mi = 0;
   var P = []; for (var i = 0; i < 30; i++) P.push({ x: (hsh(i, 1) - .5) * 180, y: (hsh(i, 2) - .5) * 180, a: hsh(i, 3) * TAU });
+  /* keepMat: 위 물질 탭을 누를 때만 true (고른 탭은 그대로 두고 실험만 새로 시작).
+     [처음으로] 와 첫 진입은 keepMat 없이 불러 1번째 탭(염화 칼슘 + 물, idx 0)부터 다시 시작한다. */
   function reset(keepMat) {
-    if (!keepMat) mi = mi || 0;
+    if (!keepMat) mi = 0;
     S = { amt: 0, mix: 0, R: 0, T: ROOM, tt: 0, hist: [], started: false, sp: { x: SP0.x, y: SP0.y, load: 0 }, flx: FL0.x, hand: { x: HAND0.x, y: HAND0.y }, onFl: false,
       ext: ROOM, logged: false, logAmt: 0, handLogged: false, rate: 0, msg: '', msgT: 0, pourT: 0, shake: 0, lastX: 0 };
-    drag = null;
+    drag = null; queue = [];
   }
   function say(m, d) { S.msg = m; S.msgT = d || 3; }
   function log(s) { queue.push(s); }
@@ -228,7 +230,7 @@ function createLab() {
     drag = null;
   }
   reset();
-  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(true); },
+  return { step: step, draw: draw, down: down, move: move, up: up, reset: function () { reset(); },
     info: function () { return { n: total }; }, take: function () { return queue.splice(0); } };
 }
 

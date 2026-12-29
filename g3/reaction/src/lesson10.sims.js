@@ -39,8 +39,6 @@ function hand(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle=co
 function warmer(c,x,y,k,a){c.save();c.translate(x,y);c.rotate(a||0);c.scale(k,k);rr(c,-60,-80,120,160,18,'#f1ece2');c.strokeStyle='#c9bfae';c.lineWidth=3;c.setLineDash([6,6]);c.strokeRect(-50,-70,100,140);c.setLineDash([]);label(c,'손난로',0,8,'#6b5e4a',24,'center',900);c.restore()}
 /* 냉각 팩 (투명 주머니) */
 function coldpack(c,x,y,k,squeezed){c.save();c.translate(x,y);c.scale(k,k);rr(c,-90,-60,180,120,24,'rgba(210,228,245,.85)');if(!squeezed){rr(c,-40,-30,80,60,14,'rgba(150,190,230,.9)')}label(c,'냉각 팩',0,8,'#2a4058',24,'center',900);c.restore()}
-/* 숫자 없는 막대 온도계: 높이 u(0~1) */
-function thermo(c,x,y,h,u,lab){rr(c,x-10,y-h,20,h,10,'#e9edf2');dot(c,x,y+6,16,'#d0533e');rr(c,x-5,y-h*u,10,h*u,5,'#d0533e');if(lab)label(c,lab,x,y+46,'#c8d2dc',20,'center',700)}
 
 /* 도입 · 손난로를 흔들어 쥐는 손, 냉각 팩을 눌러 터뜨림 (온도 숫자·열 화살표 없음) */
 (function(){
@@ -204,21 +202,107 @@ COVER=function(c,W,H,t){
   label(c,'?',1498,350,'#ffd60a',90,'center',900);
 };
 
-/* 정리 카드 */
+/* ── 정리 카드(496×300) · 8/18 개념 화면과 같은 그림결: 유리 둥근 플라스크 · 열 파동 · 입자 · 10칸 눈금 온도계 ── */
+/* 유리 반응 용기(둥근 플라스크). cx,cy 중심 · r 반지름 · warm 이면 속이 따뜻한 주황, 아니면 시원한 파랑 */
+function eFlask(c,cx,cy,r,warm){
+  var nw=r*.22,nh=r*.64;
+  c.save();
+  c.fillStyle='rgba(200,230,255,.14)';c.strokeStyle='rgba(220,238,255,.88)';c.lineWidth=3;
+  c.beginPath();c.roundRect(cx-nw,cy-r-nh,nw*2,nh+r*.14,7);c.fill();c.stroke();
+  c.beginPath();c.arc(cx,cy,r,0,6.283);c.fill();c.stroke();
+  var lg=c.createLinearGradient(0,cy-r*.62,0,cy+r);lg.addColorStop(0,warm?'rgba(255,150,80,.30)':'rgba(110,200,255,.30)');lg.addColorStop(1,warm?'rgba(255,100,50,.46)':'rgba(70,150,240,.46)');
+  c.fillStyle=lg;c.beginPath();c.arc(cx,cy+1,r-5,0,6.283);c.fill();
+  c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.ellipse(cx-r*.46,cy-r*.36,r*.25,r*.12,-.6,0,6.283);c.fill();
+  c.fillStyle='rgba(220,238,255,.6)';c.strokeStyle='rgba(220,238,255,.9)';c.lineWidth=2.5;
+  c.beginPath();c.roundRect(cx-nw-4,cy-r-nh-5,nw*2+8,9,4);c.fill();c.stroke();
+  c.restore();
+  label(c,'물질',cx,cy+r*.2,'#f5f5f7',22,'center',800);
+}
+/* 열기(주황) / 냉기(파랑) 글로우. env 0~1 로 밝기가 오르내림 */
+function eGlow(c,w,h,cx,cy,rad,warm,env){
+  var ac=warm?[255,140,70]:[90,200,255];
+  var g=c.createRadialGradient(cx,cy,8,cx,cy,rad);
+  g.addColorStop(0,'rgba('+ac[0]+','+ac[1]+','+ac[2]+','+(.10+.18*env).toFixed(3)+')');
+  g.addColorStop(1,'rgba('+ac[0]+','+ac[1]+','+ac[2]+',0)');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+}
+/* 동심원 열 파동: warm 이면 밖으로 확산(주황), 아니면 안으로 수축(파랑) */
+function eWaves(c,cx,cy,r0,span,warm,env,t,sp){
+  var ac=warm?[255,150,70]:[90,200,255];
+  for(var k=0;k<3;k++){
+    var p=((t*sp+k/3)%1),rad=warm?(r0+p*span):(r0+span-p*span),al=Math.sin(p*3.1416);al=al*al*env;
+    c.save();c.globalAlpha=Math.min(1,al*.92);c.strokeStyle='rgba('+ac[0]+','+ac[1]+','+ac[2]+',.95)';c.lineWidth=3.8-p*1.6;
+    c.beginPath();c.ellipse(cx,cy,rad,rad*.84,0,0,6.283);c.stroke();c.restore();
+  }
+}
+var EP=[];for(var _ei=0;_ei<24;_ei++)EP.push([(_ei*.61803)%1,(_ei*.3819)%1,(_ei*.774)%1]);
+/* 주변 입자: warm 이면 안→밖으로 따뜻해지며 활발히 퍼지고, 아니면 밖→안으로 차가워지며 느려짐 (8/18 개념 화면과 같은 규칙) */
+function eParts(c,cx,cy,rIn,rOut,warm,env,t,sp,amp){
+  var tc=warm?[255,160,80]:[90,200,255];
+  for(var i=0;i<EP.length;i++){
+    var q=EP[i],ph=((t*sp+q[2])%1),dd=warm?ph:(1-ph);
+    var rad=rIn+dd*(rOut-rIn),ang=q[0]*6.283+t*(warm?.5:.24)*(.35+.8*dd)+q[1]*1.3;
+    var vib=amp*(.3+dd)*Math.sin(t*(warm?8.5:3.4)+i*1.7);
+    var px=cx+Math.cos(ang)*rad+vib*Math.cos(ang*1.3),py=cy+Math.sin(ang)*rad*.84+vib*Math.sin(ang*1.7);
+    var u=warm?dd:1-dd;
+    var col='rgba('+Math.round(165+(tc[0]-165)*u)+','+Math.round(182+(tc[1]-182)*u)+','+Math.round(206+(tc[2]-206)*u)+',.95)';
+    var al=Math.sin(Math.min(1,ph*5)*1.57)*Math.sin(Math.min(1,(1-ph)*5)*1.57)*.95*env;
+    c.globalAlpha=Math.min(1,Math.max(0,al));dot(c,px,py,3+1.8*u,col);
+  }
+  c.globalAlpha=1;
+}
+/* 10칸 눈금 정밀 온도계: yBase 아래 끝, h 자루 길이, u 수은 높이(0~1) */
+function eThermo(c,x,yBase,h,u){
+  c.save();
+  c.fillStyle='rgba(230,240,250,.10)';c.strokeStyle='rgba(220,235,250,.85)';c.lineWidth=2.6;
+  c.beginPath();c.roundRect(x-10,yBase-h-6,20,h+6,10);c.fill();c.stroke();
+  c.strokeStyle='rgba(220,232,246,.8)';c.lineWidth=2;
+  for(var i=0;i<=10;i++){var ty=yBase-h+i*h/10,tl=(i%5===0)?9:5;c.beginPath();c.moveTo(x+11,ty);c.lineTo(x+11+tl,ty);c.stroke()}
+  var my=yBase-h*u;
+  var mg=c.createLinearGradient(x-5,0,x+5,0);mg.addColorStop(0,'#ff8a6e');mg.addColorStop(.5,'#e5392f');mg.addColorStop(1,'#a8241c');
+  c.fillStyle=mg;c.beginPath();c.roundRect(x-5,my,10,yBase-my+4,5);c.fill();
+  var bg=c.createRadialGradient(x-5,yBase+7,2,x,yBase+11,16);bg.addColorStop(0,'#ff9a80');bg.addColorStop(.55,'#e5392f');bg.addColorStop(1,'#981a14');
+  c.fillStyle=bg;c.beginPath();c.arc(x,yBase+11,15,0,6.283);c.fill();c.strokeStyle='rgba(220,235,250,.85)';c.lineWidth=2.6;c.stroke();
+  c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(x-5,yBase+5,4,6,-.4,0,6.283);c.fill();
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.roundRect(x-7,yBase-h+4,3,h-10,1.5);c.fill();
+  c.fillStyle='#5b6b7c';c.beginPath();c.roundRect(x-12,yBase-h-14,24,10,4);c.fill();
+  label(c,'주변 온도',x,yBase+44,'#c8d2dc',18,'center',700);
+  c.restore();
+}
+
+/* 정리 카드 (직선 화살표 없음 · 모두 파동·입자·눈금 온도계로) */
+var ECOOL='#5ac8ff';
 END=[
-  /* ① 반응하는 물질과 주변 사이로 열이 드나듦 (양방향 화살표를 번갈아) */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cx=w/2,cy=150,exo=Math.floor(t/3)%2===0;
-    dot(c,cx,cy,48,'#2f4a66');label(c,'물질',cx,cy+8,'#f5f5f7',22,'center',800);
-    for(var k=0;k<6;k++){var a=k/6*6.283,ax=Math.cos(a),ay=Math.sin(a)*.75;if(exo)arrow(c,cx+ax*58,cy+ay*58,cx+ax*120,cy+ay*120,HEAT,5);else arrow(c,cx+ax*120,cy+ay*120,cx+ax*58,cy+ay*58,HEAT,5)}
-    label(c,'열이 드나들어요',w/2,282,'#f5f5f7',22,'center',800)},
-  /* ② 발열: 열 → 주변, 온도계 올라감 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var u=sm((t%6)/4),cx=190,cy=150;dot(c,cx,cy,46,'#2f4a66');label(c,'물질',cx,cy+8,'#f5f5f7',22,'center',800);
-    for(var k=0;k<6;k++){var a=k/6*6.283,ax=Math.cos(a),ay=Math.sin(a)*.75;arrow(c,cx+ax*56,cy+ay*56,cx+ax*112,cy+ay*112,HEAT,5)}
-    thermo(c,400,220,150,.3+.55*u,'주변');label(c,'열 방출',cx,40,HEAT,24,'center',900)},
-  /* ③ 흡열: 주변 → 물질, 온도계 내려감 */
-  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var u=sm((t%6)/4),cx=190,cy=150;dot(c,cx,cy,46,'#2f4a66');label(c,'물질',cx,cy+8,'#f5f5f7',22,'center',800);
-    for(var k=0;k<6;k++){var a=k/6*6.283,ax=Math.cos(a),ay=Math.sin(a)*.75;arrow(c,cx+ax*112,cy+ay*112,cx+ax*56,cy+ay*56,HEAT,5)}
-    thermo(c,400,220,150,.7-.5*u,'주변');label(c,'열 흡수',cx,40,HEAT,24,'center',900)}
+  /* ① 반응하면 열이 드나든다: 주황 확산 파동(열 방출)과 파랑 수축 파동(열 흡수)이 4초씩 번갈아 은은하게 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cx=w/2,cy=158,r=44,tt=t+1.5,u=(tt%8)/8,hot=u<.5,v=hot?u/.5:(u-.5)/.5,env=.18+.82*sm(Math.sin(Math.PI*v));
+    c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
+    eGlow(c,w,h,cx,cy,152,hot,env);
+    eWaves(c,cx,cy,r+10,60,hot,env,t,.42);
+    eParts(c,cx,cy,r+10,r+64,hot,env,t,hot?.24:.17,hot?3.4:1.6);
+    c.restore();
+    eFlask(c,cx,cy,r,hot);
+    label(c,hot?'열 방출':'열 흡수',cx,36,hot?HEAT:ECOOL,24,'center',900);
+    label(c,'열이 드나들어요',cx,286,'#f5f5f7',22,'center',800)},
+  /* ② 발열 반응: 주황 확산 파동·글로우 · 활발히 퍼지는 입자 · 높은 수은주 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cx=150,cy=170,r=46;
+    c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
+    eGlow(c,w,h,cx,cy,170,true,.82+.18*Math.sin(t*1.9));
+    eWaves(c,cx,cy,r+8,68,true,1,t,.4);
+    eParts(c,cx,cy,r+8,r+72,true,1,t,.24,4.2);
+    c.restore();
+    eFlask(c,cx,cy,r,true);
+    eThermo(c,406,226,132,.5+.34*(.5-.5*Math.cos(t*1.05)));
+    label(c,'열 방출',cx,38,HEAT,24,'center',900)},
+  /* ③ 흡열 반응: 파랑 수축 파동·냉기 글로우 · 느려지는 입자 · 낮은 수은주 */
+  function(c,w,h,t){rr(c,0,0,w,h,16,'#0c1824');var cx=150,cy=170,r=46;
+    c.save();c.beginPath();c.roundRect(0,0,w,h,16);c.clip();
+    eGlow(c,w,h,cx,cy,170,false,.82+.18*Math.sin(t*1.9));
+    eWaves(c,cx,cy,r+8,68,false,1,t,.4);
+    eParts(c,cx,cy,r+8,r+72,false,1,t,.15,1.4);
+    c.restore();
+    eFlask(c,cx,cy,r,false);
+    eThermo(c,406,226,132,.52-.42*(.5-.5*Math.cos(t*1.05)));
+    label(c,'열 흡수',cx,38,ECOOL,24,'center',900)}
 ];
 }catch(e){console.error(e)}
 runScenes();
