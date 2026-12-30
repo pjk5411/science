@@ -57,6 +57,10 @@ for old, sit, res in [('A 알루미늄 캔이 찌그러진다.', 'A 알루미늄
                       ('D 배구공의 모양이 변한다.', 'D 날아오는 배구공을 받아친다.', '배구공의 모양이 변한다.')]:
     i = p4.index(old); j = p4.index('<div class="mid acc" style="margin-top:8px">', i)
     p4 = p4[:i] + sit + p4[i + len(old):j] + '<div style="margin-top:6px;font-weight:600;font-size:28px">' + res + '</div><div class="acc" style="margin-top:2px;font-size:28px;font-weight:600">' + p4[j + len('<div class="mid acc" style="margin-top:8px">'):]
+# 카드 위 그림 = 힘을 받기 전 장면 (아래 움직임과 같은 함수·같은 구도·같은 크기, index.html 의 an4a0~an4d0)
+for alt, key in [('알루미늄 캔을 쥐는 손', 'an4a0'), ('골프공을 치는 장면', 'an4b0'), ('포수가 공을 받는 장면', 'an4c0'), ('배구공을 치는 선수', 'an4d0')]:
+    p4, n = re.subn(r'<img\b[^>]*alt="%s"[^>]*>' % alt, '<svg id="%s" viewBox="0 0 400 220" width="100%%" height="200" role="img" aria-label="%s: 힘을 받기 전" style="display:block;border-radius:12px;background:#fff"></svg>' % (key, alt), p4)
+    assert n == 1, alt
 p4 = p4.replace('top:250px;width:1680px;display:grid', 'top:300px;width:1680px;display:grid').replace('height:740px;', 'height:690px;')
 
 define = define.replace('data-sec="1">', 'data-sec="1" data-qcheck>', 1)

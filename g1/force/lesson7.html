@@ -1190,46 +1190,59 @@ try{
   function cl(v,a,b){return Math.max(a,Math.min(b,v))}
   function spring(x1,x2,y,n,amp,col,w){var p='M'+x1+' '+y;for(var i=0;i<n;i++)p+=' L'+(x1+(i+.5)*(x2-x1)/n)+' '+(y+(i%2?-amp:amp));return '<path d="'+p+' L'+x2+' '+y+'" stroke="'+(col||'#C9A227')+'" stroke-width="'+(w||4)+'" fill="none"/>'}
   function vspring(x,y1,y2,n,amp){var p='M'+x+' '+y1;for(var i=0;i<n;i++)p+=' L'+(x+(i%2?-amp:amp))+' '+(y1+(i+.5)*(y2-y1)/n);return '<path d="'+p+' L'+x+' '+y2+'" stroke="#8e8e93" stroke-width="4" fill="none"/>'}
+  function HL(x,y,t,c,sz){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+sz+'" font-weight="700" fill="'+c+'" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">'+t+'</text>'}
+  function BD(pre){return '<rect x="348" y="8" width="44" height="28" rx="14" fill="'+(pre?'#6e6e73':'#D93025')+'"/><text x="370" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">'+(pre?'전':'후')+'</text>'}
   var A={
-    an4a:function(t){var p=t%3.4,k=p<1?p:(p<2.4?1:Math.max(0,1-(p-2.4)*1.6)),CX=200,CY=6,CW=92,CH=181,N=60,o='',i;
-      /* 캔 그림(PNG)을 가로 띠로 나눠 가운데 허리만 오목하게: 손이 누른 곳이 찌그러진다 */
+    /* 카드 위 그림(힘을 받기 전)과 아래 움직임(받은 뒤)은 같은 함수로 그려 장면·구도·크기가 똑같다. pre=true 면 받기 전 멈춘 장면 */
+    an4a0:function(){return A.an4a(0,true)},an4b0:function(){return A.an4b(0,true)},an4c0:function(){return A.an4c(0,true)},an4d0:function(){return A.an4d(0,true)},
+    an4a:function(t,pre){var p=t%3.8,k=pre?0:(p<1?p:(p<3?1:Math.max(0,1-(p-3)*1.6))),CX=200,CY=8,CW=92,CH=182,N=60,o='',i,m=100;
+      o+='<rect x="0" y="0" width="400" height="190" fill="#F3F6FA"/><rect x="0" y="188" width="400" height="32" fill="#E7D3B1"/><path d="M0 188H400" stroke="#BE9F6E" stroke-width="2"/>';
+      /* 캔 그림을 가로 띠로 나눠 손이 누르는 허리만 오목하게 */
       function wid(y){var d=(y-.5)/.16;return CW*(1-.34*k*Math.exp(-d*d))}
       for(i=0;i<N;i++){var w=wid((i+.5)/N);o+='<svg x="'+(CX-w/2)+'" y="'+(CY+i*CH/N)+'" width="'+w+'" height="'+(CH/N+.6)+'" viewBox="0 '+(i*420/N)+' 213 '+(420/N)+'" preserveAspectRatio="none"><image href="../../assets/img/drink-can.png" width="213" height="420"/></svg>'}
       if(k>.45){var yy=CY+CH*.5;o+='<path d="M'+(CX-22)+' '+(yy-14)+'l16 13l-9 12M'+(CX+24)+' '+(yy-8)+'l-15 9l10 14" stroke="#1b5e8a" stroke-width="2.5" fill="none" opacity="'+k+'"/>'}
-      if(p<2.4){var m=CY+CH*.5,h=wid(.5)*.86/2;   /* 작용점 = 캔 표면, 화살표는 힘의 방향으로 */
-        o+=A2(CX-h-62,m,CX-h,m,FC,7)+A2(CX+h+62,m,CX+h,m,FC,7)+'<circle cx="'+(CX-h)+'" cy="'+m+'" r="5" fill="'+FC+'"/><circle cx="'+(CX+h)+'" cy="'+m+'" r="5" fill="'+FC+'"/>'+
-          T2(70,m-20,'누르는 힘',FC,20)+T2(330,m-20,'누르는 힘',FC,20)}
-      return o+T2(200,216,k>.6?'모양이 변했어요':'',INK,22)},
-    an4b:function(t){var p=t%3.2,hit=.8,end=1.45,s='<rect x="0" y="190" width="400" height="30" fill="#7FBF8A"/><path d="M146 190l3 -6h-5v-4h16v4h-5l3 6z" fill="#E8E2D0" stroke="#A89F88"/>';
+      /* 두 손: 손바닥이 캔 옆면에 닿음(받기 전에는 살짝 대고 있고, 누르면 캔과 함께 들어감) */
+      var h=wid(.5)*.485,sx=CX-h,hand='<image href="../../assets/img/hand-side.png" x="'+(sx-168)+'" y="'+(m-78)+'" width="186" height="164" transform="rotate(-24 '+sx+' '+m+')"/>';
+      o+=hand+'<g transform="translate(400 0) scale(-1 1)">'+hand+'</g>';
+      if(!pre&&p<3){o+=A2(sx-60,m,sx,m,FC,7)+A2(400-sx+60,m,400-sx,m,FC,7)+'<circle cx="'+sx+'" cy="'+m+'" r="5" fill="'+FC+'"/><circle cx="'+(400-sx)+'" cy="'+m+'" r="5" fill="'+FC+'"/>'+HL(52,80,'누르는 힘',FC,20)+HL(348,80,'누르는 힘',FC,20)}
+      return o+HL(200,213,pre?'알루미늄 캔과 두 손':(k>.6?'모양이 변했어요':'손으로 눌러요'),INK,21)+BD(pre)},
+    an4b:function(t,pre){var p=pre?0:t%3.2,hit=.8,end=1.45,s='<rect x="0" y="0" width="400" height="190" fill="#EAF4FD"/><path d="M0 172q70 -26 140 -6t130 -4t130 6v22H0Z" fill="#BFE0B5"/><rect x="0" y="190" width="400" height="30" fill="#7FBF8A"/><path d="M146 190l3 -6h-5v-4h16v4h-5l3 6z" fill="#E8E2D0" stroke="#A89F88"/>';
       var bx=152,by=167,rx=13,ry=13;
       if(p>hit&&p<=end){var u=(p-hit)/(end-hit);rx=13-3*Math.sin(Math.PI*u);ry=13+2*Math.sin(Math.PI*u)}
       if(p>end)bx=152+Math.min(232,(p-end)*300);
       for(var q=end;q<p;q+=.13){var dx=152+Math.min(232,(q-end)*300);s+='<circle cx="'+dx+'" cy="167" r="11" fill="#fff" stroke="#aaa" opacity=".45"/>'}
-      var th=p<hit?-1.15+1.15*Math.pow(p/hit,2):(p<=end?0:Math.min(1.1,(p-end)*3)),px=131,py=8,L=157,hx=px+L*Math.sin(th),hy=py+L*Math.cos(th),dg=-th*180/Math.PI;
+      var th=pre?-.8:(p<hit?-1.15+1.15*Math.pow(p/hit,2):(p<=end?0:Math.min(1.1,(p-end)*3))),px=133,py=8,L=157,hx=px+L*Math.sin(th),hy=py+L*Math.cos(th),dg=-th*180/Math.PI;
       s+='<line x1="'+px+'" y1="'+py+'" x2="'+hx+'" y2="'+hy+'" stroke="#8e8e93" stroke-width="5" stroke-linecap="round"/><g transform="translate('+hx+' '+hy+') rotate('+dg+')"><path d="M-6 -6L4 -4L9 10Q10 17 3 17L-12 15Q-15 14 -13 9Z" fill="#B9BEC4" stroke="#55595E" stroke-width="2"/></g>';
       s+='<ellipse cx="'+bx+'" cy="'+by+'" rx="'+rx+'" ry="'+ry+'" fill="#fff" stroke="#777" stroke-width="2"/>';
-      if(p>hit&&p<=end){var cp=bx-rx;s+=A2(cp,by,cp+78,by,FC,7)+'<circle cx="'+cp+'" cy="'+by+'" r="5" fill="'+FC+'"/>'+T2(cp+100,by-14,'힘',FC,22)}
-      return s+T2(280,40,p<hit?'정지해 있어요':(p<=end?'치는 순간':'빨라져요!'),p<hit?MU2:VC,24)},
-    an4c:function(t){var p=t%3,hit=1,end=1.9,s='',x=p<hit?30+260*p/hit:(p<=end?290+22*(1-Math.pow(1-(p-hit)/(end-hit),2)):312),mv=x-290;
-      for(var q=0;q<Math.min(p,end);q+=.11){var dx=q<hit?30+260*q/hit:290+22*(1-Math.pow(1-(q-hit)/(end-hit),2));s+='<circle cx="'+dx+'" cy="110" r="10" fill="#fff" stroke="#C4391B" opacity=".35"/>'}
-      var gx=Math.max(0,mv);   /* 글러브(물체): 공이 닿으면 함께 조금 밀린다 */
-      s+='<g transform="translate('+(gx-22)+' 0)" stroke-linecap="round"><path d="M322 54C350 42 388 62 394 104C399 146 374 172 342 169C326 168 314 162 318 152C338 146 351 132 351 112C351 91 339 75 318 71C309 66 312 58 322 54Z" fill="#9C5A2B" stroke="#4E2A10" stroke-width="3"/>'+
-        '<path d="M321 70C345 75 357 92 357 112C357 134 343 149 320 154" fill="none" stroke="#6A3815" stroke-width="10"/>'+
+      if(p>hit&&p<=end){var cp=bx-rx;s+=A2(cp,by,cp+78,by,FC,7)+'<circle cx="'+cp+'" cy="'+by+'" r="5" fill="'+FC+'"/>'+HL(cp+100,by-14,'힘',FC,22)}
+      return s+HL(232,42,pre?'공이 정지해 있어요':(p<hit?'정지해 있어요':(p<=end?'치는 순간':'빨라져요!')),p<hit?INK:VC,23)+BD(pre)},
+    an4c:function(t,pre){var p=t%4,hit=1,end=1.9,x0=258,x1=282,
+        x=pre?96:(p<hit?30+(x0-30)*p/hit:(p<=end?x0+(x1-x0)*(1-Math.pow(1-(p-hit)/(end-hit),2)):x1)),T=(pre||p<hit?x0:x)-337,
+        s='<rect x="0" y="0" width="400" height="176" fill="#EEF5EA"/><rect x="0" y="176" width="400" height="44" fill="#D9C29A"/><path d="M0 176H400" stroke="#B89A6C" stroke-width="2"/>';
+      if(pre){s+='<path d="M40 98h30M34 110h38M40 122h30" stroke="#B0B4BA" stroke-width="4" stroke-linecap="round"/>'}
+      else for(var q=0;q<Math.min(p,end);q+=.11){var dx=q<hit?30+(x0-30)*q/hit:x0+(x1-x0)*(1-Math.pow(1-(q-hit)/(end-hit),2));s+='<circle cx="'+dx+'" cy="110" r="10" fill="#fff" stroke="#C4391B" opacity=".3"/>'}
+      /* 글러브를 낀 팔 */
+      s+='<g transform="translate('+(2*(372+T)+4)+' 0) scale(-1 1)"><image href="../../assets/img/forearm-fist.png" x="'+(372+T-100)+'" y="86" width="144" height="66"/></g>';
+      s+='<g transform="translate('+T+' 0)" stroke-linecap="round"><path d="M322 54C350 42 388 62 394 104C399 146 374 172 342 169C326 168 314 162 318 152C338 146 351 132 351 112C351 91 339 75 318 71C309 66 312 58 322 54Z" fill="#9C5A2B" stroke="#4E2A10" stroke-width="3"/>'+
+        '<path d="M321 70C345 75 357 92 357 112C[REDACTED-PAN]" fill="none" stroke="#6A3815" stroke-width="10"/>'+
         '<path d="M326 61C354 52 380 74 385 106C389 139 370 161 342 161" fill="none" stroke="#EBCB9C" stroke-width="2" stroke-dasharray="5 5"/>'+
-        '<path d="M322 55l12 14M334 51l10 15M346 52l8 14M321 68l16 -14M334 68l15 -12" stroke="#4E2A10" stroke-width="3" fill="none"/>'+
-        '<path d="M360 66q12 18 6 34M372 80q10 22 2 46" stroke="#6A3815" stroke-width="2.5" fill="none"/>'+
-        '<path d="M372 140L397 152Q392 170 378 176L358 162Q368 154 372 140Z" fill="#6E3B18" stroke="#4E2A10" stroke-width="3"/><circle cx="380" cy="158" r="4" fill="#EBCB9C"/></g>';
+        '<path d="M322 55l12 14M334 51l10 15M346 52l8 14M321 68l16 -14M334 68l15 -12" stroke="#4E2A10" stroke-width="3" fill="none"/></g>';
       s+='<circle cx="'+x+'" cy="110" r="14" fill="#fff" stroke="#888" stroke-width="2"/><path d="M'+(x-9)+' 100q8 10 0 20M'+(x+9)+' 100q-8 10 0 20" stroke="#C4391B" stroke-width="1.8" fill="none"/>';
-      if(p>hit&&p<=end){var cp=x+14;s+=A2(cp,110,cp-84,110,FC,7)+'<circle cx="'+cp+'" cy="110" r="5" fill="'+FC+'"/>'+T2(cp-104,84,'글러브가 미는 힘',FC,20)}
-      return s+T2(160,36,p<hit?'빠르게 날아와요':(p<=end?'빠르기가 줄어요':'멈췄어요'),p<hit?INK:FC,24)},
-    an4d:function(t){var p=t%3.2,hit=.9,end=1.6,x=180,y,rx=26,ry=26,s='',CY=134;
-      if(p<hit){x=120+60*p/hit;y=24+84*Math.pow(p/hit,2)}else if(p<=end){var u=(p-hit)/(end-hit),sq=Math.sin(Math.PI*u);ry=26-8*sq;rx=26+6*sq;y=CY-ry}else{var q=p-end;x=180+110*q;y=108-110*q+40*q*q}
+      /* 글러브 아래 턱: 공을 감싸 쥠 */
+      s+='<path transform="translate('+T+' 0)" d="M318 152C336 146 348 134 351 114C344 122 338 127 329 128C324 134 318 142 318 152Z" fill="#8A4C22" stroke="#4E2A10" stroke-width="2.5"/>';
+      if(!pre&&p>hit&&p<=end){var cp=x+14;s+=A2(cp,110,cp-84,110,FC,7)+'<circle cx="'+cp+'" cy="110" r="5" fill="'+FC+'"/>'+HL(cp-104,86,'글러브가 미는 힘',FC,20)}
+      return s+HL(160,36,pre?'공이 날아와요':(p<hit?'빠르게 날아와요':(p<=end?'빠르기가 줄어요':'글러브 안에 멈췄어요')),pre||p<hit?INK:FC,23)+BD(pre)},
+    an4d:function(t,pre){var p=t%3.2,hit=.9,end=1.6,x=180,y,rx=26,ry=26,CY=134,s='<rect x="0" y="0" width="400" height="220" fill="#FFF4E6"/>';
+      if(pre){x=96;y=52}else if(p<hit){x=60+120*p/hit;y=24+84*Math.pow(p/hit,2)}else if(p<=end){var u=(p-hit)/(end-hit),sq=Math.sin(Math.PI*u);ry=26-8*sq;rx=26+6*sq;y=CY-ry}else{var q=p-end;x=180-100*q;y=108-120*q+45*q*q}
+      if(pre)s+='<path d="M34 18l24 14M24 34l26 14M40 6l20 12" stroke="#B0B4BA" stroke-width="4" stroke-linecap="round"/>';
+      else{for(var r=0;r<Math.min(p,hit);r+=.13)s+='<circle cx="'+(60+120*r/hit)+'" cy="'+(24+84*Math.pow(r/hit,2))+'" r="5" fill="#2F7CF6" opacity=".25"/>';
+        for(var r2=end;r2<p;r2+=.13){var q2=r2-end;s+='<circle cx="'+(180-100*q2)+'" cy="'+(108-120*q2+45*q2*q2)+'" r="5" fill="#E2A400" opacity=".45"/>'}}
       /* 받는 팔(두 손을 모은 주먹과 팔뚝): 공이 닿는 곳 = 팔 윗면 (180,134) */
-      s+='<image href="../../assets/img/forearm-fist.png" x="102" y="100" width="227" height="104" transform="rotate(4 180 134)"/>';
+      s+='<g transform="translate(360 0) scale(-1 1)"><image href="../../assets/img/forearm-fist.png" x="102" y="100" width="227" height="104" transform="rotate(4 180 134)"/></g>';
       s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#FFF4C2" stroke="#2F7CF6" stroke-width="4"/><path d="M'+(x-rx*.8)+' '+(y-ry*.3)+'q'+(rx*.8)+' '+(ry*.6)+' '+(rx*1.6)+' 0M'+(x-rx*.5)+' '+(y+ry*.7)+'q'+(rx*.3)+' -'+(ry*.9)+' '+(rx*1.1)+' -'+(ry*1.5)+'" stroke="#E2A400" stroke-width="2.5" fill="none"/>';
-      if(p>hit&&p<=end){var cyb=y+ry;s+=A2(x,cyb,x+52,cyb-74,FC,7)+'<circle cx="'+x+'" cy="'+cyb+'" r="5" fill="'+FC+'"/>'+T2(x+78,cyb-70,'힘',FC,22)}
-      var msg=p<hit?'날아와요':(p<=end?'순간 찌그러져요':'방향과 빠르기도 변해요');
-      return s+T2(200,218,msg,INK,22)},
+      if(!pre&&p>hit&&p<=end){var cyb=y+ry;s+=A2(x,cyb,x-52,cyb-74,FC,7)+'<circle cx="'+x+'" cy="'+cyb+'" r="5" fill="'+FC+'"/>'+HL(x-76,cyb-70,'힘',FC,22)}
+      var msg=pre?'공이 날아와요':(p<hit?'날아와요':(p<=end?'순간 찌그러져요':'방향과 빠르기도 변해요'));
+      return s+HL(208,34,msg,INK,21)+BD(pre)},
     an25a:function(t){var p=t%2.6,d=p<.8?p/.8:(p<1.2?1:(p<1.5?1-(p-1.2)/.3*1.15:Math.max(0,-.15+(p-1.5)*.3))),dd=cl(d,-.15,1)*40,s='';
       s+='<rect x="120" y="180" width="240" height="24" rx="6" fill="#3a3a3c"/>'+vspring(240,90+dd+30,180,8,22)+'<rect x="170" y="'+(70+dd)+'" width="140" height="50" rx="10" fill="#f5f5f7" stroke="#8e8e93" stroke-width="3"/>';
       var top=70+dd,len=Math.max(18,Math.abs(dd)*1.25);   /* 누르는 힘은 자판 윗면에서, 탄성력은 용수철이 닿은 아랫면에서 */
@@ -1282,7 +1295,7 @@ try{
       s+=A2(250,cy,250,cy+50,FC,5)+'<circle cx="250" cy="'+cy+'" r="4" fill="'+FC+'"/>'+A2(250,bc,250,bc-50,EC,5)+T2(320,cy-30,'부력',EC,20,'start')+T2(320,cy+56,'중력',FC,20,'start');
       return s}
   };
-  function loop(ts){if(!t0)t0=ts;var t=(ts-t0)/1000;Object.keys(A).forEach(function(id){var el=document.getElementById(id);if(el&&el.closest('.scene.active'))el.innerHTML=A[id](t)});rf=requestAnimationFrame(loop)}
+  function loop(ts){if(!t0)t0=ts;var t=(ts-t0)/1000;Object.keys(A).forEach(function(id){var el=document.getElementById(id);if(el&&el.closest('.scene.active')){var h=A[id](t);if(el.__h!==h){el.innerHTML=h;el.__h=h}}});rf=requestAnimationFrame(loop)}
   function on(sc){return function(){t0=0;$$('.rvc',sc).forEach(function(c){c.classList.remove('open')});cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)}}
   ['sc-p4','sc-p25','sc-cup','sc-sum'].forEach(function(id){var sc=document.getElementById(id);if(sc)reg(id,{enter:on(sc),leave:function(){cancelAnimationFrame(rf)}})});
   ['#sc-p4','#sc-p25'].forEach(function(s){$$(s+' .rvc').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('open')})})});
@@ -1397,12 +1410,12 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="games.js?v=20261231f2"></script>
-<script src="illust.js?v=20261231f2"></script>
-<script src="endcards.js?v=20261231f2"></script>
-<script src="reset.js?v=20261231f2"></script>
-<script src="../../coverfx.js?v=20261231f2"></script>
+<script src="games.js?v=20261231f3"></script>
+<script src="illust.js?v=20261231f3"></script>
+<script src="endcards.js?v=20261231f3"></script>
+<script src="reset.js?v=20261231f3"></script>
+<script src="../../coverfx.js?v=20261231f3"></script>
 <script type="module" src="../../ink.js?v=20261211t3"></script>
-<script type="module" src="../../live-tv.js?v=20261231f2"></script>
+<script type="module" src="../../live-tv.js?v=20261231f3"></script>
 </body>
 </html>
