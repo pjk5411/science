@@ -71,27 +71,33 @@
   };
 
   /* 3차시: 지구 위쪽과 반대편의 사과나무 */
-  function tree(c, t) { /* (0,0)=땅, 위쪽(-y)이 하늘 */
-    path(c, 'M-9 4C-6 -30 -8 -56 -4 -80L6 -80C8 -54 6 -30 11 4Z', '#7a4a26');
-    [[-34, -92, 34], [30, -96, 36], [0, -122, 42], [-6, -88, 38]].forEach(function (b, i) { dot(c, b[0] + 1.5 * Math.sin(t * 1.3 + i), b[1], b[2], i % 2 ? '#2f9e52' : '#39b861'); });
-    [[-34, -80], [26, -108], [32, -70]].forEach(function (p) { line(c, p[0], p[1] - 14, p[0], p[1] - 6, '#5a3a1a', 3); dot(c, p[0], p[1], 10, '#ff453a'); dot(c, p[0] - 3, p[1] - 3, 3, 'rgba(255,255,255,.7)'); });
+  function tree(c, t) { /* (0,0)=땅, 위쪽(-y)이 하늘. 줄기·가지·잎 뭉치·사과 */
+    var sw = 1.4 * Math.sin(t * 1.3), i;
+    path(c, 'M-15 3C-7 -2 -6 -26 -6 -46C-7 -60 -20 -72 -34 -84L-29 -89C-17 -80 -8 -74 -3 -68C-4 -84 -6 -98 -10 -112L-3 -114C1 -100 3 -86 4 -72C10 -82 20 -90 34 -98L38 -92C24 -82 10 -68 8 -52C7 -30 8 -6 16 3Z', '#6b4526');
+    line(c, -1, -4, 0, -48, 'rgba(0,0,0,.22)', 2); line(c, 5, -2, 5, -34, 'rgba(255,255,255,.12)', 2);
+    var clumps = [[-38, -96, 30], [36, -104, 31], [0, -132, 36], [-22, -122, 30], [22, -126, 30], [-8, -100, 30], [14, -96, 26]];
+    clumps.forEach(function (b) { dot(c, b[0] + sw, b[1], b[2], '#1f6b38'); });
+    for (i = 0; i < 260; i++) {
+      var b = clumps[i % clumps.length], a = hash(i) * TAU, r = Math.sqrt(hash(i + 7)) * b[2] * 1.04;
+      var lx = b[0] + Math.cos(a) * r + sw, ly = b[1] + Math.sin(a) * r, up = (b[1] - ly) / b[2];
+      c.save(); c.translate(lx, ly); c.rotate(hash(i + 3) * TAU);
+      c.fillStyle = up > .35 ? '#63bd63' : up > -.2 ? '#3f9e4d' : '#2a7f40';
+      c.beginPath(); c.ellipse(0, 0, 7.5, 4, 0, 0, TAU); c.fill(); c.restore();
+    }
+    [[-40, -90], [30, -92], [-12, -118], [18, -138], [46, -112], [-30, -130]].forEach(function (p) {
+      var x = p[0] + sw, y = p[1];
+      line(c, x, y - 12, x + 2, y - 6, '#4a3015', 2);
+      dot(c, x, y, 8.5, rad(c, x - 3, y - 3, 1, 10, [[0, '#ff8a7a'], [.5, '#e53325'], [1, '#9c160f']]));
+    });
   }
+  var EARTH = new Image(); EARTH.src = new URL('assets/img/earth-globe.png', (document.currentScript || {}).src || location.href).href;
   A['force-3'] = function (c, t) {
     sky(c, '#03050d', '#0b1226');
     for (var i = 0; i < 220; i++) dot(c, hash(i) * 1920, hash(i + 50) * 1080, .6 + hash(i + 3) * 1.8, 'rgba(255,255,255,' + (.35 + .35 * Math.sin(t * (1 + hash(i)) + i)) + ')');
     var x = 1420, y = 392, R = 170;
     glow(c, x, y, R * 1.6, 'rgba(80,160,255,.4)');
-    dot(c, x, y, R, rad(c, x - 70, y - 70, 20, R * 1.25, [[0, '#5fb6ff'], [1, '#12458f']]));
-    c.save(); c.beginPath(); c.arc(x, y, R, 0, TAU); c.clip();
-    var sh = (t * 6) % 480;
-    [-480, 0, 480].forEach(function (o) {
-      c.save(); c.translate(x - 240 + o + sh, y - 190);
-      path(c, 'M60 60C110 20 190 40 180 90C230 110 190 170 140 150C130 210 90 220 80 170C30 170 20 90 60 60Z', '#3fae5c');
-      path(c, 'M290 210C340 180 420 210 390 260C440 290 380 350 330 320C290 350 240 300 280 270C250 250 260 220 290 210Z', '#35974f');
-      c.restore();
-    });
-    for (var k = 0; k < 7; k++) cloud(c, x - 300 + ((hash(k) * 600 + t * 11) % 600), y - 150 + k * 52, .55, 'rgba(255,255,255,.28)');
-    c.restore();
+    if (EARTH.complete && EARTH.naturalWidth) c.drawImage(EARTH, x - R * 1.01, y - R * 1.01, R * 2.02, R * 2.02);   /* 5쪽과 같은 지구 그림 */
+    else dot(c, x, y, R, '#1f6fb2');
     c.save(); c.translate(x, y - R); tree(c, t); c.restore();
     c.save(); c.translate(x, y + R); c.scale(1, -1); tree(c, t); c.restore();
   };

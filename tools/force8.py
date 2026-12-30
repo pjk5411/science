@@ -9,18 +9,20 @@ NORM = '''<!-- ============ 8. 책상이 떠받치는 힘 ============ -->
 <section class="scene s-light" id="sc-norm" data-title="8 · 책은 왜 떨어지지 않을까?" data-sec="8">
   <div class="head"><div class="tag">8 힘의 평형 관계 · 생각하기</div><h1>책은 왜 떨어지지 않을까?</h1></div>
   <svg id="normSvg" class="abs" style="left:120px;top:250px" width="1000" height="700" viewBox="0 0 1000 700"></svg>
-  <div class="abs card" style="left:1180px;top:250px;width:620px;padding:30px 38px">
+  <div class="abs" style="left:1180px;top:214px;width:620px;display:flex;flex-direction:column;gap:12px">
+  <div class="card" style="padding:20px 36px">
     <div class="mute mid">책상 위에 책이 가만히 놓여 있어요</div>
     <div class="big" style="margin-top:8px">책에 작용하는 힘은 무엇일까?</div>
   </div>
-  <div class="abs card st" data-s="1" style="left:1180px;top:470px;width:620px;padding:26px 38px">
+  <div class="card st" data-s="1" style="padding:18px 36px">
     <div class="mid"><b style="color:var(--f1)">중력</b> — 지구가 책을 아래로 끌어당겨요.</div>
   </div>
-  <div class="abs card st" data-s="2" style="left:1180px;top:620px;width:620px;padding:26px 38px">
+  <div class="card st" data-s="2" style="padding:18px 36px">
     <div class="mid">그런데 책은 왜 아래로 떨어지지 않을까? 책상이 책을 <b style="color:var(--f2)">위로 떠받치고</b> 있어요.</div>
   </div>
-  <div class="abs card st" data-s="3" style="left:1180px;top:810px;width:620px;padding:26px 38px">
+  <div class="card st" data-s="3" style="padding:18px 36px">
     <div class="mid">두 힘은 크기가 같고 · 방향이 반대 · 한 직선 위 → <b class="acc">힘의 평형</b>이라서 책은 계속 정지해 있어요.</div>
+  </div>
   </div>
   @@COPY@@
   <div class="script">책상 위에 책이 놓여 있어요. 책에 작용하는 힘은 무엇일까요? (1단계) 지구가 끌어당기는 중력이 아래로 작용해요. (2단계) 그런데 책은 떨어지지 않죠? 책상이 책을 위로 떠받치는 힘이 작용하기 때문이에요. 이 힘도 책이 받는 힘이에요. (3단계) 두 힘의 크기가 같고 방향이 반대이고 한 직선 위에 있어서 힘의 평형이에요. 그래서 책의 운동 상태가 변하지 않고 정지해 있어요. 가만히 있다고 힘이 없는 것이 아니에요.</div>
