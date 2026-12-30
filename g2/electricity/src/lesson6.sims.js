@@ -178,7 +178,7 @@ try{
   var cv=$('#buildCv');if(!cv)return;
   var core=EEConn6.createBuild({analog:false}),W=core.W,H=core.H,msg=$('#bMsg'),log=$('#bLog'),goal=$('#bGoal'),sc=$('#sc-build');
   var GOALS={1:'<b>미션 ①</b> 전구 1개 · 전류계로 전류, 전압계로 전압을 측정해요.',2:'<b>미션 ②</b> 전구 2개를 <b>한 줄</b>로 연결해 전류와 전압을 측정해요.',3:'<b>미션 ③</b> 전구 2개를 <b>나란히</b> 연결해 전류와 전압을 측정해요.'},mis=1,analog=false,hint=false;
-  log.style.maxHeight='250px';log.style.overflowY='auto';
+  log.style.overflowY='auto';
   bindDrag(cv,W,H,core);
   function setM(m){mis=m;if(core.setMission(m))say(msg,'미션을 바꿔 전선을 모두 뺐어요. 새로 연결해 보세요.');hint=false;$('#bHint').textContent='힌트';[1,2,3].forEach(function(k){$('#bM'+k).className=k===m?'btn':'btn ghost'});say(goal,GOALS[m])}
   function addRow(r){

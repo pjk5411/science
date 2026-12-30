@@ -40,15 +40,44 @@
   d.head.appendChild(st);
 
   /* ---- 관찰 기록 칸 ----
-     기록이 여러 줄 쌓여도 저작권 줄까지 넘치지 않게 칸 높이를 남은 자리에 맞추고, 칸 안에서 손가락·휠로 내려 본다.
+     칸은 비어 있어도 저작권 줄 위까지 남은 자리를 모두 채우고, 기록이 넘치면 칸 안에서 손가락·휠로 내려 본다.
      칸 안의 누르기·밀기·휠은 장면 넘기기로 전달하지 않는다. */
   (function () {
     var stage = d.getElementById('stage');
     if (!stage || !window.MutationObserver) return;
-    var LIMIT = 1006, MIN = 96; /* 무대(1920×1080) 좌표: 저작권 줄 위 */
+    var LIMIT = 1002, MIN = 96; /* 무대(1920×1080) 좌표: 저작권 줄(1040)과 오른쪽 아래 쪽수·도구 단추(1012~) 위 */
     function topOf(e) { var y = 0; while (e && e !== stage) { y += e.offsetTop; e = e.offsetParent; } return y; }
+    function leftOf(e) { var x = 0; while (e && e !== stage) { x += e.offsetLeft; e = e.offsetParent; } return x; }
+    /* 열 바깥에 따로 놓인 것(아래 설명 줄 등)이 있으면 그 위에서 멈춘다 */
+    function floorOf(sc, col, top) {
+      var limit = LIMIT, l = leftOf(col), r = l + col.offsetWidth;
+      [].forEach.call(sc.children, function (e) {
+        if (e === col || e.contains(col) || !e.offsetParent || /(^| )(script|copy|head)( |$)/.test(e.className)) return;
+        var t = topOf(e), x = leftOf(e);
+        if (t > top + 60 && x < r - 8 && x + e.offsetWidth > l + 8) limit = Math.min(limit, t - 10);
+      });
+      return limit;
+    }
+    /* 높이를 정해 둔 오른쪽 열은 열을 늘린다. 아래에 걸친 한 줄 설명은 그림 쪽 너비 안으로 모은다. */
+    function grow(sc, col) {
+      if (!col.offsetParent) return;
+      var top = topOf(col), l = leftOf(col), r = l + col.offsetWidth, floor = LIMIT;
+      [].forEach.call(sc.children, function (e) {
+        if (e === col || e.contains(col) || !e.offsetParent || /(^| )(script|copy|head)( |$)/.test(e.className)) return;
+        var t = topOf(e), x = leftOf(e);
+        if (!(t > top + 200 && x < r - 8 && x + e.offsetWidth > l + 8)) return;
+        if (x < l - 300 && !e.classList.contains('card') && !e.querySelector('canvas,button,input,img,svg,.card') && e.textContent.trim() && e.offsetHeight < 80) {
+          var w = e.style.width;
+          e.style.width = (l - 24 - x) + 'px';
+          if (topOf(e) + e.offsetHeight <= 1040) return;
+          e.style.width = w;
+        }
+        floor = Math.min(floor, t - 10);
+      });
+      if (floor - top > col.offsetHeight + 8) col.style.height = (floor - top) + 'px';
+    }
     [].forEach.call(d.querySelectorAll('section.scene'), function (sc) {
-      var list = [];
+      var list = [], cols = [];
       [].forEach.call(sc.querySelectorAll('.card'), function (card) {
         if (!/관찰 ?기록/.test(card.textContent)) return;
         var log = card.querySelector('div[id$="Log"],div[id$="log"],div.scroll');
@@ -58,6 +87,18 @@
         /* 카드 높이가 정해져 있고 카드가 내려가는 모양이면 카드를 내려 보는 칸으로 쓴다 */
         var whole = /auto|scroll/.test(card.style.overflow + card.style.overflowY), box = whole ? card : log;
         card.classList.add('nonav');
+        var col = card.parentElement;
+        var fixed = col !== sc && /px$/.test(col.style.height) && col.classList.contains('abs');
+        if (fixed) {
+          if (cols.indexOf(col) < 0) cols.push(col);
+          /* 열이 늘어난 만큼 기록 칸이 함께 늘어나게 */
+          if (!fill && !whole && log.parentElement === card) {
+            card.style.display = 'flex'; card.style.flexDirection = 'column'; card.style.flex = '1 1 0'; card.style.minHeight = '0';
+            log.style.flex = '1 1 0'; log.style.height = 'auto'; log.style.maxHeight = 'none'; log.style.minHeight = '0';
+            log.classList.add('scroll'); log.style.overflowY = 'auto'; log.style.touchAction = 'pan-y'; log.style.overscrollBehavior = 'contain';
+            fill = true;
+          }
+        }
         ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach(function (ev) {
           box.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
         });
@@ -65,24 +106,29 @@
         box.classList.add('scroll');
         var ls = box.style;
         ls.overflowY = 'auto'; ls.touchAction = 'pan-y'; ls.overscrollBehavior = 'contain'; ls.webkitOverflowScrolling = 'touch';
-        if (!whole) list.push({ log: log, card: card, max: parseFloat(ls.maxHeight) || 9999, min: parseFloat(ls.minHeight) || 0 });
+        if (!whole) {
+          list.push({ log: log, card: card });
+          /* 같은 열의 다른 칸 높이가 달라지면(안내 글이 길어지는 등) 다시 맞춘다 */
+          if (window.ResizeObserver) { var ro = new ResizeObserver(function () { later(); }); [].forEach.call(card.parentElement.children, function (c) { ro.observe(c); }); }
+        }
         new MutationObserver(function (m) {
           later();
           if (m.some(function (x) { return x.addedNodes.length; })) box.scrollTop = box.scrollHeight;
         }).observe(log, { childList: true });
       });
-      if (!list.length) return;
+      if (!list.length && !cols.length) return;
       var pending = 0;
       function fit() {
         pending = 0;
+        cols.forEach(function (c) { grow(sc, c); });
         list.forEach(function (o) {
           if (!o.log.offsetParent) return;
-          var col = o.card.parentElement, bottom = 0;
-          [].forEach.call(col.children, function (c) { if (c.offsetParent) bottom = Math.max(bottom, topOf(c) + c.offsetHeight); });
-          var room = LIMIT - (bottom - o.log.offsetHeight);
-          var h = Math.floor(Math.max(MIN, Math.min(o.max, room)));
-          o.log.style.maxHeight = h + 'px';
-          if (o.min) o.log.style.minHeight = Math.min(o.min, h) + 'px';
+          var col = o.card.parentElement, bottom = 0, top = topOf(o.card);
+          if (col === sc) bottom = top + o.card.offsetHeight;
+          else [].forEach.call(col.children, function (c) { if (c.offsetParent) bottom = Math.max(bottom, topOf(c) + c.offsetHeight); });
+          var room = (col === sc ? LIMIT : floorOf(sc, col, top)) - (bottom - o.log.offsetHeight);
+          var h = Math.floor(Math.max(MIN, room)) + 'px';
+          if (o.log.style.height !== h) { o.log.style.height = o.log.style.maxHeight = h; o.log.style.minHeight = '0px'; o.log.style.boxSizing = 'border-box'; }
         });
       }
       function later() { if (!pending) pending = requestAnimationFrame(fit); }

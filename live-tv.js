@@ -6,7 +6,7 @@
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
 import './bigtext.js?v=20261231p3';
 import './feedback.js?v=20261210d';
-import './ui-fix.js?v=20261231q1';
+import './ui-fix.js?v=20261231q2';
 import './ink.js?v=20261211t3';
 import './endfx.js?v=20261211s8';
 import {
