@@ -1721,7 +1721,7 @@ function SP(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return
   function spring(x1,x2,y,n,amp,col,w){var p='M'+x1+' '+y;for(var i=0;i<n;i++)p+=' L'+(x1+(i+.5)*(x2-x1)/n)+' '+(y+(i%2?-amp:amp));return '<path d="'+p+' L'+x2+' '+y+'" stroke="'+(col||'#C9A227')+'" stroke-width="'+(w||4)+'" fill="none"/>'}
   function vspring(x,y1,y2,n,amp){var p='M'+x+' '+y1;for(var i=0;i<n;i++)p+=' L'+(x+(i%2?-amp:amp))+' '+(y1+(i+.5)*(y2-y1)/n);return '<path d="'+p+' L'+x+' '+y2+'" stroke="#8e8e93" stroke-width="4" fill="none"/>'}
   function HL(x,y,t,c,sz){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+sz+'" font-weight="700" fill="'+c+'" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">'+t+'</text>'}
-  function BD(pre){return '<rect x="348" y="8" width="44" height="28" rx="14" fill="'+(pre?'#6e6e73':'#D93025')+'"/><text x="370" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">'+(pre?'전':'후')+'</text>'}
+  function BD(pre,x){x=x||348;return '<rect x="'+x+'" y="8" width="44" height="28" rx="14" fill="'+(pre?'#6e6e73':'#D93025')+'"/><text x="'+(x+22)+'" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">'+(pre?'전':'후')+'</text>'}
   var A={
     /* 카드 위 그림(힘을 받기 전)과 아래 움직임(받은 뒤)은 같은 함수로 그려 장면·구도·크기가 똑같다. pre=true 면 받기 전 멈춘 장면 */
     an4a0:function(){return A.an4a(0,true)},an4b0:function(){return A.an4b(0,true)},an4c0:function(){return A.an4c(0,true)},an4d0:function(){return A.an4d(0,true)},
@@ -1773,25 +1773,34 @@ function SP(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return
       if(!pre&&p>hit&&p<=end){var cyb=y+ry;s+=A2(x,cyb,x-52,cyb-74,FC,7)+'<circle cx="'+x+'" cy="'+cyb+'" r="5" fill="'+FC+'"/>'+HL(x-76,cyb-70,'힘',FC,22)}
       var msg=pre?'공이 날아와요':(p<hit?'날아와요':(p<=end?'순간 찌그러져요':'방향과 빠르기도 변해요'));
       return s+HL(208,34,msg,INK,21)+BD(pre)},
-    an25a:function(t){var p=t%2.6,d=p<.8?p/.8:(p<1.2?1:(p<1.5?1-(p-1.2)/.3*1.15:Math.max(0,-.15+(p-1.5)*.3))),dd=cl(d,-.15,1)*40,s='';
-      s+='<rect x="120" y="180" width="240" height="24" rx="6" fill="#3a3a3c"/>'+vspring(240,90+dd+30,180,8,22)+'<rect x="170" y="'+(70+dd)+'" width="140" height="50" rx="10" fill="#f5f5f7" stroke="#8e8e93" stroke-width="3"/>';
-      var top=70+dd,len=Math.max(18,Math.abs(dd)*1.25);   /* 누르는 힘은 자판 윗면에서, 탄성력은 용수철이 닿은 아랫면에서 */
-      if(p<1.2&&dd>2)s+=A2(205,top,205,top+len,FC,6)+'<circle cx="205" cy="'+top+'" r="5" fill="'+FC+'"/>'+T2(160,top-10,'누르는 힘',FC,20,'end');
-      if(dd>3)s+=A2(275,top+50,275,top+50-len,EC,6)+'<circle cx="275" cy="'+(top+50)+'" r="5" fill="'+EC+'"/>'+T2(322,top+34,'탄성력',EC,20,'start');
-      return s},
-    an25b:function(t){var p=t%3,str=p<1?p:(p<1.6?1:Math.max(0,1-(p-1.6)/.5)),rx=95+55*str,s='';
-      s+='<ellipse cx="240" cy="115" rx="95" ry="58" fill="#F6C89F" opacity=".7"/>'+T2(240,122,'손목',MU2,20);
-      s+='<ellipse cx="240" cy="115" rx="'+rx+'" ry="62" fill="none" stroke="#6E56CF" stroke-width="16"/>';
-      if(p<1.6)s+=A2(240+rx+8,115,240+rx+56,115,FC,6)+A2(240-rx-8,115,240-rx-56,115,FC,6);
-      if(str>.05){var ex=rx*.707,ey=62*.707,L=16+30*str;   /* 탄성력: 늘어난 밴드 위의 점에서 안쪽으로 */
-        [[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(q){var px=240+q[0]*ex,py=115+q[1]*ey;s+=A2(px,py,px-q[0]*L*.83,py-q[1]*L*.56,EC,5)+'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+EC+'"/>'});
-        s+=T2(240,26,'탄성력 (오므라들려는 힘)',EC,20)}
-      return s+T2(240,210,str<.05?'손목에 꼭 맞게!':'늘이면',INK,22)},
-    an25c:function(t){var hx=230+150*(.5-.5*Math.cos(t*1.6)),st=(hx-230)/150,s='<rect x="20" y="70" width="40" height="80" rx="10" fill="#6e6e73"/>';
-      s+='<path d="M60 110 Q'+((60+hx)/2)+' '+(110+30*(1-st))+' '+hx+' 110" stroke="#E5483C" stroke-width="10" fill="none"/><rect x="'+hx+'" y="90" width="44" height="40" rx="9" fill="#2c2c2e"/><path d="M'+(hx+10)+' 98v24M'+(hx+20)+' 98v24M'+(hx+30)+' 98v24" stroke="#6e6e73" stroke-width="3"/>';
-      s+=A2(hx,110,hx-(26+90*st),110,EC,7)+'<circle cx="'+hx+'" cy="110" r="6" fill="'+EC+'" stroke="#fff" stroke-width="2"/>'+T2(hx-20-60*st,82,'탄성력',EC,20,'end');
-      s+='<rect x="300" y="20" width="160" height="16" rx="8" fill="#eee"/><rect x="300" y="20" width="'+(160*st)+'" height="16" rx="8" fill="'+EC+'"/>';
-      return s+T2(300,56,'늘인 길이만큼 커져요',INK,18,'start')},
+    /* 4차시 생활 속 탄성력: 위(누르기·당기기 전)와 아래(후)를 같은 함수로 그림 */
+    an25a0:function(){return A.an25a(0,true)},an25b0:function(){return A.an25b(0,true)},an25c0:function(){return A.an25c(0,true)},
+    an25a:function(t,pre){var p=t%2.8,d=pre?0:(p<.8?p/.8:(p<1.5?1:(p<1.8?1-(p-1.5)/.3:0))),dd=24*d,top=112+dd,s='<rect x="0" y="0" width="480" height="220" fill="#F3F6FA"/>';
+      s+='<rect x="60" y="176" width="360" height="30" rx="8" fill="#3A3F46"/>';
+      [96,314].forEach(function(x){s+='<rect x="'+(x+28)+'" y="150" width="14" height="28" fill="#9aa0a6"/><path d="M'+x+' 156l6 -28q2 -6 8 -6h42q6 0 8 6l6 28q0 4 -5 4h-60q-5 0 -5 -4z" fill="#E4E7EB" stroke="#9aa0a6" stroke-width="2"/>'});
+      s+=vspring(240,top+30,176,6,18)+'<path d="M200 '+(top+26)+'l6 -20q2 -6 8 -6h52q6 0 8 6l6 20q0 4 -5 4h-70q-5 0 -5 -4z" fill="#fff" stroke="#6e6e73" stroke-width="2.5"/>';
+      s+='<image href="../../assets/img/hand-touch-down.png" x="218" y="'+(top-155)+'" width="73" height="156"/>';
+      if(!pre&&dd>2){var L=18+dd*.9;
+        if(p<1.5)s+=A2(214,top+2,214,top+2+L,FC,6)+'<circle cx="214" cy="'+(top+2)+'" r="4.5" fill="'+FC+'"/>'+HL(140,top+4,'누르는 힘',FC,20);
+        s+=A2(266,top+30,266,top+30-L,EC,6)+'<circle cx="266" cy="'+(top+30)+'" r="4.5" fill="'+EC+'"/>'+HL(350,top+10,'탄성력',EC,20)}
+      return s+HL(116,36,pre?'누르기 전':(p<1.5?(d<1?'누르는 중':'용수철이 눌렸어요'):'탄성력으로 올라와요'),INK,21)+BD(pre,428)},
+    an25b:function(t,pre){var WX=210,WY=108,k=pre?0:1,s='<rect x="0" y="0" width="480" height="220" fill="#F4F1FA"/>';
+      s+='<g transform="translate('+WX+' '+WY+') rotate(-90)"><image href="../../assets/img/hand-press.png" x="-80" y="-69" width="152" height="218"/></g>';
+      function dial(x,y){return '<rect x="'+(x-19)+'" y="'+(y-21)+'" width="38" height="42" rx="10" fill="#2c2c2e" stroke="#8e8e93" stroke-width="2"/><rect x="'+(x-13)+'" y="'+(y-15)+'" width="26" height="30" rx="5" fill="#9BD3F5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#14324a">10:28</text>'}
+      if(pre){ /* 늘이기 전: 밴드의 둘레가 손목보다 작다 */
+        s+='<ellipse cx="412" cy="168" rx="44" ry="20" fill="none" stroke="#5B4BB7" stroke-width="10"/>'+dial(412,148)+HL(404,212,'늘이기 전 밴드',INK,19);
+      }else{
+        s+='<rect x="'+(WX-13)+'" y="'+(WY-38)+'" width="26" height="76" rx="11" fill="#5B4BB7"/><path d="M'+(WX-6)+' '+(WY-32)+'v10M'+(WX+6)+' '+(WY-32)+'v10M'+(WX-6)+' '+(WY+24)+'v10" stroke="#cfc8f0" stroke-width="3" stroke-linecap="round"/>'+dial(WX,WY);
+        var L=30+5*Math.sin(t*3);
+        s+=A2(WX,WY-36-L,WX,WY-36,EC,7)+A2(WX,WY+36+L,WX,WY+36,EC,7)+'<circle cx="'+WX+'" cy="'+(WY-36)+'" r="5" fill="'+EC+'" stroke="#fff" stroke-width="1.5"/><circle cx="'+WX+'" cy="'+(WY+36)+'" r="5" fill="'+EC+'" stroke="#fff" stroke-width="1.5"/>'+HL(WX+62,34,'탄성력',EC,20)+HL(356,214,'늘어난 밴드가 손목을 조여요',INK,18)}
+      return s+BD(pre,428)},
+    an25c:function(t,pre){var x0=210,hx=pre?x0:x0+105*(.5-.5*Math.cos(t*1.6)),st=(hx-x0)/105,s='<rect x="0" y="0" width="480" height="220" fill="#F4F1FA"/><rect x="0" y="196" width="480" height="24" fill="#DCD5EA"/>';
+      s+='<rect x="20" y="66" width="40" height="90" rx="10" fill="#6e6e73"/><path d="M'+x0+' 70v92" stroke="#8e8e93" stroke-width="2" stroke-dasharray="6 6"/>';
+      s+='<path d="M60 110H'+hx+'" stroke="#E5483C" stroke-width="'+(11-4*st)+'" stroke-linecap="round"/>';
+      s+='<image href="../../assets/img/hand-pull.png" x="'+(hx-16)+'" y="82" width="178" height="100"/>';
+      if(!pre&&st>.04)s+=A2(hx,110,hx-(24+80*st),110,EC,7)+'<circle cx="'+hx+'" cy="110" r="5.5" fill="'+EC+'" stroke="#fff" stroke-width="2"/>'+HL(hx-30-40*st,88,'탄성력',EC,20);
+      if(!pre)s+='<rect x="24" y="18" width="160" height="14" rx="7" fill="#fff"/><rect x="24" y="18" width="'+(160*st)+'" height="14" rx="7" fill="'+EC+'"/>';
+      return s+HL(pre?130:150,pre?40:56,pre?'늘이기 전 (원래 길이)':'늘인 길이만큼 커져요',INK,20)+HL(x0,184,'원래 위치',MU2,17)+BD(pre,428)},
     anCup:function(t){var w=.8,sn=Math.sin(t*w),cx=335+110*sn,cy=215,r=48,Fr=1-.55*sn,Fl=1+.55*sn,K=55,s='';
       var H=[[20,215],[650,215],[335,25],[335,405]];
       s+='<rect x="0" y="0" width="670" height="430" fill="#F2E6D6"/>';

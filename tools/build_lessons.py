@@ -395,6 +395,13 @@ def fix_scene(sec):
         sec = sec.replace(FRIC_OLD, FRIC_NEW)
     return sec
 
+def before_after(html, pairs):
+    """카드 위 그림 = 힘을 받기 전 장면(아래 움직임과 같은 함수, index.html 의 an..0)."""
+    for alt, key in pairs:
+        html, n = re.subn(r'<img\b[^>]*alt="%s"[^>]*>' % alt, '<svg id="%s" viewBox="0 0 480 220" width="100%%" height="210" role="img" aria-label="%s: 힘을 받기 전" style="display:block;border-radius:12px;background:#fff"></svg>' % (key, alt), html)
+        assert n == 1, alt
+    return html
+
 def mark(sec, push=None, qcheck=False, lv=None, lv_opts=False):
     """원본 장면에 보내기 표시와 결과 칸을 붙인다."""
     attrs = (' data-push="%s"' % push if push else '') + (' data-qcheck' if qcheck else '')
@@ -511,7 +518,7 @@ LESSONS = [
    orig('sc-launch'),
    mark(orig('4 · 탄성과 탄성력'), qcheck=True),
    mark(orig('sc-spring'), push='sim-spring', lv=LVSUM('left:120px;top:985px;width:900px')),
-   orig('sc-p25'),
+   before_after(orig('sc-p25'), [('키보드 자판을 누르는 손', 'an25a0'), ('밴드형 시계', 'an25b0'), ('밴드로 운동하는 사람', 'an25c0')]),
    orig('4 · 미션 스틱밤 만들기'),
    orig('4 · 스스로 확인하기'),
    numbers_scene(L4, 'q-spring', I['q-spring']),

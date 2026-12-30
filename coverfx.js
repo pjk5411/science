@@ -87,7 +87,9 @@
     [[-40, -90], [30, -92], [-12, -118], [18, -138], [46, -112], [-30, -130]].forEach(function (p) {
       var x = p[0] + sw, y = p[1];
       line(c, x, y - 12, x + 2, y - 6, '#4a3015', 2);
-      dot(c, x, y, 8.5, rad(c, x - 3, y - 3, 1, 10, [[0, '#ff8a7a'], [.5, '#e53325'], [1, '#9c160f']]));
+      c.save(); c.translate(x, y); c.scale(.95, .95);
+      path(c, 'M0 -6C3 -10 10 -9 10 -1C10 6 6 11 3 10C1 9 -1 9 -3 10C-6 11 -10 6 -10 -1C-10 -9 -3 -10 0 -6Z', rad(c, -3, -3, 1, 13, [[0, '#ff8a7a'], [.5, '#e53325'], [1, '#9c160f']]));
+      path(c, 'M1.5 -9q5 -5 10 -2q-4 6 -10 2Z', '#8fd06a'); c.restore();
     });
   }
   var EARTH = new Image(); EARTH.src = new URL('assets/img/earth-globe.png', (document.currentScript || {}).src || location.href).href;
