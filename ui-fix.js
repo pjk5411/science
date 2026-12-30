@@ -8,6 +8,7 @@
 // 4) 판서(레이저·펜·지우기·손가락으로 그리기)는 ink.js 가 맡는다.
 // 5) 타이머: 안내 글을 없애 ×가 오른쪽 위에 보이게 하고, ×를 누르면 시간도 멈춘다.
 // 6) 관찰 기록 칸: 넘치지 않게 높이를 맞추고 칸 안에서 내려 보며, 칸 안의 손가락·휠 조작은 장면을 넘기지 않는다.
+// 7) 끌기는 장면을 넘기지 않는다: 실험 그림에서 시작한 누름·밀기, 마우스로 끈 뒤 놓기는 넘기기로 쓰지 않는다.
 (function () {
   'use strict';
   if (window.__uiFix) return;
@@ -135,6 +136,54 @@
       new MutationObserver(later).observe(sc, { attributes: true, attributeFilter: ['class'], subtree: true });
       later();
     });
+  })();
+
+  /* ---- 끌기는 장면을 넘기지 않는다 (2026-12-30, 모든 단원) ----
+     수업 틀은 화면 왼쪽·오른쪽 누르기(click)와 좌우로 밀기(touchend)로 장면을 넘긴다. 그래서 실험을 끌다가
+     그림 밖에서 놓거나 그림 위 안내 배지에서 끌면 장면이 넘어갔다.
+     누름이 끝나는 순간(틀의 click·touchend 보다 먼저) 아래 경우면 html 에 잠깐 nonav 를 달아 두 길을 함께 막는다.
+       ① 누른 자리에 실험 그림·조작 칸이 있었다(배지에 가려 있어도)  ② 마우스로 30px 넘게 끌었다
+     빈 곳에서 손가락으로 밀어 넘기기와 누르기 넘기기는 그대로다. */
+  (function () {
+    var root = d.documentElement, press = null, touchSurf = false, added = false, timer = 0;
+    function onSurface(e, x, y) {
+      var t = e.target;
+      if (t && t.closest && t.closest('.nonav,input')) return true;
+      var list = d.elementsFromPoint ? d.elementsFromPoint(x, y) : [];
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el === d.body || el === root) break;
+        if (el.matches('.nonav,input')) return true;
+        var ta = getComputedStyle(el).touchAction;
+        if (ta === 'none' || ta === 'pan-y') return true;
+      }
+      return false;
+    }
+    function unblock() { clearTimeout(timer); if (added) { added = false; root.classList.remove('nonav'); } }
+    function block() {
+      if (!added && !root.classList.contains('nonav')) { added = true; root.classList.add('nonav'); }
+      clearTimeout(timer); timer = setTimeout(unblock, 500);
+    }
+    addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) return;
+      unblock();
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, surf: onSurface(e, e.clientX, e.clientY) };
+    }, true);
+    function track(e) { if (press && e.pointerId === press.id) press.far = Math.max(press.far, Math.hypot(e.clientX - press.x, e.clientY - press.y)); }
+    addEventListener('pointermove', track, true);
+    addEventListener('pointerup', function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      track(e);
+      if (press.surf || (e.pointerType === 'mouse' && press.far > 30)) block();
+    }, true);
+    addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      unblock();
+      touchSurf = onSurface(e, e.touches[0].clientX, e.touches[0].clientY);
+    }, { capture: true, passive: true });
+    addEventListener('touchend', function () { if (touchSurf) block(); }, { capture: true, passive: true });
+    /* 틀의 click 처리(먼저 등록됨)가 끝난 뒤 바로 푼다 */
+    addEventListener('click', unblock, true);
   })();
 
   var bar = d.getElementById('bar'), cnt = d.getElementById('cnt');
