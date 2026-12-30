@@ -245,12 +245,12 @@ body.stu .stu-only{display:block}
 <!-- ============ 도입 ============ -->
 <section class="scene s-light" id="sc-balloon" data-title="도입 · 풍선 줄을 당기면?">
   <div class="head"><div class="tag">도입</div><h1>풍선 줄을 당기면? 놓으면?</h1></div>
-  <svg id="balSvg" class="abs nonav" style="left:120px;top:230px" width="1040" height="760" viewBox="0 0 1040 760"></svg>
+  <svg id="balSvg" class="abs nonav" style="left:120px;top:230px" width="1040" height="760" viewBox="0 20 1040 760"></svg>
   <div class="abs card" style="left:1220px;top:250px;width:580px;padding:24px 30px">
     <svg class="ill" data-ill="bungee" viewBox="0 0 580 330" role="img" aria-label="번지점프 하는 사람에게 작용하는 중력과 탄성력" style="width:100%;height:330px;border-radius:12px;background:#6FA0E8;display:block"></svg>
     <div class="mid" style="margin-top:16px">번지점프 하는 사람은 아래로 당기는 <b style="color:var(--f1)">중력</b>과 줄이 위로 당기는 <b style="color:var(--f2)">탄성력</b>을 함께 받아요.</div>
   </div>
-  <div class="abs card st" data-s="1" style="left:1220px;top:800px;width:580px;padding:24px 30px">
+  <div class="abs card st" data-s="1" style="left:1220px;top:848px;width:580px;padding:24px 30px">
     <div class="big" style="font-size:36px">물체에는 늘 여러 가지 힘이 작용해요.</div>
   </div>
   <div class="copy">© 2026 jaeverse 과학 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
@@ -685,28 +685,30 @@ function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
 function SP(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 (function(){
   var sv=$('#balSvg'),pull=0,pullTo=0,rel=0,ry=0,rx=0,vy=0,rf=0;
-  /* 학생 일러스트 PNG (assets/img/student-reach.png · student-stand.png). 손끝이 풍선 줄 위치 (x+60, handY)에 오도록 배치 */
-  /* 2026-12-29 AI 일러스트: reach 223×800(주먹 꼭대기 (23.5,0)) · stand 228×800(몸 중심 x=105) */
-  var PS=.2892, PH=292, RS=PH/800, ST=(953.3*PS)/800;   /* PH: 손끝~신발 밑바닥 세로 길이(px), RS·ST: 새 PNG 비율→화면 배율 */
-  function person(x,handY,raised){
-    if(raised){var fy=Math.max(.45,(722-handY)/PH);
-      return '<g transform="translate(0 722) scale(1 '+fy.toFixed(3)+') translate(0 -722)"><image href="../../assets/img/student-reach.png" x="'+(x+60-23.5*RS).toFixed(1)+'" y="430" width="'+(223*RS).toFixed(1)+'" height="'+PH+'" preserveAspectRatio="none"/></g>'}
+  /* 학생 일러스트 PNG. 줄을 당길 때 사람 크기는 그대로 두고, 팔 그림(student-reach-arm.png)만 어깨에서 돌린다(2026-12-30).
+     student-reach-body.png·arm.png 는 student-reach.png(223×800, 주먹 꼭대기 (23.5,0))를 몸과 팔로 나눈 것 · stand 228×800(몸 중심 x=105) */
+  var PS=.2892, PH=292, RS=PH/800, ST=(953.3*PS)/800, SH=[84,214];   /* SH: 어깨(그림 좌표) */
+  function hand(x,deg){var c=Math.cos(deg*Math.PI/180),n=Math.sin(deg*Math.PI/180),vx=23.5-SH[0],vy=16-SH[1];
+    return [x+60+(SH[0]-23.5+vx*c+vy*n)*RS, 430+(SH[1]-vx*n+vy*c)*RS]}
+  function person(x,deg,raised){
+    if(raised){var ix=x+60-23.5*RS,at='x="'+ix.toFixed(1)+'" y="430" width="'+(223*RS).toFixed(1)+'" height="'+PH+'"';
+      return '<image href="../../assets/img/student-reach-body.png" '+at+'/><g transform="rotate('+(-deg).toFixed(2)+' '+(ix+SH[0]*RS).toFixed(1)+' '+(430+SH[1]*RS).toFixed(1)+')"><image href="../../assets/img/student-reach-arm.png" '+at+'/></g>'}
     return '<image href="../../assets/img/student-stand.png" x="'+(x+60-84*PS-105*ST).toFixed(1)+'" y="'+(722-800*ST).toFixed(1)+'" width="'+(228*ST).toFixed(1)+'" height="'+(800*ST).toFixed(1)+'"/>'}
   function balloon(x,y){return '<ellipse cx="'+x+'" cy="'+y+'" rx="70" ry="86" fill="url(#balG)"/><path d="M'+(x-8)+' '+(y+84)+' l8 12 l8 -12z" fill="#9B7FE0"/>'}
   function draw(){var s='<defs><radialGradient id="balG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#E6DCFF"/><stop offset=".6" stop-color="#B9A4F2"/><stop offset="1" stop-color="#8C6FDB"/></radialGradient></defs>';
     s+='<rect x="0" y="720" width="1040" height="12" fill="#C7C7CC"/>';
     /* 왼쪽 : 당기기 */
-    var x1=260,hy=430+90*pull,len=230-80*pull,by=hy-len-86;
-    s+='<path d="M'+(x1+60)+' '+hy+' Q'+(x1+75)+' '+(hy-len/2)+' '+(x1+60)+' '+(by+96)+'" stroke="#8e8e93" stroke-width="4" fill="none"/>'+balloon(x1+60,by)+person(x1,hy,true);
-    if(pull>.05)s+=AR(x1+140,hy-120,x1+140,hy-120+90*pull+20,R,8)+TX(x1+160,hy-60,'당기는 힘',R,28,'start');
-    s+='<g data-p="1" style="cursor:pointer"><rect x="'+(x1-120)+'" y="40" width="300" height="700" fill="transparent"/></g>'+TX(x1+20,760,pull>.5?'다시 누르면 줄을 풀어요':'눌러서 줄 당기기',MU,28);
+    var x1=260,deg=55*pull,h=hand(x1,deg),hx=+h[0].toFixed(1),hy=+h[1].toFixed(1),by=+(hy-322).toFixed(1);   /* 줄 길이는 그대로 → 풍선도 손이 내려온 만큼 내려온다 */
+    s+='<path d="M'+hx+' '+hy+' Q'+(hx+15*(1-pull)).toFixed(1)+' '+(hy-118)+' '+hx+' '+(by+96)+'" stroke="#8e8e93" stroke-width="4" fill="none"/>'+balloon(hx,by)+person(x1,deg,true);
+    if(pull>.05)s+=AR(hx-28,hy-190,hx-28,hy-190+90*pull+20,R,8)+TX(hx-46,hy-130,'당기는 힘',R,28,'end');
+    s+='<g data-p="1" style="cursor:pointer"><rect x="'+(x1-120)+'" y="40" width="300" height="700" fill="transparent"/></g>'+TX(x1+20,764,pull>.5?'다시 누르면 줄을 풀어요':'눌러서 줄 당기기',MU,28);
     /* 오른쪽 : 놓기 */
     var x2=760,hy2=430;
     if(!rel){s+='<path d="M'+(x2+60)+' '+hy2+' Q'+(x2+75)+' '+(hy2-115)+' '+(x2+60)+' '+(hy2-230+10)+'" stroke="#8e8e93" stroke-width="4" fill="none"/>'+balloon(x2+60,hy2-230-86)}
     else{var bx=x2+60+rx,byy=hy2-316+ry;s+='<path d="M'+bx+' '+(byy+96)+' q20 80 -6 160" stroke="#8e8e93" stroke-width="4" fill="none"/>'+balloon(bx,byy);
       if(byy>-80)s+=AR(bx+110,byy+60,bx+110,byy-60,B,8)+TX(bx+130,byy,'위로 떠오른다',B,28,'start')}
-    s+=person(x2,rel?560:hy2,!rel);
-    s+='<g data-p="2" style="cursor:pointer"><rect x="'+(x2-160)+'" y="40" width="320" height="700" fill="transparent"/></g>'+TX(x2+20,760,rel?'다시 누르면 처음으로':'눌러서 줄 놓기',MU,28);
+    s+=person(x2,0,!rel);
+    s+='<g data-p="2" style="cursor:pointer"><rect x="'+(x2-160)+'" y="40" width="320" height="700" fill="transparent"/></g>'+TX(x2+20,764,rel?'다시 누르면 처음으로':'눌러서 줄 놓기',MU,28);
     sv.innerHTML=s}
   function loop(){var go=false;
     if(Math.abs(pull-pullTo)>.005){pull+=(pullTo-pull)*.12;go=true}else pull=pullTo;
