@@ -1195,16 +1195,17 @@ try{
   var A={
     /* 카드 위 그림(힘을 받기 전)과 아래 움직임(받은 뒤)은 같은 함수로 그려 장면·구도·크기가 똑같다. pre=true 면 받기 전 멈춘 장면 */
     an4a0:function(){return A.an4a(0,true)},an4b0:function(){return A.an4b(0,true)},an4c0:function(){return A.an4c(0,true)},an4d0:function(){return A.an4d(0,true)},
-    an4a:function(t,pre){var p=t%5,k=pre?0:Math.min(1,p/1.1),CX=200,CY=8,CW=92,CH=178,N=72,o='',i,m=CY+CH*.5;
-      o+='<rect x="0" y="0" width="400" height="188" fill="#F3F6FA"/><rect x="0" y="188" width="400" height="32" fill="#E7D3B1"/><path d="M0 188H400" stroke="#BE9F6E" stroke-width="2"/>';
-      /* 허리가 깊게 꺾여 들어가고 윤곽이 들쭉날쭉해진다 */
-      function wid(y){var d=(y-.5)/.17,e=Math.exp(-d*d),tri=Math.abs((y*16)%2-1)*2-1;return CW*(1-k*(.5*e-.08*tri*e))}
-      var sx=CX-CW*(1-.5*k)*.485,hand='<image href="../../assets/img/hand-side.png" x="'+(sx-166)+'" y="'+(m-78)+'" width="186" height="164" transform="rotate(-24 '+sx+' '+m+')"/>';
-      o+=hand+'<g transform="translate(400 0) scale(-1 1)">'+hand+'</g>';
+    an4a:function(t,pre){var f=A.an4a,k=0,CX=200,CY=6,CW=92,CH=181,N=60,o='',i;
+      /* 손 없이 똑같은 캔: 전 = 멀쩡한 캔, 후 = 카드를 연 때부터 한 번 찌그러지고 다시 펴지지 않는다 */
+      if(!pre){var el=document.getElementById('an4a'),cd=el&&el.closest('.rvc');
+        if(cd&&!cd.classList.contains('open'))f.ta=null;else{if(f.ta==null||t<f.ta)f.ta=t;k=cl((t-f.ta-.25)/.9,0,1)}}
+      function wid(y){var d=(y-.5)/.16;return CW*(1-.34*k*Math.exp(-d*d))}
       for(i=0;i<N;i++){var w=wid((i+.5)/N);o+='<svg x="'+(CX-w/2)+'" y="'+(CY+i*CH/N)+'" width="'+w+'" height="'+(CH/N+.6)+'" viewBox="0 '+(i*420/N)+' 213 '+(420/N)+'" preserveAspectRatio="none"><image href="../../assets/img/drink-can.png" width="213" height="420"/></svg>'}
-      if(k>.3){var w0=wid(.5)/2-3;o+='<g opacity="'+k+'" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M'+(CX-w0)+' '+(m-6)+'L'+(CX-6)+' '+(m+6)+'L'+(CX+5)+' '+(m-9)+'L'+(CX+w0)+' '+(m+3)+'M'+(CX-6)+' '+(m+6)+'L'+(CX-13)+' '+(m+26)+'M'+(CX+5)+' '+(m-9)+'L'+(CX+14)+' '+(m-28)+'" stroke="#0f4a6e" stroke-width="3.5"/><path d="M'+(CX-w0+3)+' '+(m-2)+'L'+(CX-6)+' '+(m+10)+'L'+(CX+5)+' '+(m-5)+'L'+(CX+w0-3)+' '+(m+7)+'" stroke="#fff" stroke-width="2" opacity=".8"/></g>'}
-      if(!pre){o+=A2(sx-62,m,sx,m,FC,7)+A2(400-sx+62,m,400-sx,m,FC,7)+'<circle cx="'+sx+'" cy="'+m+'" r="5" fill="'+FC+'"/><circle cx="'+(400-sx)+'" cy="'+m+'" r="5" fill="'+FC+'"/>'+HL(50,80,'누르는 힘',FC,20)+HL(350,80,'누르는 힘',FC,20)}
-      return o+HL(200,213,pre?'누르기 전':(k<1?'누르는 중':'찌그러졌어요'),INK,20)+BD(pre)},
+      var m=CY+CH*.5;
+      if(k>.45)o+='<path d="M'+(CX-22)+' '+(m-14)+'l16 13l-9 12M'+(CX+24)+' '+(m-8)+'l-15 9l10 14" stroke="#1b5e8a" stroke-width="2.5" fill="none" opacity="'+k+'"/>';
+      if(!pre){var h=wid(.5)*.86/2;   /* 작용점 = 캔 표면, 화살표는 힘의 방향으로 */
+        o+=A2(CX-h-62,m,CX-h,m,FC,7)+A2(CX+h+62,m,CX+h,m,FC,7)+'<circle cx="'+(CX-h)+'" cy="'+m+'" r="5" fill="'+FC+'"/><circle cx="'+(CX+h)+'" cy="'+m+'" r="5" fill="'+FC+'"/>'+HL(70,m-20,'누르는 힘',FC,20)+HL(330,m-20,'누르는 힘',FC,20)}
+      return o+HL(200,215,pre?'누르기 전':(k<1?'누르는 중':'모양이 변했어요'),INK,21)+BD(pre)},
     an4b:function(t,pre){var p=pre?0:t%4.4,hit=.8,end=2.4,s='<rect x="0" y="0" width="400" height="190" fill="#EAF4FD"/><path d="M0 172q70 -26 140 -6t130 -4t130 6v22H0Z" fill="#BFE0B5"/><rect x="0" y="190" width="400" height="30" fill="#7FBF8A"/><path d="M146 190l3 -6h-5v-4h16v4h-5l3 6z" fill="#E8E2D0" stroke="#A89F88"/>';
       var bx=152,by=167,rx=13,ry=13;
       if(p>hit&&p<=end){var u=Math.max(0,Math.min(1,(p-hit)/.25,(end-p)/.25));rx=13-4*u;ry=13+3*u}
@@ -1231,17 +1232,31 @@ try{
       s+='<path transform="translate('+T+' 0)" d="M318 152C336 146 348 134 351 114C344 122 338 127 329 128C324 134 318 142 318 152Z" fill="#8A4C22" stroke="#4E2A10" stroke-width="2.5"/>';
       if(!pre&&p>hit&&p<=end){var cp=x+14;s+=A2(cp,110,cp-84,110,FC,7)+'<circle cx="'+cp+'" cy="110" r="5" fill="'+FC+'"/>'+HL(cp-104,86,'글러브가 미는 힘',FC,20)}
       return s+HL(160,36,pre?'공이 날아와요':(p<hit?'빠르게 날아와요':(p<=end?'빠르기가 줄어요':'글러브 안에 멈췄어요')),pre||p<hit?INK:FC,23)+BD(pre)},
-    an4d:function(t,pre){var p=t%4.4,hit=.9,end=3,x=180,y,rx=26,ry=26,CY=134,s='<rect x="0" y="0" width="400" height="220" fill="#FFF4E6"/>';
-      if(pre){x=96;y=52}else if(p<hit){x=60+120*p/hit;y=24+84*Math.pow(p/hit,2)}else if(p<=end){var sq=Math.max(0,Math.min(1,(p-hit)/.25,(end-p)/.25));ry=26-12*sq;rx=26+11*sq;y=CY-ry}else{var q=p-end;x=180-100*q;y=108-120*q+45*q*q}
-      if(pre)s+='<path d="M34 18l24 14M24 34l26 14M40 6l20 12" stroke="#B0B4BA" stroke-width="4" stroke-linecap="round"/>';
-      else{for(var r=0;r<Math.min(p,hit);r+=.13)s+='<circle cx="'+(60+120*r/hit)+'" cy="'+(24+84*Math.pow(r/hit,2))+'" r="5" fill="#2F7CF6" opacity=".25"/>';
-        for(var r2=end;r2<p;r2+=.13){var q2=r2-end;s+='<circle cx="'+(180-100*q2)+'" cy="'+(108-120*q2+45*q2*q2)+'" r="5" fill="#E2A400" opacity=".45"/>'}}
-      /* 받는 팔(두 손을 모은 주먹과 팔뚝): 공이 닿는 곳 = 팔 윗면 (180,134) */
-      s+='<g transform="translate(360 0) scale(-1 1)"><image href="../../assets/img/forearm-fist.png" x="102" y="100" width="227" height="104" transform="rotate(4 180 134)"/></g>';
-      s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#FFF4C2" stroke="#2F7CF6" stroke-width="4"/><path d="M'+(x-rx*.8)+' '+(y-ry*.3)+'q'+(rx*.8)+' '+(ry*.6)+' '+(rx*1.6)+' 0M'+(x-rx*.5)+' '+(y+ry*.7)+'q'+(rx*.3)+' -'+(ry*.9)+' '+(rx*1.1)+' -'+(ry*1.5)+'" stroke="#E2A400" stroke-width="2.5" fill="none"/>';
-      if(!pre&&p>hit&&p<=end){var cyb=y+ry;s+=A2(x,cyb,x-52,cyb-74,FC,7)+'<circle cx="'+x+'" cy="'+cyb+'" r="5" fill="'+FC+'"/>'+HL(x-76,cyb-70,'힘',FC,22)}
-      var msg=pre?'공이 날아와요':(p<hit?'날아와요':(p<=end?'순간 찌그러져요':'방향과 빠르기도 변해요'));
-      return s+HL(208,34,msg,INK,21)+BD(pre)},
+    an4d:function(t,pre){var p=t%4.4,hit=.9,end=3,R=63,PX=262,PY=146,TH=-16,c=Math.cos(TH*Math.PI/180),sn=Math.sin(TH*Math.PI/180),
+        C0={x:92,y:66},C1={x:PX-R*-sn,y:PY-R*c},C2={x:152,y:64},sq=0,u,x,y,v=0,pts=[],i,a,lx,ly,s='<rect x="0" y="0" width="400" height="220" fill="#FFF4E6"/>';
+      /* 배구공(지름 약 21cm)은 주먹보다 훨씬 크게. 받는 팔은 공이 오는 쪽이 낮게 기울어 있다 */
+      if(pre){x=C0.x;y=C0.y;v=1}
+      else if(p<hit){u=p/hit;x=C0.x+(C1.x-C0.x)*u;y=C0.y+(C1.y-C0.y)*u*u;v=1}
+      else if(p<=end){sq=cl(Math.min((p-hit)/.25,(end-p)/.25),0,1);x=C1.x;y=C1.y}
+      else{u=Math.min(1,(p-end)/1.1);u=1-(1-u)*(1-u);x=C1.x+(C2.x-C1.x)*u;y=C1.y+(C2.y-C1.y)*u;v=u<.9?-1:0}
+      /* 받는 팔(두 손을 모은 주먹과 팔뚝) */
+      s+='<g transform="rotate('+TH+' '+PX+' '+PY+')"><g transform="translate('+(PX*2)+' 0) scale(-1 1)"><image href="../../assets/img/forearm-fist.png" x="'+(PX-145*.35)+'" y="'+(PY-65*.35)+'" width="'+(437*.35)+'" height="'+(200*.35)+'"/></g></g>';
+      /* 공 윤곽: 팔에 닿아 있는 동안 닿는 면이 납작하게 눌린다 */
+      var rx=R,ry=R,cx=x,cy=y;
+      if(sq>0){rx=R+16*sq;ry=R-13*sq;var ly0=PY-ry+8*sq;cx=PX-(ly0-PY)*sn;cy=PY+(ly0-PY)*c;
+        for(i=0;i<72;i++){a=i/72*Math.PI*2;lx=rx*Math.cos(a);ly=Math.min(ly0+ry*Math.sin(a),PY)-PY;pts.push((PX+lx*c-ly*sn).toFixed(1)+' '+(PY+lx*sn+ly*c).toFixed(1))}}
+      else for(i=0;i<72;i++){a=i/72*Math.PI*2;pts.push((cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1))}
+      var d='M'+pts.join('L')+'Z',id=pre?'vbA':'vbB',rot=sq>0?TH:(pre||p<hit?14:(p>end?14-90*u:14));
+      if(v&&!pre&&p>end)s+='<path d="M'+(x+R+6)+' '+(y+10)+'l22 6M'+(x+R-2)+' '+(y+34)+'l22 9M'+(x+R-18)+' '+(y+56)+'l18 11" stroke="#B0B4BA" stroke-width="4" stroke-linecap="round"/>';
+      else if(v)s+='<path d="M'+(x-R-22)+' '+(y-26)+'l17 4M'+(x-R-24)+' '+(y-2)+'l17 2M'+(x-R-20)+' '+(y+22)+'l16 0" stroke="#B0B4BA" stroke-width="4" stroke-linecap="round"/>';
+      var band='M0 -.06C.18 -.62 .62 -.9 1.25 -.72L1.25 -.14C.78 -.42 .34 -.34 0 -.06Z',line='M.1 -.2C.34 -.55 .68 -.64 1.2 -.44',seam='M-.06 -.1C-.02 -.52 .2 -.86 .5 -1.1';
+      s+='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath><path d="'+d+'" fill="#FFD43B"/><g clip-path="url(#'+id+')"><g transform="translate('+cx+' '+cy+') rotate('+rot+') scale('+rx+' '+ry+')">';
+      [0,120,240].forEach(function(g){s+='<g transform="rotate('+g+')"><path d="'+band+'" fill="#2463C8" stroke="#16407F" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="'+line+'" fill="none" stroke="#7FB0F0" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="'+seam+'" fill="none" stroke="#C99400" stroke-width="2" vector-effect="non-scaling-stroke"/></g>'});
+      s+='<ellipse cx="-.38" cy="-.5" rx=".32" ry=".18" transform="rotate(-35 -.38 -.5)" fill="#fff" opacity=".45"/></g></g><path d="'+d+'" fill="none" stroke="#1F3F6E" stroke-width="3" stroke-linejoin="round"/>';
+      if(!pre&&p>hit&&p<=end){var ex=PX+86*sn,ey=PY-86*c;s+=A2(PX,PY,ex,ey,FC,7)+'<circle cx="'+PX+'" cy="'+PY+'" r="5" fill="'+FC+'" stroke="#fff" stroke-width="1.5"/>'+HL(ex-20,ey+6,'힘',FC,23)}
+      if(!pre&&p>end)s+=HL(82,188,'방향과 빠르기도',INK,20)+HL(82,213,'변해요',INK,20);
+      else s+=HL(82,206,pre?'공이 날아와요':(p<hit?'날아와요':'순간 찌그러져요'),INK,21);
+      return s+BD(pre)},
     /* 4차시 생활 속 탄성력: 위(누르기·당기기 전)와 아래(후)를 같은 함수로 그림 */
     an25a0:function(){return A.an25a(0,true)},an25b0:function(){return A.an25b(0,true)},an25c0:function(){return A.an25c(0,true)},
     an25a:function(t,pre){var p=t%2.8,d=pre?0:(p<.8?p/.8:(p<1.5?1:(p<1.8?1-(p-1.5)/.3:0))),dd=24*d,top=112+dd,s='<rect x="0" y="0" width="480" height="220" fill="#F3F6FA"/>';
