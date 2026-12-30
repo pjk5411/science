@@ -191,29 +191,29 @@ function simFriction(it, el, prev) {
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7">움직이기 시작한 힘 <b id="res" style="float:right"></b></div>';
   const sv = el.querySelector('#sv');
   let P = 0, dx = 0, done = false, rf = 0;
-  function force() { return Math.round((st.surface === '거친 면' ? 1.2 : 0.6) * st.weight * 10) / 10; }
+  function force() { return Math.round((st.surface === '거친 면' ? 2 : 1) * st.weight * 10) / 10; }
   function draw() {
     const rough = st.surface === '거친 면', h = st.area === '넓은 면' ? 42 : 76, w = st.area === '넓은 면' ? 134 : 76;
-    const x = 96 + dx, gy = 180, rx = x + w, mid = gy - h / 2, sx = rx + 34 + P * 6, K = 40;
+    const x = 96 + dx, gy = 180, rx = x + w, mid = gy - h / 2, sx = rx + 34 + P * 6, K = 30;
     let g = wood('wdf') + '<pattern id="grit" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#7A6248"/><circle cx="3" cy="4" r="2" fill="#4E3D2B"/><circle cx="10" cy="9" r="2.4" fill="#A88A66"/></pattern>';
     g += '<rect x="0" y="' + gy + '" width="600" height="22" fill="' + (rough ? 'url(#grit)' : '#B9C2CA') + '"/>' + (rough ? '' : '<rect x="0" y="' + gy + '" width="600" height="4" fill="#E6ECF0"/>');
     for (let k = 0; k < st.weight; k++) g += '<rect x="' + x + '" y="' + (gy - h * (k + 1)) + '" width="' + w + '" height="' + h + '" rx="4" fill="url(#wdf)" stroke="#8a5a26" stroke-width="3"/>';
     g += '<line x1="' + rx + '" y1="' + mid + '" x2="' + sx + '" y2="' + mid + '" stroke="#d2d2d7" stroke-width="3"/>';
     g += '<rect x="' + sx + '" y="' + (mid - 18) + '" width="150" height="36" rx="9" fill="#E5E5EA"/>';
     for (let t = 0; t <= 5; t++) g += '<line x1="' + (sx + 16 + t * 24) + '" y1="' + (mid - 14) + '" x2="' + (sx + 16 + t * 24) + '" y2="' + (mid - 4) + '" stroke="#555" stroke-width="2"/>';
-    g += '<rect x="' + (sx + 16 + P * 48 - 3) + '" y="' + (mid - 16) + '" width="6" height="32" fill="#E5483C"/>';
+    g += '<rect x="' + (sx + 16 + P * 24 - 3) + '" y="' + (mid - 16) + '" width="6" height="32" fill="#E5483C"/>';
     g += '<rect x="' + (sx + 146) + '" y="' + (mid - 14) + '" width="10" height="11" rx="3" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/>';
     g += '<image href="' + HAND + '" x="' + (sx + 150) + '" y="' + (mid - 23) + '" width="86" height="48"/>';
     g += text(sx + 75, mid - 27, '저울 ' + P.toFixed(1) + ' N', FW, 21);
     if (P > 0) {
       const top = gy - h * st.weight, cx = x + w / 2;
       g += arrow(cx, top - 16, cx + P * K, top - 16, FR, 7) + text(cx - 8, top - 10, '당기는 힘', FR, 19, 'end');
-      g += arrow(cx, gy - 8, cx - P * K, gy - 8, FB, 7) + text(Math.max(52, cx - P * K / 2), 228, '마찰력' + (done ? ' ' + force() + ' N' : ''), FB, 21);
+      g += arrow(cx, gy - 8, cx - P * K, gy - 8, FB, 7) + text(Math.max(52, cx - P * K / 2), 228, '마찰력' + (done ? ' ' + force().toFixed(1) + ' N' : ''), FB, 21);
     }
     if (done) g += text(590, 30, '움직이기 시작했어요', '#FFD60A', 22, 'end');
     else if (!rf) g += text(590, 30, '「천천히 당기기」를 눌러요', FM, 22, 'end');
     sv.innerHTML = g;
-    el.querySelector('#res').textContent = done ? force() + ' N' : '—';
+    el.querySelector('#res').textContent = done ? force().toFixed(1) + ' N' : '—';
   }
   function stop() { cancelAnimationFrame(rf); rf = 0; }
   function pull() {
