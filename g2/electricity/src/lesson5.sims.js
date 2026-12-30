@@ -175,7 +175,8 @@ try{
   function dropMsg(){
     var i=core.info();if(!i.m)return;
     var cur=i.I;
-    say('<b>'+i.name+'</b>을(를) 끼웠어요. 전류 <b>'+cur.toFixed(2)+' A</b> · '+bulb(cur)+'.');
+    var last=i.name.charCodeAt(i.name.length-1)-44032,josa=last>=0&&last%28?'을':'를';
+    say('<b>'+i.name+'</b>'+josa+' 끼웠어요. 전류 <b>'+cur.toFixed(2)+' A</b> · '+bulb(cur)+'.');
     if(!logged[i.m]){logged[i.m]=1;
       var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:20px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;gap:10px;align-items:baseline';
       d.innerHTML='<b style="min-width:92px">'+i.name+'</b><span style="color:#7CFFB2">'+cur.toFixed(2)+' A</span><span class="mute" style="font-size:18px">'+bulb(cur)+'</span>';

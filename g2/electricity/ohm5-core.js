@@ -138,7 +138,7 @@ function createLab(){
     if(!S.r){
       var pu=.5+.5*Math.sin(S.pulse*4);
       c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,214,10,'+(.45+.4*pu)+')';c.lineWidth=3;c.beginPath();c.roundRect(SOCK[0]-72,SOCK[1]-34,144,68,16);c.stroke();c.restore();
-      txt(c,'저항기를 끌어다 끼워요',SOCK[0],SOCK[1]+66,'#FFD60A',22,'center',600);
+      if(S.V<=0.05)txt(c,'저항기를 끌어다 끼워요',SOCK[0],SOCK[1]+66,'#FFD60A',22,'center',600);
     }else resistor(c,SOCK[0],SOCK[1],S.r,{lead:90});
     meter(c,445,450,'A',cur.toFixed(2),'A','#7CFFB2');
     meter(c,490,185,'V',S.V.toFixed(1),'V','#FFE27A');
@@ -154,7 +154,7 @@ function createLab(){
     if(S.drag&&S.drag.k==='chip')resistor(c,S.drag.x,S.drag.y,S.drag.r,{lift:true,lead:62});
     if(S.warn>0){c.save();c.globalAlpha=Math.min(1,S.warn);pill(c,S.warnMsg,560,150,'#FFD60A',26);c.restore()}
     if(S.r&&S.V<0.05)txt(c,'전압이 0 이라서 전류가 흐르지 않아요',470,350,'rgba(220,228,238,.6)',21,'center',600);
-    if(!S.r&&S.V>0.05)txt(c,'회로가 끊겨 있어서 전류가 흐르지 않아요',470,380,'rgba(220,228,238,.6)',21,'center',600);
+    if(!S.r&&S.V>0.05)txt(c,'회로가 끊겨 있어서 전류가 흐르지 않아요',470,366,'rgba(220,228,238,.6)',21,'center',600);
     /* 그래프 */
     c.beginPath();c.roundRect(668,96,424,540,22);c.fillStyle='rgba(255,255,255,.04)';c.fill();
     txt(c,'전압-전류 그래프',880,134,'#E6EDF5',26);
@@ -335,7 +335,7 @@ function createMat(){
     c.beginPath();c.arc(BX,375,46,0,6.2832);c.fillStyle=gr;c.fill();c.restore();
     c.beginPath();c.arc(BX,375,46,0,6.2832);c.strokeStyle='rgba(220,232,245,.8)';c.lineWidth=4;c.stroke();
     c.strokeStyle=b>.3?'#fff':'#c9a36a';c.lineWidth=4;c.beginPath();c.moveTo(BX,332);c.lineTo(BX,358);c.lineTo(BX-13,375);c.lineTo(BX-4,368);c.lineTo(BX+4,380);c.lineTo(BX+13,372);c.lineTo(BX,392);c.lineTo(BX,418);c.stroke();
-    txt(c,'전구',BX-62,382,'#C9D3DE',24,'right');
+    txt(c,'전구',BX+10,452,'#C9D3DE',24,'left');
     meter(c,SOCK[0],450,'A',cur.toFixed(2),'A','#7CFFB2');
     supply(c,VF,0,false,true);poles(c);
     /* 보관함 */

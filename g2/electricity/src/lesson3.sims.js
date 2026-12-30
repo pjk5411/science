@@ -181,7 +181,7 @@ try{
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
   var nLog=0;
-  function addLog(html){nLog++;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:21px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML='<b>'+nLog+'.</b> '+html;log.appendChild(d);while(log.children.length>4)log.removeChild(log.firstChild)}
+  function addLog(html){nLog++;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:21px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);animation:logIn .5s ease';d.innerHTML='<b>'+nLog+'.</b> '+html;log.appendChild(d);requestAnimationFrame(function(){log.scrollTop=log.scrollHeight})}
   function afterAct(before){
     var i=core.info();
     if(i.closed!==before.closed)addLog(i.closed?'<b>스위치를 닫음</b> → 전자가 <b style="color:#FF8A65">(+)극</b> 쪽으로 일정하게 이동, 전류가 <b style="color:#FFD60A">흘러요</b> · 전구 켜짐':'<b>스위치를 엶</b> → 전자가 불규칙하게 움직여요, 전류가 <b style="color:#FFD60A">흐르지 않아요</b> · 전구 꺼짐');
@@ -243,7 +243,7 @@ try{
     S.pa=S.pa||[0,0,0,0,0];for(var k=0;k<5;k++)S.pa[k]=ease(S.pa[k],s>=3+k?1:0,4);
     core.step(dt);
     bgFig(c,W,H);
-    var ox=-6+(1-S.sp)*330;
+    var ox=-40+(1-S.sp)*364;
     waterFig(c,ox,OY,t,{ph:S.ph,h:S.h,hl:s===4});
     if(S.sp>.02){c.save();c.globalAlpha=S.sp;drawCirc(c,core,CTX,CTY,CS);c.restore()}
     var act=s>=3&&s<=7?s-3:-1,HL='#3b4a5e';

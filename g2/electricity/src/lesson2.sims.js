@@ -305,13 +305,13 @@ try{
   cv.style.touchAction='none';
   function say(s){if(msg.textContent!==s)msg.textContent=s}
   function addLog(key,html){if(logged[key])return;logged[key]=true;var d=document.createElement('div');d.className='mid';d.style.cssText='font-size:22px;line-height:1.4;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)';d.innerHTML=html;log.appendChild(d)}
-  function reset(){core.reset();$$('#scopeSig .btn[data-sig]').forEach(function(x){x.classList.toggle('sel',x.dataset.sig==='-1')});logged={open:false,ground:false,charged:false};log.innerHTML='';say('막대를 가까이 가져가기 전에는 금속박이 거의 벌어지지 않아요.')}
+  function reset(){core.reset();$$('#scopeSig .btn[data-sig]').forEach(function(x){x.classList.toggle('sel',x.dataset.sig==='-1')});logged={};log.innerHTML='';say('막대를 가까이 가져가기 전에는 금속박이 거의 벌어지지 않아요.')}
   figLoop('sc-scope',cv,W,H,function(c,dt){
     core.step(dt);core.draw(c);
-    var i=core.info(),neg=i.sig<0;
-    if(i.saw.open)addLog('open','<b>① 대전체를 가까이</b> 금속박이 벌어져요 (멀리 하면 오므라들어요)');
-    if(i.saw.ground)addLog('ground','<b>② 손가락을 대면</b> 금속박이 오므라들어요 (전자가 땅으로 나가거나 땅에서 들어와요)');
-    if(i.saw.charged)addLog('charged','<b>③ 손가락 → 막대 순서로 치우면</b> 금속박이 다시 벌어져요 (검전기가 '+(i.Q>0?'(+)':'(−)')+'로 대전)');
+    var i=core.info(),neg=i.sig<0,rod=neg?'<b style="color:#64D2FF">(−)대전체</b> ':'<b style="color:#FF8A65">(+)대전체</b> ';
+    if(i.saw.open)addLog('open'+i.sig,rod+'<b>① 가까이</b> 금속박이 벌어져요 (멀리 하면 오므라들어요)');
+    if(i.saw.ground)addLog('ground'+i.sig,rod+'<b>② 손가락을 대면</b> 금속박이 오므라들어요 (전자가 땅'+(neg?'으로 나가요)':'에서 들어와요)'));
+    if(i.saw.charged)addLog('charged'+i.sig,rod+'<b>③ 손가락 → 막대 순서로 치우면</b> 금속박이 다시 벌어져요 (검전기가 '+(i.Q>0?'(+)':'(−)')+'로 대전)');
     if(i.grounded&&i.pol>.3)say(neg?'손가락이 땅과 이어져서 전자가 금속박에서 땅으로 빠져나가요.':'손가락이 땅과 이어져서 땅에서 전자가 들어와요.');
     else if(!i.grounded&&i.pol<.03&&Math.abs(i.Q)>=1.6&&i.phi>.25)say('대전체를 치웠는데도 금속박이 벌어져 있어요. 검전기 전체가 '+(i.Q>0?'(+)':'(−)')+'전기를 띠게 됐어요.');
     else if(i.pol>.3)say('대전체가 가까워서 금속박이 벌어져요. 전자(−)가 이동했어요.');
@@ -343,7 +343,7 @@ try{
       c.clearRect(0,0,W,H);
       var cx=700,cy=130,w=380,h=146;
       canFig(c,{cx:cx,cy:cy,w:w,h:h,k:dir*f,atoms:at,band:at,t:t,scale:.74});
-      rodPlain(c,250,cy+4,36,196);
+      rodPlain(c,250,cy-6,36,180);
       txt2(c,'대전체',250,246,'#E3D6C9',26);
       txt2(c,'알루미늄 깡통',cx,cy+h/2+34,'#C9D3DE',26);
       if(on&&f>.95){

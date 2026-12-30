@@ -85,6 +85,17 @@ tail = re.sub(r'<script type="module" src="\.\./\.\./endfx\.js[^"]*"></script>\n
 tail = tail.replace('</body>', f'<script type="module" src="../../endfx.js?v={V}"></script>\n</body>')
 
 out = head + scenes + tail
+# 끌기가 끝날 때 장면이 넘어가던 것 막기: 끌기를 조작 칸·그림에서 시작했거나 손가락·마우스가 많이 움직였으면 넘기지 않음
+_nav = "  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;\n"
+assert out.count(_nav) == 1
+out = out.replace(_nav, _nav + "  if(downAt&&(downAt[2]||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>30))return;\n")
+_clk = "addEventListener('click',function(e){\n  if(ink('swallow'))"
+assert out.count(_clk) == 1
+out = out.replace(_clk, "var downAt=null;\naddEventListener('pointerdown',function(e){downAt=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.nonav,input'))]},true);\n" + _clk)
+# 그림 위에 얹은 안내 배지는 누름을 가로채지 않게 (배지 위에서 끌면 장면이 넘어갔음)
+out = out.replace('</head>', '<style>.scene .exb{pointer-events:none}</style>\n</head>', 1)
+# 관찰 기록 칸에 새 줄이 쌓이면 맨 아래(방금 기록)가 보이게 넘긴다
+out = out.replace('</body>', "<script>document.querySelectorAll('section.scene [id$=\"Log\"]').forEach(function(log){new MutationObserver(function(){requestAnimationFrame(function(){log.scrollTop=log.scrollHeight})}).observe(log,{childList:true})})</script>\n</body>", 1)
 out = out.replace('/g1/heat/', '/g2/electricity/')
 out = out.replace('heat-games.js', 'electricity-games.js')
 import sys as _s, os as _o; _s.path.insert(0, _o.path.join(str(R), 'tools')); import cover_tags

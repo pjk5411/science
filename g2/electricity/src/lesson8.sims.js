@@ -253,7 +253,7 @@ try{
     crane(c,m.x,m.y,on);
     box8(c,SW.x,SW.y,SW.w,SW.h,18,on?'#2d3d16':'#1c2a3a',on?YEL:'#8fa3b8',3);txt2(c,on?'전류 흐름':'전류 끊김',SW.x+SW.w/2,SW.y+45,on?YEL:'#E6EDF5',28);
     txt2(c,'눌러서 켜고 끄기',995,176,GRY,20,'center',600);
-    if(!drag&&!on){c.globalAlpha=.55+.45*Math.sin(t*4);txt2(c,'전자석을 끌어 고철 위로 옮겨 보세요',560,744,YEL,24);c.globalAlpha=1}
+    if(!drag&&!on){c.globalAlpha=.55+.45*Math.sin(t*4);txt2(c,'자석을 끌어 옮겨 보세요',560,744,YEL,22);c.globalAlpha=1}
   },{enter:reset});
 })();
 }catch(e){console.warn(e)}

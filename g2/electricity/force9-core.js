@@ -175,7 +175,7 @@ function createPole() {
     if (choice) {
       var a = ans(), cx = PX + L * Math.sin(th);
       arrow(c, cx + a * 30, MY - R - 52, cx + a * 160, MY - R - 52, a > 0 ? CYN : ORG, 12);
-      K.txt(c, '코일이 받는 힘', cx + a * 95, MY - R - 76, a > 0 ? CYN : ORG, 24);
+      K.txt(c, '코일이 받는 힘', Math.max(236, cx + a * 95), MY - R - 76, a > 0 ? CYN : ORG, 24);
       var right = dir > 0 ? 'N' : 'S';
       K.txt(c, '마주 보는 면 : 코일 ' + right + '극 · 자석 ' + face + '극 → ' + (a > 0 ? '다른 극이라 끌려요' : '같은 극이라 밀려요'), 560, 634, '#f5f5f7', 26);
       K.box(c, 330, 656, 460, 76, 18, choice === a ? 'rgba(48,209,88,.2)' : 'rgba(255,106,61,.2)', choice === a ? GRN : ORG, 3);

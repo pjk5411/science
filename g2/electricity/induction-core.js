@@ -209,8 +209,9 @@ function createCan(){
     var d=rodDims();
     drawRod(c,S.rod.x,S.rod.y,d[0],d[1],S.sig,true);
     var rl=S.sig<0?'(−)대전체':S.sig>0?'(+)대전체':'대전되지 않은 막대';
-    var ly=Math.max(86,S.rod.y-d[1]/2-16);
-    txt(c,rl,clamp(S.rod.x,110,W-110),ly,S.sig<0?'#9FD3FF':S.sig>0?'#FFB79A':'#D0D6DE',26);
+    var ly=Math.max(86,S.rod.y-d[1]/2-16),lx=clamp(S.rod.x,110,W-110);
+    if(S.axis==='x'&&S.rod.x<x0){c.font='700 26px Pretendard Variable, system-ui';var hw=c.measureText(rl).width/2;lx=Math.max(hw+40,Math.min(lx,x0-BW-hw-12))}
+    txt(c,rl,lx,ly,S.sig<0?'#9FD3FF':S.sig>0?'#FFB79A':'#D0D6DE',26);
     /* 잡을 수 있다는 안내 (처음에만) */
     if(!S.saw.neg&&!S.saw.pos&&!S.saw.neu&&Math.abs(S.s)<.01&&!S.rod.drag){
       var pu=.5+.5*Math.sin(S.t*2.4);c.strokeStyle='rgba(255,214,10,'+(.25+.35*pu)+')';c.lineWidth=3;c.setLineDash([8,8]);
@@ -289,10 +290,10 @@ function createScope(){
     /* 손가락 끝은 금속판 오른쪽 가장자리 바깥으로만 */
     var minx=PL.x+PL.w/2+3;
     if(S.fin.x<minx&&Math.abs(S.fin.y-PL.y)<PL.h/2+26){S.fin.x=minx}
-    S.fin.x=clamp(S.fin.x,40,W-60);S.fin.y=clamp(S.fin.y,60,H-120);
+    S.fin.x=clamp(S.fin.x,40,W-220);S.fin.y=clamp(S.fin.y,60,H-120);
     S.grounded=(S.fin.x<=PL.x+PL.w/2+18)&&Math.abs(S.fin.y-PL.y)<PL.h/2+16;
   }
-  function setSig(v){S.sig=v}
+  function setSig(v){if(v!==S.sig){S.saw={open:false,ground:false,charged:false};S.opened=false}S.sig=v}
   function down(x,y){
     var d=rodDims();
     if(Math.abs(x-S.fin.x-100)<130&&Math.abs(y-S.fin.y)<52){S.fin.drag=true;S.fin.gx=x-S.fin.x;S.fin.gy=y-S.fin.y;return true}
@@ -441,7 +442,7 @@ function createScope(){
     /* 관찰 기록 */
     if(!S.grounded&&Math.abs(S.s)>.6&&S.phi>.55*PHI_MAX){S.saw.open=true;S.opened=true}
     if(S.grounded&&Math.abs(S.s)>.5&&S.opened&&S.phi<.2)S.saw.ground=true;
-    if(!S.grounded&&Math.abs(S.s)<.03&&Math.abs(tg.Q)>=1.6&&S.phi>.25)S.saw.charged=true;
+    if(S.saw.ground&&!S.grounded&&Math.abs(S.s)<.03&&Math.abs(tg.Q)>=1.6&&S.phi>.25)S.saw.charged=true;
   }
   function leafPoly(c,leaf,phi,col){
     var d=dirOf(leaf,phi),n=nrmOf(leaf,phi),w0=6,w1=19;

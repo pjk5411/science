@@ -813,6 +813,7 @@ try{
     c.beginPath();c.moveTo(x-26,y);c.lineTo(x+26,y);c.stroke();
     if(pos){c.beginPath();c.moveTo(x,y-26);c.lineTo(x,y+26);c.stroke()}
   }
+  function opened(n){var b=$$('#sc-def .blank')[n-1];return !!(b&&b.classList.contains('on'))}
   function draw(){
     c.clearRect(0,0,W,H);
     var u=0.5-0.5*Math.cos(t*Math.PI*2/3.6),v=0.5-0.5*Math.cos(t*Math.PI*2/3.6+Math.PI);
@@ -823,7 +824,7 @@ try{
     var gapA=dA-2*R,lenA=Math.max(24,gapA/2-16);
     arrow(c,ax+R+8,CY,ax+R+8+lenA,CY,'#C4391B',8);
     arrow(c,bx-R-8,CY,bx-R-8-lenA,CY,'#C4391B',8);
-    label(c,'인력 · 서로 끌어당김',cx1,322,'#C4391B',29);
+    label(c,(opened(5)?'인력 · ':'')+'서로 끌어당김',cx1,322,'#C4391B',29);
     /* 오른쪽 · 척력 */
     panel(540,'같은 종류의 전기');
     var cx2=800,dB=200+66*v,lx=cx2-dB/2,rx=cx2+dB/2;
@@ -831,7 +832,7 @@ try{
     var gapB=dB-2*R,lenB=Math.max(24,gapB/2-16);
     arrow(c,cx2-13,CY,cx2-13-lenB,CY,'#1A66D9',8);
     arrow(c,cx2+13,CY,cx2+13+lenB,CY,'#1A66D9',8);
-    label(c,'척력 · 서로 밀어냄',cx2,322,'#1A66D9',29);
+    label(c,(opened(6)?'척력 · ':'')+'서로 밀어냄',cx2,322,'#1A66D9',29);
   }
   function loop(ts){
     if(!run)return;
@@ -866,9 +867,11 @@ try{
       s+='<circle cx="'+dx+'" cy="150" r="26" fill="rgba(63,169,255,.18)" stroke="#3FA9FF" stroke-width="4"/>'+
         '<line x1="'+(dx-13)+'" y1="150" x2="'+(dx+13)+'" y2="150" stroke="#3FA9FF" stroke-width="6" stroke-linecap="round"/>';
     }
+    s+='<g class="qq">'+TX(560,148,'?','#8EA3B8',72)+'</g><g class="qa2">';
     for(var k=0;k<3;k++)s+=AR(430,116+k*26,690,116+k*26,'#3FA9FF',6);
-    s+=TX(560,60,'전자(−)가 이동','#3FA9FF',28);
+    s+=TX(560,60,'전자(−)가 이동','#3FA9FF',28)+'</g>';
     a.innerHTML=s;
+    var qst=document.createElement('style');qst.textContent='#sc-q-charge .qa2{opacity:0;transition:opacity .55s ease}#sc-q-charge.show-ans .qa2{opacity:1}#sc-q-charge.show-ans .qq{opacity:0}';document.head.appendChild(qst);
   }
   var b=$('#qdustSvg');
   if(b){
