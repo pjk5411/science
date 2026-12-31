@@ -1002,15 +1002,18 @@ select.qi-in{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
     light: { '1': '빛이 가는 길', '2': '물체가 보이는 길', '3': '거울 속 모습', '4': '거울과 렌즈', '5': '물체의 색', '6': '빛의 합성', '7': '파동의 발생과 전달', '8': '파동이 실어 나르는 것', '9': '소리를 눈으로 보기', '10': '소리를 과학의 말로' },
     star: { '1': '닿지 않는 별까지의 거리', '2': '별의 밝기와 거리', '3': '겉보기 등급과 절대 등급', '4': '별의 색과 표면 온도', '5': '태양계가 있는 우리은하', '6': '성운과 성단', '7': '멀어지는 은하들', '8': '우주로 보낸 눈과 손' },
     animal: { '1': '음식물 속 영양소', '2': '음식이 가는 길과 침', '3': '작게, 그리고 몸속으로', '4': '쉬지 않는 펌프', '5': '온몸에 뻗은 길', '6': '돌아오는 두 갈래 길', '7': '숨이 닿는 곳', '8': '숨이 드나드는 까닭', '9': '오줌이 만들어지는 길', '10': '온몸이 함께 일하는 까닭' },
-    plant: { '1': '식물이 양분을 만드는 일', '2': '광합성에 영향을 미치는 환경요인', '3': '식물의 호흡', '4': '광합성과 호흡의 관계', '5': '광합성으로 만든 양분의 저장과 이용' }
+    plant: { '1': '식물이 양분을 만드는 일', '2': '광합성에 영향을 미치는 환경요인', '3': '식물의 호흡', '4': '광합성과 호흡의 관계', '5': '광합성으로 만든 양분의 저장과 이용' },
+    motion: { '1': '속력이 일정한 물체의 운동', '2': '속력이 변하는 물체의 운동', '3': '자유 낙하 하는 물체의 운동', '4': '물체에 한 일', '5': '중력에 대해서 한 일과 위치 에너지', '6': '중력이 한 일과 운동 에너지', '7': '역학적 에너지의 전환과 보존', '8': '운동 예측과 단원 정리' }
   };
-  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질', property: '물질의 특성', crust: '지권의 변화', element: '물질의 구성', electricity: '전기와 자기', light: '빛과 파동', star: '별과 우주', animal: '동물과 에너지', plant: '식물과 에너지' };
-  var A4_GRADE = { property: '중2', crust: '중2', element: '중2', electricity: '중2', light: '중2', star: '중2', animal: '중2', plant: '중2' };
+  var A4_UNIT_NAME = { force: '힘의 작용', heat: '열', state: '물질의 상태 변화', life: '생물의 구성과 다양성', solar: '태양계', gas: '기체의 성질', property: '물질의 특성', crust: '지권의 변화', element: '물질의 구성', electricity: '전기와 자기', light: '빛과 파동', star: '별과 우주', animal: '동물과 에너지', plant: '식물과 에너지', motion: '운동과 에너지' };
+  var A4_GRADE = { property: '중2', crust: '중2', element: '중2', electricity: '중2', light: '중2', star: '중2', animal: '중2', plant: '중2', motion: '중3' };
   /* gas 차시는 파일 이름이 lessonN.html 이 아니라 gasN.html 이다 */
   var A4_M = location.pathname.match(/\/g1\/(force|heat|state|life|solar)\/lesson(\d+)(\.html)?$/);
   if (!A4_M) { var A4_GM = location.pathname.match(/\/g1\/gas\/gas(\d+)(\.html)?$/); if (A4_GM) A4_M = [A4_GM[0], 'gas', A4_GM[1]]; }
   /* 중2 차시는 g2/<단원>/lessonN.html 이다 (property 1~8 · crust 1~9 · element 1~8 · electricity 1~10 · light 1~10 · star 1~8 · animal 1~10 · plant 1~5) */
   if (!A4_M) { var A4_G2 = location.pathname.match(/\/g2\/(property|crust|element|electricity|light|star|animal|plant)\/lesson(\d+)(\.html)?$/); if (A4_G2) A4_M = [A4_G2[0], A4_G2[1], A4_G2[2]]; }
+  /* 중3 차시는 g3/<단원>/lessonN.html 이다 (motion 1~8) */
+  if (!A4_M) { var A4_G3 = location.pathname.match(/\/g3\/(motion)\/lesson(\d+)(\.html)?$/); if (A4_G3) A4_M = [A4_G3[0], A4_G3[1], A4_G3[2]]; }
   var A4_UNIT = (A4_M && A4_LESSONS[A4_M[1]] && A4_LESSONS[A4_M[1]][A4_M[2]]) ? A4_M[1] : '';
   var A4_N = A4_UNIT ? A4_M[2] : '';
   var HAS_A4 = !!A4_N;
