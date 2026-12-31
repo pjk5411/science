@@ -1,4 +1,4 @@
-// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 세 가지 일
+// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 네 가지 일
 //
 // ① 공개용 / 선생님용 나누기 (2026-12-31)
 //    차시 목록(lessons)·단원 목록·차시 화면(g1·g2·g3·quantum)의 <head> 맨 앞에 jv-gate.js 를 넣는다.
@@ -13,17 +13,143 @@
 //
 // ③ 미리보기 주소(jaeverse.com 이 아닌 곳)에서는 https://jaeverse.com/ 링크를 그 주소로 바꾼다.
 //    실제 홈페이지에서는 아무 일도 하지 않는다.
+//
+// ④ 정답 학습지 잠그기 (2026-12-31)
+//    정답 학습지(basic-teacher·hw-full 의 HTML·PDF·그림)는 선생님으로 로그인한 사람에게만 내려보낸다.
+//    jv-gate.js 나 아래 잠금 화면이 로그인 증표(구글 로그인 토큰, 1시간짜리)를 /jv-key 로 보내면, 그 증표로
+//    Firestore teachers/{uid} 를 읽어 firestore.rules 의 선생님 확인을 통과했을 때만 쿠키(열쇠)를 준다.
+//    이메일이나 비밀 값은 여기에 적지 않는다. 확인하지 못하면(인터넷 문제 등) 열지 않는다.
+//    학습지 폴더에서는 학생용(basic·hw-blank)만 열려 있고, 새 이름의 파일은 저절로 잠긴다.
+//    jaeverse.com 안에서만 잠긴다. GitHub 저장소와 pjk5411.github.io 주소는 따로 막아야 한다.
 
-const GATE = '20261231b';
+const GATE = '20261231c';
 const GATE_TAG = '<script src="/jv-gate.js?v=' + GATE + '"></script>';
 const SITE = 'https://jaeverse.com';
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
 const NEW_INK = 'ink.js?v=20261228solo3';
 
+/* ---------- ④ 정답 학습지 잠그기 ---------- */
+const PROJECT = 'science-class-bce29';
+const KEY = 'jvkey';
+const KEY_PATHS = ['/science-notes-g1', '/science-notes-g2', '/science-notes-g3', '/insert/notes', '/tools/worksheets'];
+const OPEN_SHEET = /^[a-z]+-\d+\/(basic|hw-blank)(-\d+)?(\.(html|pdf|jpg))?$/;
+/* 첫 화면(index.html)의 학습지 소개가 쓰는 정답 그림 두 장만 열어 둔다 */
+const OPEN_INTRO = /^\/insert\/notes\/gas-3\/(basic-teacher|hw-full)-1\.jpg$/;
+
+function isAnswer(pathname) {
+  let p = pathname;
+  try { for (let i = 0; i < 3 && p.indexOf('%') !== -1; i++) p = decodeURIComponent(p); } catch (e) { /* 깨진 주소는 그대로 본다 */ }
+  p = p.toLowerCase().replace(/[\\/]+/g, '/');
+  if (OPEN_INTRO.test(pathname)) return false;
+  if (/basic-teacher|hw-full/.test(p) || /^\/tools\/worksheets(\/|$)/.test(p)) return true;
+  const m = p.match(/^\/(?:science-notes-g\d+|insert)\/notes\/(.+)$/);
+  return !!m && !OPEN_SHEET.test(m[1]);
+}
+
+const okTokens = new Map();   /* 이미 확인한 증표 → 끝나는 때(초). 그림마다 다시 묻지 않게 */
+
+function readToken(token) {
+  try {
+    const b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const v = JSON.parse(atob(b));
+    if (v.aud !== PROJECT || !/^[\w-]{1,128}$/.test(v.user_id) || !(v.exp * 1000 > Date.now())) return null;
+    return { uid: v.user_id, exp: v.exp };
+  } catch (e) { return null; }
+}
+
+/* true 선생님 · false 아님 · null 확인 못 함. 증표가 진짜인지는 Firestore 가 판단한다 */
+async function isTeacher(token) {
+  const t = token && token.length < 3900 && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) ? readToken(token) : null;
+  if (!t) return false;
+  if (okTokens.has(token)) return true;
+  try {
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/teachers/' + t.uid + '/gate/check',
+      { headers: { authorization: 'Bearer ' + token } });
+    const body = await r.text();
+    /* 읽기가 허락되면 200, 문서가 없으면 「Document … not found」 404 가 온다 */
+    if (r.status === 200 || (r.status === 404 && body.indexOf('/documents/teachers/' + t.uid + '/gate/check') !== -1)) {
+      if (okTokens.size > 100) okTokens.clear();
+      okTokens.set(token, t.exp);
+      return true;
+    }
+    return r.status === 401 || r.status === 403 ? false : null;
+  } catch (e) { return null; }
+}
+
+/* POST = 증표를 확인하고 열쇠 주기 · DELETE = 열쇠 거두기(로그아웃) */
+async function keyDesk(req) {
+  const h = new Headers({ 'cache-control': 'no-store', 'content-type': 'application/json' });
+  function cookies(value, age) {
+    KEY_PATHS.forEach(function (p) { h.append('set-cookie', KEY + '=' + value + '; Path=' + p + '; Max-Age=' + age + '; HttpOnly; Secure; SameSite=Lax'); });
+  }
+  if (req.method === 'DELETE') { cookies('', 0); return new Response('{}', { headers: h }); }
+  if (req.method !== 'POST') return new Response('{}', { status: 405, headers: h });
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+  const ok = await isTeacher(token);
+  if (!ok) return new Response('{}', { status: ok === null ? 503 : 403, headers: h });
+  const left = Math.floor(readToken(token).exp - Date.now() / 1000);
+  cookies(token, left);
+  return new Response(JSON.stringify({ left: left }), { headers: h });
+}
+
+const LOCK_PAGE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>선생님용 정답 학습지</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d1d1f;color:#f5f5f7;font-family:system-ui,sans-serif;word-break:keep-all}main{padding:24px;max-width:520px;text-align:center}h1{font-size:1.75rem;margin:0 0 12px}p{font-size:1.125rem;line-height:1.6;margin:0 0 24px;color:#d2d2d7}button,a{display:inline-block;box-sizing:border-box;min-height:48px;padding:12px 22px;margin:4px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}button{background:#2997ff;color:#00131f}button:disabled{opacity:.5}a{color:#2997ff}[hidden]{display:none}</style></head>
+<body><main><h1>선생님용 정답 학습지</h1><p id="msg" role="status">선생님인지 확인하고 있어요.</p><button id="in" type="button" hidden>선생님 로그인</button><a href="/lessons">수업 목록으로</a></main>
+<script type="module">
+const msg = document.getElementById('msg'), btn = document.getElementById('in');
+const say = (t, b) => { msg.textContent = t; btn.hidden = !b; btn.disabled = false; };
+const NET = '확인하지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.';
+const HERE = /(^|\\.)jaeverse\\.com$/.test(location.hostname);
+async function open(u) {
+  let n = 0;
+  try { const a = JSON.parse(sessionStorage.getItem('jvLock') || '[0,0]'); if (Date.now() - a[0] < 20000) n = a[1]; } catch (e) {}
+  if (n >= 2) { say('정답 학습지를 열지 못했어요. 브라우저가 쿠키를 막고 있는지 확인해 주세요.', false); return true; }
+  const r = await fetch('/jv-key', { method: 'POST', headers: { authorization: 'Bearer ' + await u.getIdToken(true) } });
+  if (r.ok) { try { sessionStorage.setItem('jvLock', JSON.stringify([Date.now(), n + 1])); } catch (e) {} location.reload(); return true; }
+  if (r.status !== 403) { say(NET, false); return true; }
+  return false;
+}
+try {
+  const m = await import('/live-common.js?v=20261210d');
+  const u = await new Promise((done) => { const off = m.onAuthStateChanged(m.auth, (x) => { off(); done(x); }); });
+  if (!m.isTeacherUser(u)) say('선생님으로 로그인해야 볼 수 있어요.', true);
+  else if (!await open(u)) say('선생님 계정이 아니라서 열 수 없어요.', true);
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try { if (!await open(await m.teacherLogin())) { await m.signOut(m.auth); say('선생님 계정이 아니라서 열 수 없어요.', true); } }
+    catch (e) {
+      const c = (e && e.code) || '';
+      if (/popup-closed|cancelled-popup/.test(c)) say('선생님으로 로그인해야 볼 수 있어요.', true);
+      else if (/popup-blocked/.test(c)) say('로그인 창이 막혔어요. 팝업을 허용하고 다시 눌러 주세요.', true);
+      else say(HERE ? '로그인하지 못했어요. 잠시 뒤 다시 눌러 주세요.' : '이 연습용 주소에서는 로그인할 수 없어요. jaeverse.com 에서만 돼요.', true);
+    }
+  };
+} catch (e) { say(NET, false); }
+</script></body></html>`;
+
+async function answerSheet(context) {
+  const req = context.request;
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)jvkey=([^;]+)/);
+  if (await isTeacher(m && m[1])) {
+    const res = await context.next();
+    const h = new Headers(res.headers);
+    h.set('cache-control', 'private, no-cache');          /* 로그아웃한 뒤 남은 그림이 열리지 않게 늘 다시 묻는다 */
+    h.set('vary', 'Cookie');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  }
+  const page = /text\/html/.test(req.headers.get('accept') || '');   /* 주소로 연 것이면 안내 화면, 그림 등은 글자만 */
+  return new Response(req.method === 'HEAD' ? null : page ? LOCK_PAGE : '선생님만 볼 수 있어요.', {
+    status: 401,
+    headers: { 'content-type': (page ? 'text/html' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, no-store', vary: 'Cookie, Accept', 'x-robots-tag': 'noindex' },
+  });
+}
+
 export async function onRequest(context) {
   const req = context.request;
   const url = new URL(req.url);
+  if (url.pathname === '/jv-key') return keyDesk(req);
+  if (isAnswer(url.pathname)) return answerSheet(context);
   const p = url.searchParams;
   const student = p.get('s') === '1' || p.get('solo') === '1';
   const lesson = /^\/g[123]\//.test(url.pathname);
