@@ -246,14 +246,16 @@
   .a4-row{align-items:center;grid-template-columns:var(--no-col) minmax(0,1fr) auto}
   .a4-row:hover,.a4-row:active{background:none}
   .a4-row .row-n{padding-top:0}
-  .a4-links{display:flex;gap:6px}
+  .a4-links{display:flex;flex-wrap:wrap;gap:6px}
+  .a4-link.ans{color:var(--accent);border-color:rgba(41,151,255,.4)}
   .a4-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--soft);font-size:.8125rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .18s var(--ease),color .18s var(--ease),background .18s var(--ease)}
   .a4-link svg{width:10px;height:10px;color:var(--mute)}
   .a4-link:hover{color:var(--ink);border-color:rgba(41,151,255,.55);background:rgba(41,151,255,.08)}
   .a4-link:hover svg{color:var(--accent)}
   @media (max-width:559px){
     .a4-row{grid-template-columns:var(--no-col) minmax(0,1fr);row-gap:8px}
-    .a4-links{grid-column:2}
+    .a4-links{grid-column:2;display:grid;grid-template-columns:auto auto;justify-content:start}
+    .a4-link{justify-content:center;padding:0 12px}
   }
   .row-go{width:13px;height:13px;margin-top:4px;color:var(--faint);transition:color .15s var(--ease),transform .18s var(--ease)}
   .row:hover .row-go{color:var(--accent);transform:translate(1px,-1px)}
@@ -483,16 +485,17 @@
     return '<span class="row-tags">' + t + '</span>';
   }
 
-  /* A4 모아보기: 학생용(빈칸) 학습지 두 가지를 바로 연다. 정답이 든 교사용은 여기에 두지 않는다 */
+  /* A4 모아보기: 누구에게나 학생용 두 가지, 선생님으로 로그인하면(jv-gate.js 의 JV_PUB === false) 정답이 든 두 가지도 함께 */
+  var A4_ALL = window.JV_PUB === false;
   function a4RowHTML(l, grade) {
     var base = 'https://jaeverse.com/science-notes-g' + grade + '/notes/' + l.id + '/';
-    function link(file, label) {
-      return '<a class="a4-link" href="' + ESC(base + file) + '" target="_blank" rel="noopener" aria-label="' + ESC(l.n + '차시 ' + l.title + ' ' + label + ' 학습지') + '">' + label + ' ' + GO + '</a>';
+    function link(file, label, ans) {
+      return '<a class="a4-link' + (ans ? ' ans' : '') + '" href="' + ESC(base + file) + '" target="_blank" rel="noopener" aria-label="' + ESC(l.n + '차시 ' + l.title + ' ' + label + ' 학습지') + '">' + label + ' ' + GO + '</a>';
     }
     return '<li><div class="row a4-row">' +
       '<span class="row-n" aria-hidden="true">' + pad2(l.n) + '</span>' +
       '<span class="row-title"><span class="sr">' + l.n + '차시 </span>' + ESC(l.title) + '</span>' +
-      '<span class="a4-links">' + link('basic.html', '기본형') + link('hw-blank.html', '손글씨형') + '</span>' +
+      '<span class="a4-links">' + link('basic.html', '기본형') + (A4_ALL ? link('basic-teacher.html', '기본형 정답', 1) : '') + link('hw-blank.html', '손글씨형') + (A4_ALL ? link('hw-full.html', '손글씨형 정답', 1) : '') + '</span>' +
     '</div></li>';
   }
 
@@ -609,7 +612,7 @@
       typeStatus.innerHTML = '<b>' + TYPE_LABEL[state.type] + '</b> 모아보기' +
         '<span class="st-sep" aria-hidden="true">·</span><span>전 학년 <b>' + nUnits + '</b>개 단원</span>' +
         '<span class="st-sep" aria-hidden="true">·</span><span><b class="acc">' + nLessons + '</b>차시</span>' +
-        '<span class="st-sep" aria-hidden="true">·</span><span>' + (state.type === 'a4' ? '기본형과 손글씨형 중에서 골라 인쇄해 보세요' : '차시를 누르면 ' + TYPE_LABEL[state.type] + ' 장면만 단독으로 열려요') + '</span>';
+        '<span class="st-sep" aria-hidden="true">·</span><span>' + (state.type === 'a4' ? (A4_ALL ? '정답은 선생님으로 로그인했을 때만 보여요' : '기본형과 손글씨형 중에서 골라 인쇄해 보세요') : '차시를 누르면 ' + TYPE_LABEL[state.type] + ' 장면만 단독으로 열려요') + '</span>';
       hub.innerHTML = html || emptyHTML(TYPE_LABEL[state.type]);
       mode = 'type';
     } else {
