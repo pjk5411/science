@@ -50,14 +50,35 @@
       return e && e.code === 'permission-denied' ? false : null;
     });
   }
+  /* ---------- 정답 학습지 열쇠: 로그인 증표를 서버(_middleware.js ④)에 보여 주고 쿠키를 받는다. 1시간짜리라 끝나기 전에 다시 받는다 ---------- */
+  var keyUser = null, keyEnd = 0, keyTimer = 0;
+  function giveKey(u, fresh) {
+    keyUser = u; clearTimeout(keyTimer);
+    return u.getIdToken(!!fresh).then(function (t) {
+      return fetch('/jv-key', { method: 'POST', headers: { authorization: 'Bearer ' + t } });
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v || keyUser !== u) return;
+      if (v.left < 600 && !fresh) return giveKey(u, true);
+      keyEnd = Date.now() + v.left * 1000;
+      keyTimer = setTimeout(function () { giveKey(u, true); }, Math.max(60, v.left - 300) * 1000);
+    }).catch(function () {});
+  }
+  function dropKey() {
+    keyUser = null; keyEnd = 0; clearTimeout(keyTimer);
+    return fetch('/jv-key', { method: 'DELETE' }).catch(function () {});
+  }
+  d.addEventListener('visibilitychange', function () {   /* 컴퓨터가 잠들었다 깨어난 때 */
+    if (!d.hidden && keyUser && keyEnd && keyEnd - Date.now() < 300000) giveKey(keyUser, true);
+  });
   function watch() {
     load().then(function (m) {
       m.onAuthStateChanged(m.auth, function (u) {
         if (busy) return;
-        if (u && getFlag() === u.uid) return;
+        if (u && getFlag() === u.uid) { giveKey(u); return; }
         check(m, u).then(function (ok) {
           if (ok === null || busy) return;
           var was = !!getFlag();
+          if (was && !ok) dropKey();
           if (setFlag(ok ? u.uid : '') && ok === PUB && ok !== was) reload();
         });
       });
@@ -87,7 +108,7 @@
       busy = true; b.disabled = true; say('');
       function done(t) { busy = false; b.disabled = false; say(t); }
       load().then(function (m) {
-        if (!PUB) return m.signOut(m.auth).then(function () { setFlag(''); location.reload(); });
+        if (!PUB) return m.signOut(m.auth).then(dropKey).then(function () { setFlag(''); location.reload(); });
         return m.teacherLogin().then(function (u) {
           return check(m, u).then(function (ok) {
             if (ok) { setFlag(u.uid); location.reload(); return; }
