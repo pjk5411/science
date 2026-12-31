@@ -249,6 +249,17 @@
   .a4-link svg{width:10px;height:10px;color:var(--mute)}
   .a4-link:hover{color:var(--ink);border-color:rgba(41,151,255,.55);background:rgba(41,151,255,.08)}
   .a4-link:hover svg{color:var(--accent)}
+  /* 선생님 로그인 때만: 인쇄 꼬리말 고르기 */
+  .foot-pick{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018)}
+  .foot-pick[hidden],.foot-in[hidden]{display:none}
+  .foot-pick .fp-title{font-size:.875rem;font-weight:650;color:var(--ink)}
+  .foot-pick .fp-modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .foot-pick .type{flex:0 0 auto;padding:0 16px}
+  .foot-in{display:block;margin-top:10px;font-size:.8125rem;color:var(--soft)}
+  .foot-in input{display:block;width:100%;max-width:420px;min-height:44px;margin-top:6px;padding:0 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
+  .foot-in input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(41,151,255,.13)}
+  .foot-pick .fp-say{margin-top:10px;font-size:.8125rem;line-height:1.5;color:var(--soft)}
+  .foot-pick .fp-say a{display:inline-block;padding:8px 4px;color:var(--accent);font-weight:650}
   @media (max-width:559px){
     .a4-row{grid-template-columns:var(--no-col) minmax(0,1fr);row-gap:8px}
     .a4-links{grid-column:2;display:grid;grid-template-columns:auto auto;justify-content:start}
@@ -381,6 +392,17 @@
   </nav>
   <p class="type-status" id="type-status" role="status" aria-live="polite"></p>
 
+  <section class="foot-pick" id="foot-pick" aria-labelledby="fp-title" hidden>
+    <h2 class="fp-title" id="fp-title">인쇄 꼬리말</h2>
+    <div class="fp-modes" role="group" aria-labelledby="fp-title">
+      <button type="button" class="type" data-foot="open" aria-pressed="true">대외용 그대로</button>
+      <button type="button" class="type" data-foot="school" aria-pressed="false">학교용</button>
+      <button type="button" class="type" data-foot="blank" aria-pressed="false">빈칸</button>
+    </div>
+    <label class="foot-in" id="foot-in" hidden>꼬리말에 넣을 문구<input id="foot-text" type="text" maxlength="40" autocomplete="off" placeholder="예: ○○중학교 2학년 과학"></label>
+    <p class="fp-say" id="foot-say" role="status"></p>
+  </section>
+
   <div class="hub" id="hub" role="tabpanel" aria-labelledby="tab-1"></div>
 
   <p class="note"><b>수업 연결</b> · 수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
@@ -485,7 +507,7 @@
   function a4RowHTML(l, grade) {
     var base = 'https://jaeverse.com/science-notes-g' + grade + '/notes/' + l.id + '/';
     function link(file, label, ans) {
-      return '<a class="a4-link' + (ans ? ' ans' : '') + '" href="' + ESC(base + file) + '" target="_blank" rel="noopener" aria-label="' + ESC(l.n + '차시 ' + l.title + ' ' + label + ' 학습지') + '">' + label + ' ' + GO + '</a>';
+      return '<a class="a4-link' + (ans ? ' ans' : '') + '" href="' + ESC(base + file) + '" target="_blank" rel="noopener" data-name="' + ESC(l.n + '차시 ' + l.title.replace(/[\\/:*?"<>|]/g, ' ') + ' ' + label) + '" aria-label="' + ESC(l.n + '차시 ' + l.title + ' ' + label + ' 학습지') + '">' + label + ' ' + GO + '</a>';
     }
     return '<li><div class="row a4-row">' +
       '<span class="row-n" aria-hidden="true">' + pad2(l.n) + '</span>' +
@@ -493,6 +515,58 @@
       '<span class="a4-links">' + link('basic.html', '기본형') + (A4_ALL ? link('basic-teacher.html', '기본형 정답', 1) : '') + link('hw-blank.html', '손글씨형') + (A4_ALL ? link('hw-full.html', '손글씨형 정답', 1) : '') + '</span>' +
     '</div></li>';
   }
+
+  /* 인쇄 꼬리말: 선생님으로 로그인했을 때만. 저장소의 PDF 는 그대로 두고, 이 기기 안에서 맨 아랫줄만 바꾼 PDF 를 만든다 (jv-foot.js) */
+  var footEl = document.getElementById('foot-pick'), footIn = document.getElementById('foot-in'), footText = document.getElementById('foot-text'), footSay = document.getElementById('foot-say');
+  var FOOT_KEY = 'jaeverse.a4.foot';
+  var foot = { mode: 'open', text: '' };
+  try { var fv = JSON.parse(localStorage.getItem(FOOT_KEY) || 'null'); if (fv && /^(open|school|blank)$/.test(fv.mode)) foot = { mode: fv.mode, text: String(fv.text || '').slice(0, 40) }; } catch (e) {}
+  footText.value = foot.text;
+  function drawFoot() {
+    Array.prototype.forEach.call(footEl.querySelectorAll('[data-foot]'), function (b) { b.setAttribute('aria-pressed', b.dataset.foot === foot.mode ? 'true' : 'false'); });
+    footIn.hidden = foot.mode !== 'school';
+    footSay.textContent = foot.mode === 'open' ? '학습지가 원래 꼬리말 그대로 열려요.' : (foot.mode === 'school' ? '문구를 적고' : '이제') + ' 아래에서 학습지를 누르면, 꼬리말을 바꾼 PDF가 새 창에 열려요.';
+  }
+  function saveFoot() { try { localStorage.setItem(FOOT_KEY, JSON.stringify(foot)); } catch (e) {} }
+  footEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-foot]');
+    if (!b) return;
+    foot.mode = b.dataset.foot;
+    saveFoot(); drawFoot();
+    if (foot.mode === 'school') footText.focus();
+  });
+  footText.addEventListener('input', function () { foot.text = footText.value; saveFoot(); });
+  drawFoot();
+
+  function openWithFoot(a) {
+    var text = foot.mode === 'school' ? foot.text.trim() : '';
+    if (foot.mode === 'school' && !text) { footSay.textContent = '꼬리말에 넣을 문구를 먼저 적어 주세요.'; footEl.scrollIntoView({ block: 'center' }); footText.focus(); return; }
+    var pdf = a.href.replace(/\.html$/, '.pdf'), kind = /\/hw-[a-z]+\.pdf$/.test(pdf) ? 'hw' : 'basic', name = a.dataset.name + '.pdf';
+    var w = window.open('', '_blank');       /* 누른 바로 그때 열어야 창이 막히지 않는다 */
+    if (w) { try { w.document.title = name; w.document.body.style.cssText = 'margin:0;padding:40px 20px;background:#0B0D10;color:#F2F4F7;font:18px/1.6 system-ui,sans-serif;text-align:center'; w.document.body.textContent = '학습지를 만들고 있어요.'; } catch (e) {} }
+    footSay.textContent = '학습지를 만들고 있어요.';
+    Promise.all([
+      import('/jv-foot.js?v=20270101a'),
+      fetch(pdf, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'login' : 'net'); return r.arrayBuffer(); })
+    ]).then(function (v) { return v[0].swapFooter(v[1], kind, text); }).then(function (out) {
+      var footUrl = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
+      if (w && !w.closed) w.location.replace(footUrl);
+      footSay.textContent = w ? '새 창에 열었어요. ' : '새 창이 막혔어요. ';
+      var d = document.createElement('a');
+      d.href = footUrl; d.download = name; d.textContent = '파일로 저장하기';
+      footSay.appendChild(d);
+    }).catch(function (e) {
+      if (w && !w.closed) w.close();
+      footSay.textContent = e && e.message === 'login' ? '로그인 시간이 끝났어요. 이 화면을 새로 고친 뒤 다시 눌러 주세요.' : '꼬리말을 바꾸지 못했어요. 잠시 뒤 다시 누르거나 「대외용 그대로」로 열어 주세요.';
+      footEl.scrollIntoView({ block: 'center' });
+    });
+  }
+  hub.addEventListener('click', function (e) {
+    var a = e.target.closest('.a4-link');
+    if (!a || !A4_ALL || foot.mode === 'open') return;
+    e.preventDefault();
+    openWithFoot(a);
+  });
 
   function rowHTML(l, tokens, anchorType) {
     /* 모아보기 필터에서는 그 타입 장면만 단독 모드(?only=타입)로 열고, 첫 장면 번호(#장면)로 바로 점프 */
@@ -633,6 +707,7 @@
         return sum + u.lessons.filter(function (l) { return type === 'all' || !!l[type]; }).length;
       }, 0);
     });
+    footEl.hidden = !(A4_ALL && mode === 'type' && state.type === 'a4');
     hub.setAttribute('aria-labelledby', 'tab-' + state.grade);
     document.documentElement.dataset.mode = mode;
   }
