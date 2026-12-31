@@ -1,4 +1,4 @@
-// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 네 가지 일
+// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 여섯 가지 일
 //
 // ① 공개용 / 선생님용 나누기 (2026-12-31)
 //    차시 목록(lessons)·단원 목록·차시 화면(g1·g2·g3·quantum)의 <head> 맨 앞에 jv-gate.js 를 넣는다.
@@ -21,6 +21,13 @@
 //    이메일이나 비밀 값은 여기에 적지 않는다. 확인하지 못하면(인터넷 문제 등) 열지 않는다.
 //    학습지 폴더에서는 학생용(basic·hw-blank)만 열려 있고, 새 이름의 파일은 저절로 잠긴다.
 //    jaeverse.com 안에서만 잠긴다. GitHub 저장소와 pjk5411.github.io 주소는 따로 막아야 한다.
+//
+// ⑤ 유튜브 쇼츠용 짧은 주소 (2026-12-31)
+//    jaeverse.com/전기6 처럼 입력하면 그 차시로 보낸다. 새 쇼츠를 올리면 아래 SHORT 에 한 줄 더한다.
+//
+// ⑥ 화면의 저작권 줄·직인에서 실명 빼기 (2026-12-31)
+//    차시·양자역학·옛 노트 HTML 을 내려보낼 때 만든 사람을 「jaeverse 과학」으로만 보이게 한다. 수업 HTML 은 고치지 않는다.
+//    작업 안내 파일(CLAUDE.md·README.md·firestore.rules)은 홈페이지 주소로 열리지 않게 한다.
 
 const GATE = '20261231c';
 const GATE_TAG = '<script src="/jv-gate.js?v=' + GATE + '"></script>';
@@ -28,6 +35,33 @@ const SITE = 'https://jaeverse.com';
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
 const NEW_INK = 'ink.js?v=20261228solo3';
+
+/* ---------- ⑥ 실명 빼기 ---------- */
+const NAME = '\uBC15\uC7AC\uAD6D';
+function noName(html) {
+  if (html.indexOf(NAME) === -1) return html;
+  return html.split('jaeverse 과학 ' + NAME).join('jaeverse 과학').split(' | © ' + NAME).join('').split('© ' + NAME).join('© jaeverse 과학').split(NAME).join('재버스 과학쌤')
+    .replace(/(<symbol id="jv-seal"[\s\S]*?)<line x1="133\.72"[^>]*\/><path[^>]*\/>(?=<\/symbol>)/, '$1')
+    .split('viewBox="0 0 254.92 64"').join('viewBox="0 0 110 64"');
+}
+
+/* ---------- ⑤ 쇼츠용 짧은 주소 ---------- */
+const SHORT = {
+  '전기6': '/g2/electricity/lesson6',
+  '기체3': '/g1/gas/gas3',
+  '열3': '/g1/heat/lesson3',
+  '힘6': '/g1/force/lesson6',
+  '세포2': '/g1/life/lesson2',
+  '태양계7': '/g1/solar/lesson7',
+  '상태변화5': '/g1/state/lesson5',
+};
+
+function shortTo(pathname) {
+  let p = pathname;
+  try { p = decodeURIComponent(p); } catch (e) { return null; }
+  p = p.normalize('NFC').replace(/^\/|\/$/g, '').replace(/\s+/g, '');       /* 「전기 6」처럼 띄어 써도 된다 */
+  return Object.prototype.hasOwnProperty.call(SHORT, p) ? SHORT[p] : null;
+}
 
 /* ---------- ④ 정답 학습지 잠그기 ---------- */
 const PROJECT = 'science-class-bce29';
@@ -150,6 +184,9 @@ export async function onRequest(context) {
   const url = new URL(req.url);
   if (url.pathname === '/jv-key') return keyDesk(req);
   if (isAnswer(url.pathname)) return answerSheet(context);
+  const go = shortTo(url.pathname);
+  if (/^\/+(claude\.md|readme\.md|firestore\.rules)$/i.test(url.pathname)) return new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (go) return new Response(null, { status: 302, headers: { location: url.origin + go, 'cache-control': 'no-cache' } });
   const p = url.searchParams;
   const student = p.get('s') === '1' || p.get('solo') === '1';
   const lesson = /^\/g[123]\//.test(url.pathname);
@@ -158,7 +195,8 @@ export async function onRequest(context) {
   const preview = url.hostname !== 'jaeverse.com' && url.hostname !== 'www.jaeverse.com';
   const home = preview && /^\/(index\.html)?$/.test(url.pathname);
 
-  if (req.method !== 'GET' || !(gate || only || home)) return context.next();
+  const veil = lesson || /^\/(quantum|notes)(\/|$)/.test(url.pathname);
+  if (req.method !== 'GET' || !(gate || only || home || veil)) return context.next();
   if (/\.(?!html$)[a-z0-9]+$/i.test(url.pathname)) return context.next();   /* 그림·스크립트 등은 그대로 */
 
   /* 브라우저에 남은 옛 HTML 을 「안 바뀜(304)」으로 다시 쓰지 않게, 원본에는 조건 없이 묻는다 */
@@ -170,7 +208,7 @@ export async function onRequest(context) {
   if (res.status !== 200) return res;                             /* .html → 깔끔한 주소 308 리다이렉트 등은 그대로 */
   if ((res.headers.get('content-type') || '').indexOf('text/html') === -1) return res;
 
-  let html = await res.text();
+  let html = noName(await res.text());
   const ink = only && html.indexOf(OLD_INK) !== -1;
   if (ink) html = html.split(OLD_INK).join(NEW_INK);
   if (preview) html = html.split(SITE + '/').join(url.origin + '/');
