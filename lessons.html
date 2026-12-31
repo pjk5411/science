@@ -153,9 +153,6 @@
   /* 검색 중에는 전체 학년 결과를 보여 주므로 학년 탭 강조를 끈다 */
   html[data-mode="search"] .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--soft)}
   html[data-mode="search"] .tab[aria-selected="true"] .tab-n{color:var(--mute)}
-  /* 타입 모아보기 중에도 학년 탭 강조를 끈다 */
-  html[data-mode="type"] .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--soft)}
-  html[data-mode="type"] .tab[aria-selected="true"] .tab-n{color:var(--mute)}
 
   /* ── 모아보기 필터 칩 (학년 탭 바로 아래) ─────────── */
   .types{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
@@ -466,7 +463,7 @@
     var u = h.match(/^#unit-([\w-]+)$/);
     if (u) {
       var uu = findUnit(u[1]);
-      if (uu) { state.grade = uu.grade; state.type = 'all'; state.openUnit = uu.id; return true; }
+      if (uu) { state.grade = uu.grade; saveGrade(uu.grade); state.type = 'all'; state.openUnit = uu.id; return true; }
     }
     return false;
   }
@@ -522,16 +519,16 @@
   function unitHTML(u, ctx) {
     var search = !!ctx.search;
     var filter = ctx.filter || null;
-    var open = (search || filter) ? true : state.openUnit === u.id;
+    var open = search ? true : state.openUnit === u.id;
     var total = u.lessons.length;
     var shown = ctx.lessons.length;
     var meta = [];
-    if (search || filter) meta.push(u.gradeLabel);
+    if (search) meta.push(u.gradeLabel);
     if (u.area) meta.push(u.area);
     if (filter) meta.push(shown + '차시');
     else if (search && !ctx.unitHit && shown !== total) meta.push(total + '차시 중 ' + shown + '차시');
     else meta.push(total + '차시');
-    var label = ((search || filter) ? u.gradeLabel + ' ' : '') + u.roman + '. ' + u.title + ', ' + (u.area || '') + ', ' + (filter ? shown : total) + '차시';
+    var label = (search ? u.gradeLabel + ' ' : '') + u.roman + '. ' + u.title + ', ' + (u.area || '') + ', ' + (filter ? shown : total) + '차시';
     return '<section class="unit' + (open ? ' open' : '') + '" data-unit="' + u.id + '" data-grade="' + u.grade + '">' +
       '<button type="button" class="unit-head" id="uh-' + u.id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="ub-' + u.id + '" aria-label="' + ESC(label) + '">' +
         '<span class="unit-no" aria-hidden="true">' + ESC(u.no) + '</span>' +
@@ -604,15 +601,16 @@
       var html = '';
       var nUnits = 0, nLessons = 0;
       UNITS.forEach(function (u) {
+        if (u.grade !== state.grade) return;
         var ls = u.lessons.filter(function (l) { return !!l[state.type]; });
         if (!ls.length) return;
         nUnits++; nLessons += ls.length;
         html += unitHTML(u, { search: false, filter: state.type, tokens: [], lessons: ls, unitHit: false });
       });
       typeStatus.innerHTML = '<b>' + TYPE_LABEL[state.type] + '</b> 모아보기' +
-        '<span class="st-sep" aria-hidden="true">·</span><span>전 학년 <b>' + nUnits + '</b>개 단원</span>' +
+        '<span class="st-sep" aria-hidden="true">·</span><span>중' + state.grade + ' <b>' + nUnits + '</b>개 단원</span>' +
         '<span class="st-sep" aria-hidden="true">·</span><span><b class="acc">' + nLessons + '</b>차시</span>' +
-        '<span class="st-sep" aria-hidden="true">·</span><span>' + (state.type === 'a4' ? (A4_ALL ? '정답은 선생님으로 로그인했을 때만 보여요' : '기본형과 손글씨형 중에서 골라 인쇄해 보세요') : '차시를 누르면 ' + TYPE_LABEL[state.type] + ' 장면만 단독으로 열려요') + '</span>';
+        '<span class="st-sep" aria-hidden="true">·</span><span>' + (state.type === 'a4' ? (A4_ALL ? '정답은 선생님으로 로그인했을 때만 보여요' : '기본형과 손글씨형 중에서 골라 인쇄해 보세요') : '단원을 누르고 차시를 고르면 ' + TYPE_LABEL[state.type] + ' 장면만 열려요') + '</span>';
       hub.innerHTML = html || emptyHTML(TYPE_LABEL[state.type]);
       mode = 'type';
     } else {
@@ -631,6 +629,11 @@
     Array.prototype.forEach.call(typesEl.querySelectorAll('.type'), function (b) {
       var on = !searching && state.type === b.dataset.type;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var type = b.dataset.type;
+      b.querySelector('.type-n').textContent = UNITS.reduce(function (sum, u) {
+        if (u.grade !== state.grade) return sum;
+        return sum + u.lessons.filter(function (l) { return type === 'all' || !!l[type]; }).length;
+      }, 0);
     });
     hub.setAttribute('aria-labelledby', 'tab-' + state.grade);
     document.documentElement.dataset.mode = mode;
@@ -639,11 +642,10 @@
   function selectGrade(g, persist) {
     if (!GRADES.some(function (x) { return x.key === g; })) g = '1';
     state.grade = g;
-    state.type = 'all';
     state.openUnit = null;
     if (q.value) q.value = '';
     if (persist) saveGrade(g);
-    setHash(null);
+    setHash(state.type === 'all' ? null : '#type-' + state.type);
     render();
   }
 
@@ -695,13 +697,13 @@
     if (!head) return;
     var sec = head.closest('.unit');
     var mode = document.documentElement.dataset.mode;
-    if (mode === 'search' || mode === 'type') {
+    if (mode === 'search') {
       setOpen(sec, !sec.classList.contains('open'));
     } else {
       var willOpen = state.openUnit !== sec.dataset.unit;
       Array.prototype.forEach.call(hub.querySelectorAll('.unit'), function (o) { setOpen(o, willOpen && o === sec); });
       state.openUnit = willOpen ? sec.dataset.unit : null;
-      setHash(state.openUnit ? '#unit-' + state.openUnit : null);
+      if (mode === 'grade') setHash(state.openUnit ? '#unit-' + state.openUnit : null);
     }
   });
 
