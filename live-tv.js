@@ -708,7 +708,7 @@ if (!STU) init();
 
 if (!STU) {   /* 수업 끼워넣기 (교사 화면만, 모든 차시) */
   const qi = document.createElement('script');
-  qi.src = new URL('./insert/quick-insert-v2.js?v=20261231a3', import.meta.url).href;
+  qi.src = new URL('./insert/quick-insert-v2.js?v=20261231a4', import.meta.url).href;
   document.head.appendChild(qi);
 }
 
