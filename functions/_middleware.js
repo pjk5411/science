@@ -24,6 +24,7 @@
 //
 // ⑤ 유튜브 쇼츠용 짧은 주소 (2026-12-31)
 //    jaeverse.com/전기6 처럼 입력하면 그 차시로 보낸다. 새 쇼츠를 올리면 아래 SHORT 에 한 줄 더한다.
+//    주소 끝의 #번호 는 바로 열 실험 화면의 원래 장면 번호다. 그 차시에 장면을 더하거나 빼면 이 번호도 고친다.
 //
 // ⑥ 화면의 저작권 줄·직인에서 실명 빼기 (2026-12-31)
 //    차시·양자역학·옛 노트 HTML 을 내려보낼 때 만든 사람을 「jaeverse 과학」으로만 보이게 한다. 수업 HTML 은 고치지 않는다.
@@ -47,26 +48,26 @@ function noName(html) {
 
 /* ---------- ⑤ 쇼츠용 짧은 주소 ---------- */
 const SHORT = {
-  '전기6': '/g2/electricity/lesson6',
-  '기체3': '/g1/gas/gas3',
-  '열3': '/g1/heat/lesson3',
-  '힘6': '/g1/force/lesson6',
-  '세포2': '/g1/life/lesson2',
-  '태양계7': '/g1/solar/lesson7',
-  '상태변화5': '/g1/state/lesson5',
-  '특성3': '/g2/property/lesson3',
-  '빛5': '/g2/light/lesson5',
-  '동물6': '/g2/animal/lesson6',
-  '식물1': '/g2/plant/lesson1',
-  '별4': '/g2/star/lesson4',
-  '지권6': '/g2/crust/lesson6',
-  '원자4': '/g2/element/lesson4',
-  '운동3': '/g3/motion/lesson3',
-  '화학6': '/g3/reaction/lesson6',
-  '날씨8': '/g3/weather/lesson8',
-  '바다7': '/g3/ocean/lesson7',
-  '유전9': '/g3/repro/lesson9',
-  '자극8': '/g3/sense/lesson8',
+  '전기6': '/g2/electricity/lesson6#9',
+  '기체3': '/g1/gas/gas3#5',
+  '열3': '/g1/heat/lesson3#7',
+  '힘6': '/g1/force/lesson6#8',
+  '세포2': '/g1/life/lesson2#10',
+  '태양계7': '/g1/solar/lesson7#5',
+  '상태변화5': '/g1/state/lesson5#8',
+  '특성3': '/g2/property/lesson3#8',
+  '빛5': '/g2/light/lesson5#9',
+  '동물6': '/g2/animal/lesson6#9',
+  '식물1': '/g2/plant/lesson1#7',
+  '별4': '/g2/star/lesson4#10',
+  '지권6': '/g2/crust/lesson6#7',
+  '원자4': '/g2/element/lesson4#9',
+  '운동3': '/g3/motion/lesson3#7',
+  '화학6': '/g3/reaction/lesson6#8',
+  '날씨8': '/g3/weather/lesson8#10',
+  '바다7': '/g3/ocean/lesson7#9',
+  '유전9': '/g3/repro/lesson9#9',
+  '자극8': '/g3/sense/lesson8#9',
 };
 
 function shortTo(pathname) {
