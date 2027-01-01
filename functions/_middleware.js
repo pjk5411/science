@@ -54,6 +54,19 @@ const SHORT = {
   '세포2': '/g1/life/lesson2',
   '태양계7': '/g1/solar/lesson7',
   '상태변화5': '/g1/state/lesson5',
+  '특성3': '/g2/property/lesson3',
+  '빛5': '/g2/light/lesson5',
+  '동물6': '/g2/animal/lesson6',
+  '식물1': '/g2/plant/lesson1',
+  '별4': '/g2/star/lesson4',
+  '지권6': '/g2/crust/lesson6',
+  '원자4': '/g2/element/lesson4',
+  '운동3': '/g3/motion/lesson3',
+  '화학6': '/g3/reaction/lesson6',
+  '날씨8': '/g3/weather/lesson8',
+  '바다7': '/g3/ocean/lesson7',
+  '유전9': '/g3/repro/lesson9',
+  '자극8': '/g3/sense/lesson8',
 };
 
 function shortTo(pathname) {
