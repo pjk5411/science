@@ -1,16 +1,14 @@
 // jv-foot.js — A4 학습지 PDF 의 맨 아랫줄(꼬리말)만 바꿔 새 PDF 로 만든다 (선생님 로그인 때 lessons.html 이 부른다)
 //
-// 저장소의 파일은 한 벌(대외용) 그대로다. 브라우저 안에서 저작권 줄·가운데 문구·직인 자리를 종이색으로 덮고
+// 저장소의 파일은 한 벌(대외용) 그대로다. 브라우저 안에서 아랫줄의 저작권 줄·가운데 문구를 종이색으로 덮고
 // 입력한 문구를 찍는다. 쪽 번호와 그 위의 선, 문제·그림·손글씨는 건드리지 않는다. 서버로 보내는 것은 없다.
 // 원래 PDF 뒤에 덮는 내용만 덧붙이므로(PDF 의 「덧붙여 고치기」) 화질이 떨어지지 않는다.
 //
-// 학습지의 꼬리말 자리가 바뀌면 아래 AREA 만 고친다. 숫자는 쪽 너비·높이를 1 로 본 자리(왼쪽 위가 0,0)다.
-//   cover: 덮을 네모 [왼쪽, 위, 오른쪽, 아래] · text: 문구가 놓일 [왼쪽, 오른쪽 끝, 가운데 높이] · bg: 종이색
-const AREA = {
-  basic: { cover: [[0.0490, 0.9594, 0.7050, 0.9760], [0.8380, 0.9594, 0.9530, 0.9760]], text: [0.0535, 0.7000, 0.9670], bg: [255, 255, 255] },
-  hw: { cover: [[0.0840, 0.9716, 0.7400, 0.9890], [0.8510, 0.9716, 0.9640, 0.9890]], text: [0.0885, 0.7350, 0.9797], bg: [255, 253, 246] },
-};
-const SIZE = 6.8;           /* 문구 크기(포인트). 길면 칸에 맞게 줄인다 */
+// 아랫줄 높이는 차시마다 다르다(같은 중2 기본형도 쪽에 따라 10 pt 넘게 차이). 그래서 자리를 숫자로 정해 두지 않고,
+// 쪽마다 맨 나중에 얹힌 꼬리말 층(7.5 pt 새 하단 줄, 2027-01-01)에서 글줄의 자리를 읽는다. 못 읽으면 아무것도 덮지 않고 알린다.
+const PAPER = { basic: [255, 255, 255], hw: [255, 253, 246] };  /* 꼬리말 층에 바탕 네모가 없을 때의 종이색 */
+const UP = 7.4, DOWN = 3;    /* 글줄 밑선에서 위·아래로 덮는 높이(포인트). 위의 선까지 4 pt 넘게 남는다 */
+const SIZE = 7.5;           /* 문구 크기(포인트). 길면 칸에 맞게 줄인다 */
 const INK = [51, 65, 85];  /* 원래 꼬리말 글자색 */
 const DPI = 450;
 const CALL = 'Q\nq /JvFootF Do Q\n';
@@ -110,7 +108,41 @@ async function readPdf(buf) {
     const d = await get(n), mb = (d.match(/\/MediaBox\s*\[([^\]]*)\]/) || [0, box])[1];
     if (/\/Type\s*\/Pages\b/.test(d)) { for (const k of d.match(/\/Kids\s*\[([^\]]*)\]/)[1].matchAll(/(\d+)\s+\d+\s+R/g)) await walk(+k[1], mb); } else pages.push({ n, d, box: mb.trim().split(/\s+/).map(Number) });
   })(+(await get(+trailer.match(/\/Root\s+(\d+)/)[1])).match(/\/Pages\s+(\d+)/)[1], '0 0 595 842');
-  return { b, s, get, pages, trailer, start, table, next: Math.max(+trailer.match(/\/Size\s+(\d+)/)[1], ...[...where.keys()].map((k) => k + 1)) };
+  /* 압축을 푼 내용(스트림). 배열이거나 스트림이 아니면 d 만 돌려준다 */
+  async function read(n) {
+    const w = where.get(n);
+    if (!w || w[0] !== 1) return { d: await get(n) };
+    const o = await at(w[1]);
+    return o.st ? { d: o.d, text: latin(await open(o)) } : { d: o.d };
+  }
+  return { b, s, get, read, pages, trailer, start, table, next: Math.max(+trailer.match(/\/Size\s+(\d+)/)[1], ...[...where.keys()].map((k) => k + 1)) };
+}
+
+/* 쪽의 꼬리말 층에서 { left, base(위에서부터 밑선까지), num(쪽 번호 시작), bg } 를 읽는다. 자리는 포인트 */
+async function findFoot(P, page) {
+  let list = (page.d.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/) || [])[1];
+  if (!list) throw new Error('foot');
+  if (!list.startsWith('[')) { const o = await P.read(+list.match(/\d+/)[0]); if (!o.text) list = o.d; }
+  let text = '';
+  for (const r of list.matchAll(/(\d+)\s+\d+\s+R/g)) text += (await P.read(+r[1])).text + '\n';
+  const last = [...text.matchAll(/\/([^\s\/<>\[\]()]+)\s+Do\b/g)].pop();
+  const dict = async (d, key) => {
+    const m = d.match(new RegExp('\\/' + key + '\\s*(<<|(\\d+)\\s+\\d+\\s+R)'));
+    if (!m) throw new Error('foot');
+    return m[2] ? P.get(+m[2]) : d.slice(m.index);
+  };
+  if (!last) throw new Error('foot');
+  const names = await dict(await dict(page.d, 'Resources'), 'XObject');
+  const ref = names.match(new RegExp('\\/' + last[1].replace(/[^\w#]/g, '\\$&') + '\\s+(\\d+)\\s+\\d+\\s+R'));
+  if (!ref) throw new Error('foot');
+  const t = (await P.read(+ref[1])).text || '';
+  const flip = t.match(/^\s*([\d.]+) 0 0 -[\d.]+ 0 ([\d.]+) cm/), zoom = t.match(/([\d.]+) 0 0 [\d.]+ 0 0 cm/);
+  const at = [...t.matchAll(/1 0 0 -1 (-?[\d.]+) (-?[\d.]+) Tm/g)].map((m) => [+m[1], +m[2]]);
+  if (!flip || !zoom || at.length < 2 || at.some((p) => Math.abs(p[1] - at[0][1]) > 1)) throw new Error('foot');
+  const k = +flip[1] * +zoom[1], height = +flip[2], base = at[0][1] * k, xs = at.map((p) => p[0] * k);
+  if (!(base > height - 40 && base < height)) throw new Error('foot');
+  const fill = t.match(/([\d.]+) ([\d.]+) ([\d.]+) rg\s*(?:\/\w+ gs\s*)?-?[\d.]+ -?[\d.]+ [\d.]+ [\d.]+ re\s+f/);
+  return { left: Math.min(...xs), num: Math.max(...xs), base, bg: fill ? fill.slice(1).map((v) => Math.round(v * 255)) : null };
 }
 
 /* 문구를 진하기 그림으로 그린다 (PDF 에 한글 글꼴을 넣지 않아도 되게) */
@@ -133,15 +165,16 @@ function drawText(text, maxPt) {
 
 /** buf: 원래 PDF · kind: 'basic' | 'hw' · text: 찍을 문구(빈칸이면 덮기만) → 새 PDF(Uint8Array) */
 export async function swapFooter(buf, kind, text) {
-  const P = await readPdf(buf), A = AREA[kind], parts = [P.b], pos = new Map();
+  const P = await readPdf(buf), feet = [], parts = [P.b], pos = new Map();
   let len = P.b.length, id = P.next;
   const add = (x) => { const v = typeof x === 'string' ? bytes(x) : x; parts.push(v); len += v.length; };
   const put = (n, d, st) => { pos.set(n, len); add(n + ' 0 obj\n' + d); if (st) { add('\nstream\n'); add(st); add('\nendstream'); } add('\nendobj\n'); };
   const rgb = (c) => c.map((v) => (v / 255).toFixed(4)).join(' ') + ' rg ';
+  for (const g of P.pages) feet.push(await findFoot(P, g));
   add('\n');
   const label = String(text || '').replace(/\s+/g, ' ').trim();
   if (label && document.fonts) { try { await document.fonts.load('500 40px Pretendard', label); } catch (e) { /* 기기 글꼴로 */ } }
-  const W0 = P.pages[0].box[2] - P.pages[0].box[0], T = label ? drawText(label, (A.text[1] - A.text[0]) * W0) : null;
+  const T = label ? drawText(label, Math.min(...feet.map((f) => f.num - 8 - f.left))) : null;
   const im = id++, sm = id++, open = id++;
   if (T) {
     const head = '<< /Type /XObject /Subtype /Image /Width ' + T.w + ' /Height ' + T.h + ' /ColorSpace /DeviceGray /BitsPerComponent ';
@@ -150,13 +183,14 @@ export async function swapFooter(buf, kind, text) {
     put(im, '<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ' + sm + ' 0 R /Length 3 >>', new Uint8Array(INK));
   }
   put(open, '<< /Length 2 >>', bytes('q\n'));
-  for (const g of P.pages) {
-    const [x0, y0, x1, y1] = g.box, W = x1 - x0, H = y1 - y0, X = (v) => (x0 + v * W).toFixed(3), Y = (v) => (y1 - v * H).toFixed(3);
-    let c = 'q ' + rgb(A.bg);
-    A.cover.forEach((r) => { c += X(r[0]) + ' ' + Y(r[3]) + ' ' + ((r[2] - r[0]) * W).toFixed(3) + ' ' + ((r[3] - r[1]) * H).toFixed(3) + ' re f '; });
+  for (const [i, g] of P.pages.entries()) {
+    const [x0, , , y1] = g.box, F = feet[i], f = (v) => v.toFixed(3);
+    /* 아랫줄의 왼쪽 끝부터 쪽 번호 바로 앞까지만 덮는다 */
+    let c = 'q ' + rgb(F.bg || PAPER[kind]) + f(x0 + F.left - 1.5) + ' ' + f(y1 - F.base - DOWN) + ' ' + f(F.num - F.left - 0.5) + ' ' + f(UP + DOWN) + ' re f ';
     let form = '';
     if (T) {
-      c += 'q ' + T.pw.toFixed(3) + ' 0 0 ' + T.ph.toFixed(3) + ' ' + X(A.text[0]) + ' ' + (y1 - A.text[2] * H - T.ph / 2).toFixed(3) + ' cm /JvFoot Do Q ';
+      /* 그림 위에서 71 % 높이가 글자 밑선(drawText), 왼쪽 여백은 4 점 */
+      c += 'q ' + f(T.pw) + ' 0 0 ' + f(T.ph) + ' ' + f(x0 + F.left - 4 * 72 / DPI) + ' ' + f(y1 - F.base - 0.29 * T.ph) + ' cm /JvFoot Do Q ';
       form = ' /XObject << /JvFoot ' + im + ' 0 R >>';
     }
     c += 'Q\n';
