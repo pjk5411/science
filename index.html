@@ -500,16 +500,6 @@ html,body{overflow-x:clip}
 .jc-hint{font-size:.78rem;line-height:1.5;color:var(--mute);text-align:right}
 .jc-hint-m{display:none}
 
-/* 자동 회전을 줄인 환경: 원통 대신 12장을 깔끔한 그리드로 폴백 */
-@media (prefers-reduced-motion: reduce){
-  .jv-cyl{perspective:none}
-  .jc-glow,.jc-fade,.jc-nav,.jc-below{display:none}
-  .jc-stage{height:auto;cursor:default;perspective:none;transform-style:flat}
-  .jc-ring{position:static;width:auto;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);transform:none!important;will-change:auto}
-  .jc-card{position:relative;left:auto;top:auto;width:auto;height:auto;aspect-ratio:16/9;transform:none!important;opacity:1!important;filter:none!important;pointer-events:auto!important;
-    -webkit-backface-visibility:visible;backface-visibility:visible;will-change:auto}
-}
-
 /* ---------- 세계관 3막 (#about) — 스크롤리텔링 시네마 무대 (sticky) ---------- */
 .about{position:relative;border-top:1px solid var(--line);background:var(--bg)}
 .world-track{position:relative;height:210vh}
@@ -586,16 +576,9 @@ html,body{overflow-x:clip}
   box-shadow:0 10px 26px -14px rgba(0,0,0,.8);transition:opacity .22s var(--ease),transform .22s var(--ease)}
 .jv-guide-bubble.swap{opacity:0;transform:translateX(-6px)}
 
-/* 움직임 줄이기: sticky·과도 모션 없이 3막을 순서대로 */
+/* 움직임 줄이기: 내리는 대로 장면은 이어지되 커졌다 작아지거나 흐려지는 효과는 뺀다 */
 @media (prefers-reduced-motion: reduce){
-  .world-track{height:auto}
-  .world-stage{position:static;height:auto;display:block;overflow:visible;padding:clamp(44px,8vw,90px) 0 0}
-  .world-stage::after,.world-glow,.world-bg,.world-ticks,.world-progress{display:none}
-  .js .world-act,.world-act{position:static;inset:auto;visibility:visible!important;opacity:1!important;transform:none!important;filter:none!important;padding:clamp(26px,5vw,52px) clamp(20px,4vw,40px)}
-  .wline{opacity:1!important;transform:none!important;text-shadow:none!important}
-  .wline .kw{color:var(--accent)!important}
-  .world-kicker{position:static;transform:none;display:flex;width:fit-content;margin:0 auto 18px}
-  .js .bio-card,.bio-card{opacity:1!important;transform:none!important}
+  .world-act,.wline,.focus-in{transform:none!important;filter:none!important}
 }
 
 /* ---------- 하단 직인 ---------- */
@@ -789,7 +772,6 @@ html,body{overflow-x:clip}
   .jc-hint{text-align:left}
   .jc-hint-d{display:none}
   .jc-hint-m{display:inline}
-  .jc-ring{grid-template-columns:repeat(2,minmax(0,1fr))}
   .world-track{height:200vh}
   .world-text{font-size:clamp(1.62rem,7.4vw,2.05rem);line-height:1.45}
   .world-act-3 .world-text{font-size:clamp(1.36rem,6.1vw,1.78rem);line-height:1.55}
@@ -898,7 +880,7 @@ html,body{overflow-x:clip}
 
       <div class="cmp-head">
         <h2>같은 보일 법칙,<br>이렇게 다르게 배웁니다.</h2>
-        <p>교과서는 <b>글로 설명</b>하고, JAEVERSE는 <b>눌러 보며 이해</b>합니다. 잠시 보고 있으면 저절로 바뀝니다.</p>
+        <p>교과서는 <b>글로 설명</b>하고, JAEVERSE는 <b>눌러 보며 이해</b>합니다. <span id="cmpTip">잠시 보고 있으면 저절로 바뀝니다.</span></p>
       </div>
       <div class="compare">
         <div class="compare-bar">
@@ -1770,7 +1752,6 @@ html,body{overflow-x:clip}
   var cyls = [];
   var heroCyl = null, simCyl = null;
   var TAU = Math.PI * 2;
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* 문장 1·2·3 에 맞춘 시연 */
   function labDemo(n) {
@@ -1886,6 +1867,7 @@ html,body{overflow-x:clip}
       if (input.dataset.touched) return;
       hint.classList.add('on'); sheet.classList.add('hinting');
       hintTimer = setTimeout(hideHint, 5200);
+      if (reduced) return;
       var from = performance.now(), dur = 1800;
       var wiggle = function (now) {
         if (input.dataset.touched) return;
@@ -1901,11 +1883,9 @@ html,body{overflow-x:clip}
     if (knob) knob.addEventListener('pointerdown', stopIntro, { passive: true });
     input.addEventListener('keydown', stopIntro, { passive: true });
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      input.value = '50'; setX(50);
-      $$('.hl', sheet).forEach(function (m) { m.classList.add('on'); });
-    } else {
+    {
       input.value = '100'; setX(100);
+      if (reduced) document.getElementById('cmpTip').textContent = '천천히 내리면 바뀝니다.';
       var paper = sheet.querySelector('.layer-text'), ask = sheet.querySelector('.tb-ask');
       var marks = $$('.hl', paper);
       var box = sheet.closest('.compare');
@@ -1939,8 +1919,9 @@ html,body{overflow-x:clip}
       var follow = function () {
         if (input.dataset.touched) return;
         var top = rail.getBoundingClientRect().top, vhq = window.innerHeight || document.documentElement.clientHeight;
-        if (!playT && top < stickTop + vhq * 0.35) { playT = performance.now(); requestAnimationFrame(play); }
-        var q = playT ? clamp01c((performance.now() - playT) / 4200) : 0;
+        if (!reduced && !playT && top < stickTop + vhq * 0.35) { playT = performance.now(); requestAnimationFrame(play); }
+        var q = reduced ? clamp01c((stickTop + vhq * 0.2 - top) / (runway + vhq * 0.1))   /* 움직임 줄이기: 저절로 넘어가지 않고 내린 만큼 */
+          : playT ? clamp01c((performance.now() - playT) / 4200) : 0;
         marks.forEach(function (m, i) { m.classList.toggle('on', q >= 0.03 + i * 0.08); });
         var asking = q >= 0.27 && q < 0.66;
         paper.classList.toggle('stuck', asking);
@@ -1959,7 +1940,7 @@ html,body{overflow-x:clip}
         var vh = window.innerHeight || document.documentElement.clientHeight;
         var h = box.offsetHeight;
         stickTop = Math.max(76, Math.round((vh - h) / 2));
-        runway = Math.round(vh * 0.5);
+        runway = Math.round(vh * (reduced ? 0.9 : 0.5));
         box.style.top = stickTop + 'px';
         rail.style.height = (h + runway) + 'px';
         follow();
@@ -2084,7 +2065,7 @@ html,body{overflow-x:clip}
       });
     });
     setActive(1);
-    if (simCyl && !reducedMotion) whenSeen(panel, function () { if (!simCyl.demo && !simCyl.forceMotion) simCyl.startDemo(labDemo(activeN)); });
+    if (simCyl) whenSeen(panel, function () { if (!simCyl.demo && !simCyl.forceMotion) simCyl.startDemo(labDemo(activeN)); });
     window.addEventListener('resize', requestConnector);
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () { if (activeN) requestConnector(); }).observe(lab);
@@ -2237,7 +2218,7 @@ html,body{overflow-x:clip}
         · 좌우 드래그(포인터)로 직접 돌리기, 놓으면 가장 가까운 카드에 자석처럼 정렬
         · ‹ › 버튼, ← → 키, 물·화·생·지 영역 칩으로 그 영역 카드까지 회전
         · 정면 카드 정보(영역·학년·차시명·훅·바로 체험하기 링크) 갱신
-        · prefers-reduced-motion 이면 CSS 그리드 폴백(회전 없음)
+        · prefers-reduced-motion 이면 저절로 돌지 않고 손·단추·스크롤로만 돈다
      ============================================================ */
   function initShowcase() {
     var root = document.getElementById('jvCyl');
@@ -2328,7 +2309,6 @@ html,body{overflow-x:clip}
 
     /* ----- 좌우 드러그 (포인터 · 터치는 가로 끌기만, 세로는 페이지 스크롤) ----- */
     stage.addEventListener('pointerdown', function (e) {
-      if (reduced()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true; pid = e.pointerId; lastX = e.clientX; lastT = performance.now();
       moved = 0; vel = 0; anim = null; suppressClick = false;
@@ -2383,7 +2363,7 @@ html,body{overflow-x:clip}
     window.addEventListener('scroll', function () {
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
       var dy = y - lastY; lastY = y;
-      if (!dy || reduced() || !inView) return;
+      if (!dy || !inView) return;
       var d = -dy * SCROLL_K;
       if (anim) { anim.from += d; anim.to += d; }
       else rot += d;
@@ -2393,7 +2373,7 @@ html,body{overflow-x:clip}
     /* ----- 회전 루프 (화면에 보일 때만) ----- */
     function frame(now) {
       raf = 0;
-      if (reduced() || !inView) return;
+      if (!inView) return;
       var dt = prevT ? Math.min(0.05, (now - prevT) / 1000) : 0.016;
       prevT = now;
       if (anim) {
@@ -2402,6 +2382,8 @@ html,body{overflow-x:clip}
         rot = anim.from + (anim.to - anim.from) * e;
         if (t >= 1) anim = null;
         apply();
+      } else if (reduced()) {
+        return;   /* 움직임 줄이기: 저절로 돌지 않는다 */
       } else if (!dragging && !hovering) {
         rot += AUTO * dt;
         apply();
@@ -2409,7 +2391,7 @@ html,body{overflow-x:clip}
       raf = requestAnimationFrame(frame);
     }
     function kick() {
-      if (raf || reduced() || !inView) return;
+      if (raf || !inView) return;
       prevT = 0; raf = requestAnimationFrame(frame);
     }
 
@@ -2423,11 +2405,11 @@ html,body{overflow-x:clip}
     } else { inView = true; kick(); }
 
     if (reduceMq) {
-      var onReduce = function () { if (!reduced()) { apply(); kick(); } };
+      var onReduce = function () { if (!reduced()) kick(); };
       if (reduceMq.addEventListener) reduceMq.addEventListener('change', onReduce);
       else if (reduceMq.addListener) reduceMq.addListener(onReduce);
     }
-    if (!reduced()) apply();
+    apply();
   }
 
   /* ============================================================
@@ -2435,7 +2417,7 @@ html,body{overflow-x:clip}
         .world-track(300vh) 안의 .world-stage(100svh, sticky) 가 한 화면에 고정된 채,
         스크롤 진행도 p(0→1) 하나로 1막 → 2막(3줄 순차 포커스) → 3막(줌-안착) 이 이어진다.
         배경 p⃗·궤도 SVG 도 p 에 따라 회전(-18°→+24°)·확대(0.92→1.15)·드로잉·광원 이동.
-        prefers-reduced-motion 이면 sticky 모션 없이 3막이 순서대로 보인다 (CSS 폴백).
+        prefers-reduced-motion 이어도 스크롤을 따라 이어지되 확대·흐림은 뺀다 (CSS).
      ============================================================ */
   function initActs() {
     var sec = document.getElementById('about');
@@ -2443,8 +2425,6 @@ html,body{overflow-x:clip}
     var track = document.getElementById('worldTrack');
     var stage = document.getElementById('worldStage');
     if (!track || !stage) return;
-    var rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (rm && rm.matches) { sec.classList.add('world-static'); return; }
 
     var a1 = $('.world-act-1', stage), a2 = $('.world-act-2', stage), a3 = $('.world-act-3', stage);
     var lines = $$('.wline', a2);
@@ -2553,8 +2533,7 @@ html,body{overflow-x:clip}
     };
     var track = $('.hero-track'), intro = $('.hero-intro'), says = $$('.hero .say'), cue = $('.hero-scroll');
     var focus = [];
-    if (!reduced) {
-      
+    {
       $$('.sec-head, .bridge .frame, .end-cta').forEach(function (group) {
         $$('.kicker, h2, .sec-sub, .sec-head > p, .bridge-line, .bridge-ask, :scope > p', group).forEach(function (node, i) {
           if (focus.some(function (f) { return f.el === node; })) return;
@@ -2564,7 +2543,6 @@ html,body{overflow-x:clip}
       });
     }
     function reveal(vh) {
-      if (reduced) return;
       if (hero && track && intro) {
         var top = parseFloat(window.getComputedStyle(intro).top) || 0;
         var span = track.offsetHeight - intro.offsetHeight;
@@ -2690,7 +2668,7 @@ html,body{overflow-x:clip}
       var q = el('text', { 'class': 'qmark', x: 184, y: 92 });
       q.textContent = '?';
       heroCyl.svg.appendChild(q);
-      if (!reducedMotion) whenSeen(heroRoot, function () { heroCyl.startDemo(heroDemo(heroRoot)); });
+      whenSeen(heroRoot, function () { heroCyl.startDemo(heroDemo(heroRoot)); });
     }
     initCompare();
     initLab();
@@ -2700,11 +2678,10 @@ html,body{overflow-x:clip}
     initChrome();
 
     var last = performance.now();
-    var rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     function tick(now) {
       var dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
-      for (var i = 0; i < cyls.length; i++) if (!(rm && rm.matches) || cyls[i].forceMotion) cyls[i].step(dt);
+      for (var i = 0; i < cyls.length; i++) cyls[i].step(dt);
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
