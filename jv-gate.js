@@ -1,4 +1,4 @@
-/* JAEVERSE 공개용 / 선생님용 나누기 · 2026-12-31 · jaeverse 과학 박재국
+/* JAEVERSE 공개용 / 선생님용 나누기 · 2026-12-31 · jaeverse 과학
    functions/_middleware.js 가 차시 목록·단원 목록·차시 화면의 <head> 맨 앞에 이 파일을 넣는다. (HTML 은 고치지 않는다)
    - 선생님(구글 로그인 + firestore.rules 의 선생님 확인 통과): 아무것도 바꾸지 않는다.
    - 그 밖의 사람: 수업 운영 기능을 지우지 않고 「숨긴다」. 공개 저장소라서 진짜 잠금은 아니다.
@@ -40,6 +40,13 @@
 
   var PUB = !getFlag();
   window.JV_PUB = PUB;
+
+  /* 혼자 보는 방문자용 길 안내(_middleware.js ⑦): 방문자는 ?go=1 로, 선생님은 원래 수업 화면으로.
+     장면 번호(#8)나 다른 조건이 붙은 주소는 그 장면을 보려는 것이므로 그대로 연다 */
+  if (window.JV_GO) {
+    if (Q.get('go') === '1') { if (!PUB) { location.replace(P + location.hash); return; } }
+    else if (PUB && !location.search && !location.hash) { location.replace(P + '?go=1'); return; }
+  }
 
   /* ---------- 선생님인지 확인 ---------- */
   function load() { return import(LIVE); }

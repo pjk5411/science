@@ -1,4 +1,4 @@
-// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 여섯 가지 일
+// functions/_middleware.js — 화면(HTML)을 내려보내기 직전에 하는 일곱 가지 일
 //
 // ① 공개용 / 선생님용 나누기 (2026-12-31)
 //    차시 목록(lessons)·단원 목록·차시 화면(g1·g2·g3·quantum)의 <head> 맨 앞에 jv-gate.js 를 넣는다.
@@ -29,10 +29,17 @@
 // ⑥ 화면의 저작권 줄·직인에서 실명 빼기 (2026-12-31)
 //    차시·양자역학·옛 노트 HTML 을 내려보낼 때 만든 사람을 「jaeverse 과학」으로만 보이게 한다. 수업 HTML 은 고치지 않는다.
 //    작업 안내 파일(CLAUDE.md·README.md·firestore.rules)은 홈페이지 주소로 열리지 않게 한다.
+//
+// ⑦ 혼자 보는 방문자용 길 안내 (2027-01-02)
+//    아래 GO 의 차시를 「차시 주소?go=1」로 열면 go.js·go.css 를 넣고 교실용 도구(판서·수업 연결·표지 효과)는 뺀다.
+//    주소에 ?go=1 이 없으면 수업 화면은 전과 같고, 로그인하지 않은 방문자만 jv-gate.js 가 ?go=1 로 보낸다.
+//    끄려면 GO 에서 그 줄을 지우고 SHORT 의 주소를 되돌린다. go.js·go.css 를 고치면 GO_V 를 올린다.
 
-const GATE = '20261231c';
+const GATE = '20270102a';
 const GATE_TAG = '<script src="/jv-gate.js?v=' + GATE + '"></script>';
 const SITE = 'https://jaeverse.com';
+const GO_V = '20270102a';
+const GO = { '/g1/force/lesson6': 'force-6', '/g1/gas/gas3': 'gas-3', '/g2/electricity/lesson6': 'electricity-6' };
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
 const NEW_INK = 'ink.js?v=20261228solo3';
@@ -48,10 +55,10 @@ function noName(html) {
 
 /* ---------- ⑤ 쇼츠용 짧은 주소 ---------- */
 const SHORT = {
-  '전기6': '/g2/electricity/lesson6?only=sim#9',
-  '기체3': '/g1/gas/gas3?only=sim#5',
+  '전기6': '/g2/electricity/lesson6?go=1#5',
+  '기체3': '/g1/gas/gas3?go=1#5',
   '열3': '/g1/heat/lesson3#7',
-  '힘6': '/g1/force/lesson6?only=sim#8',
+  '힘6': '/g1/force/lesson6?go=1#8',
   '세포2': '/g1/life/lesson2?only=sim#10',
   '태양계7': '/g1/solar/lesson7?only=sim#5',
   '상태변화5': '/g1/state/lesson5?only=sim#8',
@@ -69,6 +76,14 @@ const SHORT = {
   '유전9': '/g3/repro/lesson9?only=sim#9',
   '자극8': '/g3/sense/lesson8?only=sim#9',
 };
+
+/* ---------- ⑦ 혼자 보는 방문자용 길 안내 ---------- */
+function goPage(html, path) {
+  html = html.replace(/<script[^>]*src="[^"]*(?:ink|live-tv|coverfx|endfx)\.js[^>]*><\/script>/g, '');
+  html = html.replace(/<\/head>/i, function (m) { return '<link rel="canonical" href="' + SITE + path + '"><link rel="stylesheet" href="/go.css?v=' + GO_V + '">' + m; });
+  const i = html.lastIndexOf('</body>');
+  return html.slice(0, i) + '<script type="module" src="/endfx.js?v=20261211s8"></script><script type="module" src="/go.js?v=' + GO_V + '"></script>' + html.slice(i);
+}
 
 function shortTo(pathname) {
   let p = pathname;
@@ -206,6 +221,8 @@ export async function onRequest(context) {
   const lesson = /^\/g[123]\//.test(url.pathname);
   const only = lesson && !!ONLY_TYPES[p.get('only') || ''];
   const gate = !student && (lesson || /^\/quantum\//.test(url.pathname) || /^\/lessons(\.html)?$/.test(url.pathname));
+  const goId = gate && lesson && !only ? GO[url.pathname.replace(/\.html$/, '')] : '';
+  const going = !!goId && p.get('go') === '1';
   const preview = url.hostname !== 'jaeverse.com' && url.hostname !== 'www.jaeverse.com';
   const home = preview && /^\/(index\.html)?$/.test(url.pathname);
 
@@ -227,7 +244,9 @@ export async function onRequest(context) {
   if (ink) html = html.split(OLD_INK).join(NEW_INK);
   if (preview) html = html.split(SITE + '/').join(url.origin + '/');
   if (gate) {
-    html = html.replace(/<head[^>]*>/i, function (m) { return m + GATE_TAG; });
+    const mark = goId ? '<script>window.JV_GO="' + goId + '"</script>' : '';
+    html = html.replace(/<head[^>]*>/i, function (m) { return m + mark + GATE_TAG; });
+    if (going) html = goPage(html, url.pathname.replace(/\.html$/, ''));
     /* 차시 목록: 목록 자료를 쓰기 전에 jv-gate.js 에 한 번 보여 준다 (선생님이면 그대로) */
     html = html.replace('var UNITS = DATA.units;', 'if (window.JV_LIST) window.JV_LIST(DATA); var UNITS = DATA.units;');
     html = html.replace('title="A4 학습지 4종 있음"', 'title="A4 학습지 \' + (window.JV_PUB ? 2 : 4) + \'종 있음"');
