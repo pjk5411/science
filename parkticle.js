@@ -152,7 +152,8 @@
     var textBottom = foot.bottom - st.top, s, x0, y0;
     if (W < 900) {                         // 휴대폰 : 글 아래 오른쪽
       var room = H - textBottom;
-      s = clamp((room - 2 * R - 14) / 108, .7, W < 700 ? 2.2 : 3.6);
+      if (room < 150) R = clamp(room * .17, 15, 24);   // 자리가 좁으면 공과 로고를 줄여 찾기 칸을 가리지 않는다
+      s = clamp((room - 2 * R - 14) / 108, .36, W < 700 ? 2.2 : 3.6);
       x0 = W - 74 * s - (2 * R + 18); y0 = H - 108 * s;
     } else {
       s = clamp(H * .56 / 108, 2.2, 4.6);
