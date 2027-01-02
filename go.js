@@ -156,7 +156,7 @@
   d.body.appendChild(bar); d.body.appendChild(ov); d.documentElement.classList.add('jb');
 
   /* ---------- 세로 화면: 가로 무대 대신 위에서 아래로 읽는 배치 ---------- */
-  stage.classList.add('nonav');   /* 수업 엔진의 「화면 절반 눌러 넘기기」를 끈다 */
+  stage.classList.add('nonav'); d.body.classList.add('nonav');   /* 수업 엔진의 「화면 절반 눌러 넘기기·쓸어 넘기기」를 아래 막대까지 모두 끈다 */
   var VW = 720, port = false, big = $$('#stage [style*="font-size"]');
   var cv0 = $$('.scene canvas.abs').filter(function (c) { return c.offsetWidth > 1400 || parseInt(c.style.width) > 1400; });
   cv0.forEach(function (c) { if (c.style.width !== '1920px') { var w = d.createElement('div'); w.className = 'jb-pan'; c.parentNode.insertBefore(w, c); w.appendChild(c); } });

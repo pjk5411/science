@@ -38,7 +38,7 @@
 const GATE = '20270102a';
 const GATE_TAG = '<script src="/jv-gate.js?v=' + GATE + '"></script>';
 const SITE = 'https://jaeverse.com';
-const GO_V = '20270102a';
+const GO_V = '20270102b';
 const GO = { '/g1/force/lesson6': 'force-6', '/g1/gas/gas3': 'gas-3', '/g2/electricity/lesson6': 'electricity-6' };
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
