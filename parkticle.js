@@ -305,7 +305,7 @@
     endBox.innerHTML = '<svg class="pk-logo" viewBox="-12 -88 74 108"><path class="a" d="M' + ARROW.join('L') + 'Z"/><path class="p" stroke-width="1.6" d="' + P + '"/></svg><div class="pk-tiles">' +
       'JAEVERSE'.split('').map(function (c, i) { return '<div class="pk-tile"><i></i><b' + (i > 2 ? ' class="v"' : '') + '>' + c + '</b></div>'; }).join('') + '</div>';
     cta.insertBefore(endBox, cta.firstChild);
-    if (still) endBox.classList.add('done');
+    endGeo();                              // 공이 오기 전에도 로고가 제 크기로 보이게
   })();
   function endGeo() {
     var W = endBox.clientWidth, H = endBox.clientHeight, t = endBox.querySelector('.pk-tiles'), rr = W < 600 ? 27 : 40;
@@ -318,11 +318,11 @@
   function endReset() { if (!E || !E.hit) return; endBox.classList.remove('done'); E = null; say(''); }
   function flipTiles(px) {
     var ts = endBox.querySelectorAll('.pk-tile'), b = endBox.getBoundingClientRect();
-    [].forEach.call(ts, function (t) { var q = t.getBoundingClientRect(); t.style.transitionDelay = (Math.abs(q.left + q.width / 2 - b.left - px) / b.width * .9).toFixed(2) + 's'; });
+    [].forEach.call(ts, function (t) { var q = t.getBoundingClientRect(); t.style.setProperty('transition-delay', (Math.abs(q.left + q.width / 2 - b.left - px) / b.width * .9).toFixed(2) + 's', 'important'); });
     endBox.classList.add('done');
   }
   function endStep(dt) {                   // 돌려주는 값 : 이 장면을 맡았는가
-    if (!endBox || still) return false;
+    if (!endBox) return false;
     var b = endBox.getBoundingClientRect(), m = b.top + b.height / 2;
     if (m < VH * .05 || m > VH * .8) { if (E) { if (!E.hit) { E = null; } else if (b.top > VH * 1.1) { endBox.classList.remove('done'); E = null; } } return !!(E && E.hit && b.top < VH); }
     if (!E) { var g = endGeo(); E = g; g.ph = 'go'; g.t = 0; g.fx = x - b.left; g.fy = y - b.top; g.fr = r; g.ride = 0; g.v = 0; say(''); }
@@ -471,6 +471,6 @@
     requestAnimationFrame(function (t) { last = t; tick(t); });
   }
   var lastW = innerWidth;
-  addEventListener('resize', function () { var w = innerWidth; if (w === lastW && Math.abs(innerHeight - VH) < 130) { VH = innerHeight; return; } lastW = w; measure(); E = null; if (mode === 'free') { x = clamp(x, R, W - R); y = clamp(y, R, H - R); } });
+  addEventListener('resize', function () { var w = innerWidth; if (w === lastW && Math.abs(innerHeight - VH) < 130) { VH = innerHeight; return; } lastW = w; measure(); E = null; if (endBox) endGeo(); if (mode === 'free') { x = clamp(x, R, W - R); y = clamp(y, R, H - R); } });
   (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (k) { setTimeout(k, 1200); })]) : Promise.resolve()).then(start);
 })();
