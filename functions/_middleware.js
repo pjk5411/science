@@ -38,8 +38,26 @@
 const GATE = '20270102a';
 const GATE_TAG = '<script src="/jv-gate.js?v=' + GATE + '"></script>';
 const SITE = 'https://jaeverse.com';
-const GO_V = '20270102b';
-const GO = { '/g1/force/lesson6': 'force-6', '/g1/gas/gas3': 'gas-3', '/g2/electricity/lesson6': 'electricity-6' };
+const GO_V = '20270102c';
+const GO = { '/g1/force/lesson6': 'force-6', '/g1/gas/gas3': 'gas-3', '/g2/electricity/lesson6': 'electricity-6',
+  '/g1/heat/lesson3': 'heat-3',
+  '/g1/life/lesson2': 'life-2',
+  '/g1/solar/lesson7': 'solar-7',
+  '/g1/state/lesson5': 'state-5',
+  '/g2/property/lesson3': 'property-3',
+  '/g2/light/lesson5': 'light-5',
+  '/g2/animal/lesson6': 'animal-6',
+  '/g2/plant/lesson1': 'plant-1',
+  '/g2/star/lesson4': 'star-4',
+  '/g2/crust/lesson6': 'crust-6',
+  '/g2/element/lesson4': 'element-4',
+  '/g3/motion/lesson3': 'motion-3',
+  '/g3/reaction/lesson6': 'reaction-6',
+  '/g3/weather/lesson8': 'weather-8',
+  '/g3/ocean/lesson7': 'ocean-7',
+  '/g3/repro/lesson9': 'repro-9',
+  '/g3/sense/lesson8': 'sense-8',
+};
 const ONLY_TYPES = { sim: 1, game: 1, ox: 1, quiz: 1 };
 const OLD_INK = 'ink.js?v=20261211t3';
 const NEW_INK = 'ink.js?v=20261228solo3';
@@ -57,24 +75,24 @@ function noName(html) {
 const SHORT = {
   '전기6': '/g2/electricity/lesson6?go=1#5',
   '기체3': '/g1/gas/gas3?go=1#5',
-  '열3': '/g1/heat/lesson3#7',
+  '열3': '/g1/heat/lesson3?go=1#7',
   '힘6': '/g1/force/lesson6?go=1#8',
-  '세포2': '/g1/life/lesson2?only=sim#10',
-  '태양계7': '/g1/solar/lesson7?only=sim#5',
-  '상태변화5': '/g1/state/lesson5?only=sim#8',
-  '특성3': '/g2/property/lesson3?only=sim#8',
-  '빛5': '/g2/light/lesson5?only=sim#9',
-  '동물6': '/g2/animal/lesson6?only=sim#9',
-  '식물1': '/g2/plant/lesson1?only=sim#7',
-  '별4': '/g2/star/lesson4?only=sim#10',
-  '지권6': '/g2/crust/lesson6?only=sim#7',
-  '원자4': '/g2/element/lesson4?only=sim#9',
-  '운동3': '/g3/motion/lesson3?only=sim#7',
-  '화학6': '/g3/reaction/lesson6?only=sim#8',
-  '날씨8': '/g3/weather/lesson8?only=sim#10',
-  '바다7': '/g3/ocean/lesson7?only=sim#9',
-  '유전9': '/g3/repro/lesson9?only=sim#9',
-  '자극8': '/g3/sense/lesson8?only=sim#9',
+  '세포2': '/g1/life/lesson2?go=1#10',
+  '태양계7': '/g1/solar/lesson7?go=1#5',
+  '상태변화5': '/g1/state/lesson5?go=1#8',
+  '특성3': '/g2/property/lesson3?go=1#8',
+  '빛5': '/g2/light/lesson5?go=1#9',
+  '동물6': '/g2/animal/lesson6?go=1#9',
+  '식물1': '/g2/plant/lesson1?go=1#7',
+  '별4': '/g2/star/lesson4?go=1#8',
+  '지권6': '/g2/crust/lesson6?go=1#7',
+  '원자4': '/g2/element/lesson4?go=1#9',
+  '운동3': '/g3/motion/lesson3?go=1#7',
+  '화학6': '/g3/reaction/lesson6?go=1#8',
+  '날씨8': '/g3/weather/lesson8?go=1#10',
+  '바다7': '/g3/ocean/lesson7?go=1#9',
+  '유전9': '/g3/repro/lesson9?go=1#9',
+  '자극8': '/g3/sense/lesson8?go=1#9',
 };
 
 /* ---------- ⑦ 혼자 보는 방문자용 길 안내 ---------- */
